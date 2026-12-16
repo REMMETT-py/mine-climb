@@ -4,6 +4,8 @@ extends Node2D
 ## path, darker and flatter than anything you can stand on. Built per chunk so
 ## it streams with the world and sits exactly on it at any height.
 
+static var shared_material: Material     # set once by the world view (grain shader)
+
 ## y range in metres (bottom, top), x range in metres, floating origin, chunk index (seed).
 func build(look: Look, y_range: Vector2, x_range: Vector2, origin: float, seed_value: int) -> void:
 	var rng := RandomNumberGenerator.new()
@@ -31,6 +33,7 @@ func build(look: Look, y_range: Vector2, x_range: Vector2, origin: float, seed_v
 		var body := Polygon2D.new()
 		body.polygon = outline
 		body.color = Color(look.wall.r + tone, look.wall.g + tone, look.wall.b + tone)
+		body.material = shared_material
 		add_child(body)
 		for side: PackedVector2Array in [left, right]:
 			var edge := Line2D.new()

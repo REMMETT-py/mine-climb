@@ -2,6 +2,23 @@
 
 What exists, newest first. Written for a reader who was not here.
 
+## Build 0.3.0: the quality rebuild (16 Dec 2026)
+
+Everything Ruben listed after playing 0.2.0 (D-040 to D-044).
+
+- **Opening:** rebuilt as a real cutscene. It plays by itself, cannot be skipped, has eight short lines with mumbled voices, the miner at the right size, and the big ore right beside the cable. Waking up at the bottom happens in the real cave.
+- **Rock:** one renderer for all rock, with lit tops, dark undersides and no texture spilling past its shape. Grain on the back walls. Stalactites, pebbles and ash drifts.
+- **Miner:** redrawn with jointed arms and legs, both hands on the pickaxe, feet that follow slopes, straight legs when standing.
+- **Vanishing things:** crumbling ledges and broken rubble fall apart and fade. A ledge fades back in, and never over the miner (the bug that sealed Ruben into a pit; now a test).
+- **Sound:** steps, jump, landing, pickaxe, rubble, ore, checkpoint, recall, menus, cave and lava ambience. No music yet.
+- **Interface:** real fonts, a title menu, a pause menu on Esc with the controls, an ore counter, a height readout, key-cap hints.
+- **Recall:** R is now a short beam of light instead of an instant jump.
+- **Flying:** Right Shift, for everyone, for now.
+- **Texts:** every hint and name shortened, in English and French.
+- **Saving:** the last checkpoint is remembered on this computer. The title shows Continue.
+- **Crash hunt:** 60,000 frames of automated random play without a crash. Esc used to close the game at once, which may be what looked like a crash.
+- **Not tested by a person:** how the sounds actually sound (I cannot hear), the feel of the recall beam and of flying, and the full cutscene in real time on Windows.
+
 ## Build 0.2.0: the real game begins (16 Dec 2026)
 
 **Built:**

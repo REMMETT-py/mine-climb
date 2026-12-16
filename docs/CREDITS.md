@@ -13,11 +13,12 @@ Every third-party component in the repository or the game, with its licence. Not
 
 | Font | Licence | Where | Notes |
 |---|---|---|---|
-| Godot default font (Open Sans) | SIL Open Font License 1.1 | built into the engine | Used by the build-check screen. The game's own typeface is chosen at the Phase 1 art-direction checkpoint. |
+| Godot default font (Open Sans) | SIL Open Font License 1.1 | built into the engine | Used by the build-check screen only. |
+| Barlow (Medium, SemiBold) and Barlow Condensed (Medium, SemiBold) | SIL Open Font License 1.1, (c) 2017 The Barlow Project Authors | `game/assets/fonts/` (licence at `game/assets/fonts/OFL-Barlow.txt`), from the google/fonts repository on GitHub | The game's typeface: Barlow for text, Barlow Condensed for headings and buttons. |
 
 ## Art, audio, music
 
-None yet. All art so far is drawn in code. When sampled instruments or recordings are added (see `MUSIC.md`), each library is listed here with its licence before it is used.
+No third-party art or audio. All art is drawn in code, and every sound effect and ambience loop is synthesized by `tools/audio/make_sounds.py` (original work, D-043). There is no music yet. When sampled instruments or recordings are added (see `MUSIC.md`), each library is listed here with its licence before it is used.
 
 ## The game itself
 

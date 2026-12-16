@@ -22,9 +22,9 @@ func test_no_blank_strings() -> void:
 func test_language_switch_changes_text() -> void:
 	var before := Loc.get_language()
 	Loc.set_language("fr")
-	assert_eq(tr("GAME_TAGLINE"), "Tombe une fois. Remonte toujours.")
+	assert_eq(tr("GAME_TAGLINE"), "La seule sortie, c'est en haut.")
 	Loc.set_language("en")
-	assert_eq(tr("GAME_TAGLINE"), "Fall once. Climb forever.")
+	assert_eq(tr("GAME_TAGLINE"), "The only way out is up.")
 	Loc.set_language(before)
 
 

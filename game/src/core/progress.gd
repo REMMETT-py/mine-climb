@@ -1,0 +1,58 @@
+class_name Progress
+extends RefCounted
+## What the game remembers on this computer until online accounts arrive (at
+## the very end of the plan): the last checkpoint reached and the settings.
+## Plain JSON in the user folder. Nothing here is a secret.
+
+const SAVE := "user://progress.json"
+const SETTINGS := "user://settings.json"
+
+
+static func _read(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return parsed if parsed is Dictionary else {}
+
+
+static func _write(path: String, data: Dictionary) -> void:
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(data))
+
+
+static func has_save() -> bool:
+	return not _read(SAVE).is_empty()
+
+
+static func load_save() -> Dictionary:
+	return _read(SAVE)
+
+
+static func store_save(data: Dictionary) -> void:
+	_write(SAVE, data)
+
+
+static func clear_save() -> void:
+	if FileAccess.file_exists(SAVE):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
+
+
+static func load_settings() -> Dictionary:
+	return _read(SETTINGS)
+
+
+static func store_settings() -> void:
+	_write(SETTINGS, {"language": Loc.get_language(), "sound": Sfx.master,
+		"fullscreen": DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN})
+
+
+## Applies the stored language, volume and window mode at start.
+static func apply_settings() -> void:
+	var s := load_settings()
+	if s.has("language") and str(s["language"]) in Loc.LOCALES:
+		Loc.set_language(str(s["language"]))
+	if s.has("sound"):
+		Sfx.master = float(s["sound"])
+	if bool(s.get("fullscreen", false)) and DisplayServer.get_name() != "headless":
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)

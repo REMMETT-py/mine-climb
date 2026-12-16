@@ -4,6 +4,8 @@ Phases come from the design bible, section 13. Each milestone has acceptance tes
 
 **Current position: Phase 1. Milestones 1.1 to 1.3 built; Ruben's feedback applied in builds 0.1.3 and 0.1.4 (no climbing on rock, D-029; tighter jump, D-030; hooking without a click and a calmer swing, D-031; biome beacons, D-032). Three looks offered (1.6, D-033), waiting for Ruben's pick. Next: 1.8 the continuous world (chunk streaming and floating origin), so biome 1 can be built on it.**
 
+**Order change (Ruben, 16 Dec 2026, D-040):** Phase 2 (online and accounts) moves to the very end, after all content. Until then the game saves the last checkpoint on the player's computer. Build 0.3.0 is a quality rebuild of the opening and Biome 1 (look, motion, sound, interface); no new content is added until Ruben says that standard is right.
+
 ## Phase 0: setup and plan
 
 | Milestone | Acceptance | Status |

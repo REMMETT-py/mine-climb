@@ -4,17 +4,16 @@ Only things that need you. Everything else I do myself. Newest needs first. When
 
 ## Right now
 
-### 1. Play build 0.2.0: the opening and Biome 1 (30 to 40 minutes)
-1. Download the zip from the thread. Open it and double-click `MineClimb-0.2.0.exe`. If a blue box says **Windows protected your PC**, click **More info**, then **Run anyway**.
-2. Press **F11** for full screen, click to begin, and watch the opening. You can skip it by holding any key for one second.
-3. Climb The Hearth to the end card. **R** takes you back to the Hearth stone once you have touched it.
+### 1. Play build 0.3.0: the rebuilt opening and Biome 1 (30 to 40 minutes)
+1. Download the zip from the thread. Open it and double-click `MineClimb-0.3.0.exe`. If a blue box says **Windows protected your PC**, click **More info**, then **Run anyway**.
+2. Turn your sound on. Click **New climb** and watch the opening (about 80 seconds, it plays by itself).
+3. Climb. **Esc** opens the menu with the controls. **R** beams you back to the checkpoint. **Right Shift** lets you fly.
 4. Tell me in your own words:
-   - **The opening:** too long, too short, anything confusing?
-   - **The climb:** which bits were fun and which were boring? Where did you get stuck, and for how long?
-   - **The rubble:** does breaking it with the pickaxe feel good?
-   - **The Ember Lake:** does it feel like a big open place?
-   - **The look:** press **1**, **2** or **3** during the climb to switch looks. Which one do you want?
-   - **Time:** roughly how long did it take you?
+   - **The opening:** is the story clear now? Which scene still looks weak?
+   - **The sounds:** I cannot hear them. Which ones are good, which are annoying, too loud or too quiet? Do the mumbling voices work?
+   - **The look:** rock, miner, background. What still looks cheap?
+   - **The menus and hints:** clear, or still too much?
+   - **Anything broken:** where, and what you were doing.
 
 ### 2. Read the story and tell me what to change (15 minutes)
 Open `docs/LORE.md` (attached in the thread). The first section lists five choices I made that I most want your opinion on. Say "approved", or tell me what to change in your own words.
@@ -22,8 +21,8 @@ Open `docs/LORE.md` (attached in the thread). The first section lists five choic
 ### 3. Choose how the music gets made (5 minutes, can wait a few days)
 Open `docs/MUSIC.md`, section 2. Three options, with honest pros and cons. I recommend A. I will send you a short sound sample made the Option A way before you have to decide.
 
-### 4. Free one Supabase slot so I can make the game's own project (1 minute, needed for the online phase)
-You chose a new project for the game. Your free plan allows two and both slots are taken. Easiest: reply **"pause willow"** in the thread and I will pause the empty project **willow-view-lake** myself, then create **mine-climb** in the Paris region. Your Rubenium project stays untouched either way.
+### 4. Nothing to do for the online part yet
+You asked for online and accounts at the very end, so the Supabase step waits until then. Your projects are untouched.
 
 ### Optional: a permanent public download page (1 minute, whenever you like)
 I am not allowed to publish Release pages from my workspace, but you can start one with four clicks:

@@ -25,6 +25,9 @@ var has_pick := true            # false until the miner finds the bucket (a worl
 var _bucket_prop := -1
 var _props := {}                # prop index -> PropView (loaded chunks only)
 var _vista_zoom := 1.0
+var _soak := false              # development: random play for crash hunting (-- --pg-soak)
+var _soak_rng := RandomNumberGenerator.new()
+var _soak_frames := 0
 var _replay_path := "res://data/replays/playground_course.json"
 var _rubble_box := -1
 var _rubble_shake := 0.0
@@ -49,7 +52,7 @@ var _veins := {}                # vein index -> VeinView (loaded chunks only)
 var _sparks: CPUParticles2D
 var _hud_bucket: Label
 var _bucket_pulse := 0.0
-var _signs := {}                # sign index -> Label (loaded chunks only)
+var _signs := {}                # sign index -> prompt panel (loaded chunks only)
 var _hud_version: Label
 var _hud_stats: Label
 var _hud_keys: Label
@@ -68,13 +71,34 @@ var _walls: Node2D
 var _rock_layer: Node2D
 var _items: Node2D
 var _glow_texture: GradientTexture2D
+const MASK_SCALE := 0.25        # the rock shading mask is drawn at a quarter of the screen
+var _mask_view: SubViewport
+var _mask_root: Node2D
+var _rock_material: ShaderMaterial
 ## Which world to play; `-- --world=...` on the command line overrides it.
 @export var world_path := LEVEL_PATH
 ## The real game (not a test world): a quiet HUD, and a card at the end of the build.
 @export var game_mode := false
+var intro := false               # play the waking-up scene before handing over control
+var save_enabled := false        # remember checkpoints on this computer (the real game only)
+var _locked := false             # no player input (waking up, the recall beam)
+var _flying := false             # Right Shift: free flight, for everyone for now
+var _recalling := false
+var _menu: Menu
+var _fx: Node2D
+var _overlay: ColorRect
+var _hud_height: Label
+var _hud_chip: PanelContainer
+var _card_title: Label
+var _card_sub: Label
+var _toast_row: HBoxContainer
+var _sign_layer: CanvasLayer
+var _step_dist := 0.0
+var _was_swinging := false
+var _regrow := {}                # box -> alpha, fading back in
 var _end_card: Label
 var _end_shown := false
-var _toast: Label
+var _toast: PanelContainer
 var _toast_time := 0.0
 
 
@@ -90,10 +114,12 @@ func _ready() -> void:
 		for b in map.chunks[c]["boxes"]:
 			_box_chunk[b] = c
 	_glow_texture = _radial_texture(256)
+	_build_rock_material()
 	_walls = Node2D.new()
 	_rock_layer = Node2D.new()
 	_items = Node2D.new()
-	for layer: Node2D in [_walls, _rock_layer, _items]:
+	_fx = Node2D.new()
+	for layer: Node2D in [_walls, _rock_layer, _fx, _items]:
 		add_child(layer)
 	_build_effects()
 	_build_miner()
@@ -121,6 +147,157 @@ func _ready() -> void:
 	_read_dev_args()
 	Loc.language_changed.connect(func(_code: String) -> void: _refresh_text())
 	_refresh_text()
+	if game_mode:
+		Sfx.loop("cave", 0.55)
+	if save_enabled:
+		_load_progress()
+	if intro:
+		_play_intro()
+
+
+func _exit_tree() -> void:
+	if game_mode:
+		Sfx.stop_all_loops()
+	get_tree().paused = false
+
+
+# ------------------------------------------------------------------ waking, recall, flight, pause
+
+## The end of the opening, played in the real world: black, the lamp, the
+## miner getting up from the ash, one line, the name of the place.
+func _play_intro() -> void:
+	_locked = true
+	_overlay.color = Color(0, 0, 0, 1)
+	_miner.rotation = -PI * 0.5
+	await get_tree().create_timer(1.0).timeout
+	var open := create_tween()
+	open.tween_property(_overlay, "color:a", 0.0, 2.6)
+	await get_tree().create_timer(3.0).timeout
+	var up := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	up.tween_property(_miner, "rotation", -0.6, 0.9)
+	up.tween_interval(0.5)
+	up.tween_property(_miner, "rotation", 0.0, 0.8)
+	await up.finished
+	Sfx.play("step_a")
+	show_card(tr("INTRO_UP"), "", 3.2)
+	await get_tree().create_timer(4.4).timeout
+	_locked = false
+	var lang := Loc.get_language()
+	var biomes: Array = (JSON.parse_string(FileAccess.get_file_as_string("res://data/biomes.json")) as Dictionary)["biomes"]
+	show_card(str((biomes[0] as Dictionary)["name_" + lang]), tr("OP_TITLE_HEARTH_SUB"), 3.5)
+
+
+## Big words in the middle of the screen that fade in and out by themselves.
+func show_card(title: String, sub: String, hold: float) -> void:
+	_card_title.text = title
+	_card_sub.text = sub
+	var t := create_tween()
+	t.tween_property(_card_title, "modulate:a", 1.0, 1.0)
+	t.parallel().tween_property(_card_sub, "modulate:a", 1.0, 1.0)
+	t.tween_interval(hold)
+	t.tween_property(_card_title, "modulate:a", 0.0, 1.0)
+	t.parallel().tween_property(_card_sub, "modulate:a", 0.0, 1.0)
+
+
+## R: the checkpoint's beam takes the miner back. No cooldown; the beam is short.
+func _recall() -> void:
+	if _recalling:
+		return
+	_recalling = true
+	_locked = true
+	Sfx.play("recall")
+	_beam(_miner.position)
+	var out := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	out.tween_property(_miner, "modulate:a", 0.0, 0.32)
+	out.parallel().tween_property(_miner, "scale", Vector2(0.45, 1.6), 0.32)
+	out.parallel().tween_property(_overlay, "color", Color(0.04, 0.02, 0.03, 0.6), 0.32)
+	await out.finished
+	_respawn()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_beam(_miner.position)
+	var back := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	back.tween_property(_miner, "modulate:a", 1.0, 0.4)
+	back.parallel().tween_property(_miner, "scale", Vector2.ONE, 0.4)
+	back.parallel().tween_property(_overlay, "color:a", 0.0, 0.5)
+	await back.finished
+	_recalling = false
+	_locked = false
+
+
+## A column of warm light with a ring at its foot (render only).
+func _beam(at: Vector2) -> void:
+	var beam := OpeningSets.paint(_fx, func(c: OpeningSets.Paint) -> void:
+		var k := sin(clampf(c.t / 0.8, 0.0, 1.0) * PI)
+		var w := 46.0 + 30.0 * k
+		c.draw_polygon(PackedVector2Array([Vector2(-w, 0), Vector2(w, 0), Vector2(w * 0.5, -1300), Vector2(-w * 0.5, -1300)]),
+			PackedColorArray([Color(1, 0.8, 0.5, 0.55 * k), Color(1, 0.8, 0.5, 0.55 * k), Color(1, 0.8, 0.5, 0.0), Color(1, 0.8, 0.5, 0.0)]))
+		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.28))
+		c.draw_arc(Vector2.ZERO, 30.0 + 90.0 * c.t, 0.0, TAU, 40, Color(1, 0.85, 0.6, 0.8 * k), 5.0)
+		if c.t > 0.8:
+			c.queue_free()
+	, 6, true)
+	beam.position = at
+	beam.material = _additive()
+
+
+func _fly_step(delta: float) -> void:
+	var dx := Input.get_axis("move_left", "move_right")
+	var dy := Input.get_axis("move_down", "move_up")
+	if Input.is_action_pressed("jump"):
+		dy = 1.0
+	var b := map.bounds
+	sim.place(clampf(sim.x + dx * 16.0 * delta, b.position.x + 0.5, b.end.x - 0.5),
+		clampf(sim.y + dy * 16.0 * delta, b.position.y, b.end.y + 4.0))
+	if dx != 0.0:
+		sim.facing = 1 if dx > 0.0 else -1
+	_prev_x = sim.x
+	_prev_y = sim.y
+
+
+func _toggle_menu() -> void:
+	if _menu == null and _locked:
+		return   # not in the middle of waking up or of a recall beam
+	if _menu != null:
+		_menu.queue_free()
+		_menu = null
+		get_tree().paused = false
+		return
+	_menu = Menu.new()
+	add_child(_menu)
+	_menu.setup(["resume", "language", "fullscreen", "sound", "quit"], "MENU_PAUSED", true, true, 250.0)
+	_menu.chosen.connect(func(id: String) -> void:
+		if id == "quit":
+			get_tree().quit()
+		else:
+			_toggle_menu())
+	get_tree().paused = true
+
+
+func _load_progress() -> void:
+	var data := Progress.load_save()
+	if data.is_empty():
+		return
+	for i: Variant in data.get("lit", []):
+		if int(i) < map.beacons.size():
+			_lit[int(i)] = true
+	_recall_index = clampi(int(data.get("recall", -1)), -1, map.beacons.size() - 1)
+	if bool(data.get("has_pick", false)) and not has_pick:
+		_pick_up()
+	sim.bucket = int(data.get("ore", 0))
+	for i: int in _stones:
+		(_stones[i] as BeaconView).set_lit_now(_lit.has(i))
+	_respawn()
+	_rig.snap_to(Vector2(sim.x, sim.y))
+	_follow_origin()
+	_stream(true)
+	_place_camera()
+	_refresh_stats()
+
+
+func _save_progress() -> void:
+	if save_enabled:
+		Progress.store_save({"recall": _recall_index, "lit": _lit.keys(), "has_pick": has_pick, "ore": sim.bucket})
 
 
 func _respawn() -> void:
@@ -141,11 +318,21 @@ func _respawn() -> void:
 
 
 func _process(delta: float) -> void:
-	if Input.is_action_just_pressed("recall"):
-		_respawn()
+	if Input.is_action_just_pressed("recall") and not _locked:
+		if _soak or _frozen:
+			_respawn()
+		else:
+			_recall()
+	if _soak:
+		_soak_step()
 	var steps := 0 if _frozen else _clock.advance(delta)
+	if _flying:
+		_fly_step(delta)
+		steps = 0
 	if steps > 0:
 		var input := Controls.sample() if _forced_input < 0 else _forced_input
+		if _locked:
+			input = 0
 		if not has_pick:
 			input &= ~Sim.IN_SWING   # no pickaxe in hand yet: it is in the lost bucket
 		_last_input = input
@@ -156,35 +343,47 @@ func _process(delta: float) -> void:
 			sim.step(input, aim)
 			if sim.ev_landed:
 				_miner.on_landed(sim.ev_land_speed)
+				Sfx.play("land", clampf(sim.ev_land_speed / 14.0, 0.2, 1.0))
 				if sim.ev_land_speed > 5.0:
 					_puff()
 			if sim.ev_jumped:
 				_miner.on_jumped()
+				Sfx.play("jump", 0.7)
 				_puff()
+			if sim.swing_left > 0 and not _was_swinging:
+				Sfx.play("whoosh", 0.6)
+			_was_swinging = sim.swing_left > 0
 			if sim.ev_hooked and _hooks.has(sim.hook):
 				_hooks[sim.hook].on_caught()
+				Sfx.play("clink", 0.5, 0.8)
 			if sim.ev_strike == PlayerSim.STRIKE_VEIN:
 				if _veins.has(sim.ev_vein):
 					_veins[sim.ev_vein].on_struck(sim.veins_left[sim.ev_vein])
+				Sfx.play("chime_c" if sim.ev_vein_broken else "chime_a", 0.8)
 				if sim.ev_vein_broken:
 					_bucket_pulse = 1.0
 					_refresh_stats()
 			elif sim.ev_strike == PlayerSim.STRIKE_ROCK:
 				_sparks.position = _to_screen(sim.ev_strike_x, sim.ev_strike_y)
 				_sparks.restart()
+				Sfx.play("clink", 0.7)
 			elif sim.ev_strike == PlayerSim.STRIKE_RUBBLE:
 				_sparks.position = _to_screen(sim.ev_strike_x, sim.ev_strike_y)
 				_sparks.restart()
 				_rubble_shake = 0.25
 				_rubble_box = sim.ev_rubble
+				Sfx.play("thunk", 0.9)
 				if sim.ev_rubble_broken:
-					_show_box(sim.ev_rubble, false)
+					_break_box(sim.ev_rubble, true)
+					Sfx.play("rubble_break")
+					_rig.kick(6.0)
 					_dust.position = _to_screen(sim.ev_strike_x, sim.ev_strike_y - 0.6)
 					_dust.restart()
 					_rubble_shake = 0.0
 			if sim.ev_staggered:
 				_rig.kick(sim.ev_land_speed)
 			if sim.ev_ricochet or sim.ev_deflected:
+				Sfx.play("thunk", 0.8, 0.8)
 				_rig.kick(sim.ev_impact_speed)
 				_miner.on_landed(sim.ev_impact_speed * 0.5)
 				_sparks.position = _to_screen(sim.x, sim.y + 0.8)
@@ -193,10 +392,12 @@ func _process(delta: float) -> void:
 				_sparks.position = _to_screen(sim.x + sim.feel.half_width * sim.facing, sim.y + 1.3)
 				_sparks.restart()
 			if sim.ev_crumbled >= 0:
-				_show_box(sim.ev_crumbled, false)
+				_break_box(sim.ev_crumbled, false)
+				Sfx.play("crumble", 0.8)
 				_puff()
 			if sim.ev_regrew >= 0:
 				_show_box(sim.ev_regrew, true)
+				_regrow[sim.ev_regrew] = 0.0
 	_update_props(delta)
 	_draw_frame(delta)
 	_stats_timer -= delta
@@ -246,7 +447,20 @@ func _draw_frame(delta: float) -> void:
 	_miner.swing = sim.swing_progress()
 	var aim := sim.swing_aim if sim.swing_left > 0 else sim.aim
 	_miner.aim_angle = TAU * float(aim) / float(Sim.AIM_UNITS)
-	_miner.advance(delta, Units.to_m(absf(_miner.position.x - before)))
+	var walked := Units.to_m(absf(_miner.position.x - before))
+	_miner.advance(delta, walked)
+	if sim.mode == PlayerSim.Mode.GROUND and not _flying and walked < 0.5:
+		_step_dist += walked
+		if _step_dist > 1.25:
+			_step_dist = 0.0
+			Sfx.play("step_a" if sim.step_count % 2 == 0 else "step_b", 0.55)
+	# A ledge that grows back fades in; it never pops.
+	for b: int in _regrow.keys():
+		_regrow[b] = float(_regrow[b]) + delta * 2.2
+		if _chunks.has(_box_chunk[b]):
+			(_chunks[_box_chunk[b]]["rocks"] as LevelView).set_box_alpha(b, minf(float(_regrow[b]), 1.0))
+		if float(_regrow[b]) >= 1.0:
+			_regrow.erase(b)
 	var mouse := get_viewport().get_mouse_position()
 	var view := Vector2(Units.VIEW_W_PX, Units.VIEW_H_PX)
 	var scout_dir := (mouse - view * 0.5) / (view * 0.5)
@@ -262,22 +476,32 @@ func _draw_frame(delta: float) -> void:
 		var away := Units.to_m((vein.global_position - chest).length())
 		vein.nearness = clampf(1.0 - (away - 1.0) / 5.0, 0.0, 1.0)
 	_bucket_pulse = maxf(0.0, _bucket_pulse - delta * 2.5)
-	_hud_bucket.scale = Vector2.ONE * (1.0 + 0.25 * _bucket_pulse)
-	for label: Label in _signs.values():
-		var anchor := label.global_position + Vector2(SIGN_SIZE.x * 0.5, SIGN_SIZE.y)
-		var distance := Units.to_m((anchor - (_miner.position + Vector2(0, -Units.m(1.0)))).length())
+	_hud_chip.pivot_offset = _hud_chip.size * 0.5
+	_hud_chip.scale = Vector2.ONE * (1.0 + 0.18 * _bucket_pulse)
+	# Hints live on the screen, anchored to their place in the world.
+	var centre := _camera.get_screen_center_position()
+	for i: int in _signs:
+		var panel: Control = _signs[i]
+		var at: Vector2 = map.signs[i]["at"]
+		var on_screen := (_to_screen(at.x, at.y) - centre) * _camera.zoom.x + view * 0.5
+		var extent := panel.get_combined_minimum_size()
+		panel.size = extent
+		panel.position = (on_screen - Vector2(extent.x * 0.5, extent.y)).round()
+		var distance := Vector2(sim.x, sim.y + 1.0).distance_to(at)
 		var shown := clampf((SIGN_FAR_M - distance) / (SIGN_FAR_M - SIGN_NEAR_M), 0.0, 1.0)
-		# A sign never sits on top of the key hints along the bottom of the screen.
-		var screen_bottom := anchor.y - _camera.get_screen_center_position().y + Units.VIEW_H_PX * 0.5
-		if screen_bottom > Units.VIEW_H_PX - 110.0:
+		if panel.position.y + extent.y > Units.VIEW_H_PX - 30.0 or panel.position.y < 20.0 or _locked:
 			shown = 0.0
-		label.modulate.a = lerpf(label.modulate.a, shown, 1.0 - exp(-6.0 * delta))
+		panel.modulate.a = lerpf(panel.modulate.a, shown, 1.0 - exp(-6.0 * delta))
 
 
 func _place_camera() -> void:
 	var at := _rig.position + _rig.kick_offset()
 	_camera.position = _to_screen(at.x, at.y)
 	_camera.zoom = Vector2.ONE * _rig.zoom
+	# The shading mask looks at exactly the same piece of world as the screen.
+	var z := _rig.zoom * MASK_SCALE
+	_mask_view.canvas_transform = Transform2D(0.0, Vector2(z, z), 0.0, Vector2(_mask_view.size) * 0.5 - _camera.position * z)
+	_rock_material.set_shader_parameter("zoom", _rig.zoom)
 
 
 func _aim_units() -> int:
@@ -303,6 +527,18 @@ static func _local(x: float, y: float, origin: float) -> Vector2:
 func _show_box(b: int, shown: bool) -> void:
 	if _chunks.has(_box_chunk[b]):
 		(_chunks[_box_chunk[b]]["rocks"] as LevelView).set_box_visible(b, shown)
+
+
+## A box goes: it breaks into pieces that fall (a crumbling ledge) or burst (struck rubble).
+func _break_box(b: int, outward: bool) -> void:
+	_show_box(b, false)
+	if not _chunks.has(_box_chunk[b]):
+		return
+	var rocks: LevelView = _chunks[_box_chunk[b]]["rocks"]
+	var rect := rocks.box_rect(b)
+	rect.position += rocks.position
+	var pieces := Shards.burst(_fx, rect, _look.rock_top.lerp(_look.rock_deep, 0.45), _look.rim, outward, 7000 + b)
+	pieces.z_index = 1
 
 
 func _shake_box(b: int, amount: float) -> void:
@@ -359,6 +595,7 @@ func _place_chunk(c: int) -> void:
 	var offset := Vector2(0.0, Units.m(_origin - float(_chunks[c]["origin"])))
 	for key: String in ["wall", "rocks", "items"]:
 		(_chunks[c][key] as Node2D).position = offset
+	(_chunks[c]["rocks"] as LevelView).mask.position = offset
 
 
 func _build_chunk(c: int) -> void:
@@ -370,12 +607,16 @@ func _build_chunk(c: int) -> void:
 	_walls.add_child(wall)
 	var rocks := LevelView.new()
 	_rock_layer.add_child(rocks)
-	rocks.build(world, _look, chunk["boxes"], chunk["ramps"], o)
+	rocks.build(world, _look, chunk["boxes"], chunk["ramps"], o, _rock_material)
+	_mask_root.add_child(rocks.mask)
 	for b in chunk["boxes"]:
 		if b < sim.gone.size() and sim.gone[b] != 0:
 			rocks.set_box_visible(b, false)
 	var items := Node2D.new()
 	_items.add_child(items)
+	var decor := DecorView.new()
+	decor.build(world, _look, chunk["boxes"], o, c)
+	items.add_child(decor)
 	for i in chunk["veins"]:
 		_build_vein(items, i, o)
 	for i in chunk["hooks"]:
@@ -403,7 +644,10 @@ func _free_chunk(c: int) -> void:
 	for i in chunk["beacons"]:
 		_stones.erase(i)
 	for i in chunk["signs"]:
+		if _signs.has(i):
+			(_signs[i] as Node).queue_free()
 		_signs.erase(i)
+	(_chunks[c]["rocks"] as LevelView).mask.queue_free()
 	for key: String in ["wall", "rocks", "items"]:
 		(_chunks[c][key] as Node).queue_free()
 	_chunks.erase(c)
@@ -424,7 +668,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
 			KEY_ESCAPE:
-				get_tree().quit()
+				if game_mode:
+					_toggle_menu()
+				else:
+					get_tree().quit()
+			KEY_SHIFT:
+				if event.location == KEY_LOCATION_RIGHT and not _locked:
+					_flying = not _flying
+					show_toast(tr("HUD_FLY_ON" if _flying else "HUD_FLY_OFF"))
+					Sfx.play("ui_click")
 			KEY_L:
 				Loc.set_language(Loc.next_language())
 			KEY_1, KEY_2, KEY_3:
@@ -455,11 +707,56 @@ func _apply_look(look_id: String) -> void:
 	_backdrop.build(look, Vector2(Units.m(map.bounds.position.x), Units.m(map.bounds.end.x)))
 	_backdrop.follow(Vector2(Units.m(_rig.position.x), -Units.m(_rig.position.y)),
 		_to_screen(_rig.position.x, _rig.position.y), _rig.zoom, 0.0)
+	_rock_material.set_shader_parameter("rock_top", look.rock_top)
+	_rock_material.set_shader_parameter("rock_deep", look.rock_deep)
+	_rock_material.set_shader_parameter("vein_color", look.detail_color)
+	_rock_material.set_shader_parameter("vein_strength", look.detail_strength)
 	_rebuild_all_chunks()
 	_lamp.color = look.lamp
 	_lamp.energy = look.lamp_energy
 	_lamp.texture_scale = look.lamp_scale
 	_refresh_text()
+
+
+## The one material all rock shares, and the small off-screen picture of every
+## solid that it shades from (see src/art/rock.gdshader).
+func _build_rock_material() -> void:
+	_mask_view = SubViewport.new()
+	_mask_view.size = Vector2i(int(Units.VIEW_W_PX * MASK_SCALE), int(Units.VIEW_H_PX * MASK_SCALE))
+	_mask_view.disable_3d = true
+	_mask_view.transparent_bg = false
+	_mask_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_mask_view.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR
+	add_child(_mask_view)
+	var black := ColorRect.new()
+	black.color = Color.BLACK
+	black.size = Vector2(_mask_view.size)
+	var behind := CanvasLayer.new()
+	behind.layer = -10
+	behind.add_child(black)
+	_mask_view.add_child(behind)
+	_mask_root = Node2D.new()
+	_mask_view.add_child(_mask_root)
+	var noise := FastNoiseLite.new()
+	noise.seed = 4050
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	noise.frequency = 0.012
+	noise.fractal_octaves = 4
+	var grain := NoiseTexture2D.new()
+	grain.width = 512
+	grain.height = 512
+	grain.seamless = true
+	grain.generate_mipmaps = true
+	grain.noise = noise
+	_rock_material = ShaderMaterial.new()
+	_rock_material.shader = load("res://src/art/rock.gdshader")
+	_rock_material.set_shader_parameter("mask", _mask_view.get_texture())
+	_rock_material.set_shader_parameter("grain", grain)
+	var wall_material := ShaderMaterial.new()
+	wall_material.shader = load("res://src/art/wall.gdshader")
+	wall_material.set_shader_parameter("grain", grain)
+	WallView.shared_material = wall_material
+	_rock_material.set_shader_parameter("mask_texel", Vector2.ONE / Vector2(_mask_view.size))
 
 
 func _build_prop(back: Node, front: Node, i: int, origin: float) -> void:
@@ -502,20 +799,51 @@ func _update_props(delta: float) -> void:
 	_vista_zoom = zoom
 	_rig.area_zoom = _vista_zoom
 	_rig.area_look = lean
-	if game_mode and _hud_keys.modulate.a > 0.0 and sim.step_count > Sim.HZ * 45:
-		_hud_keys.modulate.a = maxf(_hud_keys.modulate.a - delta * 0.5, 0.0)   # the key line fades once you know the way
+	if game_mode:
+		var nearest := 1000.0
+		for entry: Dictionary in map.props:
+			if str(entry["type"]) == "lava":
+				var at: Vector2 = entry["at"]
+				nearest = minf(nearest, maxf(absf(sim.x - at.x) - float(entry.get("w", 20.0)) * 0.5, 0.0) + absf(sim.y - at.y) * 0.5)
+		Sfx.loop("lava", clampf(1.0 - nearest / 28.0, 0.0, 1.0) * 0.6)
 	if _toast_time > 0.0:
 		_toast_time -= delta
 		_toast.modulate.a = clampf(minf(_toast_time, 4.5 - _toast_time) * 1.5, 0.0, 1.0)
+		_toast.position = Vector2((Units.VIEW_W_PX - _toast.size.x) * 0.5, 150.0).round()
 	var f := map.finish
 	if game_mode and not _end_shown and f.size() == 4 and sim.is_grounded() \
 			and sim.x >= float(f[0]) and sim.x <= float(f[2]) and sim.y >= float(f[1]) and sim.y <= float(f[3]):
 		_end_shown = true
-		_end_card.text = tr("END_OF_BUILD")
-		var t := create_tween()
-		t.tween_property(_end_card, "modulate:a", 1.0, 2.0)
-		t.tween_interval(6.0)
-		t.tween_property(_end_card, "modulate:a", 0.0, 2.0)
+		show_card(tr("END_OF_BUILD"), "", 6.0)
+		Sfx.play("beacon", 0.8)
+
+
+## Development only: mashes random inputs, recalls and jumps around the map.
+func _soak_step() -> void:
+	_soak_frames += 1
+	if _soak_frames % 18 == 0:
+		var bits := 0
+		if _soak_rng.randf() < 0.75:
+			bits |= Sim.IN_RIGHT if _soak_rng.randf() < 0.7 else Sim.IN_LEFT
+		if _soak_rng.randf() < 0.45:
+			bits |= Sim.IN_JUMP
+		if _soak_rng.randf() < 0.3:
+			bits |= Sim.IN_SWING
+		if _soak_rng.randf() < 0.1:
+			bits |= Sim.IN_DOWN
+		_forced_input = bits
+		get_tree().root.set_meta("dev_mouse", Vector2(_soak_rng.randf_range(0, 1920), _soak_rng.randf_range(0, 1080)))
+	if _soak_frames % 700 == 0:
+		_respawn()
+	if _soak_frames % 400 == 200:
+		var index: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(world_path))
+		var areas: Array = index.get("obstacles", [])
+		if not areas.is_empty():
+			var a: Array = areas[_soak_rng.randi_range(0, areas.size() - 1)]
+			sim.place(float(a[1]) + 0.5, float(a[4]) - 1.0)
+			_prev_x = sim.x
+			_prev_y = sim.y
+			print("soak: to ", a[0], " frame ", _soak_frames)
 
 
 func _pick_up() -> void:
@@ -523,14 +851,22 @@ func _pick_up() -> void:
 	_miner.has_pick = true
 	_miner.has_pack = true
 	if _props.has(_bucket_prop):
-		(_props[_bucket_prop] as Node).queue_free()
+		var prop: Node2D = _props[_bucket_prop]
 		_props.erase(_bucket_prop)
+		var t := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		t.tween_property(prop, "global_position", _miner.global_position + Vector2(0, -Units.m(1.0)), 0.3)
+		t.parallel().tween_property(prop, "scale", Vector2.ONE * 0.2, 0.3)
+		t.parallel().tween_property(prop, "modulate:a", 0.0, 0.3)
+		t.tween_callback(prop.queue_free)
+		Sfx.play("pickup")
 	_refresh_stats()
+	_save_progress()
 
 
 ## A short line of text in the middle of the screen that fades by itself.
 func show_toast(text: String) -> void:
-	_toast.text = text
+	Ui.fill_prompt(_toast_row, text, 30)
+	_toast.reset_size()
 	_toast_time = 4.5
 
 
@@ -650,28 +986,16 @@ func _touch_stones() -> void:
 		_lit[_recall_index] = true
 		if _stones.has(_recall_index):
 			_stones[_recall_index].lit = true
+		Sfx.play("beacon")
+		_save_progress()
 
 
-func _build_sign(parent: Node, i: int, origin: float) -> void:
-	var entry: Dictionary = map.signs[i]
-	var label := Label.new()
-	var at: Vector2 = entry["at"]
-	# `at` is the bottom centre of the text; long lines wrap inside 7 m.
-	label.size = SIGN_SIZE
-	label.position = _local(at.x, at.y, origin) - Vector2(SIGN_SIZE.x * 0.5, SIGN_SIZE.y)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_font_size_override("font_size", 28)
-	label.add_theme_color_override("font_color", COL_SIGN)
-	label.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.05, 0.9))
-	label.add_theme_constant_override("outline_size", 8)
-	label.material = _unshaded()
-	label.z_index = 5
-	label.modulate.a = 0.0
-	label.visible = not _clean
-	parent.add_child(label)
-	_signs[i] = label
+func _build_sign(_parent: Node, i: int, _origin: float) -> void:
+	var panel := Ui.prompt("", 28)
+	panel.modulate.a = 0.0
+	panel.visible = not _clean
+	_sign_layer.add_child(panel)
+	_signs[i] = panel
 
 
 func _build_miner() -> void:
@@ -706,33 +1030,84 @@ func _build_miner() -> void:
 func _build_camera() -> void:
 	_camera = Camera2D.new()
 	var bounds := map.bounds
-	_rig.set_bounds(Rect2(bounds.position.x - 1.5, bounds.position.y - 1.4,
-		bounds.size.x + 3.0, bounds.size.y + 2.9))
+	# In the real world the camera never shows past the outer walls.
+	var side := -1.5 if game_mode else 1.5
+	_rig.set_bounds(Rect2(bounds.position.x - side, bounds.position.y - 1.4,
+		bounds.size.x + side * 2.0, bounds.size.y + 2.9))
 	add_child(_camera)
 	_camera.make_current()
 
 
 func _build_hud() -> void:
+	_sign_layer = CanvasLayer.new()
+	_sign_layer.layer = 9
+	add_child(_sign_layer)
 	var layer := CanvasLayer.new()
 	layer.layer = 10   # above the backdrop's foreground motes
 	add_child(layer)
+	_overlay = ColorRect.new()
+	_overlay.color = Color(0, 0, 0, 0)
+	_overlay.size = Vector2(Units.VIEW_W_PX, Units.VIEW_H_PX)
+	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(_overlay)
 	_hud_version = _hud_label(layer, Vector2(28, 20), HORIZONTAL_ALIGNMENT_LEFT, 24)
 	_hud_stats = _hud_label(layer, Vector2(28, 20), HORIZONTAL_ALIGNMENT_RIGHT, 24)
-	_hud_bucket = _hud_label(layer, Vector2(28, 58), HORIZONTAL_ALIGNMENT_LEFT, 28)
-	_hud_bucket.add_theme_color_override("font_color", Color(1.0, 0.8, 0.5))
 	_hud_keys = _hud_label(layer, Vector2(28, Units.VIEW_H_PX - 56), HORIZONTAL_ALIGNMENT_CENTER, 22)
 	_hud_look = _hud_label(layer, Vector2(28, 58), HORIZONTAL_ALIGNMENT_RIGHT, 24)
 	_hud_look.add_theme_color_override("font_color", Color(1.0, 0.8, 0.5))
-	_toast = _hud_label(layer, Vector2(28, 210), HORIZONTAL_ALIGNMENT_CENTER, 34)
-	_toast.add_theme_color_override("font_color", Color(1.0, 0.86, 0.66))
+	# Ore: a chip in the corner with a small crystal.
+	_hud_chip = Ui.panel(Ui.INK, Ui.EDGE, 12, 18)
+	_hud_chip.position = Vector2(32, 30)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	_hud_chip.add_child(row)
+	var gem := OpeningSets.Paint.new()
+	gem.fn = func(c: CanvasItem) -> void:
+		c.draw_colored_polygon(PackedVector2Array([Vector2(16, 2), Vector2(30, 16), Vector2(16, 34), Vector2(2, 16)]), Color(1.0, 0.62, 0.25))
+		c.draw_colored_polygon(PackedVector2Array([Vector2(16, 2), Vector2(30, 16), Vector2(16, 16)]), Color(1.0, 0.86, 0.6))
+	var gem_box := Control.new()
+	gem_box.custom_minimum_size = Vector2(32, 36)
+	gem_box.add_child(gem)
+	row.add_child(gem_box)
+	_hud_bucket = Ui.heading("", 34)
+	_hud_bucket.add_theme_constant_override("outline_size", 0)
+	row.add_child(_hud_bucket)
+	layer.add_child(_hud_chip)
+	_hud_height = Ui.heading("", 40)
+	_hud_height.position = Vector2(Units.VIEW_W_PX - 360, 30)
+	_hud_height.size = Vector2(328, 48)
+	_hud_height.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	layer.add_child(_hud_height)
+	_toast = Ui.panel(Ui.INK, Ui.EDGE, 12, 20)
+	_toast_row = HBoxContainer.new()
+	_toast_row.add_theme_constant_override("separation", 10)
+	_toast.add_child(_toast_row)
 	_toast.modulate.a = 0.0
-	_end_card = _hud_label(layer, Vector2(28, 440), HORIZONTAL_ALIGNMENT_CENTER, 44)
-	_end_card.modulate.a = 0.0
+	layer.add_child(_toast)
+	_card_title = Ui.heading("", 110)
+	_card_title.position = Vector2(0, 300)
+	_card_title.size = Vector2(Units.VIEW_W_PX, 130)
+	_card_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_card_title.modulate.a = 0.0
+	layer.add_child(_card_title)
+	_card_sub = Ui.label("", 38, Ui.EMBER)
+	_card_sub.position = Vector2(0, 440)
+	_card_sub.size = Vector2(Units.VIEW_W_PX, 50)
+	_card_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_card_sub.modulate.a = 0.0
+	layer.add_child(_card_sub)
 	if game_mode:
 		_hud_stats.visible = false
 		_hud_look.visible = false
-		_hud_version.add_theme_font_size_override("font_size", 18)
-		_hud_version.modulate.a = 0.5
+		_hud_version.position = Vector2(28, Units.VIEW_H_PX - 40)
+		_hud_version.add_theme_font_size_override("font_size", 16)
+		_hud_version.modulate.a = 0.35
+		_hud_keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_hud_keys.position.y = Units.VIEW_H_PX - 44
+		_hud_keys.modulate.a = 0.5
+	else:
+		_hud_chip.position = Vector2(32, 64)
+		_hud_height.visible = false
 
 
 func _hud_label(parent: Node, at: Vector2, align: HorizontalAlignment, font_size: int) -> Label:
@@ -761,7 +1136,7 @@ func _refresh_text() -> void:
 	_hud_version.text = tr("VERSION_LINE" if game_mode else "PG_HUD_VERSION").format({
 		"version": ProjectSettings.get_setting("application/config/version", "dev"),
 	})
-	_hud_keys.text = tr("PG_HUD_KEYS").format(keys)
+	_hud_keys.text = tr("HUD_MENU").replace("[", "").replace("]", ":") if game_mode else tr("PG_HUD_KEYS").format(keys)
 	if _look != null:
 		var order := Look.order()
 		_hud_look.text = tr("PG_HUD_LOOK").format({
@@ -780,17 +1155,16 @@ func _refresh_signs() -> void:
 		"recall": Controls.key_label("recall"),
 	}
 	for i: int in _signs:
-		_signs[i].text = tr(str(map.signs[i]["key"])).format(keys)
+		Ui.fill_prompt((_signs[i] as Node).get_child(0) as HBoxContainer, tr(str(map.signs[i]["key"])).format(keys), 28)
 
 
 func _refresh_stats() -> void:
 	if _hud_bucket == null:
 		return
-	_hud_bucket.text = tr("PG_HUD_BUCKET").format({"count": sim.bucket})
-	if game_mode:
-		_hud_bucket.text = tr("HUD_QUARTZ").format({"n": sim.bucket})
-		_hud_bucket.visible = has_pick
-		_hud_bucket.position.y = 44
+	_hud_bucket.text = tr("HUD_QUARTZ").format({"n": sim.bucket})
+	_hud_chip.visible = has_pick and not _clean
+	_hud_chip.reset_size()
+	_hud_height.text = tr("HUD_HEIGHT").format({"n": int(maxf(sim.y, 0.0))})
 	if _hud_stats == null:
 		return
 	_hud_stats.text = tr("PG_HUD_STATS").format({
@@ -831,12 +1205,19 @@ func _read_dev_args() -> void:
 		elif arg == "--pg-clean":
 			# A picture of the world alone: no hints, no readouts.
 			_clean = true
-			for label: Label in _signs.values():
-				label.visible = false
-			for label: Label in [_hud_version, _hud_stats, _hud_keys, _hud_look, _hud_bucket]:
+			for panel: Control in _signs.values():
+				panel.visible = false
+			_hud_chip.visible = false
+			_hud_height.visible = false
+			for label: Label in [_hud_version, _hud_stats, _hud_keys, _hud_look]:
 				label.visible = false
 		elif arg.begins_with("--pg-input="):
 			_forced_input = int(arg.trim_prefix("--pg-input="))
+		elif arg == "--pg-menu":
+			get_tree().create_timer(1.2).timeout.connect(_toggle_menu)
+		elif arg == "--pg-soak":
+			_soak = true
+			_soak_rng.seed = 20261216
 		elif arg.begins_with("--pg-replay="):
 			_replay_path = arg.trim_prefix("--pg-replay=")
 		elif arg.begins_with("--pg-replay-steps="):
@@ -859,6 +1240,13 @@ func _read_dev_args() -> void:
 			_follow_origin()
 			_stream(true)
 			_place_camera()
+
+
+static func _additive() -> CanvasItemMaterial:
+	var m := CanvasItemMaterial.new()
+	m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	return m
 
 
 static func _unshaded() -> CanvasItemMaterial:

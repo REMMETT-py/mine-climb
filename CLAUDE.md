@@ -79,6 +79,8 @@ tools/ci/run_tests.sh                     # import + full GUT suite, headless
 tools/ci/screenshot.sh out.png 60 -- --lang=fr   # render and LOOK at the picture
 tools/ci/export.sh 0.1.0                  # Windows/Linux/macOS builds into dist/
 python3 tools/build_plan.py               # regenerate plan data + generated docs
+python3 tools/audio/make_sounds.py        # regenerate every sound (synthesized, D-043)
+tools/world/record_route.sh               # rebuild the world, re-record and fingerprint the route
 # Public Release: owner clicks Actions > "Release build" > "Run workflow" (D-018)
 ```
 
@@ -151,6 +153,10 @@ Before every push: `python3 tools/check_all.py && tools/ci/run_tests.sh`.
   rejects writes, and turning it off restores the exact prior snapshot.
 - **Lore is delivered by the world**: fragments of 60 words or fewer, bilingual,
   skippable, never required. No voice acting by default.
+- **The opening is a cutscene that cannot be skipped (Ruben, D-040).** It plays by itself.
+- **Online and accounts come at the very end (Ruben, D-040).** Until then: a local save, and Right Shift flight for everyone.
+- **Texts are short and plain (Ruben, D-040):** a key cap and a word or two per hint.
+- **Finish before adding (D-040):** look, motion, sound and interface of a part are brought to a showable standard, and checked in motion, before new content.
 - **No placeholder art, audio or text ships. No stubs or TODOs in a release.**
 
 ## 7. How to work a milestone

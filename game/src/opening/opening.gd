@@ -1,428 +1,550 @@
-class_name Opening
 extends Node2D
-## The opening (LORE.md section 6): the bunk, the white road, the Maw, the
-## descent with the first mining, the glint and the swing, the snap, the fall
-## through the whole cave, and waking at the bottom. Letterboxed, partly
-## interactive, skippable at any moment by holding any key or button.
-## Emits `finished` once, at the end or on skip.
+## The opening: a true cutscene. It plays by itself from the first frame to the
+## impact, cannot be skipped, and asks nothing of the player. Five scenes, all
+## built before the first frame is shown so no cut ever stalls:
+## the hut, the ice, the rim of the Maw, the descent to the ore, the fall.
+## Waking at the bottom happens in the real world (Playground.play_intro).
+## Development: `-- --opening-at=N` starts at scene N, `--speed=X` runs faster.
 
 signal finished
 
 const VIEW := Vector2(1920, 1080)
-const BAR := 118.0                  # letterbox height
-const SKIP_HOLD := 1.0              # seconds to hold for a skip
-const TYPE_RATE := 42.0             # subtitle letters per second
-const FALL_SECONDS := 42.0
-const FALL_FROM_M := 3900.0         # depth range shown during the fall (height above the floor)
-const PX_PER_M_FALL := 24.0         # the fall's wall scale: far more than real speed would show, less than real size
+const BAR := 150.0                  # letterbox height: subtitles sit on the lower bar
+const TYPE_RATE := 34.0             # subtitle letters per second
+const FALL_SECONDS := 15.0
+const FALL_FROM_DEPTH := 320.0
+const FALL_TO_DEPTH := 4050.0
+const PX_PER_M_FALL := 10.0
+const BAND := 1600.0
+const VOICE_RADIO := 0.86
+const VOICE_BOSS := 0.68
+const VOICE_YOU := 1.08
 
+var start_shot := 0
+var _stages: Array[Node2D] = []
+var _parts: Array[Dictionary] = []
 var _stage: Node2D
 var _camera: Camera2D
-var _ui: CanvasLayer
-var _place: Label
-var _speaker: Label
-var _line: Label
-var _hint: Label
-var _skip: Label
 var _fade: ColorRect
+var _caption: Label
+var _caption_rule: ColorRect
+var _name: Label
+var _line: Label
 var _depth: Label
-var _skip_held := 0.0
-var _done := false
-var _typing := ""
-var _typed := 0.0
-var _click: Vector2 = Vector2.INF   # last click, in stage coordinates, this frame
-var _mouse_down := false
+var _say_id := 0
+var _shake := 0.0
 var _biomes: Array = []
-var _miner: MinerView
-var _keys_down := 0
-var _bucket := 0
-
-## Development builds: `-- --opening-at=<shot>` starts at a later shot.
-var start_shot := 0
-## Tests and screenshots: every interaction answers itself after a moment.
-var autoplay := false
-var _auto_time := 0.0
-var _clicks_pending: Array[Vector2] = []
+var _steps := 0.0
 
 
 func _ready() -> void:
 	_biomes = (JSON.parse_string(FileAccess.get_file_as_string("res://data/biomes.json")) as Dictionary)["biomes"]
+	for arg in OS.get_cmdline_user_args():
+		if OS.is_debug_build() and arg.begins_with("--opening-at="):
+			start_shot = int(arg.trim_prefix("--opening-at="))
+		if OS.is_debug_build() and arg.begins_with("--speed="):
+			Engine.time_scale = float(arg.trim_prefix("--speed="))
 	_camera = Camera2D.new()
 	add_child(_camera)
 	_camera.make_current()
 	_build_ui()
-	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--opening-at=") and OS.is_debug_build():
-			start_shot = int(arg.trim_prefix("--opening-at="))
-		if arg == "--opening-auto" and OS.is_debug_build():
-			autoplay = true
+	# Every scene is built now, behind black.
+	for build: Callable in [_build_hut, _build_ice, _build_rim, _build_shaft, _build_fall]:
+		var stage := Node2D.new()
+		stage.visible = false
+		stage.process_mode = Node.PROCESS_MODE_DISABLED
+		add_child(stage)
+		move_child(stage, 0)
+		_stages.append(stage)
+		_parts.append(build.call(stage))
+		_show_layers(stage, false)
 	_run()
 
 
-# ------------------------------------------------------------------ the running order
-
 func _run() -> void:
-	await _fade_to(0.0, 1.2)
-	var shots: Array[Callable] = [_shot_bunk, _shot_road, _shot_maw, _shot_descent, _shot_glint, _shot_fall, _shot_wake]
+	var shots: Array[Callable] = [_shot_hut, _shot_ice, _shot_rim, _shot_shaft, _shot_fall]
 	for i in range(start_shot, shots.size()):
-		if _done:
-			return
+		_enter(i)
 		await shots[i].call()
-	_finish()
+	Sfx.stop_all_loops()
+	Engine.time_scale = 1.0
+	finished.emit()
 
 
-func _new_stage() -> Node2D:
+func _enter(i: int) -> void:
 	if _stage != null:
 		_stage.queue_free()
-	_stage = Node2D.new()
-	add_child(_stage)
-	move_child(_stage, 0)
+	_stage = _stages[i]
+	_stage.visible = true
+	_show_layers(_stage, true)
+	_stage.process_mode = Node.PROCESS_MODE_INHERIT
 	_camera.position = Vector2.ZERO
 	_camera.zoom = Vector2.ONE
-	_camera.rotation = 0.0
-	return _stage
+	_camera.offset = Vector2.ZERO
 
 
-func _shot_bunk() -> void:
-	var stage := _new_stage()
-	var gear := OpeningSets.bunk(stage)
-	_miner = MinerView.new()
-	_miner.position = Vector2(-20, 318)
-	_miner.has_helmet = false
-	_miner.has_pick = false
-	_miner.has_pack = false
-	_miner.facing = -1
-	_miner.scale = Vector2.ONE * 1.6
-	stage.add_child(_miner)
-	_show_place("OP_PLACE_BUNK")
-	await _wait(2.5)
-	await _say("OP_SPEAKER_HALDEN", "OP_HALDEN_MORNING", 4.5)
-	if _done:
-		return
-	_show_hint("OP_HINT_GEAR")
-	var nodes: Dictionary = gear["nodes"]
-	var left := ["helmet", "pick", "bucket"]
-	var pulse := 0.0
-	while not left.is_empty() and not _done:
-		pulse += get_process_delta_time()
-		for name: String in left:
-			(nodes[name] as Node2D).modulate = Color(1, 1, 1).lerp(Color(1.5, 1.35, 1.1), 0.5 + 0.5 * sin(pulse * 4.0))
-			if (gear[name] as Rect2).has_point(_click):
-				(nodes[name] as Node2D).visible = false
-				left.erase(name)
-				match name:
-					"helmet":
-						await _show_drawing()
-						_miner.has_helmet = true
-					"pick":
-						_miner.has_pick = true
-					"bucket":
-						_miner.has_pack = true
-				break
-		await get_tree().process_frame
-	_show_hint("")
+## Canvas layers ignore their parent's visibility, so a waiting scene hides its own.
+func _show_layers(stage: Node, shown: bool) -> void:
+	for child in stage.get_children():
+		if child is CanvasLayer:
+			(child as CanvasLayer).visible = shown
+
+
+func _process(delta: float) -> void:
+	_shake = maxf(0.0, _shake - delta * 14.0)
+	_camera.offset = Vector2(sin(Time.get_ticks_msec() * 0.09), cos(Time.get_ticks_msec() * 0.13)) * _shake
+
+
+# ------------------------------------------------------------------ 1. the hut
+
+func _miner(stage: Node2D, at: Vector2, size: float, geared := true) -> MinerView:
+	var m := MinerView.new()
+	m.position = at
+	m.scale = Vector2.ONE * size
+	m.has_helmet = geared
+	m.has_pick = geared
+	m.has_pack = false
+	m.aim_angle = -0.95
+	m.z_index = 3
+	stage.add_child(m)
+	return m
+
+
+func _build_hut(stage: Node2D) -> Dictionary:
+	var parts := OpeningSets.hut(stage)
+	var m := _miner(stage, Vector2(-452, 224), 2.4, false)
+	m.rotation = -PI * 0.5
+	parts["miner"] = m
+	return parts
+
+
+func _shot_hut() -> void:
+	var p: Dictionary = _parts[0]
+	var m: MinerView = p["miner"]
+	Sfx.loop("wind", 0.25)
+	_camera.position = Vector2(-330, 20)
+	_camera.zoom = Vector2.ONE * 1.35
+	var cam := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	cam.tween_property(_camera, "zoom", Vector2.ONE, 5.0)
+	cam.parallel().tween_property(_camera, "position", Vector2.ZERO, 5.0)
+	await _fade_to(0.0, 1.6)
+	_show_caption("OP_CAP_CAMP")
+	await _wait(1.6)
+	(p["radio_lamp"] as Node).set_meta("on", true)
+	await _say("OP_NAME_RADIO", "OP_L_WAKE", VOICE_RADIO, true)
+	(p["radio_lamp"] as Node).set_meta("on", false)
+	# Up and out of bed.
+	var blanket: Node2D = p["blanket"]
+	var up := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	up.tween_property(blanket, "position", Vector2(-70, 44), 0.7)
+	up.parallel().tween_property(blanket, "scale", Vector2(0.75, 1.0), 0.7)
+	up.tween_property(m, "rotation", -0.9, 0.7)
+	up.tween_interval(0.35)
+	up.tween_property(m, "rotation", 0.0, 0.7)
+	up.parallel().tween_property(m, "position", Vector2(-360, OpeningSets.HUT_FLOOR), 0.7)
+	await up.finished
+	Sfx.play("step_a")
+	await _wait(0.3)
+	# Helmet.
+	await _walk(m, 400.0, 300.0)
+	var helmet: Node2D = p["helmet"]
+	var lift := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	lift.tween_property(helmet, "position", m.position + Vector2(8, -128.0 * 2.4), 0.45)
+	await lift.finished
+	helmet.visible = false
+	m.has_helmet = true
+	m.queue_redraw()
+	Sfx.play("pickup", 0.6)
+	await _wait(0.35)
+	# Lou's drawing: the reason to come back.
+	await _walk(m, 520.0, 200.0)
+	m.facing = 1
+	var look := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	look.tween_property(_camera, "position", Vector2(500, -120), 1.2)
+	look.parallel().tween_property(_camera, "zoom", Vector2.ONE * 1.7, 1.2)
 	await _wait(1.0)
-	await _fade_to(1.0, 0.8)
+	await _say("OP_NAME_YOU", "OP_L_LOU", VOICE_YOU)
+	var back := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	back.tween_property(_camera, "position", Vector2(120, 0), 1.2)
+	back.parallel().tween_property(_camera, "zoom", Vector2.ONE, 1.2)
+	# Pickaxe.
+	await _walk(m, 620.0, 240.0)
+	(p["pick"] as Node2D).visible = false
+	m.has_pick = true
+	m.queue_redraw()
+	Sfx.play("clink", 0.35, 0.7)
+	await _wait(0.4)
+	# The door, and the cold.
+	_walk(m, 930.0, 260.0)
+	await _wait(0.5)
+	var open := create_tween()
+	open.tween_property(p["day"], "modulate:a", 1.0, 0.5)
+	open.parallel().tween_property(p["day_glow"], "modulate:a", 0.55, 0.8)
+	Sfx.loop("wind", 0.7)
+	await _wait(1.0)
+	await _fade_to(1.0, 0.9)
 
 
-func _show_drawing() -> void:
-	var holder := Node2D.new()
-	holder.position = _camera.position
-	holder.z_index = 20
-	_stage.add_child(holder)
-	OpeningSets.rect(holder, Rect2(-VIEW, VIEW * 2.0), Color(0, 0, 0, 0.7))
-	OpeningSets.drawing(holder)
-	holder.modulate.a = 0.0
-	var t := create_tween()
-	t.tween_property(holder, "modulate:a", 1.0, 0.5)
-	await _say("", "OP_DRAWING", 3.5)
-	t = create_tween()
-	t.tween_property(holder, "modulate:a", 0.0, 0.5)
-	await t.finished
-	holder.queue_free()
-
-
-func _shot_road() -> void:
-	var stage := _new_stage()
-	var length := 5200.0
-	var parts := OpeningSets.road(stage, length)
-	var cats: Array[Node2D] = [
-		OpeningSets.snowcat(stage, Vector2(-300, 330), Color(0.85, 0.32, 0.18)),
-		OpeningSets.snowcat(stage, Vector2(-760, 380), Color(0.92, 0.62, 0.2)),
-	]
-	var snow := _snow(stage)
-	_camera.position = Vector2(-200, 0)
-	await _fade_to(0.0, 1.0)
-	var drive := func(delta: float) -> void:
-		for cat in cats:
-			cat.position.x += 230.0 * delta
-		_camera.position.x = cats[0].position.x + 300.0
-		snow.position.x = _camera.position.x
-	var lines := [["OP_SPEAKER_INES", "OP_INES_BREATHES"], ["OP_SPEAKER_TOMAS", "OP_TOMAS_SIGHS"],
-		["OP_SPEAKER_CREW", "OP_CREW_SURVEY"], ["OP_SPEAKER_INES", "OP_INES_ALL"]]
-	for entry: Array in lines:
-		await _say(entry[0], entry[1], 3.2, drive)
-		if _done:
-			return
-	await _during(1.5, drive)
-	# The horizon opens: the Maw, black and silent in the ice.
-	var maw: Node2D = parts["maw"]
-	var t := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	t.tween_property(_camera, "position", maw.position + Vector2(0, -60), 4.0)
-	t.parallel().tween_property(_camera, "zoom", Vector2.ONE * 1.25, 4.0)
-	await _during(4.0, Callable())
-	_show_place("OP_PLACE_MAW")
-	await _wait(3.5)
-	await _fade_to(1.0, 0.8)
-
-
-func _shot_maw() -> void:
-	var stage := _new_stage()
-	var parts := OpeningSets.camp(stage)
-	OpeningSets.person(stage, Vector2(-640, 160), Color(0.2, 0.36, 0.6), 1.0, 1.15)        # Bram
-	OpeningSets.person(stage, Vector2(-860, 160), Color(0.75, 0.25, 0.3), 1.0)              # Inès
-	OpeningSets.person(stage, Vector2(-760, 160), Color(0.36, 0.5, 0.3), -1.0, 1.05)        # Tomas
-	_miner = MinerView.new()
-	_miner.position = Vector2(-150, 160)
-	_miner.facing = -1
-	_miner.scale = Vector2.ONE * 1.15
-	stage.add_child(_miner)
-	_snow(stage).position = Vector2.ZERO
-	await _fade_to(0.0, 1.0)
-	await _say("OP_SPEAKER_BRAM", "OP_BRAM_CONTRACT", 5.0)
-	if _done:
-		return
-	_show_hint("OP_HINT_CABLE")
-	var cable: Rect2 = parts["cable"]
-	while not cable.has_point(_click) and not _done:
+## Walks a miner to x at a speed in pixels per second, with footsteps.
+func _walk(m: MinerView, to_x: float, speed: float) -> void:
+	m.mode = PlayerSim.Mode.GROUND
+	var dir := signf(to_x - m.position.x)
+	m.facing = int(dir)
+	m.aim_angle = -0.95 if dir > 0.0 else PI + 0.95
+	while absf(to_x - m.position.x) > 1.0 and is_instance_valid(m):
+		var delta := get_process_delta_time()
+		var move := minf(speed * delta, absf(to_x - m.position.x))
+		m.position.x += dir * move
+		m.speed_x = dir * 3.0
+		m.advance(delta, move / (Units.PX_PER_M * m.scale.x))
+		_steps += move / (Units.PX_PER_M * m.scale.x)
+		if _steps > 0.75:
+			_steps = 0.0
+			Sfx.play("step_a" if randi() % 2 == 0 else "step_b", 0.8)
 		await get_tree().process_frame
-	_show_hint("")
-	# Close in on the cable: one strand a shade off, and the drum behind it.
-	var t := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	t.tween_property(_camera, "position", Vector2(-250, -40), 1.4)
-	t.parallel().tween_property(_camera, "zoom", Vector2.ONE * 2.0, 1.4)
-	var strand := OpeningSets.line(stage, PackedVector2Array([Vector2(-380, 64), Vector2(-60, -79)]), Color(0.66, 0.58, 0.42), 2.0, 3)
-	strand.modulate.a = 0.0
-	create_tween().tween_property(strand, "modulate:a", 1.0, 1.0)
-	await _say("", "OP_CABLE_STRAND", 3.0)
-	await _say("OP_SPEAKER_BRAM", "OP_BRAM_DYE", 4.0)
-	await _wait(1.6)   # the drum behind him reads K-7; nobody points at it
-	await _fade_to(1.0, 0.8)
+	if is_instance_valid(m):
+		m.speed_x = 0.0
+		m.advance(0.016, 0.0)
 
 
-func _shot_descent() -> void:
-	var stage := _new_stage()
-	var height := 3600.0
-	var veins := OpeningSets.shaft_wall(stage, height)
+# ------------------------------------------------------------------ 2. the ice
+
+const ICE_LENGTH := 3400.0
+
+func _build_ice(stage: Node2D) -> Dictionary:
+	var parts := OpeningSets.ice(stage, ICE_LENGTH)
+	parts["cat"] = OpeningSets.snowcat(stage, Vector2(-700, OpeningSets.ICE_Y + 120))
+	parts["snow"] = OpeningSets.snow(stage, 260, 620.0)
+	return parts
+
+
+func _shot_ice() -> void:
+	var p: Dictionary = _parts[1]
+	var cat: Node2D = p["cat"]
+	var snow: Node2D = p["snow"]
+	var maw: Vector2 = p["maw"]
+	Sfx.loop("engine", 0.45)
+	Sfx.loop("wind", 0.6)
+	var ahead := 0.0
+	var drive := func(delta: float) -> void:
+		cat.position.x += 300.0 * delta
+		_camera.position = Vector2(cat.position.x + 260.0 + ahead, -40.0)
+		snow.position = _camera.position
+	drive.call(0.0)
+	_fade_to(0.0, 1.0)
+	await _during(4.0, drive)
+	# The camera runs ahead: the hole comes into view.
+	_show_caption("OP_CAP_MAW")
+	var reach := maw.x - 520.0 - (cat.position.x + 260.0 + 300.0 * 5.5)
+	var t := 0.0
+	while t < 5.5:
+		var delta := get_process_delta_time()
+		t += delta
+		var k := clampf(t / 3.5, 0.0, 1.0)
+		ahead = reach * k * k * (3.0 - 2.0 * k) * (t / 5.5)
+		drive.call(delta)
+		await get_tree().process_frame
+	_fade_to(1.0, 0.9)
+	await _during(0.9, drive)
+	Sfx.stop_loop("engine")
+
+
+# ------------------------------------------------------------------ 3. the rim
+
+func _build_rim(stage: Node2D) -> Dictionary:
+	var parts := OpeningSets.rim(stage)
+	var y := OpeningSets.RIM_Y
+	var boss := _miner(stage, Vector2(-250, y), 1.5, false)
+	boss.jacket = Color(0.22, 0.38, 0.66)
+	boss.helmet = Color(0.92, 0.92, 0.9)
+	boss.has_helmet = true
+	boss.facing = -1
+	boss.aim_angle = PI
+	var op := _miner(stage, Vector2(-430, y), 1.5, false)
+	op.jacket = Color(0.3, 0.52, 0.32)
+	op.has_helmet = true
+	op.aim_angle = 0.0
+	parts["miner"] = _miner(stage, Vector2(-1000, y), 1.5)
+	parts["boss"] = boss
+	parts["snow"] = OpeningSets.snow(stage, 200, 520.0)
+	parts["clip"] = OpeningSets.glow(stage, Vector2.ZERO, 60.0, Color(1.0, 0.9, 0.6, 0.0), 6)
+	return parts
+
+
+func _shot_rim() -> void:
+	var p: Dictionary = _parts[2]
+	var m: MinerView = p["miner"]
+	var boss: MinerView = p["boss"]
+	var cable: Line2D = p["cable"]
+	var y := OpeningSets.RIM_Y
+	Sfx.loop("wind", 0.65)
+	_camera.position = Vector2(-300, -80)
+	_fade_to(0.0, 1.0)
+	await _walk(m, -120.0, 330.0)
+	boss.facing = 1
+	boss.aim_angle = 0.0
+	boss.advance(0.016, 0.0)
+	await _say("OP_NAME_BOSS", "OP_L_PAY", VOICE_BOSS)
+	# Out along the gangway to the cable.
+	var pan := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	pan.tween_property(_camera, "position", Vector2(60, -80), 2.4)
+	await _walk(m, OpeningSets.RIM_CABLE_X - 54.0, 300.0)
+	var chest := Vector2(OpeningSets.RIM_CABLE_X, y - 150.0)
+	var drop := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	drop.tween_method(func(v: float) -> void: cable.points = PackedVector2Array([OpeningSets.RIM_PULLEY, Vector2(OpeningSets.RIM_CABLE_X, v)]), y - 250.0, chest.y, 0.8)
+	await drop.finished
+	# Clipped on.
+	Sfx.play("clink", 0.7, 0.8)
+	var clip: Sprite2D = p["clip"]
+	clip.position = chest
+	clip.modulate.a = 0.9
+	create_tween().tween_property(clip, "modulate:a", 0.0, 0.6)
+	await _wait(0.4)
+	await _say("OP_NAME_RADIO", "OP_L_LOWER", VOICE_RADIO, true)
+	# Off the edge and down into the dark.
+	m.mode = PlayerSim.Mode.AIR
+	m.aim_angle = -0.5
+	var swing := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	swing.tween_property(m, "position", Vector2(OpeningSets.RIM_CABLE_X, y + 6.0), 0.8)
+	Sfx.loop("winch", 0.5)
+	await swing.finished
+	var speed := 0.0
+	var t := 0.0
+	_fade_to(1.0, 3.6)
+	while t < 3.6:
+		var delta := get_process_delta_time()
+		t += delta
+		speed = minf(speed + 160.0 * delta, 200.0)
+		m.position.y += speed * delta
+		m.speed_y = -1.0
+		m.advance(delta, 0.0)
+		cable.points = PackedVector2Array([OpeningSets.RIM_PULLEY, m.position + Vector2(0, -150)])
+		_camera.position.y = lerpf(_camera.position.y, m.position.y - 220.0, 1.0 - exp(-2.0 * delta))
+		await get_tree().process_frame
+
+
+# ------------------------------------------------------------------ 4. the shaft
+
+const ORE_Y := 2500.0
+const CABLE_X := 30.0
+
+func _build_shaft(stage: Node2D) -> Dictionary:
+	var parts := OpeningSets.shaft(stage, 3200.0, ORE_Y)
 	var views: Array[VeinView] = []
-	for at in veins:
+	for at: Vector2 in parts["veins"]:
 		var v := VeinView.new()
 		v.position = at
 		v.z_index = 2
 		stage.add_child(v)
-		v.setup(0.45, 2, 900 + views.size(), Backdrop.soft_dot(128))
+		v.setup(0.5, 2, 900 + views.size(), Backdrop.soft_dot(128))
 		views.append(v)
-	var cable := OpeningSets.line(stage, PackedVector2Array([Vector2(160, -2000), Vector2(160, 0)]), Color(0.6, 0.6, 0.64), 4.0, 1)
-	_miner = MinerView.new()
-	_miner.mode = PlayerSim.Mode.HOOK
-	_miner.rope = Vector2(0, -400)
-	_miner.facing = 1
-	stage.add_child(_miner)
-	var lamp := OpeningSets.glow(stage, Vector2.ZERO, 260.0, Color(1.0, 0.85, 0.6, 0.25), 1)
-	var y := 0.0
-	var said := 0
-	_show_hint("OP_HINT_MINE")
-	var swing_t := 0.0
-	await _fade_to(0.0, 1.0)
-	_say("OP_SPEAKER_HALDEN", "OP_HALDEN_LOWERING", 3.5)
-	while y < height and not _done:
-		var delta := get_process_delta_time()
-		y += 150.0 * delta
-		_miner.position = Vector2(160, y)
-		cable.points = PackedVector2Array([Vector2(160, y - 2400), Vector2(160, y - 120)])
-		lamp.position = _miner.position + Vector2(20, -110)
-		_camera.position = Vector2(220, y - 80)
-		# Aim at the mouse and strike a vein in reach with a click.
-		var mouse := get_global_mouse_position()
-		var shoulder := _miner.position + Vector2(0, -106)
-		_miner.mode = PlayerSim.Mode.AIR
-		_miner.aim_angle = atan2(-(mouse.y - shoulder.y), mouse.x - shoulder.x)
-		_miner.advance(delta, 0.0)
-		if swing_t > 0.0:
-			swing_t = maxf(0.0, swing_t - delta)
-			_miner.swing = 1.0 - swing_t / 0.35
-		else:
-			_miner.swing = -1.0
-		if _click != Vector2.INF and swing_t == 0.0:
-			swing_t = 0.35
-			for v in views:
-				if v.hits_left > 0 and v.position.distance_to(shoulder) < 200.0:
-					v.on_struck(v.hits_left - 1)
-					if v.hits_left == 0:
-						_bucket += 1
-		for v in views:
-			v.nearness = clampf(1.0 - (v.position.distance_to(shoulder) - 80.0) / 300.0, 0.0, 1.0)
-		for child in stage.get_children():
-			if child.has_meta("thread"):
-				var near := absf((child as Line2D).points[0].y - y)
-				(child as Line2D).default_color.a = clampf(1.0 - near / 500.0, 0.2, 0.95)
-		if said == 0 and y > height * 0.45:
-			said = 1
-			_say("OP_SPEAKER_HALDEN", "OP_HALDEN_200", 2.5)
-		elif said == 1 and y > height * 0.75:
-			said = 2
-			_say("OP_SPEAKER_HALDEN", "OP_HALDEN_300", 4.5)
-		await get_tree().process_frame
-	_show_hint("")
-	await _fade_to(1.0, 0.6)
+	parts["views"] = views
+	parts["cable"] = OpeningSets.line(stage, PackedVector2Array([Vector2(CABLE_X, -2000), Vector2(CABLE_X, 0)]), Color(0.62, 0.62, 0.68), 5.0, 1)
+	parts["miner"] = _miner(stage, Vector2(CABLE_X, -300), 1.6)
+	parts["lamp"] = OpeningSets.glow(stage, Vector2.ZERO, 300.0, Color(1.0, 0.85, 0.6, 0.22), 1)
+	parts["fray"] = OpeningSets.paint(stage, func(c: CanvasItem) -> void:
+		for i in 5:
+			c.draw_line(Vector2.ZERO, Vector2.from_angle(-PI * 0.5 + (i - 2) * 0.55) * 22.0, Color(0.95, 0.95, 1.0), 2.0)
+	, 4)
+	(parts["fray"] as Node2D).visible = false
+	var sparks := CPUParticles2D.new()
+	sparks.emitting = false
+	sparks.one_shot = true
+	sparks.explosiveness = 0.95
+	sparks.amount = 46
+	sparks.lifetime = 0.8
+	sparks.direction = Vector2(-1, -0.4)
+	sparks.spread = 70.0
+	sparks.initial_velocity_min = 180.0
+	sparks.initial_velocity_max = 620.0
+	sparks.gravity = Vector2(0, 900)
+	sparks.scale_amount_min = 3.0
+	sparks.scale_amount_max = 7.0
+	sparks.color = Color(1.0, 0.8, 0.45)
+	sparks.z_index = 5
+	stage.add_child(sparks)
+	parts["sparks"] = sparks
+	return parts
 
 
-func _shot_glint() -> void:
-	var stage := _new_stage()
-	OpeningSets.shaft_wall(stage, 1600.0)
-	var anchor := Vector2(160, -900)
-	var rope_len := 900.0
-	var glint := OpeningSets.glow(stage, Vector2(1100, 40), 220.0, Color(1.0, 0.7, 0.35, 0.8), 2)
-	OpeningSets.poly(stage, OpeningSets._circle(Vector2(1100, 40), 34.0, 7), Color(1.0, 0.86, 0.6), 3)
-	var cable := OpeningSets.line(stage, PackedVector2Array([anchor, anchor + Vector2(0, rope_len)]), Color(0.6, 0.6, 0.64), 4.0, 1)
-	_miner = MinerView.new()
-	_miner.mode = PlayerSim.Mode.HOOK
-	stage.add_child(_miner)
-	_camera.position = Vector2(420, -40)
-	var angle := 0.0
-	var amp := 0.0
-	var phase := 0.0
-	await _fade_to(0.0, 0.8)
-	_show_hint("OP_HINT_GLINT")
-	var swings := 0.0
-	var snapped := false
-	while not snapped and not _done:
-		var delta := get_process_delta_time()
-		glint.modulate.a = 0.6 + 0.3 * sin(Time.get_ticks_msec() * 0.003)
-		# Holding the button swings toward the glint, like the hooks later on.
-		if _mouse_down:
-			amp = minf(amp + 0.16 * delta, 0.62)
-			_show_hint("")
-		phase += delta * TAU / 2.6
-		angle = amp * sin(phase)
-		if amp >= 0.6:
-			swings += delta
-		var grip := anchor + Vector2(sin(angle), cos(angle)) * rope_len
-		_miner.position = grip - MinerView.GRIP.rotated(0.0)
-		_miner.rope = anchor - grip
-		_miner.speed_x = cos(phase) * amp * 8.0
-		_miner.advance(delta, 0.0)
-		cable.points = PackedVector2Array([anchor, grip])
-		# At the top of a full swing toward the glint: the creak, the snap.
-		if swings > 2.4 and sin(phase) > 0.98:
-			snapped = true
-		await get_tree().process_frame
-	if _done:
-		return
-	cable.points = PackedVector2Array([anchor, anchor + (cable.points[1] - anchor) * 0.35])
-	_miner.mode = PlayerSim.Mode.AIR
-	# One second with no sound at all, the world holding still.
-	await _wait(1.2)
-	await _fade_to(1.0, 0.25)
-
-
-func _shot_fall() -> void:
-	var stage := _new_stage()
-	var walls := Node2D.new()
-	stage.add_child(walls)
-	_miner = MinerView.new()
-	_miner.mode = PlayerSim.Mode.AIR
-	_miner.speed_y = -12.0
-	stage.add_child(_miner)
-	var band := 1600.0
-	var built := {}
-	var t := 0.0
-	var drift := 0.0
-	await _fade_to(0.0, 0.4)
-	_show_hint("OP_HINT_FALL")
+func _shot_shaft() -> void:
+	var p: Dictionary = _parts[3]
+	var m: MinerView = p["miner"]
+	var cable: Line2D = p["cable"]
+	var lamp: Sprite2D = p["lamp"]
+	var views: Array[VeinView] = p["views"]
+	var halo: Sprite2D = p["halo"]
+	var stop_y := ORE_Y + 120.0
+	Sfx.stop_loop("wind")
+	Sfx.loop("cave", 0.5)
+	Sfx.loop("winch", 0.45)
+	m.mode = PlayerSim.Mode.AIR
+	m.aim_angle = -0.5
+	m.facing = 1
 	_depth.visible = true
-	while t < FALL_SECONDS and not _done:
+	var place := func(delta: float) -> void:
+		m.advance(delta, 0.0)
+		cable.points = PackedVector2Array([Vector2(CABLE_X, m.position.y - 2600.0), m.position + Vector2(0, -160)])
+		lamp.position = m.position + Vector2(26, -190)
+		_camera.position = Vector2(150, m.position.y - 150.0)
+		for v in views:
+			v.nearness = clampf(1.0 - (v.position.distance_to(m.position + Vector2(0, -150)) - 120.0) / 500.0, 0.0, 1.0)
+		_depth.text = "- " + tr("OP_DEPTH").format({"metres": "%d" % int(remap(m.position.y, -300.0, stop_y, 40.0, 320.0))})
+	place.call(0.0)
+	_fade_to(0.0, 1.2)
+	var said := 0
+	while m.position.y < stop_y:
 		var delta := get_process_delta_time()
-		t += delta
-		if t > 4.0:
-			_show_hint("")
-		# Height above the floor: slow at first, a long fast middle, easing at the end.
-		var p := t / FALL_SECONDS
-		var eased := p * p * (3.0 - 2.0 * p)
-		var height_m := FALL_FROM_M * (1.0 - eased)
-		var y := (FALL_FROM_M - height_m) * PX_PER_M_FALL
-		# Steer a little toward the mouse, never into the walls.
-		var mouse_x := get_viewport().get_mouse_position().x - VIEW.x * 0.5
-		drift = lerpf(drift, clampf(mouse_x * 0.4, -260.0, 260.0), 1.0 - exp(-1.5 * delta))
-		_miner.position = Vector2(drift, y)
-		_miner.rotation = sin(t * 0.9) * 0.5
-		_miner.advance(delta, 0.0)
-		_camera.position = Vector2(drift * 0.4, y - 80.0)
-		_depth.text = tr("OP_DEPTH").format({"metres": "%d" % int(height_m)})
-		# Walls streamed in bands around the camera, tinted by the biome at that depth.
-		var first := int((y - 1400.0) / band)
-		for k in range(first, first + 3):
-			if built.has(k):
-				continue
-			var holder := Node2D.new()
-			walls.add_child(holder)
-			var at_m := FALL_FROM_M - k * band / PX_PER_M_FALL
-			var biome := _biome_at(at_m)
-			OpeningSets.fall_band(holder, k * band, band, biome, -1.0, 500 + k)
-			OpeningSets.fall_band(holder, k * band, band, biome, 1.0, 900 + k)
-			built[k] = holder
-		for k: int in built.keys():
-			if k < first - 1:
-				(built[k] as Node).queue_free()
-				built.erase(k)
+		var left := stop_y - m.position.y
+		m.position.y += clampf(left * 1.1 + 20.0, 20.0, 250.0) * delta
+		m.speed_y = -1.0
+		place.call(delta)
+		if said == 0 and m.position.y > 500.0:
+			said = 1
+			_say("OP_NAME_RADIO", "OP_L_CHECK", VOICE_RADIO, true)
+		elif said == 1 and m.position.y > stop_y - 620.0:
+			said = 2
+			_say("OP_NAME_YOU", "OP_L_STOP", VOICE_YOU)
 		await get_tree().process_frame
-	_depth.visible = false
-	_show_hint("")
-	# Impact: no flash. Black, and a long quiet.
+	Sfx.stop_loop("winch")
+	m.speed_y = 0.0
+	# Closer: the miner, the ore, the cable above.
+	var push := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	push.tween_property(_camera, "position", Vector2(150, stop_y - 190.0), 1.6)
+	push.parallel().tween_property(_camera, "zoom", Vector2.ONE * 1.3, 1.6)
+	var aim := create_tween().set_trans(Tween.TRANS_SINE)
+	aim.tween_property(m, "aim_angle", 0.25, 0.8)
+	await _during(1.9, func(delta: float) -> void: m.advance(delta, 0.0))
+	var fray: Node2D = p["fray"]
+	fray.position = Vector2(CABLE_X, stop_y - 470.0)
+	for hit in 3:
+		# The swing, then the strike.
+		var t := 0.0
+		var struck := false
+		while t < 0.34:
+			t += get_process_delta_time()
+			m.swing = clampf(t / 0.34, 0.0, 1.0)
+			m.advance(get_process_delta_time(), 0.0)
+			if not struck and t > 0.2:
+				struck = true
+				Sfx.play(["chime_a", "chime_b", "chime_c"][hit], 1.0, 1.0, 0.0)
+				Sfx.play("clink", 0.7)
+				(p["sparks"] as CPUParticles2D).position = Vector2(OpeningSets.SHAFT_WALL_X - 60, ORE_Y - 20)
+				(p["sparks"] as CPUParticles2D).restart()
+				halo.modulate.a = 1.0
+				create_tween().tween_property(halo, "modulate:a", 0.55, 0.5)
+				_shake = 6.0 + hit * 5.0
+			await get_tree().process_frame
+		m.swing = -1.0
+		m.advance(0.016, 0.0)
+		if hit == 0:
+			await _wait(0.55)
+		elif hit == 1:
+			# The cable complains.
+			Sfx.play("creak", 1.0, 1.0, 0.0)
+			fray.visible = true
+			var jolt := create_tween()
+			jolt.tween_property(m, "position:y", stop_y + 16.0, 0.08)
+			jolt.tween_property(m, "position:y", stop_y + 8.0, 0.3)
+			_shake = 10.0
+			await _during(0.5, func(delta: float) -> void: place.call(delta); _camera.position = Vector2(150, stop_y - 190.0))
+			await _say("OP_NAME_RADIO", "OP_L_CABLE", VOICE_RADIO, true, 0.5)
+		else:
+			await _wait(0.3)
+	# Snap. One held breath, then gone.
+	Sfx.stop_all_loops()
+	Sfx.play("snap", 1.0, 1.0, 0.0)
+	_shake = 22.0
+	cable.points = PackedVector2Array([Vector2(CABLE_X, stop_y - 2600.0), fray.position + Vector2(0, -60)])
+	fray.position += Vector2(0, -60)
+	var tail := OpeningSets.line(_stage, PackedVector2Array([m.position + Vector2(0, -160), fray.position + Vector2(0, 80)]), Color(0.62, 0.62, 0.68), 5.0, 1)
+	await _wait(0.75)
+	_say("OP_NAME_RADIO", "OP_L_HELLO", VOICE_RADIO, true, 1.0)
+	Sfx.loop("fall", 0.5)
+	var speed := 0.0
+	var t2 := 0.0
+	while t2 < 1.3:
+		var delta := get_process_delta_time()
+		t2 += delta
+		speed += 2600.0 * delta
+		m.position.y += speed * delta
+		m.rotation += delta * 1.4
+		m.speed_y = -10.0
+		m.advance(delta, 0.0)
+		tail.points = PackedVector2Array([m.position + Vector2(0, -160).rotated(m.rotation), m.position + Vector2(40, -420)])
+		lamp.position = m.position + Vector2(26, -190)
+		if t2 > 0.8:
+			_fade.color.a = clampf((t2 - 0.8) / 0.4, 0.0, 1.0)
+		await get_tree().process_frame
 	_fade.color.a = 1.0
 
 
-func _shot_wake() -> void:
-	var stage := _new_stage()
-	OpeningSets.rect(stage, Rect2(-VIEW * 2.0, VIEW * 4.0), Color(0.02, 0.015, 0.02))
-	# The ash bed, a little warm light, and far above, the speck.
-	OpeningSets.poly(stage, PackedVector2Array([Vector2(-1200, 300), Vector2(1200, 300), Vector2(1200, 900), Vector2(-1200, 900)]), Color(0.2, 0.13, 0.13))
-	OpeningSets.line(stage, PackedVector2Array([Vector2(-1200, 300), Vector2(1200, 300)]), Color(0.55, 0.32, 0.24), 4.0)
-	var speck := OpeningSets.poly(stage, OpeningSets._circle(Vector2(0, -2600), 3.0, 8), Color(1.0, 1.0, 0.95))
-	OpeningSets.glow(stage, speck.polygon[0] - Vector2(3, 0), 18.0, Color(1, 1, 0.9, 0.5))
-	var lamp := OpeningSets.glow(stage, Vector2(30, 240), 320.0, Color(1.0, 0.75, 0.45, 0.0), 1)
-	_miner = MinerView.new()
-	_miner.position = Vector2(0, 300)
-	_miner.rotation = -PI * 0.5
-	stage.add_child(_miner)
-	_camera.position = Vector2(0, 200)
-	await _wait(2.5)
-	await _fade_to(0.0, 2.0)
-	var t := create_tween()
-	t.tween_property(lamp, "modulate:a", 0.5, 1.5)
-	await _wait(1.6)
-	var stand := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	stand.tween_property(_miner, "rotation", 0.0, 1.4)
-	await _wait(1.6)
-	# Look up: the speck of daylight, four kilometres away.
-	var up := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	up.tween_property(_camera, "position", Vector2(0, -2400), 5.0)
-	await _wait(2.0)
-	await _say("", "OP_WAKE", 4.0)
-	await _title_card()
+# ------------------------------------------------------------------ 5. the fall
+
+func _build_fall(stage: Node2D) -> Dictionary:
+	var total := (FALL_TO_DEPTH - FALL_FROM_DEPTH) * PX_PER_M_FALL
+	OpeningSets.paint(stage, func(c: CanvasItem) -> void:
+		c.draw_rect(Rect2(-3000, -2000, 6000, total + 4000), Color(0.015, 0.012, 0.02))
+	, -5)
+	for k in range(-1, int(total / BAND) + 2):
+		var depth := FALL_FROM_DEPTH + k * BAND / PX_PER_M_FALL
+		var biome := _biome_at(FALL_TO_DEPTH - depth)
+		var next := _biome_at(FALL_TO_DEPTH - depth - BAND / PX_PER_M_FALL)
+		OpeningSets.fall_band(stage, k * BAND, BAND, biome, next, -1.0, 500 + k)
+		OpeningSets.fall_band(stage, k * BAND, BAND, biome, next, 1.0, 900 + k)
+	var m := _miner(stage, Vector2.ZERO, 1.5)
+	m.mode = PlayerSim.Mode.AIR
+	var streaks := CPUParticles2D.new()
+	streaks.amount = 70
+	streaks.lifetime = 0.5
+	streaks.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	streaks.emission_rect_extents = Vector2(900, 60)
+	streaks.direction = Vector2(0, -1)
+	streaks.spread = 2.0
+	streaks.gravity = Vector2.ZERO
+	streaks.initial_velocity_min = 2400.0
+	streaks.initial_velocity_max = 3800.0
+	streaks.scale_amount_min = 2.0
+	streaks.scale_amount_max = 4.0
+	streaks.color = Color(1, 1, 1, 0.22)
+	streaks.z_index = 6
+	stage.add_child(streaks)
+	return {"miner": m, "streaks": streaks, "lamp": OpeningSets.glow(stage, Vector2.ZERO, 260.0, Color(1.0, 0.85, 0.6, 0.2), 4)}
 
 
-func _title_card() -> void:
-	var b: Dictionary = _biomes[0]
-	var lang := Loc.get_language()
-	_place.text = "%s\n%s" % [str(b["name_" + lang]), str(b["title_card_" + lang])]
-	_place.add_theme_font_size_override("font_size", 46)
-	_place.modulate.a = 0.0
-	var t := create_tween()
-	t.tween_property(_place, "modulate:a", 1.0, 1.5)
-	t.tween_interval(3.0)
-	t.tween_property(_place, "modulate:a", 0.0, 1.5)
-	await _wait(6.2)
+func _shot_fall() -> void:
+	var p: Dictionary = _parts[4]
+	var m: MinerView = p["miner"]
+	Sfx.loop("fall", 0.85)
+	_depth.visible = true
+	_fade_to(0.0, 0.5)
+	var t := 0.0
+	while t < FALL_SECONDS:
+		var delta := get_process_delta_time()
+		t += delta
+		var k := t / FALL_SECONDS
+		var depth := lerpf(FALL_FROM_DEPTH, FALL_TO_DEPTH, k * k * (3.0 - 2.0 * k) * 0.35 + k * 0.65)
+		var y := (depth - FALL_FROM_DEPTH) * PX_PER_M_FALL
+		m.position = Vector2(sin(t * 0.8) * 190.0, y)
+		m.rotation = t * 2.1
+		m.speed_y = -14.0
+		m.advance(delta, 0.0)
+		_camera.position = Vector2(m.position.x * 0.3, y + 60.0)
+		(p["streaks"] as Node2D).position = _camera.position + Vector2(0, 640)
+		(p["lamp"] as Node2D).position = m.position
+		_depth.text = "- " + tr("OP_DEPTH").format({"metres": "%d" % int(depth)})
+		Sfx.set_loop_pitch("fall", 0.85 + 0.5 * k)
+		_shake = 2.0 + 5.0 * k
+		await get_tree().process_frame
+	# Impact: no flash. Black, a heartbeat, and quiet.
+	_fade.color.a = 1.0
+	_depth.visible = false
+	Sfx.stop_all_loops()
+	Sfx.play("thud", 1.0, 1.0, 0.0)
+	_shake = 0.0
+	await _wait(1.6)
+	Sfx.play("heartbeat", 0.9, 1.0, 0.0)
+	await _wait(2.6)
 
 
 func _biome_at(height_m: float) -> Dictionary:
@@ -435,165 +557,114 @@ func _biome_at(height_m: float) -> Dictionary:
 	return _biomes[0]
 
 
-func _snow(parent: Node2D) -> CPUParticles2D:
-	var snow := CPUParticles2D.new()
-	snow.amount = 260
-	snow.lifetime = 3.0
-	snow.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	snow.emission_rect_extents = Vector2(1300, 700)
-	snow.direction = Vector2(-1, 0.35)
-	snow.spread = 12.0
-	snow.gravity = Vector2.ZERO
-	snow.initial_velocity_min = 380.0
-	snow.initial_velocity_max = 620.0
-	snow.scale_amount_min = 2.0
-	snow.scale_amount_max = 5.0
-	snow.color = Color(1, 1, 1, 0.7)
-	snow.z_index = 10
-	snow.preprocess = 3.0
-	parent.add_child(snow)
-	return snow
-
-
-# ------------------------------------------------------------------ text, fades and skipping
+# ------------------------------------------------------------------ words on screen
 
 func _build_ui() -> void:
-	_ui = CanvasLayer.new()
-	_ui.layer = 20
-	add_child(_ui)
+	var back := CanvasLayer.new()
+	back.layer = 5
+	add_child(back)
 	_fade = ColorRect.new()
-	_fade.color = Color(0, 0, 0, 1)
+	_fade.color = Color.BLACK
 	_fade.size = VIEW
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_ui.add_child(_fade)
-	for top in [true, false]:
+	back.add_child(_fade)
+	var ui := CanvasLayer.new()
+	ui.layer = 10
+	add_child(ui)
+	for y: float in [0.0, VIEW.y - BAR]:
 		var bar := ColorRect.new()
 		bar.color = Color.BLACK
-		bar.size = Vector2(VIEW.x, BAR)
-		bar.position = Vector2(0, 0 if top else VIEW.y - BAR)
+		bar.position = Vector2(0, y)
+		bar.size = Vector2(VIEW.x, BAR if y > 0.0 else BAR * 0.6)
 		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_ui.add_child(bar)
-	_place = _text(Vector2(0, BAR + 40), 34, Color(0.95, 0.92, 0.86), HORIZONTAL_ALIGNMENT_CENTER)
-	_speaker = _text(Vector2(0, VIEW.y - BAR - 112), 24, Color(1.0, 0.78, 0.48), HORIZONTAL_ALIGNMENT_CENTER)
-	_line = _text(Vector2(0, VIEW.y - BAR - 78), 32, Color(0.97, 0.95, 0.9), HORIZONTAL_ALIGNMENT_CENTER)
-	_hint = _text(Vector2(0, VIEW.y - BAR + 34), 26, Color(0.85, 0.82, 0.76), HORIZONTAL_ALIGNMENT_CENTER)
-	_skip = _text(Vector2(-40, 38), 22, Color(0.7, 0.68, 0.64), HORIZONTAL_ALIGNMENT_RIGHT)
-	_skip.text = tr("OP_SKIP")
-	_depth = _text(Vector2(-40, BAR + 24), 30, Color(0.9, 0.86, 0.8), HORIZONTAL_ALIGNMENT_RIGHT)
+		ui.add_child(bar)
+	_caption = Ui.heading("", 64)
+	_caption.position = Vector2(110, 150)
+	_caption.modulate.a = 0.0
+	ui.add_child(_caption)
+	_caption_rule = ColorRect.new()
+	_caption_rule.color = Ui.EMBER
+	_caption_rule.position = Vector2(112, 232)
+	_caption_rule.size = Vector2(0, 4)
+	ui.add_child(_caption_rule)
+	_name = Ui.heading("", 30, Ui.EMBER)
+	_name.position = Vector2(0, VIEW.y - BAR + 14)
+	_name.size = Vector2(VIEW.x, 36)
+	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ui.add_child(_name)
+	_line = Ui.label("", 44)
+	_line.position = Vector2(160, VIEW.y - BAR + 50)
+	_line.size = Vector2(VIEW.x - 320, 80)
+	_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ui.add_child(_line)
+	_depth = Ui.heading("", 54)
+	_depth.position = Vector2(VIEW.x - 460, 130)
+	_depth.size = Vector2(360, 60)
+	_depth.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_depth.visible = false
+	ui.add_child(_depth)
 
 
-func _text(at: Vector2, size: int, color: Color, align: HorizontalAlignment) -> Label:
-	var l := Label.new()
-	l.position = Vector2(maxf(at.x, 0.0) + 120.0, at.y)
-	l.size = Vector2(VIEW.x - 240.0, 0)
-	l.horizontal_alignment = align
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.add_theme_font_size_override("font_size", size)
-	l.add_theme_color_override("font_color", color)
-	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
-	l.add_theme_constant_override("outline_size", 6)
-	_ui.add_child(l)
-	return l
-
-
-func _show_place(key: String) -> void:
-	_place.text = tr(key)
-	_place.modulate.a = 0.0
+## A place name: slides a rule out under it, holds, and fades.
+func _show_caption(key: String) -> void:
+	_caption.text = tr(key)
+	_caption_rule.size.x = 0.0
+	_caption_rule.modulate.a = 1.0
 	var t := create_tween()
-	t.tween_property(_place, "modulate:a", 1.0, 1.0)
-	t.tween_interval(3.0)
-	t.tween_property(_place, "modulate:a", 0.0, 1.0)
+	t.tween_property(_caption, "modulate:a", 1.0, 0.8)
+	t.parallel().tween_property(_caption_rule, "size:x", 260.0, 0.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	t.tween_interval(3.2)
+	t.tween_property(_caption, "modulate:a", 0.0, 0.8)
+	t.parallel().tween_property(_caption_rule, "modulate:a", 0.0, 0.8)
 
 
-func _show_hint(key: String) -> void:
-	_hint.text = tr(key) if key != "" else ""
-
-
-## Types a line under the picture, holds it, clears it. `each_frame` keeps
-## the scene moving while the line is up.
-func _say(speaker_key: String, line_key: String, seconds: float, each_frame: Callable = Callable()) -> void:
-	_speaker.text = tr(speaker_key) if speaker_key != "" else ""
-	_typing = tr(line_key)
-	_typed = 0.0
-	_line.text = ""
-	await _during(seconds, each_frame)
-	if _line.text == _typing or _done:
-		_line.text = ""
-		_speaker.text = ""
+## One spoken line: the name, the words typed out with a mumbling voice, a hold.
+func _say(who: String, key: String, voice: float, radio := false, hold := 1.5) -> void:
+	_say_id += 1
+	var id := _say_id
+	if radio:
+		Sfx.play("radio")
+	_name.text = tr(who)
+	_line.text = tr(key)
+	_line.visible_characters = 0
+	_name.modulate.a = 1.0
+	_line.modulate.a = 1.0
+	var shown := 0.0
+	var total := _line.text.length()
+	while shown < total and id == _say_id:
+		shown += TYPE_RATE * get_process_delta_time()
+		var count := mini(int(shown), total)
+		if count > _line.visible_characters:
+			_line.visible_characters = count
+			if _line.text[count - 1] != " ":
+				Sfx.mumble(voice, radio)
+		await get_tree().process_frame
+	_line.visible_characters = -1
+	var held := 0.0
+	while held < hold and id == _say_id:
+		held += get_process_delta_time()
+		await get_tree().process_frame
+	if id == _say_id:
+		var t := create_tween()
+		t.tween_property(_line, "modulate:a", 0.0, 0.3)
+		t.parallel().tween_property(_name, "modulate:a", 0.0, 0.3)
+		await t.finished
 
 
 func _wait(seconds: float) -> void:
-	await _during(seconds, Callable())
+	await get_tree().create_timer(seconds, false).timeout
 
 
 func _during(seconds: float, each_frame: Callable) -> void:
-	var left := seconds
-	while left > 0.0 and not _done:
+	var t := 0.0
+	while t < seconds:
 		var delta := get_process_delta_time()
-		left -= delta
-		if each_frame.is_valid():
-			each_frame.call(delta)
+		t += delta
+		each_frame.call(delta)
 		await get_tree().process_frame
 
 
 func _fade_to(alpha: float, seconds: float) -> void:
-	if _done:
-		return
 	var t := create_tween()
 	t.tween_property(_fade, "color:a", alpha, seconds)
 	await t.finished
-
-
-func _process(delta: float) -> void:
-	if _typing != "" and _line.text != _typing:
-		_typed += TYPE_RATE * delta
-		_line.text = _typing.substr(0, int(_typed))
-	_click = Vector2.INF
-	if autoplay:
-		_autoplay(delta)
-	# Hold any key to skip (the mouse is for playing); the hint brightens while held.
-	_skip_held = _skip_held + delta if _keys_down > 0 else 0.0
-	_skip.modulate.a = clampf(0.35 + _skip_held, 0.0, 1.0)
-	if _skip_held >= SKIP_HOLD and not _done:
-		_finish()
-
-
-## Plays the interactive moments by itself: clicks whatever is glowing or
-## asked for, holds the button for the swing.
-func _autoplay(delta: float) -> void:
-	_auto_time += delta
-	if _auto_time < 0.6:
-		return
-	_auto_time = 0.0
-	if _hint.text == tr("OP_HINT_GEAR"):
-		for pt in [Vector2(-60, -170), Vector2(170, 180), Vector2(-560, 250)]:
-			if _clicks_pending.size() < 3:
-				_clicks_pending.append(pt)
-	elif _hint.text == tr("OP_HINT_CABLE"):
-		_clicks_pending.append(Vector2(-100, -40))
-	elif _hint.text == tr("OP_HINT_GLINT"):
-		_mouse_down = true
-	elif _hint.text == tr("OP_HINT_MINE"):
-		_clicks_pending.append(_miner.position + Vector2(140, -106))
-	if not _clicks_pending.is_empty():
-		_click = _clicks_pending.pop_front()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		_mouse_down = event.pressed
-		if event.pressed:
-			_click = get_global_mouse_position()
-	if event is InputEventKey and not event.echo:
-		_keys_down = maxi(0, _keys_down + (1 if event.pressed else -1))
-		if event.pressed and event.keycode == KEY_L:
-			Loc.set_language(Loc.next_language())
-			_skip.text = tr("OP_SKIP")
-
-
-func _finish() -> void:
-	if _done:
-		return
-	_done = true
-	finished.emit()

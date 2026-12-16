@@ -505,8 +505,10 @@ func _step_crumbles() -> void:
 			regrow_left[b] -= 1
 			if regrow_left[b] == 0:
 				var o := b * 4
-				# Never grows back through the miner: waits until the space is clear.
-				if x - _hw < world.boxes[o + 2] and x + _hw > world.boxes[o] and y < world.boxes[o + 3] and y + _h > world.boxes[o + 1]:
+				# Never grows back through the miner or over their head: it waits until
+				# they have left the space under it, so a fallen crust can never seal a pit.
+				if x - _hw < world.boxes[o + 2] + 0.5 and x + _hw > world.boxes[o] - 0.5 \
+						and y < world.boxes[o + 3] and y > world.boxes[o + 1] - 8.0:
 					regrow_left[b] = 1
 				else:
 					gone[b] = 0

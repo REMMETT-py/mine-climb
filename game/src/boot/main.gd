@@ -7,6 +7,8 @@ extends Node
 const WORLD := "res://data/world/index.json"
 const FADE := 0.7
 
+var _real_run := true            # false in development runs, which never touch the saved game
+
 var _current: Node
 var _fade: ColorRect
 
@@ -24,9 +26,15 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--start=") and OS.is_debug_build():
 			start = arg.trim_prefix("--start=")
+		if OS.is_debug_build() and (arg.begins_with("--shot") or arg.begins_with("--pg-") or arg.begins_with("--start=")):
+			_real_run = false
+	if _real_run:
+		Progress.apply_settings()
 	match start:
 		"game":
-			_show_game()
+			_show_game(false)
+		"wake":
+			_show_game(true)
 		"opening":
 			_show_opening()
 		_:
@@ -35,26 +43,33 @@ func _ready() -> void:
 
 func _show_title() -> void:
 	var title := TitleScreen.new()
-	title.begin.connect(_show_opening)
+	title.begin.connect(func(fresh: bool) -> void:
+		if fresh:
+			Progress.clear_save()
+			_show_opening()
+		else:
+			_show_game(false))
 	_swap(title)
 
 
 func _show_opening() -> void:
 	var opening: Node = load("res://scenes/opening/opening.tscn").instantiate()
-	opening.finished.connect(_show_game)
+	opening.finished.connect(_show_game.bind(true))
 	_swap(opening)
 
 
-func _show_game() -> void:
+func _show_game(with_intro := false) -> void:
 	var game := Playground.new()
 	game.world_path = WORLD
 	game.game_mode = true
+	game.intro = with_intro
+	game.save_enabled = _real_run
 	_swap(game)
 
 
 func _swap(next: Node) -> void:
 	if _current != null:
-		var out := create_tween()
+		var out := create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 		out.tween_property(_fade, "color:a", 1.0, FADE)
 		await out.finished
 		_current.queue_free()
@@ -62,5 +77,5 @@ func _swap(next: Node) -> void:
 	_current = next
 	add_child(next)
 	move_child(next, 0)
-	var back := create_tween()
+	var back := create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	back.tween_property(_fade, "color:a", 0.0, FADE)

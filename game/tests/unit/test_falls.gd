@@ -238,3 +238,28 @@ func test_ghost_copies_do_not_disturb_crumbling() -> void:
 		assert_eq(a.snapshot(), b.snapshot(), "step %d: stepping a copy ahead changed nothing" % i)
 		if a.snapshot() != b.snapshot():
 			break
+
+
+func test_a_fallen_crust_never_seals_the_pit_under_it() -> void:
+	# A crust over a 3 m pit (the Gentle Drop): it falls, the miner lands below,
+	# and however long they stay there it does not grow back over their head.
+	var w := SimWorld.new()
+	w.add_box(-10.0, -1.0, 0.0, 3.0)                       # near side
+	w.add_box(0.0, -1.0, 5.0, 0.0)                         # pit floor
+	w.add_box(5.0, -1.0, 15.0, 1.5)                        # the step out
+	w.add_box(0.0, 2.65, 5.0, 3.0, SimWorld.material_index("crumble_ash"))
+	var s := PlayerSim.new(load("res://data/feel.tres") as Feel, w)
+	s.place(2.5, 3.0)
+	for i in 1200:
+		s.step(0, 0)
+	assert_almost_eq(s.y, 0.0, 0.01, "the miner fell through to the pit floor")
+	assert_eq(s.gone[3], 1, "the crust stays open while the miner is under it")
+	# Jump out onto the step: only then may it return.
+	for i in 40:
+		s.step(Sim.IN_RIGHT, 0)
+	for i in 400:
+		s.step(Sim.IN_RIGHT | (Sim.IN_JUMP if i < 30 else 0), 0)
+	assert_gt(s.x, 6.0, "out of the pit by the step")
+	for i in 600:
+		s.step(0, 0)
+	assert_eq(s.gone[3], 0, "the crust is back once the miner has left")

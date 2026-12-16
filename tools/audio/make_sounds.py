@@ -1,0 +1,266 @@
+#!/usr/bin/env python3
+"""Synthesizes every sound effect and ambience loop of the game (standard
+library only), so all audio is original and reproducible. Fixed seeds: the
+same files come out every time. Run: python3 tools/audio/make_sounds.py"""
+import math, os, random, struct, wave
+
+RATE = 22050
+OUT = os.path.join(os.path.dirname(__file__), "..", "..", "game", "assets", "audio")
+
+
+def save(name, samples, peak=0.9):
+    top = max(1e-9, max(abs(s) for s in samples))
+    scale = peak / top
+    data = b"".join(struct.pack("<h", int(max(-1.0, min(1.0, s * scale)) * 32767)) for s in samples)
+    with wave.open(os.path.join(OUT, name + ".wav"), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(RATE); w.writeframes(data)
+
+
+def n(seconds):
+    return int(seconds * RATE)
+
+
+class Noise:
+    """White noise through a one-pole low-pass and high-pass: cheap coloured noise."""
+    def __init__(self, seed, low=0.2, high=0.0):
+        self.r = random.Random(seed); self.low = low; self.high = high; self.a = 0.0; self.b = 0.0
+    def __call__(self):
+        x = self.r.uniform(-1, 1)
+        self.a += self.low * (x - self.a)
+        self.b += self.high * (self.a - self.b)
+        return self.a - self.b
+
+
+def env(t, attack, decay):
+    return min(1.0, t / attack) * math.exp(-t / decay) if t >= 0 else 0.0
+
+
+def tone(freq, t, shape=0.0):
+    s = math.sin(TAU * freq * t)
+    return s + shape * math.sin(TAU * freq * 2 * t) * 0.5 + shape * math.sin(TAU * freq * 3 * t) * 0.25
+
+
+TAU = math.tau
+
+
+def make(seconds, fn):
+    return [fn(i / RATE) for i in range(n(seconds))]
+
+
+def loopable(samples, fade=0.5):
+    """Crossfades the tail into the head so the loop has no click."""
+    f = n(fade); body = samples[:-f]; tail = samples[-f:]
+    for i in range(f):
+        k = i / f
+        body[i] = body[i] * k + tail[i] * (1.0 - k)
+    return body
+
+
+def step(seed):
+    nz = Noise(seed, 0.25, 0.02)
+    return make(0.14, lambda t: nz() * env(t, 0.004, 0.03) * 0.8 + tone(90, t) * env(t, 0.002, 0.02) * 0.5)
+
+
+def jump():
+    nz = Noise(3, 0.12)
+    return make(0.22, lambda t: nz() * env(t, 0.02, 0.07) * 0.6 + tone(180 + 500 * t, t) * env(t, 0.01, 0.05) * 0.25)
+
+
+def land():
+    nz = Noise(4, 0.2, 0.01)
+    return make(0.3, lambda t: nz() * env(t, 0.003, 0.06) + tone(60 - 40 * t, t) * env(t, 0.002, 0.07) * 0.9)
+
+
+def whoosh():
+    nz = Noise(5, 0.5, 0.2)
+    def f(t):
+        nz.low = 0.15 + 0.6 * math.sin(math.pi * min(1.0, t / 0.2))
+        return nz() * math.sin(math.pi * min(1.0, t / 0.22)) ** 2
+    return make(0.22, f)
+
+
+def clink():
+    nz = Noise(6, 0.9, 0.5)
+    return make(0.35, lambda t: nz() * env(t, 0.001, 0.012) * 0.9
+        + (tone(2140, t) + 0.6 * tone(3170, t) + 0.4 * tone(4410, t)) * env(t, 0.001, 0.07) * 0.35)
+
+
+def thunk():
+    nz = Noise(7, 0.3, 0.02)
+    return make(0.3, lambda t: nz() * env(t, 0.002, 0.04) + tone(140, t) * env(t, 0.002, 0.05) * 0.7)
+
+
+def rubble_break():
+    nz = Noise(8, 0.35, 0.02); r = random.Random(8)
+    hits = [(r.uniform(0.0, 0.55), r.uniform(80, 220), r.uniform(0.3, 1.0)) for _ in range(14)]
+    def f(t):
+        s = nz() * env(t, 0.004, 0.22) * 1.2
+        for at, fr, amp in hits:
+            s += tone(fr, t - at) * env(t - at, 0.002, 0.035) * amp * 0.6
+        return s
+    return make(0.9, f)
+
+
+def chime(base):
+    return make(0.9, lambda t: (tone(base, t) + 0.5 * tone(base * 2.01, t) + 0.3 * tone(base * 3.02, t)
+        + 0.2 * tone(base * 4.2, t)) * env(t, 0.003, 0.25) * 0.5)
+
+
+def crumble():
+    nz = Noise(9, 0.18, 0.01); r = random.Random(9)
+    hits = [(r.uniform(0.0, 0.8), r.uniform(60, 160)) for _ in range(18)]
+    def f(t):
+        s = nz() * min(1.0, t / 0.1) * math.exp(-t / 0.4)
+        for at, fr in hits:
+            s += tone(fr, t - at) * env(t - at, 0.002, 0.03) * 0.5
+        return s
+    return make(1.2, f)
+
+
+def beacon():
+    notes = [220.0, 277.2, 329.6, 440.0, 554.4]
+    def f(t):
+        s = 0.0
+        for i, fr in enumerate(notes):
+            s += tone(fr, t - i * 0.14, 0.3) * env(t - i * 0.14, 0.02, 0.9) * 0.25
+        return s + tone(55, t) * env(t, 0.05, 0.8) * 0.4
+    return make(2.6, f)
+
+
+def recall():
+    nz = Noise(10, 0.3, 0.1)
+    def f(t):
+        up = min(1.0, t / 0.9)
+        return (tone(160 + 900 * up * up, t, 0.4) * 0.3 + nz() * 0.5) * math.sin(math.pi * min(1.0, t / 1.1)) \
+            + tone(880, t - 0.9) * env(t - 0.9, 0.005, 0.25) * 0.4
+    return make(1.5, f)
+
+
+def click(freq, length):
+    return make(length, lambda t: tone(freq, t, 0.2) * env(t, 0.002, length / 4))
+
+
+def pickup():
+    return make(0.6, lambda t: tone(392, t, 0.3) * env(t, 0.004, 0.12) * 0.4 + tone(587.3, t - 0.1, 0.3) * env(t - 0.1, 0.004, 0.2) * 0.4)
+
+
+def mumble():
+    """One syllable of a voice: a buzzy tone through two moving formants. Pitched per speaker in the game."""
+    def f(t):
+        pitch = 150 * (1.0 + 0.08 * math.sin(TAU * 9 * t))
+        buzz = sum(math.sin(TAU * pitch * k * t) / k for k in range(1, 9))
+        form = 0.6 + 0.4 * math.sin(TAU * (650 - 900 * t) * t)
+        return buzz * form * math.sin(math.pi * min(1.0, t / 0.085)) ** 1.5
+    return make(0.085, f)
+
+
+def radio():
+    nz = Noise(11, 0.9, 0.4)
+    return make(0.16, lambda t: nz() * env(t, 0.002, 0.04) + tone(1200, t) * env(t, 0.001, 0.015) * 0.5)
+
+
+def creak():
+    def f(t):
+        fr = 190 + 60 * math.sin(TAU * 1.3 * t) + 25 * math.sin(TAU * 31 * t)
+        saw = 2.0 * ((fr * t) % 1.0) - 1.0
+        return saw * math.sin(math.pi * min(1.0, t / 1.1)) ** 2 * (0.6 + 0.4 * math.sin(TAU * 17 * t))
+    return make(1.1, f)
+
+
+def snap():
+    nz = Noise(12, 0.8, 0.1)
+    return make(0.8, lambda t: nz() * env(t, 0.001, 0.03) * 1.2 + tone(900 - 700 * min(1, t * 3), t, 0.5) * env(t, 0.001, 0.18) * 0.6
+        + tone(70, t) * env(t, 0.002, 0.2) * 0.8)
+
+
+def thud():
+    nz = Noise(13, 0.12, 0.005)
+    return make(1.6, lambda t: nz() * env(t, 0.004, 0.25) * 1.3 + tone(48 - 14 * min(1, t), t) * env(t, 0.003, 0.4) * 1.2)
+
+
+def wind(seed, low, gust, length=8.0):
+    nz = Noise(seed, low, 0.01); slow = Noise(seed + 50, 0.0006)
+    def f(t):
+        g = 0.55 + gust * slow() * 9.0
+        nz.low = low * (0.7 + 0.6 * max(0.0, min(1.0, g)))
+        return nz() * max(0.15, min(1.0, g))
+    return loopable(make(length + 0.5, f))
+
+
+def cave():
+    nz = Noise(20, 0.02, 0.002); r = random.Random(20)
+    drips = [(r.uniform(0.3, 11.5), r.uniform(900, 1700)) for _ in range(7)]
+    def f(t):
+        s = nz() * 2.2 + tone(46, t) * 0.10 * (0.6 + 0.4 * math.sin(TAU * t / 6.0)) + tone(69.3, t) * 0.05 * (0.5 + 0.5 * math.sin(TAU * t / 4.0))
+        for at, fr in drips:
+            d = t - at
+            if 0 <= d < 0.4:
+                s += tone(fr + 600 * d, d) * env(d, 0.002, 0.05) * 0.12
+        return s
+    return loopable(make(12.5, f))
+
+
+def lava():
+    nz = Noise(21, 0.05, 0.004); r = random.Random(21)
+    pops = [(r.uniform(0.2, 7.6), r.uniform(70, 150)) for _ in range(16)]
+    def f(t):
+        s = nz() * 1.6 * (0.7 + 0.3 * math.sin(TAU * t / 4.0))
+        for at, fr in pops:
+            d = t - at
+            if 0 <= d < 0.3:
+                s += tone(fr + 80 * d, d) * env(d, 0.01, 0.06) * 0.35
+        return s
+    return loopable(make(8.5, f))
+
+
+def engine():
+    nz = Noise(22, 0.1, 0.01)
+    def f(t):
+        saw = 2.0 * ((44 * t) % 1.0) - 1.0
+        return saw * 0.35 * (0.8 + 0.2 * math.sin(TAU * 11 * t)) + tone(88, t) * 0.2 + nz() * 0.5
+    return loopable(make(4.5, f))
+
+
+def winch():
+    nz = Noise(23, 0.3, 0.05)
+    def f(t):
+        tick = env((t * 9.0) % 1.0 / 9.0, 0.001, 0.008)
+        return tone(110, t, 0.6) * 0.2 * (0.8 + 0.2 * math.sin(TAU * 6 * t)) + nz() * 0.25 + tone(1500, t) * tick * 0.15
+    return loopable(make(4.5, f))
+
+
+def heartbeat():
+    def f(t):
+        d = t % 1.0
+        return tone(52, d) * env(d, 0.004, 0.07) + tone(46, d - 0.28) * env(d - 0.28, 0.004, 0.09) * 0.8
+    return make(4.0, f)
+
+
+def title_drone():
+    def f(t):
+        s = 0.0
+        for fr, rate, amp in [(55, 0.07, 0.5), (82.4, 0.11, 0.3), (110, 0.05, 0.22), (164.8, 0.13, 0.12), (220.6, 0.09, 0.08)]:
+            s += tone(fr, t, 0.15) * amp * (0.6 + 0.4 * math.sin(TAU * rate * t))
+        return s
+    return loopable(make(21.0, f), 1.0)
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    save("step_a", step(1), 0.5); save("step_b", step(2), 0.5)
+    save("jump", jump(), 0.5); save("land", land(), 0.7); save("whoosh", whoosh(), 0.5)
+    save("clink", clink(), 0.6); save("thunk", thunk(), 0.7); save("rubble_break", rubble_break(), 0.8)
+    save("chime_a", chime(660), 0.5); save("chime_b", chime(880), 0.5); save("chime_c", chime(1320), 0.6)
+    save("crumble", crumble(), 0.7); save("beacon", beacon(), 0.7); save("recall", recall(), 0.6)
+    save("ui_move", click(700, 0.05), 0.25); save("ui_click", click(480, 0.09), 0.4)
+    save("pickup", pickup(), 0.5); save("mumble", mumble(), 0.45); save("radio", radio(), 0.35)
+    save("creak", creak(), 0.6); save("snap", snap(), 0.95); save("thud", thud(), 0.95)
+    save("heartbeat", heartbeat(), 0.8)
+    save("loop_wind", wind(30, 0.08, 0.5), 0.5); save("loop_fall", wind(31, 0.25, 0.25, 5.0), 0.7)
+    save("loop_cave", cave(), 0.4); save("loop_lava", lava(), 0.45)
+    save("loop_engine", engine(), 0.4); save("loop_winch", winch(), 0.35); save("loop_title", title_drone(), 0.5)
+    print("sounds written to", os.path.normpath(OUT))
+
+
+if __name__ == "__main__":
+    main()

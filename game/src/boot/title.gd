@@ -4,14 +4,12 @@ extends Node2D
 ## daylight from the speck four kilometres up. Click to begin the climb.
 ## L switches language, F11 full screen, Esc quits.
 
-signal begin
+signal begin(fresh: bool)
 
 const VIEW := Vector2(1920, 1080)
 
 var _title: Label
 var _tagline: Label
-var _prompt: Label
-var _keys: Label
 var _version: Label
 var _time := 0.0
 var _started := false
@@ -87,56 +85,53 @@ func _ready() -> void:
 
 	var ui := CanvasLayer.new()
 	add_child(ui)
-	_title = _label(ui, Vector2(0, 300), 132, Color(0.98, 0.93, 0.85))
-	_tagline = _label(ui, Vector2(0, 470), 36, Color(1.0, 0.78, 0.55))
-	_prompt = _label(ui, Vector2(0, 700), 34, Color(0.98, 0.93, 0.85))
-	_keys = _label(ui, Vector2(0, 1000), 22, Color(0.8, 0.72, 0.66))
-	_version = _label(ui, Vector2(0, 1040), 18, Color(0.6, 0.55, 0.5))
+	_title = Ui.heading("", 210)
+	_title.position = Vector2(0, 150)
+	_title.size = Vector2(VIEW.x, 230)
+	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ui.add_child(_title)
+	_tagline = Ui.label("", 40, Ui.EMBER)
+	_tagline.position = Vector2(0, 392)
+	_tagline.size = Vector2(VIEW.x, 50)
+	_tagline.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ui.add_child(_tagline)
+	_version = Ui.label("", 18, Ui.DIM)
+	_version.position = Vector2(28, VIEW.y - 44)
+	ui.add_child(_version)
+	var ids := ["new", "language", "fullscreen", "sound", "quit"]
+	if Progress.has_save():
+		ids.push_front("continue")
+	var menu := Menu.new()
+	add_child(menu)
+	menu.setup(ids, "", false, false, 520.0 if ids.size() > 5 else 560.0)
+	menu.chosen.connect(func(id: String) -> void:
+		if _started:
+			return
+		if id == "quit":
+			get_tree().quit()
+		else:
+			_started = true
+			begin.emit(id == "new"))
+	Sfx.loop("title", 0.6)
 	Loc.language_changed.connect(func(_c: String) -> void: _refresh())
 	_refresh()
 
 
-func _label(parent: Node, at: Vector2, size: int, color: Color) -> Label:
-	var l := Label.new()
-	l.position = at
-	l.size = Vector2(VIEW.x, 0)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", size)
-	l.add_theme_color_override("font_color", color)
-	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
-	l.add_theme_constant_override("shadow_offset_y", 3)
-	parent.add_child(l)
-	return l
+func _exit_tree() -> void:
+	Sfx.stop_loop("title")
 
 
 func _refresh() -> void:
 	_title.text = tr("GAME_TITLE")
 	_tagline.text = tr("GAME_TAGLINE")
-	_prompt.text = tr("TITLE_BEGIN")
-	_keys.text = tr("TITLE_KEYS")
 	_version.text = tr("VERSION_LINE").format({"version": ProjectSettings.get_setting("application/config/version", "dev")})
 
 
 func _process(delta: float) -> void:
 	_time += delta
-	_prompt.modulate.a = 0.55 + 0.45 * sin(_time * 2.2)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _started:
-		return
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		_started = true
-		begin.emit()
-	elif event is InputEventKey and event.pressed and not event.echo:
-		match event.keycode:
-			KEY_L:
-				Loc.set_language(Loc.next_language())
-			KEY_ESCAPE:
-				get_tree().quit()
-			KEY_F11:
-				var window := get_window()
-				window.mode = Window.MODE_WINDOWED if window.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
-			KEY_ENTER, KEY_SPACE:
-				_started = true
-				begin.emit()
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F11:
+		var window := get_window()
+		window.mode = Window.MODE_WINDOWED if window.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN

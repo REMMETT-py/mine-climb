@@ -230,3 +230,29 @@ Ruben, after playing 0.1.4: he got stuck, did not want to stop the swing or stee
 ## D-039 Loose rubble (16 Dec 2026, Biome 1)
 
 Ruben did not see the point of breaking veins, and the aimed pickaxe needed a job before the hooks. Rubble is a material with a strike count (`hits` in `data/materials.json`). It is solid until the pickaxe has struck it that many times, then it is gone. It stays gone through a recall, and only a full restart rebuilds it. Bedrock never breaks. It is drawn as a heap of lighter, warmer stones so it reads as "this can come out". Veins stay optional; the bucket count is shown, and per the bible it later feeds stats, codex and cosmetic unlocks for the miner.
+
+## D-040 Ruben's review of build 0.2.0: quality first (16 Dec 2026, Ruben's direction)
+
+Ruben played build 0.2.0 and judged it far below what he expects: cheap textures, a jumpy cutscene, no sound, a weak interface, blocks that sealed him in. He is right. The work so far went into rules and proofs, and the look was a first draft. From now on a part of the game is finished to a showable standard (look, motion, sound, interface) before more content is added, and it is checked in motion, not only in still pictures.
+
+His standing instructions from this review, which win over the design bible where they differ:
+- **The opening cannot be skipped.** It is a true cutscene: it plays by itself from start to finish and asks nothing of the player. (The bible made it skippable and partly interactive.)
+- **Online and accounts come at the very end.** Phase 2 moves behind all content. Until then the game remembers the last checkpoint in a small file on the player's own computer (`user://progress.json`, see D-044).
+- **Anyone can fly with Right Shift, for now.** It replaces the admin-only Right Ctrl flight until accounts exist. When they do, flight goes back behind Admin Mode as the bible describes.
+- **Names and texts are short and plain.** Hints are a key cap and a word or two. The glowing mineral is "ore" on screen. Speakers are "Radio", "Boss" and "You".
+
+## D-041 The opening, rebuilt as a cutscene (16 Dec 2026)
+
+Five scenes, about 80 seconds: the hut (wake, helmet, Lou's drawing, pickaxe, the door), the ice (the snow truck and the Maw), the rim (the boss, the cable, the lowering), the shaft (the descent, the big ore right beside the cable, three strikes, the cable snaps), the fall. Waking at the bottom is played in the real world by the game itself, so there is no cut between the story and the climb. Every scene is built before the first frame is shown, so no cut stalls. Eight spoken lines, each a short sentence, with a mumbled voice per speaker. The sets are painted in code (gradients, soft light, moving parts); the people are the same jointed figure as the miner, in other colours, at the right size against the furniture.
+
+## D-042 How rock is drawn (16 Dec 2026)
+
+Rock was a pile of separate decorated boxes: caps, rims and textures that spilled past their shapes and cut off at every seam. Now every solid is a plain shape drawn with one shared material. A quarter-size mask of all solids is drawn each frame, and the material reads it to know how deep a pixel is inside the rock and which way the open air lies. That gives lit top edges, dark undersides and smooth depth shading across any number of boxes, with a grain anchored to the world. The back wall has its own grain material. Small decor (stalactites only where there is 4 m of open air below, pebbles, ash drifts) is generated per chunk with fixed seeds. Things that vanish break into pieces that fall and fade; a ledge that grows back fades in, and never grows back over or above the miner.
+
+## D-043 Sound without a library (16 Dec 2026)
+
+Every sound effect and ambience loop is synthesized by `tools/audio/make_sounds.py` (standard library, fixed seeds) into `game/assets/audio/`. They are original, so there is nothing to license. Voices are a mumble: one syllable sample, pitched per speaker, played as the subtitle types. Music is still the decision in `MUSIC.md`; there is none yet, only ambience. I cannot hear, so levels and character are judged by Ruben.
+
+## D-044 Interface, menus and the local save (16 Dec 2026)
+
+One typeface family (Barlow and Barlow Condensed, SIL Open Font License) and one kit (`game/src/ui/ui.gd`) for panels, buttons and key caps. A title menu and a pause menu (Esc pauses; it no longer quits the game). Hints are panels on the screen anchored to their place in the world. Recall (R) is a short beam of light out and in, with no cooldown. Language, sound level and full screen are remembered in `user://settings.json`; the last checkpoint, the pickaxe and the ore count in `user://progress.json`. Development runs never read or write these files. Neither file holds a secret.
