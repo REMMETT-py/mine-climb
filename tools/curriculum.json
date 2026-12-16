@@ -532,7 +532,7 @@
    "family": "hook",
    "biome": 3,
    "name": "Release launch",
-   "description": "Space lets go; the swing's momentum is yours.",
+   "description": "Let go of the mouse button: the swing flings you the way it is going, never straight down.",
    "taught_in": "B03-S11",
    "tests": [
     "B03-S12",
@@ -639,12 +639,12 @@
    ]
   },
   {
-   "id": "chain_climb",
+   "id": "chain_grip",
    "kind": "hook",
    "family": "climb",
    "biome": 4,
-   "name": "Chain and rope climbing",
-   "description": "Grip a hanging chain or rope anywhere with the pickaxe, then W/S climbs it. Never with bare hands.",
+   "name": "Chain and rope grip",
+   "description": "Catch a hanging chain or rope at any height with the pickaxe: where it bites sets how long and wide the swing is. Never with bare hands.",
    "taught_in": "B04-S09",
    "tests": [
     "B04-S11",
@@ -674,12 +674,12 @@
    ]
   },
   {
-   "id": "pump_swing",
+   "id": "swing_timing",
    "kind": "hook",
    "family": "hook",
    "biome": 4,
-   "name": "Pump-swing",
-   "description": "A/D pumps the pendulum higher.",
+   "name": "Swing timing",
+   "description": "The swing runs by itself; let go at the front for a high fling, at the back for a low, long one.",
    "taught_in": "B04-S10",
    "tests": [
     "B04-S11",
@@ -1762,7 +1762,7 @@
    "family": "hook",
    "biome": 14,
    "name": "Weight-limited hooks",
-   "description": "Salt rings hold for a breath. No long pumping.",
+   "description": "Salt rings hold for a breath: one or two sways, then let go.",
    "taught_in": "B14-S05",
    "tests": [
     "B14-S07",

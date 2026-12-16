@@ -1,9 +1,14 @@
 extends GutTest
-## The hook: a red ring with a hanging chain. In the air the pickaxe hooks it
-## by itself when the hands come within reach (D-031); then a pendulum on a
-## chain that can pull but never push.
+## The hook (D-037): a red ring with a hanging chain. In the air, hold the
+## left mouse button with the pickaxe aimed at the ring and it catches; the
+## swing then runs by itself, the same height every sway, with no keys at all;
+## let go of the button and you are flung the way the swing is going.
 
 const AIM_UP := 256
+const AIM_RIGHT := 0
+const AIM_LEFT := 512
+const AIM_DOWN := 768
+const HOLD := Sim.IN_SWING
 
 var feel: Feel
 
@@ -20,17 +25,17 @@ func _world(chain: float = 1.5) -> SimWorld:
 	return w
 
 
-## A miner hanging from the ring: placed just below it, the pick hooks at once.
+## A miner just below the ring with the button held and the pick aimed up.
 func _hanging(w: SimWorld, offset_x: float = 0.0, speed_x: float = 0.0) -> PlayerSim:
 	var s := PlayerSim.new(feel, w)
 	s.place(offset_x, -feel.hook_grip_height - 1.0)
 	s.vx = speed_x
-	s.step(0)
+	s.step(HOLD, AIM_UP)
 	return s
 
 
-func _energy(s: PlayerSim) -> float:
-	return 0.5 * (s.vx * s.vx + s.vy * s.vy) + feel.hook_gravity * s.y
+func _above_lowest(s: PlayerSim) -> float:
+	return s.y + feel.hook_grip_height - (s.hook_y() - s.rope)
 
 
 func _chain_stretch(s: PlayerSim) -> float:
@@ -39,268 +44,229 @@ func _chain_stretch(s: PlayerSim) -> float:
 	return sqrt(gx * gx + gy * gy) - s.rope
 
 
-func test_the_pickaxe_hooks_a_ring_in_reach_by_itself() -> void:
+func test_holding_the_button_catches_a_ring_in_reach() -> void:
 	var s := _hanging(_world())
-	assert_true(s.ev_hooked, "caught without any click")
+	assert_true(s.ev_hooked, "caught with the button held")
 	assert_eq(s.mode, PlayerSim.Mode.HOOK)
-	assert_eq(s.hook, 0)
 	assert_gt(s.rope, 0.9, "the chain is about as long as the distance at the catch")
 	assert_lt(s.rope, 1.1)
 
 
-func test_holding_down_falls_past_without_grabbing() -> void:
+func test_without_the_button_you_fall_past() -> void:
 	var s := PlayerSim.new(feel, _world(4.0))
 	s.place(0.3, -1.0)
 	for _i in 60:
-		s.step(Sim.IN_DOWN)
-	assert_eq(s.mode, PlayerSim.Mode.AIR, "S lets you drop past a chain")
+		s.step(0, AIM_UP)
+	assert_eq(s.mode, PlayerSim.Mode.AIR, "no button, no catch: keys never hook")
 	assert_lt(s.y, -6.0, "and you really fell past it")
+
+
+func test_the_pickaxe_must_point_at_a_far_ring() -> void:
+	var w := _world(0.5)
+	# 1.6 m below the ring's hands height: out of chain reach, inside ring reach.
+	var aimed := PlayerSim.new(feel, w)
+	aimed.place(0.0, -feel.hook_grip_height - 1.6)
+	aimed.vy = 3.0
+	aimed.step(HOLD, AIM_UP)
+	assert_true(aimed.ev_hooked, "aimed at the ring: caught from 1.6 m")
+	var away := PlayerSim.new(feel, w)
+	away.place(0.0, -feel.hook_grip_height - 1.6)
+	away.vy = 3.0
+	away.step(HOLD, AIM_DOWN)
+	assert_false(away.ev_hooked, "aimed away: no catch")
+	var far := PlayerSim.new(feel, w)
+	far.place(0.0, -feel.hook_grip_height - feel.hook_ring_reach - 0.3)
+	far.step(HOLD, AIM_UP)
+	assert_false(far.ev_hooked, "beyond the pick's reach: no catch")
 
 
 func test_standing_next_to_a_chain_does_not_grab_it() -> void:
 	var w := SimWorld.new()
-	w.add_box(-10.0, -2.0, 10.0, 0.0)
-	w.add_hook(0.0, 4.0, 0.4, 3.5)   # the chain hangs to 0.5 m above the floor
+	w.add_box(-10.0, -1.0, 10.0, 0.0)
+	w.add_hook(0.0, 3.5, 0.4, 2.0)
 	var s := PlayerSim.new(feel, w)
-	s.place(-3.0, 0.0)
-	for _i in 240:
-		s.step(Sim.IN_RIGHT)
-	assert_ne(s.mode, PlayerSim.Mode.HOOK, "walking under a chain never grabs it")
-
-
-func test_the_catch_turns_speed_into_the_swing() -> void:
-	# Flying right and slightly up toward a long chain.
-	var s := PlayerSim.new(feel, _world(3.0))
-	s.place(-1.6, -feel.hook_grip_height - 2.0)
-	s.vx = 6.5
-	s.vy = 1.0
-	var hooked := false
+	s.place(0.3, 0.0)
 	for _i in 30:
-		s.step(0)
-		if s.ev_hooked:
-			hooked = true
-			break
-	assert_true(hooked)
-	var gx := s.x - s.hook_x()
-	var gy := s.y + feel.hook_grip_height - s.hook_y()
-	assert_almost_eq((s.vx * gx + s.vy * gy) / s.rope, 0.0, 0.3, "speed now runs along the arc, not into the chain")
-	assert_gt(s.vx, 0.0, "still heading the same way")
-	var far_side := 0.0
-	for _i in 200:
-		s.step(0)
-		far_side = maxf(far_side, s.x)
-	assert_gt(far_side, 0.9, "the swing carries through to the far side")
-
-
-func test_a_fast_catch_never_whips_over_the_top() -> void:
-	var s := PlayerSim.new(feel, _world(1.5))
-	s.place(-0.6, -feel.hook_grip_height - 1.0)
-	s.vx = 14.0
-	s.vy = 6.0
-	s.step(0)
-	assert_true(s.ev_hooked)
-	var highest := -INF
-	for _i in 600:
-		s.step(0)
-		highest = maxf(highest, s.y + feel.hook_grip_height)
-	assert_lt(highest, -s.rope * (1.0 - feel.hook_catch_limit) + 0.05, "the swing stays below the catch limit")
+		s.step(HOLD, AIM_UP)
+	assert_ne(s.mode, PlayerSim.Mode.HOOK, "on the ground the pick mines, it does not hook")
 
 
 func test_the_pickaxe_grips_the_hanging_chain_anywhere() -> void:
-	# The only climbing in the game: hook a chain with the pickaxe, then W.
-	var w := _world(4.0)
-	for depth in [1.0, 2.5, 3.9]:
-		var s := PlayerSim.new(feel, w)
-		s.place(0.6, -depth - feel.hook_grip_height)
-		s.step(0)
-		assert_true(s.ev_hooked, "gripped the chain %.1f m below the ring" % depth)
-		assert_eq(s.mode, PlayerSim.Mode.HOOK)
-		assert_gt(s.rope, depth - 0.3, "holding it about that far down")
-		for _i in 600:
-			s.step(Sim.IN_UP)
-		assert_almost_eq(s.rope, feel.hook_min_length, 0.000001, "W climbs all the way up to the ring")
-		assert_gt(s.y, -feel.hook_grip_height - feel.hook_min_length - 0.05, "and the miner really is higher")
-	var below := PlayerSim.new(feel, w)
-	below.place(0.0, -4.0 - 1.0 - feel.hook_grip_height)
-	below.step(0)
-	assert_false(below.ev_hooked, "there is nothing to grip below the end of the chain")
-
-
-func test_out_of_reach_does_not_hook() -> void:
-	var far := PlayerSim.new(feel, _world(0.0))
-	far.place(0.0, -feel.hook_grip_height - feel.hook_grab_reach * feel.hook_assist - 0.2)
-	far.step(0)
-	assert_eq(far.mode, PlayerSim.Mode.AIR, "too far below")
+	var s := PlayerSim.new(feel, _world(4.0))
+	s.place(0.4, -4.5)   # hands beside the lower part of the chain
+	s.step(HOLD, AIM_RIGHT)
+	assert_true(s.ev_hooked, "the chain itself is caught, not only the ring")
+	assert_gt(s.rope, 2.5, "hanging low on the chain")
 
 
 func test_rock_between_miner_and_ring_blocks_the_hook() -> void:
-	var w := _world(0.0)
-	w.add_box(-2.0, -0.9, 2.0, -0.7)
+	var w := _world(0.4)
+	w.add_box(-2.0, -1.0, 2.0, -0.6)
 	var s := PlayerSim.new(feel, w)
-	s.place(0.0, -feel.hook_grip_height - 1.1)
-	for _i in 3:
-		s.step(0)
-	assert_ne(s.mode, PlayerSim.Mode.HOOK)
+	s.place(0.0, -feel.hook_grip_height - 1.3)
+	s.step(HOLD, AIM_UP)
+	assert_false(s.ev_hooked, "no hooking through rock")
+
+
+func test_the_swing_runs_by_itself_at_the_same_height() -> void:
+	var s := _hanging(_world(2.0), 0.0, 3.0)
+	var tops: Array[float] = []
+	var last_dir := s.swing_dir
+	var highest := 0.0
+	for _i in 120 * 12:
+		s.step(HOLD, AIM_UP)
+		assert_eq(s.mode, PlayerSim.Mode.HOOK)
+		highest = maxf(highest, _above_lowest(s))
+		if s.swing_dir != last_dir:
+			tops.append(highest)
+			highest = 0.0
+			last_dir = s.swing_dir
+	assert_gt(tops.size(), 8, "it keeps swinging on its own (%d sways in 12 s)" % tops.size())
+	for top in tops:
+		assert_almost_eq(top, s.rope * feel.hook_swing_rise, 0.06, "every sway reaches the same height")
+	assert_lt(absf(_chain_stretch(s)), 0.001, "the chain never stretches")
+
+
+func test_keys_do_nothing_while_hanging() -> void:
+	var still := _hanging(_world(2.0), 0.0, 3.0)
+	var keyed := _hanging(_world(2.0), 0.0, 3.0)
+	var keys := [Sim.IN_LEFT, Sim.IN_RIGHT, Sim.IN_UP, Sim.IN_DOWN, Sim.IN_JUMP, Sim.IN_LEFT | Sim.IN_JUMP]
+	for i in 600:
+		still.step(HOLD, AIM_UP)
+		keyed.step(HOLD | keys[(i / 37) % keys.size()], AIM_UP)
+	assert_eq(keyed.mode, PlayerSim.Mode.HOOK, "Space does not let go")
+	assert_almost_eq(keyed.x, still.x, 0.000001, "A / D cannot push or stop the swing")
+	assert_almost_eq(keyed.y, still.y, 0.000001, "W / S cannot climb")
+
+
+func test_a_still_catch_still_swings() -> void:
+	var s := _hanging(_world(2.0), 0.0, 0.0)
+	var widest := 0.0
+	for _i in 240:
+		s.step(HOLD, AIM_UP)
+		widest = maxf(widest, absf(s.x))
+	assert_gt(widest, 0.8 * s.rope, "even caught from a dead drop, the swing starts by itself")
+
+
+func test_letting_go_always_flings_forward_and_up() -> void:
+	# Let go at every moment of a full sway: never a drop straight down.
+	var base := _hanging(_world(2.0), 0.0, 3.0)
+	for _i in 30:
+		base.step(HOLD, AIM_UP)
+	for k in 220:
+		var s := PlayerSim.new(feel, base.world)
+		s.copy_from(base)
+		for _j in k:
+			s.step(HOLD, AIM_UP)
+		var dir := s.swing_dir
+		s.step(0, AIM_UP)
+		assert_eq(s.mode, PlayerSim.Mode.AIR, "letting go of the button lets go")
+		assert_almost_eq(s.vx, dir * feel.hook_fling_speed, 0.1, "flung the way the swing goes")
+		assert_gt(s.vy, feel.hook_fling_up_min - 0.5, "and always upward")
+
+
+func test_release_higher_on_the_upswing() -> void:
+	var s := _hanging(_world(2.0), 0.0, 3.0)
+	var low := INF
+	var high := -INF
+	for k in 220:
+		var g := PlayerSim.new(feel, s.world)
+		g.copy_from(s)
+		g.step(0, AIM_UP)
+		low = minf(low, g.vy)
+		high = maxf(high, g.vy)
+		s.step(HOLD, AIM_UP)
+	assert_almost_eq(low, feel.hook_fling_up_min, 0.6, "back of the swing: the lower fling")
+	assert_almost_eq(high, feel.hook_fling_up_max, 0.6, "front of the swing: about a full jump")
+
+
+func test_rock_in_the_arc_turns_the_swing_round_never_sticks() -> void:
+	var w := _world(2.0)
+	w.add_box(1.0, -6.0, 3.0, -1.5)   # a wall in the swing's right half
+	var s := _hanging(w, 0.0, 3.0)
+	var lefts := 0
+	var rights := 0
+	for _i in 120 * 8:
+		s.step(HOLD, AIM_UP)
+		assert_eq(s.mode, PlayerSim.Mode.HOOK)
+		if s.vx < -0.5:
+			lefts += 1
+		elif s.vx > 0.5:
+			rights += 1
+	assert_gt(lefts, 120, "still swinging left")
+	assert_gt(rights, 60, "still swinging right, turning at the wall")
+	assert_lt(s.x + feel.half_width, 1.0 + 0.001, "and never inside the wall")
 
 
 func test_a_running_jump_catches_a_ring() -> void:
 	var w := SimWorld.new()
-	w.add_box(-50.0, -2.0, 50.0, 0.0)
-	w.add_hook(6.0, 4.6, 0.4, 0.0)
+	w.add_box(-20.0, -1.0, -2.0, 0.0)
+	w.add_box(-20.0, -12.0, 20.0, -11.0)
+	w.add_hook(0.0, 3.6, 0.4, 1.5)
 	var s := PlayerSim.new(feel, w)
-	s.place(0.0, 0.0)
-	var hooked := false
-	for i in 400:
+	s.place(-6.0, 0.0)
+	var caught := false
+	for i in 240:
 		var keys := Sim.IN_RIGHT
-		if i >= 100 and i < 140:
+		if s.x > -3.0 and s.is_grounded():
 			keys |= Sim.IN_JUMP
-		s.step(keys)
-		if s.ev_hooked:
-			hooked = true
+		if not s.is_grounded():
+			keys |= HOLD
+		s.step(keys, 160)   # pick aimed up and ahead
+		if s.mode == PlayerSim.Mode.HOOK:
+			caught = true
 			break
-	assert_true(hooked, "jumping at a ring is all it takes")
+	assert_true(caught, "a running jump with the button held catches the ring")
+	assert_gt(s.swing_dir, 0, "and swings on the way it was going")
 
 
 func test_after_letting_go_the_same_hook_waits_for_the_ground() -> void:
-	var s := _hanging(_world(3.0))
-	s.step(Sim.IN_JUMP)
-	assert_true(s.ev_released)
-	for _i in 120:
-		s.step(0)
-	assert_eq(s.mode, PlayerSim.Mode.AIR, "falling back past the chain just let go does not re-grab it")
-
-
-func test_hanging_still_stays_still() -> void:
-	var s := _hanging(_world())
-	assert_almost_eq(s.vx, 0.0, 0.000001, "a straight drop onto the chain is a still catch")
-	var rope := s.rope
-	for _i in 600:
-		s.step(0)
-	assert_almost_eq(s.x, 0.0, 0.000001)
-	assert_almost_eq(s.y, -feel.hook_grip_height - rope, 0.0001)
-	assert_almost_eq(s.vx, 0.0, 0.000001)
-
-
-func test_swing_energy_never_grows_without_pumping() -> void:
-	var s := _hanging(_world(), 0.0, 5.0)
-	var start := _energy(s)
-	var worst_gain := 0.0
-	var worst_stretch := 0.0
-	var peak := -INF
-	var peaks: Array[float] = []
-	var rising := false
-	for _i in 2400:   # 20 seconds
-		var before_y := s.y
-		s.step(0)
-		worst_gain = maxf(worst_gain, _energy(s) - start)
-		worst_stretch = maxf(worst_stretch, _chain_stretch(s))
-		if s.y > before_y:
-			rising = true
-			peak = maxf(peak, s.y)
-		elif rising:
-			rising = false
-			peaks.append(peak)
-			peak = -INF
-	assert_lt(worst_gain, 0.000001, "total energy never exceeds where it started")
-	assert_lt(worst_stretch, 0.000001, "the chain never stretches")
-	assert_gt(peaks.size(), 10, "it kept swinging")
-	var ordered := true
-	for i in range(1, peaks.size()):
-		if peaks[i] > peaks[i - 1] + 0.000001:
-			ordered = false
-	assert_true(ordered, "each swing peaks no higher than the one before")
-	assert_gt(peaks[peaks.size() - 1], peaks[0] - 1.2, "and it settles gently rather than stopping dead")
-
-
-func test_pumping_in_rhythm_builds_the_swing() -> void:
-	var s := _hanging(_world(2.5))
-	for _i in 300:
-		s.step(Sim.IN_DOWN)          # let out the chain and hang still
-	assert_almost_eq(s.rope, 2.5, 0.000001)
-	s.step(Sim.IN_RIGHT)
-	var early_reach := 0.0
-	var late_reach := 0.0
-	var highest_grip := -INF
-	for i in 1500:
-		var keys := Sim.IN_RIGHT if s.vx >= 0.0 else Sim.IN_LEFT
-		s.step(keys)
-		if i < 60:
-			early_reach = maxf(early_reach, absf(s.x))
-		if i >= 1200:
-			late_reach = maxf(late_reach, absf(s.x))
-		highest_grip = maxf(highest_grip, s.y + feel.hook_grip_height)
-	assert_gt(early_reach, 0.1, "it starts moving")
-	assert_gt(late_reach, early_reach + 0.5, "pushing with the swing makes it wider")
-	assert_lt(_chain_stretch(s), 0.000001)
-	assert_lt(highest_grip, 0.0, "but pumping alone never carries the miner over the ring")
-
-
-func test_pushing_against_the_swing_slows_it() -> void:
-	var s := _hanging(_world(), 0.0, 5.0)
-	var free := _hanging(_world(), 0.0, 5.0)
-	for _i in 240:
-		s.step(Sim.IN_LEFT if s.vx >= 0.0 else Sim.IN_RIGHT)
-		free.step(0)
-	assert_lt(_energy(s), _energy(free), "braking takes energy out")
-
-
-func test_climbing_and_descending_the_chain() -> void:
-	var s := _hanging(_world(3.0))
-	for _i in 600:
-		s.step(Sim.IN_UP)
-	assert_almost_eq(s.rope, feel.hook_min_length, 0.000001, "W climbs to the shortest hold")
-	for _i in 600:
-		s.step(Sim.IN_DOWN)
-	assert_almost_eq(s.rope, 3.0, 0.000001, "S descends to the end of the chain")
-	assert_almost_eq(s.y, -feel.hook_grip_height - 3.0, 0.01, "hanging at the chain's end")
-	var short := _hanging(_world(0.5))
-	for _i in 300:
-		short.step(Sim.IN_DOWN)
-	assert_almost_eq(short.rope, 1.0, 0.01, "a chain shorter than the catch distance does not lengthen")
-
-
-func test_space_lets_go_with_a_small_lift() -> void:
-	var s := _hanging(_world(), 0.0, 6.0)
-	for _i in 20:
-		s.step(0)
-	var before_vx := s.vx
-	var before_vy := s.vy
-	s.step(Sim.IN_JUMP)
-	assert_true(s.ev_released)
-	assert_false(s.ev_jumped, "letting go is not a jump")
+	var s := _hanging(_world(2.0), 0.0, 3.0)
+	s.step(0, AIM_UP)
 	assert_eq(s.mode, PlayerSim.Mode.AIR)
-	assert_almost_eq(s.vx, before_vx, 0.1, "sideways speed carried over")
-	assert_almost_eq(s.vy, before_vy + feel.hook_release_lift, 0.5, "upward speed carried over, plus the push-off")
+	for _i in 20:
+		s.step(HOLD, AIM_UP)
+	assert_ne(s.mode, PlayerSim.Mode.HOOK, "no instant regrab of the ring just left")
 
 
 func test_release_arc_matches_the_prediction() -> void:
-	var s := _hanging(_world(), 0.0, 6.5)
-	for _i in 25:
-		s.step(Sim.IN_RIGHT)
-	# The hint: a copy stepped ahead as if Space were pressed now and D kept held.
+	var s := _hanging(_world(2.0), 0.0, 3.0)
+	for _i in 50:
+		s.step(HOLD, AIM_UP)
 	var ghost := PlayerSim.new(feel, s.world)
 	ghost.copy_from(s)
-	assert_eq(ghost.snapshot(), s.snapshot(), "the copy starts identical")
-	var predicted := PackedFloat64Array()
-	ghost.step(Sim.IN_RIGHT | Sim.IN_JUMP)
-	for _i in 120:
-		ghost.step(Sim.IN_RIGHT | Sim.IN_JUMP)
-		predicted.append(ghost.x)
-		predicted.append(ghost.y)
-	var actual := PackedFloat64Array()
-	s.step(Sim.IN_RIGHT | Sim.IN_JUMP)
-	for _i in 120:
-		s.step(Sim.IN_RIGHT | Sim.IN_JUMP)
-		actual.append(s.x)
-		actual.append(s.y)
-	assert_eq(actual, predicted, "the real arc is the predicted arc, to the last bit")
-	assert_gt(s.x, 3.0, "and it is a real launch")
+	for _i in 40:
+		ghost.step(0, AIM_UP)
+	for _i in 40:
+		s.step(0, AIM_UP)
+	assert_eq(ghost.snapshot(), s.snapshot(), "the hint's copy flies exactly as the miner does")
+
+
+func test_a_lip_in_the_flight_is_stepped_onto_not_snagged() -> void:
+	var w := SimWorld.new()
+	w.add_box(-20.0, -1.0, 20.0, 0.0)
+	w.add_box(3.0, 0.0, 8.0, 1.2)
+	var clip := PlayerSim.new(feel, w)
+	clip.place(2.6, 1.0)
+	clip.vx = 6.0
+	clip.vy = 0.0
+	for _i in 30:
+		clip.step(Sim.IN_RIGHT)
+	assert_almost_eq(clip.y, 1.2, 0.001, "feet 20 cm under the lip: stepped onto the ledge")
+	assert_gt(clip.x, 3.5, "and carried on")
+	var wall := PlayerSim.new(feel, w)
+	wall.place(2.6, 0.6)
+	wall.vx = 6.0
+	wall.vy = 0.0
+	for _i in 30:
+		wall.step(Sim.IN_RIGHT)
+	assert_lt(wall.y, 0.1, "60 cm under the lip is a wall, not a step (no climbing on rock)")
 
 
 func test_hooked_swing_does_not_mine() -> void:
-	var w := _world()
-	w.add_vein(0.0, -0.2, 0.3, 1, 1)
-	var s := _hanging(w)
-	for i in 60:
-		s.step(Sim.IN_SWING if i % 10 == 0 else 0, AIM_UP)
-	assert_eq(s.bucket, 0, "no mining while hanging: the pickaxe is busy holding on")
+	var w := _world(2.0)
+	w.add_vein(0.6, -2.6, 0.35, 1, 1)
+	var s := _hanging(w, 0.0, 0.0)
+	for _i in 120:
+		s.step(HOLD, AIM_RIGHT)
+	assert_eq(s.veins_left[0], 1, "hanging is not mining")

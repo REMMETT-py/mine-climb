@@ -205,3 +205,13 @@ One render-only camera (`game/src/play/camera_rig.gd`) that reads the miner and 
 - **Far backdrop layers live in screen space** and repeat every 2,400 px, so they work at any height and ignore the origin. The lamp-lit back wall is built per chunk.
 - **Chunk files** are 32 m, not the 54 m first planned, so a beam draws less at once. The real world's chunk format (prefabs, dressing, codex) extends this one (DATA-FORMATS).
 - **The test shaft** (`tools/build_test_shaft.py`, generated, checked by `check_all.py`) is the full height with one beacon per biome at its checkpoint height. It is a dev world: `-- --world=res://data/worlds/test_shaft/index.json`.
+
+## D-037 The swing, mouse only (16 Dec 2026, Ruben's direction)
+
+Ruben, after playing 0.1.4: he got stuck, did not want to stop the swing or steer it, and about half his releases dropped straight down or clipped a corner. He asked for a swing that needs the pickaxe and uses only the mouse, or no swing at all. What changed:
+- **Catch:** hold the left mouse button in the air. The pick bites a ring it is aimed at (2 m reach, about 57 degree cone, shrinking across the game with the aim-assist waves) or a chain right by the hands. No button, no catch: keys never hook. The old automatic catch (D-031) and S-to-drop-past are gone.
+- **Swing:** runs by itself at a fixed height (60 degrees each side, up to 66 if caught higher), with no pumping, no braking, no climbing the chain. Keys are ignored while hanging. Built without trigonometry (fixed energy, chain constraint), so it stays deterministic.
+- **Never stuck:** rock in the arc turns the swing round where it touches; the swing cannot stop.
+- **Release:** let go of the button. You are always flung in the swing's direction and upward; the timing only chooses between a high fling (front of the sway) and a lower, longer one (back). Never a drop straight down. The dotted hint shows the exact path.
+- **No snagging:** in the air, a ledge lip up to 30 cm above the feet is stepped onto instead of bumped. This is forgiveness on landing, not climbing (a lip 60 cm up is still a wall, tested).
+- **Plan:** "chain climbing" became "chain grip" (where the pick bites sets the swing's length) and "pump-swing" became "swing timing". Beat texts were rewritten to match.

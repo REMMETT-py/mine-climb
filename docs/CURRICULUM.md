@@ -53,7 +53,7 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 | **Slope and stair rhythm** | move | Runs of steps and slopes taken in a steady cadence. | B03-S02 | B03-S06, B10-S02 (+2) | B06-S05, B15-S05 | B03-S07 | B06, B10, B12, B15, B16 |
 | **Moving platforms** | mechanic | Slow rising and sinking columns; later lifts, plates and drums. | B03-S04 | B03-S06, B11-S04 | B03-S05, B08-S06 (+2) | B03-S07, B03-S14 (+3) | B08, B10, B11, B12, B13 |
 | **Hook basics** | hook | Aim at the red ring, click to throw the pick, hang. | B03-S09 | B03-S10 | B03-S13, B07-S12 (+2) | B03-S14, B04-S14 | B04, B07, B08, B09 |
-| **Release launch** | hook | Space lets go; the swing's momentum is yours. | B03-S11 | B03-S12, B04-S11 (+3) | B03-S13, B05-S13 (+2) | B03-S14, B11-S15 | B04, B05, B08, B09, B10, B11, B13, B14 |
+| **Release launch** | hook | Let go of the mouse button: the swing flings you the way it is going, never straight down. | B03-S11 | B03-S12, B04-S11 (+3) | B03-S13, B05-S13 (+2) | B03-S14, B11-S15 | B04, B05, B08, B09, B10, B11, B13, B14 |
 
 ### 4. Mossbed Hollows
 
@@ -62,8 +62,8 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 | **Grip versus slick** | physics | Moss grips, bare wet rock slides. Same jump, different stop. | B04-S01 | B04-S03 | B04-S04, B06-S13 | B04-S07, B04-S14 | B06 |
 | **Wall-jump** | move | Jump into a soft wall and kick off it at once. There is no clinging. | B04-S02 | B04-S03, B04-S06 | B04-S04, B04-S12 (+2) | B04-S07, B05-S08 | B05 |
 | **Wall scrape** | move | Lean into a soft wall while falling to shed speed. | B04-S05 | B14-S09 | - | B04-S07, B06-S15 | B06, B14 |
-| **Chain and rope climbing** | hook | Grip a hanging chain or rope anywhere with the pickaxe, then W/S climbs it. Never with bare hands. | B04-S09 | B04-S11, B06-S14 (+2) | B04-S12, B05-S14 | B04-S14, B05-S15 (+2) | B05, B06, B08, B09, B11, B12 |
-| **Pump-swing** | hook | A/D pumps the pendulum higher. | B04-S10 | B04-S11, B05-S11 (+6) | B04-S12 | B04-S14, B08-S16 (+1) | B05, B06, B08, B09, B11, B12, B13, B15 |
+| **Chain and rope grip** | hook | Catch a hanging chain or rope at any height with the pickaxe: where it bites sets how long and wide the swing is. Never with bare hands. | B04-S09 | B04-S11, B06-S14 (+2) | B04-S12, B05-S14 | B04-S14, B05-S15 (+2) | B05, B06, B08, B09, B11, B12 |
+| **Swing timing** | hook | The swing runs by itself; let go at the front for a high fling, at the back for a low, long one. | B04-S10 | B04-S11, B05-S11 (+6) | B04-S12 | B04-S14, B08-S16 (+1) | B05, B06, B08, B09, B11, B12, B13, B15 |
 
 ### 5. Fungal Gardens
 
@@ -155,7 +155,7 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 |---|---|---|---|---|---|---|---|
 | **Brittle platforms** | mechanic | Salt crust breaks under a hard landing and holds under a soft one. | B14-S01 | B14-S03, B14-S04 | B14-S06, B14-S08 (+2) | B14-S10, B14-S17 | B17 |
 | **Soft landing** | move | Tap S just before impact to absorb it. | B14-S02 | B14-S03, B14-S09 | B14-S06, B15-S14 | B14-S10, B14-S17 (+1) | B15, B16 |
-| **Weight-limited hooks** | hook | Salt rings hold for a breath. No long pumping. | B14-S05 | B14-S07, B14-S16 | B14-S14, B14-S15 | B14-S17, B15-S18 | B15 |
+| **Weight-limited hooks** | hook | Salt rings hold for a breath: one or two sways, then let go. | B14-S05 | B14-S07, B14-S16 | B14-S14, B14-S15 | B14-S17, B15-S18 | B15 |
 | **Double-release** | technique | Let go and re-hook the same ring on the back-swing for extra height. Optional here. | B14-S13 | B18-S15 | B16-S17 | B17-S16 | B16, B17, B18 |
 
 ### 15. First Frost
@@ -213,7 +213,7 @@ Advanced techniques open a small number of rare, optional shortcuts and never sk
 | Wave | Biome | What is new |
 |---|---|---|
 | 1 | 3 | Hook basics, Release launch |
-| 2 | 4 | Chain and rope climbing, Pump-swing |
+| 2 | 4 | Chain and rope grip, Swing timing |
 | 3 | 5 | Moving hooks |
 | 4 | 6-7 | Swing-to-swing transfers, Underwater hooks |
 | 5 | 8 | Shatter hooks |
@@ -243,7 +243,7 @@ Aim-assist radius shrinks slowly from 2.2 ring radii in biome 3 to 0.3 in biome 
 | SP-0302 | **The First Ring** | 3 | B03-S09 | new | teach | One huge red ring on a short chain, above a soft ledge. Aim, click, and you are hanging. The first hook, impossible to miss. |
 | SP-0303 | **The Colonnade Launch** | 3 | B03-S14 | new | exam | From a ring at the top of the great hall, one long release carries you over the whole colonnade to a far ledge. |
 | SP-0403 | **The Warm Spring Wall** | 4 | B04-S04 | new | twist | A steaming waterfall runs down one side of a chimney. Climb the dry mossy side, crossing the wet bands fast. |
-| SP-0402 | **The Hanging Garden** | 4 | B04-S12 | new | twist | Chains draped in moss and flowers hang through a tall green shaft. Climb, swing and wall-kick up through it. |
+| SP-0402 | **The Hanging Garden** | 4 | B04-S12 | new | twist | Chains draped in moss and flowers hang through a tall green shaft. Swing from chain to chain and wall-kick up through it. |
 | SP-0401 | **The Moth Lantern** | 4 | B04-S13 | 4 | test | Glow-moths gather to your lamp and settle on ledges you could not see. Walk slowly: the path appears where they land. |
 | SP-0503 | **The Great Cap** | 5 | B05-S05 | new | twist | A mushroom the size of a tower, in tiers. Bounce from tier to tier, kicking off its stalk. |
 | SP-0502 | **The Light-Jelly** | 5 | B05-S12 | 27 | test | A drifting, glowing jelly as wide as a table floats between ledges on the spore wind. Step on. It sinks a little, and carries you. |
@@ -266,7 +266,7 @@ Aim-assist radius shrinks slowly from 2.2 ring radii in biome 3 to 0.3 in biome 
 | SP-1002 | **The Bells** | 10 | B10-S14 | 20 | twist | Great bells hang in a row, swinging in turn. Each clapper is a ring. Go bell to bell and the hall plays. |
 | SP-1004 | **The Drum** | 10 | B10-S16 | 8 | exam | A drum the size of a house turns around you. Floor becomes wall becomes roof. Keep climbing what is, for now, the floor. |
 | SP-1101 | **The Echo Corridor** | 11 | B11-S05 | 11 | twist | A long corridor with no light. Each ping returns a different chord from the walls, and the shape of the next step. |
-| SP-1102 | **The Thread** | 11 | B11-S13 | new | test | One thread of heartglass through total dark, and nothing else. Follow it up a chain as tall as a tower while it brightens for you. |
+| SP-1102 | **The Thread** | 11 | B11-S13 | new | test | One thread of heartglass through total dark, and nothing else. Follow it from chain to chain up a shaft as tall as a tower while it brightens for you. |
 | SP-1103 | **The Chime Rings** | 11 | B11-S15 | new | exam | A cavern of hidden, swaying rings, each a different pitch. Climb the scale. |
 | SP-1203 | **The Glide Chimney** | 12 | B12-S05 | 24 | twist | A chimney two hundred metres tall with one long warm updraft. Ride it, steering between ledges, the whole way. |
 | SP-1202 | **The Ribcage** | 12 | B12-S13 | 12 | twist | The ribs of something vast, fossilised across the shaft. Wind breathes in and out through them. Swing rib to rib on the breath. |
@@ -297,7 +297,7 @@ Aim-assist radius shrinks slowly from 2.2 ring radii in biome 3 to 0.3 in biome 
 | 4 | B04-S07 The Hollow's Throat | A wall-jump chain up the bare left chimney skips the two upper shelves. Saves about 40 seconds; a slip costs the whole throat. |
 | 5 | B05-S06 Carry It | Stacked bounces clear the middle terrace entirely. Saves about 30 seconds; missing drops you to the terrace start. |
 | 6 | B06-S15 Cathedral of Slow Time | A long release from the third ring reaches the upper gallery directly. Saves about 45 seconds; a miss falls to the chamber floor. |
-| 8 | B08-S14 Glass Chain | Skipping the second ring with a full pump reaches the third directly. Saves about 20 seconds; a miss drops to the organ gallery. |
+| 8 | B08-S14 Glass Chain | Letting go at the very front of the first sway reaches the third ring directly. Saves about 20 seconds; a miss drops to the organ gallery. |
 | 10 | B10-S08 Early Press | A buffered piston launch reaches the upper catwalk and skips the second belt run. Saves about 35 seconds; too late and you land back on the piston. |
 | 12 | B12-S14 Let Go, Catch Again | Hook-cancelling across the rib gap skips the upper traverse. Saves about 40 seconds; a miss falls to the wind stone ledge. |
 | 13 | B13-S16 Iron Wheels | Flipping at the top of the orbit slings you past the wheel chamber. Saves about 30 seconds; a miss drops to the lode stone pocket. |
@@ -328,8 +328,8 @@ Aim-assist radius shrinks slowly from 2.2 ring radii in biome 3 to 0.3 in biome 
 | gust | Winds that push | Spore drift, Gust reading, Downdraft counters, Storm gusts |
 | lift | Air that carries | Ember updrafts, Updraft gliding |
 | slide | Grip and sliding | Slope slide, Grip versus slick, Wet limestone, Grip loss and regain, Ice sliding, Banked ice, Snow slides |
-| hook | Hooks and swings | Hook basics, Release launch, Pump-swing, Moving hooks, Swing-to-swing transfers, Underwater hooks, Shatter hooks, Crumbling hooks, Hooks on gears, Chime-cued hooks, Wind-pushed hooks, Hook-cancel, Magnetic hooks, Aiming around obstacles, Weight-limited hooks, Double-release, Shrinking hooks, Release-timing launches, Hooks on moving plates, Multi-hook relays, Hook gauntlets |
-| climb | Climbing | Wall-jump, Chain and rope climbing, Pick-in-ice climbing |
+| hook | Hooks and swings | Hook basics, Release launch, Swing timing, Moving hooks, Swing-to-swing transfers, Underwater hooks, Shatter hooks, Crumbling hooks, Hooks on gears, Chime-cued hooks, Wind-pushed hooks, Hook-cancel, Magnetic hooks, Aiming around obstacles, Weight-limited hooks, Double-release, Shrinking hooks, Release-timing launches, Hooks on moving plates, Multi-hook relays, Hook gauntlets |
+| climb | Climbing | Wall-jump, Chain and rope grip, Pick-in-ice climbing |
 | bounce | Bounces and launches | Bounce caps, Piston launches, Bounce buffering |
 | timing | Timing and rhythm | Telegraphed drips, Resonance platforms, Rhythm timing, Keep-moving frost, Tight timing windows, Icicle timing |
 | water | Water | Swimming and buoyancy, Dive and breach, Current riding |

@@ -28,13 +28,13 @@ ITEMS = [
     ("stair_rhythm", "move", "jump", 3, "Slope and stair rhythm", "Runs of steps and slopes taken in a steady cadence."),
     ("moving_platform", "mechanic", "machine", 3, "Moving platforms", "Slow rising and sinking columns; later lifts, plates and drums."),
     ("hook_static", "hook", "hook", 3, "Hook basics", "Aim at the red ring, click to throw the pick, hang."),
-    ("release_launch", "hook", "hook", 3, "Release launch", "Space lets go; the swing's momentum is yours."),
+    ("release_launch", "hook", "hook", 3, "Release launch", "Let go of the mouse button: the swing flings you the way it is going, never straight down."),
     # B04 Mossbed Hollows
     ("slick_rock", "physics", "slide", 4, "Grip versus slick", "Moss grips, bare wet rock slides. Same jump, different stop."),
     ("moss_wall", "move", "climb", 4, "Wall-jump", "Jump into a soft wall and kick off it at once. There is no clinging."),
     ("scrape", "move", "fall", 4, "Wall scrape", "Lean into a soft wall while falling to shed speed."),
-    ("chain_climb", "hook", "climb", 4, "Chain and rope climbing", "Grip a hanging chain or rope anywhere with the pickaxe, then W/S climbs it. Never with bare hands."),
-    ("pump_swing", "hook", "hook", 4, "Pump-swing", "A/D pumps the pendulum higher."),
+    ("chain_grip", "hook", "climb", 4, "Chain and rope grip", "Catch a hanging chain or rope at any height with the pickaxe: where it bites sets how long and wide the swing is. Never with bare hands."),
+    ("swing_timing", "hook", "hook", 4, "Swing timing", "The swing runs by itself; let go at the front for a high fling, at the back for a low, long one."),
     # B05 Fungal Gardens
     ("bounce_cap", "mechanic", "bounce", 5, "Bounce caps", "Fungal caps throw you up; hold Space for height, chain them for distance."),
     ("spore_drift", "mechanic", "gust", 5, "Spore drift", "Slow clouds push you sideways in the air; steer against them."),
@@ -86,7 +86,7 @@ ITEMS = [
     # B14 Pale Hollows
     ("brittle_platform", "mechanic", "crumble", 14, "Brittle platforms", "Salt crust breaks under a hard landing and holds under a soft one."),
     ("soft_landing", "move", "fall", 14, "Soft landing", "Tap S just before impact to absorb it."),
-    ("hook_weight", "hook", "hook", 14, "Weight-limited hooks", "Salt rings hold for a breath. No long pumping."),
+    ("hook_weight", "hook", "hook", 14, "Weight-limited hooks", "Salt rings hold for a breath: one or two sways, then let go."),
     ("double_release", "technique", "hook", 14, "Double-release", "Let go and re-hook the same ring on the back-swing for extra height. Optional here."),
     # B15 First Frost
     ("grip_patch", "physics", "slide", 15, "Grip loss and regain", "Black ice takes your grip; bare rock gives it back."),

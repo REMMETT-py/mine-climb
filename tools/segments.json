@@ -1402,7 +1402,7 @@
    "secret": null,
    "landmark": null,
    "novelty": [],
-   "idea": "A smaller ring, still over a ledge. Throw, hang, climb the chain and let go onto the shelf beside it."
+   "idea": "A smaller ring, still over a ledge. Aim, hold, ride one sway and let go onto the shelf beside it."
   },
   {
    "id": "B03-S11",
@@ -1438,7 +1438,7 @@
    "novelty": [
     "teaches Release launch"
    ],
-   "idea": "Space releases. A faint line shows where the swing will send you."
+   "idea": "Let go of the button. A faint line of dots shows where the swing will send you."
   },
   {
    "id": "B03-S12",
@@ -1876,13 +1876,13 @@
    "role": "teach",
    "family": "climb",
    "uses": [
-    "chain_climb"
+    "chain_grip"
    ],
    "teaches": [
-    "chain_climb"
+    "chain_grip"
    ],
    "modifiers": [],
-   "signature": "chain_climb|||",
+   "signature": "chain_grip|||",
    "y0_m": 571.0,
    "y1_m": 581.0,
    "height_m": 10.0,
@@ -1899,26 +1899,26 @@
    "secret": null,
    "landmark": null,
    "novelty": [
-    "teaches Chain and rope climbing"
+    "teaches Chain and rope grip"
    ],
-   "idea": "A ring with a long chain, and beside it a hemp rope a hundred years old. W climbs, S descends."
+   "idea": "A ring with a long chain, and beside it a hemp rope a hundred years old. Catch it low for a long, wide swing, high for a short, quick one."
   },
   {
    "id": "B04-S10",
    "biome": "B04",
    "index": 10,
-   "name": "Pump",
+   "name": "Front or Back",
    "purpose": "teach",
    "role": "teach",
    "family": "hook",
    "uses": [
-    "pump_swing"
+    "swing_timing"
    ],
    "teaches": [
-    "pump_swing"
+    "swing_timing"
    ],
    "modifiers": [],
-   "signature": "pump_swing|||",
+   "signature": "swing_timing|||",
    "y0_m": 581.0,
    "y1_m": 591.0,
    "height_m": 10.0,
@@ -1935,28 +1935,28 @@
    "secret": null,
    "landmark": null,
    "novelty": [
-    "teaches Pump-swing"
+    "teaches Swing timing"
    ],
-   "idea": "A long chain over a soft bank. A and D build the swing higher each pass."
+   "idea": "A long chain over a soft bank. Let go at the front of the sway and you fly high; at the back, low and long."
   },
   {
    "id": "B04-S11",
    "biome": "B04",
    "index": 11,
-   "name": "Climb, Swing, Land",
+   "name": "Grip, Swing, Land",
    "purpose": "test",
    "role": "test",
    "family": "climb",
    "uses": [
-    "chain_climb",
-    "pump_swing",
+    "chain_grip",
+    "swing_timing",
     "release_launch"
    ],
    "teaches": [],
    "modifiers": [
     "wide"
    ],
-   "signature": "chain_climb|pump_swing+release_launch|wide|",
+   "signature": "chain_grip|release_launch+swing_timing|wide|",
    "y0_m": 591.0,
    "y1_m": 603.0,
    "height_m": 12.0,
@@ -1973,7 +1973,7 @@
    "secret": null,
    "landmark": null,
    "novelty": [],
-   "idea": "Climb to change the swing's length, pump, release to a ledge above."
+   "idea": "Choose where to bite the chain, wait for the right moment of the sway, land on a ledge above."
   },
   {
    "id": "B04-S12",
@@ -1984,13 +1984,13 @@
    "role": "twist",
    "family": "climb",
    "uses": [
-    "chain_climb",
-    "pump_swing",
+    "chain_grip",
+    "swing_timing",
     "moss_wall"
    ],
    "teaches": [],
    "modifiers": [],
-   "signature": "chain_climb|moss_wall+pump_swing||SP-0402",
+   "signature": "chain_grip|moss_wall+swing_timing||SP-0402",
    "y0_m": 603.0,
    "y1_m": 618.0,
    "height_m": 15.0,
@@ -2009,7 +2009,7 @@
    "novelty": [
     "set piece"
    ],
-   "idea": "Chains draped in moss and flowers hang through a tall green shaft. Climb, swing and wall-kick up through it."
+   "idea": "Chains draped in moss and flowers hang through a tall green shaft. Swing from chain to chain and wall-kick up through it."
   },
   {
    "id": "B04-S13",
@@ -2055,8 +2055,8 @@
    "role": "exam",
    "family": "climb",
    "uses": [
-    "chain_climb",
-    "pump_swing",
+    "chain_grip",
+    "swing_timing",
     "hook_static",
     "slick_rock"
    ],
@@ -2066,7 +2066,7 @@
     "high",
     "narrow"
    ],
-   "signature": "chain_climb|hook_static+pump_swing+slick_rock|chain+high+narrow|",
+   "signature": "chain_grip|hook_static+slick_rock+swing_timing|chain+high+narrow|",
    "y0_m": 633.0,
    "y1_m": 648.5,
    "height_m": 15.5,
@@ -2478,19 +2478,19 @@
    "id": "B05-S11",
    "biome": "B05",
    "index": 11,
-   "name": "Catch and Pump",
+   "name": "Catch and Ride",
    "purpose": "test",
    "role": "test",
    "family": "hook",
    "uses": [
     "hook_moving",
-    "pump_swing"
+    "swing_timing"
    ],
    "teaches": [],
    "modifiers": [
     "slow"
    ],
-   "signature": "hook_moving|pump_swing|slow|",
+   "signature": "hook_moving|swing_timing|slow|",
    "y0_m": 766.0,
    "y1_m": 777.5,
    "height_m": 11.5,
@@ -2507,7 +2507,7 @@
    "secret": null,
    "landmark": null,
    "novelty": [],
-   "idea": "Catch the moving ring, then add your own swing to its."
+   "idea": "Catch the moving ring and let its sway carry yours."
   },
   {
    "id": "B05-S12",
@@ -2592,11 +2592,11 @@
    "uses": [
     "moss_wall",
     "bounce_cap",
-    "chain_climb"
+    "chain_grip"
    ],
    "teaches": [],
    "modifiers": [],
-   "signature": "moss_wall|bounce_cap+chain_climb||SP-0501",
+   "signature": "moss_wall|bounce_cap+chain_grip||SP-0501",
    "y0_m": 804.0,
    "y1_m": 818.5,
    "height_m": 14.5,
@@ -2629,7 +2629,7 @@
     "hook_moving",
     "bounce_cap",
     "spore_drift",
-    "chain_climb"
+    "chain_grip"
    ],
    "teaches": [],
    "modifiers": [
@@ -2637,7 +2637,7 @@
     "chain",
     "wide"
    ],
-   "signature": "hook_moving|bounce_cap+chain_climb+spore_drift|blind_start+chain+wide|",
+   "signature": "hook_moving|bounce_cap+chain_grip+spore_drift|blind_start+chain+wide|",
    "y0_m": 818.5,
    "y1_m": 833.5,
    "height_m": 15.0,
@@ -3057,13 +3057,13 @@
    "family": "hook",
    "uses": [
     "swing_transfer",
-    "pump_swing"
+    "swing_timing"
    ],
    "teaches": [],
    "modifiers": [
     "moving"
    ],
-   "signature": "swing_transfer|pump_swing|moving|",
+   "signature": "swing_transfer|swing_timing|moving|",
    "y0_m": 956.0,
    "y1_m": 968.5,
    "height_m": 12.5,
@@ -3164,12 +3164,12 @@
    "role": "test",
    "family": "climb",
    "uses": [
-    "chain_climb",
+    "chain_grip",
     "edge_landing"
    ],
    "teaches": [],
    "modifiers": [],
-   "signature": "chain_climb|edge_landing||SP-0601",
+   "signature": "chain_grip|edge_landing||SP-0601",
    "y0_m": 997.0,
    "y1_m": 1012.5,
    "height_m": 15.5,
@@ -4328,7 +4328,7 @@
    "checkpoint": false,
    "set_piece": null,
    "bible_seed": null,
-   "shortcut": "Skipping the second ring with a full pump reaches the third directly. Saves about 20 seconds; a miss drops to the organ gallery.",
+   "shortcut": "Letting go at the very front of the first sway reaches the third ring directly. Saves about 20 seconds; a miss drops to the organ gallery.",
    "secret": null,
    "landmark": null,
    "novelty": [],
@@ -4345,11 +4345,11 @@
    "uses": [
     "beam_redirect",
     "lamp_platform",
-    "chain_climb"
+    "chain_grip"
    ],
    "teaches": [],
    "modifiers": [],
-   "signature": "beam_redirect|chain_climb+lamp_platform||SP-0803",
+   "signature": "beam_redirect|chain_grip+lamp_platform||SP-0803",
    "y0_m": 1412.0,
    "y1_m": 1427.5,
    "height_m": 15.5,
@@ -4382,7 +4382,7 @@
     "hook_shatter",
     "beam_redirect",
     "resonance_note",
-    "pump_swing"
+    "swing_timing"
    ],
    "teaches": [],
    "modifiers": [
@@ -4390,7 +4390,7 @@
     "fast",
     "moving"
    ],
-   "signature": "hook_shatter|beam_redirect+pump_swing+resonance_note|chain+fast+moving|",
+   "signature": "hook_shatter|beam_redirect+resonance_note+swing_timing|chain+fast+moving|",
    "y0_m": 1427.5,
    "y1_m": 1443.5,
    "height_m": 16.0,
@@ -4558,13 +4558,13 @@
    "family": "machine",
    "uses": [
     "winch_counterweight",
-    "chain_climb"
+    "chain_grip"
    ],
    "teaches": [],
    "modifiers": [
     "offset"
    ],
-   "signature": "winch_counterweight|chain_climb|offset|",
+   "signature": "winch_counterweight|chain_grip|offset|",
    "y0_m": 1485.0,
    "y1_m": 1498.0,
    "height_m": 13.0,
@@ -4581,7 +4581,7 @@
    "secret": null,
    "landmark": null,
    "novelty": [],
-   "idea": "Ride the platform up, step off onto the weight's chain as it passes, climb."
+   "idea": "Ride the platform up, catch the weight's chain as it passes, ride it to the top and let go."
   },
   {
    "id": "B09-S05",
@@ -4844,13 +4844,13 @@
    "family": "hook",
    "uses": [
     "hook_crumbling",
-    "pump_swing"
+    "swing_timing"
    ],
    "teaches": [],
    "modifiers": [
     "wide"
    ],
-   "signature": "hook_crumbling|pump_swing|wide|",
+   "signature": "hook_crumbling|swing_timing|wide|",
    "y0_m": 1588.5,
    "y1_m": 1601.0,
    "height_m": 12.5,
@@ -4867,7 +4867,7 @@
    "secret": null,
    "landmark": null,
    "novelty": [],
-   "idea": "One pump is all the bolt allows. Make it count."
+   "idea": "One sway is all the bolt allows. Make it count."
   },
   {
    "id": "B09-S13",
@@ -6059,13 +6059,13 @@
    "family": "hook",
    "uses": [
     "hook_chime",
-    "pump_swing"
+    "swing_timing"
    ],
    "teaches": [],
    "modifiers": [
     "fast"
    ],
-   "signature": "hook_chime|pump_swing|fast|",
+   "signature": "hook_chime|swing_timing|fast|",
    "y0_m": 2049.5,
    "y1_m": 2063.5,
    "height_m": 14.0,
@@ -6095,11 +6095,11 @@
    "uses": [
     "light_thread",
     "lamp_dim",
-    "chain_climb"
+    "chain_grip"
    ],
    "teaches": [],
    "modifiers": [],
-   "signature": "light_thread|chain_climb+lamp_dim||SP-1102",
+   "signature": "light_thread|chain_grip+lamp_dim||SP-1102",
    "y0_m": 2063.5,
    "y1_m": 2081.0,
    "height_m": 17.5,
@@ -6118,7 +6118,7 @@
    "novelty": [
     "set piece"
    ],
-   "idea": "One thread of heartglass through total dark, and nothing else. Follow it up a chain as tall as a tower while it brightens for you."
+   "idea": "One thread of heartglass through total dark, and nothing else. Follow it from chain to chain up a shaft as tall as a tower while it brightens for you."
   },
   {
    "id": "B11-S14",
@@ -6671,13 +6671,13 @@
    "family": "hook",
    "uses": [
     "hook_wind",
-    "pump_swing"
+    "swing_timing"
    ],
    "teaches": [],
    "modifiers": [
     "wide"
    ],
-   "signature": "hook_wind|pump_swing|wide|",
+   "signature": "hook_wind|swing_timing|wide|",
    "y0_m": 2285.5,
    "y1_m": 2299.5,
    "height_m": 14.0,
@@ -6694,7 +6694,7 @@
    "secret": null,
    "landmark": null,
    "novelty": [],
-   "idea": "Pump with the gust and it doubles you. Pump against it and you hang still."
+   "idea": "The gust stretches the sway one way and shortens it the other. Let go on the long side."
   },
   {
    "id": "B12-S13",
@@ -6814,14 +6814,14 @@
    "role": "exam",
    "family": "climb",
    "uses": [
-    "chain_climb",
-    "pump_swing",
+    "chain_grip",
+    "swing_timing",
     "gust_read",
     "moving_platform"
    ],
    "teaches": [],
    "modifiers": [],
-   "signature": "chain_climb|gust_read+moving_platform+pump_swing||SP-1201",
+   "signature": "chain_grip|gust_read+moving_platform+swing_timing||SP-1201",
    "y0_m": 2342.5,
    "y1_m": 2359.5,
    "height_m": 17.0,
@@ -7137,13 +7137,13 @@
    "family": "hook",
    "uses": [
     "hook_magnetic",
-    "pump_swing"
+    "swing_timing"
    ],
    "teaches": [],
    "modifiers": [
     "low"
    ],
-   "signature": "hook_magnetic|pump_swing|low|",
+   "signature": "hook_magnetic|swing_timing|low|",
    "y0_m": 2467.0,
    "y1_m": 2481.0,
    "height_m": 14.0,
@@ -8638,13 +8638,13 @@
    "family": "hook",
    "uses": [
     "hook_shrinking",
-    "pump_swing"
+    "swing_timing"
    ],
    "teaches": [],
    "modifiers": [
     "fast"
    ],
-   "signature": "hook_shrinking|pump_swing|fast|",
+   "signature": "hook_shrinking|swing_timing|fast|",
    "y0_m": 3078.0,
    "y1_m": 3092.5,
    "height_m": 14.5,
@@ -8661,7 +8661,7 @@
    "secret": null,
    "landmark": null,
    "novelty": [],
-   "idea": "The ring reopens when you leave it. You get one good swing each time."
+   "idea": "The ring reopens when you leave it. You get one good sway each time."
   },
   {
    "id": "B15-S14",

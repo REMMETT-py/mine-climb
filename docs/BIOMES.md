@@ -131,7 +131,7 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Mood:** Soft, warm, humid. Relief.
 - **Look:** Geothermal moss in deep cushions, hanging roots, warm springs steaming. Greens with a soft inner glow.
 - **Story layer:** The Calloway party, 1913: a rope camp, a tin box. Their words: 'light that rises'.
-- **Signature mechanics:** Grip versus slick, the wall-jump, the wall scrape. Hook Wave 2: chains to climb, the pump-swing.
+- **Signature mechanics:** Grip versus slick, the wall-jump, the wall scrape. Hook Wave 2: chains gripped anywhere, swing timing.
 - **New materials:** *moss* (very high grip, absorbs falls, walls you can kick off); *wet rock* (slick: long stopping distance); *hemp rope* (climbable only when gripped with the pickaxe).
 - **Fall cost:** at most 10 m from a normal mistake; no big drops.
 - **Checkpoint stone:** at about 568 m, colour `#2F8F4E`.

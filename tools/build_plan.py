@@ -354,7 +354,7 @@ def md_curriculum(world, plan, curriculum):
           "Advanced techniques open a small number of rare, optional shortcuts and never skip a major challenge. Only the last biomes require them.", ""]
     L += ["## Hook waves", "",
           "| Wave | Biome | What is new |", "|---|---|---|"]
-    waves = [("1", 3, "hook_static, release_launch"), ("2", 4, "chain_climb, pump_swing"), ("3", 5, "hook_moving"),
+    waves = [("1", 3, "hook_static, release_launch"), ("2", 4, "chain_grip, swing_timing"), ("3", 5, "hook_moving"),
              ("4", "6-7", "swing_transfer, hook_underwater"), ("5", 8, "hook_shatter"), ("6", 9, "hook_crumbling"),
              ("7", 10, "hook_gear"), ("8", 11, "hook_chime"), ("9", 12, "hook_wind, hook_cancel"),
              ("10", 13, "hook_magnetic, hook_aim_around"), ("11", 14, "hook_weight, double_release"),

@@ -97,7 +97,7 @@ BIOMES = [
         mood="Soft, warm, humid. Relief.",
         look="Geothermal moss in deep cushions, hanging roots, warm springs steaming. Greens with a soft inner glow.",
         story="The Calloway party, 1913: a rope camp, a tin box. Their words: 'light that rises'.",
-        signature="Grip versus slick, the wall-jump, the wall scrape. Hook Wave 2: chains to climb, the pump-swing.",
+        signature="Grip versus slick, the wall-jump, the wall scrape. Hook Wave 2: chains gripped anywhere, swing timing.",
         materials=[("moss", "very high grip, absorbs falls, walls you can kick off"), ("wet rock", "slick: long stopping distance"), ("hemp rope", "climbable only when gripped with the pickaxe")],
         palette=dict(far="#0E1A14", mid="#16281C", near="#203A28", solid="#2E4A34", rim="#B8E08A", glow="#7FD46A", fog="#1E3A2A", stone="#2F8F4E"),
         lighting="Green-gold ambient, soft glow from moss, steam catching the lamp.",

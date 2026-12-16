@@ -29,6 +29,7 @@ extends Resource
 @export var coyote_time: float = 0.10
 @export var jump_buffer_time: float = 0.12
 @export var corner_correction: float = 0.25
+@export var air_lip: float = 0.3              ## in the air, a ledge whose top is this close above the feet is stepped onto instead of bumped (no snagging on lips)
 
 @export_group("Slopes and sliding")
 @export var max_walk_slope: float = 1.2       ## rise over run; steeper always slides
@@ -96,18 +97,14 @@ func jump_cut_speed() -> float:
 ## The pickaxe hooks a ring or a chain by itself when the hands come within reach
 ## in the air: no click, no aiming (D-031). Hold S to fall past without grabbing.
 @export var hook_grab_reach: float = 0.75     ## from the hands to a chain, in metres
-@export var hook_assist: float = 1.6          ## a ring is caught from reach times this (shrinks across the game)
+@export var hook_ring_reach: float = 2.0      ## the pickaxe reaches a ring this far along the aim (shrinks across the game)
+@export var hook_aim_cone: float = 0.55       ## cosine of the widest angle between the aim and a ring that still catches (0.55 is about 57 degrees)
 @export var hook_grip_height: float = 1.5     ## where the miner hangs from, above the feet
-@export var hook_gravity: float = 24.0        ## lower than falling: a calmer, rounder sway
-@export var hook_pump_accel: float = 8.0      ## A / D push while hanging
-@export var hook_pump_limit: float = 0.7      ## pumping stops adding once the swing would reach this share of the chain's length above its lowest point (0.7 is about 72 degrees)
-@export var hook_catch_limit: float = 0.6     ## a catch never carries the swing higher than this share of the chain (no whipping over the top)
-@export var hook_climb_speed: float = 3.0     ## W / S along the chain
+@export var hook_gravity: float = 24.0        ## the swing's gravity: sets how long one sway takes
+@export var hook_swing_rise: float = 0.5      ## every swing reaches this share of the chain's length above its lowest point (0.5 is 60 degrees each side)
+@export var hook_swing_rise_max: float = 0.6  ## a catch already higher than the usual swing keeps its height, up to this (0.6 is about 66 degrees)
 @export var hook_min_length: float = 0.9
-@export var hook_damping: float = 0.12        ## share of swing speed lost per second: a swing left alone settles
-@export var hook_max_speed: float = 16.0
-@export var hook_catch_keep: float = 1.0      ## share of speed that carries into the swing at the catch
-@export var hook_catch_turn: float = 0.5      ## share of the speed into the chain that is turned into the swing (the rest is absorbed: a soft take)
-@export var hook_release_keep: float = 1.0    ## share of speed kept when letting go
-@export var hook_release_lift: float = 4.0    ## Space lets go with a small kick upward, like pushing off
+@export var hook_fling_speed: float = 7.0     ## letting go flings you this fast in the swing's direction
+@export var hook_fling_up_min: float = 6.5    ## upward speed when letting go at the back of the swing
+@export var hook_fling_up_max: float = 12.5   ## ... and at the front, high on the upswing (about a full jump)
 @export var hook_regrab_time: float = 0.2     ## after letting go, another hook can be caught this soon; the same one only after landing

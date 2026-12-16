@@ -120,6 +120,8 @@ Before every push: `python3 tools/check_all.py && tools/ci/run_tests.sh`.
   is always possible to see before committing, never a surprise.
 - **Deterministic falls and ricochets**: no randomness, max ~3 bounces, never
   higher than where the fall began, never into a trap, never from tiny drops.
+- **The swing is mouse only (Ruben, D-037):** hold the button aimed at a ring to
+  catch, the swing runs by itself, let go to be flung. Keys never affect it.
 - **Hooks are always the same red ring with a short chain.** Introduced in
   waves; aim-assist shrinks slowly; accessibility option restores it.
 - **Teach, test, twist, exam.** One new idea at a time. Nothing is required

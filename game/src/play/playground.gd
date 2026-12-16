@@ -492,7 +492,7 @@ func _build_rope() -> void:
 ## it is exact, and it stops where the copy would touch rock.
 func _update_hint() -> void:
 	_ghost.copy_from(sim)
-	_ghost.step(_last_input | Sim.IN_JUMP, sim.aim)
+	_ghost.step(_last_input & ~Sim.IN_SWING, sim.aim)
 	var dots := _hint.get_child_count()
 	for i in dots:
 		var alive := true
@@ -500,7 +500,7 @@ func _update_hint() -> void:
 			if _ghost.mode != PlayerSim.Mode.AIR:
 				alive = false
 				break
-			_ghost.step(_last_input | Sim.IN_JUMP, sim.aim)
+			_ghost.step(_last_input & ~Sim.IN_SWING, sim.aim)
 		var dot := _hint.get_child(i) as Polygon2D
 		dot.visible = alive
 		dot.position = _to_screen(_ghost.x, _ghost.y + 0.8)

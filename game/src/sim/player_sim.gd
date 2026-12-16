@@ -39,6 +39,8 @@ var swing_aim: int = 0
 var hook: int = -1            # which ring the pick is in, or -1
 var rope: float = 0.0         # current length from the ring to the grip
 var regrab: int = 0           # steps until any hook can be caught again
+var swing_dir: int = 1         # which way the swing is going: +1 right, -1 left
+var swing_top: float = 0.0     # how high above its lowest point every sway reaches
 var last_hook: int = -1       # the hook just let go of: caught again only after landing
 var bucket: int = 0
 var veins_left := PackedInt32Array()   # hits still needed per vein; 0 = mined out
@@ -66,6 +68,7 @@ var ev_vein: int = -1                # which vein was struck
 var ev_vein_broken: bool = false
 var ev_hooked: bool = false
 var ev_released: bool = false
+var ev_swing_turned: bool = false
 var ev_ricochet: bool = false
 var ev_deflected: bool = false
 var ev_impact_speed: float = 0.0
@@ -180,6 +183,7 @@ func step(input: int, aim_units: int = 0) -> void:
 	ev_vein_broken = false
 	ev_hooked = false
 	ev_released = false
+	ev_swing_turned = false
 	ev_ricochet = false
 	ev_deflected = false
 	ev_scrape = false
@@ -218,10 +222,12 @@ func step(input: int, aim_units: int = 0) -> void:
 		buffer -= 1
 
 	if mode == Mode.HOOK:
-		if (pressed & Sim.IN_JUMP) != 0:
+		# Mouse only (D-037): the swing runs by itself while the button holds the
+		# pickaxe in the ring; letting go of the button lets go of the ring.
+		if (input & Sim.IN_SWING) == 0:
 			_release()
 		else:
-			_step_hook(input)
+			_step_hook()
 			fall_top = y
 			bounces = 0
 			return
@@ -271,7 +277,7 @@ func step(input: int, aim_units: int = 0) -> void:
 		_move_air()
 	if is_grounded():
 		last_hook = -1
-	elif not down and regrab == 0:
+	elif (input & Sim.IN_SWING) != 0 and regrab == 0:
 		_try_hook()
 	if mode == Mode.AIR:
 		fall_top = maxf(fall_top, y)
@@ -558,6 +564,14 @@ func _sweep_x(dx: float, grounded: bool) -> void:
 			if not world.rect_hits_box(x - _hw + nudge, top, x + _hw + nudge, top + _h, _near):
 				y = top
 				continue
+		# In the air, a lip just above the feet is stepped onto, never snagged on.
+		if not grounded and top - y <= feel.air_lip and top > y:
+			var lip := 0.001 if remaining > 0.0 else -0.001
+			if not world.rect_hits_box(x - _hw + lip, top, x + _hw + lip, top + _h, _near):
+				y = top
+				vy = maxf(vy, 0.0)
+				ev_corner_corrected = true
+				continue
 		if grounded:
 			vx = 0.0
 		else:
@@ -619,79 +633,98 @@ func _fall(dy: float) -> bool:
 
 # ---------------------------------------------------------------- hook
 
-## In the air, are the hands within reach of a ring or of its hanging chain?
-## The pickaxe hooks the nearest one by itself (D-031). Rock in between blocks it.
+## In the air with the button held, the pickaxe catches a ring it is aimed at
+## (up to hook_ring_reach away, within the aim cone) or a chain right by the
+## hands (D-037). Rock in between blocks it.
 func _try_hook() -> bool:
 	var px := x
 	var py := y + feel.hook_grip_height
+	var ax := AimTable.cos_of(aim)
+	var ay := AimTable.sin_of(aim)
 	var best := -1
 	var best_d2 := INF
+	var reach2 := feel.hook_grab_reach * feel.hook_grab_reach
 	for i in world.hook_count():
 		if i == last_hook:
 			continue
 		var o := i * SimWorld.HOOK_STRIDE
 		var hx := world.hooks[o]
 		var cy := world.hooks[o + 1]
-		var limit := feel.hook_grab_reach * feel.hook_assist
 		var chain_end := cy - world.hooks[o + 3]
 		var first := true
 		while cy >= chain_end - SimWorld.EPS:
 			var rx := hx - px
 			var ry := cy - py
 			var d2 := rx * rx + ry * ry
-			if d2 <= limit * limit and d2 < best_d2 and world.segment_hits_box(px, py, hx, cy, _near) > 1.0:
+			var ok := d2 <= reach2
+			if first and not ok and d2 <= feel.hook_ring_reach * feel.hook_ring_reach:
+				# The ring itself: further, but only where the pickaxe points.
+				var along := rx * ax + ry * ay
+				ok = along > 0.0 and along * along >= feel.hook_aim_cone * feel.hook_aim_cone * d2
+			if ok and d2 < best_d2 and world.segment_hits_box(px, py, hx, cy, _near) > 1.0:
 				best = i
 				best_d2 = d2
 			cy = (cy - world.hooks[o + 2] - 0.125) if first else cy - 0.25
 			first = false
-			limit = feel.hook_grab_reach
 	if best < 0:
 		return false
 	hook = best
-	var gx := x - world.hooks[best * SimWorld.HOOK_STRIDE]
-	var gy := y + feel.hook_grip_height - world.hooks[best * SimWorld.HOOK_STRIDE + 1]
+	var o := best * SimWorld.HOOK_STRIDE
+	var gx := x - world.hooks[o]
+	var gy := y + feel.hook_grip_height - world.hooks[o + 1]
 	var d := sqrt(gx * gx + gy * gy)
-	rope = maxf(d, feel.hook_min_length)
-	# Never more speed than would carry the swing past hook_catch_limit of the
-	# chain's height: a catch is a soft "take", never a whip over the top.
+	rope = clampf(d, feel.hook_min_length, maxf(world.hooks[o + 3] + world.hooks[o + 2], feel.hook_min_length))
+	if d > rope:
+		# Caught from a little further than the chain: the pick pulls the miner in.
+		x = world.hooks[o] + gx / d * rope
+		y = world.hooks[o + 1] + gy / d * rope - feel.hook_grip_height
+		gx = x - world.hooks[o]
+		gy = y + feel.hook_grip_height - world.hooks[o + 1]
+	# The swing's direction is the way the miner was moving (or facing).
+	swing_dir = 1 if vx > 0.0 else (-1 if vx < 0.0 else facing)
+	# Every swing reaches the same height, unless caught higher already.
 	var above_lowest := maxf(gy + rope, 0.0)
-	var room := 2.0 * feel.hook_gravity * maxf(rope * feel.hook_catch_limit - above_lowest, 0.0)
-	# The catch turns the miner's speed into the swing: same speed, now along
-	# the arc, on the side they were already heading. Nothing is lost to a jerk.
-	if d > 0.001:
-		var tx := -gy / d
-		var ty := gx / d
-		var along := vx * tx + vy * ty
-		# Speed already along the arc carries over whole. Speed into the chain is
-		# turned into the swing only as far as the miner was already swinging
-		# that way, so a straight drop onto a chain is a soft, still catch.
-		var radial := absf(vx * gx + vy * gy) / d
-		var turn := clampf(absf(along) / 2.0, 0.0, 1.0) * feel.hook_catch_turn
-		var speed := minf((absf(along) + radial * turn) * feel.hook_catch_keep, sqrt(room))
-		var side := 1.0
-		if along < 0.0:
-			side = -1.0
-		elif along == 0.0:
-			side = 1.0 if (vx * tx >= 0.0) else -1.0
-		vx = side * tx * speed
-		vy = side * ty * speed
-	else:
-		vx = 0.0
-		vy = 0.0
+	swing_top = clampf(above_lowest, rope * feel.hook_swing_rise, rope * feel.hook_swing_rise_max)
+	_set_swing_speed()
 	mode = Mode.HOOK
 	ground = GROUND_NONE
 	coyote = 0
 	buffer = 0
 	can_cut_jump = false
+	swing_left = 0
 	ev_hooked = true
 	return true
 
 
+## Sets the velocity for the swing at the current point of its arc: always the
+## same height reached, so the swing never dies down and never grows.
+func _set_swing_speed() -> void:
+	var o := hook * SimWorld.HOOK_STRIDE
+	var gx := x - world.hooks[o]
+	var gy := y + feel.hook_grip_height - world.hooks[o + 1]
+	var d := maxf(sqrt(gx * gx + gy * gy), 0.0001)
+	var above_lowest := gy + rope
+	var speed := sqrt(maxf(2.0 * feel.hook_gravity * (swing_top - above_lowest), 0.0))
+	# Tangent pointing in the swing's direction (counter-clockwise for +x at the bottom).
+	var tx := -gy / d
+	var ty := gx / d
+	vx = swing_dir * tx * speed
+	vy = swing_dir * ty * speed
+
+
+## Letting go: a fling in the swing's direction, higher the further forward
+## and up the swing was. Never a drop straight down (D-037).
 func _release() -> void:
+	var o := hook * SimWorld.HOOK_STRIDE
+	var gx := x - world.hooks[o]
+	# How far forward the miner is along the arc: -1 at the back, +1 at the front.
+	var reach := rope * maxf(sqrt(maxf(1.0 - (1.0 - swing_top / rope) * (1.0 - swing_top / rope), 0.0)), 0.0001)
+	var forward := clampf(swing_dir * gx / reach, -1.0, 1.0)
 	mode = Mode.AIR
 	ground = GROUND_NONE
-	vx *= feel.hook_release_keep
-	vy = vy * feel.hook_release_keep + feel.hook_release_lift
+	facing = swing_dir
+	vx = swing_dir * feel.hook_fling_speed
+	vy = lerpf(feel.hook_fling_up_min, feel.hook_fling_up_max, (forward + 1.0) * 0.5)
 	last_hook = hook
 	regrab = _regrab_steps
 	hook = -1
@@ -701,69 +734,74 @@ func _release() -> void:
 	ev_released = true
 
 
-## Hanging from a ring: a free body under gravity, held by a chain that can
-## pull but never push. A / D pump, W / S climb. Space (handled above) lets go.
-func _step_hook(input: int) -> void:
+## Hanging from a ring: the swing runs by itself, the same height every sway,
+## with no keys at all. Rock in the way turns the swing round early instead
+## of stopping it.
+func _step_hook() -> void:
 	var o := hook * SimWorld.HOOK_STRIDE
 	var hx := world.hooks[o]
 	var hy := world.hooks[o + 1]
 	var grip := feel.hook_grip_height
-	var longest := maxf(world.hooks[o + 3], feel.hook_min_length)
-	if (input & Sim.IN_UP) != 0:
-		rope = maxf(rope - feel.hook_climb_speed * Sim.DT, feel.hook_min_length)
-	elif (input & Sim.IN_DOWN) != 0 and rope < longest:
-		rope = minf(rope + feel.hook_climb_speed * Sim.DT, longest)
-	var dir := 0
-	if (input & Sim.IN_RIGHT) != 0:
-		dir += 1
-	if (input & Sim.IN_LEFT) != 0:
-		dir -= 1
-	if dir != 0:
-		facing = dir
-	# Pumping only works while hanging well below the ring: nobody can push on a slack chain.
-	if dir != 0 and hy - (y + grip) > 0.25 * rope:
-		# Pushing with the swing stops helping once it is already as wide as pumping
-		# may make it; pushing against it always works.
-		var above_lowest := (y + grip) - (hy - rope)
-		var swing_energy := 0.5 * (vx * vx + vy * vy) + feel.hook_gravity * above_lowest
-		if dir * vx < 0.0 or swing_energy < feel.hook_gravity * rope * feel.hook_pump_limit:
-			vx += dir * feel.hook_pump_accel * Sim.DT
+	facing = swing_dir
 	vy -= feel.hook_gravity * Sim.DT
-	var keep := 1.0 - feel.hook_damping * Sim.DT
-	vx = clampf(vx * keep, -feel.hook_max_speed, feel.hook_max_speed)
-	vy = clampf(vy * keep, -feel.hook_max_speed, feel.hook_max_speed)
-	_hook_move(vx * Sim.DT, vy * Sim.DT, true)
-	# The chain: if the grip is further from the ring than the chain allows,
-	# bring it back and cancel the speed that was stretching it.
+	var hit := _hook_move(vx * Sim.DT, vy * Sim.DT)
+	# The chain: keep the grip exactly the chain's length from the ring.
 	var gx := x - hx
 	var gy := y + grip - hy
-	var d2 := gx * gx + gy * gy
-	if d2 > rope * rope:
-		var d := sqrt(d2)
-		var nx := gx / d
-		var ny := gy / d
-		var out := vx * nx + vy * ny
-		if out > 0.0:
-			vx -= out * nx
-			vy -= out * ny
+	var d := sqrt(gx * gx + gy * gy)
+	if d > 0.0001 and d != rope:
 		var pull := d - rope
-		_hook_move(-nx * pull, -ny * pull, false)
+		hit = _hook_move(-gx / d * pull, -gy / d * pull) or hit
+	gx = x - hx
+	gy = y + grip - hy
+	d = sqrt(gx * gx + gy * gy)
+	var above_lowest := gy + rope
+	# Turn round at the top of the sway, or early where rock is in the way:
+	# the swing is never stopped and never stuck.
+	if (above_lowest >= swing_top - 0.01 and swing_dir * gx > 0.0) or hit or absf(d - rope) > 0.05:
+		swing_dir = -swing_dir
+		ev_swing_turned = true
+	_set_swing_speed()
 
 
-func _hook_move(dx: float, dy: float, with_friction: bool) -> void:
-	_sweep_x(dx, false)
+## Moves while hanging. True if rock got in the way.
+func _hook_move(dx: float, dy: float) -> bool:
+	var hit := _sweep_x_hooked(dx)
 	if dy > 0.0:
+		var before := y
 		_rise(dy)
+		hit = hit or y < before + dy - 0.0001
 	elif dy < 0.0:
-		if _fall(dy):
-			vy = maxf(vy, 0.0)
-			if with_friction:
-				vx = Sim.approach(vx, 0.0, _decel * Sim.DT)   # feet on rock: no skating about
+		hit = _fall(dy) or hit
 	for r in world.ramp_count():
-		var s := world.ramp_support(r, x, _hw)
-		if y < s and s - y <= 0.6:
-			y = s
-			vy = maxf(vy, 0.0)
+		var support := world.ramp_support(r, x, _hw)
+		if y < support and support - y <= 0.6:
+			y = support
+			hit = true
+	return hit
+
+
+## Sideways while hanging: rock simply stops the move (no ricochet). True if it did.
+func _sweep_x_hooked(dx: float) -> bool:
+	if dx == 0.0:
+		return false
+	var limit := x + dx
+	var hit := false
+	for b in _near:
+		var i := b << 2
+		if world.off[i >> 2] == 0 and y < world.boxes[i + 3] - SimWorld.EPS and y + _h > world.boxes[i + 1] + SimWorld.EPS:
+			if dx > 0.0:
+				var face := world.boxes[i] - _hw
+				if face >= x - SimWorld.EPS and face < limit:
+					limit = face
+					hit = true
+			else:
+				var face := world.boxes[i + 2] + _hw
+				if face <= x + SimWorld.EPS and face > limit:
+					limit = face
+					hit = true
+	x = limit
+	return hit
 
 
 ## Where the grip would hang, for drawing: the ring's position, or (0, 0).
@@ -796,6 +834,8 @@ func copy_from(other: PlayerSim) -> void:
 	hook = other.hook
 	rope = other.rope
 	regrab = other.regrab
+	swing_dir = other.swing_dir
+	swing_top = other.swing_top
 	last_hook = other.last_hook
 	ground_box = other.ground_box
 	bounces = other.bounces
@@ -863,7 +903,7 @@ func snapshot() -> PackedFloat64Array:
 		x, y, vx, vy, mode, ground, facing, step_count, coyote, buffer,
 		1.0 if can_cut_jump else 0.0, prev_input, aim, swing_left, swing_aim,
 		bucket, hook, rope, regrab, last_hook,
-		ground_box, bounces, fall_top, stagger, down_ago,
+		ground_box, bounces, fall_top, stagger, down_ago, swing_dir, swing_top,
 	])
 	for i in gone.size():
 		state.append(gone[i] + 2 * crumble_left[i] + 100000 * regrow_left[i])

@@ -2,6 +2,14 @@
 
 What exists, newest first. Written for a reader who was not here.
 
+## The swing, rebuilt for the mouse (16 Dec 2026)
+
+**Built:** hold the left mouse button with the pickaxe aimed at a ring (or right by a chain) and it catches; the swing runs by itself and keys do nothing; let go of the button and you are flung forward and up, higher if you let go at the front of the sway. Rock in the arc turns the swing round instead of trapping you. In the air, lips up to 30 cm are stepped onto instead of snagged.
+
+**Proven automatically (97 tests):** every sway reaches the same height for 12 seconds; keys change nothing while hanging; letting go at any of 220 moments of a sway always flings forward and upward; a wall in the arc never sticks the swing; the dotted hint is exact; a lip 20 cm up is stepped onto, 60 cm up is a wall.
+
+**Not tested yet:** how it feels in your hand.
+
 ## Phase 1, milestone 1.8: one continuous world (16 Dec 2026)
 
 **Built:** the world is now one continuous 4,050 m column, cut into 32 m pieces that are drawn as the camera nears them and freed behind it, with no loading and no seams. A floating origin keeps the numbers small at any height. A full-height test shaft holds all 18 biome beacons at their real checkpoint heights.
