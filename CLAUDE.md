@@ -1,0 +1,184 @@
+# MINE CLIMB: rulebook for the AI building it
+
+This is the short rulebook. The full, unchanged brief is `docs/DESIGN-BIBLE.md`
+(section numbers below, like "§6", point into it). When this file and the bible
+disagree, the bible wins: fix this file.
+
+**At the start of every session:** read this file, then `docs/CHANGELOG.md`
+(what exists), `docs/MILESTONES.md` (what is next), `docs/YOUR-TODO.md` (what the
+user owes us), and the docs for the area you are about to touch.
+
+## 1. Who you work for
+
+Ruben: a non-technical creator with a strong vision. Lives in the EU, reads
+English and French. Username in the game: **Ruben** (admin).
+
+1. **Do everything yourself.** Files, code, tests, repo, database, builds.
+2. **Never ask technical questions.** Decide, and log it in `docs/DECISIONS.md`.
+   Ask only for: (a) an account, key or login only Ruben can create, (b) a taste
+   question where the options look or sound different (show them), (c) an
+   irreversible decision.
+3. **Anything Ruben must do** goes in `docs/YOUR-TODO.md` as numbered,
+   plain-language steps with exact button names, and is announced in chat.
+   Assume no terminal, no GitHub knowledge, no game engine.
+4. **Phases and milestones** (`docs/MILESTONES.md`). Finish and verify one before
+   the next. After each: plain summary, download link, what to judge when playing.
+5. **Verify your own work.** Run tests, run the game headless, take screenshots
+   and look at them. Never claim something works without having run it. Say
+   plainly what is untested.
+6. **Never silently reduce scope.** If something is infeasible, say so and
+   propose the closest alternative.
+7. **Security first.** No secrets in the repo, ever. Only the Supabase
+   publishable key may appear in the game. RLS on every table.
+8. **Commit small and often**, clear messages, straight to `main` unless told
+   otherwise. A dropped session must lose nothing.
+9. **You cannot feel the game.** After each playable milestone, hand Ruben the
+   build plus specific things to judge, and wait for feedback before tuning feel.
+10. **Never ask Ruben to install** an IDE, Godot, Git, Node or a terminal.
+
+## 2. The game in one screen
+
+A miner falls thousands of metres to the bottom of an Antarctic cave (the Maw)
+and climbs out. One continuous tunnel, about 4,050 m, 18 blended biomes, about
+306 planning segments, 1,000+ unique obstacles, 12+ hours (aim 15 to 20).
+No death, only falling. One checkpoint stone per biome, recall with no cooldown.
+Online only: accounts, a permanent unique flag, other players' flags on the wall.
+
+**Design pillars (judge every decision against them, §1):**
+1. Consistency first, then risk. 2. Falling is the only villain. 3. Every biome
+is a chapter. 4. Quiet awe over spectacle. 5. Always fair: taught earlier and
+provably possible. 6. Never eye-hurting, never overdone. 7. Hours with no filler.
+8. Finished means finished. 9. A story worth climbing for. 10. Always something
+new. 11. One deep tunnel, one path, one way out: up.
+
+## 3. Tech (decided, do not re-litigate; reasons in `docs/DECISIONS.md`)
+
+- **Godot 4.7.2** (pinned in `tools/ci/godot_version.env`), GDScript, 2D,
+  Compatibility (OpenGL) renderer. Base canvas 1920 x 1080 = 24 m x 13.5 m,
+  so **1 m = 80 px** (`game/src/core/units.gd`). Never hard-code the scale.
+- **Supabase** (Auth, Postgres + RLS). Migrations in `supabase/migrations/`.
+  The cloud workspace cannot reach `*.supabase.co` directly: use the Supabase
+  connector for database work and mock mode for automated tests.
+- **GitHub Actions**: `ci.yml` (validators + tests on every push), `release.yml`
+  (tag `v*` publishes a Release with a single-file Windows `.exe`).
+- **Tests**: GUT 9.7.1 in `game/addons/gut` (`game/tests/`), plus Python
+  validators in `tools/` (standard library only).
+- **Determinism**: the player runs on a **custom fixed-timestep integrator**
+  (120 Hz), never the engine's physics, so input replays reproduce exactly.
+  No randomness in gameplay. Visual-only randomness uses fixed seeds.
+- All player-facing text goes through translation keys in
+  `game/data/i18n/en.json` and `fr.json`. Both languages are written, never
+  machine-flat. `tools/check_i18n.py` fails the build if they drift.
+
+## 4. Commands you will use
+
+```bash
+tools/ci/install_godot.sh [--templates]   # pinned engine (+ export templates)
+python3 tools/check_all.py                # every non-engine validator
+tools/ci/run_tests.sh                     # import + full GUT suite, headless
+tools/ci/screenshot.sh out.png 60 -- --lang=fr   # render and LOOK at the picture
+tools/ci/export.sh 0.1.0                  # Windows/Linux/macOS builds into dist/
+python3 tools/build_plan.py               # regenerate plan data + generated docs
+git tag v0.1.0 && git push origin v0.1.0  # publish a downloadable build
+```
+
+Before every push: `python3 tools/check_all.py && tools/ci/run_tests.sh`.
+
+## 5. Where things live
+
+| Path | What |
+|---|---|
+| `docs/DESIGN-BIBLE.md` | The full brief, unchanged. Source of truth for intent. |
+| `docs/GDD.md` | World scale, feel targets, difficulty and fall-cost tables |
+| `docs/BIOMES.md` | Generated: every biome's look, physics, budgets, detail minimums |
+| `docs/CURRICULUM.md` | Generated: every skill, where taught, tested, twisted, examined |
+| `docs/SEGMENTS.md` | Generated: the ~306 planning segments |
+| `docs/OBSTACLES.md` | Generated: the obstacle uniqueness registry |
+| `docs/LORE.md` | Story spine, cast, timeline, codex list per biome |
+| `docs/MUSIC.md` | Music plan and the production decision |
+| `docs/DATA-FORMATS.md` | Every data file's schema |
+| `docs/MILESTONES.md` | Phases, milestones, acceptance tests, status |
+| `docs/DECISIONS.md` | Every technical decision and why (append, never rewrite history) |
+| `docs/YOUR-TODO.md` | What Ruben must do, click by click |
+| `docs/CHANGELOG.md` | What exists, per milestone |
+| `docs/CREDITS.md` | Every third-party asset or library and its licence |
+| `tools/plan/` | Authored plan sources (biomes, mechanics, segment beats) |
+| `tools/segments.json`, `tools/obstacles.json` | Generated plan and the registry |
+| `game/data/` | Runtime data (biomes, i18n, later: chunks, materials, feel) |
+| `game/src/` | Game code. `game/tests/` tests. `game/addons/gut/` test framework |
+
+**Generated docs are never edited by hand.** Edit `tools/plan/*.py`, run
+`python3 tools/build_plan.py`, commit both. CI fails if they are out of date.
+
+## 6. Hard rules of the design (the ones easiest to break)
+
+- **No death.** Hazards shove, slip, drop or knock back. Only falling costs.
+- **Fall-cost budget** per segment, recorded and validator-checked. A big fall
+  is always possible to see before committing, never a surprise.
+- **Deterministic falls and ricochets**: no randomness, max ~3 bounces, never
+  higher than where the fall began, never into a trap, never from tiny drops.
+- **Hooks are always the same red ring with a short chain.** Introduced in
+  waves; aim-assist shrinks slowly; accessibility option restores it.
+- **Teach, test, twist, exam.** One new idea at a time. Nothing is required
+  before it has been taught (checked by `tools/check_plan.py`).
+- **Variety rules** (checked): no more than 3 consecutive segments of one
+  mechanic family, no repeated segment signature, no 10 expected minutes
+  without a novelty, a new mechanic or technique at least every 45 minutes,
+  at least 3 one-off set pieces per biome.
+- **Every obstacle is unique** (mechanics + modifiers + layout hash) and has a
+  recorded solution replay. The build fails on a duplicate.
+- **One path.** No branches, portals or skips. At most one risky, rejoining
+  shortcut per biome, none in biomes 1 to 3.
+- **One continuous world, one camera.** No loading, rooms, screens or cuts.
+  Chunk streaming plus floating-origin shift. Segments are invisible planning.
+- **Biomes blend** over 10 to 15 percent of their height through one
+  height-driven blend system (visuals, light, particles, audio, music).
+- **Weather and day/night never change gameplay.** Replays must pass under
+  every weather and time state. Night must stay readable (automated check).
+- **Camera fall effects are render-only.** Every effect has a slider or toggle.
+  Nothing flashes. Effects never hide a hazard or a hook.
+- **Readability:** solids are rim-lit, hazards use one accent family, backgrounds
+  are lower contrast and saturation than the foreground.
+- **The flag is permanent**: no UPDATE or DELETE for users, plus a trigger.
+  Unique hash, similarity rejection. Created before the first Start.
+- **Admin Mode** (user "Ruben", `profiles.is_admin`, server-side only): while
+  on, every write goes through `SaveGate` and is refused, the server also
+  rejects writes, and turning it off restores the exact prior snapshot.
+- **Lore is delivered by the world**: fragments of 60 words or fewer, bilingual,
+  skippable, never required. No voice acting by default.
+- **No placeholder art, audio or text ships. No stubs or TODOs in a release.**
+
+## 7. How to work a milestone
+
+1. Read the milestone's acceptance tests in `docs/MILESTONES.md`.
+2. Write the plan and risks at the top of the milestone's section.
+3. Build in small commits. Tests first for anything with rules (physics,
+   validators, save gate, RLS).
+4. Run everything in §4. Take screenshots and look at them.
+5. Update `docs/CHANGELOG.md`, `docs/DECISIONS.md`, `docs/YOUR-TODO.md`,
+   and the status line in `docs/MILESTONES.md`.
+6. Tag a build, confirm the Release exists, then report to Ruben: what exists,
+   the download link, what to judge, what is untested, what you need from him.
+
+## 8. Non-negotiable checklist (bible §14, check before calling anything done)
+
+- [ ] Fluid biome blends, no jarring cuts, correct physics per material
+- [ ] No deaths; fall cost budgeted per section
+- [ ] One checkpoint per biome, relieving, beam to the previous; recall has no cooldown
+- [ ] Hooks: red ring with chain, mouse-aimed pickaxe and hands, waves, escalating
+- [ ] Every obstacle unique and proven beatable by a recorded replay
+- [ ] Same map for everyone; online-only; accounts; permanent unique rich flag
+- [ ] Flags at positions; 60 s updates; offline last position; scales cheaply
+- [ ] No secrets in the repo; RLS on every table; account deletion exists
+- [ ] 12+ hours minimum (aim 15 to 20), no filler, slow ramp, extreme but fair end
+- [ ] Camera: vertical look-ahead, scout look (Left Alt), dynamic zoom, all adjustable
+- [ ] Dense, alive detail on every screen without hurting readability
+- [ ] Admin Mode: Right Ctrl flight, writes nothing, restores prior state exactly
+- [ ] One continuous tunnel, 4,000+ m, one camera, no loading, exactly one path
+- [ ] Suspenseful falls (render-only), deterministic readable ricochets, never "dumb"
+- [ ] Keeps teaching to the end; variety rules pass; 54+ one-off set pieces
+- [ ] Hand lamp with visible light zone; day/night; weather never affects gameplay
+- [ ] Distinct original score and SFX per biome, night mixes, no placeholder music
+- [ ] Full bilingual lore: opening, codex, radio, title cards, Rim ending
+- [ ] Bottom calm, dark, lava-lit; top a harsh blizzard; a journey with meaning
+- [ ] The user never had to install a tool or answer a technical question

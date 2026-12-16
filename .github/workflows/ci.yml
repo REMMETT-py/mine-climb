@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Validators and tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Plan, data and text validators
+        run: python3 tools/check_all.py
+      - name: Cache Godot
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/mine-climb-godot
+          key: godot-editor-${{ hashFiles('tools/ci/godot_version.env') }}
+      - name: Install Godot
+        run: |
+          tools/ci/install_godot.sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Game tests (headless)
+        run: tools/ci/run_tests.sh

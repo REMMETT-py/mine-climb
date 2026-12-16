@@ -1,0 +1,9 @@
+{
+  "GAME_TITLE": "MINE CLIMB",
+  "GAME_TAGLINE": "Tombe une fois. Remonte toujours.",
+  "BUILD_CHECK_HEADING": "Test de compilation",
+  "BUILD_CHECK_BODY": "Ce n'est pas encore le jeu. Cet écran prouve seulement que la chaîne de fabrication fonctionne et que ton ordinateur peut le faire tourner.",
+  "BUILD_CHECK_LAMP": "Bouge la souris : la lumière de la lampe doit la suivre en douceur.",
+  "BUILD_CHECK_KEYS": "L : langue    F11 : plein écran    Échap : quitter",
+  "BUILD_CHECK_STATS": "Version {version}    {fps} images par seconde    {renderer}"
+}

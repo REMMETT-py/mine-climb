@@ -1,0 +1,22 @@
+# Secrets: never commit. See docs/DECISIONS.md (security).
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Godot
+game/.godot/
+game/.import/
+game/*.translation
+game/export_credentials.cfg
+*.tmp
+
+# Builds and local scratch
+build/
+dist/
+out/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
