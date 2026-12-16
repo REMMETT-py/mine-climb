@@ -4,13 +4,17 @@ Only things that need you. Everything else I do myself. Newest needs first. When
 
 ## Right now
 
-### 1. Play build 0.1.4, then pick a look (10 minutes)
-1. Download the newest build from the link I post in the thread (or the zip attached there). Open the zip and double-click `MineClimb-windows.exe`. If a blue box says **Windows protected your PC**, click **More info**, then **Run anyway**.
-2. Press **F11** for full screen. Press **1**, **2** and **3** at any time to switch between the three looks.
-3. Tell me in your own words:
-   - **The look:** 1 (Ember), 2 (Dusk) or 3 (Cut stone)? Or "2 but warmer", anything like that.
-   - **The chain and the red ring:** does jumping into them and getting hooked feel natural now? Is the swing smooth? Does letting go (Space) send you where you expect?
-   - **The beacons:** is this the scale and feel you wanted for checkpoints? (I also attach a picture of all 18 biome versions.)
+### 1. Play build 0.2.0: the opening and Biome 1 (30 to 40 minutes)
+1. Download the zip from the thread. Open it and double-click `MineClimb-0.2.0.exe`. If a blue box says **Windows protected your PC**, click **More info**, then **Run anyway**.
+2. Press **F11** for full screen, click to begin, and watch the opening. You can skip it by holding any key for one second.
+3. Climb The Hearth to the end card. **R** takes you back to the Hearth stone once you have touched it.
+4. Tell me in your own words:
+   - **The opening:** too long, too short, anything confusing?
+   - **The climb:** which bits were fun and which were boring? Where did you get stuck, and for how long?
+   - **The rubble:** does breaking it with the pickaxe feel good?
+   - **The Ember Lake:** does it feel like a big open place?
+   - **The look:** press **1**, **2** or **3** during the climb to switch looks. Which one do you want?
+   - **Time:** roughly how long did it take you?
 
 ### 2. Read the story and tell me what to change (15 minutes)
 Open `docs/LORE.md` (attached in the thread). The first section lists five choices I made that I most want your opinion on. Say "approved", or tell me what to change in your own words.
@@ -26,7 +30,7 @@ I am not allowed to publish Release pages from my workspace, but you can start o
 
 1. Open https://github.com/REMMETT-py/mine-climb/actions/workflows/release.yml
 2. Click **Run workflow** (grey button on the right).
-3. In the box **Version number, like 0.1.0**, type the version I last announced (for example `0.1.3`).
+3. In the box **Version number, like 0.1.0**, type the version I last announced (now `0.2.0`).
 4. Click the green **Run workflow** button. About three minutes later the build is at https://github.com/REMMETT-py/mine-climb/releases/latest under **Assets**.
 
 ## Done
