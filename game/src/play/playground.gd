@@ -176,6 +176,9 @@ func _ready() -> void:
 	Controls.device_changed.connect(func() -> void:
 		_recall_text = ""
 		_refresh_text())
+	Controls.bindings_changed.connect(func() -> void:
+		_recall_text = ""
+		_refresh_text())
 	_refresh_text()
 	if game_mode:
 		Sfx.loop("cave", 0.55)
@@ -214,18 +217,36 @@ func _play_intro() -> void:
 	await get_tree().create_timer(1.2).timeout
 	create_tween().tween_property(_overlay, "color:a", 0.0, 1.8)
 	await get_tree().create_timer(1.9).timeout
-	# Down the stream, limp, and into the pool.
-	_miner_drop = Vector2(0, -Units.m(6.4))
-	_miner.rotation = 0.9
-	_miner.modulate.a = 0.0
-	_miner.visible = true
-	_cut_air = true
-	_cut_spin = true
-	var fall := create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	fall.tween_property(self, "_miner_drop", Vector2(0, 58), 0.8)
-	fall.parallel().tween_property(_miner, "rotation", -PI * 0.5 - TAU, 0.8)
-	fall.parallel().tween_property(_miner, "modulate:a", 1.0, 0.12)
-	await fall.finished
+	# Down the water chute from out of sight, over the lip, into the pool.
+	var chute := {}
+	for entry: Dictionary in map.props:
+		if str(entry["type"]) == "chute":
+			chute = entry
+	if not chute.is_empty():
+		var lip := Vector2(chute["at"][0], chute["at"][1])
+		var top := Vector2(chute["top"][0], chute["top"][1])
+		var land := Vector2(chute["land"][0], chute["land"][1])
+		var down := (lip - top).normalized()
+		var start := lip + down * ((-7.0 - lip.x) / down.x)
+		var lean := atan2(down.y, down.x) + PI * 0.5   # body along the slope, head up it
+		var normal := Vector2(-down.y, down.x)          # away from the rock, in metres
+		_miner.rotation = -lean
+		_miner.visible = true
+		_cut_air = true
+		var slide := func(u: float) -> void:
+			var at := start.lerp(lip, u * u) + normal * 0.18
+			_miner_drop = Vector2(Units.m(at.x - sim.x), -Units.m(at.y - sim.y))
+		var down_t := create_tween()
+		down_t.tween_method(slide, 0.0, 1.0, 2.9)
+		await down_t.finished
+		Sfx.play("whoosh", 0.6, 0.7)
+		var arc := func(u: float) -> void:
+			var at := Vector2(lerpf(lip.x, land.x, u), lip.y + 0.18 + (land.y + 0.25 - lip.y - 0.18) * u * u)
+			_miner_drop = Vector2(Units.m(at.x - sim.x), -Units.m(at.y - sim.y))
+		var off := create_tween()
+		off.tween_method(arc, 0.0, 1.0, 0.55)
+		off.parallel().tween_property(_miner, "rotation", -PI * 0.5, 0.55)
+		await off.finished
 	_cut_air = false
 	_miner.rotation = -PI * 0.5
 	Sfx.play("splash")
@@ -233,7 +254,9 @@ func _play_intro() -> void:
 	_splash(_miner.position)
 	await get_tree().create_timer(1.3).timeout
 	await _heartbeat()
-	# Up, slowly.
+	# Up, slowly: the body turns about its middle from here on.
+	_cut_spin = true
+	_miner_drop -= Vector2(0, -64) - Vector2(0, -64).rotated(_miner.rotation)
 	_dizzy = 1.0
 	var up := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	up.tween_property(_miner, "rotation", -0.7, 1.3)
@@ -351,7 +374,7 @@ func _heartbeat() -> void:
 				c.draw_circle(at, 10.0, Color(1.0, 0.62, 0.5))
 	, 0, true)
 	dial.position = centre
-	var hint := Ui.prompt(tr("INTRO_BEAT"), 30)
+	var hint := Ui.prompt(tr("INTRO_BEAT").format({"pick": Controls.key_label("swing")}), 30)
 	_beat_ui.add_child(hint)
 	hint.reset_size()
 	hint.position = Vector2((Units.VIEW_W_PX - hint.get_combined_minimum_size().x) * 0.5, 700.0).round()
@@ -512,7 +535,7 @@ func _toggle_menu() -> void:
 		return
 	_menu = Menu.new()
 	add_child(_menu)
-	_menu.setup(["resume", "language", "fullscreen", "sound", "quit"], "MENU_PAUSED", true, true, 250.0)
+	_menu.setup(["resume", "controls", "language", "fullscreen", "sound", "quit"], "MENU_PAUSED", true, false, 300.0)
 	_menu.chosen.connect(func(id: String) -> void:
 		if id == "quit":
 			get_tree().quit()
@@ -928,6 +951,11 @@ func loaded_chunk_count() -> int:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START and game_mode:
 		_toggle_menu()
+	if event.is_action_pressed("fly") and not _locked and _menu == null:
+		_flying = not _flying
+		show_toast(tr("HUD_FLY_ON" if _flying else "HUD_FLY_OFF").format({"fly": Controls.key_label("fly")}))
+		Sfx.play("ui_click")
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
 			KEY_ESCAPE:
@@ -935,11 +963,6 @@ func _unhandled_input(event: InputEvent) -> void:
 					_toggle_menu()
 				else:
 					get_tree().quit()
-			KEY_SHIFT:
-				if event.location == KEY_LOCATION_RIGHT and not _locked:
-					_flying = not _flying
-					show_toast(tr("HUD_FLY_ON" if _flying else "HUD_FLY_OFF"))
-					Sfx.play("ui_click")
 			KEY_L:
 				Loc.set_language(Loc.next_language())
 			KEY_1, KEY_2, KEY_3:
@@ -1407,12 +1430,15 @@ func _refresh_text() -> void:
 		"down": Controls.key_label("move_down"),
 		"jump": Controls.key_label("jump"),
 		"recall": Controls.key_label("recall"),
+		"pick": Controls.key_label("swing"),
+		"menu": Controls.key_label("menu"),
+		"fly": Controls.key_label("fly"),
 	}
 	_refresh_signs()
 	_hud_version.text = tr("VERSION_LINE" if game_mode else "PG_HUD_VERSION").format({
 		"version": ProjectSettings.get_setting("application/config/version", "dev"),
 	})
-	_hud_keys.text = tr("HUD_MENU").replace("[", "").replace("]", ":") if game_mode else tr("PG_HUD_KEYS").format(keys)
+	_hud_keys.text = tr("HUD_MENU").format(keys).replace("[", "").replace("]", ":") if game_mode else tr("PG_HUD_KEYS").format(keys)
 	if _look != null:
 		var order := Look.order()
 		_hud_look.text = tr("PG_HUD_LOOK").format({
@@ -1429,6 +1455,9 @@ func _refresh_signs() -> void:
 		"down": Controls.key_label("move_down"),
 		"jump": Controls.key_label("jump"),
 		"recall": Controls.key_label("recall"),
+		"pick": Controls.key_label("swing"),
+		"menu": Controls.key_label("menu"),
+		"fly": Controls.key_label("fly"),
 	}
 	for i: int in _signs:
 		Ui.fill_prompt((_signs[i] as Node).get_child(0) as HBoxContainer, tr(str(map.signs[i]["key"])).format(keys), 28)

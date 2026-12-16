@@ -46,6 +46,8 @@ var _stride := 0.0
 var _squash := 0.0            # > 0 squashed (landing), < 0 stretched (jump)
 var _lean := 0.0
 var _hang := 0.0              # body angle along the chain, eased so a catch never snaps
+var _flail := 0.0             # 0..1: a real fall, arms and legs fighting the air
+var _flail_t := 0.0
 
 
 func advance(delta: float, moved_m: float) -> void:
@@ -60,6 +62,10 @@ func advance(delta: float, moved_m: float) -> void:
 	else:
 		lean_target = 0.05 * speed_x / 6.5
 	_lean = lerpf(_lean, lean_target, 1.0 - exp(-12.0 * delta))
+	# Falling for real (not a jump's arc): let go with one hand and fight the air.
+	var falling := mode == PlayerSim.Mode.AIR and speed_y < -6.5 and swing < 0.0
+	_flail = lerpf(_flail, 1.0 if falling else 0.0, 1.0 - exp(-(7.0 if falling else 12.0) * delta))
+	_flail_t += delta * (0.6 + 0.4 * _flail)
 	var hang_target := 0.0
 	if mode == PlayerSim.Mode.HOOK and rope.length() > 1.0:
 		hang_target = atan2(rope.x, -rope.y)
@@ -169,6 +175,26 @@ func _draw() -> void:
 	elif mode == PlayerSim.Mode.AIR:
 		hand_front += Vector2(10.0 * f, -22.0)
 		hand_back += Vector2(-10.0 * f, -16.0)
+
+	if _flail > 0.01:
+		# Legs kick, the free arm wheels, the pickaxe is held up and out in one fist.
+		var k := _flail
+		var ft := _flail_t * 9.0
+		foot_a = foot_a.lerp(Vector2(-6.0 * f + sin(ft) * 16.0, -16.0 + cos(ft) * 10.0), k)
+		foot_b = foot_b.lerp(Vector2(8.0 * f - sin(ft) * 16.0, -6.0 - cos(ft) * 10.0), k)
+		var wheel := back_shoulder + Vector2.from_angle(ft * 0.85 + PI * 0.5) * 36.0
+		hand_back = hand_back.lerp(wheel, k)
+		if has_pick:
+			var up := Vector2(0.55 * f, -1.0).normalized().rotated(sin(ft * 0.7) * 0.35)
+			var fist := front_shoulder + Vector2(16.0 * f, -30.0) + Vector2(cos(ft * 0.7), sin(ft * 1.1)) * 4.0
+			hand_front = hand_front.lerp(fist, k)
+			pick_dir = pick_dir.lerp(up, k).normalized()
+			pick_from = pick_from.lerp(fist - up * 12.0, k)
+			side = f
+		else:
+			hand_front = hand_front.lerp(front_shoulder + Vector2.from_angle(ft * 0.85 - PI * 0.5) * 36.0, k)
+		hand_front = _within(front_shoulder, hand_front, UPPER_ARM + FOREARM - 1.0)
+		hand_back = _within(back_shoulder, hand_back, UPPER_ARM + FOREARM - 1.0)
 
 	# Back to front: far arm, far leg, bucket, torso, near leg, head, pickaxe, near arm.
 	_bone_pair(back_shoulder, hand_back, UPPER_ARM, FOREARM, -side if has_pick else -f, 8.0, jacket.darkened(0.28))

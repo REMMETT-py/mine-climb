@@ -13,13 +13,12 @@ var _buttons := {}
 var _ids: Array = []
 var _heading: Label
 var _heading_key := ""
-var _controls: VBoxContainer
 var _sound_label: Label
 var _sound_value: Label
 
 
-## ids: any of "new", "continue", "resume", "language", "fullscreen", "sound", "quit".
-func setup(ids: Array, heading_key := "", dim := false, show_controls := false, top := 560.0) -> void:
+## ids: any of "new", "continue", "resume", "controls", "language", "fullscreen", "sound", "quit".
+func setup(ids: Array, heading_key := "", dim := false, _unused := false, top := 560.0) -> void:
 	layer = 50
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_ids = ids
@@ -50,14 +49,10 @@ func setup(ids: Array, heading_key := "", dim := false, show_controls := false, 
 		_buttons[id] = b
 	if not ids.is_empty() and _buttons.has(ids[0]):
 		(_buttons[ids[0]] as Button).grab_focus.call_deferred()
-	if show_controls:
-		_controls = VBoxContainer.new()
-		_controls.add_theme_constant_override("separation", 10)
-		add_child(_controls)
 	Loc.language_changed.connect(_refresh_text)
 	_refresh_text()
 	_column.size = Vector2(380, 0)
-	_column.position = Vector2((VIEW.x - 380.0) * 0.5 - (330.0 if show_controls else 0.0), top)
+	_column.position = Vector2((VIEW.x - 380.0) * 0.5, top)
 
 
 ## Volume: a label, a slider and the number.
@@ -116,7 +111,7 @@ func _sound_row() -> Control:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel") and _ids.has("resume") and event is InputEventJoypadButton:
+	if event.is_action_pressed("ui_cancel") and _ids.has("resume") and event is InputEventJoypadButton and _column.visible:
 		chosen.emit("resume")
 		get_viewport().set_input_as_handled()
 
@@ -131,6 +126,13 @@ func _on_pressed(id: String) -> void:
 			window.mode = Window.MODE_WINDOWED if window.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
 			Progress.store_settings()
 			_refresh_text()
+		"controls":
+			_column.visible = false
+			var screen := ControlsScreen.new()
+			add_child(screen)
+			screen.closed.connect(func() -> void:
+				_column.visible = true
+				(_buttons["controls"] as Button).grab_focus.call_deferred())
 		_:
 			chosen.emit(id)
 
@@ -139,7 +141,7 @@ func _refresh_text(_code := "") -> void:
 	if _heading != null:
 		_heading.text = tr(_heading_key)
 	var texts := {
-		"new": tr("MENU_NEW"), "continue": tr("MENU_CONTINUE"), "resume": tr("MENU_RESUME"),
+		"new": tr("MENU_NEW"), "continue": tr("MENU_CONTINUE"), "resume": tr("MENU_RESUME"), "controls": tr("MENU_CONTROLS"),
 		"language": tr("MENU_LANGUAGE"), "quit": tr("MENU_QUIT"),
 		"fullscreen": tr("MENU_FULL_ON" if get_window() != null and get_window().mode == Window.MODE_FULLSCREEN else "MENU_FULL_OFF"),
 	}
@@ -147,17 +149,3 @@ func _refresh_text(_code := "") -> void:
 		_sound_label.text = tr("MENU_SOUND")
 	for id: String in _buttons:
 		(_buttons[id] as Button).text = str(texts.get(id, id))
-	if _controls != null:
-		for child in _controls.get_children():
-			_controls.remove_child(child)
-			child.queue_free()
-		var keys := {"left": Controls.key_label("move_left"), "right": Controls.key_label("move_right"),
-			"jump": Controls.key_label("jump"), "recall": Controls.key_label("recall")}
-		var title := Ui.heading(tr("MENU_CONTROLS"), 40, Ui.EMBER)
-		_controls.add_child(title)
-		for key: String in ["CTRL_RUN", "CTRL_JUMP", "CTRL_AIM", "CTRL_RECALL", "CTRL_LOOK", "CTRL_FLY", "CTRL_MENU", "CTRL_PAD", "CTRL_PAD_B"]:
-			var row := HBoxContainer.new()
-			row.add_theme_constant_override("separation", 10)
-			Ui.fill_prompt(row, tr(key).format(keys), 28)
-			_controls.add_child(row)
-		_controls.position = Vector2(VIEW.x * 0.5 + 120.0, _column.position.y + 120.0)

@@ -12,7 +12,7 @@ Rules this story obeys: delivered by the world, never by walls of text. Every fr
 2. **What the cave is doing.** Heartglass glows warmer near the living. It looks like the cave lured you in with the glint. The truth, found in 1913's last page: *it is not calling you down, it is showing you up.* The light threads have always pointed to the exit.
 3. **Why Station Kestrel left in 1974.** They found that heartglass dims when it is mined. Their chief sealed the deep level and reported the deposit as worthless, a lie told to protect the cave. It rhymes with the lie at the heart of the present-day story, told for profit.
 4. **What happened to last year's survey team.** Three went down. One cable failed and Jonas Weir did not survive the fall. The other two climbed out, the first people to do it since 1913, and were not believed. Halden believed them. That is why his radio is still on. You climb out carrying the proof they had to leave behind.
-5. **The miner.** Alex Moreau, written without gender so every player can be them (English "they", French phrasing that avoids agreement where possible). Their daughter Lou is seven.
+5. **The miner.** Alex Moreau, written without gender so every player can be them (English "they", French phrasing that avoids agreement where possible). Their son is seven (Ruben, 17 Dec 2026: the child was Lou, a daughter; now a son, never named).
 
 If you would rather the survey team's fate stayed fully unknown, or that all three survived, say so and I will rewrite that thread. It changes about fifteen fragments.
 
@@ -26,7 +26,7 @@ A miner falls to the bottom of the deepest cave on Earth because someone signed 
 
 **The theme:** what we leave for whoever comes after. A ring. A lantern line. A warning. A flag.
 
-**The four-note Lou theme** follows the same arc: fragile in the bunk at the start, swelling at every checkpoint stone, broken up under the storm, whole at the Rim.
+**The four-note son's theme** follows the same arc: fragile in the bunk at the start, swelling at every checkpoint stone, broken up under the storm, whole at the Rim.
 
 ## 2. Setting
 
@@ -38,8 +38,8 @@ A miner falls to the bottom of the deepest cave on Earth because someone signed 
 ## 3. Cast
 
 **Now**
-- **Alex Moreau**, the miner. A veteran: quiet, practical, good with their hands, not given to speeches. Took the contract for the money and for one more look at something no one has seen. Keeps Lou's drawing in the helmet.
-- **Lou**, seven. Drew a sun over a mountain, in yellow and orange crayon, and wrote her name with the L backwards. Never appears. Is in every checkpoint chord.
+- **Alex Moreau**, the miner. A veteran: quiet, practical, good with their hands, not given to speeches. Took the contract for the money and for one more look at something no one has seen. Keeps their son's drawing in the helmet.
+- **The son**, seven. Drew a sun over a mountain, in yellow and orange crayon, and signed it with a backwards letter. Never appears. Is in every checkpoint chord.
 - **Halden**, surface radio dispatcher. Dry, unhurried, funny in the way of people who have waited through a lot of weather. Was dispatcher last year too. The only one who believed the survey team. His promise in the first minute, "I'll leave the radio on", is the last thing he says at the Rim.
 - **Bram**, foreman. Decent, tired, proud of his crew. Waves off the discoloured strand because he read the certificate himself. He was told it was safe. Learning that he was lied to is his whole arc, and it happens in two radio lines.
 - **Inès**, rigger, the youngest on the crew, teases everyone. **Tomas**, snowcat driver, superstitious about the Maw. They give the convoy its warmth and never appear again, except as voices at the Rim.
@@ -86,14 +86,14 @@ Because you climb from the bottom, you meet each story backwards: its end first,
 
 Letterboxed. Cold blue dawn warming to lamp amber during the descent. Hold any key to skip; replayable from the menu.
 
-1. **Before the light (0:00 to 1:30).** A cramped bunk. Wind. The radio: *"Morning, Moreau. Still dark, still cold, still here. I'll leave the radio on."* You pin Lou's drawing inside the helmet. Pick up helmet, pickaxe, bucket. The Lou theme, four notes, on a piano that sounds far away.
+1. **Before the light (0:00 to 1:30).** A cramped bunk. Wind. The radio: *"Morning, Moreau. Still dark, still cold, still here. I'll leave the radio on."* You pin the son's drawing inside the helmet. Pick up helmet, pickaxe, bucket. The son's theme, four notes, on a piano that sounds far away.
 2. **The white road (1:30 to 3:00).** Snowcats in whiteout. Inès: *"Tomas says the hole breathes."* Tomas: *"I said it sighs. There's a difference."* Someone mentions the survey team: *"Went home early, I heard." "All of them?"* A pause, then the horizon opens: the Maw, black and silent in the ice. Nobody jokes.
 3. **The Maw (3:00 to 4:30).** Camp. Bram reads the contract aloud and makes it sound like a toast. Gear check: you inspect harness and cable. One strand is a shade off. Bram, kindly: *"That's the dye marker. New lot. I read the sheet myself."* The drum behind him reads K-7.
 4. **The descent (4:30 to 6:30).** You are lowered. Lamp on rock; then threads of heartglass warming as you pass. You strike the wall, fill the bucket, learn the mouse-aimed pickaxe. Halden's voice gets smaller: *"Two hundred. Three hundred. You're a long way down, Moreau. How's the view?"*
 5. **The glint (6:30 to 7:30).** One large glow, far across the wall. You swing for it, learning the swing the hooks will later build on. At the top of the swing: the creak, the snap, one second with no sound at all.
 6. **The fall (30 to 60 seconds).** Chaos, then scale: glowing caverns, an underground sea, old bridges, the lights of machines, the speck of daylight shrinking. You can steer a little. Impact. A long quiet. One low light. The speck, far above.
 
-**Seeds planted:** the glint, the discoloured strand, lot K-7, Lou's drawing, the missing survey team, "I'll leave the radio on".
+**Seeds planted:** the glint, the discoloured strand, lot K-7, the son's drawing, the missing survey team, "I'll leave the radio on".
 
 ## 7. The ending
 
@@ -101,7 +101,7 @@ Letterboxed. Cold blue dawn warming to lamp amber during the descent. Hold any k
 
 **The Last Wall.** Twenty minutes, every mechanic. On the radio, between gusts, Bram: *"I read that sheet myself, Moreau. I read it to you."* Then nothing until the top.
 
-**The Rim, at dawn.** The storm is below you. The sun comes up over the mountain exactly as Lou drew it, and the game shows the drawing beside it for three seconds. Halden: *"Told you I'd leave the radio on."* You plant your flag.
+**The Rim, at dawn.** The storm is below you. The sun comes up over the mountain exactly as the son drew it, and the game shows the drawing beside it for three seconds. Halden: *"Told you I'd leave the radio on."* You plant your flag.
 
 **The shared ending.** The camera pulls back. Along the whole lip of the Maw, faint in the dawn, are the flags of every other player who has reached the top. Among them, weathered, two small orange survey flags.
 
@@ -120,7 +120,7 @@ Halden's signal dies with the fall and returns in pieces. Typed text, tonal blip
 | Biome 15 | Halden | If that's a lamp I'm seeing in the ice, flash it twice. ...I'll take that as twice. | Si c'est une lampe que je vois dans la glace, fais deux éclairs. ...Je compte ça pour deux. |
 | Biome 16 | Bram | We're putting a line down. New cable. I checked this one with my own hands. | On descend une ligne. Câble neuf. Celui-là, je l'ai vérifié de mes mains. |
 | Biome 17 | Halden | It won't reach. You'll have to come to us. Castellan said somebody would. | Elle n'arrivera pas jusqu'à toi. Il faudra monter. Castellan avait dit que quelqu'un le ferait. |
-| Biome 18, stone | Halden | Storm's sitting right on the... can you hear... Lou called. I told her you were on your way up. | La tempête est pile sur le... tu m'entends... Lou a appelé. Je lui ai dit que tu remontais. |
+| Biome 18, stone | Halden | Storm's sitting right on the... can you hear... Your boy called. I told him you were on your way up. | La tempête est pile sur le... tu m'entends... Ton fils a appelé. Je lui ai dit que tu remontais. |
 | The Eye | Halden | Moreau? Say again. Say anything. | Moreau ? Répète. Dis n'importe quoi. |
 | The Last Wall | Bram | I read that sheet myself, Moreau. I read it to you. | Cette fiche, je l'ai lue moi-même, Moreau. Je te l'ai lue. |
 | The Rim | Halden | Told you I'd leave the radio on. | Je t'avais dit que je laisserais la radio allumée. |
@@ -137,7 +137,7 @@ A meal laid out and never eaten on a beach of pale sand. Tools set down mid-task
 | Id | Type | Title | What it says or shows |
 |---|---|---|---|
 | C-0101 | Object | The cable end | Your own cable, frayed. A stamped tag: LOT K-7. |
-| C-0102 | Object | Lou's drawing | A sun over a mountain. "For when it's dark." The L is backwards. |
+| C-0102 | Object | the son's drawing | A sun over a mountain. "For when it's dark." One letter is backwards. |
 | C-0103 | Object | The radio | Dead. You keep it anyway. |
 | C-0104 | Specimen | Ember-quartz | Warm to the touch for an hour after you mine it. |
 | C-0105 | Specimen | Hearth basalt | The oldest stone you will ever hold. |
@@ -328,14 +328,14 @@ A meal laid out and never eaten on a beach of pale sand. Tools set down mid-task
 | C-1803 | Object | The last ring | Number 300. Red paint, an anchor, and five sets of initials. |
 | C-1804 | Object | Two survey flags | Orange, weathered, side by side at the lip. Planted fourteen months ago. |
 | C-1805 | Sight | The sun | Over the mountain. Yellow and orange. |
-| C-1806 | Object | Lou's drawing, again | You take it out of the helmet. It was right. |
+| C-1806 | Object | the son's drawing, again | You take it out of the helmet. It was right. |
 | C-1807 | Recording | After the credits | Halden: "Two people walked into this camp last winter out of a storm, with a story nobody upstairs wanted. I've kept the radio on since. Now there are three of you. They'll have to listen to three." |
 
 ## 11. How it pays off, thread by thread
 
 - **The glint** that lured you was the cave reaching toward you, the same light that then shows you out.
 - **The discoloured strand** was lot K-7. The cable end in your bucket is evidence, and you carry it to the top.
-- **Lou's drawing** is the sun at the Rim.
+- **the son's drawing** is the sun at the Rim.
 - **The missing survey team:** one lost, two alive and disbelieved, until you.
 - **"I'll leave the radio on"** is the first line and the last.
 - **The red rings** were left for you in 1913. The other players' flags are left for whoever comes next.

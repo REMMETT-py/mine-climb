@@ -163,13 +163,23 @@ def build(world) -> float:
     t = Tunnel(world)
     W = world
 
-    # The far wall behind the landing: you came from above, there is nothing left.
-    W.box(-8.0, -FILL, 0.0, ROOF + 14.0, "basalt")
-    t.col(2.0, 0.0, "ash")
+    # You came down this: a steep water chute from far above, out of sight even
+    # when looking around. Its lip is too high to jump to, so it is never a way.
+    lip_x, lip_y, slope, top_x = 1.2, 3.8, 1.2, -16.0
+    top_y = lip_y + (lip_x - top_x) * slope
+    W.box(-20.0, -FILL, lip_x, lip_y, "basalt")        # the wall under the chute
+    W.ramp(top_x, top_y, lip_x, lip_y)                  # the chute
+    W.box(-24.0, lip_y, top_x, 60.0, "basalt")         # rock beyond its top
+    W.box(lip_x, ROOF + 14.0, 14.0, 52.0, "basalt")    # the shaft's right wall, over the roof
+    W.box(-24.0, 46.0, 14.0, 60.0, "basalt")           # the shaft's ceiling
+    W.side_gaps.append((lip_y, 46.0))                   # the outer wall would close the shaft
+    t.x = lip_x
+    t.col(0.8, 0.0, "ash")
     W.spawn = (4.2, 0.0)
-    # Water from far above poured you into this pool: it is why you are alive.
+    # The water that carried you down pours into this pool: it is why you are alive.
     W.prop("pool", 4.2, 0.0, w=6.4)
-    W.prop("stream", 4.2, 0.0, h=ROOF)
+    W.prop("chute", lip_x, lip_y, top=[top_x, round(top_y, 4)], land=[4.0, 0.0])
+    W.prop("gloom", -8.0, 7.5, w=9.2, h=6.0)            # the shaft fades into the dark above
     t.col(6.0, 0.0, "ash")
 
     # ---------------------------------------------------------- S01 The Landing (run_momentum)

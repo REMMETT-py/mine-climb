@@ -19,7 +19,7 @@ var _look: Look
 
 static func back_kinds() -> PackedStringArray:
 	## Drawn behind the rock (light falls through gaps, lava lies under the shelf).
-	return PackedStringArray(["speck", "thread", "crust_glow", "lava"])
+	return PackedStringArray(["speck", "thread", "crust_glow", "lava", "gloom"])
 
 
 func setup(entry: Dictionary, look: Look, glow_texture: Texture2D) -> void:
@@ -36,8 +36,15 @@ func setup(entry: Dictionary, look: Look, glow_texture: Texture2D) -> void:
 			_thread(glow_texture)
 		"pool":
 			_pool()
-		"stream":
-			_stream(float(entry.get("h", 7.0)))
+		"chute":
+			_chute(entry)
+		"gloom":
+			var gw := width_m * M
+			var gh := float(entry.get("h", 4.0)) * M
+			OpeningSets.paint(self, func(c: CanvasItem) -> void:
+				c.draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(gw, 0), Vector2(gw, -gh), Vector2(0, -gh)]),
+					PackedColorArray([Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0.01, 0.005, 0.01, 1), Color(0.01, 0.005, 0.01, 1)]))
+				c.draw_rect(Rect2(0, -gh - 2000.0, gw, 2000.0), Color(0.01, 0.005, 0.01)))
 		"ash_bed":
 			_ash_bed(glow_texture)
 		"speck":
@@ -93,36 +100,63 @@ func _pool() -> void:
 	water.material = _unshaded()
 
 
-## The stream of water falling from the dark above into the pool.
-func _stream(height_m: float) -> void:
-	var top := -height_m * M
+## The water that brought the miner down: a sheet running down the steep chute
+## from out of sight, over the lip, and in an arc into the pool.
+func _chute(entry: Dictionary) -> void:
+	var at: Vector2 = Vector2(entry["at"][0], entry["at"][1])
+	var top := Vector2((float(entry["top"][0]) - at.x) * M, -(float(entry["top"][1]) - at.y) * M)
+	var land := Vector2((float(entry["land"][0]) - at.x) * M, -(float(entry["land"][1]) - at.y) * M)
+	var dir := -top.normalized()                    # down the slope
+	var out := Vector2(dir.y, -dir.x)              # away from the rock
+	var ctrl := Vector2(land.x * 0.55, land.y * 0.08)
+	var arc := func(u: float) -> Vector2:
+		return (1.0 - u) * (1.0 - u) * Vector2.ZERO + 2.0 * (1.0 - u) * u * ctrl + u * u * land
 	var water := OpeningSets.paint(self, func(c: OpeningSets.Paint) -> void:
-		var sway := 3.0 * sin(c.t * 1.7)
-		c.draw_polygon(PackedVector2Array([Vector2(-20, top), Vector2(20, top), Vector2(34 + sway, 2), Vector2(-34 + sway, 2)]),
-			PackedColorArray([Color(0.3, 0.52, 0.68, 0.22), Color(0.3, 0.52, 0.68, 0.22), Color(0.45, 0.7, 0.85, 0.5), Color(0.45, 0.7, 0.85, 0.5)]))
-		c.draw_polygon(PackedVector2Array([Vector2(-8, top), Vector2(8, top), Vector2(15 + sway, 2), Vector2(-15 + sway, 2)]),
-			PackedColorArray([Color(0.6, 0.82, 0.95, 0.2), Color(0.6, 0.82, 0.95, 0.2), Color(0.8, 0.94, 1.0, 0.5), Color(0.8, 0.94, 1.0, 0.5)]))
-		for i in 22:
-			var x := -22.0 + 44.0 * fposmod(i * 0.381, 1.0)
-			var y := top + fposmod(c.t * (950.0 + 70.0 * (i % 5)) + i * 137.0, -top)
-			c.draw_line(Vector2(x, y), Vector2(x + sway * (y - top) / -top, minf(y + 90.0, 0.0)), Color(0.9, 0.97, 1.0, 0.4), 2.0)
-		# Foam and spray where it lands.
+		# The sheet on the slope.
+		c.draw_polygon(PackedVector2Array([top, Vector2.ZERO, out * 16.0, top + out * 12.0]),
+			PackedColorArray([Color(0.3, 0.52, 0.68, 0.25), Color(0.45, 0.72, 0.88, 0.6), Color(0.6, 0.84, 0.97, 0.5), Color(0.4, 0.6, 0.75, 0.2)]))
+		var length := top.length()
+		for i in 26:
+			var along := fposmod(c.t * (420.0 + 40.0 * (i % 4)) + i * 97.0, length)
+			var p := top + dir * along + out * (3.0 + 10.0 * fposmod(i * 0.37, 1.0))
+			c.draw_line(p, p + dir * 46.0, Color(0.88, 0.96, 1.0, 0.45 * minf(along / 200.0, 1.0)), 2.0)
+		# Over the lip and down in an arc.
+		var left := PackedVector2Array()
+		var right := PackedVector2Array()
+		for j in 13:
+			var u := j / 12.0
+			var pt: Vector2 = arc.call(u)
+			var w := 9.0 + 16.0 * u
+			left.append(pt + Vector2(-w, 0))
+			right.append(pt + Vector2(w, 0))
+		right.reverse()
+		var curtain := left.duplicate()
+		curtain.append_array(right)
+		var cols := PackedColorArray()
+		for j in curtain.size():
+			cols.append(Color(0.5, 0.76, 0.92, 0.42))
+		c.draw_polygon(curtain, cols)
+		for i in 16:
+			var u := fposmod(c.t * 1.6 + i / 16.0, 1.0)
+			var pt: Vector2 = arc.call(u)
+			var u2 := minf(u + 0.08, 1.0)
+			c.draw_line(pt + Vector2((i % 5 - 2) * 4.0, 0), (arc.call(u2) as Vector2) + Vector2((i % 5 - 2) * 4.0, 0), Color(0.9, 0.97, 1.0, 0.5), 2.0)
+		# Spray where it lands.
 		for i in 12:
 			var age := fposmod(c.t * 1.5 + i / 12.0, 1.0)
-			var dir := -1.0 if i % 2 == 0 else 1.0
-			c.draw_circle(Vector2(sway + dir * (12.0 + (50.0 + 9.0 * (i % 4)) * age), -4.0 - (40.0 + 6.0 * (i % 3)) * sin(PI * age)),
+			var side := -1.0 if i % 2 == 0 else 1.0
+			c.draw_circle(land + Vector2(side * (12.0 + (48.0 + 9.0 * (i % 4)) * age), -4.0 - (36.0 + 6.0 * (i % 3)) * sin(PI * age)),
 				3.5 * (1.0 - age) + 1.0, Color(0.85, 0.95, 1.0, 0.55 * (1.0 - age)))
-		for i in 5:
-			c.draw_circle(Vector2(sway + (i - 2) * 16.0, 0.0), 13.0 + 3.0 * sin(c.t * 5.0 + i), Color(0.8, 0.93, 1.0, 0.13))
 	, 0, true)
 	water.material = _unshaded()
-	var mist := Sprite2D.new()
-	mist.texture = _glow_tex
-	mist.scale = Vector2(1.6, 0.9)
-	mist.position = Vector2(0, -30)
-	mist.modulate = Color(0.55, 0.8, 1.0, 0.16)
-	mist.material = _unshaded(true)
-	add_child(mist)
+	for spot: Vector2 in [Vector2.ZERO, land]:
+		var mist := Sprite2D.new()
+		mist.texture = _glow_tex
+		mist.scale = Vector2(1.4, 0.8)
+		mist.position = spot + Vector2(0, -20)
+		mist.modulate = Color(0.55, 0.8, 1.0, 0.14)
+		mist.material = _unshaded(true)
+		add_child(mist)
 
 
 static func _unshaded(additive := false) -> CanvasItemMaterial:

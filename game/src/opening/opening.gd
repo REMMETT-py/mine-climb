@@ -20,6 +20,8 @@ const BAND := 1600.0
 const VOICE_RADIO := 0.86
 const VOICE_BOSS := 0.68
 const VOICE_YOU := 1.08
+const VOICE_CREW := 0.95
+const INSERT := Vector2(4000.0, 0.0)   # where the close-up of the cable is painted, off to the side
 
 var start_shot := 0
 var _stages: Array[Node2D] = []
@@ -157,7 +159,7 @@ func _shot_hut() -> void:
 	m.queue_redraw()
 	Sfx.play("pickup", 0.6)
 	await _wait(0.35)
-	# Lou's drawing: the reason to come back.
+	# The son's drawing: the reason to come back.
 	await _walk(m, 520.0, 200.0)
 	m.facing = 1
 	var look := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -247,25 +249,27 @@ func _shot_ice() -> void:
 	var maw: Vector2 = p["maw"]
 	Sfx.loop("engine", 0.45)
 	Sfx.loop("wind", 0.6)
-	var ahead := 0.0
+	var t := 0.0
+	var start_x := cat.position.x
+	# The truck drives, slows, and parks short of the camp; the camera runs on
+	# ahead to the tower and the hole.
 	var drive := func(delta: float) -> void:
-		cat.position.x += 300.0 * delta
-		_camera.position = Vector2(cat.position.x + 260.0 + ahead, -40.0)
+		t += delta
+		var moved := 300.0 * minf(t, 7.4)
+		if t > 7.4:
+			var d := minf(t - 7.4, 2.9)
+			moved += 300.0 * (d - d * d / 5.8)
+		cat.position.x = start_x + moved
+		var k := clampf((t - 3.5) / 6.0, 0.0, 1.0)
+		k = k * k * (3.0 - 2.0 * k)
+		_camera.position = Vector2(lerpf(cat.position.x + 260.0, maw.x - 760.0, k), -40.0)
 		snow.position = _camera.position
+		Sfx.set_loop_pitch("engine", 0.75 + 0.25 * clampf(1.0 - (t - 7.4) / 2.9, 0.0, 1.0))
 	drive.call(0.0)
 	_fade_to(0.0, 1.0)
-	await _during(4.0, drive)
-	# The camera runs ahead: the hole comes into view.
+	await _during(4.2, drive)
 	_show_caption("OP_CAP_MAW")
-	var reach := maw.x - 520.0 - (cat.position.x + 260.0 + 300.0 * 5.5)
-	var t := 0.0
-	while t < 5.5:
-		var delta := get_process_delta_time()
-		t += delta
-		var k := clampf(t / 3.5, 0.0, 1.0)
-		ahead = reach * k * k * (3.0 - 2.0 * k) * (t / 5.5)
-		drive.call(delta)
-		await get_tree().process_frame
+	await _during(6.6, drive)
 	_fade_to(1.0, 0.9)
 	await _during(0.9, drive)
 	Sfx.stop_loop("engine")
@@ -288,6 +292,7 @@ func _build_rim(stage: Node2D) -> Dictionary:
 	op.aim_angle = 0.0
 	parts["miner"] = _miner(stage, Vector2(-1000, y), 1.5)
 	parts["boss"] = boss
+	parts["op"] = op
 	parts["snow"] = OpeningSets.snow(stage, 200, 520.0)
 	parts["clip"] = OpeningSets.glow(stage, Vector2.ZERO, 60.0, Color(1.0, 0.9, 0.6, 0.0), 6)
 	return parts
@@ -297,25 +302,55 @@ func _shot_rim() -> void:
 	var p: Dictionary = _parts[3]
 	var m: MinerView = p["miner"]
 	var boss: MinerView = p["boss"]
+	var op: MinerView = p["op"]
 	var cable: Line2D = p["cable"]
+	var gate: Node2D = p["gate"]
 	var y := OpeningSets.RIM_Y
 	Sfx.loop("wind", 0.65)
 	_camera.position = Vector2(-300, -80)
 	_fade_to(0.0, 1.0)
-	await _walk(m, -120.0, 330.0)
+	await _walk(m, -150.0, 330.0)
 	boss.facing = 1
 	boss.aim_angle = 0.0
 	boss.advance(0.016, 0.0)
-	await _say("OP_NAME_BOSS", "OP_L_PAY", VOICE_BOSS)
-	# Out along the gangway to the cable.
+	await _say("OP_NAME_BOSS", "OP_L_COMPANY", VOICE_BOSS, false, 1.0)
+	await _say("OP_NAME_BOSS", "OP_L_PAY", VOICE_BOSS, false, 1.0)
+	op.facing = 1
+	op.advance(0.016, 0.0)
+	await _say("OP_NAME_CREW", "OP_L_CREW", VOICE_CREW, false, 1.0)
+	m.facing = -1
+	m.aim_angle = PI
+	m.advance(0.016, 0.0)
+	await _say("OP_NAME_YOU", "OP_L_CHECKCABLE", VOICE_YOU, false, 0.6)
+	# Close on the drum: one strand is not like the others. The tag says K-7.
+	var close := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	close.tween_property(_camera, "position", OpeningSets.RIM_DRUM + Vector2(0, 14), 1.4)
+	close.parallel().tween_property(_camera, "zoom", Vector2.ONE * 3.2, 1.4)
+	await close.finished
+	await _wait(0.5)
+	await _say("OP_NAME_YOU", "OP_L_STRAND", VOICE_YOU, false, 0.9)
+	await _say("OP_NAME_BOSS", "OP_L_DYE", VOICE_BOSS, false, 1.2)
+	var wide := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	wide.tween_property(_camera, "position", Vector2(-160, -80), 1.4)
+	wide.parallel().tween_property(_camera, "zoom", Vector2.ONE, 1.4)
+	await wide.finished
+	await _wait(0.4)
+	await _say("OP_NAME_YOU", "OP_L_SAYSO", VOICE_YOU, false, 0.8)
+	# Out along the gangway, through the gate, to the cable.
+	m.facing = 1
+	m.aim_angle = -0.95
 	var pan := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	pan.tween_property(_camera, "position", Vector2(60, -80), 2.4)
-	await _walk(m, OpeningSets.RIM_CABLE_X - 54.0, 300.0)
+	pan.tween_property(_camera, "position", Vector2(80, -80), 2.6)
+	await _walk(m, OpeningSets.RIM_GATE_X - 50.0, 280.0)
+	Sfx.play("clink", 0.5, 0.6)
+	var swing_open := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	swing_open.tween_property(gate, "scale:x", 0.1, 0.5)
+	await swing_open.finished
+	await _walk(m, OpeningSets.RIM_CABLE_X - 26.0, 200.0)
 	var chest := Vector2(OpeningSets.RIM_CABLE_X, y - 150.0)
 	var drop := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	drop.tween_method(func(v: float) -> void: cable.points = PackedVector2Array([OpeningSets.RIM_PULLEY, Vector2(OpeningSets.RIM_CABLE_X, v)]), y - 250.0, chest.y, 0.8)
 	await drop.finished
-	# Clipped on.
 	Sfx.play("clink", 0.7, 0.8)
 	var clip: Sprite2D = p["clip"]
 	clip.position = chest
@@ -329,23 +364,27 @@ func _shot_rim() -> void:
 	_show_caption("OP_CAP_DEPTH")
 	await _wait(3.6)
 	var back := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	back.tween_property(_camera, "position", Vector2(60, -80), 1.8)
+	back.tween_property(_camera, "position", Vector2(120, -80), 1.8)
 	await back.finished
 	await _say("OP_NAME_RADIO", "OP_L_LOWER", VOICE_RADIO, true)
-	# Off the edge and down into the dark.
+	# Off the end of the deck: the cable takes the weight.
 	m.mode = PlayerSim.Mode.AIR
 	m.aim_angle = -0.5
-	var swing := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	swing.tween_property(m, "position", Vector2(OpeningSets.RIM_CABLE_X, y + 6.0), 0.8)
+	var step := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	step.tween_property(m, "position", Vector2(OpeningSets.RIM_CABLE_X, y + 40.0), 0.9)
+	step.parallel().tween_property(m, "rotation", 0.12, 0.45)
+	step.tween_property(m, "rotation", 0.0, 0.6)
 	Sfx.loop("winch", 0.5)
-	await swing.finished
+	await _during(0.9, func(d: float) -> void:
+		m.advance(d, 0.0)
+		cable.points = PackedVector2Array([OpeningSets.RIM_PULLEY, m.position + Vector2(0, -150)]))
 	var speed := 0.0
 	var t := 0.0
 	_fade_to(1.0, 3.6)
 	while t < 3.6:
 		var delta := get_process_delta_time()
 		t += delta
-		speed = minf(speed + 160.0 * delta, 200.0)
+		speed = minf(speed + 120.0 * delta, 160.0)
 		m.position.y += speed * delta
 		m.speed_y = -1.0
 		m.advance(delta, 0.0)
@@ -395,6 +434,48 @@ func _build_shaft(stage: Node2D) -> Dictionary:
 	sparks.z_index = 5
 	stage.add_child(sparks)
 	parts["sparks"] = sparks
+	# The cable, close, high above the miner: six strands, one off-colour.
+	var strands: Array = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]   # 0 whole, >0 seconds since it broke
+	parts["strands"] = strands
+	var insert := OpeningSets.paint(stage, func(c: OpeningSets.Paint) -> void:
+		OpeningSets.grad(c, Rect2(-1000, -600, 2000, 1200), Color(0.05, 0.04, 0.06), Color(0.12, 0.08, 0.08))
+		c.draw_colored_polygon(PackedVector2Array([Vector2(-1000, -600), Vector2(-520, -600), Vector2(-430, 0), Vector2(-560, 600), Vector2(-1000, 600)]), Color(0.15, 0.11, 0.13))
+		c.draw_line(Vector2(-520, -600), Vector2(-430, 0), Color(0.36, 0.26, 0.27), 6.0)
+		c.draw_line(Vector2(-430, 0), Vector2(-560, 600), Color(0.36, 0.26, 0.27), 6.0)
+		# Lamp light from below.
+		c.draw_circle(Vector2(0, 640), 520.0, Color(1.0, 0.8, 0.5, 0.05))
+		for k in 6:
+			var broke := float(strands[k])
+			if broke > 0.0:
+				strands[k] = broke + c.get_process_delta_time()
+			var col := Color(0.66, 0.67, 0.72) if k % 2 == 0 else Color(0.54, 0.55, 0.6)
+			if k == 0:
+				col = Color(0.66, 0.3, 0.17)
+			var phase := k / 6.0
+			var pts_top := PackedVector2Array()
+			var pts_bot := PackedVector2Array()
+			for j in 61:
+				var yy := -560.0 + j * 18.67
+				var xx := sin((yy / 220.0 + phase) * TAU) * 34.0
+				var in_front := cos((yy / 220.0 + phase) * TAU) > 0.0
+				var curl := 0.0
+				if broke > 0.0 and absf(yy) < 140.0:
+					continue
+				if broke > 0.0 and absf(yy) < 260.0:
+					curl = (260.0 - absf(yy)) / 120.0 * minf(broke * 4.0, 1.0) * (1.0 if k % 2 == 0 else -1.0)
+				var pt := Vector2(xx + curl * 40.0, yy)
+				if yy < 0.0:
+					pts_top.append(pt)
+				else:
+					pts_bot.append(pt)
+				if in_front:
+					c.draw_circle(pt, 7.0, col.lightened(0.15))
+				else:
+					c.draw_circle(pt, 7.0, col.darkened(0.35))
+	, 0, true)
+	insert.position = INSERT
+	insert.visible = false
+	parts["insert"] = insert
 	return parts
 
 
@@ -478,9 +559,16 @@ func _shot_shaft() -> void:
 	var aim := create_tween().set_trans(Tween.TRANS_SINE)
 	aim.tween_property(m, "aim_angle", 0.25, 0.8)
 	await _during(1.9, func(delta: float) -> void: m.advance(delta, 0.0))
-	var fray: Node2D = p["fray"]
-	fray.position = Vector2(CABLE_X, stop_y - 470.0)
+	var insert: OpeningSets.Paint = p["insert"]
+	var strands: Array = p["strands"]
 	for hit in 3:
+		if hit == 2:
+			# Too quiet. Then the last strike.
+			Sfx.stop_all_loops()
+			await _wait(1.1)
+			Sfx.play("creak", 0.7, 0.75, 0.0)
+			_shake = 5.0
+			await _wait(0.9)
 		# The swing, then the strike.
 		var t := 0.0
 		var struck := false
@@ -501,26 +589,30 @@ func _shot_shaft() -> void:
 		m.swing = -1.0
 		m.advance(0.016, 0.0)
 		if hit == 0:
-			await _wait(1.3)
+			await _wait(0.9)
+			# Cut to the cable above: the off-colour strand gives.
+			await _cable_insert(insert, strands, [0], 1.6)
+			await _say("OP_NAME_RADIO", "OP_L_REDSNAP", VOICE_RADIO, true, 0.6)
+			await _say("OP_NAME_BOSS", "OP_L_GRAB", VOICE_BOSS, true, 0.7)
 		elif hit == 1:
-			# The cable complains.
 			Sfx.play("creak", 1.0, 1.0, 0.0)
-			fray.visible = true
 			var jolt := create_tween()
 			jolt.tween_property(m, "position:y", stop_y + 16.0, 0.08)
 			jolt.tween_property(m, "position:y", stop_y + 8.0, 0.3)
 			_shake = 10.0
 			await _during(0.5, func(delta: float) -> void: place.call(delta); _camera.position = Vector2(150, stop_y - 190.0))
-			await _say("OP_NAME_RADIO", "OP_L_CABLE", VOICE_RADIO, true, 0.6)
+			await _say("OP_NAME_RADIO", "OP_L_CABLE", VOICE_RADIO, true, 0.5)
 			await _say("OP_NAME_YOU", "OP_L_ONEMORE", VOICE_YOU, false, 0.5)
-			await _wait(0.7)
+			await _wait(0.6)
 		else:
-			# Too quiet.
-			Sfx.stop_all_loops()
-			await _wait(1.1)
-			Sfx.play("creak", 0.7, 0.75, 0.0)
-			_shake = 5.0
-			await _wait(0.9)
+			# The rest go, one after another.
+			await _cable_insert(insert, strands, [1, 2, 3, 4, 5], 0.9)
+	_camera.position = Vector2(150, stop_y - 190.0)
+	_camera.zoom = Vector2.ONE * 1.3
+	_depth.visible = true
+	var fray: Node2D = p["fray"]
+	fray.position = Vector2(CABLE_X, stop_y - 470.0)
+	fray.visible = true
 	# Snap. One held breath, then gone.
 	Sfx.stop_all_loops()
 	Sfx.play("snap", 1.0, 1.0, 0.0)
@@ -550,6 +642,29 @@ func _shot_shaft() -> void:
 			_fade.color.a = clampf((t2 - 0.8) / 0.4, 0.0, 1.0)
 		await get_tree().process_frame
 	_fade.color.a = 1.0
+
+
+## A cut to the cable high above the miner, close: strands in `which` break,
+## one after the other, then the shot holds for `hold` seconds.
+func _cable_insert(insert: OpeningSets.Paint, strands: Array, which: Array, hold: float) -> void:
+	var cam_was := _camera.position
+	var zoom_was := _camera.zoom
+	_depth.visible = false
+	_camera.position = INSERT
+	_camera.zoom = Vector2.ONE
+	insert.visible = true
+	await _wait(0.7)
+	for i: int in which:
+		strands[i] = 0.001
+		Sfx.play("clink", 0.8, 1.6 + 0.08 * i, 0.0)
+		Sfx.play("creak", 0.4, 1.3, 0.1)
+		_shake = 8.0
+		await _wait(0.45 if which.size() > 1 else 0.2)
+	await _wait(hold)
+	insert.visible = false
+	_camera.position = cam_was
+	_camera.zoom = zoom_was
+	_depth.visible = true
 
 
 # ------------------------------------------------------------------ 5. the fall

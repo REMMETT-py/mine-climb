@@ -46,6 +46,7 @@ class World:
         self.commands = []
         self.obstacles = []
         self.spawn = (0.0, 0.0)
+        self.side_gaps = []      # (y0, y1) heights where the left outer wall is left out (built by hand)
         self.finish = None
         self._open = None        # the obstacle currently being recorded
         self.labels = {}         # route command index -> obstacle starting there (for reading logs)
@@ -149,7 +150,20 @@ class World:
                 chunk(it["at"][1])[key].append(it)
         for c in range(n):
             ch = chunks[c]
-            ch["boxes"].append([-8.0, ch["y0"], 0.0, ch["y1"], "basalt"])
+            spans = [(ch["y0"], ch["y1"])]
+            for g0, g1 in self.side_gaps:
+                cut = []
+                for s0, s1 in spans:
+                    if g1 <= s0 or g0 >= s1:
+                        cut.append((s0, s1))
+                        continue
+                    if g0 > s0:
+                        cut.append((s0, g0))
+                    if g1 < s1:
+                        cut.append((g1, s1))
+                spans = cut
+            for s0, s1 in spans:
+                ch["boxes"].append([-8.0, r(s0), 0.0, r(s1), "basalt"])
             ch["boxes"].append([self.width, ch["y0"], self.width + 8.0, ch["y1"], "basalt"])
         out = {"index.json": {
             "version": 1, "name": "the_climb", "biome": biome_of(0.0),

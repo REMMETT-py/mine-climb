@@ -19,13 +19,13 @@ func test_title_reports_a_new_climb() -> void:
 func test_menu_buttons_follow_the_language() -> void:
 	var menu := Menu.new()
 	add_child_autofree(menu)
-	menu.setup(["resume", "language", "sound", "quit"], "MENU_PAUSED", true, true)
+	menu.setup(["resume", "controls", "language", "sound", "quit"], "MENU_PAUSED", true)
 	var before := Loc.get_language()
 	Loc.set_language("fr")
 	assert_eq((menu._buttons["resume"] as Button).text, "Reprendre")
 	Loc.set_language("en")
 	assert_eq((menu._buttons["resume"] as Button).text, "Resume")
-	assert_gt(menu._controls.get_child_count(), 5, "the controls are listed beside the buttons")
+	assert_eq((menu._buttons["controls"] as Button).text, "Controls", "the controls screen is one button away")
 	Loc.set_language(before)
 
 

@@ -69,3 +69,94 @@ func test_playground_level_is_well_formed() -> void:
 				open_at = y
 			y += 0.1
 		assert_eq(open_at, -1.0, "ramp %d: its tall end is closed by rock" % r)
+
+
+func after_each() -> void:
+	Controls.reset()
+	Controls.pad_active = false
+
+
+func test_menus_can_be_pressed_with_a_controller() -> void:
+	var accept := false
+	for e in InputMap.action_get_events("ui_accept"):
+		accept = accept or (e is InputEventJoypadButton and e.button_index == JOY_BUTTON_A)
+	var cancel := false
+	for e in InputMap.action_get_events("ui_cancel"):
+		cancel = cancel or (e is InputEventJoypadButton and e.button_index == JOY_BUTTON_B)
+	assert_true(accept, "A presses a menu button")
+	assert_true(cancel, "B goes back")
+
+
+func test_every_controller_button_has_one_job() -> void:
+	var seen := {}
+	for action: String in Controls.ACTIONS + ["action"]:
+		for e in InputMap.action_get_events(action):
+			if e is InputEventJoypadButton:
+				var b: int = e.button_index
+				assert_false(seen.has(b), "button %d is used by %s and %s" % [b, seen.get(b, ""), action])
+				seen[b] = action
+
+
+func test_changing_a_binding_swaps_with_the_action_that_had_it() -> void:
+	Controls.set_binding("recall", true, "pad:0")   # A was jump
+	assert_eq(Controls.pads["recall"], "pad:0")
+	assert_eq(Controls.pads["jump"], "pad:3", "jump takes recall's old button")
+	Controls.set_binding("jump", false, "key:82")   # R was recall
+	assert_eq(Controls.keys["jump"], "key:82")
+	assert_eq(Controls.keys["recall"], "key:32")
+
+
+func test_the_pickaxe_only_takes_mouse_buttons_on_pc() -> void:
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_E
+	key.pressed = true
+	assert_eq(Controls.binding_for(key, "swing", false), "", "keys never drive the pickaxe (D-037)")
+	var mouse := InputEventMouseButton.new()
+	mouse.button_index = MOUSE_BUTTON_RIGHT
+	mouse.pressed = true
+	assert_eq(Controls.binding_for(mouse, "swing", false), "mouse:2")
+	assert_eq(Controls.binding_for(key, "jump", false), "key:%d" % KEY_E)
+
+
+func test_bindings_survive_a_save_and_load() -> void:
+	Controls.set_binding("jump", true, "pad:2")
+	var saved := Controls.to_dict()
+	Controls.reset()
+	Controls.from_dict(saved)
+	assert_eq(Controls.pads["jump"], "pad:2")
+	Controls.from_dict({"keys": {"jump": "nonsense"}})
+	assert_eq(Controls.keys["jump"], "key:32", "an unreadable binding keeps its default")
+
+
+func _pad(button: JoyButton) -> void:
+	for pressed: bool in [true, false]:
+		var e := InputEventJoypadButton.new()
+		e.button_index = button
+		e.pressed = pressed
+		get_viewport().push_input(e)
+		await wait_process_frames(1)
+
+
+func test_a_menu_works_with_the_controller_alone() -> void:
+	var menu := Menu.new()
+	add_child_autofree(menu)
+	menu.setup(["resume", "language", "quit"], "MENU_PAUSED", true)
+	await wait_process_frames(2)
+	var focus := get_viewport().gui_get_focus_owner()
+	assert_eq(focus, menu._buttons["resume"], "the first button has focus")
+	await _pad(JOY_BUTTON_DPAD_DOWN)
+	await _pad(JOY_BUTTON_DPAD_DOWN)
+	assert_eq(get_viewport().gui_get_focus_owner(), menu._buttons["quit"], "the d-pad moves down the list")
+	watch_signals(menu)
+	await _pad(JOY_BUTTON_A)
+	assert_signal_emitted_with_parameters(menu, "chosen", ["quit"])
+
+
+func test_a_controller_button_can_be_changed_on_the_controls_screen() -> void:
+	var screen := ControlsScreen.new()
+	add_child_autofree(screen)
+	await wait_process_frames(2)
+	(screen._cells["jump|pad"] as Button).pressed.emit()
+	await _pad(JOY_BUTTON_X)
+	assert_eq(Controls.pads["jump"], "pad:2", "X is now jump")
+	assert_eq(Controls.keys["jump"], "key:32", "the keyboard side is untouched")

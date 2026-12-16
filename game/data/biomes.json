@@ -92,7 +92,7 @@
    },
    "postfx": "soft bloom on glow, heat shimmer, warm vignette",
    "ambience": "deep rumble, distant lava hiss, ticking of cooling rock",
-   "music": "Low drones, slow sub-pulses, distant metallic resonance, a fragile piano fragment of the Lou theme.",
+   "music": "Low drones, slow sub-pulses, distant metallic resonance, a fragile piano fragment of the son's theme.",
    "blend_to_next": "Glow recedes and cools; ash begins to dust the ledges; embers thin into falling ash."
   },
   {
@@ -1463,8 +1463,8 @@
    },
    "postfx": "blowing snow, lens frost, low-contrast white grade with silhouettes kept dark; dawn grade at the Rim",
    "ambience": "wind above all, guide-pole chimes, the radio, your breath",
-   "music": "Wind-dominated, the Lou theme fragmented under the storm, building to its resolution at the Rim.",
-   "blend_to_next": "At the Rim the storm is below you. Dawn, the camp, the sun as Lou drew it."
+   "music": "Wind-dominated, the son's theme fragmented under the storm, building to its resolution at the Rim.",
+   "blend_to_next": "At the Rim the storm is below you. Dawn, the camp, the sun as your son drew it."
   }
  ]
 }

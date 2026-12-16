@@ -98,12 +98,12 @@ func _ready() -> void:
 	_version = Ui.label("", 18, Ui.DIM)
 	_version.position = Vector2(28, VIEW.y - 44)
 	ui.add_child(_version)
-	var ids := ["new", "language", "fullscreen", "sound", "quit"]
+	var ids := ["new", "controls", "language", "fullscreen", "sound", "quit"]
 	if Progress.has_save():
 		ids.push_front("continue")
 	var menu := Menu.new()
 	add_child(menu)
-	menu.setup(ids, "", false, false, 520.0 if ids.size() > 5 else 560.0)
+	menu.setup(ids, "", false, false, 470.0 if ids.size() > 6 else 520.0)
 	menu.chosen.connect(func(id: String) -> void:
 		if _started:
 			return

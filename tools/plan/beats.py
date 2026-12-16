@@ -360,6 +360,6 @@ BEATS = {
         ("exam", "hook_gauntlet+storm_gust+whiteout_vis+release_timing", "The Cornice", "The overhanging lip of the Maw, from underneath.", {"big": True, "landmark": "the lip of the Maw, seen from underneath"}),
         ("set", "", "The Eye of the Storm", "The wind stops. Snow hangs in the air. Above, for the first time, stars, and a line of grey in the east. On the radio, Halden, clear as a hand on your shoulder.", {"sp": "SP-1802", "role": "rest"}),
         ("set", "hook_gauntlet+frame_chain+pick_ice_wall+storm_gust", "The Last Wall", "Twenty minutes. Every mechanic you were taught, in the order you learned them, on the final wall of the Maw.", {"sp": "SP-1803", "seed": 30, "role": "exam"}),
-        ("rest", "", "The Rim", "The lip of the cave, at dawn. The sun over the mountain, the way Lou drew it. Plant your flag.", {"landmark": "daylight"}),
+        ("rest", "", "The Rim", "The lip of the cave, at dawn. The sun over the mountain, the way your son drew it. Plant your flag.", {"landmark": "daylight"}),
     ],
 }

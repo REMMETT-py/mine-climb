@@ -66,7 +66,7 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Detail minimum per screen:** far 4, mid 6, near 5.
 - **Post-processing:** soft bloom on glow, heat shimmer, warm vignette
 - **Ambience and SFX:** deep rumble, distant lava hiss, ticking of cooling rock
-- **Music:** Low drones, slow sub-pulses, distant metallic resonance, a fragile piano fragment of the Lou theme.
+- **Music:** Low drones, slow sub-pulses, distant metallic resonance, a fragile piano fragment of the son's theme.
 - **Set pieces (each used once in the whole game):** SP-0101 *The Fallen Bucket* (B01-S04); SP-0102 *The Gentle Drop* (B01-S08); SP-0103 *The Ember Lake* (B01-S12).
 - **Blend into the next biome** (141 m to 160 m): Glow recedes and cools; ash begins to dust the ledges; embers thin into falling ash.
 
@@ -508,6 +508,6 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Detail minimum per screen:** far 3, mid 5, near 4.
 - **Post-processing:** blowing snow, lens frost, low-contrast white grade with silhouettes kept dark; dawn grade at the Rim
 - **Ambience and SFX:** wind above all, guide-pole chimes, the radio, your breath
-- **Music:** Wind-dominated, the Lou theme fragmented under the storm, building to its resolution at the Rim.
+- **Music:** Wind-dominated, the son's theme fragmented under the storm, building to its resolution at the Rim.
 - **Set pieces (each used once in the whole game):** SP-1801 *The Beacon Relay* (B18-S06); SP-1802 *The Eye of the Storm* (B18-S18); SP-1803 *The Last Wall* (B18-S19).
-- **The Rim** (4050 m): At the Rim the storm is below you. Dawn, the camp, the sun as Lou drew it.
+- **The Rim** (4050 m): At the Rim the storm is below you. Dawn, the camp, the sun as your son drew it.

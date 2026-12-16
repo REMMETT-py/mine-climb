@@ -295,7 +295,7 @@ static func hut(parent: Node2D) -> Dictionary:
 		c.draw_circle(Vector2(-520, -150), 6.0, Color(col, 0.6 + 0.4 * sin(c.t * (14.0 if on else 2.0))))
 	, 3, true)
 	out["radio_lamp"] = lamp
-	# Lou's drawing, taped to the gear board: a sun, a house, two figures.
+	# The son's drawing, taped to the gear board: a sun, a house, two figures.
 	out["drawing"] = paint(parent, func(c: CanvasItem) -> void:
 		c.draw_set_transform(Vector2(545, -250), -0.06)
 		c.draw_rect(Rect2(-62, -48, 124, 96), Color(0.95, 0.93, 0.86))
@@ -485,6 +485,8 @@ const RIM_Y := 200.0
 const RIM_EDGE := 140.0
 const RIM_CABLE_X := 420.0
 const RIM_PULLEY := Vector2(420.0, -330.0)
+const RIM_GATE_X := 330.0
+const RIM_DRUM := Vector2(-330.0, 154.0)
 
 ## The edge of the Maw: the winch tower, a gangway over the drop, a floodlight.
 static func rim(parent: Node2D) -> Dictionary:
@@ -510,14 +512,18 @@ static func rim(parent: Node2D) -> Dictionary:
 		c.draw_line(Vector2(-1700, RIM_Y), Vector2(RIM_EDGE, RIM_Y), Color(1, 1, 1), 4.0)
 		for i in 7:
 			c.draw_line(Vector2(RIM_EDGE - 4 - i * 9, RIM_Y + 60 + i * 70), Vector2(RIM_EDGE - 60 - i * 20, RIM_Y + 130 + i * 110), Color(0.2, 0.28, 0.5, 0.5), 3.0)
-		# Gangway out over the drop.
-		c.draw_rect(Rect2(RIM_EDGE - 120, RIM_Y - 10, 360, 12), Color(0.16, 0.16, 0.2))
-		for i in 7:
-			c.draw_line(Vector2(RIM_EDGE - 110 + i * 50, RIM_Y), Vector2(RIM_EDGE - 85 + i * 50, RIM_Y + 26), Color(0.12, 0.12, 0.16), 4.0)
-		c.draw_line(Vector2(RIM_EDGE - 110, RIM_Y + 26), Vector2(RIM_EDGE + 240, RIM_Y + 26), Color(0.12, 0.12, 0.16), 4.0)
-		c.draw_line(Vector2(RIM_EDGE - 120, RIM_Y - 96), Vector2(RIM_EDGE + 240, RIM_Y - 96), Color(0.9, 0.75, 0.2), 5.0)
-		for i in 4:
-			c.draw_line(Vector2(RIM_EDGE - 120 + i * 123, RIM_Y - 96), Vector2(RIM_EDGE - 120 + i * 123, RIM_Y - 8), Color(0.9, 0.75, 0.2), 5.0)
+		# Gangway out over the drop: the deck runs past the cable; the rail stops
+		# at a gate (drawn as its own part so it can swing open).
+		var deck_end := RIM_CABLE_X + 50.0
+		c.draw_rect(Rect2(RIM_EDGE - 120, RIM_Y, deck_end - RIM_EDGE + 120, 12), Color(0.16, 0.16, 0.2))
+		c.draw_line(Vector2(RIM_EDGE - 120, RIM_Y), Vector2(deck_end, RIM_Y), Color(0.42, 0.44, 0.52), 2.0)
+		var n := int((deck_end - RIM_EDGE + 110) / 50.0)
+		for i in n:
+			c.draw_line(Vector2(RIM_EDGE - 110 + i * 50, RIM_Y + 12), Vector2(RIM_EDGE - 85 + i * 50, RIM_Y + 36), Color(0.12, 0.12, 0.16), 4.0)
+		c.draw_line(Vector2(RIM_EDGE - 110, RIM_Y + 36), Vector2(deck_end - 10, RIM_Y + 36), Color(0.12, 0.12, 0.16), 4.0)
+		c.draw_line(Vector2(RIM_EDGE - 120, RIM_Y - 90), Vector2(RIM_GATE_X, RIM_Y - 90), Color(0.9, 0.75, 0.2), 5.0)
+		for px in [RIM_EDGE - 120.0, RIM_EDGE + 20.0, RIM_GATE_X]:
+			c.draw_line(Vector2(px, RIM_Y - 90), Vector2(px, RIM_Y), Color(0.9, 0.75, 0.2), 5.0)
 		# Winch tower: two legs, cross braces, the arm out to the pulley.
 		var steel := Color(0.14, 0.15, 0.2)
 		var a := Vector2(-200, RIM_Y)
@@ -541,10 +547,7 @@ static func rim(parent: Node2D) -> Dictionary:
 		c.draw_rect(Rect2(-634, RIM_Y - 44, 248, 44), Color(0.55, 0.2, 0.13))
 		c.draw_rect(Rect2(-600, RIM_Y - 124, 70, 50), Color(1.0, 0.86, 0.55))
 		
-		c.draw_circle(Vector2(-330, RIM_Y - 46), 46.0, steel)
-		c.draw_circle(Vector2(-330, RIM_Y - 46), 34.0, Color(0.5, 0.5, 0.56))
-		c.draw_circle(Vector2(-330, RIM_Y - 46), 10.0, steel)
-		c.draw_line(Vector2(-330, RIM_Y - 92), top, Color(0.6, 0.6, 0.64), 3.0)
+		c.draw_line(RIM_DRUM + Vector2(0, -46), top, Color(0.6, 0.6, 0.64), 3.0)
 		# Floodlight pole.
 		c.draw_line(Vector2(-760, RIM_Y), Vector2(-760, RIM_Y - 420), steel, 8.0)
 		c.draw_rect(Rect2(-790, RIM_Y - 440, 70, 30), steel)
@@ -554,7 +557,35 @@ static func rim(parent: Node2D) -> Dictionary:
 	glow(parent, Vector2(-740, RIM_Y - 425), 150.0, Color(1.0, 0.9, 0.6, 0.6), 1)
 	glow(parent, Vector2(-80, -410), 60.0, Color(1.0, 0.25, 0.2, 0.8), 1)
 	var cable := line(parent, PackedVector2Array([RIM_PULLEY, Vector2(RIM_CABLE_X, RIM_Y - 250)]), Color(0.62, 0.62, 0.68), 4.0, 2)
-	return {"cable": cable}
+	# The winch drum: wound cable, one strand a different colour, the lot tag.
+	paint(parent, func(c: Paint) -> void:
+		var steel := Color(0.14, 0.15, 0.2)
+		c.draw_set_transform(RIM_DRUM)
+		c.draw_rect(Rect2(-50, -52, 100, 104), steel)
+		c.draw_rect(Rect2(-44, -46, 88, 92), Color(0.36, 0.37, 0.42))
+		for row in 15:
+			var y := -42.0 + row * 6.0
+			for k in 8:
+				var x := -42.0 + k * 11.0
+				var strand := Color(0.66, 0.67, 0.72) if (row + k) % 2 == 0 else Color(0.5, 0.51, 0.56)
+				if k == 5:
+					strand = Color(0.62, 0.28, 0.16)   # the off-colour strand
+				c.draw_line(Vector2(x, y), Vector2(x + 10.0, y + 5.0), strand, 3.0)
+		c.draw_rect(Rect2(-56, -60, 112, 10), steel)
+		c.draw_rect(Rect2(-56, 50, 112, 10), steel)
+		# The lot tag, riveted to the frame.
+		c.draw_rect(Rect2(-24, 62, 48, 22), Color(0.82, 0.8, 0.72))
+		c.draw_rect(Rect2(-24, 62, 48, 22), Color(0.2, 0.2, 0.22), false, 2.0)
+		c.draw_string(Ui.font(Ui.FONT_HEAD), Vector2(-17, 80), "K-7", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.14, 0.12, 0.14))
+	, 1)
+	var gate := paint(parent, func(c: Paint) -> void:
+		c.draw_line(Vector2.ZERO, Vector2(80, 0), Color(0.9, 0.75, 0.2), 5.0)
+		c.draw_line(Vector2(0, 80), Vector2(80, 80), Color(0.9, 0.75, 0.2), 4.0)
+		c.draw_line(Vector2(80, 0), Vector2(80, 86), Color(0.9, 0.75, 0.2), 5.0)
+		c.draw_line(Vector2(0, 0), Vector2(80, 80), Color(0.9, 0.75, 0.2, 0.7), 3.0)
+	, 1)
+	gate.position = Vector2(RIM_GATE_X, RIM_Y - 90)
+	return {"cable": cable, "gate": gate}
 
 
 # ------------------------------------------------------------------ 4. the shaft
@@ -614,26 +645,69 @@ static func shaft(parent: Node2D, height: float, ore_y: float) -> Dictionary:
 	var veins: Array[Vector2] = []
 	for k in 5:
 		veins.append(Vector2(SHAFT_WALL_X + 70 + (k % 2) * 60, 500 + k * 330.0))
-	# The big ore: a cluster of long crystals with a heart of light.
+	# The big ore: long faceted crystals growing out of a socket in the wall,
+	# lit from inside. Soft light only: no hard discs.
 	var ore := Node2D.new()
 	ore.position = Vector2(SHAFT_WALL_X - 20, ore_y)
 	ore.z_index = 2
 	parent.add_child(ore)
-	var halo := glow(ore, Vector2(40, 0), 520.0, Color(1.0, 0.55, 0.2, 0.55))
+	var halo := glow(ore, Vector2(10, 0), 560.0, Color(1.0, 0.52, 0.18, 0.5))
+	var core := glow(ore, Vector2(40, 0), 190.0, Color(1.0, 0.8, 0.45, 0.45))
+	var add := CanvasItemMaterial.new()
+	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	core.material = add
+	var specs: Array[Array] = []
+	var r := RandomNumberGenerator.new()
+	r.seed = 8
+	for i in 13:
+		var k := (i - 6) / 6.0
+		var ang := PI + k * 1.15 + r.randf_range(-0.12, 0.12)
+		var reach := r.randf_range(120.0, 230.0) * (1.0 - 0.4 * absf(k))
+		var root := Vector2(70.0 + r.randf_range(-10, 10), k * 120.0 + r.randf_range(-12, 12))
+		specs.append([root, ang, reach, r.randf_range(15.0, 26.0), absf(k) > 0.5 or i % 3 == 0])
+	# Back crystals first (darker), then the front ones.
+	specs.sort_custom(func(a: Array, b2: Array) -> bool: return int(a[4]) > int(b2[4]))
 	paint(ore, func(c: Paint) -> void:
-		var r := RandomNumberGenerator.new()
-		r.seed = 8
-		var pulse := 0.85 + 0.15 * sin(c.t * 2.4)
-		for i in 11:
-			var ang := PI + lerpf(1.25, -1.25, i / 10.0)
-			var reach := r.randf_range(90, 210) * (1.0 - 0.35 * absf(i - 5) / 5.0)
-			var root := Vector2(60, (i - 5) * 30.0)
-			var tip := root + Vector2.from_angle(ang) * reach
-			var side := Vector2.from_angle(ang + PI * 0.5) * r.randf_range(16, 28)
-			c.draw_polygon(PackedVector2Array([root - side, tip, root + side]),
-				PackedColorArray([Color(0.9, 0.35, 0.1), Color(1.0, 0.92 * pulse, 0.6), Color(0.55, 0.16, 0.08)]))
-			c.draw_line(root - side, tip, Color(1.0, 0.85, 0.6, 0.8), 2.0)
-		c.draw_circle(Vector2(50, 0), 60.0, Color(1.0, 0.75, 0.4, 0.35 * pulse))
+		# The socket: broken rock around the roots.
+		var sock := PackedVector2Array()
+		var sr := RandomNumberGenerator.new()
+		sr.seed = 19
+		for j in 14:
+			var a2 := -PI * 0.5 + PI * j / 13.0
+			sock.append(Vector2(70, 0) + Vector2(cos(a2) * sr.randf_range(46, 70), sin(a2) * sr.randf_range(150, 175)))
+		sock.append(Vector2(160, 175))
+		sock.append(Vector2(160, -175))
+		c.draw_colored_polygon(sock, Color(0.1, 0.06, 0.07))
+		var pulse := 0.88 + 0.12 * sin(c.t * 2.2)
+		for spec in specs:
+			var root: Vector2 = spec[0]
+			var dir := Vector2.from_angle(float(spec[1]))
+			var across := Vector2(-dir.y, dir.x)
+			var w := float(spec[3])
+			var body := root + dir * float(spec[2])
+			var tip := body + dir * w * 1.6
+			var back := bool(spec[4])
+			var lit := Color(1.0, 0.72, 0.34) if not back else Color(0.78, 0.4, 0.16)
+			var dark := Color(0.62, 0.2, 0.07) if not back else Color(0.4, 0.12, 0.05)
+			var ridge := Color(1.0, 0.95 * pulse, 0.72)
+			# Two faces of a six-sided crystal, split along its ridge.
+			c.draw_colored_polygon(PackedVector2Array([root + across * w, body + across * w, tip, body, root]), dark)
+			c.draw_colored_polygon(PackedVector2Array([root, body, tip, body - across * w, root - across * w]), lit)
+			c.draw_polyline(PackedVector2Array([root + across * w, body + across * w, tip, body - across * w, root - across * w]), Color(0.18, 0.06, 0.04), 2.0)
+			c.draw_line(root, body, ridge.darkened(0.15 if back else 0.0), 2.0)
+			c.draw_line(body, tip, ridge, 2.0)
+			# Light caught near the tip.
+			c.draw_colored_polygon(PackedVector2Array([body - across * w * 0.7, body - across * w * 0.1 + dir * w * 0.4, body - across * w * 0.4 - dir * w * 0.9]), Color(1.0, 0.96, 0.82, 0.55 * pulse))
+		# A few points of light that come and go.
+		for j in 6:
+			var tw := maxf(0.0, sin(c.t * 1.7 + j * 2.1))
+			if tw <= 0.05:
+				continue
+			var sp := specs[(j * 5) % specs.size()]
+			var at: Vector2 = (sp[0] as Vector2) + Vector2.from_angle(float(sp[1])) * float(sp[2]) * 0.9
+			var s2 := 7.0 * tw
+			c.draw_line(at - Vector2(s2, 0), at + Vector2(s2, 0), Color(1, 0.97, 0.85, tw), 2.0)
+			c.draw_line(at - Vector2(0, s2), at + Vector2(0, s2), Color(1, 0.97, 0.85, tw), 2.0)
 	, 0, true)
 	return {"veins": veins, "ore": ore, "halo": halo}
 

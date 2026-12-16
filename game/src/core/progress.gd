@@ -43,7 +43,7 @@ static func load_settings() -> Dictionary:
 
 
 static func store_settings() -> void:
-	_write(SETTINGS, {"language": Loc.get_language(), "sound": Sfx.master,
+	_write(SETTINGS, {"language": Loc.get_language(), "sound": Sfx.master, "bindings": Controls.to_dict(),
 		"fullscreen": DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN})
 
 
@@ -54,5 +54,7 @@ static func apply_settings() -> void:
 		Loc.set_language(str(s["language"]))
 	if s.has("sound"):
 		Sfx.master = float(s["sound"])
+	if s.get("bindings") is Dictionary:
+		Controls.from_dict(s["bindings"])
 	if bool(s.get("fullscreen", false)) and DisplayServer.get_name() != "headless":
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)

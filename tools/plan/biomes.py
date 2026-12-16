@@ -47,7 +47,7 @@ BIOMES = [
         dressing=dict(far="lava lake glow, basalt cliffs, distant falling sparks", mid="cooled lava flows, basalt blocks, cracks with glow", near="ash drifts, small stones, glowing fissures, your own cable"),
         postfx="soft bloom on glow, heat shimmer, warm vignette",
         ambience="deep rumble, distant lava hiss, ticking of cooling rock",
-        music="Low drones, slow sub-pulses, distant metallic resonance, a fragile piano fragment of the Lou theme.",
+        music="Low drones, slow sub-pulses, distant metallic resonance, a fragile piano fragment of the son's theme.",
         blend="Glow recedes and cools; ash begins to dust the ledges; embers thin into falling ash.",
     ),
     dict(
@@ -387,7 +387,7 @@ BIOMES = [
         dressing=dict(far="the storm itself, the Maw's lip, a grey line of dawn", mid="guide poles, rock ribs, drift walls", near="rime on everything, the last survey flags, rope ends frozen stiff"),
         postfx="blowing snow, lens frost, low-contrast white grade with silhouettes kept dark; dawn grade at the Rim",
         ambience="wind above all, guide-pole chimes, the radio, your breath",
-        music="Wind-dominated, the Lou theme fragmented under the storm, building to its resolution at the Rim.",
-        blend="At the Rim the storm is below you. Dawn, the camp, the sun as Lou drew it.",
+        music="Wind-dominated, the son's theme fragmented under the storm, building to its resolution at the Rim.",
+        blend="At the Rim the storm is below you. Dawn, the camp, the sun as your son drew it.",
     ),
 ]
