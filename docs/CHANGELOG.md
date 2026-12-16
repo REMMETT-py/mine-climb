@@ -2,6 +2,25 @@
 
 What exists, newest first. Written for a reader who was not here.
 
+## Ruben's first feedback applied (16 Dec 2026), build 0.1.3
+
+**You can play:** a rebuilt test shaft with no wall climbing at all. You get up by jumping from step to step, then by a hanging chain: jump toward it, aim at it, click, and the pickaxe grips it; W climbs, A and D swing, Space lets go. After that come the slide jump and the red ring crossing. Three small stones light as you pass and R returns to the last one.
+
+**Changed because Ruben said so**
+- Jump is less floaty: same height, shorter hang, faster fall (D-030).
+- The wall pull-up is gone for good. Rock is never climbed; the only climb is the pickaxe on a ring, chain or rope (D-029).
+- Chains can be gripped anywhere along their length, not only at the ring.
+- The whole 18-biome plan was rewritten to this rule: "Ledge mantle" became "Shelf jumping", wall clinging became a plain wall-jump, ropes need the pickaxe.
+
+**Proven automatically (74 tests)**
+- Holding W against a wall or under an edge does nothing.
+- The pickaxe grips a chain at any height; aimed away from it, it does not.
+- The recorded run climbs the new shaft from the floor to the top (15.7 seconds) and is bit-identical at any frame rate.
+
+**Not tested yet**
+- Whether the jump now feels right, and whether the chain climb and the hook feel fair: Ruben's call.
+- Veins still only fill the bucket. Their purpose (unlocks and story pieces) arrives with the real game.
+
 ## Phase 1, milestone 1.3: the hook (16 Dec 2026), build 0.1.2
 
 **You can play:** the test shaft now continues past the old top. A red ring hangs under a rock shelf over a gap no jump can cross. Jump toward it, aim at it, click: the pickaxe catches the ring and you swing. A and D pump the swing, W and S climb and descend the chain, Space lets go. Faint dots show where you would fly if you let go now. Two small rest stones light up as you pass; R returns to the last one lit, so a fall never sends you back to the very start.

@@ -113,6 +113,9 @@ Before every push: `python3 tools/check_all.py && tools/ci/run_tests.sh`.
 ## 6. Hard rules of the design (the ones easiest to break)
 
 - **No death.** Hazards shove, slip, drop or knock back. Only falling costs.
+- **No climbing on rock (Ruben, D-029).** No pull-ups, no wall clinging, no bare
+  hands. The only climb is a ring, chain or rope gripped with the aimed pickaxe.
+  Everything else is jumping.
 - **Fall-cost budget** per segment, recorded and validator-checked. A big fall
   is always possible to see before committing, never a surprise.
 - **Deterministic falls and ricochets**: no randomness, max ~3 bounces, never

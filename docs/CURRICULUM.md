@@ -29,7 +29,7 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 | Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
 |---|---|---|---|---|---|---|---|
 | **Run and momentum** | move | A/D with acceleration and deceleration curves; a running start carries you farther, the same way every time. | B01-S01 | B01-S06, B01-S10 (+2) | B02-S04, B02-S13 (+1) | - | B02, B06, B09 |
-| **Ledge mantle** | move | Hold W at an edge to pull yourself up. | B01-S02 | B01-S06, B03-S10 (+2) | B01-S11, B02-S12 | B01-S13 | B02, B03, B07, B16 |
+| **Shelf jumping** | move | Rock is never climbed: a shelf is reached by jumping, so it must be lower than the jump. | B01-S02 | B01-S06, B03-S10 (+2) | B01-S11, B02-S12 | B01-S13 | B02, B03, B07, B16 |
 | **Running jump** | move | Space at speed: the learnable, repeatable arc the whole game is built on. | B01-S03 | B01-S06, B01-S10 (+14) | B01-S11 | B01-S13, B02-S07 (+3) | B02, B03, B04, B05, B06, B07, B08, B10, B11, B12, B13, B15, B16, B18 |
 | **Mouse-aimed pickaxe** | move | Hands and pickaxe always point at the cursor; left click swings. | B01-S04 | B03-S10 | - | - | B03 |
 | **Mining** | optional | Strike a vein to fill the bucket. Quick, satisfying, never required. | B01-S05 | - | - | - | - |
@@ -60,9 +60,9 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 | Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
 |---|---|---|---|---|---|---|---|
 | **Grip versus slick** | physics | Moss grips, bare wet rock slides. Same jump, different stop. | B04-S01 | B04-S03 | B04-S04, B06-S13 | B04-S07, B04-S14 | B06 |
-| **Wall-cling and wall-jump** | move | Cling to soft walls and kick off them. | B04-S02 | B04-S03, B04-S06 | B04-S04, B04-S12 (+2) | B04-S07, B05-S08 | B05 |
+| **Wall-jump** | move | Jump into a soft wall and kick off it at once. There is no clinging. | B04-S02 | B04-S03, B04-S06 | B04-S04, B04-S12 (+2) | B04-S07, B05-S08 | B05 |
 | **Wall scrape** | move | Lean into a soft wall while falling to shed speed. | B04-S05 | B14-S09 | - | B04-S07, B06-S15 | B06, B14 |
-| **Chain and rope climbing** | hook | W/S climbs chains, ropes and ladders. | B04-S09 | B04-S11, B06-S14 (+2) | B04-S12, B05-S14 | B04-S14, B05-S15 (+2) | B05, B06, B08, B09, B11, B12 |
+| **Chain and rope climbing** | hook | Grip a hanging chain or rope anywhere with the pickaxe, then W/S climbs it. Never with bare hands. | B04-S09 | B04-S11, B06-S14 (+2) | B04-S12, B05-S14 | B04-S14, B05-S15 (+2) | B05, B06, B08, B09, B11, B12 |
 | **Pump-swing** | hook | A/D pumps the pendulum higher. | B04-S10 | B04-S11, B05-S11 (+6) | B04-S12 | B04-S14, B08-S16 (+1) | B05, B06, B08, B09, B11, B12, B13, B15 |
 
 ### 5. Fungal Gardens
@@ -201,7 +201,7 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 
 | Tier | Techniques | Where |
 |---|---|---|
-| Beginner | Running jump, mantle, short hop | Biome 1 |
+| Beginner | Running jump, shelf jumping, short hop | Biome 1 |
 | Intermediate | Momentum stacking, pump-swing, wall-jump | Biomes 4 to 5 |
 | Advanced | Bounce buffering, hook-cancel, double-release | Taught as optional in biomes 10, 12 and 14; each opens that biome's shortcut; first required in biome 16 |
 | Expert | Frame-tight chains of all of them | Taught on a safe wall in biome 18, examined on the Last Wall |
@@ -321,7 +321,7 @@ Aim-assist radius shrinks slowly from 2.2 ring radii in biome 3 to 0.3 in biome 
 | Family | Meaning | Items |
 |---|---|---|
 | jump | Jumps and footwork | Run and momentum, Running jump, Short hop, Edge-landing precision, Precise stepping, Slope and stair rhythm, Momentum stacking, Expert chains |
-| ledge | Ledges and mantles | Ledge mantle |
+| ledge | Ledges and shelves | Shelf jumping |
 | tool | Pickaxe and mining | Mouse-aimed pickaxe, Mining |
 | fall | Falling well | Falling is not dying, Wall scrape, Pick-catch, Reading ricochet walls, Soft landing |
 | crumble | Things that give way | Crumbling ledges, Collapsing timber, Brittle platforms |
@@ -329,7 +329,7 @@ Aim-assist radius shrinks slowly from 2.2 ring radii in biome 3 to 0.3 in biome 
 | lift | Air that carries | Ember updrafts, Updraft gliding |
 | slide | Grip and sliding | Slope slide, Grip versus slick, Wet limestone, Grip loss and regain, Ice sliding, Banked ice, Snow slides |
 | hook | Hooks and swings | Hook basics, Release launch, Pump-swing, Moving hooks, Swing-to-swing transfers, Underwater hooks, Shatter hooks, Crumbling hooks, Hooks on gears, Chime-cued hooks, Wind-pushed hooks, Hook-cancel, Magnetic hooks, Aiming around obstacles, Weight-limited hooks, Double-release, Shrinking hooks, Release-timing launches, Hooks on moving plates, Multi-hook relays, Hook gauntlets |
-| climb | Climbing | Wall-cling and wall-jump, Chain and rope climbing, Pick-in-ice climbing |
+| climb | Climbing | Wall-jump, Chain and rope climbing, Pick-in-ice climbing |
 | bounce | Bounces and launches | Bounce caps, Piston launches, Bounce buffering |
 | timing | Timing and rhythm | Telegraphed drips, Resonance platforms, Rhythm timing, Keep-moving frost, Tight timing windows, Icicle timing |
 | water | Water | Swimming and buoyancy, Dive and breach, Current riding |

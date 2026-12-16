@@ -6,7 +6,8 @@ extends SceneTree
 ##   optional "expect_bucket": n replaces "must end in the finish area" as the success test
 ##   aim (optional): 0..1023, 1/1024 of a turn, 0 = right, counter-clockwise,
 ##     or "@2" to keep aiming at hook ring number 2 (the stored replay holds plain angles)
-##   more conditions: "hookdist<=" v (shoulder to ring 0) | "vx<=" v | "vx>=" v | "vy<=" v
+##     or "@12.5,7.0" to keep aiming at that point of the world
+##   more conditions: "near" [x, y, d] (shoulder within d of the point) | "rope<=" v | "vx<=" v | "vx>=" v | "vy<=" v
 ##   keys: letters from L R U D J S (left, right, up, down, jump, swing)
 ##   condition: "steps" n | "x>=" v | "x<=" v | "y>=" v | "landed" | "mode" name
 
@@ -35,13 +36,19 @@ func _init() -> void:
 		var value: Variant = command[2] if command.size() > 2 else 0
 		var aim := 0
 		var aim_hook := -1
+		var aim_at := PackedFloat64Array()
 		if command.size() > 3:
-			if str(command[3]).begins_with("@"):
+			if str(command[3]).begins_with("@") and str(command[3]).contains(","):
+				var parts := str(command[3]).trim_prefix("@").split(",")
+				aim_at = PackedFloat64Array([float(parts[0]), float(parts[1])])
+			elif str(command[3]).begins_with("@"):
 				aim_hook = int(str(command[3]).trim_prefix("@"))
 			else:
 				aim = int(command[3])
 		var count := 0
 		while true:
+			if aim_at.size() == 2:
+				aim = int(round(atan2(aim_at[1] - (sim.y + sim.feel.shoulder_height), aim_at[0] - sim.x) / TAU * Sim.AIM_UNITS)) & (Sim.AIM_UNITS - 1)
 			if aim_hook >= 0:
 				var hx := sim.world.hooks[aim_hook * SimWorld.HOOK_STRIDE] - sim.x
 				var hy := sim.world.hooks[aim_hook * SimWorld.HOOK_STRIDE + 1] - (sim.y + sim.feel.shoulder_height)
@@ -59,10 +66,11 @@ func _init() -> void:
 				"vx<=": done = sim.vx <= float(value)
 				"vx>=": done = sim.vx >= float(value)
 				"vy<=": done = sim.vy <= float(value)
-				"hookdist<=":
-					var ddx := sim.world.hooks[0] - sim.x
-					var ddy := sim.world.hooks[1] - (sim.y + sim.feel.shoulder_height)
-					done = sqrt(ddx * ddx + ddy * ddy) <= float(value)
+				"near":   # value [x, y, distance]: shoulder within distance of the point
+					var ddx := float(value[0]) - sim.x
+					var ddy := float(value[1]) - (sim.y + sim.feel.shoulder_height)
+					done = sqrt(ddx * ddx + ddy * ddy) <= float(value[2])
+				"rope<=": done = sim.rope <= float(value)
 				"mode": done = PlayerSim.Mode.keys()[sim.mode] == str(value)
 			if done:
 				break

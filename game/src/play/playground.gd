@@ -1,6 +1,6 @@
 extends Node2D
 ## Milestone 1.1: the movement test shaft. A small course that exercises every
-## basic move (run, jump, short hop, gaps, mantle, slide) on the deterministic
+## basic move (run, jump, short hop, gaps, slide, hook and chain) on the deterministic
 ## simulation. Not game content: it exists so the feel can be judged and tuned.
 
 const LEVEL_PATH := "res://data/playground.json"
@@ -143,7 +143,6 @@ func _draw_frame(delta: float) -> void:
 		_update_hint()
 	_touch_stones()
 	_miner.swing = sim.swing_progress()
-	_miner.mantle = sim.mantle_progress()
 	var aim := sim.swing_aim if sim.swing_left > 0 else sim.aim
 	_miner.aim_angle = TAU * float(aim) / float(Sim.AIM_UNITS)
 	_miner.advance(delta, Units.to_m(absf(_miner.position.x - before)))
@@ -159,6 +158,10 @@ func _draw_frame(delta: float) -> void:
 		var anchor := label.position + Vector2(SIGN_SIZE.x * 0.5, SIGN_SIZE.y)
 		var distance := Units.to_m((anchor - (_miner.position + Vector2(0, -Units.m(1.0)))).length())
 		var shown := clampf((SIGN_FAR_M - distance) / (SIGN_FAR_M - SIGN_NEAR_M), 0.0, 1.0)
+		# A sign never sits on top of the key hints along the bottom of the screen.
+		var screen_bottom := anchor.y - _camera.get_screen_center_position().y + Units.VIEW_H_PX * 0.5
+		if screen_bottom > Units.VIEW_H_PX - 110.0:
+			shown = 0.0
 		label.modulate.a = lerpf(label.modulate.a, shown, 1.0 - exp(-6.0 * delta))
 
 

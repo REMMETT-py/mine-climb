@@ -38,21 +38,21 @@ These are the first values to build and test, not final numbers. All live in one
 | Top run speed | 6.5 m/s | A 24 m screen crossed in about 3.7 s: brisk, readable |
 | Ground acceleration / deceleration | 0.22 s to top speed / 0.16 s to stop | Momentum matters, but stopping is honest |
 | Air control | 65 % of ground acceleration | Steerable, yet the take-off speed still decides the arc |
-| Full jump height | 2.3 m, apex reached in 0.38 s | Clears a 2 m step with margin |
+| Full jump height | 2.3 m, apex reached in 0.36 s | Clears a 2 m step with margin |
 | Short hop | 0.9 m (release Space early) | Variable height |
-| Rising / falling gravity | 31.9 / 47.8 m/s² (falls 1.5x faster than rises) | Snappy, not floaty; the first thing to ask Ruben about |
-| Standing jump length | about 3.45 m (measured in 0.1.0) | |
-| Running jump length | about 4.5 m on the flat | The reference gap of the whole game |
+| Rising / falling gravity | 35.5 / 56.8 m/s² (falls 1.6x faster than rises) | Tightened after Ruben found 0.1.1 "a bit floaty" (D-030) |
+| Standing jump length | about 3.2 m (measured in 0.1.3) | |
+| Running jump length | about 4.2 m on the flat | The reference gap of the whole game |
 | Coyote time / jump buffer | 0.10 s / 0.12 s | Forgiving edges without mushiness |
 | Corner correction | up to 0.25 m | Head-bumps slide round a corner instead of killing the jump |
 | Terminal fall speed | 26 m/s | A 100 m fall takes about 5 s: long enough to feel, to steer and to see below |
-| Mantle | Hold W beside an edge whose top is 0.9 to 1.9 m above the feet (hands plus 0.5 m), within 0.3 m sideways; takes 0.42 s. Works from the ground or mid-jump, so jump plus mantle climbs about 3.6 m | |
+| Climbing | None on rock. The only climb is a ring, chain or rope gripped with the aimed pickaxe (D-029). A step taller than the 2.3 m jump is a wall | Ruben's rule after 0.1.1 |
 | Pickaxe | Swing 0.28 s, lands halfway; reach 1.3 m from the shoulder along the mouse aim; veins take 2 or 3 hits | |
-| Slide | Hold S on a slope: 22 m/s² along the slope, top speed 15 m/s, keeps going on the flat while S is held. Slopes steeper than about 50° always slide | A slide jump flies about 6.5 m against 4.5 m for a running jump |
+| Slide | Hold S on a slope: 22 m/s² along the slope, top speed 15 m/s, keeps going on the flat while S is held. Slopes steeper than about 50° always slide | A slide jump flies well past the 4.2 m of a running jump |
 
 **Fall bands (deterministic, tunable):** under 6 m/s at contact: land, scrape or slide, no bounce. 6 to 14 m/s: a soft deflection that keeps at most 20 % of the speed. Over 14 m/s on a hard surface: a mirrored ricochet with restitution rising from 0.25 to a cap of 0.45. At most 3 significant bounces per fall, each with net downward energy, never above the fall's start. Soft surfaces absorb at any speed.
 
-**Hooks (as built in 0.1.2, see D-026):** caught with the aimed pickaxe within 1.3 m plus the ring's hit area; the catch turns speed into the swing; chain pulls but never pushes; gravity 32 m/s² while hanging; A/D pump at 5 m/s² up to about 78 degrees; W/S change chain length at 2.2 m/s from 0.9 m to the chain's length; Space releases with 100 % of speed in early biomes (tuned later). Hit area = ring radius x the aim-assist factor per biome (`BIOMES.md`), restorable in accessibility options.
+**Hooks (as built in 0.1.3, see D-026 and D-029):** caught with the aimed pickaxe within 1.3 m plus the ring's hit area; the catch turns speed into the swing; chain pulls but never pushes; gravity 32 m/s² while hanging; A/D pump at 5 m/s² up to about 78 degrees; W/S change chain length at 2.2 m/s from 0.9 m to the chain's length; Space releases with 100 % of speed in early biomes (tuned later). Hit area = ring radius x the aim-assist factor per biome (`BIOMES.md`), restorable in accessibility options. The hanging chain itself can be gripped anywhere along its length with the pickaxe (within 0.3 m of the aimed line) and then climbed.
 
 ## 4. Difficulty
 
@@ -94,4 +94,4 @@ Accounts (email and password), a permanent unique flag designed before the first
 
 ## 10. Controls
 
-A/D run. Space jump (hold for height; hold in updrafts to glide). W/S climb; W at an edge to mantle; S on a slope to slide; S just before landing to absorb. Mouse aims; left click swings the pickaxe; right click is the biome's context action (sonar, polarity). Left Alt scouts. Esc opens the menu. Right Ctrl flies in Admin Mode. Everything is remappable; gamepad later.
+A/D run. Space jump (hold for height; hold in updrafts to glide). W/S climb a chain or rope the pickaxe is gripping (rock is never climbed, D-029); S on a slope to slide; S just before landing to absorb. Mouse aims; left click swings the pickaxe; right click is the biome's context action (sonar, polarity). Left Alt scouts. Esc opens the menu. Right Ctrl flies in Admin Mode. Everything is remappable; gamepad later.

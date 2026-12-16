@@ -55,7 +55,7 @@
    "mood": "Safe, awed, hushed. Dark and lava-lit but calm and welcoming, never a final-boss look.",
    "look": "Dark basalt in broad soft shapes. A calm lava glow far below and far away, never near the path. Slow ember motes. Heat shimmer at the edges.",
    "story": "The landing. The snapped cable end, the bucket, the first heartglass thread. Halden's radio is dead.",
-   "signature": "Tutorial: run, momentum, the running jump, mantle, short hop, mouse-aimed pickaxe, mining, the first safe fall.",
+   "signature": "Tutorial: run, momentum, the running jump, shelf jumping (rock is never climbed), short hop, mouse-aimed pickaxe, mining, the first safe fall.",
    "materials": [
     {
      "name": "dry basalt",
@@ -285,11 +285,11 @@
    "mood": "Soft, warm, humid. Relief.",
    "look": "Geothermal moss in deep cushions, hanging roots, warm springs steaming. Greens with a soft inner glow.",
    "story": "The Calloway party, 1913: a rope camp, a tin box. Their words: 'light that rises'.",
-   "signature": "Grip versus slick, wall-cling and wall-jump, the wall scrape. Hook Wave 2: chains to climb, the pump-swing.",
+   "signature": "Grip versus slick, the wall-jump, the wall scrape. Hook Wave 2: chains to climb, the pump-swing.",
    "materials": [
     {
      "name": "moss",
-     "behaviour": "very high grip, absorbs falls, clingable walls"
+     "behaviour": "very high grip, absorbs falls, walls you can kick off"
     },
     {
      "name": "wet rock",
@@ -297,7 +297,7 @@
     },
     {
      "name": "hemp rope",
-     "behaviour": "climbable with W/S"
+     "behaviour": "climbable only when gripped with the pickaxe"
     }
    ],
    "palette": {
@@ -374,7 +374,7 @@
     },
     {
      "name": "stalk",
-     "behaviour": "soft clingable wall"
+     "behaviour": "soft wall you can kick off"
     },
     {
      "name": "spore cloud",

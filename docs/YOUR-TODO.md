@@ -4,18 +4,18 @@ Only things that need you. Everything else I do myself. Newest needs first. When
 
 ## Right now
 
-### 1. Play the movement test and tell me how it feels (10 to 15 minutes)
-This is the first thing you can actually play: a small test shaft, not the game's content.
+### 1. Play build 0.1.3 and tell me if your changes are right (10 minutes)
+Your feedback on the first build is in: less floaty jump, no wall climbing, chains gripped with the pickaxe. This is still the small test shaft, not the game's content.
 
-1. Download the newest build from the link I post in the thread (a GitHub download, or the zip attached there). Open the zip and double-click `MineClimb-windows.exe`. The newest is 0.1.2. If a blue box says **Windows protected your PC**, click **More info**, then **Run anyway**.
-2. Press **F11** for full screen. Follow the hints on screen up to the top. **R** takes you back to the start. **L** switches language. **Esc** quits.
+1. Download the newest build from the link I post in the thread (a GitHub download, or the zip attached there). Open the zip and double-click `MineClimb-windows.exe`. The newest is 0.1.3. If a blue box says **Windows protected your PC**, click **More info**, then **Run anyway**.
+2. Press **F11** for full screen. Follow the hints on screen up to the top. **R** takes you back to the last lit stone. **L** switches language. **Esc** quits.
 3. Then answer these in your own words (one word each is fine):
-   - **Jump:** floaty, heavy, or right? Too high, too low?
+   - **Jump:** is it right now, still floaty, or too heavy?
    - **Running:** does it start and stop too slowly (slippery), too sharply (stiff), or right? Fast enough?
    - **In the air:** too much steering, too little, or right?
    - **Short hop:** can you do a small jump on purpose by tapping?
    - **Edges:** did a jump ever fail when you felt you pressed in time?
-   - **Pulling up a wall (W):** quick enough? Did it ever grab when you did not want it, or refuse when you did?
+   - **The hanging chain:** is gripping it with the pickaxe and climbing it what you had in mind? Easy enough to catch?
    - **Slide (S):** fun? Fast enough? Was the slide jump over the gap clear?
    - **Hook (the red ring near the top):** did it catch when you expected? Is the swing too slow, too fast, or right? Did letting go send you where the dots said? Did it feel fair?
    - **Pickaxe:** do the arms follow the mouse in a way that feels alive? Is the swing too slow, too fast, or right? Is breaking a glowing vein satisfying?
@@ -29,17 +29,15 @@ Open `docs/LORE.md` (attached in the thread). The first section lists five choic
 ### 3. Choose how the music gets made (5 minutes, can wait a few days)
 Open `docs/MUSIC.md`, section 2. Three options, with honest pros and cons. I recommend A. I will send you a short sound sample made the Option A way before you have to decide.
 
-### 4. Tell me which Supabase project the game should use (1 minute, needed for the online phase)
-Your Supabase account is already connected to this workspace, so I can do all the database work myself. Your free plan allows two projects and you have two: one is in use by another of your projects (I will not touch it), and one called **willow-view-lake** is empty. Tell me one of:
-- "Use willow-view-lake" (I recommend this: it is empty, and it is in the Paris region), or
-- "Make a new one" (you would first need to pause or delete a project, or upgrade the plan).
+### 4. Free one Supabase slot so I can make the game's own project (1 minute, needed for the online phase)
+You chose a new project for the game. Your free plan allows two and both slots are taken. Easiest: reply **"pause willow"** in the thread and I will pause the empty project **willow-view-lake** myself, then create **mine-climb** in the Paris region. Your Rubenium project stays untouched either way.
 
 ### Optional: a permanent public download page (1 minute, whenever you like)
 I am not allowed to publish Release pages from my workspace, but you can start one with four clicks:
 
 1. Open https://github.com/REMMETT-py/mine-climb/actions/workflows/release.yml
 2. Click **Run workflow** (grey button on the right).
-3. In the box **Version number, like 0.1.0**, type the version I last announced (for example `0.1.2`).
+3. In the box **Version number, like 0.1.0**, type the version I last announced (for example `0.1.3`).
 4. Click the green **Run workflow** button. About three minutes later the build is at https://github.com/REMMETT-py/mine-climb/releases/latest under **Assets**.
 
 ## Done

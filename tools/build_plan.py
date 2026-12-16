@@ -347,7 +347,7 @@ def md_curriculum(world, plan, curriculum):
     L += ["## Technique ladder (optional depth for experts)", "",
           "| Tier | Techniques | Where |",
           "|---|---|---|",
-          "| Beginner | Running jump, mantle, short hop | Biome 1 |",
+          "| Beginner | Running jump, shelf jumping, short hop | Biome 1 |",
           "| Intermediate | Momentum stacking, pump-swing, wall-jump | Biomes 4 to 5 |",
           "| Advanced | Bounce buffering, hook-cancel, double-release | Taught as optional in biomes 10, 12 and 14; each opens that biome's shortcut; first required in biome 16 |",
           "| Expert | Frame-tight chains of all of them | Taught on a safe wall in biome 18, examined on the Last Wall |", "",

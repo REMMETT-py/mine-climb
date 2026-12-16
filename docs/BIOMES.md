@@ -53,7 +53,7 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Mood:** Safe, awed, hushed. Dark and lava-lit but calm and welcoming, never a final-boss look.
 - **Look:** Dark basalt in broad soft shapes. A calm lava glow far below and far away, never near the path. Slow ember motes. Heat shimmer at the edges.
 - **Story layer:** The landing. The snapped cable end, the bucket, the first heartglass thread. Halden's radio is dead.
-- **Signature mechanics:** Tutorial: run, momentum, the running jump, mantle, short hop, mouse-aimed pickaxe, mining, the first safe fall.
+- **Signature mechanics:** Tutorial: run, momentum, the running jump, shelf jumping (rock is never climbed), short hop, mouse-aimed pickaxe, mining, the first safe fall.
 - **New materials:** *dry basalt* (high grip, no bounce; the reference surface); *ash bed* (soft: absorbs any fall, slows running slightly).
 - **Fall cost:** at most 4 m from a normal mistake; no big drops.
 - **Checkpoint stone:** at about 90 m, colour `#E2552E`.
@@ -131,8 +131,8 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Mood:** Soft, warm, humid. Relief.
 - **Look:** Geothermal moss in deep cushions, hanging roots, warm springs steaming. Greens with a soft inner glow.
 - **Story layer:** The Calloway party, 1913: a rope camp, a tin box. Their words: 'light that rises'.
-- **Signature mechanics:** Grip versus slick, wall-cling and wall-jump, the wall scrape. Hook Wave 2: chains to climb, the pump-swing.
-- **New materials:** *moss* (very high grip, absorbs falls, clingable walls); *wet rock* (slick: long stopping distance); *hemp rope* (climbable with W/S).
+- **Signature mechanics:** Grip versus slick, the wall-jump, the wall scrape. Hook Wave 2: chains to climb, the pump-swing.
+- **New materials:** *moss* (very high grip, absorbs falls, walls you can kick off); *wet rock* (slick: long stopping distance); *hemp rope* (climbable only when gripped with the pickaxe).
 - **Fall cost:** at most 10 m from a normal mistake; no big drops.
 - **Checkpoint stone:** at about 568 m, colour `#2F8F4E`.
 - **Palette:** far `#0E1A14`, mid `#16281C`, near `#203A28`, solid `#2E4A34`, rim-light `#B8E08A`, glow `#7FD46A`, fog `#1E3A2A`.
@@ -158,7 +158,7 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Look:** Bioluminescent caps from thumb-sized to tower-sized, gills like vaulting, slow clouds of lit spores. Teal and soft violet.
 - **Story layer:** Calloway's botanist pressed specimens here and wrote that she did not want to leave.
 - **Signature mechanics:** Bounce caps, spore drift, momentum stacking. Hook Wave 3: rings that sway.
-- **New materials:** *fungal cap* (bounces: fixed height, higher with Space held); *stalk* (soft clingable wall); *spore cloud* (gentle sideways push in air).
+- **New materials:** *fungal cap* (bounces: fixed height, higher with Space held); *stalk* (soft wall you can kick off); *spore cloud* (gentle sideways push in air).
 - **Fall cost:** at most 12 m from a normal mistake; no big drops.
 - **Checkpoint stone:** at about 753 m, colour `#2FC7B8`.
 - **Palette:** far `#0C1620`, mid `#122434`, near `#1A3444`, solid `#264658`, rim-light `#8EF0E0`, glow `#3FE0C8`, fog `#143040`.

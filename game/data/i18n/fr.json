@@ -12,14 +12,14 @@
   "PG_SIGN_JUMP": "{jump} : sauter.  Un appui bref pour un petit saut, maintenu pour un grand.",
   "PG_SIGN_GAP": "Prends de l'élan et saute par-dessus le vide.",
   "PG_SIGN_LONG": "Un vide plus large : saute tout au bord.",
-  "PG_SIGN_MANTLE": "Avance jusqu'à la paroi et maintiens {up} pour te hisser.",
-  "PG_SIGN_LEDGE": "Une paroi plus haute : saute, puis maintiens {up}.",
   "PG_SIGN_SLIDE": "Maintiens {down} sur la pente pour glisser. Garde la touche enfoncée, puis saute le vide.",
-  "PG_SIGN_CLIMB": "Grimpe jusqu'en haut.",
+  "PG_SIGN_CLIMB": "Saute de marche en marche jusqu'en haut.",
   "PG_SIGN_TOP": "Sommet du puits d'essai. Belle ascension.",
   "PG_HUD_VERSION": "Mine Climb {version} : test de déplacement",
   "PG_HUD_STATS": "Vitesse {speed} m/s    Hauteur {height} m    {fps} images par seconde",
   "PG_HUD_KEYS": "{recall} : retour à la dernière pierre allumée    L : langue    F11 : plein écran    Échap : quitter",
   "PG_HUD_BUCKET": "Seau : {count}",
-  "PG_SIGN_HOOK": "Saute vers l'anneau rouge, vise-le et clique pour t'y accrocher. {left} / {right} : se balancer.  {jump} : lâcher."
+  "PG_SIGN_HOOK": "Attrape l'anneau rouge et balance-toi de l'autre côté. Les points montrent où tu atterrirais en lâchant.",
+  "PG_SIGN_STEPS": "On ne grimpe pas à la roche : saute de marche en marche.",
+  "PG_SIGN_CHAIN": "Saute vers la chaîne, vise-la et clique : la pioche s'y agrippe. {up} : monter.  {left} / {right} : se balancer.  {jump} : lâcher."
 }

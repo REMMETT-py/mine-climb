@@ -2,11 +2,13 @@ class_name PlayerSim
 extends RefCounted
 ## The miner's movement, as a deterministic fixed-step simulation.
 ## Position (x, y) is the middle of the feet, in metres, y up.
+## There is no climbing on rock: the miner runs, jumps and slides. The only
+## climbing in the game is on a hook's chain, gripped with the pickaxe (D-029).
 ## Call step() exactly Sim.HZ times per simulated second with one input record.
 ## Nothing here reads the clock, the frame rate, the engine's physics or any
 ## random number, and no trigonometry runs inside a step.
 
-enum Mode { AIR, GROUND, SLIDE, MANTLE, HOOK }
+enum Mode { AIR, GROUND, SLIDE, HOOK }
 
 const GROUND_NONE: int = -2
 const GROUND_BOX: int = -1   # values 0 and up are a ramp index
@@ -34,13 +36,6 @@ var prev_input: int = 0
 var aim: int = 0
 var swing_left: int = 0
 var swing_aim: int = 0
-var mantle_step: int = 0
-var mantle_steps: int = 0
-var mantle_from_x: float = 0.0
-var mantle_from_y: float = 0.0
-var mantle_to_x: float = 0.0
-var mantle_to_y: float = 0.0
-var mantle_side: int = 1
 var hook: int = -1            # which ring the pick is in, or -1
 var rope: float = 0.0         # current length from the ring to the grip
 var bucket: int = 0
@@ -52,7 +47,6 @@ var ev_landed: bool = false
 var ev_land_speed: float = 0.0
 var ev_bonked: bool = false
 var ev_corner_corrected: bool = false
-var ev_mantle_started: bool = false
 var ev_swing_started: bool = false
 var ev_strike: int = STRIKE_NONE     # what the pick hit this step
 var ev_strike_x: float = 0.0
@@ -92,7 +86,6 @@ func _init(p_feel: Feel, p_world: SimWorld) -> void:
 	_buffer_steps = Sim.steps(feel.jump_buffer_time)
 	_swing_steps = Sim.steps(feel.swing_time)
 	_impact_left = _swing_steps - int(round(_swing_steps * feel.swing_impact))
-	mantle_steps = Sim.steps(feel.mantle_time)
 	reset_progress()
 
 
@@ -115,7 +108,6 @@ func place(px: float, py: float) -> void:
 	buffer = 0
 	can_cut_jump = false
 	swing_left = 0
-	mantle_step = 0
 	hook = -1
 
 
@@ -128,11 +120,6 @@ func ground_slope() -> float:
 	return world.ramp_info[ground * 3] if ground >= 0 else 0.0
 
 
-## 0 at the start of a mantle, 1 at the end.
-func mantle_progress() -> float:
-	return float(mantle_step) / float(mantle_steps) if mode == Mode.MANTLE else 0.0
-
-
 ## 0 at the start of a pickaxe swing, 1 at the end; -1 when not swinging.
 func swing_progress() -> float:
 	return 1.0 - float(swing_left) / float(_swing_steps) if swing_left > 0 else -1.0
@@ -143,7 +130,6 @@ func step(input: int, aim_units: int = 0) -> void:
 	ev_landed = false
 	ev_bonked = false
 	ev_corner_corrected = false
-	ev_mantle_started = false
 	ev_swing_started = false
 	ev_strike = STRIKE_NONE
 	ev_vein = -1
@@ -159,11 +145,11 @@ func step(input: int, aim_units: int = 0) -> void:
 	if swing_left > 0:
 		swing_left -= 1
 		# From the click to the moment the pick lands, it catches any ring it reaches.
-		if swing_left >= _impact_left and mode != Mode.HOOK and mode != Mode.MANTLE and _try_hook():
+		if swing_left >= _impact_left and mode != Mode.HOOK and _try_hook():
 			swing_left = 0
 		elif swing_left == _impact_left:
 			_strike()
-	if (pressed & Sim.IN_SWING) != 0 and swing_left == 0 and mode != Mode.MANTLE:
+	if (pressed & Sim.IN_SWING) != 0 and swing_left == 0:
 		swing_left = _swing_steps
 		swing_aim = aim
 		ev_swing_started = true
@@ -175,18 +161,12 @@ func step(input: int, aim_units: int = 0) -> void:
 	elif buffer > 0:
 		buffer -= 1
 
-	if mode == Mode.MANTLE:
-		_step_mantle()
-		return
 	if mode == Mode.HOOK:
 		if (pressed & Sim.IN_JUMP) != 0:
 			_release()
 		else:
 			_step_hook(input)
 			return
-
-	if (input & Sim.IN_UP) != 0 and _try_start_mantle():
-		return
 
 	var dir := 0
 	if (input & Sim.IN_RIGHT) != 0:
@@ -477,81 +457,6 @@ func _fall(dy: float) -> bool:
 	return landed
 
 
-# ---------------------------------------------------------------- mantle
-
-func _try_start_mantle() -> bool:
-	if mode == Mode.SLIDE:
-		return false
-	for k in 2:
-		var side := facing if k == 0 else -facing
-		var best := -1
-		var best_top := INF
-		var i := 0
-		var n := world.boxes.size()
-		while i < n:
-			var top := world.boxes[i + 3]
-			var gap := (world.boxes[i] - (x + _hw)) if side > 0 else ((x - _hw) - world.boxes[i + 2])
-			if gap >= -1e-6 and gap <= feel.mantle_wall_gap \
-					and top >= y + feel.mantle_reach_min and top <= y + feel.mantle_reach_max \
-					and world.boxes[i + 1] < y + _h and top < best_top:
-				best = i
-				best_top = top
-			i += 4
-		if best < 0:
-			continue
-		var edge := world.boxes[best] if side > 0 else world.boxes[best + 2]
-		var to_x := edge + side * feel.mantle_inset
-		# The way up and the spot on top must both be free.
-		if world.rect_hits_box(x - _hw, y, x + _hw, best_top + _h):
-			continue
-		if world.rect_hits_box(to_x - _hw, best_top, to_x + _hw, best_top + _h):
-			continue
-		var blocked := false
-		for r in world.ramp_count():
-			if world.ramp_support(r, to_x, _hw) > best_top + SimWorld.EPS:
-				blocked = true
-		if blocked:
-			continue
-		mode = Mode.MANTLE
-		ground = GROUND_NONE
-		mantle_step = 0
-		mantle_from_x = x
-		mantle_from_y = y
-		mantle_to_x = to_x
-		mantle_to_y = best_top
-		mantle_side = side
-		facing = side
-		vx = 0.0
-		vy = 0.0
-		coyote = 0
-		buffer = 0
-		can_cut_jump = false
-		ev_mantle_started = true
-		return true
-	return false
-
-
-func _step_mantle() -> void:
-	mantle_step += 1
-	var up_steps := (mantle_steps * 3) / 5
-	if mantle_step <= up_steps:
-		var p := float(mantle_step) / float(up_steps)
-		p = p * p * (3.0 - 2.0 * p)
-		x = mantle_from_x
-		y = mantle_from_y + (mantle_to_y - mantle_from_y) * p
-	else:
-		var p := float(mantle_step - up_steps) / float(mantle_steps - up_steps)
-		p = p * p * (3.0 - 2.0 * p)
-		x = mantle_from_x + (mantle_to_x - mantle_from_x) * p
-		y = mantle_to_y
-	if mantle_step >= mantle_steps:
-		x = mantle_to_x
-		y = mantle_to_y
-		mode = Mode.GROUND
-		ground = GROUND_BOX
-		mantle_step = 0
-
-
 # ---------------------------------------------------------------- hook
 
 ## Does the aimed line from the shoulder reach a ring's hit area right now?
@@ -567,15 +472,22 @@ func _try_hook() -> bool:
 	var best_along := INF
 	for i in world.hook_count():
 		var o := i * SimWorld.HOOK_STRIDE
-		var rx := world.hooks[o] - sx
-		var ry := world.hooks[o + 1] - sy
-		var along := clampf(rx * dx + ry * dy, 0.0, length)
-		var ox := rx - dx * along
-		var oy := ry - dy * along
+		# The ring itself, then points down its hanging chain: the pickaxe can
+		# grip the chain anywhere, which is the only way to climb in this game.
+		var cy := world.hooks[o + 1]
 		var limit := world.hooks[o + 2] * feel.hook_assist
-		if ox * ox + oy * oy <= limit * limit and along < best_along:
-			best = i
-			best_along = along
+		var chain_end := cy - world.hooks[o + 3]
+		while cy >= chain_end - SimWorld.EPS:
+			var rx := world.hooks[o] - sx
+			var ry := cy - sy
+			var along := clampf(rx * dx + ry * dy, 0.0, length)
+			var ox := rx - dx * along
+			var oy := ry - dy * along
+			if ox * ox + oy * oy <= limit * limit and along < best_along:
+				best = i
+				best_along = along
+			cy = (cy - world.hooks[o + 2] - 0.125) if limit != feel.hook_chain_grab else cy - 0.25
+			limit = feel.hook_chain_grab
 	if best < 0:
 		return false
 	hook = best
@@ -710,12 +622,6 @@ func copy_from(other: PlayerSim) -> void:
 	aim = other.aim
 	swing_left = other.swing_left
 	swing_aim = other.swing_aim
-	mantle_step = other.mantle_step
-	mantle_from_x = other.mantle_from_x
-	mantle_from_y = other.mantle_from_y
-	mantle_to_x = other.mantle_to_x
-	mantle_to_y = other.mantle_to_y
-	mantle_side = other.mantle_side
 	hook = other.hook
 	rope = other.rope
 	bucket = other.bucket
@@ -774,7 +680,7 @@ func snapshot() -> PackedFloat64Array:
 	var state := PackedFloat64Array([
 		x, y, vx, vy, mode, ground, facing, step_count, coyote, buffer,
 		1.0 if can_cut_jump else 0.0, prev_input, aim, swing_left, swing_aim,
-		mantle_step, mantle_from_x, mantle_from_y, mantle_to_x, mantle_to_y, mantle_side, bucket, hook, rope,
+		bucket, hook, rope,
 	])
 	for left in veins_left:
 		state.append(left)

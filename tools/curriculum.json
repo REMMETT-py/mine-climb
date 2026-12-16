@@ -2,7 +2,7 @@
  "version": 1,
  "families": {
   "jump": "Jumps and footwork",
-  "ledge": "Ledges and mantles",
+  "ledge": "Ledges and shelves",
   "tool": "Pickaxe and mining",
   "fall": "Falling well",
   "crumble": "Things that give way",
@@ -75,12 +75,12 @@
    ]
   },
   {
-   "id": "mantle",
+   "id": "ledge_hop",
    "kind": "move",
    "family": "ledge",
    "biome": 1,
-   "name": "Ledge mantle",
-   "description": "Hold W at an edge to pull yourself up.",
+   "name": "Shelf jumping",
+   "description": "Rock is never climbed: a shelf is reached by jumping, so it must be lower than the jump.",
    "taught_in": "B01-S02",
    "tests": [
     "B01-S06",
@@ -592,8 +592,8 @@
    "kind": "move",
    "family": "climb",
    "biome": 4,
-   "name": "Wall-cling and wall-jump",
-   "description": "Cling to soft walls and kick off them.",
+   "name": "Wall-jump",
+   "description": "Jump into a soft wall and kick off it at once. There is no clinging.",
    "taught_in": "B04-S02",
    "tests": [
     "B04-S03",
@@ -644,7 +644,7 @@
    "family": "climb",
    "biome": 4,
    "name": "Chain and rope climbing",
-   "description": "W/S climbs chains, ropes and ladders.",
+   "description": "Grip a hanging chain or rope anywhere with the pickaxe, then W/S climbs it. Never with bare hands.",
    "taught_in": "B04-S09",
    "tests": [
     "B04-S11",

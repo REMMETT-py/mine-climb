@@ -12,14 +12,14 @@
   "PG_SIGN_JUMP": "{jump}: jump.  Tap for a short hop, hold for a high jump.",
   "PG_SIGN_GAP": "Take a run-up and jump the gap.",
   "PG_SIGN_LONG": "A longer gap: jump at the very edge.",
-  "PG_SIGN_MANTLE": "Walk up to the wall and hold {up} to pull yourself up.",
-  "PG_SIGN_LEDGE": "A higher wall: jump, then hold {up}.",
   "PG_SIGN_SLIDE": "Hold {down} on the slope to slide. Keep it held, then jump the gap.",
-  "PG_SIGN_CLIMB": "Climb to the top.",
+  "PG_SIGN_CLIMB": "Jump up the steps to the top.",
   "PG_SIGN_TOP": "Top of the test shaft. Well climbed.",
   "PG_HUD_VERSION": "Mine Climb {version}: movement test",
   "PG_HUD_STATS": "Speed {speed} m/s    Height {height} m    {fps} frames per second",
   "PG_HUD_KEYS": "{recall}: back to the last lit stone    L: language    F11: full screen    Esc: quit",
   "PG_HUD_BUCKET": "Bucket: {count}",
-  "PG_SIGN_HOOK": "Jump toward the red ring, aim at it and click to hook on. {left} / {right}: swing.  {jump}: let go."
+  "PG_SIGN_HOOK": "Catch the red ring and swing across. The dots show where you would land if you let go.",
+  "PG_SIGN_STEPS": "No climbing on rock: jump up the steps.",
+  "PG_SIGN_CHAIN": "Jump to the hanging chain, aim at it and click: the pickaxe grips it. {up}: climb.  {left} / {right}: swing.  {jump}: let go."
 }

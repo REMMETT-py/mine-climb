@@ -141,3 +141,20 @@ The faint dots are produced by copying the miner's full state and stepping the c
 ## D-028 Rest stones in the test shaft (16 Dec 2026)
 
 A failed hook or slide jump could drop the tester to the floor of the shaft. Two small stones light when walked past and R returns to the last one lit. This is a stand-in for the real checkpoint stone (one per biome, Phase 3), kept deliberately plain.
+
+## D-029 No climbing on rock: the pickaxe on a chain is the only climb (16 Dec 2026, Ruben's call)
+
+Ruben played 0.1.1 and said: no wall climbing; the only climbing is on the hooks and chains, and only by gripping them with the pickaxe; otherwise only jumping. This overrides the brief wherever it mentions pulling up at an edge or clinging to a wall. `DESIGN-BIBLE.md` stays unchanged as the record of the original brief; this entry is the amendment.
+
+What changed in the game:
+- The ledge pull-up (mantle) is removed from the simulation, the feel file, the miner's drawing and the tests. A test now proves that holding W against a wall or under an edge does nothing.
+- A hanging chain can be gripped anywhere along its length: the aimed pickaxe line must pass within 0.3 m of the chain (checked every 0.25 m). The ring keeps its larger catch area. Gripping low on a chain gives a long rope; W climbs it at 2.2 m/s.
+- Bare hands grip nothing. W and S do nothing unless the pickaxe holds a ring, a chain or a rope.
+
+What changed in the plan:
+- The skill "Ledge mantle" became "Shelf jumping": every shelf is lower than the jump (2.3 m), and biome 1 teaches that a taller step needs another way up.
+- "Wall-cling and wall-jump" (biome 4) became "Wall-jump": kick off at once, no hanging on. Ropes and chains are climbed only with the pickaxe. Ice-pick climbing in biome 16 stays, since it is the pickaxe gripping.
+
+## D-030 Jump made less floaty (16 Dec 2026, Ruben's verdict "a bit floaty")
+
+Time to the top of a jump 0.38 s to 0.36 s, and falling gravity 1.5x to 1.6x rising gravity. Jump height stays 2.3 m. Measured result: a full jump lasts 0.65 s, a running jump covers 4.2 m (was 4.5 m), a standing jump 3.2 m. Running was judged "decent" and is unchanged. The world plan's reference gap is now 4.2 m.

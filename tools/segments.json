@@ -48,13 +48,13 @@
    "role": "teach",
    "family": "ledge",
    "uses": [
-    "mantle"
+    "ledge_hop"
    ],
    "teaches": [
-    "mantle"
+    "ledge_hop"
    ],
    "modifiers": [],
-   "signature": "mantle|||",
+   "signature": "ledge_hop|||",
    "y0_m": 9.5,
    "y1_m": 19.0,
    "height_m": 9.5,
@@ -71,9 +71,9 @@
    "secret": null,
    "landmark": null,
    "novelty": [
-    "teaches Ledge mantle"
+    "teaches Shelf jumping"
    ],
-   "idea": "Shelves at chest height. Hold W at the edge and the miner hauls up. Three in a row, each a little higher."
+   "idea": "Shelves you can jump onto, three in a row, each a little higher. The last is just too tall: rock is never climbed, so you find the lower step beside it."
   },
   {
    "id": "B01-S03",
@@ -121,13 +121,13 @@
    "family": "tool",
    "uses": [
     "aim_pick",
-    "mantle"
+    "ledge_hop"
    ],
    "teaches": [
     "aim_pick"
    ],
    "modifiers": [],
-   "signature": "aim_pick|mantle||SP-0101",
+   "signature": "aim_pick|ledge_hop||SP-0101",
    "y0_m": 28.5,
    "y1_m": 42.5,
    "height_m": 14.0,
@@ -195,14 +195,14 @@
    "family": "jump",
    "uses": [
     "run_gap",
-    "mantle",
+    "ledge_hop",
     "run_momentum"
    ],
    "teaches": [],
    "modifiers": [
     "wide"
    ],
-   "signature": "run_gap|mantle+run_momentum|wide|",
+   "signature": "run_gap|ledge_hop+run_momentum|wide|",
    "y0_m": 52.0,
    "y1_m": 63.0,
    "height_m": 11.0,
@@ -374,7 +374,7 @@
    "role": "twist",
    "family": "ledge",
    "uses": [
-    "mantle",
+    "ledge_hop",
     "run_gap",
     "short_hop"
    ],
@@ -383,7 +383,7 @@
     "combo",
     "mirror"
    ],
-   "signature": "mantle|run_gap+short_hop|combo+mirror|",
+   "signature": "ledge_hop|run_gap+short_hop|combo+mirror|",
    "y0_m": 103.5,
    "y1_m": 115.5,
    "height_m": 12.0,
@@ -400,7 +400,7 @@
    "secret": null,
    "landmark": null,
    "novelty": [],
-   "idea": "Run in, hop under a lip, mantle out at the far end: three things learned, in one breath."
+   "idea": "Run in, hop under a lip, jump the shelves out at the far end: three things learned, in one breath."
   },
   {
    "id": "B01-S12",
@@ -449,7 +449,7 @@
    "uses": [
     "run_gap",
     "short_hop",
-    "mantle",
+    "ledge_hop",
     "safe_fall"
    ],
    "teaches": [],
@@ -458,7 +458,7 @@
     "low",
     "slow"
    ],
-   "signature": "run_gap|mantle+safe_fall+short_hop|chain+low+slow|",
+   "signature": "run_gap|ledge_hop+safe_fall+short_hop|chain+low+slow|",
    "y0_m": 129.5,
    "y1_m": 144.0,
    "height_m": 14.5,
@@ -911,14 +911,14 @@
    "uses": [
     "crumble_ledge",
     "ember_updraft",
-    "mantle"
+    "ledge_hop"
    ],
    "teaches": [],
    "modifiers": [
     "combo",
     "fast"
    ],
-   "signature": "crumble_ledge|ember_updraft+mantle|combo+fast|",
+   "signature": "crumble_ledge|ember_updraft+ledge_hop|combo+fast|",
    "y0_m": 265.0,
    "y1_m": 276.5,
    "height_m": 11.5,
@@ -1379,13 +1379,13 @@
    "uses": [
     "hook_static",
     "aim_pick",
-    "mantle"
+    "ledge_hop"
    ],
    "teaches": [],
    "modifiers": [
     "mirror"
    ],
-   "signature": "hook_static|aim_pick+mantle|mirror|",
+   "signature": "hook_static|aim_pick+ledge_hop|mirror|",
    "y0_m": 413.5,
    "y1_m": 425.0,
    "height_m": 11.5,
@@ -1402,7 +1402,7 @@
    "secret": null,
    "landmark": null,
    "novelty": [],
-   "idea": "A smaller ring, still over a ledge. Throw, hang, climb out at the top of the chain's reach."
+   "idea": "A smaller ring, still over a ledge. Throw, hang, climb the chain and let go onto the shelf beside it."
   },
   {
    "id": "B03-S11",
@@ -1648,9 +1648,9 @@
    "secret": null,
    "landmark": null,
    "novelty": [
-    "teaches Wall-cling and wall-jump"
+    "teaches Wall-jump"
    ],
-   "idea": "Cling to a mossy face, kick off to the one opposite. A chimney with a floor below it."
+   "idea": "Jump into a mossy face and kick off to the one opposite. A chimney with a floor below it."
   },
   {
    "id": "B04-S03",
@@ -1685,7 +1685,7 @@
    "secret": null,
    "landmark": null,
    "novelty": [],
-   "idea": "Bands of moss and slick rock up a wall. Cling only where it is green."
+   "idea": "Bands of moss and slick rock up a wall. Kick off only where it is green."
   },
   {
    "id": "B04-S04",
@@ -3306,14 +3306,14 @@
    "role": "test",
    "family": "ledge",
    "uses": [
-    "mantle",
+    "ledge_hop",
     "swim"
    ],
    "teaches": [],
    "modifiers": [
     "crumble"
    ],
-   "signature": "mantle|swim|crumble|",
+   "signature": "ledge_hop|swim|crumble|",
    "y0_m": 1046.0,
    "y1_m": 1059.0,
    "height_m": 13.0,
@@ -3330,7 +3330,7 @@
    "secret": null,
    "landmark": null,
    "novelty": [],
-   "idea": "Swim to a shelf, pull out, cross, slip into the next pool."
+   "idea": "Swim to a shelf, jump out from the shallows, cross, slip into the next pool."
   },
   {
    "id": "B07-S03",
@@ -9285,13 +9285,13 @@
    "family": "climb",
    "uses": [
     "pick_ice_wall",
-    "mantle"
+    "ledge_hop"
    ],
    "teaches": [],
    "modifiers": [
     "narrow"
    ],
-   "signature": "pick_ice_wall|mantle|narrow|",
+   "signature": "pick_ice_wall|ledge_hop|narrow|",
    "y0_m": 3336.0,
    "y1_m": 3350.5,
    "height_m": 14.5,

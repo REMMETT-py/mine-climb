@@ -23,7 +23,6 @@ var speed_y := 0.0
 var slope := 0.0
 var aim_angle := 0.0          # radians, 0 = right, counter-clockwise, y up
 var swing := -1.0             # 0..1 during a swing, -1 otherwise
-var mantle := 0.0             # 0..1 during a mantle
 var rope := Vector2.ZERO      # while hooked: from the grip to the ring, in pixels
 
 const GRIP := Vector2(0, -120)   # where the hands hold on while hanging (1.5 m above the feet)
@@ -50,7 +49,7 @@ func advance(delta: float, moved_m: float) -> void:
 	# Arms ease toward the cursor instead of snapping: they should feel alive.
 	_aim_smooth = lerp_angle(_aim_smooth, aim_angle, 1.0 - exp(-22.0 * delta))
 	# Standing still or swinging, the miner faces the cursor; moving, the way they run.
-	if mode == PlayerSim.Mode.MANTLE or mode == PlayerSim.Mode.SLIDE or mode == PlayerSim.Mode.HOOK or absf(speed_x) > 1.0:
+	if mode == PlayerSim.Mode.SLIDE or mode == PlayerSim.Mode.HOOK or absf(speed_x) > 1.0:
 		_look = facing
 	elif absf(cos(_aim_smooth)) > 0.2:
 		_look = 1 if cos(_aim_smooth) > 0.0 else -1
@@ -99,9 +98,6 @@ func _draw() -> void:
 		PlayerSim.Mode.SLIDE:
 			foot_a = Vector2(26.0 * f, 0)
 			foot_b = Vector2(14.0 * f, -3)
-		PlayerSim.Mode.MANTLE:
-			foot_a = Vector2(-6.0 * f, -4.0 - 18.0 * mantle)
-			foot_b = Vector2(8.0 * f, -22.0 * mantle)
 		PlayerSim.Mode.HOOK:
 			var trail := clampf(-speed_x / 8.0, -1.0, 1.0)
 			foot_a = Vector2(-7.0 + 10.0 * trail, -2)
@@ -137,10 +133,6 @@ func _draw() -> void:
 		var p := swing * swing * (3.0 - 2.0 * swing)
 		raise = lerpf(1.3, -1.3, p)
 		reach = 26.0 + 10.0 * sin(PI * swing)
-	if mode == PlayerSim.Mode.MANTLE:
-		angle = PI * 0.5 - 0.35 * f
-		raise = 0.0
-		reach = 30.0 - 16.0 * mantle
 	if mode == PlayerSim.Mode.HOOK:
 		angle = PI * 0.5      # straight up the chain (the body is already turned to it)
 		raise = 0.0

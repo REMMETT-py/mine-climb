@@ -70,21 +70,46 @@ func test_the_catch_turns_speed_into_the_swing() -> void:
 	assert_gt(far_side, 0.9, "the swing carries through to the far side")
 
 
+func test_the_pickaxe_grips_the_hanging_chain_anywhere() -> void:
+	# The only climbing in the game: grip a chain with the pickaxe, then W.
+	var w := _world(4.0)
+	for depth in [1.0, 2.5, 3.9]:
+		var s := PlayerSim.new(feel, w)
+		s.place(0.9, -depth - feel.shoulder_height)
+		s.step(SWING, 512)   # aim left, at the chain beside the shoulder
+		assert_true(s.ev_hooked, "gripped the chain %.1f m below the ring" % depth)
+		assert_eq(s.mode, PlayerSim.Mode.HOOK)
+		assert_gt(s.rope, depth - 0.6, "holding it about that far down")
+		for _i in 600:
+			s.step(Sim.IN_UP)
+		assert_almost_eq(s.rope, feel.hook_min_length, 0.000001, "W climbs all the way up to the ring")
+		assert_gt(s.y, -feel.hook_grip_height - feel.hook_min_length - 0.05, "and the miner really is higher")
+	var below := PlayerSim.new(feel, w)
+	below.place(0.9, -4.0 - 1.0 - feel.shoulder_height)
+	below.step(SWING, 512)
+	assert_false(below.ev_hooked, "there is nothing to grip below the end of the chain")
+	var no_pick := PlayerSim.new(feel, w)
+	no_pick.place(0.2, -2.0 - feel.shoulder_height)
+	for _i in 30:
+		no_pick.step(Sim.IN_UP | Sim.IN_LEFT, 512)
+	assert_eq(no_pick.mode, PlayerSim.Mode.AIR, "touching a chain without the pickaxe does nothing")
+
+
 func test_aiming_away_or_out_of_reach_does_not_hook() -> void:
-	var s := PlayerSim.new(feel, _world())
+	var s := PlayerSim.new(feel, _world(0.0))
 	s.place(0.0, -feel.hook_grip_height - 1.0)
 	s.step(SWING, 768)   # straight down
 	for _i in 40:
 		s.step(0, 768)
 	assert_eq(s.mode, PlayerSim.Mode.AIR, "aimed away")
-	var far := PlayerSim.new(feel, _world())
+	var far := PlayerSim.new(feel, _world(0.0))
 	far.place(0.0, -feel.shoulder_height - feel.pick_reach - 0.4 * feel.hook_assist - 0.3)
 	far.step(SWING, AIM_UP)
 	assert_eq(far.mode, PlayerSim.Mode.AIR, "too far below")
 
 
 func test_rock_between_miner_and_ring_blocks_the_hook() -> void:
-	var w := _world()
+	var w := _world(0.0)
 	w.add_box(-2.0, -0.9, 2.0, -0.7)
 	var s := PlayerSim.new(feel, w)
 	s.place(0.0, -feel.hook_grip_height - 1.2)
@@ -98,7 +123,7 @@ func test_a_click_slightly_early_still_catches() -> void:
 	# Running jump toward a ring: clicked a few steps before it is in reach.
 	var w := SimWorld.new()
 	w.add_box(-50.0, -2.0, 50.0, 0.0)
-	w.add_hook(6.0, 4.6, 0.4, 1.5)
+	w.add_hook(6.0, 4.6, 0.4, 0.0)
 	var s := PlayerSim.new(feel, w)
 	s.place(0.0, 0.0)
 	var hooked_at := -1

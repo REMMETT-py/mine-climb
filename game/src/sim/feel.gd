@@ -23,19 +23,12 @@ extends Resource
 
 @export_group("Jump")
 @export var jump_height: float = 2.3
-@export var jump_apex_time: float = 0.38
+@export var jump_apex_time: float = 0.36
 @export var short_hop_height: float = 0.9
-@export var fall_gravity_factor: float = 1.5
+@export var fall_gravity_factor: float = 1.6
 @export var coyote_time: float = 0.10
 @export var jump_buffer_time: float = 0.12
 @export var corner_correction: float = 0.25
-
-@export_group("Mantle")
-@export var mantle_reach_min: float = 0.9     ## ledge top at least this far above the feet
-@export var mantle_reach_max: float = 1.9     ## and at most this far (hands plus 0.5 m)
-@export var mantle_wall_gap: float = 0.08
-@export var mantle_time: float = 0.42
-@export var mantle_inset: float = 0.3
 
 @export_group("Slopes and sliding")
 @export var max_walk_slope: float = 1.2       ## rise over run; steeper always slides
@@ -84,6 +77,7 @@ func jump_cut_speed() -> float:
 
 @export_group("Hook")
 @export var hook_assist: float = 1.6          ## the ring's hit area is its radius times this (shrinks across the game)
+@export var hook_chain_grab: float = 0.3      ## how close the aimed line must pass to the hanging chain to grip it
 @export var hook_grip_height: float = 1.5     ## where the miner hangs from, above the feet
 @export var hook_gravity: float = 32.0
 @export var hook_pump_accel: float = 5.0      ## A / D push while hanging

@@ -12,7 +12,7 @@ Item kinds
 ITEMS = [
     # B01 The Hearth
     ("run_momentum", "move", "jump", 1, "Run and momentum", "A/D with acceleration and deceleration curves; a running start carries you farther, the same way every time."),
-    ("mantle", "move", "ledge", 1, "Ledge mantle", "Hold W at an edge to pull yourself up."),
+    ("ledge_hop", "move", "ledge", 1, "Shelf jumping", "Rock is never climbed: a shelf is reached by jumping, so it must be lower than the jump."),
     ("run_gap", "move", "jump", 1, "Running jump", "Space at speed: the learnable, repeatable arc the whole game is built on."),
     ("aim_pick", "move", "tool", 1, "Mouse-aimed pickaxe", "Hands and pickaxe always point at the cursor; left click swings."),
     ("mining", "optional", "tool", 1, "Mining", "Strike a vein to fill the bucket. Quick, satisfying, never required."),
@@ -31,9 +31,9 @@ ITEMS = [
     ("release_launch", "hook", "hook", 3, "Release launch", "Space lets go; the swing's momentum is yours."),
     # B04 Mossbed Hollows
     ("slick_rock", "physics", "slide", 4, "Grip versus slick", "Moss grips, bare wet rock slides. Same jump, different stop."),
-    ("moss_wall", "move", "climb", 4, "Wall-cling and wall-jump", "Cling to soft walls and kick off them."),
+    ("moss_wall", "move", "climb", 4, "Wall-jump", "Jump into a soft wall and kick off it at once. There is no clinging."),
     ("scrape", "move", "fall", 4, "Wall scrape", "Lean into a soft wall while falling to shed speed."),
-    ("chain_climb", "hook", "climb", 4, "Chain and rope climbing", "W/S climbs chains, ropes and ladders."),
+    ("chain_climb", "hook", "climb", 4, "Chain and rope climbing", "Grip a hanging chain or rope anywhere with the pickaxe, then W/S climbs it. Never with bare hands."),
     ("pump_swing", "hook", "hook", 4, "Pump-swing", "A/D pumps the pendulum higher."),
     # B05 Fungal Gardens
     ("bounce_cap", "mechanic", "bounce", 5, "Bounce caps", "Fungal caps throw you up; hold Space for height, chain them for distance."),
@@ -118,7 +118,7 @@ FULL_CHAIN_KINDS = {"mechanic", "hook", "physics"}
 # Mechanic families, for the "no more than 3 in a row" variety rule.
 FAMILIES = {
     "jump": "Jumps and footwork",
-    "ledge": "Ledges and mantles",
+    "ledge": "Ledges and shelves",
     "tool": "Pickaxe and mining",
     "fall": "Falling well",
     "crumble": "Things that give way",

@@ -2,7 +2,7 @@
 
 Phases come from the design bible, section 13. Each milestone has acceptance tests; "auto" means a test or validator proves it on every change, "Ruben" means only he can judge it. A milestone is done when every line is true and the changelog says so.
 
-**Current position: Phase 1. Milestones 1.1 to 1.3 built and with Ruben for a feel verdict (build 0.1.2). Next: 1.4 materials and fall physics.**
+**Current position: Phase 1. Milestones 1.1 to 1.3 built; Ruben's first feedback applied in build 0.1.3 (no climbing on rock, D-029; tighter jump, D-030). Next: art-direction options (1.6), then 1.4 materials and fall physics.**
 
 ## Phase 0: setup and plan
 
@@ -24,7 +24,7 @@ Risks: movement feel can only be judged by a human; determinism must hold across
 
 | Milestone | Acceptance |
 |---|---|
-| 1.1 Deterministic controller in a test playground: run, momentum, jump, short hop, coyote time, buffer, corner correction, mantle, slide | auto: unit tests for every feel value; a recorded replay reproduces bit-identical positions 100 times; results identical at 30, 60 and 144 rendered frames per second. **First build Ruben can play.** Status: auto tests all pass (49); build 0.1.0 with Ruben, feel verdict pending |
+| 1.1 Deterministic controller in a test playground: run, momentum, jump, short hop, coyote time, buffer, corner correction, slide (the mantle was built, then removed at Ruben's request, D-029) | auto: unit tests for every feel value; a recorded replay reproduces bit-identical positions 100 times; results identical at 30, 60 and 144 rendered frames per second. **First build Ruben can play.** Status: auto tests all pass (49); build 0.1.0 with Ruben, feel verdict pending |
 | 1.2 Mouse-aimed arms and pickaxe, swing, mining a vein | auto: aim is part of the replay; Ruben: the arms feel alive. Status: auto tests pass (12 pickaxe tests); build 0.1.1 with Ruben |
 | 1.3 Hook: red ring, throw, pendulum, pump, chain climb, release, trajectory hint | auto: energy never increases without pumping; release arcs match the predicted arc; replays deterministic. Ruben: "did the hook feel fair?" Status: auto tests pass (13 hook tests); build 0.1.2 with Ruben |
 | 1.4 Materials system and fall physics: grip, slide, bounce, crumble; speed bands, ricochets, scrape, pick-catch | auto: ricochet rules (max 3 bounces, never above the start, none from short drops) hold over a sweep of thousands of simulated falls |

@@ -125,13 +125,13 @@ func test_running_jump_length() -> void:
 	_run(s, R, 120)
 	var x0 := s.x
 	var p := _jump_profile(s, R, 600)
-	assert_almost_eq(p[2] - x0, 4.5, 0.15, "running jump on the flat")
+	assert_almost_eq(p[2] - x0, 4.2, 0.15, "running jump on the flat")
 
 
 func test_standing_jump_length() -> void:
 	var s := _sim(_flat())
 	var p := _jump_profile(s, R, 600)
-	assert_between(p[2], 2.8, 3.6, "standing jump on the flat")
+	assert_between(p[2], 2.6, 3.4, "standing jump on the flat")
 
 
 func test_terminal_fall_speed() -> void:
@@ -217,43 +217,32 @@ func test_corner_correction() -> void:
 			assert_lt(p[0], 0.5, "a %.2f m clip is a real head bump" % clip)
 
 
-func test_mantle_onto_a_ledge() -> void:
+func test_there_is_no_climbing_on_rock() -> void:
+	# Ruben's rule (D-029): no pulling up on walls. A wall you cannot jump stays a wall.
 	var w := _flat()
 	w.add_box(1.0, 0.0, 4.0, 1.5)
 	var s := _sim(w, 1.0 - feel.half_width, 0.0)
-	_run(s, U, 1)
-	assert_true(s.ev_mantle_started, "holding W beside a 1.5 m ledge starts a mantle")
-	_run(s, U, Sim.steps(feel.mantle_time))
-	assert_eq(s.mode, PlayerSim.Mode.GROUND)
-	assert_eq(s.y, 1.5, "standing on the ledge")
-	assert_almost_eq(s.x, 1.0 + feel.mantle_inset, 0.000001)
-
-
-func test_mantle_needs_the_key_and_a_reachable_edge() -> void:
-	var w := _flat()
-	w.add_box(1.0, 0.0, 4.0, 1.5)
-	var s := _sim(w, 1.0 - feel.half_width, 0.0)
-	_run(s, R, 30)
-	assert_eq(s.y, 0.0, "no mantle without W")
-	var w2 := _flat()
-	w2.add_box(1.0, 0.0, 4.0, feel.mantle_reach_max + 0.2)
-	var s2 := _sim(w2, 1.0 - feel.half_width, 0.0)
-	_run(s2, U, 30)
-	assert_eq(s2.y, 0.0, "a ledge above reach cannot be mantled from the ground")
-	var w3 := _flat()
-	w3.add_box(1.0, 0.0, 4.0, 1.5)
-	w3.add_box(1.0, 2.0, 4.0, 3.0)   # rock right above the ledge: no room to stand
-	var s3 := _sim(w3, 1.0 - feel.half_width, 0.0)
-	_run(s3, U, 30)
-	assert_eq(s3.y, 0.0, "no mantle into a gap too low to stand in")
-
-
-func test_jump_then_mantle_reaches_higher_than_a_jump() -> void:
-	var w := _flat()
-	w.add_box(1.0, 0.0, 4.0, 3.6)
-	var s := _sim(w, 1.0 - feel.half_width, 0.0)
-	_run(s, U | J, 200)
-	assert_eq(s.y, 3.6, "jump plus mantle climbs a 3.6 m wall")
+	_run(s, U | R, 120)
+	assert_eq(s.y, 0.0, "holding W at a ledge does nothing")
+	var tall := _flat()
+	tall.add_box(1.0, 0.0, 4.0, feel.jump_height + 0.3)
+	var s2 := _sim(tall, 1.0 - feel.half_width, 0.0)
+	var highest := 0.0
+	for _i in 300:
+		s2.step(U | R | J)
+		highest = maxf(highest, s2.y)
+	assert_almost_eq(highest, feel.jump_height, 0.02, "a jump against a wall rises exactly a jump, no more")
+	assert_lt(s2.x, 1.0, "and never gets on top")
+	var low := _flat()
+	low.add_box(1.0, 0.0, 4.0, 2.0)
+	var s3 := _sim(low, -6.0, 0.0)
+	while s3.x < -0.75:
+		s3.step(R)
+	for _i in 120:
+		s3.step(R | J)
+		if s3.ev_landed:
+			break
+	assert_eq(s3.y, 2.0, "a 2 m step is climbed by jumping onto it")
 
 
 func _ramp_world() -> SimWorld:
@@ -311,7 +300,7 @@ func test_slide_builds_speed_and_carries_into_a_jump() -> void:
 	assert_gt(top_speed, feel.run_speed + 1.0, "a slide is faster than running")
 	var x0 := s.x
 	var p := _jump_profile(s, L, 600)
-	assert_gt(x0 - p[2], 4.5 + 0.5, "a slide jump flies further than a running jump")
+	assert_gt(x0 - p[2], 4.2 + 0.5, "a slide jump flies further than a running jump")
 
 
 func test_standing_on_a_gentle_ramp_does_not_slip() -> void:
