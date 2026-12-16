@@ -27,4 +27,4 @@ What exists, newest first. Written for a reader who was not here.
 
 **Not tested yet**
 - The Mac build on a real Mac. The Windows build on a real PC (Ruben's first job).
-- GitHub's automatic build and Release, which waits on the repository becoming public.
+- A public GitHub Release. The workspace may not create one; Ruben can start it with a button when a build is worth publishing (D-018).

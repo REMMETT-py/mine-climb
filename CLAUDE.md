@@ -79,7 +79,7 @@ tools/ci/run_tests.sh                     # import + full GUT suite, headless
 tools/ci/screenshot.sh out.png 60 -- --lang=fr   # render and LOOK at the picture
 tools/ci/export.sh 0.1.0                  # Windows/Linux/macOS builds into dist/
 python3 tools/build_plan.py               # regenerate plan data + generated docs
-git tag v0.1.0 && git push origin v0.1.0  # publish a downloadable build
+# Public Release: owner clicks Actions > "Release build" > "Run workflow" (D-018)
 ```
 
 Before every push: `python3 tools/check_all.py && tools/ci/run_tests.sh`.
@@ -157,7 +157,7 @@ Before every push: `python3 tools/check_all.py && tools/ci/run_tests.sh`.
 4. Run everything in §4. Take screenshots and look at them.
 5. Update `docs/CHANGELOG.md`, `docs/DECISIONS.md`, `docs/YOUR-TODO.md`,
    and the status line in `docs/MILESTONES.md`.
-6. Tag a build, confirm the Release exists, then report to Ruben: what exists,
+6. Export the build, attach it for Ruben (D-018), then report: what exists,
    the download link, what to judge, what is untested, what you need from him.
 
 ## 8. Non-negotiable checklist (bible §14, check before calling anything done)

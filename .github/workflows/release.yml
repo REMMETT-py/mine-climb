@@ -1,10 +1,20 @@
 name: Release build
 
-# Push a tag like v0.1.0 and this publishes a GitHub Release with a
-# single-file Windows .exe (plus Linux and macOS builds).
+# Publishes a GitHub Release with a single-file Windows .exe (plus Linux and
+# macOS builds). Two ways to start it:
+#   1. Push a tag like v0.1.0.
+#   2. On github.com: Actions, "Release build", "Run workflow", type a version
+#      like 0.1.0. The owner does this; the cloud workspace is not allowed to
+#      push tags or create Releases (see docs/DECISIONS.md, D-018).
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version number, like 0.1.0'
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -16,6 +26,18 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+      - name: Work out the version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            V="${INPUT_VERSION#v}"
+            [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Version must look like 0.1.0"; exit 1; }
+          else
+            V="${GITHUB_REF_NAME#v}"
+          fi
+          echo "VERSION=$V" >> "$GITHUB_ENV"
+          echo "TAG=v$V" >> "$GITHUB_ENV"
       - name: Plan, data and text validators
         run: python3 tools/check_all.py
       - name: Cache Godot and export templates
@@ -32,12 +54,12 @@ jobs:
       - name: Game tests (headless)
         run: tools/ci/run_tests.sh
       - name: Export builds
-        run: tools/ci/export.sh "${GITHUB_REF_NAME#v}"
+        run: tools/ci/export.sh "$VERSION"
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          NOTES="docs/release-notes/${GITHUB_REF_NAME}.md"
+          NOTES="docs/release-notes/${TAG}.md"
           [[ -f "$NOTES" ]] || NOTES="docs/release-notes/default.md"
-          gh release create "$GITHUB_REF_NAME" dist/MineClimb-windows.exe dist/MineClimb-linux.zip dist/MineClimb-mac.zip dist/SHA256SUMS.txt \
-            --title "Mine Climb ${GITHUB_REF_NAME}" --notes-file "$NOTES" --verify-tag
+          gh release create "$TAG" dist/MineClimb-windows.exe dist/MineClimb-linux.zip dist/MineClimb-mac.zip dist/SHA256SUMS.txt \
+            --title "Mine Climb ${TAG}" --notes-file "$NOTES" --target "$GITHUB_SHA"

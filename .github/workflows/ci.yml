@@ -33,3 +33,32 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Game tests (headless)
         run: tools/ci/run_tests.sh
+
+  export:
+    name: Export builds (proves the pipeline; download from the run page)
+    needs: checks
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache Godot and export templates
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/mine-climb-godot
+            ~/.local/share/godot/export_templates
+          key: godot-full-${{ hashFiles('tools/ci/godot_version.env') }}
+      - name: Install Godot and export templates
+        run: |
+          tools/ci/install_godot.sh --templates
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Export builds
+        run: tools/ci/export.sh
+      - name: Keep the Windows build for 14 days
+        uses: actions/upload-artifact@v4
+        with:
+          name: MineClimb-windows
+          path: dist/MineClimb-windows.exe
+          retention-days: 14
+          compression-level: 0

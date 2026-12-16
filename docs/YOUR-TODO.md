@@ -7,7 +7,7 @@ Only things that need you. Everything else I do myself. Newest needs first. When
 ### 1. Try the build check (2 minutes)
 This is not the game. It is one screen that proves your PC can run what I build.
 
-1. Download the file I attached in the thread (`MineClimb-build-check-0.0.1.exe`), or the newest build at https://github.com/REMMETT-py/mine-climb/releases/latest (under **Assets**, click **MineClimb-windows.exe**).
+1. Download the file I attached in the thread (`MineClimb-build-check-0.0.1.exe`), it is the same file.
 2. Open it. If a blue box says **Windows protected your PC**, click **More info**, then **Run anyway**. (It appears because the game is not signed with a paid certificate yet. That is normal for test builds.)
 3. Move the mouse: a warm lamp light should follow it smoothly.
 4. Press **L**: the text should switch between English and French. Press **F11** for full screen. Press **Esc** to quit.

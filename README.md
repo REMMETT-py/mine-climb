@@ -4,7 +4,7 @@
 
 A 2D precision-climbing game. You fell to the bottom of the deepest cave on Earth. The only way out is up.
 
-- **Play the latest test build (Windows):** open the [latest release](../../releases/latest) and download `MineClimb-windows.exe`. Nothing to install.
+- **Play the latest test build (Windows):** during development, builds are sent to Ruben directly. Public builds will appear under [Releases](../../releases). Nothing to install.
 - **What you (Ruben) need to do next:** [docs/YOUR-TODO.md](docs/YOUR-TODO.md)
 - **What has been built so far:** [docs/CHANGELOG.md](docs/CHANGELOG.md)
 - **The full design:** [docs/DESIGN-BIBLE.md](docs/DESIGN-BIBLE.md), summarised for day-to-day work in [CLAUDE.md](CLAUDE.md)

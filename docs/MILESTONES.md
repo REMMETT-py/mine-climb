@@ -9,7 +9,7 @@ Phases come from the design bible, section 13. Each milestone has acceptance tes
 | Milestone | Acceptance | Status |
 |---|---|---|
 | 0.1 Workspace reach tested and recorded | `DECISIONS.md` D-001 | done |
-| 0.2 Repository, Godot skeleton, CI | auto: validators and 8 engine tests pass; Windows, Mac and Linux builds export | done; GitHub's own run waits on the repository becoming public |
+| 0.2 Repository, Godot skeleton, CI | auto: validators and 8 engine tests pass; Windows, Mac and Linux builds export | done; GitHub's own run is green since the repository became public |
 | 0.3 Brief split | auto: rulebook under 250 lines, bible byte-identical | done |
 | 0.4 Plan documents and data formats | auto: `check_plan.py` passes with 0 problems | done |
 | 0.5 Story bible | Ruben approves `LORE.md` | waiting for Ruben |

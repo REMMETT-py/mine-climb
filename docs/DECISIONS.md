@@ -87,3 +87,11 @@ The workspace is not allowed to create GitHub Releases. Pushing a tag `v*` runs 
 ## D-017 Commits go straight to `main` (16 Dec 2026)
 
 One developer, one branch, small commits, CI on every push. No pull requests unless Ruben asks for them.
+
+## D-018 How builds reach Ruben (16 Dec 2026)
+
+The repository is public and GitHub Actions now runs (first green run: commit 8924433). Two things remain closed to the cloud workspace by its own safety rules: pushing tags and creating Releases. They are not worked around. So:
+
+- **Test builds** are exported in the workspace from the exact commit on `main` and attached in the project thread. This is the normal way Ruben gets a build during development.
+- **Every push to `main`** also exports all three platforms on GitHub's machines (proof the pipeline works there) and keeps the Windows file for 14 days on the run page.
+- **Public Releases** (the permanent link for other players) are started by the owner: on github.com, Actions, "Release build", "Run workflow", type the version. The workflow tests, exports, creates the tag and publishes. Steps are in `YOUR-TODO.md` when a build is worth publishing. This supersedes the "push a tag" route in D-016 for anything started from the workspace.
