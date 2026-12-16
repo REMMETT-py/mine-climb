@@ -5,5 +5,19 @@
   "BUILD_CHECK_BODY": "Ce n'est pas encore le jeu. Cet écran prouve seulement que la chaîne de fabrication fonctionne et que ton ordinateur peut le faire tourner.",
   "BUILD_CHECK_LAMP": "Bouge la souris : la lumière de la lampe doit la suivre en douceur.",
   "BUILD_CHECK_KEYS": "L : langue    F11 : plein écran    Échap : quitter",
-  "BUILD_CHECK_STATS": "Version {version}    {fps} images par seconde    {renderer}"
+  "BUILD_CHECK_STATS": "Version {version}    {fps} images par seconde    {renderer}",
+  "KEY_SPACE": "Espace",
+  "PG_SIGN_RUN": "{left} / {right} : courir",
+  "PG_SIGN_AIM": "Souris : viser.  Clic gauche : coup de pioche.",
+  "PG_SIGN_JUMP": "{jump} : sauter.  Un appui bref pour un petit saut, maintenu pour un grand.",
+  "PG_SIGN_GAP": "Prends de l'élan et saute par-dessus le vide.",
+  "PG_SIGN_LONG": "Un vide plus large : saute tout au bord.",
+  "PG_SIGN_MANTLE": "Avance jusqu'à la paroi et maintiens {up} pour te hisser.",
+  "PG_SIGN_LEDGE": "Une paroi plus haute : saute, puis maintiens {up}.",
+  "PG_SIGN_SLIDE": "Maintiens {down} sur la pente pour glisser. Garde la touche enfoncée, puis saute le vide.",
+  "PG_SIGN_CLIMB": "Grimpe jusqu'en haut.",
+  "PG_SIGN_TOP": "Sommet du puits d'essai. Belle ascension.",
+  "PG_HUD_VERSION": "Mine Climb {version} : test de déplacement",
+  "PG_HUD_STATS": "Vitesse {speed} m/s    Hauteur {height} m    {fps} images par seconde",
+  "PG_HUD_KEYS": "{recall} : retour au départ    L : langue    F11 : plein écran    Échap : quitter"
 }

@@ -1,0 +1,142 @@
+class_name MinerView
+extends Node2D
+## Draws the miner from simulation state. Purely visual: nothing here feeds
+## back into the simulation, so trigonometry and frame time are fine.
+## Drawn in code for the movement test; the real character art comes with the
+## art direction (milestone 1.6).
+
+const COL_JACKET := Color(0.92, 0.5, 0.2)
+const COL_JACKET_DARK := Color(0.68, 0.33, 0.14)
+const COL_TROUSERS := Color(0.2, 0.2, 0.3)
+const COL_BOOT := Color(0.12, 0.1, 0.12)
+const COL_SKIN := Color(0.93, 0.74, 0.6)
+const COL_HELMET := Color(0.95, 0.78, 0.25)
+const COL_PACK := Color(0.36, 0.3, 0.26)
+const COL_HANDLE := Color(0.62, 0.44, 0.27)
+const COL_STEEL := Color(0.8, 0.82, 0.88)
+const COL_LAMP := Color(1.0, 0.95, 0.75)
+
+var facing := 1
+var mode := PlayerSim.Mode.GROUND
+var speed_x := 0.0
+var speed_y := 0.0
+var slope := 0.0
+var aim_angle := 0.0          # radians, 0 = right, counter-clockwise, y up
+var swing := -1.0             # 0..1 during a swing, -1 otherwise
+var mantle := 0.0             # 0..1 during a mantle
+
+var _stride := 0.0
+var _squash := 0.0            # > 0 squashed (landing), < 0 stretched (jump)
+var _lean := 0.0
+
+
+func advance(delta: float, moved_m: float) -> void:
+	if mode == PlayerSim.Mode.GROUND:
+		_stride = fposmod(_stride + moved_m * 2.6, TAU)
+	_squash = lerpf(_squash, 0.0, 1.0 - exp(-14.0 * delta))
+	var lean_target := 0.0
+	if mode == PlayerSim.Mode.SLIDE:
+		lean_target = -0.5 * facing
+	elif mode == PlayerSim.Mode.GROUND:
+		lean_target = 0.08 * speed_x / 6.5
+	else:
+		lean_target = 0.05 * speed_x / 6.5
+	_lean = lerpf(_lean, lean_target, 1.0 - exp(-12.0 * delta))
+	queue_redraw()
+
+
+func on_landed(impact_speed: float) -> void:
+	_squash = clampf(impact_speed / 26.0, 0.08, 0.35)
+
+
+func on_jumped() -> void:
+	_squash = -0.16
+
+
+func _draw() -> void:
+	var sy := 1.0 - _squash
+	var sx := 1.0 + _squash * 0.6
+	draw_set_transform(Vector2.ZERO, _lean, Vector2(sx, sy))
+	var f := float(facing)
+	var hip := Vector2(0, -62)
+	var shoulder := Vector2(3.0 * f, -106)
+	var crouch := 0.0
+	if mode == PlayerSim.Mode.SLIDE:
+		crouch = 22.0
+	hip.y += crouch
+	shoulder.y += crouch
+
+	# Legs.
+	var foot_a := Vector2(-8, 0)
+	var foot_b := Vector2(8, 0)
+	match mode:
+		PlayerSim.Mode.GROUND:
+			var amount := clampf(absf(speed_x) / 6.5, 0.0, 1.0)
+			foot_a = Vector2(sin(_stride) * 20.0 * amount * f - 7.0 * (1.0 - amount), -maxf(0.0, cos(_stride)) * 14.0 * amount)
+			foot_b = Vector2(-sin(_stride) * 20.0 * amount * f + 7.0 * (1.0 - amount), -maxf(0.0, -cos(_stride)) * 14.0 * amount)
+		PlayerSim.Mode.AIR:
+			var tuck := clampf(speed_y / 12.0, -1.0, 1.0)
+			foot_a = Vector2(-12.0 * f, -10.0 - 10.0 * tuck)
+			foot_b = Vector2(10.0 * f, -2.0 + 8.0 * tuck)
+		PlayerSim.Mode.SLIDE:
+			foot_a = Vector2(26.0 * f, 0)
+			foot_b = Vector2(14.0 * f, -3)
+		PlayerSim.Mode.MANTLE:
+			foot_a = Vector2(-6.0 * f, -4.0 - 18.0 * mantle)
+			foot_b = Vector2(8.0 * f, -22.0 * mantle)
+	_limb(hip + Vector2(-5, 0), foot_a, 11.0, COL_TROUSERS, 1.0 * f)
+	_limb(hip + Vector2(5, 0), foot_b, 11.0, COL_TROUSERS, 1.0 * f)
+	draw_circle(foot_a + Vector2(3.0 * f, -4), 7.0, COL_BOOT)
+	draw_circle(foot_b + Vector2(3.0 * f, -4), 7.0, COL_BOOT)
+
+	# Pack, back arm, torso.
+	draw_rect(Rect2(Vector2(-21.0 * f - (0.0 if f < 0 else 12.0) + 6.0 * f, shoulder.y + 2), Vector2(12, 36)), COL_PACK)
+	var torso := PackedVector2Array([
+		shoulder + Vector2(-15, -6), shoulder + Vector2(13, -6),
+		hip + Vector2(13, 4), hip + Vector2(-13, 4),
+	])
+	draw_colored_polygon(torso, COL_JACKET)
+	draw_line(hip + Vector2(-13, -6), hip + Vector2(13, -6), COL_JACKET_DARK, 5.0)
+
+	# Head, helmet and its lamp.
+	var head := shoulder + Vector2(1.0 * f, -22)
+	draw_circle(head, 13.0, COL_SKIN)
+	draw_arc(head + Vector2(0, -2), 13.5, PI, TAU, 16, COL_HELMET, 9.0)
+	draw_line(head + Vector2(-17, -3), head + Vector2(17, -3), COL_HELMET, 4.0)
+	draw_circle(head + Vector2(13.0 * f, -9), 4.5, COL_LAMP)
+
+	# Front arm and pickaxe, aimed with the mouse.
+	var angle := aim_angle
+	var raise := 0.45
+	if swing >= 0.0:
+		var p := swing * swing * (3.0 - 2.0 * swing)
+		raise = lerpf(1.25, -0.9, p)
+	if mode == PlayerSim.Mode.MANTLE:
+		angle = PI * 0.5
+		raise = 0.0
+	var side := 1.0 if cos(aim_angle) >= 0.0 else -1.0
+	var arm_angle := angle + raise * side
+	var arm_dir := Vector2(cos(arm_angle), -sin(arm_angle))
+	var hand := shoulder + arm_dir * 30.0
+	_limb(shoulder, hand, 9.0, COL_JACKET_DARK, -side)
+	draw_circle(hand, 5.5, COL_SKIN)
+	var tip := hand + arm_dir * 46.0
+	draw_line(hand - arm_dir * 8.0, tip, COL_HANDLE, 5.0)
+	var across := Vector2(-arm_dir.y, arm_dir.x) * side
+	var pick := PackedVector2Array([
+		tip - across * 22.0 - arm_dir * 9.0, tip - across * 9.0 + arm_dir * 1.0,
+		tip + arm_dir * 3.0, tip + across * 9.0 + arm_dir * 1.0, tip + across * 24.0 - arm_dir * 11.0,
+	])
+	draw_polyline(pick, COL_STEEL, 5.0)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## A two-segment limb with a bent joint.
+func _limb(from: Vector2, to: Vector2, width: float, color: Color, bend: float) -> void:
+	var mid := (from + to) * 0.5
+	var span := to - from
+	var normal := Vector2(-span.y, span.x).normalized()
+	var slack := maxf(0.0, 62.0 - span.length()) * 0.45
+	var knee := mid + normal * slack * bend
+	draw_polyline(PackedVector2Array([from, knee, to]), color, width)
+	draw_circle(knee, width * 0.5, color)

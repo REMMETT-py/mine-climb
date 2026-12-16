@@ -12,14 +12,15 @@ config_version=5
 
 config/name="Mine Climb"
 config/description="A 2D precision-climbing game. You fell to the bottom of the deepest cave on Earth. The only way out is up."
-config/version="0.0.1"
-run/main_scene="res://scenes/boot/build_check.tscn"
+config/version="0.1.0"
+run/main_scene="res://scenes/play/playground.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
 [autoload]
 
 Loc="*res://src/core/loc.gd"
+Controls="*res://src/core/controls.gd"
 DevShot="*res://src/dev/dev_shot.gd"
 
 [display]

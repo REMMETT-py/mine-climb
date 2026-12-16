@@ -1,0 +1,16 @@
+{
+  "level": "res://data/playground.json",
+  "commands": [
+    ["R", "x>=", 5.7], ["RJ", "landed"],
+    ["R", "x>=", 10.7], ["RJ", "landed"],
+    ["R", "x>=", 17.6], ["RJ", "landed"],
+    ["R", "x>=", 24.9], ["RJ", "landed"],
+    ["RU", "mode", "MANTLE"], ["RU", "mode", "GROUND"],
+    ["R", "x>=", 38.0], ["RJU", "mode", "MANTLE"], ["U", "mode", "GROUND"],
+    ["L", "x<=", 38.6], ["LJ", "landed"],
+    ["L", "x<=", 22.5], ["LD", "x<=", 15.5], ["LDJ", "steps", 30], ["LJ", "landed"],
+    ["L", "x<=", 6.6], ["LJ", "landed"],
+    ["L", "x<=", 3.6], ["LJU", "mode", "MANTLE"], ["U", "mode", "GROUND"],
+    ["", "steps", 60]
+  ]
+}

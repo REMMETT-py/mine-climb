@@ -1,0 +1,376 @@
+extends Node2D
+## Milestone 1.1: the movement test shaft. A small course that exercises every
+## basic move (run, jump, short hop, gaps, mantle, slide) on the deterministic
+## simulation. Not game content: it exists so the feel can be judged and tuned.
+
+const LEVEL_PATH := "res://data/playground.json"
+const FEEL_PATH := "res://data/feel.tres"
+const COL_TEXT := Color(0.97, 0.93, 0.86)
+const COL_SIGN := Color(1.0, 0.86, 0.66, 0.92)
+
+var world: SimWorld
+var sim: PlayerSim
+var level: Dictionary = {}
+
+var _clock := SimClock.new()
+var _prev_x := 0.0
+var _prev_y := 0.0
+var _miner: MinerView
+var _camera: Camera2D
+var _dust: CPUParticles2D
+var _signs: Array[Label] = []
+var _sign_keys: PackedStringArray = []
+var _hud_version: Label
+var _hud_stats: Label
+var _hud_keys: Label
+var _stats_timer := 0.0
+var _forced_input := -1
+
+
+func _ready() -> void:
+	level = _load_level(LEVEL_PATH)
+	world = SimWorld.from_dict(level)
+	sim = PlayerSim.new(load(FEEL_PATH) as Feel, world)
+	_build_backdrop()
+	var rocks := LevelView.new()
+	add_child(rocks)
+	rocks.build(world)
+	_build_signs()
+	_build_miner()
+	_build_camera()
+	_build_hud()
+	_respawn()
+	_read_dev_args()
+	Loc.language_changed.connect(func(_code: String) -> void: _refresh_text())
+	_refresh_text()
+
+
+static func _load_level(path: String) -> Dictionary:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if typeof(parsed) != TYPE_DICTIONARY:
+		push_error("Playground: cannot read %s" % path)
+		return {}
+	return parsed
+
+
+func _respawn() -> void:
+	var spawn: Array = level.get("spawn", [0.0, 0.0])
+	sim.place(float(spawn[0]), float(spawn[1]))
+	_prev_x = sim.x
+	_prev_y = sim.y
+	if _camera != null:
+		_camera.position = _camera_target(_to_screen(sim.x, sim.y))
+
+
+func _process(delta: float) -> void:
+	if Input.is_action_just_pressed("recall"):
+		_respawn()
+	var steps := _clock.advance(delta)
+	if steps > 0:
+		var input := Controls.sample() if _forced_input < 0 else _forced_input
+		var aim := _aim_units()
+		for _i in steps:
+			_prev_x = sim.x
+			_prev_y = sim.y
+			sim.step(input, aim)
+			if sim.ev_landed:
+				_miner.on_landed(sim.ev_land_speed)
+				if sim.ev_land_speed > 5.0:
+					_puff()
+			if sim.ev_jumped:
+				_miner.on_jumped()
+				_puff()
+	_draw_frame(delta)
+	_stats_timer -= delta
+	if _stats_timer <= 0.0:
+		_stats_timer = 0.2
+		_refresh_stats()
+
+
+func _draw_frame(delta: float) -> void:
+	var a := _clock.alpha()
+	var x := lerpf(_prev_x, sim.x, a)
+	var y := lerpf(_prev_y, sim.y, a)
+	var before := _miner.position.x
+	# On a slope the collision box rests on its uphill corner; draw the feet on the rock.
+	var sink := sim.feel.half_width * absf(sim.ground_slope())
+	_miner.position = _to_screen(x, y - sink)
+	_miner.facing = sim.facing
+	_miner.mode = sim.mode
+	_miner.speed_x = sim.vx
+	_miner.speed_y = sim.vy
+	_miner.slope = sim.ground_slope()
+	_miner.swing = sim.swing_progress()
+	_miner.mantle = sim.mantle_progress()
+	var aim := sim.swing_aim if sim.swing_left > 0 else sim.aim
+	_miner.aim_angle = TAU * float(aim) / float(Sim.AIM_UNITS)
+	_miner.advance(delta, Units.to_m(absf(_miner.position.x - before)))
+	var target := _camera_target(_miner.position)
+	_camera.position = _camera.position.lerp(target, 1.0 - exp(-7.0 * delta))
+
+
+func _camera_target(miner_px: Vector2) -> Vector2:
+	return miner_px + Vector2(0.0, -Units.m(2.2))
+
+
+func _aim_units() -> int:
+	var mouse := get_global_mouse_position()
+	var root := get_tree().root
+	if root.has_meta("dev_mouse"):
+		mouse = get_viewport().get_canvas_transform().affine_inverse() * (root.get_meta("dev_mouse") as Vector2)
+	var shoulder := _to_screen(sim.x, sim.y + 1.3)
+	var angle := atan2(-(mouse.y - shoulder.y), mouse.x - shoulder.x)
+	return int(round(angle / TAU * Sim.AIM_UNITS)) & (Sim.AIM_UNITS - 1)
+
+
+static func _to_screen(x: float, y: float) -> Vector2:
+	return Vector2(Units.m(x), -Units.m(y))
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		match event.keycode:
+			KEY_ESCAPE:
+				get_tree().quit()
+			KEY_L:
+				Loc.set_language(Loc.next_language())
+			KEY_F11:
+				var window := get_window()
+				window.mode = Window.MODE_WINDOWED if window.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
+
+
+# ------------------------------------------------------------------ building
+
+func _build_backdrop() -> void:
+	var sky := CanvasLayer.new()
+	sky.layer = -10
+	add_child(sky)
+	var haze := Polygon2D.new()
+	var view := Vector2(Units.VIEW_W_PX, Units.VIEW_H_PX)
+	haze.polygon = PackedVector2Array([Vector2.ZERO, Vector2(view.x, 0), view, Vector2(0, view.y)])
+	haze.vertex_colors = PackedColorArray([
+		Color(0.05, 0.045, 0.075), Color(0.05, 0.045, 0.075),
+		Color(0.3, 0.13, 0.09), Color(0.3, 0.13, 0.09),
+	])
+	sky.add_child(haze)
+
+	var modulate := CanvasModulate.new()
+	modulate.color = Color(0.6, 0.55, 0.64)
+	add_child(modulate)
+
+	# Far wall: slow-moving strata and faint heartglass threads. Lower contrast
+	# and saturation than anything you can stand on.
+	var far := Parallax2D.new()
+	far.scroll_scale = Vector2(0.45, 0.45)
+	far.z_index = -5
+	add_child(far)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1101   # visual only, fixed so every machine draws the same wall
+	for i in 16:
+		var band := Polygon2D.new()
+		var y := -1900.0 + i * 190.0 + rng.randf_range(-40.0, 40.0)
+		var points := PackedVector2Array()
+		var lower := PackedVector2Array()
+		for k in 15:
+			var px := -700.0 + k * 300.0
+			points.append(Vector2(px, y + rng.randf_range(-36.0, 36.0)))
+			lower.append(Vector2(px, y + 120.0 + rng.randf_range(-36.0, 36.0)))
+		lower.reverse()
+		points.append_array(lower)
+		band.polygon = points
+		var shade := rng.randf_range(0.0, 0.035)
+		band.color = Color(0.12 + shade, 0.095 + shade, 0.135 + shade)
+		band.light_mask = 0
+		far.add_child(band)
+	for i in 7:
+		var thread := Line2D.new()
+		var px := -300.0 + i * 520.0 + rng.randf_range(-120.0, 120.0)
+		var pts := PackedVector2Array()
+		var py := 700.0
+		while py > -2000.0:
+			pts.append(Vector2(px, py))
+			px += rng.randf_range(-70.0, 70.0)
+			py -= rng.randf_range(90.0, 180.0)
+		thread.points = pts
+		thread.width = 3.0
+		thread.default_color = Color(1.0, 0.62, 0.3, 0.28)
+		thread.joint_mode = Line2D.LINE_JOINT_ROUND
+		thread.light_mask = 0
+		thread.material = _unshaded()
+		far.add_child(thread)
+
+	var bounds: Array = level.get("bounds", [0.0, 0.0, 40.0, 16.0])
+	var embers := CPUParticles2D.new()
+	embers.position = Vector2(Units.m((float(bounds[0]) + float(bounds[2])) * 0.5), 0.0)
+	embers.amount = 60
+	embers.lifetime = 12.0
+	embers.preprocess = 12.0
+	embers.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	embers.emission_rect_extents = Vector2(Units.m(float(bounds[2]) - float(bounds[0])) * 0.5, 4.0)
+	embers.direction = Vector2.UP
+	embers.spread = 10.0
+	embers.gravity = Vector2.ZERO
+	embers.initial_velocity_min = 30.0
+	embers.initial_velocity_max = 90.0
+	embers.scale_amount_min = 2.0
+	embers.scale_amount_max = 4.0
+	embers.color = Color(1.0, 0.62, 0.3, 0.7)
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1, 1, 1, 0.0))
+	fade.add_point(0.12, Color(1, 1, 1, 1.0))
+	fade.set_color(fade.get_point_count() - 1, Color(1, 1, 1, 0.0))
+	embers.color_ramp = fade
+	embers.material = _unshaded()
+	embers.z_index = -1
+	add_child(embers)
+
+
+func _build_signs() -> void:
+	for entry: Dictionary in level.get("signs", []):
+		var label := Label.new()
+		var at: Array = entry["at"]
+		label.size = Vector2(1400, 44)
+		label.position = _to_screen(float(at[0]), float(at[1])) - Vector2(700, 22)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.add_theme_font_size_override("font_size", 30)
+		label.add_theme_color_override("font_color", COL_SIGN)
+		label.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.05, 0.9))
+		label.add_theme_constant_override("outline_size", 8)
+		label.material = _unshaded()
+		label.z_index = 5
+		add_child(label)
+		_signs.append(label)
+		_sign_keys.append(str(entry["key"]))
+
+
+func _build_miner() -> void:
+	_dust = CPUParticles2D.new()
+	_dust.emitting = false
+	_dust.one_shot = true
+	_dust.amount = 10
+	_dust.lifetime = 0.45
+	_dust.explosiveness = 1.0
+	_dust.direction = Vector2.UP
+	_dust.spread = 80.0
+	_dust.gravity = Vector2(0, 240)
+	_dust.initial_velocity_min = 50.0
+	_dust.initial_velocity_max = 130.0
+	_dust.scale_amount_min = 3.0
+	_dust.scale_amount_max = 6.0
+	_dust.color = Color(0.75, 0.62, 0.55, 0.6)
+	var fade := Gradient.new()
+	fade.set_color(fade.get_point_count() - 1, Color(1, 1, 1, 0.0))
+	_dust.color_ramp = fade
+	add_child(_dust)
+
+	_miner = MinerView.new()
+	_miner.z_index = 2
+	add_child(_miner)
+	var lamp := PointLight2D.new()
+	lamp.texture = _radial_texture(512)
+	lamp.texture_scale = 2.6
+	lamp.color = Color(1.0, 0.82, 0.58)
+	lamp.energy = 1.0
+	lamp.position = Vector2(0, -Units.m(1.4))
+	_miner.add_child(lamp)
+
+
+func _build_camera() -> void:
+	_camera = Camera2D.new()
+	var bounds: Array = level.get("bounds", [0.0, 0.0, 40.0, 16.0])
+	_camera.limit_left = int(Units.m(float(bounds[0]) - 1.5))
+	_camera.limit_right = int(Units.m(float(bounds[2]) + 1.5))
+	_camera.limit_bottom = int(Units.m(1.4 - float(bounds[1])))
+	_camera.limit_top = int(-Units.m(float(bounds[3]) + 1.5))
+	add_child(_camera)
+	_camera.make_current()
+
+
+func _build_hud() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	_hud_version = _hud_label(layer, Vector2(28, 20), HORIZONTAL_ALIGNMENT_LEFT, 24)
+	_hud_stats = _hud_label(layer, Vector2(28, 20), HORIZONTAL_ALIGNMENT_RIGHT, 24)
+	_hud_keys = _hud_label(layer, Vector2(28, Units.VIEW_H_PX - 56), HORIZONTAL_ALIGNMENT_CENTER, 22)
+
+
+func _hud_label(parent: Node, at: Vector2, align: HorizontalAlignment, font_size: int) -> Label:
+	var label := Label.new()
+	label.position = at
+	label.size = Vector2(Units.VIEW_W_PX - at.x * 2.0, 0.0)
+	label.horizontal_alignment = align
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", COL_TEXT)
+	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.75))
+	label.add_theme_constant_override("outline_size", 6)
+	parent.add_child(label)
+	return label
+
+
+func _refresh_text() -> void:
+	var keys := {
+		"left": Controls.key_label("move_left"),
+		"right": Controls.key_label("move_right"),
+		"up": Controls.key_label("move_up"),
+		"down": Controls.key_label("move_down"),
+		"jump": Controls.key_label("jump"),
+		"recall": Controls.key_label("recall"),
+	}
+	for i in _signs.size():
+		_signs[i].text = tr(_sign_keys[i]).format(keys)
+	_hud_version.text = tr("PG_HUD_VERSION").format({
+		"version": ProjectSettings.get_setting("application/config/version", "dev"),
+	})
+	_hud_keys.text = tr("PG_HUD_KEYS").format(keys)
+	_refresh_stats()
+
+
+func _refresh_stats() -> void:
+	_hud_stats.text = tr("PG_HUD_STATS").format({
+		"speed": "%.1f" % absf(sim.vx),
+		"height": "%.1f" % sim.y,
+		"fps": int(Engine.get_frames_per_second()),
+	})
+
+
+func _puff() -> void:
+	_dust.position = _to_screen(sim.x, sim.y)
+	_dust.restart()
+
+
+## Development builds only: hold inputs or start somewhere else, for automated screenshots.
+##   -- --pg-at=20,3 --pg-input=18
+func _read_dev_args() -> void:
+	if not OS.is_debug_build():
+		return
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--pg-at="):
+			var parts := arg.trim_prefix("--pg-at=").split(",")
+			if parts.size() == 2:
+				sim.place(float(parts[0]), float(parts[1]))
+				_prev_x = sim.x
+				_prev_y = sim.y
+				_camera.position = _camera_target(_to_screen(sim.x, sim.y))
+		elif arg.begins_with("--pg-input="):
+			_forced_input = int(arg.trim_prefix("--pg-input="))
+
+
+static func _unshaded() -> CanvasItemMaterial:
+	var material := CanvasItemMaterial.new()
+	material.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	return material
+
+
+static func _radial_texture(size: int) -> GradientTexture2D:
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color(1, 1, 1, 1))
+	gradient.add_point(0.5, Color(0.4, 0.4, 0.4, 1))
+	gradient.set_color(gradient.get_point_count() - 1, Color(0, 0, 0, 1))
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(1.0, 0.5)
+	texture.width = size
+	texture.height = size
+	return texture
