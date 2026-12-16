@@ -48,6 +48,11 @@ extends Resource
 
 @export_group("Pickaxe")
 @export var swing_time: float = 0.28
+@export var swing_impact: float = 0.5        ## share of the swing after which the pick lands
+@export var shoulder_height: float = 1.3
+@export var pick_reach: float = 1.3          ## shoulder to pick tip
+@export var pick_bite: float = 0.15          ## how far the tip sinks into rock
+@export var vein_margin: float = 0.2         ## forgiveness around a vein
 
 
 func ground_accel() -> float:

@@ -10,6 +10,10 @@ enum Mode { AIR, GROUND, SLIDE, MANTLE }
 
 const GROUND_NONE: int = -2
 const GROUND_BOX: int = -1   # values 0 and up are a ramp index
+const STRIKE_NONE: int = 0
+const STRIKE_AIR: int = 1
+const STRIKE_ROCK: int = 2
+const STRIKE_VEIN: int = 3
 
 var feel: Feel
 var world: SimWorld
@@ -37,6 +41,8 @@ var mantle_from_y: float = 0.0
 var mantle_to_x: float = 0.0
 var mantle_to_y: float = 0.0
 var mantle_side: int = 1
+var bucket: int = 0
+var veins_left := PackedInt32Array()   # hits still needed per vein; 0 = mined out
 
 # --- things that happened during the last step (for sound, dust, tests) ---
 var ev_jumped: bool = false
@@ -46,6 +52,11 @@ var ev_bonked: bool = false
 var ev_corner_corrected: bool = false
 var ev_mantle_started: bool = false
 var ev_swing_started: bool = false
+var ev_strike: int = STRIKE_NONE     # what the pick hit this step
+var ev_strike_x: float = 0.0
+var ev_strike_y: float = 0.0
+var ev_vein: int = -1                # which vein was struck
+var ev_vein_broken: bool = false
 
 # --- derived from feel once ---
 var _hw: float
@@ -59,6 +70,7 @@ var _cut_v: float
 var _coyote_steps: int
 var _buffer_steps: int
 var _swing_steps: int
+var _impact_left: int
 
 
 func _init(p_feel: Feel, p_world: SimWorld) -> void:
@@ -75,7 +87,17 @@ func _init(p_feel: Feel, p_world: SimWorld) -> void:
 	_coyote_steps = Sim.steps(feel.coyote_time)
 	_buffer_steps = Sim.steps(feel.jump_buffer_time)
 	_swing_steps = Sim.steps(feel.swing_time)
+	_impact_left = _swing_steps - int(round(_swing_steps * feel.swing_impact))
 	mantle_steps = Sim.steps(feel.mantle_time)
+	reset_progress()
+
+
+## Puts every vein back and empties the bucket.
+func reset_progress() -> void:
+	bucket = 0
+	veins_left.resize(world.vein_count())
+	for i in world.vein_count():
+		veins_left[i] = int(world.veins[i * SimWorld.VEIN_STRIDE + 3])
 
 
 func place(px: float, py: float) -> void:
@@ -118,6 +140,9 @@ func step(input: int, aim_units: int = 0) -> void:
 	ev_corner_corrected = false
 	ev_mantle_started = false
 	ev_swing_started = false
+	ev_strike = STRIKE_NONE
+	ev_vein = -1
+	ev_vein_broken = false
 	step_count += 1
 	aim = aim_units & (Sim.AIM_UNITS - 1)
 
@@ -126,6 +151,8 @@ func step(input: int, aim_units: int = 0) -> void:
 
 	if swing_left > 0:
 		swing_left -= 1
+		if swing_left == _impact_left:
+			_strike()
 	if (pressed & Sim.IN_SWING) != 0 and swing_left == 0 and mode != Mode.MANTLE:
 		swing_left = _swing_steps
 		swing_aim = aim
@@ -507,12 +534,60 @@ func _step_mantle() -> void:
 		mantle_step = 0
 
 
+# ---------------------------------------------------------------- pickaxe
+
+## The pick lands: along the aimed line from the shoulder, what does it meet?
+func _strike() -> void:
+	var sx := x
+	var sy := y + feel.shoulder_height
+	var dx := AimTable.cos_of(swing_aim)
+	var dy := AimTable.sin_of(swing_aim)
+	var reach := feel.pick_reach
+	var t_rock := world.segment_hits_box(sx, sy, sx + dx * reach, sy + dy * reach)
+	var length := reach
+	if t_rock <= 1.0:
+		length = minf(reach, t_rock * reach + feel.pick_bite)
+	# Nearest vein whose centre lies close enough to the swept line.
+	var best := -1
+	var best_along := INF
+	for i in world.vein_count():
+		if veins_left[i] <= 0:
+			continue
+		var o := i * SimWorld.VEIN_STRIDE
+		var rx := world.veins[o] - sx
+		var ry := world.veins[o + 1] - sy
+		var along := clampf(rx * dx + ry * dy, 0.0, length)
+		var ox := rx - dx * along
+		var oy := ry - dy * along
+		var limit := world.veins[o + 2] + feel.vein_margin
+		if ox * ox + oy * oy <= limit * limit and along < best_along:
+			best = i
+			best_along = along
+	if best >= 0:
+		veins_left[best] -= 1
+		ev_strike = STRIKE_VEIN
+		ev_vein = best
+		ev_strike_x = world.veins[best * SimWorld.VEIN_STRIDE]
+		ev_strike_y = world.veins[best * SimWorld.VEIN_STRIDE + 1]
+		if veins_left[best] == 0:
+			ev_vein_broken = true
+			bucket += int(world.veins[best * SimWorld.VEIN_STRIDE + 4])
+		return
+	ev_strike = STRIKE_ROCK if t_rock <= 1.0 else STRIKE_AIR
+	var tip := t_rock * reach if t_rock <= 1.0 else reach
+	ev_strike_x = sx + dx * tip
+	ev_strike_y = sy + dy * tip
+
+
 # ---------------------------------------------------------------- snapshots
 
 ## The full state as numbers, for determinism checks and (later) saves.
 func snapshot() -> PackedFloat64Array:
-	return PackedFloat64Array([
+	var state := PackedFloat64Array([
 		x, y, vx, vy, mode, ground, facing, step_count, coyote, buffer,
 		1.0 if can_cut_jump else 0.0, prev_input, aim, swing_left, swing_aim,
-		mantle_step, mantle_from_x, mantle_from_y, mantle_to_x, mantle_to_y, mantle_side,
+		mantle_step, mantle_from_x, mantle_from_y, mantle_to_x, mantle_to_y, mantle_side, bucket,
 	])
+	for left in veins_left:
+		state.append(left)
+	return state

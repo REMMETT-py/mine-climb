@@ -5,13 +5,17 @@ extends RefCounted
 ##   ramps: sloped floors, 4 numbers each: the walkable surface runs from
 ##          (x0, y0) to (x1, y1) with x0 < x1. A ramp is only a surface seen
 ##          from above: level data must back it with boxes (docs/DATA-FORMATS.md).
+##   veins: things the pickaxe can mine, 5 numbers each: x, y, radius, hits
+##          needed, minerals given. Never solid, never required for progress.
 
 const EPS: float = 1e-9
+const VEIN_STRIDE: int = 5
 
 var boxes := PackedFloat64Array()
 var ramps := PackedFloat64Array()
 ## Per ramp: slope (rise over run), tangent x, tangent y (unit, pointing +x).
 var ramp_info := PackedFloat64Array()
+var veins := PackedFloat64Array()
 
 
 func add_box(x0: float, y0: float, x1: float, y1: float) -> void:
@@ -25,6 +29,47 @@ func add_ramp(x0: float, y0: float, x1: float, y1: float) -> void:
 	var slope := (y1 - y0) / (x1 - x0)
 	var length := sqrt(1.0 + slope * slope)   # load time only, never inside a step
 	ramp_info.append_array(PackedFloat64Array([slope, 1.0 / length, slope / length]))
+
+
+func add_vein(x: float, y: float, radius: float, hits: int, value: int) -> void:
+	veins.append_array(PackedFloat64Array([x, y, radius, hits, value]))
+
+
+func vein_count() -> int:
+	return veins.size() / VEIN_STRIDE
+
+
+## How far along the segment a -> b the first box is struck: 0 to 1, or 2.0 if
+## the segment reaches b without touching rock. Arithmetic only.
+func segment_hits_box(ax: float, ay: float, bx: float, by: float) -> float:
+	var best := 2.0
+	var dx := bx - ax
+	var dy := by - ay
+	var i := 0
+	var n := boxes.size()
+	while i < n:
+		var t0 := 0.0
+		var t1 := 1.0
+		var hit := true
+		if dx == 0.0:
+			hit = ax > boxes[i] and ax < boxes[i + 2]
+		else:
+			var ta := (boxes[i] - ax) / dx
+			var tb := (boxes[i + 2] - ax) / dx
+			t0 = maxf(t0, minf(ta, tb))
+			t1 = minf(t1, maxf(ta, tb))
+		if hit:
+			if dy == 0.0:
+				hit = ay > boxes[i + 1] and ay < boxes[i + 3]
+			else:
+				var tc := (boxes[i + 1] - ay) / dy
+				var td := (boxes[i + 3] - ay) / dy
+				t0 = maxf(t0, minf(tc, td))
+				t1 = minf(t1, maxf(tc, td))
+		if hit and t0 <= t1 and t0 < best:
+			best = t0
+		i += 4
+	return best
 
 
 func box_count() -> int:
@@ -67,4 +112,6 @@ static func from_dict(data: Dictionary) -> SimWorld:
 		world.add_box(float(b[0]), float(b[1]), float(b[2]), float(b[3]))
 	for r in data.get("ramps", []):
 		world.add_ramp(float(r[0]), float(r[1]), float(r[2]), float(r[3]))
+	for v: Dictionary in data.get("veins", []):
+		world.add_vein(float(v["at"][0]), float(v["at"][1]), float(v.get("r", 0.35)), int(v.get("hits", 2)), int(v.get("value", 1)))
 	return world
