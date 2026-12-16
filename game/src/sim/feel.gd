@@ -1,0 +1,78 @@
+class_name Feel
+extends Resource
+## Every movement feel value in one place (bible section 4, GDD section 3).
+## The game loads res://data/feel.tres; tuning means changing numbers there.
+## Distances in metres, times in seconds, speeds in metres per second.
+
+@export_group("Body")
+@export var half_width: float = 0.28
+@export var height: float = 1.6
+
+@export_group("Running")
+@export var run_speed: float = 6.5
+@export var ground_accel_time: float = 0.22   ## standstill to top speed
+@export var ground_decel_time: float = 0.16   ## top speed to standstill
+@export var overspeed_decel: float = 10.0     ## how fast speed above top speed bleeds off on the ground
+@export var step_up: float = 0.15             ## kerbs this low are walked over
+
+@export_group("Air")
+@export var air_control: float = 0.65         ## share of ground acceleration available in the air
+@export var air_idle_decel: float = 6.0       ## slowing down in the air with no key held
+@export var air_overspeed_decel: float = 1.5  ## momentum above top speed fades slowly in the air
+@export var terminal_speed: float = 26.0
+
+@export_group("Jump")
+@export var jump_height: float = 2.3
+@export var jump_apex_time: float = 0.38
+@export var short_hop_height: float = 0.9
+@export var fall_gravity_factor: float = 1.5
+@export var coyote_time: float = 0.10
+@export var jump_buffer_time: float = 0.12
+@export var corner_correction: float = 0.25
+
+@export_group("Mantle")
+@export var mantle_reach_min: float = 0.9     ## ledge top at least this far above the feet
+@export var mantle_reach_max: float = 1.9     ## and at most this far (hands plus 0.5 m)
+@export var mantle_wall_gap: float = 0.08
+@export var mantle_time: float = 0.42
+@export var mantle_inset: float = 0.3
+
+@export_group("Slopes and sliding")
+@export var max_walk_slope: float = 1.2       ## rise over run; steeper always slides
+@export var slide_gravity: float = 22.0
+@export var slide_friction: float = 2.5
+@export var slide_max_speed: float = 15.0
+@export var flat_slide_decel: float = 5.0
+@export var flat_slide_min_speed: float = 2.0
+@export var ground_snap: float = 0.3
+
+@export_group("Pickaxe")
+@export var swing_time: float = 0.28
+
+
+func ground_accel() -> float:
+	return run_speed / ground_accel_time
+
+
+func ground_decel() -> float:
+	return run_speed / ground_decel_time
+
+
+## Launch speed that reaches jump_height in jump_apex_time.
+func jump_speed() -> float:
+	return 2.0 * jump_height / jump_apex_time
+
+
+func rise_gravity() -> float:
+	return jump_speed() / jump_apex_time
+
+
+func fall_gravity() -> float:
+	return rise_gravity() * fall_gravity_factor
+
+
+## Upward speed left after releasing the jump key early, chosen so that the
+## shortest possible tap still rises short_hop_height.
+func jump_cut_speed() -> float:
+	var first_step := jump_speed() * Sim.DT
+	return sqrt(2.0 * rise_gravity() * maxf(short_hop_height - first_step, 0.05))
