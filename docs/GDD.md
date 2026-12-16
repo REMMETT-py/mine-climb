@@ -41,12 +41,13 @@ These are the first values to build and test, not final numbers. All live in one
 | Full jump height | 2.3 m, apex reached in 0.38 s | Clears a 2 m step with margin |
 | Short hop | 0.9 m (release Space early) | Variable height |
 | Rising / falling gravity | 31.9 / 47.8 m/s² (falls 1.5x faster than rises) | Snappy, not floaty; the first thing to ask Ruben about |
-| Standing jump length | about 3.0 m | |
+| Standing jump length | about 3.45 m (measured in 0.1.0) | |
 | Running jump length | about 4.5 m on the flat | The reference gap of the whole game |
 | Coyote time / jump buffer | 0.10 s / 0.12 s | Forgiving edges without mushiness |
 | Corner correction | up to 0.25 m | Head-bumps slide round a corner instead of killing the jump |
 | Terminal fall speed | 26 m/s | A 100 m fall takes about 5 s: long enough to feel, to steer and to see below |
-| Mantle | Hold W at an edge within 0.5 m of the hands | |
+| Mantle | Hold W beside an edge whose top is 0.9 to 1.9 m above the feet (hands plus 0.5 m), within 0.3 m sideways; takes 0.42 s. Works from the ground or mid-jump, so jump plus mantle climbs about 3.6 m | |
+| Slide | Hold S on a slope: 22 m/s² along the slope, top speed 15 m/s, keeps going on the flat while S is held. Slopes steeper than about 50° always slide | A slide jump flies about 6.5 m against 4.5 m for a running jump |
 
 **Fall bands (deterministic, tunable):** under 6 m/s at contact: land, scrape or slide, no bounce. 6 to 14 m/s: a soft deflection that keeps at most 20 % of the speed. Over 14 m/s on a hard surface: a mirrored ricochet with restitution rising from 0.25 to a cap of 0.45. At most 3 significant bounces per fall, each with net downward energy, never above the fall's start. Soft surfaces absorb at any speed.
 

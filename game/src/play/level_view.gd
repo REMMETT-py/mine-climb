@@ -4,8 +4,8 @@ extends Node2D
 ## so it reads against the darker, flatter background (bible, readability).
 ## Test-shaft look only; the real art direction is chosen in milestone 1.6.
 
-const COL_ROCK_TOP := Color(0.36, 0.27, 0.31)
-const COL_ROCK_DEEP := Color(0.17, 0.125, 0.165)
+const COL_ROCK_TOP := Color(0.47, 0.36, 0.4)
+const COL_ROCK_DEEP := Color(0.21, 0.155, 0.205)
 const COL_RIM := Color(0.96, 0.66, 0.4)
 const COL_SIDE := Color(0.52, 0.38, 0.36)
 

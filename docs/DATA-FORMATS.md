@@ -51,10 +51,25 @@ Flat objects: `"UPPER_SNAKE_KEY": "text with {placeholders}"`. Same keys and pla
 ### `tools/ci/godot_version.env`
 The pinned engine version and the official SHA-512 checksums of the editor and the export templates.
 
-## Planned
+### Feel config: `game/data/feel.tres` (since 0.1.0)
+One Godot resource (`Feel`, `game/src/sim/feel.gd`) holding every movement value in `GDD.md` section 3. The file lists only values that differ from the defaults in the script; nothing else in the code holds a feel number. Later milestones add fall bands, ricochets and hook values to the same resource.
 
-### Feel config: `game/data/feel.tres` (Phase 1)
-One Godot resource holding every movement value in `GDD.md` section 3: speeds, accelerations, gravities, jump velocity, coyote and buffer times, corner correction, air control, terminal speed, fall bands, ricochet restitution curve, hook pump strength, release momentum, climb speed. Nothing else in the code holds a feel number.
+### Collision level: `game/data/playground.json` (since 0.1.0; the test shaft only)
+```
+{ version 1, name, bounds [x0, y0, x1, y1], spawn [x, y], finish [x0, y0, x1, y1],
+  boxes [[x0, y0, x1, y1]...],      axis-aligned rock, metres, y up
+  ramps [[x0, y0, x1, y1]...],      sloped floors: the walkable line from (x0, y0) to (x1, y1), x0 < x1
+  signs [{ at [x, y], key "PG_SIGN_..." }] }   hint text, bottom centre of the text, translation key
+```
+A ramp is only a surface seen from above. Its tall end must be closed by boxes, so nobody can get inside it (tested). The real world chunks (below) will carry the same two primitives plus materials and prefabs.
+
+### Replays: `game/data/replays/<name>.json` (since 0.1.0)
+```
+{ version 1, hz 120, spawn [x, y], runs [[count, keys, aim]...] }
+```
+One input record per simulation step, run-length encoded. `keys` is a bit field (1 left, 2 right, 4 up, 8 down, 16 jump, 32 swing, 64 context action); `aim` is the mouse angle from the miner's shoulder in 1/1024 of a turn, 0 = right, counter-clockwise. `<name>.sha256` beside it is the fingerprint of every position the replay produces; a test fails if movement changes without the fingerprint being updated in the same commit. Replays are authored with `tools/dev/author_replay.gd` from a short "hold these keys until..." script (`tools/dev/*.commands.json`). Per-obstacle replays (Phase 4) add the obstacle id and an expected end position.
+
+## Planned
 
 ### Materials: `game/data/materials.json` (Phase 1)
 ```
@@ -75,14 +90,6 @@ The world is cut into chunks of 54 m of height (four screens) for streaming. A c
   checkpoint { at [x, y] } | null }
 ```
 Moving prefabs are pure functions of the simulation step count plus `phase_steps`, never of when the player arrived. The layout hash of an obstacle is the SHA-256 of its solids and prefabs after rounding coordinates to the centimetre and sorting.
-
-### Replays: `game/data/replays/<obstacle id>.json` (Phase 1 format, Phase 4 content)
-```
-{ format 1, build "0.4.0", feel_hash, start { x_m, y_m, vx, vy, state }, steps_per_second 120,
-  inputs  "run-length encoded steps: held-key bitmask, aim angle 0..1023, click edges",
-  expect  { end_x_m, end_y_m, at_step, checksum of every 120th position } }
-```
-The replay bot replays each file and compares the checksums. Any physics change re-runs all of them in CI.
 
 ### Flags: stored in the database and rendered identically on every client (Phase 2)
 ```

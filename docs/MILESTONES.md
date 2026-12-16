@@ -2,7 +2,7 @@
 
 Phases come from the design bible, section 13. Each milestone has acceptance tests; "auto" means a test or validator proves it on every change, "Ruben" means only he can judge it. A milestone is done when every line is true and the changelog says so.
 
-**Current position: Phase 0 complete except for Ruben's items. Phase 1 starting.**
+**Current position: Phase 1. Milestone 1.1 built and with Ruben for a feel verdict (build 0.1.0). Next: 1.2 arms and pickaxe.**
 
 ## Phase 0: setup and plan
 
@@ -20,9 +20,11 @@ Phases come from the design bible, section 13. Each milestone has acceptance tes
 
 Risks: movement feel can only be judged by a human; determinism must hold across machines; the lighting must look good on the Compatibility renderer.
 
+**1.1 plan (done 16 Dec 2026).** A pure simulation layer (`game/src/sim/`) that knows nothing about the engine's nodes: feel values, collision world (boxes and ramps), the miner's step function, a frame clock and a replay format. On top of it a test shaft with one station per move, drawn in code, with hints in both languages. Proof: 27 feel tests, a scripted run that climbs the whole shaft, bit-identical 100 times and at 17, 30, 60, 144 and 240 rendered frames per second, including stuttering frames. Open risk: cross-machine identity is by construction (IEEE doubles, fixed order, no trigonometry in a step) and is proven on Linux here and on GitHub's machines; the Windows build's first real proof is the same test suite run inside a Windows export, planned for 1.9 with the dev tools.
+
 | Milestone | Acceptance |
 |---|---|
-| 1.1 Deterministic controller in a test playground: run, momentum, jump, short hop, coyote time, buffer, corner correction, mantle, slide | auto: unit tests for every feel value; a recorded replay reproduces bit-identical positions 100 times; results identical at 30, 60 and 144 rendered frames per second. **First build Ruben can play.** |
+| 1.1 Deterministic controller in a test playground: run, momentum, jump, short hop, coyote time, buffer, corner correction, mantle, slide | auto: unit tests for every feel value; a recorded replay reproduces bit-identical positions 100 times; results identical at 30, 60 and 144 rendered frames per second. **First build Ruben can play.** Status: auto tests all pass (49); build 0.1.0 with Ruben, feel verdict pending |
 | 1.2 Mouse-aimed arms and pickaxe, swing, mining a vein | auto: aim is part of the replay; Ruben: the arms feel alive |
 | 1.3 Hook: red ring, throw, pendulum, pump, chain climb, release, trajectory hint | auto: energy never increases without pumping; release arcs match the predicted arc; replays deterministic. Ruben: "did the hook feel fair?" |
 | 1.4 Materials system and fall physics: grip, slide, bounce, crumble; speed bands, ricochets, scrape, pick-catch | auto: ricochet rules (max 3 bounces, never above the start, none from short drops) hold over a sweep of thousands of simulated falls |

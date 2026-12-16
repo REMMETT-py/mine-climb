@@ -95,3 +95,23 @@ The repository is public and GitHub Actions now runs (first green run: commit 89
 - **Test builds** are exported in the workspace from the exact commit on `main` and attached in the project thread. This is the normal way Ruben gets a build during development.
 - **Every push to `main`** also exports all three platforms on GitHub's machines (proof the pipeline works there) and keeps the Windows file for 14 days on the run page.
 - **Public Releases** (the permanent link for other players) are started by the owner: on github.com, Actions, "Release build", "Run workflow", type the version. The workflow tests, exports, creates the tag and publishes. Steps are in `YOUR-TODO.md` when a build is worth publishing. This supersedes the "push a tag" route in D-016 for anything started from the workspace.
+
+## D-019 Collision model: boxes and ramps, miner as a box (16 Dec 2026)
+
+The simulation's world is made of two primitives in metres: axis-aligned boxes and ramps (a sloped floor line). The miner is a 0.56 x 1.6 m box. Movement is swept one axis at a time against the boxes, so nothing can be skipped through at any speed; a ramp supports the box at its uphill bottom corner, which is geometrically exact and gives smooth joins at both ends of a slope. Why not the engine's physics or arbitrary polygons: the brief requires exact replays, and this model needs only add, subtract, multiply, divide and compare on 64-bit numbers in a fixed order. Organic cave shapes are a drawing matter: art is laid over this simple collision, as in most precision platformers. Ceiling slopes and one-way ledges will be added as new primitives when a biome needs them.
+
+## D-020 Jump shape and variable height (16 Dec 2026)
+
+Jump speed and rising gravity are derived from two readable targets (height 2.3 m, time to the top 0.38 s) instead of being tuned directly; falling gravity is 1.5 times the rising one. Releasing Space early caps the upward speed, so the shortest tap rises 0.9 m and any hold in between gives a height in between. Positions are integrated with the average of old and new speed, which makes the height exact at any step rate.
+
+## D-021 Mantle and slide rules (16 Dec 2026)
+
+Mantle: hold W beside an edge whose top is 0.9 to 1.9 m above the feet and within 0.3 m sideways, with room to stand on top; a fixed 0.42 s move, from the ground or mid-air. Jump plus mantle therefore climbs about 3.6 m, which becomes a basic unit of level design. Slide: hold S on a slope; gravity along the slope with light friction, capped at 15 m/s; the speed carries onto flat ground while S is held and into a jump (about 6.5 m against 4.5 m for a running jump). Slopes steeper than about 50 degrees always slide. All values live in `feel.tres` and are first guesses until Ruben has played.
+
+## D-022 Keys are bound by position on the keyboard (16 Dec 2026)
+
+Actions are registered in code (`game/src/core/controls.gd`) with physical key positions, so the W A S D cluster is in the same place on a French AZERTY keyboard (where those keys are printed Z Q S D). On-screen hints ask the system what is printed on the player's keys and show that. Arrow keys work as well. Remapping and gamepad come with the settings menu.
+
+## D-023 Hints in the test shaft fade in near their station (16 Dec 2026)
+
+Text hints are shown only within a few metres of the place they describe, wrapped to a narrow column, so two hints are never readable at once and long French lines cannot collide. The real game teaches with level design first and short prompts second; this is the prompt mechanism.

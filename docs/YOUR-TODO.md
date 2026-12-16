@@ -4,16 +4,22 @@ Only things that need you. Everything else I do myself. Newest needs first. When
 
 ## Right now
 
-### 1. Try the build check (2 minutes)
-This is not the game. It is one screen that proves your PC can run what I build.
+### 1. Play the movement test and tell me how it feels (10 to 15 minutes)
+This is the first thing you can actually play: a small test shaft, not the game's content.
 
-1. Download the file I attached in the thread (`MineClimb-build-check-0.0.1.exe`), it is the same file.
-2. Open it. If a blue box says **Windows protected your PC**, click **More info**, then **Run anyway**. (It appears because the game is not signed with a paid certificate yet. That is normal for test builds.)
-3. Move the mouse: a warm lamp light should follow it smoothly.
-4. Press **L**: the text should switch between English and French. Press **F11** for full screen. Press **Esc** to quit.
-5. Tell me: did it open, and what number does it show before "frames per second"?
+1. Download `MineClimb-0.1.0-movement-test.exe` from the thread and open it. If a blue box says **Windows protected your PC**, click **More info**, then **Run anyway**.
+2. Press **F11** for full screen. Follow the hints on screen up to the top. **R** takes you back to the start. **L** switches language. **Esc** quits.
+3. Then answer these in your own words (one word each is fine):
+   - **Jump:** floaty, heavy, or right? Too high, too low?
+   - **Running:** does it start and stop too slowly (slippery), too sharply (stiff), or right? Fast enough?
+   - **In the air:** too much steering, too little, or right?
+   - **Short hop:** can you do a small jump on purpose by tapping?
+   - **Edges:** did a jump ever fail when you felt you pressed in time?
+   - **Pulling up a wall (W):** quick enough? Did it ever grab when you did not want it, or refuse when you did?
+   - **Slide (S):** fun? Fast enough? Was the slide jump over the gap clear?
+   - **Anything that annoyed you**, and the frames-per-second number at the top right.
 
-Nothing is installed. To remove it, delete the file.
+Nothing is installed. To remove it, delete the file. (The earlier build-check file is no longer needed.)
 
 ### 2. Read the story and tell me what to change (15 minutes)
 Open `docs/LORE.md` (attached in the thread). The first section lists five choices I made that I most want your opinion on. Say "approved", or tell me what to change in your own words.

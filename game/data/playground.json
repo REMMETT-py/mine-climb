@@ -25,45 +25,15 @@
     [17.0, 6.5, 22.0, 9.0]
   ],
   "signs": [
-    {
-      "at": [3.6, 3.1],
-      "key": "PG_SIGN_RUN"
-    },
-    {
-      "at": [3.6, 2.5],
-      "key": "PG_SIGN_AIM"
-    },
-    {
-      "at": [9.5, 4.3],
-      "key": "PG_SIGN_JUMP"
-    },
-    {
-      "at": [19.5, 4.4],
-      "key": "PG_SIGN_GAP"
-    },
-    {
-      "at": [27.0, 4.9],
-      "key": "PG_SIGN_LONG"
-    },
-    {
-      "at": [33.2, 4.4],
-      "key": "PG_SIGN_MANTLE"
-    },
-    {
-      "at": [35.4, 6.4],
-      "key": "PG_SIGN_LEDGE"
-    },
-    {
-      "at": [27.5, 11.0],
-      "key": "PG_SIGN_SLIDE"
-    },
-    {
-      "at": [8.6, 8.6],
-      "key": "PG_SIGN_CLIMB"
-    },
-    {
-      "at": [5.4, 13.6],
-      "key": "PG_SIGN_TOP"
-    }
+    {"at": [3.5, 3.9], "key": "PG_SIGN_RUN"},
+    {"at": [3.5, 2.8], "key": "PG_SIGN_AIM"},
+    {"at": [9.6, 3.4], "key": "PG_SIGN_JUMP"},
+    {"at": [19.5, 3.6], "key": "PG_SIGN_GAP"},
+    {"at": [27.0, 3.6], "key": "PG_SIGN_LONG"},
+    {"at": [32.0, 4.2], "key": "PG_SIGN_MANTLE"},
+    {"at": [35.2, 6.0], "key": "PG_SIGN_LEDGE"},
+    {"at": [27.0, 11.5], "key": "PG_SIGN_SLIDE"},
+    {"at": [7.6, 7.2], "key": "PG_SIGN_CLIMB"},
+    {"at": [6.2, 12.4], "key": "PG_SIGN_TOP"}
   ]
 }

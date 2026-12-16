@@ -2,6 +2,26 @@
 
 What exists, newest first. Written for a reader who was not here.
 
+## Phase 1, milestone 1.1: first playable (16 Dec 2026), build 0.1.0 "movement test"
+
+**You can play:** a small test shaft, about 12 m tall, with one station per basic move: run, jump and short hop, two gaps, pulling yourself up a wall, a higher wall, a slope to slide down and a slide jump, then a last climb. Hints appear near each station, in English or French, and show the keys as printed on your own keyboard. Falling never ends anything: you land lower and climb again. R returns to the start.
+
+**Built**
+- The miner's movement as its own exact simulation, 120 steps per second, separate from the picture: run with momentum, jump with variable height, coyote time, jump buffer, corner correction, mantle, slopes, sliding with momentum, kerbs, walls that can never be skipped through at any speed.
+- All feel values in one file (`game/data/feel.tres`).
+- A miner drawn in code with a mouse-aimed arm and a pickaxe swing (the swing does not hit anything yet: that is 1.2), a lamp light, dust on jumps and landings, a simple follow camera.
+- Input recording format and a tool that turns a short script into a recorded run.
+
+**Proven automatically (49 tests)**
+- Every feel number: top speed and the time to reach it, stopping time, jump height and time to the top, short hop height, jump lengths, terminal fall speed, the exact coyote and buffer windows, corner correction limit, mantle reach, slope walking, slide speed.
+- A recorded run climbs the whole shaft in 12.6 seconds, so the course is possible.
+- That run gives the same positions to the last bit 100 times in a row, at 17, 30, 60, 144 and 240 frames per second, and with stuttering frames.
+
+**Not tested yet**
+- How it feels. Only Ruben can judge that; the numbers are first guesses from `GDD.md`.
+- The Windows file on a real PC, the mouse aim with a real mouse, AZERTY key labels on a real French keyboard, a gamepad (not supported yet).
+- The camera is a simple follow; look-ahead, scout look and fall effects are milestone 1.5. Sound is 1.10. The look is a test look; three art options come in 1.6.
+
 ## Phase 0: setup and plan (16 Dec 2026), build 0.0.1 "build check"
 
 **You can run:** a single-screen "build check" for Windows (also Mac and Linux, untested on real machines). It shows the title, a cave drawn in code, a hook ring, and a lamp light that follows the mouse, in English or French. It proves the whole chain from code to a file on your PC, and that your PC handles the lighting. It is not the game.

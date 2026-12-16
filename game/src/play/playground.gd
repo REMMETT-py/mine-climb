@@ -7,6 +7,9 @@ const LEVEL_PATH := "res://data/playground.json"
 const FEEL_PATH := "res://data/feel.tres"
 const COL_TEXT := Color(0.97, 0.93, 0.86)
 const COL_SIGN := Color(1.0, 0.86, 0.66, 0.92)
+const SIGN_SIZE := Vector2(560, 150)
+const SIGN_NEAR_M := 5.5    # a hint is fully visible this close to it
+const SIGN_FAR_M := 9.5     # and gone beyond this, so only the local hint shows
 
 var world: SimWorld
 var sim: PlayerSim
@@ -107,6 +110,11 @@ func _draw_frame(delta: float) -> void:
 	_miner.advance(delta, Units.to_m(absf(_miner.position.x - before)))
 	var target := _camera_target(_miner.position)
 	_camera.position = _camera.position.lerp(target, 1.0 - exp(-7.0 * delta))
+	for label in _signs:
+		var anchor := label.position + Vector2(SIGN_SIZE.x * 0.5, SIGN_SIZE.y)
+		var distance := Units.to_m((anchor - (_miner.position + Vector2(0, -Units.m(1.0)))).length())
+		var shown := clampf((SIGN_FAR_M - distance) / (SIGN_FAR_M - SIGN_NEAR_M), 0.0, 1.0)
+		label.modulate.a = lerpf(label.modulate.a, shown, 1.0 - exp(-6.0 * delta))
 
 
 func _camera_target(miner_px: Vector2) -> Vector2:
@@ -155,7 +163,7 @@ func _build_backdrop() -> void:
 	sky.add_child(haze)
 
 	var modulate := CanvasModulate.new()
-	modulate.color = Color(0.6, 0.55, 0.64)
+	modulate.color = Color(0.74, 0.69, 0.78)
 	add_child(modulate)
 
 	# Far wall: slow-moving strata and faint heartglass threads. Lower contrast
@@ -229,10 +237,13 @@ func _build_signs() -> void:
 	for entry: Dictionary in level.get("signs", []):
 		var label := Label.new()
 		var at: Array = entry["at"]
-		label.size = Vector2(1400, 44)
-		label.position = _to_screen(float(at[0]), float(at[1])) - Vector2(700, 22)
+		# `at` is the bottom centre of the text; long lines wrap inside 7 m.
+		label.size = SIGN_SIZE
+		label.position = _to_screen(float(at[0]), float(at[1])) - Vector2(SIGN_SIZE.x * 0.5, SIGN_SIZE.y)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.add_theme_font_size_override("font_size", 30)
+		label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.add_theme_font_size_override("font_size", 28)
 		label.add_theme_color_override("font_color", COL_SIGN)
 		label.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.05, 0.9))
 		label.add_theme_constant_override("outline_size", 8)
