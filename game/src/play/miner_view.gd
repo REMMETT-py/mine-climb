@@ -24,6 +24,9 @@ var slope := 0.0
 var aim_angle := 0.0          # radians, 0 = right, counter-clockwise, y up
 var swing := -1.0             # 0..1 during a swing, -1 otherwise
 var rope := Vector2.ZERO      # while hooked: from the grip to the ring, in pixels
+var has_helmet := true        # the opening starts without gear
+var has_pick := true
+var has_pack := true
 
 const GRIP := Vector2(0, -120)   # where the hands hold on while hanging (1.5 m above the feet)
 
@@ -112,7 +115,8 @@ func _draw() -> void:
 	draw_circle(foot_b + Vector2(3.0 * f, -4), 7.0, COL_BOOT)
 
 	# Pack, back arm, torso.
-	draw_rect(Rect2(Vector2(-21.0 * f - (0.0 if f < 0 else 12.0) + 6.0 * f, shoulder.y + 2), Vector2(12, 36)), COL_PACK)
+	if has_pack:
+		draw_rect(Rect2(Vector2(-21.0 * f - (0.0 if f < 0 else 12.0) + 6.0 * f, shoulder.y + 2), Vector2(12, 36)), COL_PACK)
 	var torso := PackedVector2Array([
 		shoulder + Vector2(-15, -6), shoulder + Vector2(13, -6),
 		hip + Vector2(13, 4), hip + Vector2(-13, 4),
@@ -123,9 +127,18 @@ func _draw() -> void:
 	# Head, helmet and its lamp.
 	var head := shoulder + Vector2(1.0 * f, -22)
 	draw_circle(head, 13.0, COL_SKIN)
-	draw_arc(head + Vector2(0, -2), 13.5, PI, TAU, 16, COL_HELMET, 9.0)
-	draw_line(head + Vector2(-17, -3), head + Vector2(17, -3), COL_HELMET, 4.0)
-	draw_circle(head + Vector2(13.0 * f, -9), 4.5, COL_LAMP)
+	if has_helmet:
+		draw_arc(head + Vector2(0, -2), 13.5, PI, TAU, 16, COL_HELMET, 9.0)
+		draw_line(head + Vector2(-17, -3), head + Vector2(17, -3), COL_HELMET, 4.0)
+		draw_circle(head + Vector2(13.0 * f, -9), 4.5, COL_LAMP)
+	else:
+		draw_arc(head + Vector2(0, -3), 12.5, PI * 1.05, TAU * 0.98, 12, Color(0.25, 0.17, 0.13), 7.0)   # hair
+	if not has_pick:
+		# Empty hands, resting.
+		_limb(shoulder, shoulder + Vector2(6.0 * f, 40), 9.0, COL_JACKET, 1.0 * f)
+		draw_circle(shoulder + Vector2(6.0 * f, 40), 5.5, COL_SKIN)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		return
 
 	# Both hands on the pickaxe, aimed with the mouse.
 	var angle := _aim_smooth
