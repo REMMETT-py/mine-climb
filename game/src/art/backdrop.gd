@@ -1,231 +1,262 @@
 class_name Backdrop
 extends Node2D
-## Everything behind the path: the lava-lit void, four depth layers that move
-## slower than the camera, the lamp-lit back wall, rising embers and soft
-## foreground motes. Visual only: fixed seeds, and nothing here is ever read
-## by the simulation (rulebook: weather and scenery never change gameplay).
+## Everything behind the path: the lava-lit void, depth layers that move slower
+## than the camera, rising embers and soft foreground motes. Visual only: fixed
+## seeds, and nothing here is ever read by the simulation.
+## The far layers live in screen space and repeat vertically, so they work at
+## any height of a 4,050 m world and are untouched by the floating origin.
+## Call follow() every frame with the camera's absolute position in pixels.
+## The lamp-lit back wall is not here: it is built per chunk (WallView).
 
 const VIEW := Vector2(Units.VIEW_W_PX, Units.VIEW_H_PX)
-const BREATH_SECONDS := 9.0   # the cave's breath: one slow pulse of the glow
+const TILE := 2400.0            # vertical repeat of every far layer, pixels
+const BREATH_SECONDS := 9.0     # the cave's breath: one slow pulse of the glow
 
 var _look: Look
 var _breath: Array[CanvasItem] = []
 var _time := 0.0
 var _flat: CanvasItemMaterial
 var _additive: CanvasItemMaterial
+var _layers: Array[Node2D] = []
+var _scrolls: Array[float] = []
+var _width := 0.0
+var _x_min := 0.0
+var _embers: CPUParticles2D
 
 
-## `bounds` is the play area in pixels (y down), the range the camera can see.
-func build(look: Look, bounds: Rect2) -> void:
+## x_range: the world's horizontal extent in pixels (x = min, y = max).
+func build(look: Look, x_range: Vector2) -> void:
 	_look = look
 	_flat = CanvasItemMaterial.new()
 	_flat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	_additive = CanvasItemMaterial.new()
 	_additive.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	_additive.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	_build_sky()
+	_x_min = x_range.x
+	_width = x_range.y - x_range.x
+
+	var sky := CanvasLayer.new()
+	sky.layer = -20
+	add_child(sky)
+	_build_sky(sky)
+	var far := CanvasLayer.new()
+	far.layer = -19
+	add_child(far)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1101
+	var pillars := _layer(far, 0.12)
+	_pillars(pillars, 0.12, rng, _dim(look.layers[0]), 380.0, Vector2(140.0, 360.0))
+	_veil(far, 1.0)
+	var columns := _layer(far, 0.25)
+	_pillars(columns, 0.25, rng, _dim(look.layers[1]), 560.0, Vector2(180.0, 420.0))
+	_shafts(columns, 0.25, rng)
+	_veil(far, 0.8)
+	var strata := _layer(far, 0.42)
+	_strata(strata, 0.42, rng)
+	_veil(far, 0.6)
+	var bridges := _layer(far, 0.65)
+	_bridges(bridges, 0.65, rng)
 	var ambient := CanvasModulate.new()
 	ambient.color = look.ambient
 	add_child(ambient)
-
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 1101
-	var far := _layer(0.12, -20)
-	_pillars(far, _content(0.12, bounds), rng, look.layers[0], 380.0, Vector2(140.0, 360.0), false)
-	_veil(-19, 1.0)
-	var columns := _layer(0.25, -18)
-	_pillars(columns, _content(0.25, bounds), rng, look.layers[1], 560.0, Vector2(180.0, 420.0), false)
-	_shafts(columns, _content(0.25, bounds), rng)
-	_veil(-17, 0.8)
-	var strata := _layer(0.42, -16)
-	_strata(strata, _content(0.42, bounds), rng)
-	_veil(-15, 0.6)
-	var bridges := _layer(0.65, -14)
-	_bridges(bridges, _content(0.65, bounds), rng)
-	var wall := _layer(1.0, -10)
-	_pillars(wall, bounds.grow(VIEW.x * 0.6), rng, look.wall, 420.0, Vector2(300.0, 620.0), true)
-	_embers(bounds)
-	_motes(bounds)
+	_build_embers()
+	var front := CanvasLayer.new()
+	front.layer = 1
+	add_child(front)
+	_motes(front)
 
 
-func _process(delta: float) -> void:
+## The colour a far layer would have under the scene's ambient light (screen
+## space layers are not touched by the CanvasModulate of the world).
+func _dim(c: Color) -> Color:
+	return Color(c.r * _look.ambient.r, c.g * _look.ambient.g, c.b * _look.ambient.b, c.a)
+
+
+## camera_px: absolute camera position in pixels (y down), for the parallax.
+## local_px: the same point relative to the floating origin, for the embers.
+func follow(camera_px: Vector2, local_px: Vector2, zoom: float, delta: float) -> void:
 	_time += delta
 	var pulse := 0.86 + 0.14 * sin(_time * TAU / BREATH_SECONDS)
 	for item in _breath:
 		item.modulate.a = pulse
+	for i in _layers.size():
+		var scroll := _scrolls[i]
+		var s := lerpf(1.0, zoom, scroll)
+		var layer := _layers[i]
+		layer.scale = Vector2(s, s)
+		var wrapped := fposmod(camera_px.y * scroll, TILE)
+		layer.position = VIEW * 0.5 - Vector2((camera_px.x - _x_min) * scroll, wrapped) * s
+	if _embers != null:
+		_embers.position = local_px + Vector2(0.0, VIEW.y * 0.6)
 
 
 # ------------------------------------------------------------------ pieces
 
-func _build_sky() -> void:
-	var sky := CanvasLayer.new()
-	sky.layer = -10
-	add_child(sky)
+func _build_sky(parent: Node) -> void:
 	var haze := Polygon2D.new()
 	haze.polygon = PackedVector2Array([Vector2.ZERO, Vector2(VIEW.x, 0), VIEW, Vector2(0, VIEW.y)])
-	haze.vertex_colors = PackedColorArray([_look.sky_top, _look.sky_top, _look.sky_bottom, _look.sky_bottom])
-	sky.add_child(haze)
+	var top := _dim(_look.sky_top)
+	var bottom := _dim(_look.sky_bottom)
+	haze.vertex_colors = PackedColorArray([top, top, bottom, bottom])
+	parent.add_child(haze)
 	# The lava is far below and never near the path: only its light arrives.
 	var glow := Polygon2D.new()
-	var top := VIEW.y * 0.45
-	glow.polygon = PackedVector2Array([Vector2(0, top), Vector2(VIEW.x, top), VIEW, Vector2(0, VIEW.y)])
+	var from := VIEW.y * 0.45
+	glow.polygon = PackedVector2Array([Vector2(0, from), Vector2(VIEW.x, from), VIEW, Vector2(0, VIEW.y)])
 	var clear := Color(_look.glow, 0.0)
 	var full := Color(_look.glow, _look.glow_strength)
 	glow.vertex_colors = PackedColorArray([clear, clear, full, full])
-	sky.add_child(glow)
+	parent.add_child(glow)
 	_breath.append(glow)
 
 
-func _layer(scroll: float, z: int) -> Parallax2D:
-	var layer := Parallax2D.new()
-	layer.scroll_scale = Vector2(scroll, scroll)
-	layer.z_index = z
-	add_child(layer)
+## One repeating far layer: its content is built once for y in [0, TILE) and
+## shown three times, one tile above and below, so the seam is never seen.
+func _layer(parent: Node, scroll: float) -> Node2D:
+	var layer := Node2D.new()
+	parent.add_child(layer)
+	_layers.append(layer)
+	_scrolls.append(scroll)
 	return layer
 
 
-## The part of a layer's own space that can ever be on screen.
-func _content(scroll: float, bounds: Rect2) -> Rect2:
-	var from := bounds.position * scroll - VIEW * 0.62
-	var to := bounds.end * scroll + VIEW * 0.62
-	return Rect2(from, to - from)
+func _span(scroll: float) -> Vector2:
+	# Content x range in the layer's own space.
+	return Vector2(-VIEW.x, _width * scroll + VIEW.x)
 
 
-func _poly(parent: Node, points: PackedVector2Array, color: Color, lit: bool) -> Polygon2D:
-	if _look.shadow > 0.0:
-		var shade := Polygon2D.new()
-		shade.polygon = points
-		shade.position = Vector2(12.0, 16.0)
-		shade.color = Color(0.0, 0.0, 0.0, _look.shadow * 0.6)
-		shade.material = _flat
-		parent.add_child(shade)
-	var polygon := Polygon2D.new()
-	polygon.polygon = points
-	polygon.color = color
-	if not lit:
-		polygon.material = _flat
-	parent.add_child(polygon)
-	return polygon
+func _poly(parent: Node, points: PackedVector2Array, color: Color) -> void:
+	for copy in 3:
+		var shift := Vector2(0.0, (copy - 1) * TILE)
+		if _look.shadow > 0.0:
+			var shade := Polygon2D.new()
+			shade.polygon = points
+			shade.position = shift + Vector2(12.0, 16.0)
+			shade.color = Color(0.0, 0.0, 0.0, _look.shadow * 0.6)
+			parent.add_child(shade)
+		var polygon := Polygon2D.new()
+		polygon.polygon = points
+		polygon.color = color
+		polygon.position = shift
+		parent.add_child(polygon)
 
 
-## Basalt columns: tall bodies with slightly wandering edges.
-func _pillars(parent: Node, rect: Rect2, rng: RandomNumberGenerator, color: Color,
-		spacing: float, widths: Vector2, lit: bool) -> void:
-	var x := rect.position.x + rng.randf_range(0.0, spacing)
-	while x < rect.end.x:
+## Basalt columns: tall bodies whose wandering edges repeat every tile.
+func _pillars(parent: Node, scroll: float, rng: RandomNumberGenerator, color: Color, spacing: float, widths: Vector2) -> void:
+	var span := _span(scroll)
+	var x := span.x + rng.randf_range(0.0, spacing)
+	while x < span.y:
 		var w := rng.randf_range(widths.x, widths.y)
+		var wobble: Array[Vector2] = []
+		var y := 0.0
+		while y < TILE:
+			wobble.append(Vector2(rng.randf_range(-w * 0.1, w * 0.1), rng.randf_range(-w * 0.1, w * 0.1)))
+			y += TILE / 10.0
 		var left := PackedVector2Array()
 		var right := PackedVector2Array()
-		var y := rect.position.y
-		while true:
-			left.append(Vector2(x - w * 0.5 + rng.randf_range(-w * 0.1, w * 0.1), y))
-			right.append(Vector2(x + w * 0.5 + rng.randf_range(-w * 0.1, w * 0.1), y))
-			if y >= rect.end.y:
-				break
-			y = minf(y + rng.randf_range(150.0, 280.0), rect.end.y)
+		for k in 11:
+			var o: Vector2 = wobble[k % 10]
+			left.append(Vector2(x - w * 0.5 + o.x, k * TILE / 10.0))
+			right.append(Vector2(x + w * 0.5 + o.y, k * TILE / 10.0))
 		var tone := rng.randf_range(-0.012, 0.012)
-		var body := Color(color.r + tone, color.g + tone, color.b + tone)
 		var outline := left.duplicate()
 		var back := right.duplicate()
 		back.reverse()
 		outline.append_array(back)
-		_poly(parent, outline, body, lit)
-		if lit:
-			for side: PackedVector2Array in [left, right]:
-				var edge := Line2D.new()
-				edge.points = side
-				edge.width = 3.0
-				edge.default_color = _look.wall_edge
-				edge.joint_mode = Line2D.LINE_JOINT_ROUND
-				parent.add_child(edge)
+		_poly(parent, outline, Color(color.r + tone, color.g + tone, color.b + tone))
 		x += w + rng.randf_range(spacing * 0.6, spacing * 1.4)
 
 
 ## Light from the lava far below, rising in soft fans.
-func _shafts(parent: Node, rect: Rect2, rng: RandomNumberGenerator) -> void:
+func _shafts(parent: Node, scroll: float, rng: RandomNumberGenerator) -> void:
 	if _look.shaft_strength <= 0.0:
 		return
-	var x := rect.position.x + rng.randf_range(100.0, 500.0)
-	while x < rect.end.x:
+	var span := _span(scroll)
+	var x := span.x + rng.randf_range(100.0, 500.0)
+	while x < span.y:
 		var base := rng.randf_range(160.0, 320.0)
 		var lean := rng.randf_range(-260.0, 260.0)
-		var height := rect.size.y * rng.randf_range(0.6, 0.95)
-		var fan := Polygon2D.new()
-		fan.polygon = PackedVector2Array([
-			Vector2(x - base * 0.5, rect.end.y), Vector2(x + base * 0.5, rect.end.y),
-			Vector2(x + lean + base * 1.1, rect.end.y - height), Vector2(x + lean - base * 1.1, rect.end.y - height),
-		])
-		var strong := Color(_look.shaft, _look.shaft_strength)
-		var clear := Color(_look.shaft, 0.0)
-		fan.vertex_colors = PackedColorArray([strong, strong, clear, clear])
-		fan.material = _additive
-		parent.add_child(fan)
-		_breath.append(fan)
+		var height := TILE * rng.randf_range(0.5, 0.8)
+		var foot := rng.randf_range(0.0, TILE)
+		for copy in 3:
+			var y0 := foot + (copy - 1) * TILE
+			var fan := Polygon2D.new()
+			fan.polygon = PackedVector2Array([
+				Vector2(x - base * 0.5, y0), Vector2(x + base * 0.5, y0),
+				Vector2(x + lean + base * 1.1, y0 - height), Vector2(x + lean - base * 1.1, y0 - height),
+			])
+			var strong := Color(_look.shaft, _look.shaft_strength)
+			var clear := Color(_look.shaft, 0.0)
+			fan.vertex_colors = PackedColorArray([strong, strong, clear, clear])
+			fan.material = _additive
+			parent.add_child(fan)
+			_breath.append(fan)
 		x += rng.randf_range(700.0, 1300.0)
 
 
 ## A full-screen breath of haze between two layers: distance fades things.
-func _veil(z: int, strength: float) -> void:
+func _veil(parent: Node, strength: float) -> void:
 	if _look.veil_strength <= 0.0:
 		return
-	var layer := _layer(0.0, z)
-	var half := VIEW * 0.62
 	var veil := Polygon2D.new()
-	veil.polygon = PackedVector2Array([-half, Vector2(half.x, -half.y), half, Vector2(-half.x, half.y)])
-	var thin := Color(_look.veil, _look.veil_strength * strength * 0.5)
-	var thick := Color(_look.veil, _look.veil_strength * strength * 1.6)
+	veil.polygon = PackedVector2Array([Vector2.ZERO, Vector2(VIEW.x, 0), VIEW, Vector2(0, VIEW.y)])
+	var thin := Color(_dim(_look.veil), _look.veil_strength * strength * 0.5)
+	var thick := Color(_dim(_look.veil), _look.veil_strength * strength * 1.6)
 	veil.vertex_colors = PackedColorArray([thin, thin, thick, thick])
-	veil.material = _flat
-	layer.add_child(veil)
+	parent.add_child(veil)
 
 
 ## The far wall: broad bands of rock with faint heartglass threads in it.
-func _strata(parent: Node, rect: Rect2, rng: RandomNumberGenerator) -> void:
-	var y := rect.position.y
-	while y < rect.end.y:
+func _strata(parent: Node, scroll: float, rng: RandomNumberGenerator) -> void:
+	var span := _span(scroll)
+	var y := 0.0
+	while y < TILE:
 		var upper := PackedVector2Array()
 		var lower := PackedVector2Array()
-		var x := rect.position.x
+		var x := span.x
 		while true:
-			upper.append(Vector2(x, y + rng.randf_range(-36.0, 36.0)))
+			upper.append(Vector2(x, y + rng.randf_range(-30.0, 30.0)))
 			lower.append(Vector2(x, y + 250.0 + rng.randf_range(-30.0, 30.0)))
-			if x >= rect.end.x:
+			if x >= span.y:
 				break
-			x = minf(x + 300.0, rect.end.x)
+			x = minf(x + 300.0, span.y)
 		lower.reverse()
 		upper.append_array(lower)
 		var tone := rng.randf_range(0.0, 0.03)
-		var c := _look.layers[2]
-		_poly(parent, upper, Color(c.r + tone, c.g + tone, c.b + tone), false)
-		y += 190.0 + rng.randf_range(-40.0, 40.0)
+		var c := _dim(_look.layers[2])
+		_poly(parent, upper, Color(c.r + tone, c.g + tone, c.b + tone))
+		y += 200.0
 	if _look.thread_strength <= 0.0:
 		return
-	var px := rect.position.x + 200.0
-	while px < rect.end.x:
-		var thread := Line2D.new()
+	var px := span.x + 200.0
+	while px < span.y:
 		var pts := PackedVector2Array()
 		var tx := px
-		var ty := rect.end.y
-		while ty > rect.position.y:
+		var ty := TILE
+		while ty > 0.0:
 			pts.append(Vector2(tx, ty))
 			tx += rng.randf_range(-70.0, 70.0)
 			ty -= rng.randf_range(90.0, 180.0)
-		thread.points = pts
-		thread.width = 3.0
-		thread.default_color = Color(_look.thread, _look.thread_strength)
-		thread.joint_mode = Line2D.LINE_JOINT_ROUND
-		thread.material = _flat
-		parent.add_child(thread)
+		pts.append(Vector2(px, 0.0))
+		for copy in 3:
+			var thread := Line2D.new()
+			thread.points = pts
+			thread.position = Vector2(0.0, (copy - 1) * TILE)
+			thread.width = 3.0
+			thread.default_color = Color(_look.thread, _look.thread_strength)
+			thread.joint_mode = Line2D.LINE_JOINT_ROUND
+			parent.add_child(thread)
 		px += 520.0 + rng.randf_range(-120.0, 120.0)
 
 
 ## Shelves of rock reaching in from either side, with teeth hanging below.
-func _bridges(parent: Node, rect: Rect2, rng: RandomNumberGenerator) -> void:
-	var y := rect.position.y + rng.randf_range(150.0, 400.0)
+func _bridges(parent: Node, scroll: float, rng: RandomNumberGenerator) -> void:
+	var span := _span(scroll)
+	var y := rng.randf_range(150.0, 400.0)
 	var from_left := true
-	while y < rect.end.y:
-		var length := rect.size.x * rng.randf_range(0.3, 0.55)
-		var x0 := rect.position.x if from_left else rect.end.x - length
+	while y < TILE - 200.0:
+		var length := (span.y - span.x) * rng.randf_range(0.3, 0.55)
+		var x0 := span.x if from_left else span.y - length
 		var thickness := rng.randf_range(80.0, 150.0)
 		var top := PackedVector2Array()
 		var bottom := PackedVector2Array()
@@ -242,45 +273,43 @@ func _bridges(parent: Node, rect: Rect2, rng: RandomNumberGenerator) -> void:
 			x = minf(x + rng.randf_range(60.0, 130.0), x0 + length)
 		bottom.reverse()
 		top.append_array(bottom)
-		_poly(parent, top, _look.layers[3], false)
+		_poly(parent, top, _dim(_look.layers[3]))
 		y += rng.randf_range(620.0, 980.0)
 		from_left = not from_left
 
 
-func _embers(bounds: Rect2) -> void:
-	var embers := CPUParticles2D.new()
-	embers.position = Vector2(bounds.get_center().x, bounds.end.y)
-	embers.amount = 70
-	embers.lifetime = 14.0
-	embers.preprocess = 14.0
-	embers.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	embers.emission_rect_extents = Vector2(bounds.size.x * 0.5, 4.0)
-	embers.direction = Vector2.UP
-	embers.spread = 10.0
-	embers.gravity = Vector2.ZERO
-	embers.initial_velocity_min = 30.0
-	embers.initial_velocity_max = 90.0
-	embers.scale_amount_min = 2.0
-	embers.scale_amount_max = 4.0
-	embers.color = Color(_look.ember, 0.75)
-	embers.color_ramp = _fade_in_out()
-	embers.material = _flat
-	embers.z_index = -1
-	add_child(embers)
+## Rising embers in world space around the camera.
+func _build_embers() -> void:
+	_embers = CPUParticles2D.new()
+	_embers.amount = 70
+	_embers.lifetime = 14.0
+	_embers.preprocess = 14.0
+	_embers.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	_embers.emission_rect_extents = Vector2(VIEW.x * 0.8, 4.0)
+	_embers.direction = Vector2.UP
+	_embers.spread = 10.0
+	_embers.gravity = Vector2.ZERO
+	_embers.initial_velocity_min = 30.0
+	_embers.initial_velocity_max = 90.0
+	_embers.scale_amount_min = 2.0
+	_embers.scale_amount_max = 4.0
+	_embers.color = Color(_look.ember, 0.75)
+	_embers.color_ramp = _fade_in_out()
+	_embers.material = _flat
+	_embers.z_index = -1
+	add_child(_embers)
 
 
 ## Large, soft, out-of-focus motes in front of everything: they give depth and
 ## are too faint and too small to ever hide a ledge or a hook.
-func _motes(bounds: Rect2) -> void:
-	var layer := _layer(1.3, 30)
-	var rect := _content(1.3, bounds)
+func _motes(parent: Node) -> void:
 	var motes := CPUParticles2D.new()
-	motes.position = rect.get_center()
+	motes.position = VIEW * 0.5
 	motes.amount = 16
 	motes.lifetime = 18.0
 	motes.preprocess = 18.0
 	motes.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	motes.emission_rect_extents = rect.size * 0.5
+	motes.emission_rect_extents = VIEW * 0.6
 	motes.direction = Vector2.UP
 	motes.spread = 25.0
 	motes.gravity = Vector2.ZERO
@@ -292,7 +321,7 @@ func _motes(bounds: Rect2) -> void:
 	motes.color = Color(_look.ember, 0.16)
 	motes.color_ramp = _fade_in_out()
 	motes.material = _additive
-	layer.add_child(motes)
+	parent.add_child(motes)
 
 
 static func _fade_in_out() -> Gradient:

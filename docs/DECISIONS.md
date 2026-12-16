@@ -196,3 +196,12 @@ One render-only camera (`game/src/play/camera_rig.gd`) that reads the miner and 
 - Kicks on ricochets and big landings: a short smooth wobble under a quarter metre that dies in well under two seconds. Never a flash, never a jitter.
 - The level's edges bound the camera's target, not the camera itself, so it eases up to an edge instead of hitting it. The miner never leaves the middle 75 % of the view except while gliding after a recall (the camera glides there instead of cutting: one continuous camera).
 - Every effect has a setting from 0 to 1 (look-ahead, zoom effects, shake) for the options menu. Tests replay the run at 30, 60 and 144 frames per second and fail on any lurch; the simulation is identical with every effect on or off.
+
+## D-036 The continuous world: chunk streaming and a floating origin (16 Dec 2026, milestone 1.8)
+
+- **The simulation holds the whole world** (about 2,200 boxes for 4,050 m in the test shaft; the real climb will be a few times that). Collision looks only at an 8 m band index around the miner, so cost does not grow with height. The simulation works in metres as 64-bit floats and never sees the origin, so streaming and origin shifts cannot change a replay.
+- **Only drawing streams.** The world is cut into 32 m chunks (`game/src/world/world_map.gd`). Chunks within 20 m of the camera are drawn, one new chunk per frame at most, and freed beyond 34 m, so nothing flickers at a boundary. A beam to a far beacon cuts straight there and draws its chunks at once.
+- **Floating origin.** Everything drawn is placed relative to a height that follows the camera in 100 m steps once it is 200 m away. The shift happens at the start of a frame, before anything is placed, so it never shows. Screen coordinates stay under about 18,000 px at any height.
+- **Far backdrop layers live in screen space** and repeat every 2,400 px, so they work at any height and ignore the origin. The lamp-lit back wall is built per chunk.
+- **Chunk files** are 32 m, not the 54 m first planned, so a beam draws less at once. The real world's chunk format (prefabs, dressing, codex) extends this one (DATA-FORMATS).
+- **The test shaft** (`tools/build_test_shaft.py`, generated, checked by `check_all.py`) is the full height with one beacon per biome at its checkpoint height. It is a dev world: `-- --world=res://data/worlds/test_shaft/index.json`.

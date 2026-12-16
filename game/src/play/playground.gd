@@ -1,9 +1,16 @@
+class_name Playground
 extends Node2D
-## Milestone 1.1: the movement test shaft. A small course that exercises every
-## basic move (run, jump, short hop, gaps, slide, hook and chain) on the deterministic
-## simulation. Not game content: it exists so the feel can be judged and tuned.
+## Plays any world on the deterministic simulation: the movement test shaft by
+## default, or a full chunked world (`-- --world=res://data/world/index.json`).
+## Drawing streams chunk by chunk around the camera, and a floating origin keeps
+## screen coordinates small at any height (rulebook: one world, one camera, no
+## loading). The simulation always holds the whole world.
 
 const LEVEL_PATH := "res://data/playground.json"
+const STREAM_NEAR_M := 20.0    # chunks within this of the camera are drawn
+const STREAM_FAR_M := 34.0     # and freed beyond this (hysteresis, so no flicker)
+const ORIGIN_LIMIT_M := 200.0  # shift the floating origin when the camera is this far from it
+const ORIGIN_STEP_M := 100.0   # and move it in whole steps of this
 const FEEL_PATH := "res://data/feel.tres"
 const COL_TEXT := Color(0.97, 0.93, 0.86)
 const COL_SIGN := Color(1.0, 0.86, 0.66, 0.92)
@@ -13,7 +20,8 @@ const SIGN_FAR_M := 9.5     # and gone beyond this, so only the local hint shows
 
 var world: SimWorld
 var sim: PlayerSim
-var level: Dictionary = {}
+var map: WorldMap
+var origin_shifts := 0          # how many times the floating origin moved (tests read it)
 
 var _clock := SimClock.new()
 var _prev_x := 0.0
@@ -22,20 +30,19 @@ var _miner: MinerView
 var _camera: Camera2D
 var _rig := CameraRig.new()
 var _dust: CPUParticles2D
-var _hooks: Array[HookView] = []
+var _hooks := {}                # hook index -> HookView (loaded chunks only)
 var _rope_line: Line2D
 var _hint: Node2D
 var _ghost: PlayerSim
 var _last_input := 0
-var _stones: Array[BeaconView] = []
-var _recalls: Array = []
-var _recall_index := 0
-var _veins: Array[VeinView] = []
+var _stones := {}               # beacon index -> BeaconView (loaded chunks only)
+var _lit := {}                  # beacon index -> true once reached (kept while unloaded)
+var _recall_index := -1        # beacon index to return to; -1 = the world's spawn
+var _veins := {}                # vein index -> VeinView (loaded chunks only)
 var _sparks: CPUParticles2D
 var _hud_bucket: Label
 var _bucket_pulse := 0.0
-var _signs: Array[Label] = []
-var _sign_keys: PackedStringArray = []
+var _signs := {}                # sign index -> Label (loaded chunks only)
 var _hud_version: Label
 var _hud_stats: Label
 var _hud_keys: Label
@@ -43,48 +50,74 @@ var _stats_timer := 0.0
 var _forced_input := -1
 var _look: Look
 var _backdrop: Backdrop
-var _rocks: LevelView
 var _lamp: PointLight2D
 var _hud_look: Label
 var _clean := false
 var _frozen := false
+var _origin := 0.0              # metres: world height drawn at screen y = 0
+var _chunks := {}               # chunk index -> {origin, wall, rocks, items}
+var _box_chunk := PackedInt32Array()
+var _walls: Node2D
+var _rock_layer: Node2D
+var _items: Node2D
+var _glow_texture: GradientTexture2D
+## Which world to play; `-- --world=...` on the command line overrides it.
+@export var world_path := LEVEL_PATH
 
 
 func _ready() -> void:
-	level = _load_level(LEVEL_PATH)
-	world = SimWorld.from_dict(level)
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--world="):
+			world_path = arg.trim_prefix("--world=")
+	map = WorldMap.load_path(world_path)
+	world = map.sim_world
 	sim = PlayerSim.new(load(FEEL_PATH) as Feel, world)
-	_build_veins()
-	_build_hooks()
-	_build_stones()
-	_build_signs()
+	_box_chunk.resize(world.box_count())
+	for c in map.chunks.size():
+		for b in map.chunks[c]["boxes"]:
+			_box_chunk[b] = c
+	_glow_texture = _radial_texture(256)
+	_walls = Node2D.new()
+	_rock_layer = Node2D.new()
+	_items = Node2D.new()
+	for layer: Node2D in [_walls, _rock_layer, _items]:
+		add_child(layer)
+	_build_effects()
 	_build_miner()
+	_build_rope()
 	_build_camera()
 	_build_hud()
+	# A beacon standing at the spawn (the test shaft) is lit from the start.
+	for i in map.beacons.size():
+		if (map.beacons[i]["at"] as Vector2).distance_to(map.spawn) < 0.5:
+			_lit[i] = true
+			_recall_index = i
 	_apply_look(Look.default_id())
 	_respawn()
 	_rig.snap_to(Vector2(sim.x, sim.y))
+	_follow_origin()
+	_stream(true)
 	_place_camera()
 	_read_dev_args()
 	Loc.language_changed.connect(func(_code: String) -> void: _refresh_text())
 	_refresh_text()
 
 
-static func _load_level(path: String) -> Dictionary:
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-	if typeof(parsed) != TYPE_DICTIONARY:
-		push_error("Playground: cannot read %s" % path)
-		return {}
-	return parsed
-
-
 func _respawn() -> void:
-	var spawn: Array = _recalls[_recall_index] if _recall_index < _recalls.size() else level.get("spawn", [0.0, 0.0])
-	sim.place(float(spawn[0]), float(spawn[1]))
+	var spawn := map.spawn
+	if _recall_index >= 0:
+		spawn = map.beacons[_recall_index]["at"]
+	sim.place(spawn.x, spawn.y)
 	_prev_x = sim.x
 	_prev_y = sim.y
 	if _camera != null:
-		_rig.glide()
+		if absf(_rig.position.y - sim.y) > STREAM_NEAR_M:
+			# A long beam: cut straight there rather than streaming the whole way past.
+			_rig.snap_to(Vector2(sim.x, sim.y))
+			_follow_origin()
+			_stream(true)
+		else:
+			_rig.glide()
 
 
 func _process(delta: float) -> void:
@@ -106,10 +139,11 @@ func _process(delta: float) -> void:
 			if sim.ev_jumped:
 				_miner.on_jumped()
 				_puff()
-			if sim.ev_hooked:
+			if sim.ev_hooked and _hooks.has(sim.hook):
 				_hooks[sim.hook].on_caught()
 			if sim.ev_strike == PlayerSim.STRIKE_VEIN:
-				_veins[sim.ev_vein].on_struck(sim.veins_left[sim.ev_vein])
+				if _veins.has(sim.ev_vein):
+					_veins[sim.ev_vein].on_struck(sim.veins_left[sim.ev_vein])
 				if sim.ev_vein_broken:
 					_bucket_pulse = 1.0
 					_refresh_stats()
@@ -127,10 +161,10 @@ func _process(delta: float) -> void:
 				_sparks.position = _to_screen(sim.x + sim.feel.half_width * sim.facing, sim.y + 1.3)
 				_sparks.restart()
 			if sim.ev_crumbled >= 0:
-				_rocks.set_box_visible(sim.ev_crumbled, false)
+				_show_box(sim.ev_crumbled, false)
 				_puff()
 			if sim.ev_regrew >= 0:
-				_rocks.set_box_visible(sim.ev_regrew, true)
+				_show_box(sim.ev_regrew, true)
 	_draw_frame(delta)
 	_stats_timer -= delta
 	if _stats_timer <= 0.0:
@@ -139,6 +173,7 @@ func _process(delta: float) -> void:
 
 
 func _draw_frame(delta: float) -> void:
+	_follow_origin()
 	var a := _clock.alpha()
 	var x := lerpf(_prev_x, sim.x, a)
 	var y := lerpf(_prev_y, sim.y, a)
@@ -152,7 +187,7 @@ func _draw_frame(delta: float) -> void:
 	_miner.speed_y = sim.vy
 	_miner.slope = sim.ground_slope()
 	var hooked := sim.mode == PlayerSim.Mode.HOOK
-	for i in _hooks.size():
+	for i: int in _hooks:
 		_hooks[i].held = hooked and sim.hook == i
 	_rope_line.visible = hooked
 	_hint.visible = hooked
@@ -164,11 +199,11 @@ func _draw_frame(delta: float) -> void:
 		_update_hint()
 	_touch_stones()
 	# A ledge about to crumble trembles (render only).
-	for b in sim.crumble_left.size():
+	for b in sim.crumbling:
 		if sim.crumble_left[b] > 0:
-			_rocks.shake_box(b, sin(float(sim.step_count) * 1.7) * 2.5)
-		elif sim.regrow_left[b] == 0 and sim.gone[b] == 0:
-			_rocks.shake_box(b, 0.0)
+			_shake_box(b, sin(float(sim.step_count) * 1.7) * 2.5)
+		else:
+			_shake_box(b, 0.0)
 	_miner.swing = sim.swing_progress()
 	var aim := sim.swing_aim if sim.swing_left > 0 else sim.aim
 	_miner.aim_angle = TAU * float(aim) / float(Sim.AIM_UNITS)
@@ -179,15 +214,18 @@ func _draw_frame(delta: float) -> void:
 	scout_dir.y = -scout_dir.y
 	_rig.update(delta, Vector2(x, y), Vector2(sim.vx, sim.vy), sim.is_grounded(),
 		sim.mode == PlayerSim.Mode.HOOK, Input.is_action_pressed("scout") and not _frozen, scout_dir)
+	_stream(false)
 	_place_camera()
+	_backdrop.follow(Vector2(Units.m(_rig.position.x), -Units.m(_rig.position.y)),
+		_to_screen(_rig.position.x, _rig.position.y), _rig.zoom, delta)
 	var chest := _miner.position + Vector2(0, -Units.m(1.0))
-	for vein in _veins:
-		var away := Units.to_m((vein.position - chest).length())
+	for vein: VeinView in _veins.values():
+		var away := Units.to_m((vein.global_position - chest).length())
 		vein.nearness = clampf(1.0 - (away - 1.0) / 5.0, 0.0, 1.0)
 	_bucket_pulse = maxf(0.0, _bucket_pulse - delta * 2.5)
 	_hud_bucket.scale = Vector2.ONE * (1.0 + 0.25 * _bucket_pulse)
-	for label in _signs:
-		var anchor := label.position + Vector2(SIGN_SIZE.x * 0.5, SIGN_SIZE.y)
+	for label: Label in _signs.values():
+		var anchor := label.global_position + Vector2(SIGN_SIZE.x * 0.5, SIGN_SIZE.y)
 		var distance := Units.to_m((anchor - (_miner.position + Vector2(0, -Units.m(1.0)))).length())
 		var shown := clampf((SIGN_FAR_M - distance) / (SIGN_FAR_M - SIGN_NEAR_M), 0.0, 1.0)
 		# A sign never sits on top of the key hints along the bottom of the screen.
@@ -213,8 +251,128 @@ func _aim_units() -> int:
 	return int(round(angle / TAU * Sim.AIM_UNITS)) & (Sim.AIM_UNITS - 1)
 
 
-static func _to_screen(x: float, y: float) -> Vector2:
-	return Vector2(Units.m(x), -Units.m(y))
+## World metres to canvas pixels, relative to the floating origin.
+func _to_screen(x: float, y: float) -> Vector2:
+	return Vector2(Units.m(x), -Units.m(y - _origin))
+
+
+static func _local(x: float, y: float, origin: float) -> Vector2:
+	return Vector2(Units.m(x), -Units.m(y - origin))
+
+
+## Shows or hides drawn box b, if its chunk is drawn (a crumbled ledge).
+func _show_box(b: int, shown: bool) -> void:
+	if _chunks.has(_box_chunk[b]):
+		(_chunks[_box_chunk[b]]["rocks"] as LevelView).set_box_visible(b, shown)
+
+
+func _shake_box(b: int, amount: float) -> void:
+	if _chunks.has(_box_chunk[b]):
+		(_chunks[_box_chunk[b]]["rocks"] as LevelView).shake_box(b, amount)
+
+
+# ------------------------------------------------------------------ streaming
+
+## Draws the chunks near the camera and frees the far ones. `all_now` builds
+## every needed chunk at once (start, recall); otherwise one chunk per frame,
+## far enough ahead that it is ready long before it comes into view.
+func _stream(all_now: bool) -> void:
+	var at := _rig.position.y
+	for c: int in _chunks.keys():
+		var chunk := map.chunks[c]
+		if chunk["y1"] < at - STREAM_FAR_M or chunk["y0"] > at + STREAM_FAR_M:
+			_free_chunk(c)
+	var wanted := map.chunks_between(at - STREAM_NEAR_M, at + STREAM_NEAR_M)
+	# Nearest first, so the chunk on screen is never the one still waiting.
+	var order := Array(wanted)
+	order.sort_custom(func(a: int, b: int) -> bool:
+		return _chunk_gap(a, at) < _chunk_gap(b, at))
+	for c: int in order:
+		if not _chunks.has(c):
+			_build_chunk(c)
+			if not all_now:
+				break
+
+
+func _chunk_gap(c: int, at: float) -> float:
+	var chunk := map.chunks[c]
+	return maxf(0.0, maxf(chunk["y0"] - at, at - chunk["y1"]))
+
+
+## Keeps the floating origin near the camera. Runs before anything is placed
+## for the frame, so a shift never shows as a one-frame jump.
+func _follow_origin() -> void:
+	var at := _rig.position.y
+	if absf(at - _origin) > ORIGIN_LIMIT_M:
+		_shift_origin(roundf(at / ORIGIN_STEP_M) * ORIGIN_STEP_M - _origin)
+
+
+## Moves the floating origin by `by` metres. Everything drawn moves the other
+## way on the canvas, so nothing visible changes; only the numbers get small.
+func _shift_origin(by: float) -> void:
+	_origin += by
+	origin_shifts += 1
+	for c: int in _chunks:
+		_place_chunk(c)
+
+
+func _place_chunk(c: int) -> void:
+	var offset := Vector2(0.0, Units.m(_origin - float(_chunks[c]["origin"])))
+	for key: String in ["wall", "rocks", "items"]:
+		(_chunks[c][key] as Node2D).position = offset
+
+
+func _build_chunk(c: int) -> void:
+	var chunk := map.chunks[c]
+	var o := _origin
+	var wall := WallView.new()
+	wall.build(_look, Vector2(chunk["y0"], chunk["y1"]),
+		Vector2(map.bounds.position.x, map.bounds.end.x), o, c)
+	_walls.add_child(wall)
+	var rocks := LevelView.new()
+	_rock_layer.add_child(rocks)
+	rocks.build(world, _look, chunk["boxes"], chunk["ramps"], o)
+	for b in chunk["boxes"]:
+		if b < sim.gone.size() and sim.gone[b] != 0:
+			rocks.set_box_visible(b, false)
+	var items := Node2D.new()
+	_items.add_child(items)
+	for i in chunk["veins"]:
+		_build_vein(items, i, o)
+	for i in chunk["hooks"]:
+		_build_hook(items, i, o)
+	for i in chunk["beacons"]:
+		_build_beacon(items, i, o)
+	for i in chunk["signs"]:
+		_build_sign(items, i, o)
+	_chunks[c] = {"origin": o, "wall": wall, "rocks": rocks, "items": items}
+	_refresh_signs()
+
+
+func _free_chunk(c: int) -> void:
+	var chunk := map.chunks[c]
+	for i in chunk["veins"]:
+		_veins.erase(i)
+	for i in chunk["hooks"]:
+		_hooks.erase(i)
+	for i in chunk["beacons"]:
+		_stones.erase(i)
+	for i in chunk["signs"]:
+		_signs.erase(i)
+	for key: String in ["wall", "rocks", "items"]:
+		(_chunks[c][key] as Node).queue_free()
+	_chunks.erase(c)
+
+
+func _rebuild_all_chunks() -> void:
+	for c: int in _chunks.keys():
+		_free_chunk(c)
+	_stream(true)
+
+
+## How many chunks are drawn right now (tests and the stats readout use it).
+func loaded_chunk_count() -> int:
+	return _chunks.size()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -243,38 +401,35 @@ func _apply_look(look_id: String) -> void:
 	if look == null:
 		return
 	_look = look
-	for old: Node in [_backdrop, _rocks]:
-		if old != null:
-			remove_child(old)
-			old.queue_free()
-	var bounds: Array = level.get("bounds", [0.0, 0.0, 40.0, 16.0])
-	var area := Rect2(
-		Units.m(float(bounds[0])), -Units.m(float(bounds[3])),
-		Units.m(float(bounds[2]) - float(bounds[0])), Units.m(float(bounds[3]) - float(bounds[1])))
+	if _backdrop != null:
+		remove_child(_backdrop)
+		_backdrop.queue_free()
 	_backdrop = Backdrop.new()
 	add_child(_backdrop)
 	move_child(_backdrop, 0)
-	_backdrop.build(look, area)
-	_rocks = LevelView.new()
-	add_child(_rocks)
-	move_child(_rocks, 1)
-	_rocks.build(world, look)
+	_backdrop.build(look, Vector2(Units.m(map.bounds.position.x), Units.m(map.bounds.end.x)))
+	_backdrop.follow(Vector2(Units.m(_rig.position.x), -Units.m(_rig.position.y)),
+		_to_screen(_rig.position.x, _rig.position.y), _rig.zoom, 0.0)
+	_rebuild_all_chunks()
 	_lamp.color = look.lamp
 	_lamp.energy = look.lamp_energy
 	_lamp.texture_scale = look.lamp_scale
 	_refresh_text()
 
 
-func _build_veins() -> void:
-	var glow := _radial_texture(256)
-	for i in world.vein_count():
-		var o := i * SimWorld.VEIN_STRIDE
-		var vein := VeinView.new()
-		vein.position = _to_screen(world.veins[o], world.veins[o + 1])
-		vein.z_index = 1
-		add_child(vein)
-		vein.setup(world.veins[o + 2], int(world.veins[o + 3]), 7000 + i * 13, glow)
-		_veins.append(vein)
+func _build_vein(parent: Node, i: int, origin: float) -> void:
+	var o := i * SimWorld.VEIN_STRIDE
+	var vein := VeinView.new()
+	vein.position = _local(world.veins[o], world.veins[o + 1], origin)
+	vein.z_index = 1
+	parent.add_child(vein)
+	vein.setup(world.veins[o + 2], int(world.veins[o + 3]), 7000 + i * 13, _glow_texture)
+	if i < sim.veins_left.size():
+		vein.restore(sim.veins_left[i])
+	_veins[i] = vein
+
+
+func _build_effects() -> void:
 	_sparks = CPUParticles2D.new()
 	_sparks.emitting = false
 	_sparks.one_shot = true
@@ -293,20 +448,22 @@ func _build_veins() -> void:
 	add_child(_sparks)
 
 
-func _build_hooks() -> void:
-	for i in world.hook_count():
-		var o := i * SimWorld.HOOK_STRIDE
-		var hx := world.hooks[o]
-		var hy := world.hooks[o + 1]
-		# Hang it from the nearest rock above, if there is some within 3 m.
-		var t := world.segment_hits_box(hx, hy, hx, hy + 3.0)
-		var mount := t * 3.0 if t <= 1.0 else world.hooks[o + 2] + 0.5
-		var view := HookView.new()
-		view.position = _to_screen(hx, hy)
-		view.z_index = 1
-		add_child(view)
-		view.setup(world.hooks[o + 2], world.hooks[o + 3], mount)
-		_hooks.append(view)
+func _build_hook(parent: Node, i: int, origin: float) -> void:
+	var o := i * SimWorld.HOOK_STRIDE
+	var hx := world.hooks[o]
+	var hy := world.hooks[o + 1]
+	# Hang it from the nearest rock above, if there is some within 3 m.
+	var t := world.segment_hits_box(hx, hy, hx, hy + 3.0)
+	var mount := t * 3.0 if t <= 1.0 else world.hooks[o + 2] + 0.5
+	var view := HookView.new()
+	view.position = _local(hx, hy, origin)
+	view.z_index = 1
+	parent.add_child(view)
+	view.setup(world.hooks[o + 2], world.hooks[o + 3], mount)
+	_hooks[i] = view
+
+
+func _build_rope() -> void:
 	_rope_line = Line2D.new()
 	_rope_line.width = 5.0
 	_rope_line.default_color = Color(0.72, 0.7, 0.76)
@@ -349,53 +506,55 @@ func _update_hint() -> void:
 		dot.position = _to_screen(_ghost.x, _ghost.y + 0.8)
 
 
-## Rest stones: small markers the miner lights by walking past. R returns to
-## the last one lit. A first, simple taste of the game's checkpoint stones.
-func _build_stones() -> void:
-	_recalls = [level.get("spawn", [0.0, 0.0])]
-	for point in level.get("stones", []):
-		_recalls.append(point)
-	for i in _recalls.size():
-		var beacon := BeaconView.new()
-		beacon.setup(str(level.get("biome", "hearth")))
-		# The test shaft's ledges are narrow; the real beacons stand full size.
-		beacon.scale = Vector2.ONE * 0.85
-		beacon.position = _to_screen(float(_recalls[i][0]), float(_recalls[i][1]))
-		beacon.z_index = 1
-		add_child(beacon)
-		_stones.append(beacon)
-	_stones[0].set_lit_now(true)
+## Beacons: the checkpoint monuments. Walking past one lights it for good;
+## R returns to the last one reached.
+func _build_beacon(parent: Node, i: int, origin: float) -> void:
+	var entry: Dictionary = map.beacons[i]
+	var beacon := BeaconView.new()
+	beacon.setup(str(entry["biome"]))
+	# The test shaft's ledges are narrow; the real beacons stand full size.
+	beacon.scale = Vector2.ONE * (0.85 if map.chunks.size() == 1 else 1.0)
+	var at: Vector2 = entry["at"]
+	beacon.position = _local(at.x, at.y, origin)
+	beacon.z_index = 1
+	parent.add_child(beacon)
+	beacon.set_lit_now(_lit.has(i))
+	_stones[i] = beacon
 
 
 func _touch_stones() -> void:
 	if sim.is_grounded():
-		for i in _recalls.size():
-			if i != _recall_index and absf(sim.x - float(_recalls[i][0])) < 1.2 and absf(sim.y - float(_recalls[i][1])) < 0.2:
+		for i in map.beacons.size():
+			var at: Vector2 = map.beacons[i]["at"]
+			if i != _recall_index and absf(sim.x - at.x) < 1.2 and absf(sim.y - at.y) < 0.2:
 				_recall_index = i
 	# A beacon reached stays lit; R returns to the last one reached.
-	if not _stones[_recall_index].lit:
-		_stones[_recall_index].lit = true
+	if _recall_index >= 0 and not _lit.has(_recall_index):
+		_lit[_recall_index] = true
+		if _stones.has(_recall_index):
+			_stones[_recall_index].lit = true
 
 
-func _build_signs() -> void:
-	for entry: Dictionary in level.get("signs", []):
-		var label := Label.new()
-		var at: Array = entry["at"]
-		# `at` is the bottom centre of the text; long lines wrap inside 7 m.
-		label.size = SIGN_SIZE
-		label.position = _to_screen(float(at[0]), float(at[1])) - Vector2(SIGN_SIZE.x * 0.5, SIGN_SIZE.y)
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.add_theme_font_size_override("font_size", 28)
-		label.add_theme_color_override("font_color", COL_SIGN)
-		label.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.05, 0.9))
-		label.add_theme_constant_override("outline_size", 8)
-		label.material = _unshaded()
-		label.z_index = 5
-		add_child(label)
-		_signs.append(label)
-		_sign_keys.append(str(entry["key"]))
+func _build_sign(parent: Node, i: int, origin: float) -> void:
+	var entry: Dictionary = map.signs[i]
+	var label := Label.new()
+	var at: Vector2 = entry["at"]
+	# `at` is the bottom centre of the text; long lines wrap inside 7 m.
+	label.size = SIGN_SIZE
+	label.position = _local(at.x, at.y, origin) - Vector2(SIGN_SIZE.x * 0.5, SIGN_SIZE.y)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_font_size_override("font_size", 28)
+	label.add_theme_color_override("font_color", COL_SIGN)
+	label.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.05, 0.9))
+	label.add_theme_constant_override("outline_size", 8)
+	label.material = _unshaded()
+	label.z_index = 5
+	label.modulate.a = 0.0
+	label.visible = not _clean
+	parent.add_child(label)
+	_signs[i] = label
 
 
 func _build_miner() -> void:
@@ -429,15 +588,16 @@ func _build_miner() -> void:
 
 func _build_camera() -> void:
 	_camera = Camera2D.new()
-	var bounds: Array = level.get("bounds", [0.0, 0.0, 40.0, 16.0])
-	_rig.set_bounds(Rect2(float(bounds[0]) - 1.5, float(bounds[1]) - 1.4,
-		float(bounds[2]) - float(bounds[0]) + 3.0, float(bounds[3]) - float(bounds[1]) + 2.9))
+	var bounds := map.bounds
+	_rig.set_bounds(Rect2(bounds.position.x - 1.5, bounds.position.y - 1.4,
+		bounds.size.x + 3.0, bounds.size.y + 2.9))
 	add_child(_camera)
 	_camera.make_current()
 
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
+	layer.layer = 10   # above the backdrop's foreground motes
 	add_child(layer)
 	_hud_version = _hud_label(layer, Vector2(28, 20), HORIZONTAL_ALIGNMENT_LEFT, 24)
 	_hud_stats = _hud_label(layer, Vector2(28, 20), HORIZONTAL_ALIGNMENT_RIGHT, 24)
@@ -470,8 +630,7 @@ func _refresh_text() -> void:
 		"jump": Controls.key_label("jump"),
 		"recall": Controls.key_label("recall"),
 	}
-	for i in _signs.size():
-		_signs[i].text = tr(_sign_keys[i]).format(keys)
+	_refresh_signs()
 	_hud_version.text = tr("PG_HUD_VERSION").format({
 		"version": ProjectSettings.get_setting("application/config/version", "dev"),
 	})
@@ -484,8 +643,25 @@ func _refresh_text() -> void:
 	_refresh_stats()
 
 
+func _refresh_signs() -> void:
+	var keys := {
+		"left": Controls.key_label("move_left"),
+		"right": Controls.key_label("move_right"),
+		"up": Controls.key_label("move_up"),
+		"down": Controls.key_label("move_down"),
+		"jump": Controls.key_label("jump"),
+		"recall": Controls.key_label("recall"),
+	}
+	for i: int in _signs:
+		_signs[i].text = tr(str(map.signs[i]["key"])).format(keys)
+
+
 func _refresh_stats() -> void:
+	if _hud_bucket == null:
+		return
 	_hud_bucket.text = tr("PG_HUD_BUCKET").format({"count": sim.bucket})
+	if _hud_stats == null:
+		return
 	_hud_stats.text = tr("PG_HUD_STATS").format({
 		"speed": "%.1f" % absf(sim.vx),
 		"height": "%.1f" % sim.y,
@@ -511,16 +687,20 @@ func _read_dev_args() -> void:
 				_prev_x = sim.x
 				_prev_y = sim.y
 				_rig.snap_to(Vector2(sim.x, sim.y))
+				_follow_origin()
+				_stream(true)
 				_place_camera()
 		elif arg.begins_with("--look="):
 			_apply_look(arg.trim_prefix("--look="))
 		elif arg == "--pg-lit":
-			for beacon in _stones:
+			for i in map.beacons.size():
+				_lit[i] = true
+			for beacon: BeaconView in _stones.values():
 				beacon.set_lit_now(true)
 		elif arg == "--pg-clean":
 			# A picture of the world alone: no hints, no readouts.
 			_clean = true
-			for label in _signs:
+			for label: Label in _signs.values():
 				label.visible = false
 			for label: Label in [_hud_version, _hud_stats, _hud_keys, _hud_look, _hud_bucket]:
 				label.visible = false
@@ -538,6 +718,8 @@ func _read_dev_args() -> void:
 				_last_input = replay.records[i] & 0xFF
 			_frozen = true
 			_rig.snap_to(Vector2(sim.x, sim.y))
+			_follow_origin()
+			_stream(true)
 			_place_camera()
 
 

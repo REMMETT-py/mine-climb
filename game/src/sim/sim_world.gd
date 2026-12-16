@@ -39,6 +39,13 @@ var veins := PackedFloat64Array()
 var hooks := PackedFloat64Array()
 var box_mat := PackedInt32Array()
 var off := PackedByteArray()
+## Spatial index: boxes listed by the 8 m height bands they touch, so a
+## 4,050 m world costs the same per step as a single room. Built on demand.
+const BAND: float = 8.0
+var _bands: Array[PackedInt32Array] = []
+var _band_base: int = 0
+var _all := PackedInt32Array()
+var _indexed := false
 
 
 ## The material table, read once from data. Index 0 is the reference rock.
@@ -77,6 +84,7 @@ func mat(i: int, field: int) -> float:
 
 func add_box(x0: float, y0: float, x1: float, y1: float, material: int = 0) -> void:
 	assert(x1 > x0 and y1 > y0, "box needs positive size")
+	_indexed = false
 	boxes.append_array(PackedFloat64Array([x0, y0, x1, y1]))
 	box_mat.append(material)
 	off.append(0)
@@ -106,17 +114,73 @@ func vein_count() -> int:
 	return veins.size() / VEIN_STRIDE
 
 
+func _build_index() -> void:
+	_bands.clear()
+	_all.resize(box_count())
+	for b in box_count():
+		_all[b] = b
+	if box_count() == 0:
+		_indexed = true
+		return
+	var lo := INF
+	var hi := -INF
+	for b in box_count():
+		lo = minf(lo, boxes[b * 4 + 1])
+		hi = maxf(hi, boxes[b * 4 + 3])
+	_band_base = int(floor(lo / BAND))
+	var count := int(floor(hi / BAND)) - _band_base + 1
+	_bands.resize(count)
+	for k in count:
+		_bands[k] = PackedInt32Array()
+	for b in box_count():
+		var first := int(floor(boxes[b * 4 + 1] / BAND)) - _band_base
+		var last := int(floor(boxes[b * 4 + 3] / BAND)) - _band_base
+		for k in range(first, last + 1):
+			_bands[k].append(b)
+	_indexed = true
+
+
+## Every box that reaches into the height range [y_lo, y_hi], each once, in
+## ascending order: the same order a full scan would visit them.
+func near(y_lo: float, y_hi: float) -> PackedInt32Array:
+	if not _indexed:
+		_build_index()
+	if _bands.is_empty():
+		return PackedInt32Array()
+	var first := clampi(int(floor(y_lo / BAND)) - _band_base, 0, _bands.size() - 1)
+	var last := clampi(int(floor(y_hi / BAND)) - _band_base, 0, _bands.size() - 1)
+	if first == last:
+		return _bands[first]
+	var found := PackedInt32Array()
+	for k in range(first, last + 1):
+		found.append_array(_bands[k])
+	found.sort()
+	var unique := PackedInt32Array()
+	var prev := -1
+	for b in found:
+		if b != prev:
+			unique.append(b)
+			prev = b
+	return unique
+
+
+func _candidates(near_list: PackedInt32Array) -> PackedInt32Array:
+	if not near_list.is_empty():
+		return near_list
+	if not _indexed:
+		_build_index()
+	return _all
+
+
 ## How far along the segment a -> b the first box is struck: 0 to 1, or 2.0 if
 ## the segment reaches b without touching rock. Arithmetic only.
-func segment_hits_box(ax: float, ay: float, bx: float, by: float) -> float:
+func segment_hits_box(ax: float, ay: float, bx: float, by: float, near_list := PackedInt32Array()) -> float:
 	var best := 2.0
 	var dx := bx - ax
 	var dy := by - ay
-	var i := 0
-	var n := boxes.size()
-	while i < n:
-		if off[i >> 2] != 0:
-			i += 4
+	for b in _candidates(near_list):
+		var i := b << 2
+		if off[b] != 0:
 			continue
 		var t0 := 0.0
 		var t1 := 1.0
@@ -138,7 +202,6 @@ func segment_hits_box(ax: float, ay: float, bx: float, by: float) -> float:
 				t1 = minf(t1, maxf(tc, td))
 		if hit and t0 <= t1 and t0 < best:
 			best = t0
-		i += 4
 	return best
 
 
@@ -151,13 +214,11 @@ func ramp_count() -> int:
 
 
 ## True if the rectangle overlaps any box (touching edges do not count).
-func rect_hits_box(ax0: float, ay0: float, ax1: float, ay1: float) -> bool:
-	var i := 0
-	var n := boxes.size()
-	while i < n:
-		if off[i >> 2] == 0 and ax0 < boxes[i + 2] - EPS and ax1 > boxes[i] + EPS and ay0 < boxes[i + 3] - EPS and ay1 > boxes[i + 1] + EPS:
+func rect_hits_box(ax0: float, ay0: float, ax1: float, ay1: float, near_list := PackedInt32Array()) -> bool:
+	for b in _candidates(near_list):
+		var i := b << 2
+		if off[b] == 0 and ax0 < boxes[i + 2] - EPS and ax1 > boxes[i] + EPS and ay0 < boxes[i + 3] - EPS and ay1 > boxes[i + 1] + EPS:
 			return true
-		i += 4
 	return false
 
 

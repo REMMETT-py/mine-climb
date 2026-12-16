@@ -8,6 +8,7 @@
   "BUILD_CHECK_STATS": "Version {version}    {fps} images par seconde    {renderer}",
   "KEY_SPACE": "Espace",
   "PG_SIGN_RUN": "{left} / {right} : courir",
+  "TS_SIGN_START": "Puits d'essai : 4 050 m d'étages pour prouver que le monde défile sans chargement. Sautez par les trous. {recall} : retour à la dernière balise.",
   "PG_SIGN_AIM": "Souris : viser.  Clic gauche : un coup de pioche sur la veine qui brille.",
   "PG_SIGN_JUMP": "{jump} : sauter.  Un appui bref pour un petit saut, maintenu pour un grand.",
   "PG_SIGN_GAP": "Prends de l'élan et saute par-dessus le vide.",

@@ -2,6 +2,14 @@
 
 What exists, newest first. Written for a reader who was not here.
 
+## Phase 1, milestone 1.8: one continuous world (16 Dec 2026)
+
+**Built:** the world is now one continuous 4,050 m column, cut into 32 m pieces that are drawn as the camera nears them and freed behind it, with no loading and no seams. A floating origin keeps the numbers small at any height. A full-height test shaft holds all 18 biome beacons at their real checkpoint heights.
+
+**Proven automatically (98 tests):** a scripted climber goes from the bottom to the top (4,046.7 m, about two hours of game time) through every beacon room; the top stretch replays bit for bit; at every height the drawn rock sits on the collision shape to a hundredth of a pixel; the miner is always on screen through every origin shift; never more than 5 pieces drawn at once.
+
+**Not tested yet:** frame time on a real Windows PC while pieces are drawn (each piece is built in one frame).
+
 ## Phase 1, milestone 1.5: the camera (16 Dec 2026)
 
 **Built:** a smooth spring camera that shows more above you while climbing and leads you down in a fall, looks ahead while running, widens with speed, gives a small kick on ricochets and big landings, glides after a recall, and lets you look around with Left Alt and the mouse. Every effect has a 0 to 1 setting for the options menu.

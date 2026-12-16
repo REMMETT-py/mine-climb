@@ -6,11 +6,12 @@ extends Node2D
 ## open air only (rulebook: solids are rim-lit, backgrounds are quieter).
 
 var _look: Look
-var _rects: Array[Rect2] = []          # every box, pixels, y down
-var _ramp_feet: Array[Vector3] = []    # x0, x1, y of each ramp's flat base
+var _rects := {}                       # box index -> Rect2 in pixels (y down, origin-relative)
+var _ramp_feet: Array[Vector3] = []    # x0, x1, y of each nearby ramp's flat base
+var _origin := 0.0                     # metres: the floating origin this was built at
 var _flat: CanvasItemMaterial
 var _rng := RandomNumberGenerator.new()
-var _holders: Array[Node2D] = []       # one per box, so a crumbling ledge can vanish
+var _holders := {}                     # box index -> Node2D, so a crumbling ledge can vanish
 var _holder: Node2D = null
 var _world: SimWorld
 
@@ -24,46 +25,60 @@ func _put(node: Node) -> void:
 
 ## Shows or hides box i (a crumbled ledge).
 func set_box_visible(i: int, shown: bool) -> void:
-	if i >= 0 and i < _holders.size():
+	if _holders.has(i):
 		_holders[i].visible = shown
 
 
 ## Shakes a ledge that is about to give way (render only).
 func shake_box(i: int, amount: float) -> void:
-	if i >= 0 and i < _holders.size():
+	if _holders.has(i):
 		_holders[i].position = Vector2(amount, 0.0)
 
 
-func build(world: SimWorld, look: Look) -> void:
+func _box_rect(b: int) -> Rect2:
+	var x0 := Units.m(_world.boxes[b * 4])
+	var bottom := -Units.m(_world.boxes[b * 4 + 1] - _origin)
+	var x1 := Units.m(_world.boxes[b * 4 + 2])
+	var top := -Units.m(_world.boxes[b * 4 + 3] - _origin)
+	return Rect2(x0, top, x1 - x0, bottom - top)
+
+
+## Draws the given boxes and ramps (all of them when the lists are empty),
+## in pixels relative to the floating origin `origin` (metres).
+func build(world: SimWorld, look: Look, box_list := PackedInt32Array(), ramp_list := PackedInt32Array(), origin := 0.0) -> void:
 	_look = look
 	_world = world
-	_rng.seed = 4207   # visual only, the same rock on every machine
+	_origin = origin
 	_flat = CanvasItemMaterial.new()
 	_flat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
-	for i in world.box_count():
-		var x0 := Units.m(world.boxes[i * 4])
-		var bottom := -Units.m(world.boxes[i * 4 + 1])
-		var x1 := Units.m(world.boxes[i * 4 + 2])
-		var top := -Units.m(world.boxes[i * 4 + 3])
-		_rects.append(Rect2(x0, top, x1 - x0, bottom - top))
+	if box_list.is_empty() and ramp_list.is_empty():
+		for i in world.box_count():
+			box_list.append(i)
+		for i in world.ramp_count():
+			ramp_list.append(i)
+	for i in box_list:
+		_rects[i] = _box_rect(i)
 	var ramps: Array[PackedVector2Array] = []
-	for i in world.ramp_count():
-		var a := Vector2(Units.m(world.ramps[i * 4]), -Units.m(world.ramps[i * 4 + 1]))
-		var b := Vector2(Units.m(world.ramps[i * 4 + 2]), -Units.m(world.ramps[i * 4 + 3]))
+	for i in ramp_list:
+		var a := Vector2(Units.m(world.ramps[i * 4]), -Units.m(world.ramps[i * 4 + 1] - origin))
+		var b := Vector2(Units.m(world.ramps[i * 4 + 2]), -Units.m(world.ramps[i * 4 + 3] - origin))
 		var base_y := maxf(a.y, b.y)
 		var corner := Vector2(b.x, base_y) if b.y < a.y else Vector2(a.x, base_y)
 		ramps.append(PackedVector2Array([a, b, corner]))
-		_ramp_feet.append(Vector3(a.x, b.x, base_y))
+	for i in world.ramp_count():
+		var a := Vector2(Units.m(world.ramps[i * 4]), -Units.m(world.ramps[i * 4 + 1] - origin))
+		var b := Vector2(Units.m(world.ramps[i * 4 + 2]), -Units.m(world.ramps[i * 4 + 3] - origin))
+		_ramp_feet.append(Vector3(a.x, b.x, maxf(a.y, b.y)))
 
 	if look.shadow > 0.0:
-		for rect in _rects:
-			_shadow(_corners(rect))
+		for i in box_list:
+			_shadow(_corners(_rects[i]))
 		for ramp in ramps:
 			_shadow(ramp)
-	for i in _rects.size():
+	for i in box_list:
 		var holder := Node2D.new()
 		add_child(holder)
-		_holders.append(holder)
+		_holders[i] = holder
 		_holder = holder
 		_body(_rects[i])
 		_tint(_rects[i], world.box_mat[i])
@@ -73,8 +88,9 @@ func build(world: SimWorld, look: Look) -> void:
 		slope.polygon = ramp
 		slope.color = look.rock_top.lerp(look.rock_deep, 0.35)
 		_put(slope)
-	for i in _rects.size():
+	for i in box_list:
 		_holder = _holders[i]
+		_rng.seed = 4207 + i * 7919   # visual only: each box looks the same however the world is streamed
 		_details(_rects[i])
 		_edges(i)
 		_holder = null
@@ -225,16 +241,18 @@ func _facets(rect: Rect2) -> void:
 
 ## Rim, cap, sides and underside, each only where it faces open air.
 func _edges(index: int) -> void:
-	var rect := _rects[index]
+	var rect: Rect2 = _rects[index]
 	var eps := 0.5
 	var top: Array[Vector2] = []
 	var bottom: Array[Vector2] = []
 	var left: Array[Vector2] = []
 	var right: Array[Vector2] = []
-	for j in _rects.size():
+	var y0 := _world.boxes[index * 4 + 1]
+	var y1 := _world.boxes[index * 4 + 3]
+	for j in _world.near(y0 - 0.1, y1 + 0.1):
 		if j == index:
 			continue
-		var other := _rects[j]
+		var other := _box_rect(j)
 		var x_from := maxf(rect.position.x, other.position.x)
 		var x_to := minf(rect.end.x, other.end.x)
 		var y_from := maxf(rect.position.y, other.position.y)

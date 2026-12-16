@@ -8,6 +8,7 @@
   "BUILD_CHECK_STATS": "Version {version}    {fps} frames per second    {renderer}",
   "KEY_SPACE": "Space",
   "PG_SIGN_RUN": "{left} / {right}: run",
+  "TS_SIGN_START": "Test shaft: 4,050 m of floors to prove the world streams with no loading. Jump up through the holes. {recall}: back to the last beacon.",
   "PG_SIGN_AIM": "Mouse: aim.  Left click: swing the pickaxe at the glowing vein.",
   "PG_SIGN_JUMP": "{jump}: jump.  Tap for a short hop, hold for a high jump.",
   "PG_SIGN_GAP": "Take a run-up and jump the gap.",

@@ -1,0 +1,93 @@
+class_name WorldMap
+extends RefCounted
+## The whole climb as data: one continuous world cut into horizontal chunks
+## for streaming (rulebook: one world, one camera, no loading). The simulation
+## always holds every chunk's rock (it is small); only drawing streams.
+## A world is either an index file {"chunks": [paths], ...} or a single level
+## file (the test shaft), which becomes a world of one chunk.
+
+var sim_world := SimWorld.new()
+var bounds := Rect2()                 # metres, x0/y0 = bottom left
+var spawn := Vector2.ZERO
+var finish: Array = []
+var biome := "hearth"
+var chunks: Array[Dictionary] = []    # {y0, y1, boxes, ramps, veins, hooks, beacons, signs}
+var beacons: Array[Dictionary] = []   # {at: Vector2, biome: String}
+var signs: Array[Dictionary] = []     # {at: Vector2, key: String}
+
+
+static func _read(path: String) -> Dictionary:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if typeof(parsed) != TYPE_DICTIONARY:
+		push_error("WorldMap: cannot read %s" % path)
+		return {}
+	return parsed
+
+
+static func load_path(path: String) -> WorldMap:
+	var data := _read(path)
+	var map := WorldMap.new()
+	map.biome = str(data.get("biome", "hearth"))
+	var b: Array = data.get("bounds", [0.0, 0.0, 24.0, 13.5])
+	map.bounds = Rect2(float(b[0]), float(b[1]), float(b[2]) - float(b[0]), float(b[3]) - float(b[1]))
+	var s: Array = data.get("spawn", [0.0, 0.0])
+	map.spawn = Vector2(float(s[0]), float(s[1]))
+	map.finish = data.get("finish", [])
+	if data.has("chunks"):
+		var folder := path.get_base_dir()
+		for entry: String in data["chunks"]:
+			map._add_chunk(_read(folder.path_join(entry)))
+	else:
+		# A single level: its spawn is the first rest point, then its stones.
+		data["beacons"] = [{"at": data.get("spawn", [0.0, 0.0])}]
+		for stone: Array in data.get("stones", []):
+			data["beacons"].append({"at": stone})
+		data["y0"] = map.bounds.position.y - 10.0
+		data["y1"] = map.bounds.end.y + 10.0
+		map._add_chunk(data)
+	return map
+
+
+func _range(from: int, to: int) -> PackedInt32Array:
+	var list := PackedInt32Array()
+	for i in range(from, to):
+		list.append(i)
+	return list
+
+
+func _add_chunk(data: Dictionary) -> void:
+	var w := sim_world
+	var box0 := w.box_count()
+	var ramp0 := w.ramp_count()
+	var vein0 := w.vein_count()
+	var hook0 := w.hook_count()
+	var beacon0 := beacons.size()
+	var sign0 := signs.size()
+	for b in data.get("boxes", []):
+		var material := SimWorld.material_index(str(b[4])) if b.size() > 4 else 0
+		w.add_box(float(b[0]), float(b[1]), float(b[2]), float(b[3]), material)
+	for r in data.get("ramps", []):
+		w.add_ramp(float(r[0]), float(r[1]), float(r[2]), float(r[3]))
+	for h: Dictionary in data.get("hooks", []):
+		w.add_hook(float(h["at"][0]), float(h["at"][1]), float(h.get("r", 0.4)), float(h.get("chain", 1.5)))
+	for v: Dictionary in data.get("veins", []):
+		w.add_vein(float(v["at"][0]), float(v["at"][1]), float(v.get("r", 0.35)), int(v.get("hits", 2)), int(v.get("value", 1)))
+	for entry: Dictionary in data.get("beacons", []):
+		beacons.append({"at": Vector2(float(entry["at"][0]), float(entry["at"][1])), "biome": str(entry.get("biome", data.get("biome", biome)))})
+	for entry: Dictionary in data.get("signs", []):
+		signs.append({"at": Vector2(float(entry["at"][0]), float(entry["at"][1])), "key": str(entry["key"])})
+	chunks.append({
+		"y0": float(data.get("y0", 0.0)), "y1": float(data.get("y1", 0.0)),
+		"boxes": _range(box0, w.box_count()), "ramps": _range(ramp0, w.ramp_count()),
+		"veins": _range(vein0, w.vein_count()), "hooks": _range(hook0, w.hook_count()),
+		"beacons": _range(beacon0, beacons.size()), "signs": _range(sign0, signs.size()),
+	})
+
+
+## The chunks whose height range overlaps [y_lo, y_hi], by index.
+func chunks_between(y_lo: float, y_hi: float) -> PackedInt32Array:
+	var found := PackedInt32Array()
+	for i in chunks.size():
+		if chunks[i]["y1"] >= y_lo and chunks[i]["y0"] <= y_hi:
+			found.append(i)
+	return found

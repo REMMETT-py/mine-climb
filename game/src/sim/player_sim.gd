@@ -50,6 +50,7 @@ var down_ago: int = 10000     # steps since S was last pressed (soft landing)
 var gone := PackedByteArray()          # per box: 1 while crumbled away
 var crumble_left := PackedInt32Array() # per box: steps until it falls, 0 = not crumbling
 var regrow_left := PackedInt32Array()  # per box: steps until it returns
+var crumbling := PackedInt32Array()    # boxes with a crumble or regrow timer running
 
 # --- things that happened during the last step (for sound, dust, tests) ---
 var ev_jumped: bool = false
@@ -89,6 +90,7 @@ var _swing_steps: int
 var _impact_left: int
 var _regrab_steps: int
 var _hit_box: int = -1
+var _near := PackedInt32Array()        # boxes close enough to matter this step (ascending)
 
 
 func _init(p_feel: Feel, p_world: SimWorld) -> void:
@@ -120,6 +122,7 @@ func reset_world() -> void:
 	crumble_left.fill(0)
 	regrow_left.resize(n)
 	regrow_left.fill(0)
+	crumbling.resize(0)
 	world.off = gone
 
 
@@ -185,6 +188,7 @@ func step(input: int, aim_units: int = 0) -> void:
 	ev_crumbled = -1
 	ev_regrew = -1
 	step_count += 1
+	_near = world.near(y - 3.0, y + _h + 3.0)
 	_step_crumbles()
 	aim = aim_units & (Sim.AIM_UNITS - 1)
 
@@ -367,16 +371,14 @@ func _move_grounded() -> void:
 	var best := -INF
 	var best_kind := GROUND_NONE
 	var best_box := -1
-	var i := 0
-	var n := world.boxes.size()
-	while i < n:
+	for b in _near:
+		var i := b << 2
 		var top := world.boxes[i + 3]
 		if world.off[i >> 2] == 0 and top <= y + SimWorld.EPS and top >= y - feel.ground_snap and top > best \
 				and x - _hw < world.boxes[i + 2] - SimWorld.EPS and x + _hw > world.boxes[i] + SimWorld.EPS:
 			best = top
 			best_kind = GROUND_BOX
 			best_box = i >> 2
-		i += 4
 	for r in world.ramp_count():
 		var s := world.ramp_support(r, x, _hw)
 		if s >= y - feel.ground_snap and s <= y + 0.6 and s > best + SimWorld.EPS:
@@ -389,7 +391,7 @@ func _move_grounded() -> void:
 		vy = vx * slope_before
 		coyote = _coyote_steps
 		return
-	if best > y + SimWorld.EPS and world.rect_hits_box(x - _hw, best, x + _hw, best + _h):
+	if best > y + SimWorld.EPS and world.rect_hits_box(x - _hw, best, x + _hw, best + _h, _near):
 		# The slope would push the head into rock: stay where we were.
 		x = start_x
 		y = start_y
@@ -459,10 +461,15 @@ func _touch_crumble(b: int) -> void:
 	var seconds := world.mat(b, SimWorld.M_CRUMBLE)
 	if seconds > 0.0:
 		crumble_left[b] = maxi(1, Sim.steps(seconds))
+		crumbling.append(b)
 
 
 func _step_crumbles() -> void:
-	for b in crumble_left.size():
+	if crumbling.is_empty():
+		world.off = gone
+		return
+	var still := PackedInt32Array()
+	for b in crumbling:
 		if crumble_left[b] > 0:
 			crumble_left[b] -= 1
 			if crumble_left[b] == 0:
@@ -479,6 +486,9 @@ func _step_crumbles() -> void:
 				else:
 					gone[b] = 0
 					ev_regrew = b
+		if crumble_left[b] > 0 or regrow_left[b] > 0:
+			still.append(b)
+	crumbling = still
 	world.off = gone
 
 
@@ -504,14 +514,12 @@ func _wall_hit(b: int) -> void:
 
 
 func _touching_scrape_wall() -> bool:
-	var i := 0
-	var n := world.boxes.size()
-	while i < n:
+	for b in _near:
+		var i := b << 2
 		if world.off[i >> 2] == 0 and y < world.boxes[i + 3] and y + _h > world.boxes[i + 1] \
 				and world.mat(i >> 2, SimWorld.M_SCRAPE) > 0.0 \
 				and (absf(world.boxes[i] - (x + _hw)) < 0.03 or absf(world.boxes[i + 2] - (x - _hw)) < 0.03):
 			return true
-		i += 4
 	return false
 
 
@@ -524,9 +532,8 @@ func _sweep_x(dx: float, grounded: bool) -> void:
 		var target := x + remaining
 		var limit := target
 		var hit := -1
-		var i := 0
-		var n := world.boxes.size()
-		while i < n:
+		for b in _near:
+			var i := b << 2
 			if world.off[i >> 2] == 0 and y < world.boxes[i + 3] - SimWorld.EPS and y + _h > world.boxes[i + 1] + SimWorld.EPS:
 				if remaining > 0.0:
 					var face := world.boxes[i] - _hw
@@ -538,7 +545,6 @@ func _sweep_x(dx: float, grounded: bool) -> void:
 					if face <= x + SimWorld.EPS and face > limit:
 						limit = face
 						hit = i
-			i += 4
 		if hit < 0:
 			x = target
 			return
@@ -549,7 +555,7 @@ func _sweep_x(dx: float, grounded: bool) -> void:
 		var top := world.boxes[hit + 3]
 		if grounded and top - y <= feel.step_up and top > y:
 			var nudge := 0.001 if remaining > 0.0 else -0.001
-			if not world.rect_hits_box(x - _hw + nudge, top, x + _hw + nudge, top + _h):
+			if not world.rect_hits_box(x - _hw + nudge, top, x + _hw + nudge, top + _h, _near):
 				y = top
 				continue
 		if grounded:
@@ -565,15 +571,13 @@ func _rise(dy: float) -> void:
 		var head := y + _h
 		var limit := head + remaining
 		var hit := -1
-		var i := 0
-		var n := world.boxes.size()
-		while i < n:
+		for b in _near:
+			var i := b << 2
 			var bottom := world.boxes[i + 1]
 			if world.off[i >> 2] == 0 and bottom >= head - SimWorld.EPS and bottom < limit \
 					and x - _hw < world.boxes[i + 2] - SimWorld.EPS and x + _hw > world.boxes[i] + SimWorld.EPS:
 				limit = bottom
 				hit = i
-			i += 4
 		if hit < 0:
 			y = limit - _h
 			return
@@ -587,7 +591,7 @@ func _rise(dy: float) -> void:
 			shift = -over_right
 		elif over_left > 0.0 and over_left <= feel.corner_correction:
 			shift = over_left
-		if shift != 0.0 and not world.rect_hits_box(x + shift - _hw, y, x + shift + _hw, y + _h + remaining):
+		if shift != 0.0 and not world.rect_hits_box(x + shift - _hw, y, x + shift + _hw, y + _h + remaining, _near):
 			x += shift
 			ev_corner_corrected = true
 			continue
@@ -601,16 +605,14 @@ func _rise(dy: float) -> void:
 func _fall(dy: float) -> bool:
 	var limit := y + dy
 	var landed := false
-	var i := 0
-	var n := world.boxes.size()
-	while i < n:
+	for b in _near:
+		var i := b << 2
 		var top := world.boxes[i + 3]
 		if world.off[i >> 2] == 0 and top <= y + SimWorld.EPS and top > limit \
 				and x - _hw < world.boxes[i + 2] - SimWorld.EPS and x + _hw > world.boxes[i] + SimWorld.EPS:
 			limit = top
 			landed = true
 			_hit_box = i >> 2
-		i += 4
 	y = limit
 	return landed
 
@@ -637,7 +639,7 @@ func _try_hook() -> bool:
 			var rx := hx - px
 			var ry := cy - py
 			var d2 := rx * rx + ry * ry
-			if d2 <= limit * limit and d2 < best_d2 and world.segment_hits_box(px, py, hx, cy) > 1.0:
+			if d2 <= limit * limit and d2 < best_d2 and world.segment_hits_box(px, py, hx, cy, _near) > 1.0:
 				best = i
 				best_d2 = d2
 			cy = (cy - world.hooks[o + 2] - 0.125) if first else cy - 0.25
@@ -803,6 +805,7 @@ func copy_from(other: PlayerSim) -> void:
 	gone = other.gone.duplicate()
 	crumble_left = other.crumble_left.duplicate()
 	regrow_left = other.regrow_left.duplicate()
+	crumbling = other.crumbling.duplicate()
 	bucket = other.bucket
 	veins_left = other.veins_left.duplicate()
 
@@ -816,7 +819,7 @@ func _strike() -> void:
 	var dx := AimTable.cos_of(swing_aim)
 	var dy := AimTable.sin_of(swing_aim)
 	var reach := feel.pick_reach
-	var t_rock := world.segment_hits_box(sx, sy, sx + dx * reach, sy + dy * reach)
+	var t_rock := world.segment_hits_box(sx, sy, sx + dx * reach, sy + dy * reach, _near)
 	var length := reach
 	if t_rock <= 1.0:
 		length = minf(reach, t_rock * reach + feel.pick_bite)

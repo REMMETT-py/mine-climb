@@ -31,7 +31,7 @@ Risks: movement feel can only be judged by a human; determinism must hold across
 | 1.5 Camera: spring follow, look-ahead, scout look, fall effects as render-only offsets | auto: no frame-to-frame camera jump above threshold in any replay; simulation identical with effects on and off. Status: done (D-035) |
 | 1.6 Hand lamp and lighting, three art-direction options | Ruben picks one from screenshots |
 | 1.7 Day and night, weather prototype | auto: every replay gives identical results under every weather and time state |
-| 1.8 Floating origin over a 4,000 m test shaft | auto: a replay through the full height matches one run without shifting, to the last bit; no visible hitch |
+| 1.8 Floating origin over a 4,000 m test shaft | auto: a replay through the full height matches one run without shifting, to the last bit; no visible hitch. Status: done (D-036). The origin is render-only, so the simulation never sees it; a scripted climber goes all 4,046.7 m through 18 beacon rooms (880,000 steps) and the top stretch replays bit for bit; drawn rock matches the simulation to 0.01 px at every height; at most 5 chunks drawn at once |
 | 1.9 Dev tools: free camera, teleport, hitboxes, slow motion; excluded from release builds | auto: release export contains none of them |
 | 1.10 Lou theme sound sample, movement SFX | Ruben decides the music route |
 

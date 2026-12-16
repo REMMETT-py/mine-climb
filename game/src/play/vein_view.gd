@@ -74,6 +74,13 @@ func setup(radius_m: float, hits: int, seed_value: int, glow_texture: Texture2D)
 	add_child(_chips)
 
 
+## Rebuilt after streaming back in: show the state the simulation holds.
+func restore(left: int) -> void:
+	hits_left = left
+	if left <= 0:
+		_life = 0.0
+
+
 func on_struck(left: int) -> void:
 	hits_left = left
 	_flare = 1.0
