@@ -553,9 +553,9 @@ static func fall_band(parent: Node2D, y0: float, band: float, biome: Dictionary,
 			back.append(Vector2(q.x * 0.62, q.y))
 		back.append(Vector2(side * 2600.0, y0 + band))
 		back.append(Vector2(side * 2600.0, y0))
-		c.draw_polygon(PackedVector2Array([Vector2(side * 300.0, y0), Vector2(side * 2600.0, y0), Vector2(side * 2600.0, y0 + band), Vector2(side * 300.0, y0 + band)]),
+		c.draw_polygon(PackedVector2Array([Vector2(side * 200.0, y0), Vector2(side * 2600.0, y0), Vector2(side * 2600.0, y0 + band), Vector2(side * 200.0, y0 + band)]),
 			PackedColorArray([solid.darkened(0.72), solid.darkened(0.72), solid_next.darkened(0.72), solid_next.darkened(0.72)]))
-		var void_shape := PackedVector2Array([Vector2(side * 290.0, y0), Vector2(side * 290.0, y0 + band)])
+		var void_shape := PackedVector2Array([Vector2(0.0, y0), Vector2(0.0, y0 + band)])
 		for i in range(back.size() - 3, -1, -1):
 			void_shape.append(back[i])
 		c.draw_colored_polygon(void_shape, Color(0.015, 0.012, 0.02))
