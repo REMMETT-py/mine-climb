@@ -12,6 +12,7 @@ CHECKS = [
     ["check_i18n.py"],
     ["build_plan.py", "--check"],   # generated data and docs are up to date
     ["build_test_shaft.py", "--check"],  # the 4,050 m streaming test world is up to date
+    ["world/build_world.py", "--check"],  # the playable world, its route and its obstacles are up to date
     ["check_plan.py"],              # world, curriculum, variety, novelty, budgets
     ["check_obstacles.py"],         # uniqueness registry
     ["check_docs.py"],              # required docs exist, rulebook is short, bible unchanged

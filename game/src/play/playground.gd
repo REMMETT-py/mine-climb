@@ -21,6 +21,13 @@ const SIGN_FAR_M := 9.5     # and gone beyond this, so only the local hint shows
 var world: SimWorld
 var sim: PlayerSim
 var map: WorldMap
+var has_pick := true            # false until the miner finds the bucket (a world with a "bucket" prop)
+var _bucket_prop := -1
+var _props := {}                # prop index -> PropView (loaded chunks only)
+var _vista_zoom := 1.0
+var _replay_path := "res://data/replays/playground_course.json"
+var _rubble_box := -1
+var _rubble_shake := 0.0
 var origin_shifts := 0          # how many times the floating origin moved (tests read it)
 
 var _clock := SimClock.new()
@@ -63,6 +70,12 @@ var _items: Node2D
 var _glow_texture: GradientTexture2D
 ## Which world to play; `-- --world=...` on the command line overrides it.
 @export var world_path := LEVEL_PATH
+## The real game (not a test world): a quiet HUD, and a card at the end of the build.
+@export var game_mode := false
+var _end_card: Label
+var _end_shown := false
+var _toast: Label
+var _toast_time := 0.0
 
 
 func _ready() -> void:
@@ -87,11 +100,18 @@ func _ready() -> void:
 	_build_rope()
 	_build_camera()
 	_build_hud()
+	# The pickaxe waits in the lost bucket, where the world puts one.
+	for i in map.props.size():
+		if str(map.props[i]["type"]) == "bucket":
+			_bucket_prop = i
+			has_pick = false
 	# A beacon standing at the spawn (the test shaft) is lit from the start.
 	for i in map.beacons.size():
 		if (map.beacons[i]["at"] as Vector2).distance_to(map.spawn) < 0.5:
 			_lit[i] = true
 			_recall_index = i
+	_miner.has_pick = has_pick
+	_miner.has_pack = has_pick
 	_apply_look(Look.default_id())
 	_respawn()
 	_rig.snap_to(Vector2(sim.x, sim.y))
@@ -126,6 +146,8 @@ func _process(delta: float) -> void:
 	var steps := 0 if _frozen else _clock.advance(delta)
 	if steps > 0:
 		var input := Controls.sample() if _forced_input < 0 else _forced_input
+		if not has_pick:
+			input &= ~Sim.IN_SWING   # no pickaxe in hand yet: it is in the lost bucket
 		_last_input = input
 		var aim := _aim_units()
 		for _i in steps:
@@ -150,6 +172,16 @@ func _process(delta: float) -> void:
 			elif sim.ev_strike == PlayerSim.STRIKE_ROCK:
 				_sparks.position = _to_screen(sim.ev_strike_x, sim.ev_strike_y)
 				_sparks.restart()
+			elif sim.ev_strike == PlayerSim.STRIKE_RUBBLE:
+				_sparks.position = _to_screen(sim.ev_strike_x, sim.ev_strike_y)
+				_sparks.restart()
+				_rubble_shake = 0.25
+				_rubble_box = sim.ev_rubble
+				if sim.ev_rubble_broken:
+					_show_box(sim.ev_rubble, false)
+					_dust.position = _to_screen(sim.ev_strike_x, sim.ev_strike_y - 0.6)
+					_dust.restart()
+					_rubble_shake = 0.0
 			if sim.ev_staggered:
 				_rig.kick(sim.ev_land_speed)
 			if sim.ev_ricochet or sim.ev_deflected:
@@ -165,6 +197,7 @@ func _process(delta: float) -> void:
 				_puff()
 			if sim.ev_regrew >= 0:
 				_show_box(sim.ev_regrew, true)
+	_update_props(delta)
 	_draw_frame(delta)
 	_stats_timer -= delta
 	if _stats_timer <= 0.0:
@@ -198,6 +231,12 @@ func _draw_frame(delta: float) -> void:
 		_rope_line.points = PackedVector2Array([ring, grip])
 		_update_hint()
 	_touch_stones()
+	# Struck rubble shivers for a moment (render only).
+	if _rubble_box >= 0:
+		_rubble_shake = maxf(_rubble_shake - delta, 0.0)
+		_shake_box(_rubble_box, sin(_rubble_shake * 90.0) * 6.0 * _rubble_shake / 0.25)
+		if _rubble_shake <= 0.0:
+			_rubble_box = -1
 	# A ledge about to crumble trembles (render only).
 	for b in sim.crumbling:
 		if sim.crumble_left[b] > 0:
@@ -345,12 +384,18 @@ func _build_chunk(c: int) -> void:
 		_build_beacon(items, i, o)
 	for i in chunk["signs"]:
 		_build_sign(items, i, o)
+	var back := Node2D.new()
+	wall.add_child(back)
+	for i in chunk.get("props", PackedInt32Array()):
+		_build_prop(back, items, i, o)
 	_chunks[c] = {"origin": o, "wall": wall, "rocks": rocks, "items": items}
 	_refresh_signs()
 
 
 func _free_chunk(c: int) -> void:
 	var chunk := map.chunks[c]
+	for i in chunk.get("props", PackedInt32Array()):
+		_props.erase(i)
 	for i in chunk["veins"]:
 		_veins.erase(i)
 	for i in chunk["hooks"]:
@@ -415,6 +460,78 @@ func _apply_look(look_id: String) -> void:
 	_lamp.energy = look.lamp_energy
 	_lamp.texture_scale = look.lamp_scale
 	_refresh_text()
+
+
+func _build_prop(back: Node, front: Node, i: int, origin: float) -> void:
+	var entry := map.props[i]
+	var kind := str(entry["type"])
+	if kind == "bucket" and has_pick:
+		return   # already picked up
+	var view := PropView.new()
+	view.setup(entry, _look, _glow_texture)
+	var at: Vector2 = entry["at"]
+	view.position = _local(at.x, at.y, origin)
+	(back if PropView.back_kinds().has(kind) else front).add_child(view)
+	_props[i] = view
+
+
+## Props that respond to the miner: the bucket is picked up, the thread warms,
+## the vista opens the camera out. Render and HUD only.
+func _update_props(delta: float) -> void:
+	var here := Vector2(sim.x, sim.y)
+	if not has_pick and _bucket_prop >= 0 and here.distance_to(map.props[_bucket_prop]["at"]) < 1.0:
+		_pick_up()
+		_puff()
+		show_toast(tr("HUD_PICKED_UP"))
+	var zoom := 1.0
+	var lean := 0.0
+	for i: int in _props:
+		var view: PropView = _props[i]
+		var entry := map.props[i]
+		var at: Vector2 = entry["at"]
+		if view.kind == "thread":
+			var near := clampf(1.0 - (absf(sim.x - at.x) - float(entry.get("len", 4.0)) * 0.5) / 4.0, 0.0, 1.0)
+			view.warmth = maxf(near, view.warmth - delta * 0.15)
+	for entry: Dictionary in map.props:
+		if str(entry["type"]) == "vista":
+			var at: Vector2 = entry["at"]
+			var half := float(entry.get("w", 40.0)) * 0.5
+			if sim.x > at.x - half and sim.x < at.x + half and absf(sim.y - at.y) < 20.0:
+				zoom = minf(zoom, float(entry.get("zoom", 0.75)))
+				lean = float(entry.get("lean", 0.0))
+	_vista_zoom = zoom
+	_rig.area_zoom = _vista_zoom
+	_rig.area_look = lean
+	if game_mode and _hud_keys.modulate.a > 0.0 and sim.step_count > Sim.HZ * 45:
+		_hud_keys.modulate.a = maxf(_hud_keys.modulate.a - delta * 0.5, 0.0)   # the key line fades once you know the way
+	if _toast_time > 0.0:
+		_toast_time -= delta
+		_toast.modulate.a = clampf(minf(_toast_time, 4.5 - _toast_time) * 1.5, 0.0, 1.0)
+	var f := map.finish
+	if game_mode and not _end_shown and f.size() == 4 and sim.is_grounded() \
+			and sim.x >= float(f[0]) and sim.x <= float(f[2]) and sim.y >= float(f[1]) and sim.y <= float(f[3]):
+		_end_shown = true
+		_end_card.text = tr("END_OF_BUILD")
+		var t := create_tween()
+		t.tween_property(_end_card, "modulate:a", 1.0, 2.0)
+		t.tween_interval(6.0)
+		t.tween_property(_end_card, "modulate:a", 0.0, 2.0)
+
+
+func _pick_up() -> void:
+	has_pick = true
+	_miner.has_pick = true
+	_miner.has_pack = true
+	if _props.has(_bucket_prop):
+		(_props[_bucket_prop] as Node).queue_free()
+		_props.erase(_bucket_prop)
+	_refresh_stats()
+
+
+## A short line of text in the middle of the screen that fades by itself.
+func show_toast(text: String) -> void:
+	_toast.text = text
+	_toast_time = 4.5
 
 
 func _build_vein(parent: Node, i: int, origin: float) -> void:
@@ -606,6 +723,16 @@ func _build_hud() -> void:
 	_hud_keys = _hud_label(layer, Vector2(28, Units.VIEW_H_PX - 56), HORIZONTAL_ALIGNMENT_CENTER, 22)
 	_hud_look = _hud_label(layer, Vector2(28, 58), HORIZONTAL_ALIGNMENT_RIGHT, 24)
 	_hud_look.add_theme_color_override("font_color", Color(1.0, 0.8, 0.5))
+	_toast = _hud_label(layer, Vector2(28, 210), HORIZONTAL_ALIGNMENT_CENTER, 34)
+	_toast.add_theme_color_override("font_color", Color(1.0, 0.86, 0.66))
+	_toast.modulate.a = 0.0
+	_end_card = _hud_label(layer, Vector2(28, 440), HORIZONTAL_ALIGNMENT_CENTER, 44)
+	_end_card.modulate.a = 0.0
+	if game_mode:
+		_hud_stats.visible = false
+		_hud_look.visible = false
+		_hud_version.add_theme_font_size_override("font_size", 18)
+		_hud_version.modulate.a = 0.5
 
 
 func _hud_label(parent: Node, at: Vector2, align: HorizontalAlignment, font_size: int) -> Label:
@@ -631,7 +758,7 @@ func _refresh_text() -> void:
 		"recall": Controls.key_label("recall"),
 	}
 	_refresh_signs()
-	_hud_version.text = tr("PG_HUD_VERSION").format({
+	_hud_version.text = tr("VERSION_LINE" if game_mode else "PG_HUD_VERSION").format({
 		"version": ProjectSettings.get_setting("application/config/version", "dev"),
 	})
 	_hud_keys.text = tr("PG_HUD_KEYS").format(keys)
@@ -660,6 +787,10 @@ func _refresh_stats() -> void:
 	if _hud_bucket == null:
 		return
 	_hud_bucket.text = tr("PG_HUD_BUCKET").format({"count": sim.bucket})
+	if game_mode:
+		_hud_bucket.text = tr("HUD_QUARTZ").format({"n": sim.bucket})
+		_hud_bucket.visible = has_pick
+		_hud_bucket.position.y = 44
 	if _hud_stats == null:
 		return
 	_hud_stats.text = tr("PG_HUD_STATS").format({
@@ -706,9 +837,11 @@ func _read_dev_args() -> void:
 				label.visible = false
 		elif arg.begins_with("--pg-input="):
 			_forced_input = int(arg.trim_prefix("--pg-input="))
+		elif arg.begins_with("--pg-replay="):
+			_replay_path = arg.trim_prefix("--pg-replay=")
 		elif arg.begins_with("--pg-replay-steps="):
 			# Play the start of the recorded course run, then freeze: a picture of any moment.
-			var replay := Replay.load_file("res://data/replays/playground_course.json")
+			var replay := Replay.load_file(_replay_path)
 			sim.place(replay.spawn_x, replay.spawn_y)
 			var count := mini(int(arg.trim_prefix("--pg-replay-steps=")), replay.length())
 			for i in count:
@@ -716,7 +849,12 @@ func _read_dev_args() -> void:
 				_prev_y = sim.y
 				sim.step(replay.records[i] & 0xFF, replay.records[i] >> 8)
 				_last_input = replay.records[i] & 0xFF
+				if not has_pick and _bucket_prop >= 0 and Vector2(sim.x, sim.y).distance_to(map.props[_bucket_prop]["at"]) < 1.0:
+					_pick_up()
 			_frozen = true
+			_update_props(0.0)
+			_rig.zoom = _rig.area_zoom
+			_rig.set("_area_eased", _rig.area_zoom)
 			_rig.snap_to(Vector2(sim.x, sim.y))
 			_follow_origin()
 			_stream(true)

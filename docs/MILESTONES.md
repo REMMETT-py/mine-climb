@@ -49,11 +49,15 @@ The cinematic to the beat sheet in `LORE.md` section 6, the mining and swing tut
 
 **Acceptance:** follows the beat sheet; skippable at any moment; no loading hitch; Ruben has watched it and signed off.
 
+**Status (16 Dec 2026):** first draft in build 0.2.0 (title, then opening, then the climb). Waiting for Ruben to watch it. Music and sound are not in yet.
+
 ## Phase 4: vertical slice, biomes 1 to 3
 
 Full biomes with blending, checkpoints, recall, 50+ obstacles each, day and night and weather, original music, audio and art pass, codex entries in both languages.
 
 **Acceptance:** auto: every obstacle registered, unique, with a passing replay; fall-cost simulations within budget; no-empty-screens scan; night-readability check; biome duration targets met from replays. Human: a stranger can play an hour and want more.
+
+**Status (16 Dec 2026):** Biome 1 layout built and proven: 50 obstacles, one replay through all of them, checkpoint, three set pieces (build 0.2.0). Still to do for biome 1: blending into biome 2, day and night and weather, music and sound, codex entries, a denser art pass. Biomes 2 and 3 are not started.
 
 ## Phases 5 to 9: biome batches
 

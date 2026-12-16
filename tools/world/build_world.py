@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+"""Builds the playable world from the authored biome sources in tools/world/.
+
+Writes
+  game/data/world/index.json and chunk_NNN.json   (32 m chunks, D-036)
+  tools/dev/world.commands.json                    (the route the recorded run follows)
+  the generated part of tools/obstacles.json       (one entry per obstacle, D-038)
+
+Run:   python3 tools/world/build_world.py          (writes)
+       python3 tools/world/build_world.py --check  (fails if anything is stale)
+Then record the run:  tools/world/record_route.sh
+"""
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1].parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import hearth  # noqa: E402
+
+OUT = ROOT / "game" / "data" / "world"
+COMMANDS = ROOT / "tools" / "dev" / "world.commands.json"
+REGISTRY = ROOT / "tools" / "obstacles.json"
+REPLAY = "game/data/replays/world_route.json"
+CHUNK = 32.0
+
+
+def r(v: float) -> float:
+    return round(v + 0.0, 4)
+
+
+class World:
+    """Collects geometry, route commands and obstacles while a biome source runs."""
+
+    def __init__(self, width: float):
+        self.width = width
+        self.boxes = []          # [x0, y0, x1, y1, material]
+        self.ramps = []
+        self.veins = []
+        self.hooks = []
+        self.beacons = []
+        self.signs = []
+        self.props = []          # visual dressing the game draws: {"type", "at", ...}
+        self.commands = []
+        self.obstacles = []
+        self.spawn = (0.0, 0.0)
+        self.finish = None
+        self._open = None        # the obstacle currently being recorded
+        self.labels = {}         # route command index -> obstacle starting there (for reading logs)
+
+    # ---------------------------------------------------------------- geometry
+    def box(self, x0, y0, x1, y1, material="basalt"):
+        if x1 - x0 < 1e-6 or y1 - y0 < 1e-6:
+            return
+        b = [r(x0), r(y0), r(x1), r(y1), material]
+        self.boxes.append(b)
+        if self._open is not None:
+            self._open["boxes"].append(b)
+
+    def ramp(self, x0, y0, x1, y1):
+        rp = [r(x0), r(y0), r(x1), r(y1)]
+        self.ramps.append(rp)
+        if self._open is not None:
+            self._open["boxes"].append(["ramp"] + rp)
+
+    def vein(self, x, y, radius=0.38, hits=2, value=1):
+        self.veins.append({"at": [r(x), r(y)], "r": radius, "hits": hits, "value": value})
+        if self._open is not None:
+            self._open["boxes"].append(["vein", r(x), r(y), hits])
+
+    def sign(self, x, y, key):
+        self.signs.append({"at": [r(x), r(y)], "key": key})
+
+    def beacon(self, x, y, biome):
+        self.beacons.append({"at": [r(x), r(y)], "biome": biome})
+
+    def prop(self, kind, x, y, **extra):
+        self.props.append({"type": kind, "at": [r(x), r(y)], **extra})
+
+    # ---------------------------------------------------------------- route
+    def go(self, keys, cond, value=0, aim=None):
+        c = [keys, cond, r(value) if isinstance(value, float) else value]
+        if aim is not None:
+            c.append(aim)
+        self.commands.append(c)
+
+    # ---------------------------------------------------------------- obstacles
+    def begin(self, oid, mechanics, modifiers=(), difficulty=5, fall_cost=1.0):
+        assert self._open is None, f"obstacle {self._open['id']} still open"
+        self.labels[str(len(self.commands))] = oid
+        self._open = {"id": oid, "mechanics": list(mechanics), "modifiers": list(modifiers),
+                      "difficulty": difficulty, "fall_cost_m": fall_cost, "boxes": []}
+
+    def end(self, area):
+        """Closes the obstacle; `area` (x0, y0, x1, y1) is where the recorded run must pass."""
+        o = self._open
+        self._open = None
+        if not o["boxes"]:
+            raise SystemExit(f"{o['id']}: an obstacle needs geometry")
+        # Layout hash: the shape relative to its own corner, rounded to the centimetre.
+        geo = [b for b in o["boxes"] if not isinstance(b[0], str)]
+        ox = min(b[0] for b in geo)
+        oy = min(b[1] for b in geo)
+        rel = sorted(
+            [("box", round(b[0] - ox, 2), round(b[1] - oy, 2), round(b[2] - ox, 2), round(b[3] - oy, 2), b[4]) for b in geo]
+            + [("vein", round(b[1] - ox, 2), round(b[2] - oy, 2), b[3]) for b in o["boxes"] if b[0] == "vein"]
+            + [("ramp",) + tuple(round(v - (ox if i % 2 == 0 else oy), 2) for i, v in enumerate(b[1:])) for b in o["boxes"] if b[0] == "ramp"])
+        layout = hashlib.sha256(json.dumps(rel).encode()).hexdigest()[:16]
+        seg = o["id"][:7]
+        self.obstacles.append({
+            "id": o["id"], "biome": "B" + o["id"][1:3], "segment": seg,
+            "mechanics": o["mechanics"], "modifiers": o["modifiers"], "difficulty": o["difficulty"],
+            "fall_cost_m": o["fall_cost_m"], "layout_hash": layout, "replay": REPLAY,
+            "area": [r(a) for a in area],
+        })
+
+    # ---------------------------------------------------------------- output
+    def files(self, top: float, biome_of) -> dict:
+        chunks = {}
+        n = int(top // CHUNK) + 1
+
+        def chunk(y):
+            c = min(max(int(y // CHUNK), 0), n - 1)
+            if c not in chunks:
+                chunks[c] = {"y0": c * CHUNK, "y1": (c + 1) * CHUNK, "biome": biome_of(c * CHUNK),
+                             "boxes": [], "ramps": [], "hooks": [], "veins": [], "beacons": [], "signs": [], "props": []}
+            return chunks[c]
+
+        for c in range(n):
+            chunk(c * CHUNK)
+        for b in self.boxes:
+            # Tall rock is cut at chunk lines so each chunk draws its own part;
+            # small boxes (rubble, crusts, ledges) stay whole and go by their middle.
+            if b[3] - b[1] > 4.0 and int(b[1] // CHUNK) != int((b[3] - 1e-6) // CHUNK):
+                y = b[1]
+                while y < b[3] - 1e-6:
+                    y_next = min((int(y // CHUNK) + 1) * CHUNK, b[3])
+                    chunk((y + y_next) * 0.5)["boxes"].append([b[0], r(y), b[2], r(y_next), b[4]])
+                    y = y_next
+            else:
+                chunk((b[1] + b[3]) * 0.5)["boxes"].append(b)
+        for rp in self.ramps:
+            chunk((rp[1] + rp[3]) * 0.5)["ramps"].append(rp)
+        for key, items in (("veins", self.veins), ("hooks", self.hooks), ("beacons", self.beacons),
+                           ("signs", self.signs), ("props", self.props)):
+            for it in items:
+                chunk(it["at"][1])[key].append(it)
+        for c in range(n):
+            ch = chunks[c]
+            ch["boxes"].append([-8.0, ch["y0"], 0.0, ch["y1"], "basalt"])
+            ch["boxes"].append([self.width, ch["y0"], self.width + 8.0, ch["y1"], "basalt"])
+        out = {"index.json": {
+            "version": 1, "name": "the_climb", "biome": biome_of(0.0),
+            "bounds": [0.0, 0.0, self.width, r(top)],
+            "spawn": [r(self.spawn[0]), r(self.spawn[1])],
+            "finish": [r(v) for v in self.finish],
+            "chunks": [f"chunk_{c:03d}.json" for c in range(n)],
+            "obstacles": [[o["id"]] + o["area"] for o in self.obstacles],
+        }}
+        for c in range(n):
+            out[f"chunk_{c:03d}.json"] = chunks[c]
+        return out
+
+
+def render(world: World, top: float) -> dict:
+    biomes = json.loads((ROOT / "game" / "data" / "biomes.json").read_text(encoding="utf-8"))["biomes"]
+
+    def biome_of(y):
+        for b in biomes:
+            if b["y0_m"] <= y < b["y1_m"]:
+                return b["key"]
+        return biomes[-1]["key"]
+
+    files = {f"world/{k}": v for k, v in world.files(top, biome_of).items()}
+    spec = {"level": "res://data/world/index.json", "limit": 3000,
+            "areas": [[o["id"]] + o["area"] for o in world.obstacles],
+            "labels": world.labels, "commands": world.commands}
+    files["commands"] = spec
+    registry = json.loads(REGISTRY.read_text(encoding="utf-8")) if REGISTRY.exists() else {"version": 1, "obstacles": []}
+    built = sorted({o["biome"] for o in world.obstacles})
+    keep = [o for o in registry.get("obstacles", []) if o["biome"] not in built]
+    registry["obstacles"] = keep + world.obstacles
+    registry["built_biomes"] = sorted(set(registry.get("built_biomes", [])) | set(built))
+    files["registry"] = registry
+    return files
+
+
+def text(data) -> str:
+    return json.dumps(data, indent=1, ensure_ascii=False) + "\n"
+
+
+def main() -> int:
+    world = World(hearth.WIDTH)
+    top = hearth.build(world)
+    files = render(world, top)
+    targets = {"commands": COMMANDS, "registry": REGISTRY}
+    stale = []
+    for name, data in files.items():
+        path = targets.get(name) or OUT / name.split("/", 1)[1]
+        body = text(data)
+        if "--check" in sys.argv:
+            if not path.exists() or path.read_text(encoding="utf-8") != body:
+                stale.append(str(path.relative_to(ROOT)))
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(body, encoding="utf-8")
+    if "--check" in sys.argv:
+        extra = [p.name for p in OUT.glob("*.json") if f"world/{p.name}" not in files] if OUT.exists() else []
+        if stale or extra:
+            print("world is out of date:", ", ".join(stale + extra), "(run python3 tools/world/build_world.py)")
+            return 1
+        print(f"world up to date: {len(world.boxes)} boxes, {len(world.obstacles)} obstacles, top {top:.1f} m")
+        return 0
+    for p in OUT.glob("chunk_*.json"):
+        if f"world/{p.name}" not in files:
+            p.unlink()
+    print(f"wrote the world: {len(world.boxes)} boxes, {len(world.obstacles)} obstacles, {len(world.commands)} route commands, top {top:.1f} m")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

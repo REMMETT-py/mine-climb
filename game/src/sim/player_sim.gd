@@ -16,6 +16,7 @@ const STRIKE_NONE: int = 0
 const STRIKE_AIR: int = 1
 const STRIKE_ROCK: int = 2
 const STRIKE_VEIN: int = 3
+const STRIKE_RUBBLE: int = 4
 
 var feel: Feel
 var world: SimWorld
@@ -44,6 +45,7 @@ var swing_top: float = 0.0     # how high above its lowest point every sway reac
 var last_hook: int = -1       # the hook just let go of: caught again only after landing
 var bucket: int = 0
 var veins_left := PackedInt32Array()   # hits still needed per vein; 0 = mined out
+var rubble_left := PackedInt32Array()  # per box: strikes still needed to break loose rubble; 0 = broken (or not rubble)
 var ground_box: int = -1      # the box under the feet, for its material
 var bounces: int = 0          # ricochets in the current fall
 var fall_top: float = 0.0     # highest point since leaving the ground or a hook
@@ -66,6 +68,8 @@ var ev_strike_x: float = 0.0
 var ev_strike_y: float = 0.0
 var ev_vein: int = -1                # which vein was struck
 var ev_vein_broken: bool = false
+var ev_rubble: int = -1              # rubble box struck this step
+var ev_rubble_broken: bool = false
 var ev_hooked: bool = false
 var ev_released: bool = false
 var ev_swing_turned: bool = false
@@ -126,15 +130,28 @@ func reset_world() -> void:
 	regrow_left.resize(n)
 	regrow_left.fill(0)
 	crumbling.resize(0)
+	# Broken rubble stays broken: a recall puts crumbled ledges back, not rubble.
+	for b in mini(n, rubble_left.size()):
+		if rubble_left[b] == 0 and world.mat(b, SimWorld.M_HITS) > 0.0:
+			gone[b] = 1
 	world.off = gone
 
 
-## Puts every vein back and empties the bucket.
+## Puts every vein and every rubble plug back and empties the bucket.
 func reset_progress() -> void:
 	bucket = 0
 	veins_left.resize(world.vein_count())
 	for i in world.vein_count():
 		veins_left[i] = int(world.veins[i * SimWorld.VEIN_STRIDE + 3])
+	rubble_left.resize(world.box_count())
+	for b in world.box_count():
+		rubble_left[b] = int(world.mat(b, SimWorld.M_HITS))
+	gone.resize(world.box_count())
+	for b in world.box_count():
+		if rubble_left[b] == 0 and world.mat(b, SimWorld.M_HITS) > 0.0:
+			gone[b] = 1
+		elif world.mat(b, SimWorld.M_HITS) > 0.0:
+			gone[b] = 0
 
 
 func place(px: float, py: float) -> void:
@@ -181,6 +198,8 @@ func step(input: int, aim_units: int = 0) -> void:
 	ev_strike = STRIKE_NONE
 	ev_vein = -1
 	ev_vein_broken = false
+	ev_rubble = -1
+	ev_rubble_broken = false
 	ev_hooked = false
 	ev_released = false
 	ev_swing_turned = false
@@ -848,6 +867,7 @@ func copy_from(other: PlayerSim) -> void:
 	crumbling = other.crumbling.duplicate()
 	bucket = other.bucket
 	veins_left = other.veins_left.duplicate()
+	rubble_left = other.rubble_left.duplicate()
 
 
 # ---------------------------------------------------------------- pickaxe
@@ -889,6 +909,19 @@ func _strike() -> void:
 			ev_vein_broken = true
 			bucket += int(world.veins[best * SimWorld.VEIN_STRIDE + 4])
 		return
+	var tip_at := t_rock * reach if t_rock <= 1.0 else reach
+	if t_rock <= 1.0 and world.last_box >= 0 and rubble_left[world.last_box] > 0:
+		var b := world.last_box
+		rubble_left[b] -= 1
+		ev_strike = STRIKE_RUBBLE
+		ev_rubble = b
+		ev_strike_x = sx + dx * tip_at
+		ev_strike_y = sy + dy * tip_at
+		if rubble_left[b] == 0:
+			gone[b] = 1
+			world.off = gone
+			ev_rubble_broken = true
+		return
 	ev_strike = STRIKE_ROCK if t_rock <= 1.0 else STRIKE_AIR
 	var tip := t_rock * reach if t_rock <= 1.0 else reach
 	ev_strike_x = sx + dx * tip
@@ -908,5 +941,7 @@ func snapshot() -> PackedFloat64Array:
 	for i in gone.size():
 		state.append(gone[i] + 2 * crumble_left[i] + 100000 * regrow_left[i])
 	for left in veins_left:
+		state.append(left)
+	for left in rubble_left:
 		state.append(left)
 	return state

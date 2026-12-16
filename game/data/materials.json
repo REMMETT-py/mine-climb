@@ -1,14 +1,112 @@
 {
   "version": 1,
-  "note": "Surface materials. grip scales running acceleration, slip scales stopping (low = slippery), speed scales top running speed. soft absorbs any fall and never ricochets; hard ricochets on fast falls (D-034). scrape: the pickaxe can drag along it to slow a fall. crumble: seconds after first touch before it falls away; regrow: seconds before it returns. tint: how the renderer colours it (visual only).",
-  "order": ["basalt", "ash", "wet_rock", "moss", "ice", "metal", "crumble_ash"],
+  "note": "Surface materials. grip scales running acceleration, slip scales stopping (low = slippery), speed scales top running speed. soft absorbs any fall and never ricochets; hard ricochets on fast falls (D-034). scrape: the pickaxe can drag along it to slow a fall. crumble: seconds after first touch before it falls away; regrow: seconds before it returns. tint: how the renderer colours it (visual only). hits: pickaxe strikes that break it away for good (0 = cannot be broken).",
+  "order": [
+    "basalt",
+    "ash",
+    "wet_rock",
+    "moss",
+    "ice",
+    "metal",
+    "crumble_ash",
+    "rubble"
+  ],
   "materials": {
-    "basalt":      {"grip": 1.0,  "slip": 1.0,  "speed": 1.0,  "soft": false, "hard": true,  "scrape": false, "crumble": 0.0, "regrow": 0.0, "tint": "#00000000"},
-    "ash":         {"grip": 0.9,  "slip": 1.2,  "speed": 0.85, "soft": true,  "hard": false, "scrape": true,  "crumble": 0.0, "regrow": 0.0, "tint": "#8A808C66"},
-    "wet_rock":    {"grip": 0.6,  "slip": 0.25, "speed": 1.0,  "soft": false, "hard": true,  "scrape": false, "crumble": 0.0, "regrow": 0.0, "tint": "#5A7A9A55"},
-    "moss":        {"grip": 1.2,  "slip": 1.4,  "speed": 0.95, "soft": true,  "hard": false, "scrape": true,  "crumble": 0.0, "regrow": 0.0, "tint": "#3E8A4A88"},
-    "ice":         {"grip": 0.35, "slip": 0.15, "speed": 1.05, "soft": false, "hard": true,  "scrape": true,  "crumble": 0.0, "regrow": 0.0, "tint": "#A8D8F088"},
-    "metal":       {"grip": 1.0,  "slip": 0.9,  "speed": 1.0,  "soft": false, "hard": true,  "scrape": false, "crumble": 0.0, "regrow": 0.0, "tint": "#6A6A7488"},
-    "crumble_ash": {"grip": 0.9,  "slip": 1.2,  "speed": 0.9,  "soft": false, "hard": false, "scrape": true,  "crumble": 0.6, "regrow": 3.0, "tint": "#B0A0A877"}
+    "basalt": {
+      "grip": 1.0,
+      "slip": 1.0,
+      "speed": 1.0,
+      "soft": false,
+      "hard": true,
+      "scrape": false,
+      "crumble": 0.0,
+      "regrow": 0.0,
+      "tint": "#00000000",
+      "hits": 0
+    },
+    "ash": {
+      "grip": 0.9,
+      "slip": 1.2,
+      "speed": 0.85,
+      "soft": true,
+      "hard": false,
+      "scrape": true,
+      "crumble": 0.0,
+      "regrow": 0.0,
+      "tint": "#8A808C66",
+      "hits": 0
+    },
+    "wet_rock": {
+      "grip": 0.6,
+      "slip": 0.25,
+      "speed": 1.0,
+      "soft": false,
+      "hard": true,
+      "scrape": false,
+      "crumble": 0.0,
+      "regrow": 0.0,
+      "tint": "#5A7A9A55",
+      "hits": 0
+    },
+    "moss": {
+      "grip": 1.2,
+      "slip": 1.4,
+      "speed": 0.95,
+      "soft": true,
+      "hard": false,
+      "scrape": true,
+      "crumble": 0.0,
+      "regrow": 0.0,
+      "tint": "#3E8A4A88",
+      "hits": 0
+    },
+    "ice": {
+      "grip": 0.35,
+      "slip": 0.15,
+      "speed": 1.05,
+      "soft": false,
+      "hard": true,
+      "scrape": true,
+      "crumble": 0.0,
+      "regrow": 0.0,
+      "tint": "#A8D8F088",
+      "hits": 0
+    },
+    "metal": {
+      "grip": 1.0,
+      "slip": 0.9,
+      "speed": 1.0,
+      "soft": false,
+      "hard": true,
+      "scrape": false,
+      "crumble": 0.0,
+      "regrow": 0.0,
+      "tint": "#6A6A7488",
+      "hits": 0
+    },
+    "crumble_ash": {
+      "grip": 0.9,
+      "slip": 1.2,
+      "speed": 0.9,
+      "soft": false,
+      "hard": false,
+      "scrape": true,
+      "crumble": 0.6,
+      "regrow": 3.0,
+      "tint": "#B0A0A877",
+      "hits": 0
+    },
+    "rubble": {
+      "grip": 1.0,
+      "slip": 1.0,
+      "speed": 1.0,
+      "soft": false,
+      "hard": false,
+      "scrape": false,
+      "crumble": 0.0,
+      "regrow": 0.0,
+      "hits": 2,
+      "tint": "#9A6A5088"
+    }
   }
 }

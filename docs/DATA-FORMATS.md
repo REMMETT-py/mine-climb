@@ -122,3 +122,25 @@ Translation keys `CODEX_C0703_TITLE` and `CODEX_C0703_BODY` in both languages; a
 ## game/data/materials.json (D-034)
 
 `{version, order: [names], materials: {name: {grip, slip, speed, soft, hard, scrape, crumble, regrow, tint}}}`. The order gives each material its index; index 0 (`basalt`) is the default. In level data a box may carry a fifth element, the material name: `[x0, y0, x1, y1, "ash"]`. `tint` is visual only.
+
+## Props (chunk files, `"props"`)
+
+Visual dressing only; the simulation never reads it. Each entry is `{"type", "at": [x, y], ...}`:
+
+| type | extra fields | drawn as |
+|---|---|---|
+| `bucket` | | the miner's lost bucket; touching it gives the pickaxe (a world with a bucket starts without one) |
+| `cable_end` | | the frayed safety cable |
+| `thread` | `len` | a heartglass thread in the wall that warms as you pass |
+| `ash_bed` | `w` | the warm ash mound where the miner landed |
+| `speck` | | a faint shaft of daylight from far above |
+| `crust_glow` | `w` | glow under a crumbling crust |
+| `lava` | `w` | a lava lake surface (unreachable) |
+| `cooling` | `w` | drifting grey ash |
+| `vista` | `w`, `zoom`, `lean` | not drawn: a camera zone that opens the view (`zoom` < 1) and leans it (`lean` metres) |
+
+`index.json` also lists `"obstacles"`: `[id, x0, y0, x1, y1]` per obstacle, the area the recorded run must pass through.
+
+## Materials: `hits`
+
+`data/materials.json` materials carry `hits`: pickaxe strikes that break the box away for good (0 = never). Only `rubble` has it (2).

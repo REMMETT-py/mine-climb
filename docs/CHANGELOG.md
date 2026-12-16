@@ -2,6 +2,30 @@
 
 What exists, newest first. Written for a reader who was not here.
 
+## Build 0.2.0: the real game begins (16 Dec 2026)
+
+**Built:**
+- A title screen. Then the opening cinematic (first draft), then the climb, in one flow with fades.
+- Biome 1, The Hearth, as real content: 150 m of one tunnel from the warm ash bed to the cooling air, 14 sections and 50 registered obstacles, the Hearth stone checkpoint, and three set pieces:
+  - the fallen bucket (picking it up gives you the pickaxe);
+  - the crust that gives way (the gentle drop);
+  - the Ember Lake vista, where the camera opens out over lava.
+- The Kiln, a three-floor room where you climb back leftward.
+- Loose rubble that the pickaxe breaks, so the pick has a job from the start (D-039).
+- Bilingual signs that teach each idea where it first appears.
+- A quiet in-game HUD (ember-quartz count, key line that fades) and a card at the end of the build.
+
+**Proven automatically (105 tests):**
+- One recorded run climbs the whole biome from the ash bed to the top, passing through every one of the 50 obstacles, and replays bit for bit.
+- Every obstacle is unique (layout hash), within its section's fall budget, and only uses ideas taught before it.
+- Rubble blocks until broken, stays broken through a recall, and comes back only on a full restart.
+
+**Not tested yet:**
+- How it feels to a first-time player, and how long the biome takes them.
+- Frame time on a real PC.
+- Music and sound (none yet).
+- The opening's pacing in your hands.
+
 ## The swing, rebuilt for the mouse (16 Dec 2026)
 
 **Built:** hold the left mouse button with the pickaxe aimed at a ring (or right by a chain) and it catches; the swing runs by itself and keys do nothing; let go of the button and you are flung forward and up, higher if you let go at the front of the sway. Rock in the arc turns the swing round instead of trapping you. In the air, lips up to 30 cm are stepped onto instead of snagged.

@@ -16,7 +16,7 @@ extends RefCounted
 const EPS: float = 1e-9
 const VEIN_STRIDE: int = 5
 const HOOK_STRIDE: int = 4
-const MAT_STRIDE: int = 8
+const MAT_STRIDE: int = 9
 # Offsets into a material record.
 const M_GRIP: int = 0
 const M_SLIP: int = 1
@@ -26,6 +26,7 @@ const M_HARD: int = 4
 const M_SCRAPE: int = 5
 const M_CRUMBLE: int = 6
 const M_REGROW: int = 7
+const M_HITS: int = 8
 const MATERIALS_PATH := "res://data/materials.json"
 
 static var _table := PackedFloat64Array()
@@ -39,6 +40,7 @@ var veins := PackedFloat64Array()
 var hooks := PackedFloat64Array()
 var box_mat := PackedInt32Array()
 var off := PackedByteArray()
+var last_box: int = -1               # the box segment_hits_box struck first, or -1
 ## Spatial index: boxes listed by the 8 m height bands they touch, so a
 ## 4,050 m world costs the same per step as a single room. Built on demand.
 const BAND: float = 8.0
@@ -61,6 +63,7 @@ static func materials() -> PackedFloat64Array:
 				1.0 if m.get("soft", false) else 0.0, 1.0 if m.get("hard", true) else 0.0,
 				1.0 if m.get("scrape", false) else 0.0,
 				float(m.get("crumble", 0.0)), float(m.get("regrow", 0.0)),
+				float(m.get("hits", 0)),
 			]))
 	return _table
 
@@ -176,6 +179,7 @@ func _candidates(near_list: PackedInt32Array) -> PackedInt32Array:
 ## the segment reaches b without touching rock. Arithmetic only.
 func segment_hits_box(ax: float, ay: float, bx: float, by: float, near_list := PackedInt32Array()) -> float:
 	var best := 2.0
+	last_box = -1
 	var dx := bx - ax
 	var dy := by - ay
 	for b in _candidates(near_list):
@@ -202,6 +206,7 @@ func segment_hits_box(ax: float, ay: float, bx: float, by: float, near_list := P
 				t1 = minf(t1, maxf(tc, td))
 		if hit and t0 <= t1 and t0 < best:
 			best = t0
+			last_box = b
 	return best
 
 

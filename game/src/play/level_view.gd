@@ -80,8 +80,11 @@ func build(world: SimWorld, look: Look, box_list := PackedInt32Array(), ramp_lis
 		add_child(holder)
 		_holders[i] = holder
 		_holder = holder
-		_body(_rects[i])
-		_tint(_rects[i], world.box_mat[i])
+		if SimWorld.material_name(world.box_mat[i]) == "rubble":
+			_rubble(_rects[i], i)
+		else:
+			_body(_rects[i])
+			_tint(_rects[i], world.box_mat[i])
 		_holder = null
 	for ramp in ramps:
 		var slope := Polygon2D.new()
@@ -91,7 +94,8 @@ func build(world: SimWorld, look: Look, box_list := PackedInt32Array(), ramp_lis
 	for i in box_list:
 		_holder = _holders[i]
 		_rng.seed = 4207 + i * 7919   # visual only: each box looks the same however the world is streamed
-		_details(_rects[i])
+		if SimWorld.material_name(world.box_mat[i]) != "rubble":
+			_details(_rects[i])
 		_edges(i)
 		_holder = null
 	for ramp in ramps:
@@ -126,6 +130,43 @@ func _body(rect: Rect2) -> void:
 		lower.polygon = _corners(Rect2(rect.position + Vector2(0, fade), rect.size - Vector2(0, fade)))
 		lower.color = _look.rock_deep
 		_put(lower)
+
+
+## Loose rubble: a heap of fist-to-head sized stones, packed into the gap,
+## lighter and warmer than bedrock so it reads as "this can come out".
+func _rubble(rect: Rect2, index: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 911 + index * 7919
+	var back := Polygon2D.new()
+	back.polygon = _corners(rect)
+	back.color = _look.rock_deep.darkened(0.35)
+	_put(back)
+	var y := rect.end.y
+	var row := 0
+	while y > rect.position.y + 4.0:
+		var h := rng.randf_range(20.0, 32.0)
+		var x := rect.position.x + (0.0 if row % 2 == 0 else -h * 0.5)
+		while x < rect.end.x - 4.0:
+			var w := rng.randf_range(22.0, 38.0)
+			var c := Vector2(clampf(x + w * 0.5, rect.position.x + 9.0, rect.end.x - 9.0), maxf(y - h * 0.5, rect.position.y + 9.0))
+			var points := PackedVector2Array()
+			for k in 8:
+				var a := TAU * k / 8.0 + rng.randf_range(-0.2, 0.2)
+				points.append(c + Vector2(cos(a) * w * 0.5, sin(a) * h * 0.5) * rng.randf_range(0.82, 1.0))
+			var stone := Polygon2D.new()
+			stone.polygon = points
+			var tone := rng.randf_range(0.15, 0.6)
+			stone.color = _look.rock_top.lerp(_look.rock_deep, tone).lerp(Color(0.62, 0.42, 0.32), 0.18)
+			_put(stone)
+			var lit := Line2D.new()
+			lit.points = PackedVector2Array([points[4], points[5], points[6], points[7]])
+			lit.width = 2.0
+			lit.default_color = Color(_look.rim, 0.45)
+			lit.material = _flat
+			_put(lit)
+			x += w * 0.9
+		y -= h * 0.85
+		row += 1
 
 
 ## Materials read at a glance: a wash of the material's colour over the rock,

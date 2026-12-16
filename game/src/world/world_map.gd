@@ -14,6 +14,7 @@ var biome := "hearth"
 var chunks: Array[Dictionary] = []    # {y0, y1, boxes, ramps, veins, hooks, beacons, signs}
 var beacons: Array[Dictionary] = []   # {at: Vector2, biome: String}
 var signs: Array[Dictionary] = []     # {at: Vector2, key: String}
+var props: Array[Dictionary] = []     # {type, at: Vector2, ...}: visual dressing (PropView)
 
 
 static func _read(path: String) -> Dictionary:
@@ -63,6 +64,7 @@ func _add_chunk(data: Dictionary) -> void:
 	var hook0 := w.hook_count()
 	var beacon0 := beacons.size()
 	var sign0 := signs.size()
+	var prop0 := props.size()
 	for b in data.get("boxes", []):
 		var material := SimWorld.material_index(str(b[4])) if b.size() > 4 else 0
 		w.add_box(float(b[0]), float(b[1]), float(b[2]), float(b[3]), material)
@@ -76,11 +78,16 @@ func _add_chunk(data: Dictionary) -> void:
 		beacons.append({"at": Vector2(float(entry["at"][0]), float(entry["at"][1])), "biome": str(entry.get("biome", data.get("biome", biome)))})
 	for entry: Dictionary in data.get("signs", []):
 		signs.append({"at": Vector2(float(entry["at"][0]), float(entry["at"][1])), "key": str(entry["key"])})
+	for entry: Dictionary in data.get("props", []):
+		var prop := entry.duplicate()
+		prop["at"] = Vector2(float(entry["at"][0]), float(entry["at"][1]))
+		props.append(prop)
 	chunks.append({
 		"y0": float(data.get("y0", 0.0)), "y1": float(data.get("y1", 0.0)),
 		"boxes": _range(box0, w.box_count()), "ramps": _range(ramp0, w.ramp_count()),
 		"veins": _range(vein0, w.vein_count()), "hooks": _range(hook0, w.hook_count()),
 		"beacons": _range(beacon0, beacons.size()), "signs": _range(sign0, signs.size()),
+		"props": _range(prop0, props.size()),
 	})
 
 

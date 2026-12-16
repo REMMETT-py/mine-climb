@@ -215,3 +215,18 @@ Ruben, after playing 0.1.4: he got stuck, did not want to stop the swing or stee
 - **Release:** let go of the button. You are always flung in the swing's direction and upward; the timing only chooses between a high fling (front of the sway) and a lower, longer one (back). Never a drop straight down. The dotted hint shows the exact path.
 - **No snagging:** in the air, a ledge lip up to 30 cm above the feet is stepped onto instead of bumped. This is forgiveness on landing, not climbing (a lip 60 cm up is still a wall, tested).
 - **Plan:** "chain climbing" became "chain grip" (where the pick bites sets the swing's length) and "pump-swing" became "swing timing". Beat texts were rewritten to match.
+
+## D-038 How a biome is authored and proven (16 Dec 2026, Biome 1)
+
+- Each biome is a Python source in `tools/world/` that lays the tunnel out as columns of floor, each with solid rock under it and a ceiling over it. Free boxes cover rooms (the Kiln), lips and rubble.
+- Every obstacle is wrapped in begin/end with its mechanics, modifiers and the most height a slip there can cost.
+- Beside the rock it solves, the source writes the route command that the recorded run follows.
+- `tools/world/build_world.py` turns this into 32 m chunks, merges the obstacles into `tools/obstacles.json` and writes the route.
+- `tools/world/record_route.sh` re-records the run with the real simulation and fingerprints it.
+- The authoring tool refuses a route that misses any obstacle's area. A GUT test replays the run, checks that it passes every obstacle and reaches the top, and checks the fingerprint.
+- Climbs between sections (steep ash slopes, and shelves once jumping is taught) bring each section to its planned height. They never hold a fall.
+- Order of work: Phase 2 (online) waits for a free Supabase project slot (Ruben's choice of which project to pause), so the opening (Phase 3) and Biome 1 (Phase 4) came first, as Ruben asked.
+
+## D-039 Loose rubble (16 Dec 2026, Biome 1)
+
+Ruben did not see the point of breaking veins, and the aimed pickaxe needed a job before the hooks. Rubble is a material with a strike count (`hits` in `data/materials.json`). It is solid until the pickaxe has struck it that many times, then it is gone. It stays gone through a recall, and only a full restart rebuilds it. Bedrock never breaks. It is drawn as a heap of lighter, warmer stones so it reads as "this can come out". Veins stay optional; the bucket count is shown, and per the bible it later feeds stats, codex and cosmetic unlocks for the miner.

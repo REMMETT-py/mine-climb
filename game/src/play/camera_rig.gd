@@ -28,6 +28,9 @@ const KICK_DECAY := 9.0
 # --- state ---
 var position := Vector2.ZERO  # where the camera looks, metres
 var zoom := 1.0
+var area_zoom := 1.0           # set by the world: < 1 opens the view out over a vista
+var _area_eased := 1.0
+var area_look := 0.0           # set by the world: metres the view leans up (+) or down (-) over a vista
 var _velocity := Vector2.ZERO
 var _look := Vector2.ZERO
 var _kick := 0.0
@@ -77,6 +80,7 @@ func update(delta: float, miner: Vector2, speed: Vector2, grounded: bool, hooked
 		elif grounded or absf(speed.x) > 1.0:
 			look.x = clampf(speed.x * 0.34, -RUN_LOOK_AHEAD, RUN_LOOK_AHEAD)
 		look *= look_ahead
+		look.y += area_look
 	# The look-ahead itself eases, so a change of direction never swings the view.
 	_look = _look.lerp(look, 1.0 - exp(-(3.0 if scout else 2.2) * delta))
 	var w := TAU * FOLLOW_HZ * 0.5
@@ -112,6 +116,8 @@ func update(delta: float, miner: Vector2, speed: Vector2, grounded: bool, hooked
 	var wanted := 1.0
 	var speed_share := clampf((speed.length() - 8.0) / 18.0, 0.0, 1.0)
 	wanted = lerpf(1.0, ZOOM_FAST, speed_share * zoom_effects)
+	_area_eased = lerpf(_area_eased, area_zoom, 1.0 - exp(-0.8 * delta))   # a vista opens slowly
+	wanted = minf(wanted, _area_eased)
 	if scout:
 		wanted = minf(wanted, lerpf(1.0, ZOOM_SCOUT, zoom_effects))
 	zoom = lerpf(zoom, wanted, 1.0 - exp(-1.6 * delta))

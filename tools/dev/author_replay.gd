@@ -21,14 +21,21 @@ func _init() -> void:
 		quit(2)
 		return
 	var spec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[0]))
-	var level: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(spec["level"]))
-	var sim := PlayerSim.new(load("res://data/feel.tres") as Feel, SimWorld.from_dict(level))
+	var map := WorldMap.load_path(spec["level"])
+	var sim := PlayerSim.new(load("res://data/feel.tres") as Feel, map.sim_world)
 	var replay := Replay.new()
-	replay.spawn_x = float(level["spawn"][0])
-	replay.spawn_y = float(level["spawn"][1])
+	replay.spawn_x = map.spawn.x
+	replay.spawn_y = map.spawn.y
+	var areas: Array = spec.get("areas", [])
+	var visited := {}
 	sim.place(replay.spawn_x, replay.spawn_y)
 	var ok := true
+	var index := -1
+	var labels: Dictionary = spec.get("labels", {})
 	for command: Array in spec["commands"]:
+		index += 1
+		if labels.has(str(index)):
+			print("---- ", labels[str(index)])
 		var bits := 0
 		for letter in str(command[0]):
 			bits |= int(BITS.get(letter, 0))
@@ -56,6 +63,9 @@ func _init() -> void:
 			sim.step(bits, aim)
 			replay.add(bits, aim)
 			count += 1
+			for a: Array in areas:
+				if not visited.has(a[0]) and sim.x >= float(a[1]) and sim.x <= float(a[3]) and sim.y >= float(a[2]) and sim.y <= float(a[4]):
+					visited[a[0]] = true
 			var done := false
 			match condition:
 				"steps": done = count >= int(value)
@@ -74,7 +84,7 @@ func _init() -> void:
 				"mode": done = PlayerSim.Mode.keys()[sim.mode] == str(value)
 			if done:
 				break
-			if count > 1500:
+			if count > int(spec.get("limit", 1500)):
 				ok = false
 				break
 		print("%-5s %-7s %-8s %4d steps -> x %.3f y %.3f vx %.2f %s" % [
@@ -82,11 +92,15 @@ func _init() -> void:
 		if not ok:
 			print("STUCK: condition never met")
 			break
-	var finish: Array = level.get("finish", [])
+	var finish: Array = map.finish
 	var reached := finish.size() == 4 and sim.x >= float(finish[0]) and sim.x <= float(finish[2]) \
 			and sim.y >= float(finish[1]) and sim.y <= float(finish[3]) and sim.is_grounded()
 	if spec.has("expect_bucket"):
 		reached = sim.bucket == int(spec["expect_bucket"])
+	for a: Array in areas:
+		if not visited.has(a[0]):
+			print("MISSED obstacle area ", a[0])
+			reached = false
 	print("total %d steps (%.1f s), bucket %d, goal reached: %s" % [replay.length(), replay.length() / float(Sim.HZ), sim.bucket, reached])
 	if ok and reached:
 		var file := FileAccess.open(args[1], FileAccess.WRITE)

@@ -56,5 +56,22 @@
   "OP_WAKE": "Far above, one speck of daylight.",
   "OP_TITLE_HEARTH": "1. The Hearth",
   "OP_TITLE_HEARTH_SUB": "4,050 metres to daylight.",
-  "OP_DEPTH": "{metres} m"
+  "OP_DEPTH": "{metres} m",
+  "B01_SIGN_RUN": "{left} / {right}: run. Speed builds the longer you run.",
+  "B01_SIGN_JUMP": "{jump}: jump onto the shelves. Rock is never climbed, only jumped.",
+  "B01_SIGN_TALL": "Too tall to jump. The loose block at its foot is the way up.",
+  "B01_SIGN_GAP": "Run, and jump at the edge. Miss, and the floor is just below.",
+  "B01_SIGN_PICK": "Mouse: aim the pickaxe.  Left click: strike. Loose rubble breaks, bedrock never does.",
+  "B01_SIGN_VEIN": "Ember-quartz. Strike the veins to fill your bucket, or walk on: nothing depends on it.",
+  "B01_SIGN_HOP": "Low roof. Tap {jump} for a short hop: a full jump bumps your head.",
+  "B01_SIGN_FALL": "Falling never kills. It only costs height, and the ash is soft.",
+  "B01_SIGN_LAKE": "The stacks cross the lake. The shelf below catches a missed jump.",
+  "B01_SIGN_CHIMNEY": "The Chimney of Cinders. The same arc, again and again. Breathe.",
+  "B01_STONE_HINT": "The Hearth stone. A fall brings you back here. {recall}: return to it any time.",
+  "HUD_QUARTZ": "Ember-quartz {n}",
+  "HUD_PICKED_UP": "Your bucket and your pickaxe. The arms wake.",
+  "END_OF_BUILD": "The Hearth is behind you. The climb goes on in the next build.",
+  "TITLE_BEGIN": "Click to begin the climb",
+  "TITLE_KEYS": "L: Français    F11: full screen    Esc: quit",
+  "VERSION_LINE": "Mine Climb {version}"
 }
