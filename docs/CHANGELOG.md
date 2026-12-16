@@ -2,6 +2,26 @@
 
 What exists, newest first. Written for a reader who was not here.
 
+## Smooth hook, checkpoint beacons, three looks (16 Dec 2026), build 0.1.4
+
+**You can play:** the same test shaft. Jump into the chain or the red ring and the pickaxe hooks it by itself, no click. The swing is slower and rounder, settles when left alone, and Space pushes off a little. The three rest points are now tall beacons that ignite when you reach them. Keys 1, 2 and 3 switch between three looks for the whole game.
+
+**Changed because Ruben said so**
+- Hooking without clicking, a soft catch, a calmer swing, a push-off on release, the body easing into the chain (D-031).
+- Checkpoints are monuments, one design for each of the 18 biomes (D-032).
+
+**Built**
+- Three art directions (D-033): a new depth-layered backdrop and rock renderer. The rock rim, cap and sides are drawn only where they face open air.
+- A gallery scene that shows all 18 beacons for review.
+
+**Proven automatically (78 tests)**
+- Grabs without a click in reach; standing under a chain or holding S never grabs; rock blocks it; the same chain is never re-grabbed until you land.
+- A fast catch never whips over the top; a straight drop is a still catch; energy never grows without pumping.
+- The recorded run climbs the shaft with the new rules (15.0 s), bit-identical at any frame rate.
+
+**Not tested yet**
+- How it feels: Ruben's call. The beacon's ignition was checked in still pictures only.
+
 ## Ruben's first feedback applied (16 Dec 2026), build 0.1.3
 
 **You can play:** a rebuilt test shaft with no wall climbing at all. You get up by jumping from step to step, then by a hanging chain: jump toward it, aim at it, click, and the pickaxe grips it; W climbs, A and D swing, Space lets go. After that come the slide jump and the red ring crossing. Three small stones light as you pass and R returns to the last one.

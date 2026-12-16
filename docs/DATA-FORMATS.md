@@ -107,3 +107,11 @@ Canonical form: keys in this order, integers only, colours upper-case. The desig
 
 ### Codex text (Phase 4 on)
 Translation keys `CODEX_C0703_TITLE` and `CODEX_C0703_BODY` in both languages; a tool checks every id in `LORE.md` has both, at 60 words or fewer.
+
+## game/data/looks.json (D-033)
+
+`{version, default, order: [ids], looks: {id: {...}}}`. Each look: `name_key` (i18n key), sky `sky_top`/`sky_bottom`, lava `glow` + `glow_strength`, `layers` (4 background colours, far to near), haze `veil` + `veil_strength`, back wall `wall`/`wall_edge`, rock `rock_top`/`rock_deep`/`cap`, rim `rim` + `rim_width` + `rim_glow`, `under` (underside edge colour, alpha 0 for none), `detail` (`cracks`, `strata` or `facets`) + `detail_color` + `detail_strength`, `ambient` (CanvasModulate), lamp `lamp`/`lamp_energy`/`lamp_scale`, light shafts `shaft` + `shaft_strength`, particles `ember`, background threads `thread` + `thread_strength`, drop `shadow` (0 to 1). Visual only.
+
+## game/data/beacons.json (D-032)
+
+`{version, beacons: {biome_key: {ornament, core_shape}}}`. Colours come from that biome's `palette` in `biomes.json` (`solid`, `rim`, `stone`, `glow`). `ornament` picks what the monument is built from; `core_shape` is one of `spire`, `hex`, `seed`, `drop`, `lantern`, `gear`. Visual only.

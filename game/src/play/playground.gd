@@ -26,7 +26,7 @@ var _rope_line: Line2D
 var _hint: Node2D
 var _ghost: PlayerSim
 var _last_input := 0
-var _stones: Array[Polygon2D] = []
+var _stones: Array[BeaconView] = []
 var _recalls: Array = []
 var _recall_index := 0
 var _veins: Array[VeinView] = []
@@ -40,6 +40,12 @@ var _hud_stats: Label
 var _hud_keys: Label
 var _stats_timer := 0.0
 var _forced_input := -1
+var _look: Look
+var _backdrop: Backdrop
+var _rocks: LevelView
+var _lamp: PointLight2D
+var _hud_look: Label
+var _clean := false
 var _frozen := false
 
 
@@ -47,10 +53,6 @@ func _ready() -> void:
 	level = _load_level(LEVEL_PATH)
 	world = SimWorld.from_dict(level)
 	sim = PlayerSim.new(load(FEEL_PATH) as Feel, world)
-	_build_backdrop()
-	var rocks := LevelView.new()
-	add_child(rocks)
-	rocks.build(world)
 	_build_veins()
 	_build_hooks()
 	_build_stones()
@@ -58,6 +60,7 @@ func _ready() -> void:
 	_build_miner()
 	_build_camera()
 	_build_hud()
+	_apply_look(Look.default_id())
 	_respawn()
 	_read_dev_args()
 	Loc.language_changed.connect(func(_code: String) -> void: _refresh_text())
@@ -190,6 +193,11 @@ func _unhandled_input(event: InputEvent) -> void:
 				get_tree().quit()
 			KEY_L:
 				Loc.set_language(Loc.next_language())
+			KEY_1, KEY_2, KEY_3:
+				var order := Look.order()
+				var pick: int = event.keycode - KEY_1
+				if pick < order.size():
+					_apply_look(order[pick])
 			KEY_F11:
 				var window := get_window()
 				window.mode = Window.MODE_WINDOWED if window.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
@@ -197,88 +205,33 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # ------------------------------------------------------------------ building
 
-func _build_backdrop() -> void:
-	var sky := CanvasLayer.new()
-	sky.layer = -10
-	add_child(sky)
-	var haze := Polygon2D.new()
-	var view := Vector2(Units.VIEW_W_PX, Units.VIEW_H_PX)
-	haze.polygon = PackedVector2Array([Vector2.ZERO, Vector2(view.x, 0), view, Vector2(0, view.y)])
-	haze.vertex_colors = PackedColorArray([
-		Color(0.05, 0.045, 0.075), Color(0.05, 0.045, 0.075),
-		Color(0.3, 0.13, 0.09), Color(0.3, 0.13, 0.09),
-	])
-	sky.add_child(haze)
-
-	var modulate := CanvasModulate.new()
-	modulate.color = Color(0.74, 0.69, 0.78)
-	add_child(modulate)
-
-	# Far wall: slow-moving strata and faint heartglass threads. Lower contrast
-	# and saturation than anything you can stand on.
-	var far := Parallax2D.new()
-	far.scroll_scale = Vector2(0.45, 0.45)
-	far.z_index = -5
-	add_child(far)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 1101   # visual only, fixed so every machine draws the same wall
-	for i in 16:
-		var band := Polygon2D.new()
-		var y := -1900.0 + i * 190.0 + rng.randf_range(-40.0, 40.0)
-		var points := PackedVector2Array()
-		var lower := PackedVector2Array()
-		for k in 15:
-			var px := -700.0 + k * 300.0
-			points.append(Vector2(px, y + rng.randf_range(-36.0, 36.0)))
-			lower.append(Vector2(px, y + 120.0 + rng.randf_range(-36.0, 36.0)))
-		lower.reverse()
-		points.append_array(lower)
-		band.polygon = points
-		var shade := rng.randf_range(0.0, 0.035)
-		band.color = Color(0.12 + shade, 0.095 + shade, 0.135 + shade)
-		band.light_mask = 0
-		far.add_child(band)
-	for i in 7:
-		var thread := Line2D.new()
-		var px := -300.0 + i * 520.0 + rng.randf_range(-120.0, 120.0)
-		var pts := PackedVector2Array()
-		var py := 700.0
-		while py > -2000.0:
-			pts.append(Vector2(px, py))
-			px += rng.randf_range(-70.0, 70.0)
-			py -= rng.randf_range(90.0, 180.0)
-		thread.points = pts
-		thread.width = 3.0
-		thread.default_color = Color(1.0, 0.62, 0.3, 0.28)
-		thread.joint_mode = Line2D.LINE_JOINT_ROUND
-		thread.light_mask = 0
-		thread.material = _unshaded()
-		far.add_child(thread)
-
+## Swaps the whole art direction: backdrop, rock and lamp. Nothing the
+## simulation reads is touched, so a look can change mid-jump.
+func _apply_look(look_id: String) -> void:
+	var look := Look.load_look(look_id)
+	if look == null:
+		return
+	_look = look
+	for old: Node in [_backdrop, _rocks]:
+		if old != null:
+			remove_child(old)
+			old.queue_free()
 	var bounds: Array = level.get("bounds", [0.0, 0.0, 40.0, 16.0])
-	var embers := CPUParticles2D.new()
-	embers.position = Vector2(Units.m((float(bounds[0]) + float(bounds[2])) * 0.5), 0.0)
-	embers.amount = 60
-	embers.lifetime = 12.0
-	embers.preprocess = 12.0
-	embers.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	embers.emission_rect_extents = Vector2(Units.m(float(bounds[2]) - float(bounds[0])) * 0.5, 4.0)
-	embers.direction = Vector2.UP
-	embers.spread = 10.0
-	embers.gravity = Vector2.ZERO
-	embers.initial_velocity_min = 30.0
-	embers.initial_velocity_max = 90.0
-	embers.scale_amount_min = 2.0
-	embers.scale_amount_max = 4.0
-	embers.color = Color(1.0, 0.62, 0.3, 0.7)
-	var fade := Gradient.new()
-	fade.set_color(0, Color(1, 1, 1, 0.0))
-	fade.add_point(0.12, Color(1, 1, 1, 1.0))
-	fade.set_color(fade.get_point_count() - 1, Color(1, 1, 1, 0.0))
-	embers.color_ramp = fade
-	embers.material = _unshaded()
-	embers.z_index = -1
-	add_child(embers)
+	var area := Rect2(
+		Units.m(float(bounds[0])), -Units.m(float(bounds[3])),
+		Units.m(float(bounds[2]) - float(bounds[0])), Units.m(float(bounds[3]) - float(bounds[1])))
+	_backdrop = Backdrop.new()
+	add_child(_backdrop)
+	move_child(_backdrop, 0)
+	_backdrop.build(look, area)
+	_rocks = LevelView.new()
+	add_child(_rocks)
+	move_child(_rocks, 1)
+	_rocks.build(world, look)
+	_lamp.color = look.lamp
+	_lamp.energy = look.lamp_energy
+	_lamp.texture_scale = look.lamp_scale
+	_refresh_text()
 
 
 func _build_veins() -> void:
@@ -372,14 +325,15 @@ func _build_stones() -> void:
 	for point in level.get("stones", []):
 		_recalls.append(point)
 	for i in _recalls.size():
-		var stone := Polygon2D.new()
-		stone.polygon = PackedVector2Array([Vector2(-14, 0), Vector2(-10, -34), Vector2(0, -48), Vector2(11, -32), Vector2(14, 0)])
-		stone.position = _to_screen(float(_recalls[i][0]) - 0.9, float(_recalls[i][1]))
-		stone.color = Color(0.36, 0.3, 0.34)
-		stone.material = _unshaded()
-		stone.z_index = 1
-		add_child(stone)
-		_stones.append(stone)
+		var beacon := BeaconView.new()
+		beacon.setup(str(level.get("biome", "hearth")))
+		# The test shaft's ledges are narrow; the real beacons stand full size.
+		beacon.scale = Vector2.ONE * 0.85
+		beacon.position = _to_screen(float(_recalls[i][0]), float(_recalls[i][1]))
+		beacon.z_index = 1
+		add_child(beacon)
+		_stones.append(beacon)
+	_stones[0].set_lit_now(true)
 
 
 func _touch_stones() -> void:
@@ -387,9 +341,9 @@ func _touch_stones() -> void:
 		for i in _recalls.size():
 			if i != _recall_index and absf(sim.x - float(_recalls[i][0])) < 1.2 and absf(sim.y - float(_recalls[i][1])) < 0.2:
 				_recall_index = i
-	for i in _stones.size():
-		var lit := i == _recall_index
-		_stones[i].color = _stones[i].color.lerp(Color(1.0, 0.72, 0.4) if lit else Color(0.36, 0.3, 0.34), 0.1)
+	# A beacon reached stays lit; R returns to the last one reached.
+	if not _stones[_recall_index].lit:
+		_stones[_recall_index].lit = true
 
 
 func _build_signs() -> void:
@@ -436,13 +390,10 @@ func _build_miner() -> void:
 	_miner = MinerView.new()
 	_miner.z_index = 2
 	add_child(_miner)
-	var lamp := PointLight2D.new()
-	lamp.texture = _radial_texture(512)
-	lamp.texture_scale = 2.6
-	lamp.color = Color(1.0, 0.82, 0.58)
-	lamp.energy = 1.0
-	lamp.position = Vector2(0, -Units.m(1.4))
-	_miner.add_child(lamp)
+	_lamp = PointLight2D.new()
+	_lamp.texture = _radial_texture(512)
+	_lamp.position = Vector2(0, -Units.m(1.4))
+	_miner.add_child(_lamp)
 
 
 func _build_camera() -> void:
@@ -464,6 +415,8 @@ func _build_hud() -> void:
 	_hud_bucket = _hud_label(layer, Vector2(28, 58), HORIZONTAL_ALIGNMENT_LEFT, 28)
 	_hud_bucket.add_theme_color_override("font_color", Color(1.0, 0.8, 0.5))
 	_hud_keys = _hud_label(layer, Vector2(28, Units.VIEW_H_PX - 56), HORIZONTAL_ALIGNMENT_CENTER, 22)
+	_hud_look = _hud_label(layer, Vector2(28, 58), HORIZONTAL_ALIGNMENT_RIGHT, 24)
+	_hud_look.add_theme_color_override("font_color", Color(1.0, 0.8, 0.5))
 
 
 func _hud_label(parent: Node, at: Vector2, align: HorizontalAlignment, font_size: int) -> Label:
@@ -494,6 +447,11 @@ func _refresh_text() -> void:
 		"version": ProjectSettings.get_setting("application/config/version", "dev"),
 	})
 	_hud_keys.text = tr("PG_HUD_KEYS").format(keys)
+	if _look != null:
+		var order := Look.order()
+		_hud_look.text = tr("PG_HUD_LOOK").format({
+			"number": order.find(_look.id) + 1, "count": order.size(), "name": tr(_look.name_key),
+		})
 	_refresh_stats()
 
 
@@ -524,6 +482,18 @@ func _read_dev_args() -> void:
 				_prev_x = sim.x
 				_prev_y = sim.y
 				_camera.position = _camera_target(_to_screen(sim.x, sim.y))
+		elif arg.begins_with("--look="):
+			_apply_look(arg.trim_prefix("--look="))
+		elif arg == "--pg-lit":
+			for beacon in _stones:
+				beacon.set_lit_now(true)
+		elif arg == "--pg-clean":
+			# A picture of the world alone: no hints, no readouts.
+			_clean = true
+			for label in _signs:
+				label.visible = false
+			for label: Label in [_hud_version, _hud_stats, _hud_keys, _hud_look, _hud_bucket]:
+				label.visible = false
 		elif arg.begins_with("--pg-input="):
 			_forced_input = int(arg.trim_prefix("--pg-input="))
 		elif arg.begins_with("--pg-replay-steps="):

@@ -17,9 +17,13 @@
   "PG_SIGN_TOP": "Top of the test shaft. Well climbed.",
   "PG_HUD_VERSION": "Mine Climb {version}: movement test",
   "PG_HUD_STATS": "Speed {speed} m/s    Height {height} m    {fps} frames per second",
-  "PG_HUD_KEYS": "{recall}: back to the last lit stone    L: language    F11: full screen    Esc: quit",
+  "PG_HUD_KEYS": "{recall}: back to the last lit beacon    L: language    F11: full screen    Esc: quit",
   "PG_HUD_BUCKET": "Bucket: {count}",
-  "PG_SIGN_HOOK": "Catch the red ring and swing across. The dots show where you would land if you let go.",
+  "PG_SIGN_HOOK": "Jump at the red ring: the pickaxe catches it. Swing with {left} / {right}, let go with {jump} where the dots land you.",
   "PG_SIGN_STEPS": "No climbing on rock: jump up the steps.",
-  "PG_SIGN_CHAIN": "Jump to the hanging chain, aim at it and click: the pickaxe grips it. {up}: climb.  {left} / {right}: swing.  {jump}: let go."
+  "PG_SIGN_CHAIN": "Jump into the hanging chain: the pickaxe hooks it by itself. {up}: climb.  {left} / {right}: swing.  {jump}: let go.  Hold {down} to drop past.",
+  "PG_HUD_LOOK": "Look {number} of {count}: {name}    (press 1, 2 or 3 to compare)",
+  "LOOK_EMBER": "Ember",
+  "LOOK_DUSK": "Dusk",
+  "LOOK_PAPER": "Cut stone"
 }

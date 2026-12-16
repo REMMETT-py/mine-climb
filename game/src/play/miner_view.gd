@@ -32,6 +32,7 @@ var _look := 1
 var _stride := 0.0
 var _squash := 0.0            # > 0 squashed (landing), < 0 stretched (jump)
 var _lean := 0.0
+var _hang := 0.0              # body angle along the chain, eased so a catch never snaps
 
 
 func advance(delta: float, moved_m: float) -> void:
@@ -46,6 +47,11 @@ func advance(delta: float, moved_m: float) -> void:
 	else:
 		lean_target = 0.05 * speed_x / 6.5
 	_lean = lerpf(_lean, lean_target, 1.0 - exp(-12.0 * delta))
+	var hang_target := 0.0
+	if mode == PlayerSim.Mode.HOOK and rope.length() > 1.0:
+		hang_target = atan2(rope.x, -rope.y)
+	# Catching swings the body in under the hands; letting go rights it again.
+	_hang = lerp_angle(_hang, hang_target, 1.0 - exp(-(16.0 if mode == PlayerSim.Mode.HOOK else 10.0) * delta))
 	# Arms ease toward the cursor instead of snapping: they should feel alive.
 	_aim_smooth = lerp_angle(_aim_smooth, aim_angle, 1.0 - exp(-22.0 * delta))
 	# Standing still or swinging, the miner faces the cursor; moving, the way they run.
@@ -67,13 +73,11 @@ func on_jumped() -> void:
 func _draw() -> void:
 	var sy := 1.0 - _squash
 	var sx := 1.0 + _squash * 0.6
-	var hang := 0.0
-	if mode == PlayerSim.Mode.HOOK and rope.length() > 1.0:
-		# Hanging: the whole body lines up with the chain, pivoting at the hands.
-		hang = atan2(rope.x, -rope.y)
-		draw_set_transform(GRIP - GRIP.rotated(hang), hang, Vector2.ONE)
-	else:
-		draw_set_transform(Vector2.ZERO, _lean, Vector2(sx, sy))
+	var hang := _hang
+	# The body turns about the hands (eased), on top of the lean and squash.
+	var body := Transform2D(_lean, Vector2(sx, sy), 0.0, Vector2.ZERO)
+	var about_hands := Transform2D(hang, GRIP - GRIP.rotated(hang))
+	draw_set_transform_matrix(about_hands * body)
 	var f := float(_look)
 	var hip := Vector2(0, -62)
 	var shoulder := Vector2(3.0 * f, -106)

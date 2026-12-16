@@ -38,6 +38,8 @@ var swing_left: int = 0
 var swing_aim: int = 0
 var hook: int = -1            # which ring the pick is in, or -1
 var rope: float = 0.0         # current length from the ring to the grip
+var regrab: int = 0           # steps until any hook can be caught again
+var last_hook: int = -1       # the hook just let go of: caught again only after landing
 var bucket: int = 0
 var veins_left := PackedInt32Array()   # hits still needed per vein; 0 = mined out
 
@@ -69,6 +71,7 @@ var _coyote_steps: int
 var _buffer_steps: int
 var _swing_steps: int
 var _impact_left: int
+var _regrab_steps: int
 
 
 func _init(p_feel: Feel, p_world: SimWorld) -> void:
@@ -86,6 +89,7 @@ func _init(p_feel: Feel, p_world: SimWorld) -> void:
 	_buffer_steps = Sim.steps(feel.jump_buffer_time)
 	_swing_steps = Sim.steps(feel.swing_time)
 	_impact_left = _swing_steps - int(round(_swing_steps * feel.swing_impact))
+	_regrab_steps = Sim.steps(feel.hook_regrab_time)
 	reset_progress()
 
 
@@ -109,6 +113,8 @@ func place(px: float, py: float) -> void:
 	can_cut_jump = false
 	swing_left = 0
 	hook = -1
+	regrab = 0
+	last_hook = -1
 
 
 func is_grounded() -> bool:
@@ -142,19 +148,16 @@ func step(input: int, aim_units: int = 0) -> void:
 	var pressed := input & ~prev_input
 	prev_input = input
 
+	if regrab > 0:
+		regrab -= 1
 	if swing_left > 0:
 		swing_left -= 1
-		# From the click to the moment the pick lands, it catches any ring it reaches.
-		if swing_left >= _impact_left and mode != Mode.HOOK and _try_hook():
-			swing_left = 0
-		elif swing_left == _impact_left:
+		if swing_left == _impact_left:
 			_strike()
-	if (pressed & Sim.IN_SWING) != 0 and swing_left == 0:
+	if (pressed & Sim.IN_SWING) != 0 and swing_left == 0 and mode != Mode.HOOK:
 		swing_left = _swing_steps
 		swing_aim = aim
 		ev_swing_started = true
-		if mode != Mode.HOOK and _try_hook():   # a ring already in reach is caught at once
-			swing_left = 0
 
 	if (pressed & Sim.IN_JUMP) != 0:
 		buffer = _buffer_steps
@@ -207,6 +210,10 @@ func step(input: int, aim_units: int = 0) -> void:
 		_move_grounded()
 	else:
 		_move_air()
+	if is_grounded():
+		last_hook = -1
+	elif not down and regrab == 0:
+		_try_hook()
 
 
 # ---------------------------------------------------------------- velocity
@@ -459,35 +466,32 @@ func _fall(dy: float) -> bool:
 
 # ---------------------------------------------------------------- hook
 
-## Does the aimed line from the shoulder reach a ring's hit area right now?
+## In the air, are the hands within reach of a ring or of its hanging chain?
+## The pickaxe hooks the nearest one by itself (D-031). Rock in between blocks it.
 func _try_hook() -> bool:
-	var sx := x
-	var sy := y + feel.shoulder_height
-	var dx := AimTable.cos_of(aim)
-	var dy := AimTable.sin_of(aim)
-	var reach := feel.pick_reach
-	var t_rock := world.segment_hits_box(sx, sy, sx + dx * reach, sy + dy * reach)
-	var length := reach if t_rock > 1.0 else t_rock * reach
+	var px := x
+	var py := y + feel.hook_grip_height
 	var best := -1
-	var best_along := INF
+	var best_d2 := INF
 	for i in world.hook_count():
+		if i == last_hook:
+			continue
 		var o := i * SimWorld.HOOK_STRIDE
-		# The ring itself, then points down its hanging chain: the pickaxe can
-		# grip the chain anywhere, which is the only way to climb in this game.
+		var hx := world.hooks[o]
 		var cy := world.hooks[o + 1]
-		var limit := world.hooks[o + 2] * feel.hook_assist
+		var limit := feel.hook_grab_reach * feel.hook_assist
 		var chain_end := cy - world.hooks[o + 3]
+		var first := true
 		while cy >= chain_end - SimWorld.EPS:
-			var rx := world.hooks[o] - sx
-			var ry := cy - sy
-			var along := clampf(rx * dx + ry * dy, 0.0, length)
-			var ox := rx - dx * along
-			var oy := ry - dy * along
-			if ox * ox + oy * oy <= limit * limit and along < best_along:
+			var rx := hx - px
+			var ry := cy - py
+			var d2 := rx * rx + ry * ry
+			if d2 <= limit * limit and d2 < best_d2 and world.segment_hits_box(px, py, hx, cy) > 1.0:
 				best = i
-				best_along = along
-			cy = (cy - world.hooks[o + 2] - 0.125) if limit != feel.hook_chain_grab else cy - 0.25
-			limit = feel.hook_chain_grab
+				best_d2 = d2
+			cy = (cy - world.hooks[o + 2] - 0.125) if first else cy - 0.25
+			first = false
+			limit = feel.hook_grab_reach
 	if best < 0:
 		return false
 	hook = best
@@ -495,20 +499,32 @@ func _try_hook() -> bool:
 	var gy := y + feel.hook_grip_height - world.hooks[best * SimWorld.HOOK_STRIDE + 1]
 	var d := sqrt(gx * gx + gy * gy)
 	rope = maxf(d, feel.hook_min_length)
+	# Never more speed than would carry the swing past hook_catch_limit of the
+	# chain's height: a catch is a soft "take", never a whip over the top.
+	var above_lowest := maxf(gy + rope, 0.0)
+	var room := 2.0 * feel.hook_gravity * maxf(rope * feel.hook_catch_limit - above_lowest, 0.0)
 	# The catch turns the miner's speed into the swing: same speed, now along
 	# the arc, on the side they were already heading. Nothing is lost to a jerk.
-	var speed := sqrt(vx * vx + vy * vy)
-	if d > 0.001 and speed > 0.0:
+	if d > 0.001:
 		var tx := -gy / d
 		var ty := gx / d
 		var along := vx * tx + vy * ty
+		# Speed already along the arc carries over whole. Speed into the chain is
+		# turned into the swing only as far as the miner was already swinging
+		# that way, so a straight drop onto a chain is a soft, still catch.
+		var radial := absf(vx * gx + vy * gy) / d
+		var turn := clampf(absf(along) / 2.0, 0.0, 1.0) * feel.hook_catch_turn
+		var speed := minf((absf(along) + radial * turn) * feel.hook_catch_keep, sqrt(room))
 		var side := 1.0
 		if along < 0.0:
 			side = -1.0
 		elif along == 0.0:
 			side = 1.0 if (vx * tx >= 0.0) else -1.0
-		vx = side * tx * speed * feel.hook_catch_keep
-		vy = side * ty * speed * feel.hook_catch_keep
+		vx = side * tx * speed
+		vy = side * ty * speed
+	else:
+		vx = 0.0
+		vy = 0.0
 	mode = Mode.HOOK
 	ground = GROUND_NONE
 	coyote = 0
@@ -519,11 +535,13 @@ func _try_hook() -> bool:
 
 
 func _release() -> void:
-	hook = -1
 	mode = Mode.AIR
 	ground = GROUND_NONE
 	vx *= feel.hook_release_keep
-	vy *= feel.hook_release_keep
+	vy = vy * feel.hook_release_keep + feel.hook_release_lift
+	last_hook = hook
+	regrab = _regrab_steps
+	hook = -1
 	coyote = 0
 	buffer = 0
 	can_cut_jump = false
@@ -624,6 +642,8 @@ func copy_from(other: PlayerSim) -> void:
 	swing_aim = other.swing_aim
 	hook = other.hook
 	rope = other.rope
+	regrab = other.regrab
+	last_hook = other.last_hook
 	bucket = other.bucket
 	veins_left = other.veins_left.duplicate()
 
@@ -680,7 +700,7 @@ func snapshot() -> PackedFloat64Array:
 	var state := PackedFloat64Array([
 		x, y, vx, vy, mode, ground, facing, step_count, coyote, buffer,
 		1.0 if can_cut_jump else 0.0, prev_input, aim, swing_left, swing_aim,
-		bucket, hook, rope,
+		bucket, hook, rope, regrab, last_hook,
 	])
 	for left in veins_left:
 		state.append(left)

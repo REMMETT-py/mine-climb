@@ -76,15 +76,21 @@ func jump_cut_speed() -> float:
 	return sqrt(2.0 * rise_gravity() * maxf(short_hop_height - first_step, 0.05))
 
 @export_group("Hook")
-@export var hook_assist: float = 1.6          ## the ring's hit area is its radius times this (shrinks across the game)
-@export var hook_chain_grab: float = 0.3      ## how close the aimed line must pass to the hanging chain to grip it
+## The pickaxe hooks a ring or a chain by itself when the hands come within reach
+## in the air: no click, no aiming (D-031). Hold S to fall past without grabbing.
+@export var hook_grab_reach: float = 0.75     ## from the hands to a chain, in metres
+@export var hook_assist: float = 1.6          ## a ring is caught from reach times this (shrinks across the game)
 @export var hook_grip_height: float = 1.5     ## where the miner hangs from, above the feet
-@export var hook_gravity: float = 32.0
-@export var hook_pump_accel: float = 5.0      ## A / D push while hanging
-@export var hook_pump_limit: float = 0.8      ## pumping stops adding once the swing would reach this share of the chain's length above its lowest point (0.8 is about 78 degrees)
-@export var hook_climb_speed: float = 2.2     ## W / S along the chain
+@export var hook_gravity: float = 24.0        ## lower than falling: a calmer, rounder sway
+@export var hook_pump_accel: float = 8.0      ## A / D push while hanging
+@export var hook_pump_limit: float = 0.7      ## pumping stops adding once the swing would reach this share of the chain's length above its lowest point (0.7 is about 72 degrees)
+@export var hook_catch_limit: float = 0.6     ## a catch never carries the swing higher than this share of the chain (no whipping over the top)
+@export var hook_climb_speed: float = 3.0     ## W / S along the chain
 @export var hook_min_length: float = 0.9
-@export var hook_damping: float = 0.06        ## share of swing speed lost per second
-@export var hook_max_speed: float = 18.0
+@export var hook_damping: float = 0.12        ## share of swing speed lost per second: a swing left alone settles
+@export var hook_max_speed: float = 16.0
 @export var hook_catch_keep: float = 1.0      ## share of speed that carries into the swing at the catch
+@export var hook_catch_turn: float = 0.5      ## share of the speed into the chain that is turned into the swing (the rest is absorbed: a soft take)
 @export var hook_release_keep: float = 1.0    ## share of speed kept when letting go
+@export var hook_release_lift: float = 4.0    ## Space lets go with a small kick upward, like pushing off
+@export var hook_regrab_time: float = 0.2     ## after letting go, another hook can be caught this soon; the same one only after landing

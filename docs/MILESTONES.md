@@ -2,7 +2,7 @@
 
 Phases come from the design bible, section 13. Each milestone has acceptance tests; "auto" means a test or validator proves it on every change, "Ruben" means only he can judge it. A milestone is done when every line is true and the changelog says so.
 
-**Current position: Phase 1. Milestones 1.1 to 1.3 built; Ruben's first feedback applied in build 0.1.3 (no climbing on rock, D-029; tighter jump, D-030). Next: art-direction options (1.6), then 1.4 materials and fall physics.**
+**Current position: Phase 1. Milestones 1.1 to 1.3 built; Ruben's feedback applied in builds 0.1.3 and 0.1.4 (no climbing on rock, D-029; tighter jump, D-030; hooking without a click and a calmer swing, D-031; biome beacons, D-032). Three looks offered (1.6, D-033), waiting for Ruben's pick. Next: 1.4 materials and fall physics.**
 
 ## Phase 0: setup and plan
 

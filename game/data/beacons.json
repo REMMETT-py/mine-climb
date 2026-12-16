@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "note": "One checkpoint beacon per biome. Colours come from the biome's palette in biomes.json; this file chooses the carving and what grows on it.",
+  "beacons": {
+    "hearth":    {"ornament": "basalt_caps", "core_shape": "spire"},
+    "cinder":    {"ornament": "obsidian",    "core_shape": "spire"},
+    "basalt":    {"ornament": "hex_columns", "core_shape": "hex"},
+    "mossbed":   {"ornament": "moss",        "core_shape": "seed"},
+    "fungal":    {"ornament": "caps",        "core_shape": "seed"},
+    "drip":      {"ornament": "flowstone",   "core_shape": "drop"},
+    "flooded":   {"ornament": "pool",        "core_shape": "drop"},
+    "crystal":   {"ornament": "crystals",    "core_shape": "hex"},
+    "workings":  {"ornament": "timber",      "core_shape": "lantern"},
+    "engines":   {"ornament": "iron",        "core_shape": "gear"},
+    "quiet":     {"ornament": "outline",     "core_shape": "spire"},
+    "wind":      {"ornament": "flutes",      "core_shape": "spire"},
+    "magnetite": {"ornament": "filings",     "core_shape": "hex"},
+    "pale":      {"ornament": "salt",        "core_shape": "seed"},
+    "frost":     {"ornament": "hoarfrost",   "core_shape": "spire"},
+    "glacier":   {"ornament": "icicles",     "core_shape": "drop"},
+    "fracture":  {"ornament": "plates",      "core_shape": "hex"},
+    "whiteout":  {"ornament": "rime",        "core_shape": "lantern"}
+  }
+}

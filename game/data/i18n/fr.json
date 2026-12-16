@@ -17,9 +17,13 @@
   "PG_SIGN_TOP": "Sommet du puits d'essai. Belle ascension.",
   "PG_HUD_VERSION": "Mine Climb {version} : test de déplacement",
   "PG_HUD_STATS": "Vitesse {speed} m/s    Hauteur {height} m    {fps} images par seconde",
-  "PG_HUD_KEYS": "{recall} : retour à la dernière pierre allumée    L : langue    F11 : plein écran    Échap : quitter",
+  "PG_HUD_KEYS": "{recall} : retour à la dernière balise allumée    L : langue    F11 : plein écran    Échap : quitter",
   "PG_HUD_BUCKET": "Seau : {count}",
-  "PG_SIGN_HOOK": "Attrape l'anneau rouge et balance-toi de l'autre côté. Les points montrent où tu atterrirais en lâchant.",
+  "PG_SIGN_HOOK": "Saute vers l'anneau rouge : la pioche l'attrape. Balance-toi avec {left} / {right}, lâche avec {jump} là où les points te posent.",
   "PG_SIGN_STEPS": "On ne grimpe pas à la roche : saute de marche en marche.",
-  "PG_SIGN_CHAIN": "Saute vers la chaîne, vise-la et clique : la pioche s'y agrippe. {up} : monter.  {left} / {right} : se balancer.  {jump} : lâcher."
+  "PG_SIGN_CHAIN": "Saute dans la chaîne : la pioche s'y accroche toute seule. {up} : monter.  {left} / {right} : se balancer.  {jump} : lâcher.  Maintiens {down} pour passer sans t'accrocher.",
+  "PG_HUD_LOOK": "Style {number} sur {count} : {name}    (touches 1, 2, 3 pour comparer)",
+  "LOOK_EMBER": "Braise",
+  "LOOK_DUSK": "Crépuscule",
+  "LOOK_PAPER": "Pierre taillée"
 }

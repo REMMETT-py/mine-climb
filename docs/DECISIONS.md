@@ -158,3 +158,22 @@ What changed in the plan:
 ## D-030 Jump made less floaty (16 Dec 2026, Ruben's verdict "a bit floaty")
 
 Time to the top of a jump 0.38 s to 0.36 s, and falling gravity 1.5x to 1.6x rising gravity. Jump height stays 2.3 m. Measured result: a full jump lasts 0.65 s, a running jump covers 4.2 m (was 4.5 m), a standing jump 3.2 m. Running was judged "decent" and is unchanged. The world plan's reference gap is now 4.2 m.
+
+## D-031 The pickaxe hooks chains and rings by itself; a calmer swing (16 Dec 2026, Ruben's verdict on 0.1.3)
+
+Ruben found the swing "rough" and clicking to get onto a chain "off". Changes:
+- **No click.** In the air, when the hands come within 0.75 m of a hanging chain (1.2 m of a ring), the pickaxe hooks the nearest one by itself. Rock in between blocks it. Standing on the ground never grabs. Holding S lets you fall past. After letting go, the same hook can only be caught again after landing, so dropping off a chain never re-grabs it by surprise; another hook can be caught after 0.2 s. The click now only mines. This amends the brief's "mouse-aimed" hook throw; the aim-assist that shrinks across the game becomes the grab reach (`hook_assist`), which shrinks the same way.
+- **A soft catch.** Speed already along the swing carries over; speed straight into the chain is only half turned into swing, and only as far as you were already swinging that way. A straight drop onto a chain is a still catch. A catch can never carry the swing above 60 % of the chain's height (about 66 degrees), so it never whips over the top.
+- **A calmer pendulum.** Gravity while hanging 32 to 24 m/s², so the sway is slower and rounder. Damping 6 to 12 % per second, so a swing left alone settles. Pump 5 to 8 m/s², capped at about 72 degrees. Climb 2.2 to 3 m/s.
+- **Letting go pushes off.** Space adds 4 m/s upward to the swing's speed. The dots still show the exact landing.
+- **The body eases** into the chain's angle and back upright, pivoting at the hands, instead of snapping.
+
+## D-032 Checkpoint beacons, one design per biome (16 Dec 2026, Ruben's request)
+
+Ruben asked for checkpoints that are large, impressive monuments themed to each biome (he named Terraria's pylons as the spirit, not a design to copy), not a small stone. The design is our own: a stepped plinth, two horns curving toward each other about 4 m high, and a heartglass core floating between them (heartglass is the story's mineral). Dark and dull until reached; then the core ignites, a ring of light opens, carved marks on the horns burn, a faint wide beam rises and motes drift up. It casts real light on the miner and the rock.
+
+Every biome builds it from its own materials (`game/data/beacons.json`, colours from the biome palette): basalt drums and glowing fissure in the Hearth, obsidian shards in Cinder, hexagonal columns in the Colonnades, moss and hanging roots, glowing caps, flowstone, a still pool, geode crystals, timber and rope with a lantern, riveted iron with a cog, a sonar outline in the Quiet Dark, wind-cut flutes and holes, iron filings and orbiting shards, salt crust, hoar-frost feathers, icicles, cracked ice plates under snow, and rime on the windward side in the Whiteout. The core's shape also changes (spire, prism, seed, drop, lantern, gear). The beam is kept faint (pillar 6: never eye-hurting).
+
+## D-033 Three looks for Ruben to choose from (16 Dec 2026)
+
+Bible §3 asks for 2 or 3 looks before scaling up the art. All three share the same structure (four depth layers, a lamp-lit back wall, a lava glow far below, rim-lit solids, quiet low-contrast background) and differ in palette and light treatment: **Ember** (warm dark reds, glowing cracks, strong lamp), **Dusk** (deep blue and violet, rose rock tops, a cool teal under-edge, cyan threads), **Cut stone** (light warm stone, flat planes and drop shadows, soft lamp). Data in `game/data/looks.json`; keys 1, 2 and 3 switch live in the test build.

@@ -4,24 +4,13 @@ Only things that need you. Everything else I do myself. Newest needs first. When
 
 ## Right now
 
-### 1. Play build 0.1.3 and tell me if your changes are right (10 minutes)
-Your feedback on the first build is in: less floaty jump, no wall climbing, chains gripped with the pickaxe. This is still the small test shaft, not the game's content.
-
-1. Download the newest build from the link I post in the thread (a GitHub download, or the zip attached there). Open the zip and double-click `MineClimb-windows.exe`. The newest is 0.1.3. If a blue box says **Windows protected your PC**, click **More info**, then **Run anyway**.
-2. Press **F11** for full screen. Follow the hints on screen up to the top. **R** takes you back to the last lit stone. **L** switches language. **Esc** quits.
-3. Then answer these in your own words (one word each is fine):
-   - **Jump:** is it right now, still floaty, or too heavy?
-   - **Running:** does it start and stop too slowly (slippery), too sharply (stiff), or right? Fast enough?
-   - **In the air:** too much steering, too little, or right?
-   - **Short hop:** can you do a small jump on purpose by tapping?
-   - **Edges:** did a jump ever fail when you felt you pressed in time?
-   - **The hanging chain:** is gripping it with the pickaxe and climbing it what you had in mind? Easy enough to catch?
-   - **Slide (S):** fun? Fast enough? Was the slide jump over the gap clear?
-   - **Hook (the red ring near the top):** did it catch when you expected? Is the swing too slow, too fast, or right? Did letting go send you where the dots said? Did it feel fair?
-   - **Pickaxe:** do the arms follow the mouse in a way that feels alive? Is the swing too slow, too fast, or right? Is breaking a glowing vein satisfying?
-   - **Anything that annoyed you**, and the frames-per-second number at the top right.
-
-Nothing is installed. To remove it, delete the file. (The earlier build-check file is no longer needed.)
+### 1. Play build 0.1.4, then pick a look (10 minutes)
+1. Download the newest build from the link I post in the thread (or the zip attached there). Open the zip and double-click `MineClimb-windows.exe`. If a blue box says **Windows protected your PC**, click **More info**, then **Run anyway**.
+2. Press **F11** for full screen. Press **1**, **2** and **3** at any time to switch between the three looks.
+3. Tell me in your own words:
+   - **The look:** 1 (Ember), 2 (Dusk) or 3 (Cut stone)? Or "2 but warmer", anything like that.
+   - **The chain and the red ring:** does jumping into them and getting hooked feel natural now? Is the swing smooth? Does letting go (Space) send you where you expect?
+   - **The beacons:** is this the scale and feel you wanted for checkpoints? (I also attach a picture of all 18 biome versions.)
 
 ### 2. Read the story and tell me what to change (15 minutes)
 Open `docs/LORE.md` (attached in the thread). The first section lists five choices I made that I most want your opinion on. Say "approved", or tell me what to change in your own words.
