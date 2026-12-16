@@ -2,6 +2,25 @@
 
 What exists, newest first. Written for a reader who was not here.
 
+## Phase 1, milestone 1.3: the hook (16 Dec 2026), build 0.1.2
+
+**You can play:** the test shaft now continues past the old top. A red ring hangs under a rock shelf over a gap no jump can cross. Jump toward it, aim at it, click: the pickaxe catches the ring and you swing. A and D pump the swing, W and S climb and descend the chain, Space lets go. Faint dots show where you would fly if you let go now. Two small rest stones light up as you pass; R returns to the last one lit, so a fall never sends you back to the very start.
+
+**Built**
+- Hook rings in the exact simulation: a catch window (a click slightly early still catches), the catch turns your speed into the swing, a chain that pulls but never pushes, pumping with a limit so it cannot carry you over the ring, climbing between 0.9 m and the chain's length, release with all speed kept.
+- The release hint runs the real simulation on a copy, so it is exact and stops where you would touch rock.
+- The ring is always the same red ring with a short hanging chain, drawn unlit so it reads in any light. The miner's body lines up with the chain while hanging.
+
+**Proven automatically (75 tests)**
+- Catch: in reach and aimed catches; aimed away, out of reach or behind rock does not.
+- Swing energy never grows without pumping over 20 seconds; the chain never stretches; each peak is no higher than the last. Pumping in rhythm widens the swing, pushing against it slows it.
+- The real flight after letting go equals the predicted arc to the last bit.
+- The recorded run now climbs the shaft and crosses on the hook (14.7 seconds), still bit-identical at any frame rate.
+
+**Not tested yet**
+- "Did the hook feel fair?" is Ruben's call: the catch size, the swing speed, the pump strength and the launch are first guesses.
+- Hooks that move, crumble or shrink are later waves (biome 5 on).
+
 ## Phase 1, milestone 1.2: arms and pickaxe (16 Dec 2026), build 0.1.1
 
 **You can play:** the same test shaft, now with seven glowing heartglass veins. Aim with the mouse, left click to swing; a vein takes 2 or 3 hits, then breaks and fills the bucket (counter at the top left). Veins glow warmer as you come near and go dark once mined, as in the story. Striking bare rock throws sparks. Mining is never needed to climb.

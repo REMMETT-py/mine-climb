@@ -581,7 +581,22 @@ func _try_hook() -> bool:
 	hook = best
 	var gx := x - world.hooks[best * SimWorld.HOOK_STRIDE]
 	var gy := y + feel.hook_grip_height - world.hooks[best * SimWorld.HOOK_STRIDE + 1]
-	rope = maxf(sqrt(gx * gx + gy * gy), feel.hook_min_length)
+	var d := sqrt(gx * gx + gy * gy)
+	rope = maxf(d, feel.hook_min_length)
+	# The catch turns the miner's speed into the swing: same speed, now along
+	# the arc, on the side they were already heading. Nothing is lost to a jerk.
+	var speed := sqrt(vx * vx + vy * vy)
+	if d > 0.001 and speed > 0.0:
+		var tx := -gy / d
+		var ty := gx / d
+		var along := vx * tx + vy * ty
+		var side := 1.0
+		if along < 0.0:
+			side = -1.0
+		elif along == 0.0:
+			side = 1.0 if (vx * tx >= 0.0) else -1.0
+		vx = side * tx * speed * feel.hook_catch_keep
+		vy = side * ty * speed * feel.hook_catch_keep
 	mode = Mode.HOOK
 	ground = GROUND_NONE
 	coyote = 0

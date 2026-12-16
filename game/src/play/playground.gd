@@ -21,6 +21,14 @@ var _prev_y := 0.0
 var _miner: MinerView
 var _camera: Camera2D
 var _dust: CPUParticles2D
+var _hooks: Array[HookView] = []
+var _rope_line: Line2D
+var _hint: Node2D
+var _ghost: PlayerSim
+var _last_input := 0
+var _stones: Array[Polygon2D] = []
+var _recalls: Array = []
+var _recall_index := 0
 var _veins: Array[VeinView] = []
 var _sparks: CPUParticles2D
 var _hud_bucket: Label
@@ -32,6 +40,7 @@ var _hud_stats: Label
 var _hud_keys: Label
 var _stats_timer := 0.0
 var _forced_input := -1
+var _frozen := false
 
 
 func _ready() -> void:
@@ -43,6 +52,8 @@ func _ready() -> void:
 	add_child(rocks)
 	rocks.build(world)
 	_build_veins()
+	_build_hooks()
+	_build_stones()
 	_build_signs()
 	_build_miner()
 	_build_camera()
@@ -62,7 +73,7 @@ static func _load_level(path: String) -> Dictionary:
 
 
 func _respawn() -> void:
-	var spawn: Array = level.get("spawn", [0.0, 0.0])
+	var spawn: Array = _recalls[_recall_index] if _recall_index < _recalls.size() else level.get("spawn", [0.0, 0.0])
 	sim.place(float(spawn[0]), float(spawn[1]))
 	_prev_x = sim.x
 	_prev_y = sim.y
@@ -73,9 +84,10 @@ func _respawn() -> void:
 func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("recall"):
 		_respawn()
-	var steps := _clock.advance(delta)
+	var steps := 0 if _frozen else _clock.advance(delta)
 	if steps > 0:
 		var input := Controls.sample() if _forced_input < 0 else _forced_input
+		_last_input = input
 		var aim := _aim_units()
 		for _i in steps:
 			_prev_x = sim.x
@@ -88,6 +100,8 @@ func _process(delta: float) -> void:
 			if sim.ev_jumped:
 				_miner.on_jumped()
 				_puff()
+			if sim.ev_hooked:
+				_hooks[sim.hook].on_caught()
 			if sim.ev_strike == PlayerSim.STRIKE_VEIN:
 				_veins[sim.ev_vein].on_struck(sim.veins_left[sim.ev_vein])
 				if sim.ev_vein_broken:
@@ -116,6 +130,18 @@ func _draw_frame(delta: float) -> void:
 	_miner.speed_x = sim.vx
 	_miner.speed_y = sim.vy
 	_miner.slope = sim.ground_slope()
+	var hooked := sim.mode == PlayerSim.Mode.HOOK
+	for i in _hooks.size():
+		_hooks[i].held = hooked and sim.hook == i
+	_rope_line.visible = hooked
+	_hint.visible = hooked
+	if hooked:
+		var ring := _to_screen(sim.hook_x(), sim.hook_y())
+		var grip := _to_screen(x, y + sim.feel.hook_grip_height)
+		_miner.rope = ring - grip
+		_rope_line.points = PackedVector2Array([ring, grip])
+		_update_hint()
+	_touch_stones()
 	_miner.swing = sim.swing_progress()
 	_miner.mantle = sim.mantle_progress()
 	var aim := sim.swing_aim if sim.swing_left > 0 else sim.aim
@@ -280,6 +306,89 @@ func _build_veins() -> void:
 	add_child(_sparks)
 
 
+func _build_hooks() -> void:
+	for i in world.hook_count():
+		var o := i * SimWorld.HOOK_STRIDE
+		var hx := world.hooks[o]
+		var hy := world.hooks[o + 1]
+		# Hang it from the nearest rock above, if there is some within 3 m.
+		var t := world.segment_hits_box(hx, hy, hx, hy + 3.0)
+		var mount := t * 3.0 if t <= 1.0 else world.hooks[o + 2] + 0.5
+		var view := HookView.new()
+		view.position = _to_screen(hx, hy)
+		view.z_index = 1
+		add_child(view)
+		view.setup(world.hooks[o + 2], world.hooks[o + 3], mount)
+		_hooks.append(view)
+	_rope_line = Line2D.new()
+	_rope_line.width = 5.0
+	_rope_line.default_color = Color(0.72, 0.7, 0.76)
+	_rope_line.material = _unshaded()
+	_rope_line.z_index = 1
+	_rope_line.visible = false
+	add_child(_rope_line)
+	_hint = Node2D.new()
+	_hint.z_index = 4
+	_hint.visible = false
+	add_child(_hint)
+	for i in 10:
+		var dot := Polygon2D.new()
+		var pts := PackedVector2Array()
+		for k in 8:
+			pts.append(Vector2(cos(TAU * k / 8.0), sin(TAU * k / 8.0)) * 5.0)
+		dot.polygon = pts
+		dot.color = Color(1.0, 0.95, 0.85, 0.34 * (1.0 - float(i) / 11.0))
+		dot.material = _unshaded()
+		_hint.add_child(dot)
+	_ghost = PlayerSim.new(sim.feel, world)
+
+
+## The faint release hint: where the miner would fly if they let go right now
+## and kept holding the same keys. It runs the real simulation on a copy, so
+## it is exact, and it stops where the copy would touch rock.
+func _update_hint() -> void:
+	_ghost.copy_from(sim)
+	_ghost.step(_last_input | Sim.IN_JUMP, sim.aim)
+	var dots := _hint.get_child_count()
+	for i in dots:
+		var alive := true
+		for _k in 7:
+			if _ghost.mode != PlayerSim.Mode.AIR:
+				alive = false
+				break
+			_ghost.step(_last_input | Sim.IN_JUMP, sim.aim)
+		var dot := _hint.get_child(i) as Polygon2D
+		dot.visible = alive
+		dot.position = _to_screen(_ghost.x, _ghost.y + 0.8)
+
+
+## Rest stones: small markers the miner lights by walking past. R returns to
+## the last one lit. A first, simple taste of the game's checkpoint stones.
+func _build_stones() -> void:
+	_recalls = [level.get("spawn", [0.0, 0.0])]
+	for point in level.get("stones", []):
+		_recalls.append(point)
+	for i in _recalls.size():
+		var stone := Polygon2D.new()
+		stone.polygon = PackedVector2Array([Vector2(-14, 0), Vector2(-10, -34), Vector2(0, -48), Vector2(11, -32), Vector2(14, 0)])
+		stone.position = _to_screen(float(_recalls[i][0]) - 0.9, float(_recalls[i][1]))
+		stone.color = Color(0.36, 0.3, 0.34)
+		stone.material = _unshaded()
+		stone.z_index = 1
+		add_child(stone)
+		_stones.append(stone)
+
+
+func _touch_stones() -> void:
+	if sim.is_grounded():
+		for i in _recalls.size():
+			if i != _recall_index and absf(sim.x - float(_recalls[i][0])) < 1.2 and absf(sim.y - float(_recalls[i][1])) < 0.2:
+				_recall_index = i
+	for i in _stones.size():
+		var lit := i == _recall_index
+		_stones[i].color = _stones[i].color.lerp(Color(1.0, 0.72, 0.4) if lit else Color(0.36, 0.3, 0.34), 0.1)
+
+
 func _build_signs() -> void:
 	for entry: Dictionary in level.get("signs", []):
 		var label := Label.new()
@@ -414,6 +523,18 @@ func _read_dev_args() -> void:
 				_camera.position = _camera_target(_to_screen(sim.x, sim.y))
 		elif arg.begins_with("--pg-input="):
 			_forced_input = int(arg.trim_prefix("--pg-input="))
+		elif arg.begins_with("--pg-replay-steps="):
+			# Play the start of the recorded course run, then freeze: a picture of any moment.
+			var replay := Replay.load_file("res://data/replays/playground_course.json")
+			sim.place(replay.spawn_x, replay.spawn_y)
+			var count := mini(int(arg.trim_prefix("--pg-replay-steps=")), replay.length())
+			for i in count:
+				_prev_x = sim.x
+				_prev_y = sim.y
+				sim.step(replay.records[i] & 0xFF, replay.records[i] >> 8)
+				_last_input = replay.records[i] & 0xFF
+			_frozen = true
+			_camera.position = _camera_target(_to_screen(sim.x, sim.y))
 
 
 static func _unshaded() -> CanvasItemMaterial:

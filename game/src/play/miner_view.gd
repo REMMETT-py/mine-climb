@@ -24,6 +24,9 @@ var slope := 0.0
 var aim_angle := 0.0          # radians, 0 = right, counter-clockwise, y up
 var swing := -1.0             # 0..1 during a swing, -1 otherwise
 var mantle := 0.0             # 0..1 during a mantle
+var rope := Vector2.ZERO      # while hooked: from the grip to the ring, in pixels
+
+const GRIP := Vector2(0, -120)   # where the hands hold on while hanging (1.5 m above the feet)
 
 var _aim_smooth := 0.0
 var _look := 1
@@ -47,7 +50,7 @@ func advance(delta: float, moved_m: float) -> void:
 	# Arms ease toward the cursor instead of snapping: they should feel alive.
 	_aim_smooth = lerp_angle(_aim_smooth, aim_angle, 1.0 - exp(-22.0 * delta))
 	# Standing still or swinging, the miner faces the cursor; moving, the way they run.
-	if mode == PlayerSim.Mode.MANTLE or mode == PlayerSim.Mode.SLIDE or absf(speed_x) > 1.0:
+	if mode == PlayerSim.Mode.MANTLE or mode == PlayerSim.Mode.SLIDE or mode == PlayerSim.Mode.HOOK or absf(speed_x) > 1.0:
 		_look = facing
 	elif absf(cos(_aim_smooth)) > 0.2:
 		_look = 1 if cos(_aim_smooth) > 0.0 else -1
@@ -65,7 +68,13 @@ func on_jumped() -> void:
 func _draw() -> void:
 	var sy := 1.0 - _squash
 	var sx := 1.0 + _squash * 0.6
-	draw_set_transform(Vector2.ZERO, _lean, Vector2(sx, sy))
+	var hang := 0.0
+	if mode == PlayerSim.Mode.HOOK and rope.length() > 1.0:
+		# Hanging: the whole body lines up with the chain, pivoting at the hands.
+		hang = atan2(rope.x, -rope.y)
+		draw_set_transform(GRIP - GRIP.rotated(hang), hang, Vector2.ONE)
+	else:
+		draw_set_transform(Vector2.ZERO, _lean, Vector2(sx, sy))
 	var f := float(_look)
 	var hip := Vector2(0, -62)
 	var shoulder := Vector2(3.0 * f, -106)
@@ -93,6 +102,10 @@ func _draw() -> void:
 		PlayerSim.Mode.MANTLE:
 			foot_a = Vector2(-6.0 * f, -4.0 - 18.0 * mantle)
 			foot_b = Vector2(8.0 * f, -22.0 * mantle)
+		PlayerSim.Mode.HOOK:
+			var trail := clampf(-speed_x / 8.0, -1.0, 1.0)
+			foot_a = Vector2(-7.0 + 10.0 * trail, -2)
+			foot_b = Vector2(7.0 + 14.0 * trail, -8)
 	_limb(hip + Vector2(-5, 0), foot_a, 11.0, COL_TROUSERS, 1.0 * f)
 	_limb(hip + Vector2(5, 0), foot_b, 11.0, COL_TROUSERS, 1.0 * f)
 	draw_circle(foot_a + Vector2(3.0 * f, -4), 7.0, COL_BOOT)
@@ -128,6 +141,10 @@ func _draw() -> void:
 		angle = PI * 0.5 - 0.35 * f
 		raise = 0.0
 		reach = 30.0 - 16.0 * mantle
+	if mode == PlayerSim.Mode.HOOK:
+		angle = PI * 0.5      # straight up the chain (the body is already turned to it)
+		raise = 0.0
+		reach = 24.0
 	var grip_angle := angle + raise * side
 	var grip_dir := Vector2(cos(grip_angle), -sin(grip_angle))
 	var back_shoulder := shoulder + Vector2(-9.0 * f, 2)

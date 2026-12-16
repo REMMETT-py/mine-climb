@@ -60,6 +60,8 @@ One Godot resource (`Feel`, `game/src/sim/feel.gd`) holding every movement value
   boxes [[x0, y0, x1, y1]...],      axis-aligned rock, metres, y up
   ramps [[x0, y0, x1, y1]...],      sloped floors: the walkable line from (x0, y0) to (x1, y1), x0 < x1
   veins [{ at [x, y], r 0.35, hits 2, value 1 }],   mineable, never solid; value = minerals for the bucket
+  hooks [{ at [x, y], r 0.45, chain 2.0 }],          red rings: ring radius, length of the chain below it
+  stones [[x, y]...],                                rest points for R in the test shaft
   signs [{ at [x, y], key "PG_SIGN_..." }] }   hint text, bottom centre of the text, translation key
 ```
 A ramp is only a surface seen from above. Its tall end must be closed by boxes, so nobody can get inside it (tested). The real world chunks (below) will carry the same two primitives plus materials and prefabs.

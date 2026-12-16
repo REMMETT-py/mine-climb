@@ -123,3 +123,21 @@ The mouse angle from the miner's shoulder is stored per step as an integer, 1024
 ## D-025 Pickaxe strike rules (16 Dec 2026)
 
 A swing lasts 0.28 s and lands halfway through. At that moment a line 1.3 m long is cast from the shoulder along the aim fixed when the swing began; rock stops it (the tip bites 0.15 m in). The nearest live vein whose centre lies within its radius plus 0.2 m of that line is struck. Veins take 2 or 3 hits, are never solid and never required. A swing cannot be restarted until it ends, and holding the button does not repeat it. Recall keeps the bucket. All numbers are in `feel.tres`.
+
+## D-026 Hook model (16 Dec 2026)
+
+A hook is a fixed red ring with a chain hanging below it. The miner catches it with the same aimed pickaxe line used for mining (1.3 m from the shoulder); the ring's hit area is its radius times an assist factor (1.6 now; it will shrink per biome as the brief asks, with an accessibility option to restore it). From the click until the pick would land (0.14 s) the ring is caught the moment it comes into reach, so a slightly early click is forgiven; aim during that window follows the mouse.
+
+While hooked, the miner is a free body under a single gravity (32 m/s²) held by a chain that can pull but never push: if the grip is further from the ring than the chain's current length, it is brought back and the speed that was stretching the chain is cancelled. This one rule gives a pendulum, slack chains and later moving hooks without special cases, using only arithmetic and square roots. A small loss (6 percent of speed per second) guarantees that energy never grows by itself.
+
+At the catch the miner's speed is turned along the arc, same speed, on the side they were already heading. Without this, catching a ring ahead of you throws most of your speed away in a jerk; with it the hook rewards momentum, which is the foundation of the game.
+
+A and D push sideways (5 m/s²) only while hanging well below the ring, and pushing with the swing stops helping once the swing would reach about 78 degrees, so pumping alone can never carry the miner over the ring; pushing against the swing always brakes. W and S change the chain length at 2.2 m/s between 0.9 m and the chain's full length. Space lets go with all speed kept; it is not a jump and gives no second jump.
+
+## D-027 The release hint is the simulation itself (16 Dec 2026)
+
+The faint dots are produced by copying the miner's full state and stepping the copy as if Space were pressed now with the same keys held. The hint therefore can never disagree with what happens, including where the arc meets rock. It is shown in early biomes only, as the brief asks; the test shaft counts as early.
+
+## D-028 Rest stones in the test shaft (16 Dec 2026)
+
+A failed hook or slide jump could drop the tester to the floor of the shaft. Two small stones light when walked past and R returns to the last one lit. This is a stand-in for the real checkpoint stone (one per biome, Phase 3), kept deliberately plain.

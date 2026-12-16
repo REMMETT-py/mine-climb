@@ -19,6 +19,7 @@
   "PG_SIGN_TOP": "Sommet du puits d'essai. Belle ascension.",
   "PG_HUD_VERSION": "Mine Climb {version} : test de déplacement",
   "PG_HUD_STATS": "Vitesse {speed} m/s    Hauteur {height} m    {fps} images par seconde",
-  "PG_HUD_KEYS": "{recall} : retour au départ    L : langue    F11 : plein écran    Échap : quitter",
-  "PG_HUD_BUCKET": "Seau : {count}"
+  "PG_HUD_KEYS": "{recall} : retour à la dernière pierre allumée    L : langue    F11 : plein écran    Échap : quitter",
+  "PG_HUD_BUCKET": "Seau : {count}",
+  "PG_SIGN_HOOK": "Saute vers l'anneau rouge, vise-le et clique pour t'y accrocher. {left} / {right} : se balancer.  {jump} : lâcher."
 }

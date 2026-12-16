@@ -92,4 +92,5 @@ func jump_cut_speed() -> float:
 @export var hook_min_length: float = 0.9
 @export var hook_damping: float = 0.06        ## share of swing speed lost per second
 @export var hook_max_speed: float = 18.0
+@export var hook_catch_keep: float = 1.0      ## share of speed that carries into the swing at the catch
 @export var hook_release_keep: float = 1.0    ## share of speed kept when letting go

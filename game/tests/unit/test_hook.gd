@@ -47,6 +47,29 @@ func test_clicking_a_ring_in_reach_hooks_it() -> void:
 	assert_almost_eq(s.rope, 1.0, 0.000001, "the chain is as long as the distance at the catch")
 
 
+func test_the_catch_turns_speed_into_the_swing() -> void:
+	# Flying right and slightly up, catching a ring that is ahead and above.
+	var w := _world()
+	var s := PlayerSim.new(feel, w)
+	s.place(-1.3, -feel.hook_grip_height - 0.5)
+	s.vx = 6.5
+	s.vy = 1.0
+	var speed_before := sqrt(6.5 * 6.5 + 1.0 * 1.0)
+	s.step(SWING, 120)
+	assert_true(s.ev_hooked)
+	var gx := s.x - s.hook_x()
+	var gy := s.y + feel.hook_grip_height - s.hook_y()
+	# One step of swinging has passed; speed is within a step of gravity of what it was.
+	assert_almost_eq(sqrt(s.vx * s.vx + s.vy * s.vy), speed_before * feel.hook_catch_keep, 0.4, "speed carried into the swing")
+	assert_almost_eq((s.vx * gx + s.vy * gy) / s.rope, 0.0, 0.3, "and it now runs along the arc, not into the chain")
+	assert_gt(s.vx, 0.0, "still heading the same way")
+	var far_side := 0.0
+	for _i in 200:
+		s.step(0)
+		far_side = maxf(far_side, s.x)
+	assert_gt(far_side, 0.9, "the swing carries through to the far side")
+
+
 func test_aiming_away_or_out_of_reach_does_not_hook() -> void:
 	var s := PlayerSim.new(feel, _world())
 	s.place(0.0, -feel.hook_grip_height - 1.0)

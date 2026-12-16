@@ -52,7 +52,7 @@ These are the first values to build and test, not final numbers. All live in one
 
 **Fall bands (deterministic, tunable):** under 6 m/s at contact: land, scrape or slide, no bounce. 6 to 14 m/s: a soft deflection that keeps at most 20 % of the speed. Over 14 m/s on a hard surface: a mirrored ricochet with restitution rising from 0.25 to a cap of 0.45. At most 3 significant bounces per fall, each with net downward energy, never above the fall's start. Soft surfaces absorb at any speed.
 
-**Hooks:** pendulum about the ring; A/D pumps; W/S changes chain length; Space releases with 100 % of tangential velocity in early biomes (tuned later). Hit area = ring radius x the aim-assist factor per biome (`BIOMES.md`), restorable in accessibility options.
+**Hooks (as built in 0.1.2, see D-026):** caught with the aimed pickaxe within 1.3 m plus the ring's hit area; the catch turns speed into the swing; chain pulls but never pushes; gravity 32 m/s² while hanging; A/D pump at 5 m/s² up to about 78 degrees; W/S change chain length at 2.2 m/s from 0.9 m to the chain's length; Space releases with 100 % of speed in early biomes (tuned later). Hit area = ring radius x the aim-assist factor per biome (`BIOMES.md`), restorable in accessibility options.
 
 ## 4. Difficulty
 

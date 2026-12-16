@@ -19,6 +19,7 @@
   "PG_SIGN_TOP": "Top of the test shaft. Well climbed.",
   "PG_HUD_VERSION": "Mine Climb {version}: movement test",
   "PG_HUD_STATS": "Speed {speed} m/s    Height {height} m    {fps} frames per second",
-  "PG_HUD_KEYS": "{recall}: back to the start    L: language    F11: full screen    Esc: quit",
-  "PG_HUD_BUCKET": "Bucket: {count}"
+  "PG_HUD_KEYS": "{recall}: back to the last lit stone    L: language    F11: full screen    Esc: quit",
+  "PG_HUD_BUCKET": "Bucket: {count}",
+  "PG_SIGN_HOOK": "Jump toward the red ring, aim at it and click to hook on. {left} / {right}: swing.  {jump}: let go."
 }

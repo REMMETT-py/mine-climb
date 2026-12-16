@@ -4,7 +4,9 @@ extends SceneTree
 ##   godot --headless --path game -s ../tools/dev/author_replay.gd -- <commands.json> <out.json>
 ## commands.json: {"level": "res://data/playground.json", "commands": [[keys, condition, value, aim], ...]}
 ##   optional "expect_bucket": n replaces "must end in the finish area" as the success test
-##   aim (optional): 0..1023, 1/1024 of a turn, 0 = right, counter-clockwise
+##   aim (optional): 0..1023, 1/1024 of a turn, 0 = right, counter-clockwise,
+##     or "@2" to keep aiming at hook ring number 2 (the stored replay holds plain angles)
+##   more conditions: "hookdist<=" v (shoulder to ring 0) | "vx<=" v | "vx>=" v | "vy<=" v
 ##   keys: letters from L R U D J S (left, right, up, down, jump, swing)
 ##   condition: "steps" n | "x>=" v | "x<=" v | "y>=" v | "landed" | "mode" name
 
@@ -31,9 +33,19 @@ func _init() -> void:
 			bits |= int(BITS.get(letter, 0))
 		var condition := str(command[1])
 		var value: Variant = command[2] if command.size() > 2 else 0
-		var aim := int(command[3]) if command.size() > 3 else 0
+		var aim := 0
+		var aim_hook := -1
+		if command.size() > 3:
+			if str(command[3]).begins_with("@"):
+				aim_hook = int(str(command[3]).trim_prefix("@"))
+			else:
+				aim = int(command[3])
 		var count := 0
 		while true:
+			if aim_hook >= 0:
+				var hx := sim.world.hooks[aim_hook * SimWorld.HOOK_STRIDE] - sim.x
+				var hy := sim.world.hooks[aim_hook * SimWorld.HOOK_STRIDE + 1] - (sim.y + sim.feel.shoulder_height)
+				aim = int(round(atan2(hy, hx) / TAU * Sim.AIM_UNITS)) & (Sim.AIM_UNITS - 1)
 			sim.step(bits, aim)
 			replay.add(bits, aim)
 			count += 1
@@ -44,6 +56,13 @@ func _init() -> void:
 				"x<=": done = sim.x <= float(value)
 				"y>=": done = sim.y >= float(value)
 				"landed": done = sim.ev_landed
+				"vx<=": done = sim.vx <= float(value)
+				"vx>=": done = sim.vx >= float(value)
+				"vy<=": done = sim.vy <= float(value)
+				"hookdist<=":
+					var ddx := sim.world.hooks[0] - sim.x
+					var ddy := sim.world.hooks[1] - (sim.y + sim.feel.shoulder_height)
+					done = sqrt(ddx * ddx + ddy * ddy) <= float(value)
 				"mode": done = PlayerSim.Mode.keys()[sim.mode] == str(value)
 			if done:
 				break
