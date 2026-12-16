@@ -1,0 +1,89 @@
+# Decisions
+
+Every technical decision and its reason, newest at the bottom. Entries are never rewritten; a changed decision gets a new entry that says which one it replaces. Ruben is never asked these questions.
+
+## D-001 What the cloud workspace can reach (16 Dec 2026)
+
+Tested from the cloud workspace at the start of Phase 0.
+
+| Target | Result | Consequence |
+|---|---|---|
+| GitHub: the `mine-climb` repository (read, push) | works | Code, docs and tags are pushed from here |
+| GitHub: creating Releases, changing repository settings | refused for this kind of session | Only GitHub Actions can publish a Release; only Ruben can change settings (see D-002, D-016) |
+| GitHub: official Godot release downloads | works | Engine and export templates come from `github.com/godotengine/godot/releases`, verified against the published SHA-512 sums |
+| GitHub: public repositories (git read) | works | GUT was fetched this way |
+| Package registries (npm, PyPI, Ubuntu apt) | work | Not needed by the game; available for tools |
+| `godotengine.org`, `downloads.godotengine.org` | blocked | Not needed: GitHub serves the same files |
+| `supabase.com`, `api.supabase.com`, `*.supabase.co` | blocked | See D-014: database work goes through the Supabase connector, automated tests use mock mode |
+| `itch.io` | blocked | Only matters at release time |
+| Godot headless (`--headless`) | works | Tests and exports run here |
+| Godot with real rendering (virtual display + software OpenGL) | works, about 28 fps at 1080p | Screenshots can be taken and looked at here; frame rate here says nothing about a real PC |
+| Windows, Linux and macOS export | works | Builds can be made here as well as in GitHub Actions |
+
+Godot could be obtained, so no alternative engine route was needed.
+
+## D-002 Repository visibility and GitHub Actions (16 Dec 2026)
+
+The repository was created private. GitHub then refused to start any Actions job: "recent account payments have failed or your spending limit needs to be increased". That is an account-level billing state only the owner can see or fix. Ruben chose to make the repository public instead, where Actions is free and unlimited. Consequences: the code, the design and the full story are readable by anyone; the security rules (no secrets in the repo, D-015) matter even more. Changing visibility cannot be done from the workspace; Ruben did it himself on 16 December 2026.
+
+## D-003 Engine version: Godot 4.7.2, not 4.8.0 (16 Dec 2026)
+
+The brief says "latest stable 4.x". On this date that is 4.8.0, released six days ago. I pinned **4.7.2** (August 2026) because: the test framework (GUT 9.7.1) is published for 4.7 and has no 4.8 release yet; a first ".0" release usually gets a fix release within weeks; and a project can always move forward to a newer engine but never back. Re-check at the start of every phase and move to 4.8.x once GUT supports it and a patch release exists. The version is pinned in one file: `tools/ci/godot_version.env`.
+
+## D-004 Renderer: Compatibility (OpenGL) (16 Dec 2026)
+
+Godot offers three renderers. Compatibility was chosen because it runs on the widest range of PCs (the brief: "any PC", "stable 60 fps on a mid-range PC"), supports everything the art direction needs (2D lights, real 2D shadows, custom shaders, particles), keeps a browser build possible later, and can be rendered in software in the cloud so I can take screenshots and look at them. Trade-off: no built-in HDR glow in 2D, so bloom and glow are done with our own shaders. To be re-confirmed at the Phase 1 art-direction checkpoint, when the real lighting exists.
+
+## D-005 World scale and window (16 Dec 2026)
+
+1 m = 80 px on a 1920 x 1080 canvas, giving the brief's 24 x 13.5 m view exactly. The canvas stretches to any window with the aspect ratio kept, so every player sees the same amount of world (fairness, and the validator's assumptions hold). Defined once in `game/src/core/units.gd` and covered by a test.
+
+## D-006 Simulation: 120 Hz fixed step, custom integrator (16 Dec 2026)
+
+Required by the brief for exact replays. 120 steps per second rather than 60 because input windows in the expert tier are a few steps wide and hook releases need fine timing; rendering interpolates, so it looks smooth at any frame rate. Details in `GDD.md` section 2.
+
+## D-007 Tests and tools: GUT in the engine, plain Python outside it (16 Dec 2026)
+
+Anything that touches physics or rendering is tested inside Godot with GUT, so it runs the game's real code. Plan, data and text validators are plain Python 3 using only the standard library: they need no engine, run in seconds, and Python is already on every GitHub runner. `tools/check_all.py` runs them all; the validators have their own self-tests (`tools/tests/`) that prove each rule fires when broken.
+
+## D-008 The plan is data, and the docs are generated from it (16 Dec 2026)
+
+Biomes, skills and segments are authored in `tools/plan/*.py`. `tools/build_plan.py` turns them into `game/data/biomes.json`, `tools/segments.json`, `tools/curriculum.json` and the four generated docs. CI fails if generated files are out of date or if `tools/check_plan.py` finds a broken rule. This is what "variety is enforced by tooling, not left to taste" means in practice, and it stops the documents from drifting away from the game.
+
+## D-009 Builds: one file, unsigned for now (16 Dec 2026)
+
+The Windows build is a single `.exe` with the game data embedded: nothing to install, delete it to remove it. It is not code-signed, so Windows shows "Windows protected your PC" on first run (click More info, then Run anyway). A signing certificate costs money every year and is a release-time decision for Ruben. The macOS build is ad-hoc signed and not notarised; it has not been tested on a real Mac. The Linux build runs in the cloud workspace.
+
+## D-010 Text: translation keys in JSON, loaded at start (16 Dec 2026)
+
+`game/data/i18n/en.json` and `fr.json`, loaded by the `Loc` autoload. JSON rather than Godot's CSV import so that a tool can compare the two languages without the engine, and so exports never depend on an import step. First-launch language follows the system language (French if the system is French, otherwise English) and is switchable.
+
+## D-011 Mechanic families (16 Dec 2026)
+
+The variety rule ("no more than 3 consecutive segments from the same mechanic family") needs families that mean something. Two first-draft families were too broad and were split by what the player actually does: "air" became *gust* (winds that push) and *lift* (air that carries); "light" became *light* (lamp and beams), *sound* (sonar) and *guide* (threads, poles, whiteout). 19 families in total, listed in `CURRICULUM.md`.
+
+## D-012 The world's numbers (16 Dec 2026)
+
+4,050 m, 18 biomes (150 m rising to 300 m), 945 expected minutes, 1,073 obstacles (50 rising to 70 per biome, so every biome meets the brief's 50 minimum and the total passes 1,000 with margin), 306 segments averaging 3.5 obstacles. Chosen so that every hard number in the brief is met at once. If measured play time from replays falls short, height is added, never content padding.
+
+## D-013 Hazard accent colour: signal yellow (proposal) (16 Dec 2026)
+
+Hooks are always the red ring. Hazards need one accent family that reads in all 18 palettes and for colour-blind players: signal yellow `#FFD23F` with a dashed edge-light and chevron motif, so the cue also works by shape and brightness alone. A proposal until Ruben picks the look at the Phase 1 art-direction checkpoint.
+
+## D-014 Supabase: how the cloud workspace talks to it (16 Dec 2026)
+
+The workspace cannot open connections to `*.supabase.co`, but a Supabase connector is linked to Ruben's account, and it can create tables, apply migrations, run SQL and read logs. So: all database work goes through the connector and is also saved as versioned SQL in `supabase/migrations/`; the game's networking code is tested against a mock server in automated tests; and real end-to-end checks (sign-up, flags, presence) are done from an exported build on Ruben's PC, with me reading the results through the connector. Ruben's organisation is on the free plan, which allows two active projects; one existing project is in use for something else and is never to be touched. Which project Mine Climb uses is Ruben's choice (`YOUR-TODO.md`). Region: EU, for latency and GDPR.
+
+First cost estimate, to be re-checked against current Supabase limits when Phase 2 starts: with a 60-second heartbeat each online player makes about 1 write and 1 range read per minute. A read of the visible height band is a few kilobytes if flag designs are cached on the client and only positions travel. That is roughly 0.5 MB per player-hour, so the free plan's monthly data allowance covers on the order of ten thousand player-hours. Thousands of simultaneous players will need the paid plan; the design (indexed range query, no realtime channel per player, clustering, client-side flag cache) stays the same.
+
+## D-015 Secrets (16 Dec 2026)
+
+No secret is ever committed. `.env` is gitignored; `.env.example` shows the two values the game needs, both public by design (project URL and publishable key). The service role key never enters the repository or the game. `tools/check_secrets.py` scans every tracked file on every push for secret keys, private keys, tokens, database URLs with passwords, and any JWT whose role is not the publishable one, and fails the build.
+
+## D-016 Releases come only from GitHub Actions (16 Dec 2026)
+
+The workspace is not allowed to create GitHub Releases. Pushing a tag `v*` runs `release.yml`, which tests, exports and publishes. Until Actions can run (D-002), test builds made in the workspace are sent to Ruben directly in the project thread.
+
+## D-017 Commits go straight to `main` (16 Dec 2026)
+
+One developer, one branch, small commits, CI on every push. No pull requests unless Ruben asks for them.
