@@ -115,3 +115,11 @@ Actions are registered in code (`game/src/core/controls.gd`) with physical key p
 ## D-023 Hints in the test shaft fade in near their station (16 Dec 2026)
 
 Text hints are shown only within a few metres of the place they describe, wrapped to a narrow column, so two hints are never readable at once and long French lines cannot collide. The real game teaches with level design first and short prompts second; this is the prompt mechanism.
+
+## D-024 Aimed actions: quantised aim and an arithmetic direction table (16 Dec 2026)
+
+The mouse angle from the miner's shoulder is stored per step as an integer, 1024 units per turn (about a third of a degree). Inside the simulation the direction for an aim comes from a table built once with a fixed polynomial using only + - * /, never the system's sin and cos, whose last bit can differ between operating systems. The pickaxe strike (and from 1.3 the hook throw) therefore replays identically everywhere. The table agrees with real sin and cos to better than 1e-14 and is exactly symmetric (tested).
+
+## D-025 Pickaxe strike rules (16 Dec 2026)
+
+A swing lasts 0.28 s and lands halfway through. At that moment a line 1.3 m long is cast from the shoulder along the aim fixed when the swing began; rock stops it (the tip bites 0.15 m in). The nearest live vein whose centre lies within its radius plus 0.2 m of that line is struck. Veins take 2 or 3 hits, are never solid and never required. A swing cannot be restarted until it ends, and holding the button does not repeat it. Recall keeps the bucket. All numbers are in `feel.tres`.

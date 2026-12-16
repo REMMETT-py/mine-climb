@@ -1,0 +1,42 @@
+{
+ "level": "res://data/playground.json",
+ "expect_bucket": 1,
+ "commands": [
+  [
+   "L",
+   "x<=",
+   2.0,
+   512
+  ],
+  [
+   "",
+   "steps",
+   30,
+   467
+  ],
+  [
+   "S",
+   "steps",
+   2,
+   467
+  ],
+  [
+   "",
+   "steps",
+   40,
+   467
+  ],
+  [
+   "S",
+   "steps",
+   2,
+   467
+  ],
+  [
+   "",
+   "steps",
+   40,
+   467
+  ]
+ ]
+}

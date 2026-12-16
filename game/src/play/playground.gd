@@ -21,6 +21,10 @@ var _prev_y := 0.0
 var _miner: MinerView
 var _camera: Camera2D
 var _dust: CPUParticles2D
+var _veins: Array[VeinView] = []
+var _sparks: CPUParticles2D
+var _hud_bucket: Label
+var _bucket_pulse := 0.0
 var _signs: Array[Label] = []
 var _sign_keys: PackedStringArray = []
 var _hud_version: Label
@@ -38,6 +42,7 @@ func _ready() -> void:
 	var rocks := LevelView.new()
 	add_child(rocks)
 	rocks.build(world)
+	_build_veins()
 	_build_signs()
 	_build_miner()
 	_build_camera()
@@ -83,6 +88,14 @@ func _process(delta: float) -> void:
 			if sim.ev_jumped:
 				_miner.on_jumped()
 				_puff()
+			if sim.ev_strike == PlayerSim.STRIKE_VEIN:
+				_veins[sim.ev_vein].on_struck(sim.veins_left[sim.ev_vein])
+				if sim.ev_vein_broken:
+					_bucket_pulse = 1.0
+					_refresh_stats()
+			elif sim.ev_strike == PlayerSim.STRIKE_ROCK:
+				_sparks.position = _to_screen(sim.ev_strike_x, sim.ev_strike_y)
+				_sparks.restart()
 	_draw_frame(delta)
 	_stats_timer -= delta
 	if _stats_timer <= 0.0:
@@ -110,6 +123,12 @@ func _draw_frame(delta: float) -> void:
 	_miner.advance(delta, Units.to_m(absf(_miner.position.x - before)))
 	var target := _camera_target(_miner.position)
 	_camera.position = _camera.position.lerp(target, 1.0 - exp(-7.0 * delta))
+	var chest := _miner.position + Vector2(0, -Units.m(1.0))
+	for vein in _veins:
+		var away := Units.to_m((vein.position - chest).length())
+		vein.nearness = clampf(1.0 - (away - 1.0) / 5.0, 0.0, 1.0)
+	_bucket_pulse = maxf(0.0, _bucket_pulse - delta * 2.5)
+	_hud_bucket.scale = Vector2.ONE * (1.0 + 0.25 * _bucket_pulse)
 	for label in _signs:
 		var anchor := label.position + Vector2(SIGN_SIZE.x * 0.5, SIGN_SIZE.y)
 		var distance := Units.to_m((anchor - (_miner.position + Vector2(0, -Units.m(1.0)))).length())
@@ -233,6 +252,34 @@ func _build_backdrop() -> void:
 	add_child(embers)
 
 
+func _build_veins() -> void:
+	var glow := _radial_texture(256)
+	for i in world.vein_count():
+		var o := i * SimWorld.VEIN_STRIDE
+		var vein := VeinView.new()
+		vein.position = _to_screen(world.veins[o], world.veins[o + 1])
+		vein.z_index = 1
+		add_child(vein)
+		vein.setup(world.veins[o + 2], int(world.veins[o + 3]), 7000 + i * 13, glow)
+		_veins.append(vein)
+	_sparks = CPUParticles2D.new()
+	_sparks.emitting = false
+	_sparks.one_shot = true
+	_sparks.amount = 8
+	_sparks.lifetime = 0.3
+	_sparks.explosiveness = 1.0
+	_sparks.spread = 180.0
+	_sparks.gravity = Vector2(0, 600)
+	_sparks.initial_velocity_min = 80.0
+	_sparks.initial_velocity_max = 260.0
+	_sparks.scale_amount_min = 2.0
+	_sparks.scale_amount_max = 4.0
+	_sparks.color = Color(1.0, 0.9, 0.6)
+	_sparks.material = _unshaded()
+	_sparks.z_index = 3
+	add_child(_sparks)
+
+
 func _build_signs() -> void:
 	for entry: Dictionary in level.get("signs", []):
 		var label := Label.new()
@@ -302,6 +349,8 @@ func _build_hud() -> void:
 	add_child(layer)
 	_hud_version = _hud_label(layer, Vector2(28, 20), HORIZONTAL_ALIGNMENT_LEFT, 24)
 	_hud_stats = _hud_label(layer, Vector2(28, 20), HORIZONTAL_ALIGNMENT_RIGHT, 24)
+	_hud_bucket = _hud_label(layer, Vector2(28, 58), HORIZONTAL_ALIGNMENT_LEFT, 28)
+	_hud_bucket.add_theme_color_override("font_color", Color(1.0, 0.8, 0.5))
 	_hud_keys = _hud_label(layer, Vector2(28, Units.VIEW_H_PX - 56), HORIZONTAL_ALIGNMENT_CENTER, 22)
 
 
@@ -337,6 +386,7 @@ func _refresh_text() -> void:
 
 
 func _refresh_stats() -> void:
+	_hud_bucket.text = tr("PG_HUD_BUCKET").format({"count": sim.bucket})
 	_hud_stats.text = tr("PG_HUD_STATS").format({
 		"speed": "%.1f" % absf(sim.vx),
 		"height": "%.1f" % sim.y,

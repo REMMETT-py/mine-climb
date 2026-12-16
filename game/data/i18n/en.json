@@ -8,7 +8,7 @@
   "BUILD_CHECK_STATS": "Version {version}    {fps} frames per second    {renderer}",
   "KEY_SPACE": "Space",
   "PG_SIGN_RUN": "{left} / {right}: run",
-  "PG_SIGN_AIM": "Mouse: aim.  Left click: swing the pickaxe.",
+  "PG_SIGN_AIM": "Mouse: aim.  Left click: swing the pickaxe at the glowing vein.",
   "PG_SIGN_JUMP": "{jump}: jump.  Tap for a short hop, hold for a high jump.",
   "PG_SIGN_GAP": "Take a run-up and jump the gap.",
   "PG_SIGN_LONG": "A longer gap: jump at the very edge.",
@@ -19,5 +19,6 @@
   "PG_SIGN_TOP": "Top of the test shaft. Well climbed.",
   "PG_HUD_VERSION": "Mine Climb {version}: movement test",
   "PG_HUD_STATS": "Speed {speed} m/s    Height {height} m    {fps} frames per second",
-  "PG_HUD_KEYS": "{recall}: back to the start    L: language    F11: full screen    Esc: quit"
+  "PG_HUD_KEYS": "{recall}: back to the start    L: language    F11: full screen    Esc: quit",
+  "PG_HUD_BUCKET": "Bucket: {count}"
 }

@@ -2,6 +2,23 @@
 
 What exists, newest first. Written for a reader who was not here.
 
+## Phase 1, milestone 1.2: arms and pickaxe (16 Dec 2026), build 0.1.1
+
+**You can play:** the same test shaft, now with seven glowing heartglass veins. Aim with the mouse, left click to swing; a vein takes 2 or 3 hits, then breaks and fills the bucket (counter at the top left). Veins glow warmer as you come near and go dark once mined, as in the story. Striking bare rock throws sparks. Mining is never needed to climb.
+
+**Built**
+- Both hands hold the pickaxe and ease toward the cursor; standing still, the miner turns to face it. The swing winds up, cuts through the aim line at the moment of impact and follows through.
+- The strike is part of the exact simulation: it lands along the aimed line from the shoulder, 1.3 m reach, stopped by rock in the way.
+- Aim angles use a direction table built from plain arithmetic, so an aimed action gives the same result on Windows, Mac and Linux. Hooks will use the same table.
+
+**Proven automatically (62 tests)**
+- A vein in reach is struck, one aimed away or out of reach or behind rock is not; the right number of hits breaks it; the strike lands at the set moment of the swing.
+- Mining never changes where the miner moves. The aim is stored in replays: the same keys with a different aim give a different result, and a saved replay reproduces the full state.
+- Two recorded runs (the climb and a mining run) are fingerprinted; any accidental change to movement or mining fails the build.
+
+**Not tested yet**
+- Whether the arms "feel alive" and the swing feels good: Ruben's call. No sound yet (1.10).
+
 ## Phase 1, milestone 1.1: first playable (16 Dec 2026), build 0.1.0 "movement test"
 
 **You can play:** a small test shaft, about 12 m tall, with one station per basic move: run, jump and short hop, two gaps, pulling yourself up a wall, a higher wall, a slope to slide down and a slide jump, then a last climb. Hints appear near each station, in English or French, and show the keys as printed on your own keyboard. Falling never ends anything: you land lower and climb again. R returns to the start.

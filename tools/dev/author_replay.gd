@@ -2,7 +2,9 @@ extends SceneTree
 ## Authoring tool: turns a short list of "hold these keys until ..." commands
 ## into a plain input replay, by running the real simulation.
 ##   godot --headless --path game -s ../tools/dev/author_replay.gd -- <commands.json> <out.json>
-## commands.json: {"level": "res://data/playground.json", "commands": [[keys, condition, value], ...]}
+## commands.json: {"level": "res://data/playground.json", "commands": [[keys, condition, value, aim], ...]}
+##   optional "expect_bucket": n replaces "must end in the finish area" as the success test
+##   aim (optional): 0..1023, 1/1024 of a turn, 0 = right, counter-clockwise
 ##   keys: letters from L R U D J S (left, right, up, down, jump, swing)
 ##   condition: "steps" n | "x>=" v | "x<=" v | "y>=" v | "landed" | "mode" name
 
@@ -29,10 +31,11 @@ func _init() -> void:
 			bits |= int(BITS.get(letter, 0))
 		var condition := str(command[1])
 		var value: Variant = command[2] if command.size() > 2 else 0
+		var aim := int(command[3]) if command.size() > 3 else 0
 		var count := 0
 		while true:
-			sim.step(bits, 0)
-			replay.add(bits, 0)
+			sim.step(bits, aim)
+			replay.add(bits, aim)
 			count += 1
 			var done := false
 			match condition:
@@ -55,7 +58,9 @@ func _init() -> void:
 	var finish: Array = level.get("finish", [])
 	var reached := finish.size() == 4 and sim.x >= float(finish[0]) and sim.x <= float(finish[2]) \
 			and sim.y >= float(finish[1]) and sim.y <= float(finish[3]) and sim.is_grounded()
-	print("total %d steps (%.1f s), finish reached: %s" % [replay.length(), replay.length() / float(Sim.HZ), reached])
+	if spec.has("expect_bucket"):
+		reached = sim.bucket == int(spec["expect_bucket"])
+	print("total %d steps (%.1f s), bucket %d, goal reached: %s" % [replay.length(), replay.length() / float(Sim.HZ), sim.bucket, reached])
 	if ok and reached:
 		var file := FileAccess.open(args[1], FileAccess.WRITE)
 		file.store_string(JSON.stringify(replay.to_dict()) + "\n")

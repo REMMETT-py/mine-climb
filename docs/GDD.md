@@ -47,6 +47,7 @@ These are the first values to build and test, not final numbers. All live in one
 | Corner correction | up to 0.25 m | Head-bumps slide round a corner instead of killing the jump |
 | Terminal fall speed | 26 m/s | A 100 m fall takes about 5 s: long enough to feel, to steer and to see below |
 | Mantle | Hold W beside an edge whose top is 0.9 to 1.9 m above the feet (hands plus 0.5 m), within 0.3 m sideways; takes 0.42 s. Works from the ground or mid-jump, so jump plus mantle climbs about 3.6 m | |
+| Pickaxe | Swing 0.28 s, lands halfway; reach 1.3 m from the shoulder along the mouse aim; veins take 2 or 3 hits | |
 | Slide | Hold S on a slope: 22 m/s² along the slope, top speed 15 m/s, keeps going on the flat while S is held. Slopes steeper than about 50° always slide | A slide jump flies about 6.5 m against 4.5 m for a running jump |
 
 **Fall bands (deterministic, tunable):** under 6 m/s at contact: land, scrape or slide, no bounce. 6 to 14 m/s: a soft deflection that keeps at most 20 % of the speed. Over 14 m/s on a hard surface: a mirrored ricochet with restitution rising from 0.25 to a cap of 0.45. At most 3 significant bounces per fall, each with net downward energy, never above the fall's start. Soft surfaces absorb at any speed.

@@ -25,6 +25,8 @@ var aim_angle := 0.0          # radians, 0 = right, counter-clockwise, y up
 var swing := -1.0             # 0..1 during a swing, -1 otherwise
 var mantle := 0.0             # 0..1 during a mantle
 
+var _aim_smooth := 0.0
+var _look := 1
 var _stride := 0.0
 var _squash := 0.0            # > 0 squashed (landing), < 0 stretched (jump)
 var _lean := 0.0
@@ -42,6 +44,13 @@ func advance(delta: float, moved_m: float) -> void:
 	else:
 		lean_target = 0.05 * speed_x / 6.5
 	_lean = lerpf(_lean, lean_target, 1.0 - exp(-12.0 * delta))
+	# Arms ease toward the cursor instead of snapping: they should feel alive.
+	_aim_smooth = lerp_angle(_aim_smooth, aim_angle, 1.0 - exp(-22.0 * delta))
+	# Standing still or swinging, the miner faces the cursor; moving, the way they run.
+	if mode == PlayerSim.Mode.MANTLE or mode == PlayerSim.Mode.SLIDE or absf(speed_x) > 1.0:
+		_look = facing
+	elif absf(cos(_aim_smooth)) > 0.2:
+		_look = 1 if cos(_aim_smooth) > 0.0 else -1
 	queue_redraw()
 
 
@@ -57,7 +66,7 @@ func _draw() -> void:
 	var sy := 1.0 - _squash
 	var sx := 1.0 + _squash * 0.6
 	draw_set_transform(Vector2.ZERO, _lean, Vector2(sx, sy))
-	var f := float(facing)
+	var f := float(_look)
 	var hip := Vector2(0, -62)
 	var shoulder := Vector2(3.0 * f, -106)
 	var crouch := 0.0
@@ -105,29 +114,37 @@ func _draw() -> void:
 	draw_line(head + Vector2(-17, -3), head + Vector2(17, -3), COL_HELMET, 4.0)
 	draw_circle(head + Vector2(13.0 * f, -9), 4.5, COL_LAMP)
 
-	# Front arm and pickaxe, aimed with the mouse.
-	var angle := aim_angle
-	var raise := 0.45
+	# Both hands on the pickaxe, aimed with the mouse.
+	var angle := _aim_smooth
+	var side := 1.0 if cos(angle) >= 0.0 else -1.0
+	var raise := 0.5 + 0.03 * sin(Time.get_ticks_msec() * 0.002)   # resting, with a breath of sway
+	var reach := 26.0
 	if swing >= 0.0:
+		# Wind up behind the aim line, cut through it at the impact moment, follow through.
 		var p := swing * swing * (3.0 - 2.0 * swing)
-		raise = lerpf(1.25, -0.9, p)
+		raise = lerpf(1.3, -1.3, p)
+		reach = 26.0 + 10.0 * sin(PI * swing)
 	if mode == PlayerSim.Mode.MANTLE:
-		angle = PI * 0.5
+		angle = PI * 0.5 - 0.35 * f
 		raise = 0.0
-	var side := 1.0 if cos(aim_angle) >= 0.0 else -1.0
-	var arm_angle := angle + raise * side
-	var arm_dir := Vector2(cos(arm_angle), -sin(arm_angle))
-	var hand := shoulder + arm_dir * 30.0
-	_limb(shoulder, hand, 9.0, COL_JACKET_DARK, -side)
-	draw_circle(hand, 5.5, COL_SKIN)
-	var tip := hand + arm_dir * 46.0
-	draw_line(hand - arm_dir * 8.0, tip, COL_HANDLE, 5.0)
-	var across := Vector2(-arm_dir.y, arm_dir.x) * side
+		reach = 30.0 - 16.0 * mantle
+	var grip_angle := angle + raise * side
+	var grip_dir := Vector2(cos(grip_angle), -sin(grip_angle))
+	var back_shoulder := shoulder + Vector2(-9.0 * f, 2)
+	var hand := shoulder + grip_dir * reach
+	var hand_low := hand - grip_dir * 15.0
+	var tip := hand + grip_dir * 44.0
+	_limb(back_shoulder, hand_low, 8.0, COL_JACKET_DARK, -side)
+	draw_line(hand - grip_dir * 24.0, tip, COL_HANDLE, 5.0)
+	var across := Vector2(-grip_dir.y, grip_dir.x) * side
 	var pick := PackedVector2Array([
-		tip - across * 22.0 - arm_dir * 9.0, tip - across * 9.0 + arm_dir * 1.0,
-		tip + arm_dir * 3.0, tip + across * 9.0 + arm_dir * 1.0, tip + across * 24.0 - arm_dir * 11.0,
+		tip - across * 22.0 - grip_dir * 9.0, tip - across * 9.0 + grip_dir * 1.0,
+		tip + grip_dir * 3.0, tip + across * 9.0 + grip_dir * 1.0, tip + across * 24.0 - grip_dir * 11.0,
 	])
 	draw_polyline(pick, COL_STEEL, 5.0)
+	_limb(shoulder, hand, 9.0, COL_JACKET, -side)
+	draw_circle(hand_low, 5.0, COL_SKIN)
+	draw_circle(hand, 5.5, COL_SKIN)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 

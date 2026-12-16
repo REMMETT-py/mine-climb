@@ -59,6 +59,7 @@ One Godot resource (`Feel`, `game/src/sim/feel.gd`) holding every movement value
 { version 1, name, bounds [x0, y0, x1, y1], spawn [x, y], finish [x0, y0, x1, y1],
   boxes [[x0, y0, x1, y1]...],      axis-aligned rock, metres, y up
   ramps [[x0, y0, x1, y1]...],      sloped floors: the walkable line from (x0, y0) to (x1, y1), x0 < x1
+  veins [{ at [x, y], r 0.35, hits 2, value 1 }],   mineable, never solid; value = minerals for the bucket
   signs [{ at [x, y], key "PG_SIGN_..." }] }   hint text, bottom centre of the text, translation key
 ```
 A ramp is only a surface seen from above. Its tall end must be closed by boxes, so nobody can get inside it (tested). The real world chunks (below) will carry the same two primitives plus materials and prefabs.

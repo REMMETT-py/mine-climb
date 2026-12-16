@@ -110,5 +110,17 @@ func test_known_fingerprint() -> void:
 	# Guards against accidental changes to movement: if this fails after an
 	# intended feel change, re-author the replay (tools/dev/author_replay.gd)
 	# and update the fingerprint file in the same commit.
-	var expected := FileAccess.get_file_as_string("res://data/replays/playground_course.sha256").strip_edges()
-	assert_eq(Replay.fingerprint(replay.run(_new_sim())), expected)
+	for name: String in ["playground_course", "playground_mining"]:
+		var base: String = "res://data/replays/" + name
+		var sim := _new_sim()
+		var trace := Replay.load_file(base + ".json").run(sim)
+		trace.append_array(sim.snapshot())   # positions of every step, then the full end state
+		var expected := FileAccess.get_file_as_string(base + ".sha256").strip_edges()
+		assert_eq(Replay.fingerprint(trace), expected, name)
+
+
+func test_mining_replay_fills_the_bucket() -> void:
+	var sim := _new_sim()
+	Replay.load_file("res://data/replays/playground_mining.json").run(sim)
+	assert_eq(sim.bucket, 1, "the recorded mining run breaks the first vein")
+	assert_eq(sim.veins_left[0], 0)
