@@ -74,11 +74,11 @@ Fall cost = height lost by the worst outcome of a mistake. Budgets per biome (fu
 | 13 to 15 | 50 to 70 m | 5 to 12 minutes | 90 m in 14, 100 m in 15 |
 | 16 to 18 | 80 to 100 m | 10 to 20 minutes | 120, 140, 150 m |
 
-Rules: a big drop is always visible before the player commits. Every landing area has a way up (no traps). Recall to the last checkpoint stone has no cooldown, so no fall ever costs more than the climb since that stone. The validator simulates falls from every ledge with a spread of inputs and checks best and worst landings against these budgets.
+Rules: a big drop is always visible before the player commits. Every landing area has a way up (no traps). Recall to the last checkpoint pylon is allowed every 15 seconds once a pylon is lit (Ruben, D-046), so no fall costs more than the climb since that pylon. The validator simulates falls from every ledge with a spread of inputs and checks best and worst landings against these budgets.
 
 ## 6. Checkpoints and recall
 
-One stone per biome, near the middle (positions in `BIOMES.md`), in the biome's colour. Touching it: swelling chord on the Lou theme, gentle camera ease and slight zoom, particles lifting, the stone igniting, a soft transparent beam down to the previous stone. A badge in the top corner shows the current stone; clicking it recalls the player there with a short warp animation inside the same world. No cooldown, no limit.
+One stone per biome, near the middle (positions in `BIOMES.md`), in the biome's colour. Touching it: swelling chord on the Lou theme, gentle camera ease and slight zoom, particles lifting, the stone igniting, a soft transparent beam down to the previous stone. A badge in the top corner shows the current stone; clicking it recalls the player there with a short warp animation inside the same world. A 15 second wait between two recalls (Ruben, D-046).
 
 ## 7. Camera (summary of bible 8A)
 
@@ -94,4 +94,4 @@ Accounts (email and password), a permanent unique flag designed before the first
 
 ## 10. Controls
 
-A/D run. Space jump (hold for height; hold in updrafts to glide). W/S climb a chain or rope the pickaxe is gripping (rock is never climbed, D-029); S on a slope to slide; S just before landing to absorb. Mouse aims; left click swings the pickaxe; right click is the biome's context action (sonar, polarity). Left Alt scouts. Esc opens the menu. Right Ctrl flies in Admin Mode. Everything is remappable; gamepad later.
+A/D run. Space jump (hold for height; hold in updrafts to glide). W/S climb a chain or rope the pickaxe is gripping (rock is never climbed, D-029); S on a slope to slide; S just before landing to absorb. Mouse aims; left click swings the pickaxe; right click is the biome's context action (sonar, polarity). Left Alt scouts. Esc opens the menu. Right Ctrl flies in Admin Mode. Everything is remappable. Controller: D-047.

@@ -236,6 +236,16 @@ def heartbeat():
     return make(4.0, f)
 
 
+def beat():
+    return make(0.5, lambda t: tone(52, t) * env(t, 0.004, 0.07) + tone(46, t - 0.2) * env(t - 0.2, 0.004, 0.09) * 0.8)
+
+
+def splash():
+    nz = Noise(40, 0.35, 0.03); hiss = Noise(41, 0.9, 0.5)
+    return make(1.3, lambda t: nz() * env(t, 0.005, 0.16) * 1.4 + hiss() * env(t - 0.03, 0.02, 0.35) * 0.5
+        + tone(70 - 30 * min(1.0, t * 2), t) * env(t, 0.003, 0.12) * 0.9)
+
+
 def title_drone():
     def f(t):
         s = 0.0
@@ -255,7 +265,7 @@ def main():
     save("ui_move", click(700, 0.05), 0.25); save("ui_click", click(480, 0.09), 0.4)
     save("pickup", pickup(), 0.5); save("mumble", mumble(), 0.45); save("radio", radio(), 0.35)
     save("creak", creak(), 0.6); save("snap", snap(), 0.95); save("thud", thud(), 0.95)
-    save("heartbeat", heartbeat(), 0.8)
+    save("heartbeat", heartbeat(), 0.8); save("beat", beat(), 0.85); save("splash", splash(), 0.8)
     save("loop_wind", wind(30, 0.08, 0.5), 0.5); save("loop_fall", wind(31, 0.25, 0.25, 5.0), 0.7)
     save("loop_cave", cave(), 0.4); save("loop_lava", lava(), 0.45)
     save("loop_engine", engine(), 0.4); save("loop_winch", winch(), 0.35); save("loop_title", title_drone(), 0.5)

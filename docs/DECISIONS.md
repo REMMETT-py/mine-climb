@@ -256,3 +256,27 @@ Every sound effect and ambience loop is synthesized by `tools/audio/make_sounds.
 ## D-044 Interface, menus and the local save (16 Dec 2026)
 
 One typeface family (Barlow and Barlow Condensed, SIL Open Font License) and one kit (`game/src/ui/ui.gd`) for panels, buttons and key caps. A title menu and a pause menu (Esc pauses; it no longer quits the game). Hints are panels on the screen anchored to their place in the world. Recall (R) is a short beam of light out and in, with no cooldown. Language, sound level and full screen are remembered in `user://settings.json`; the last checkpoint, the pickaxe and the ore count in `user://progress.json`. Development runs never read or write these files. Neither file holds a secret.
+
+## D-045 Ruben's review of build 0.3.0: the landing, the opening, the carried pickaxe (16 Dec 2026, Ruben's direction)
+
+Ruben liked 0.3.0 and listed what to fix. Decided from his words:
+
+- **The landing is water.** A stream from far above falls into a pool at the bottom; the miner drops out of it, limp. The ash bed is gone. The opening no longer plays an impact: it cuts to black and the real cave shows the landing.
+- **Waking is a few heartbeats.** The screen pulses red inside a black vignette (slowly, never a flash) until the player has clicked on three heartbeats. The timing window is wide (0.2 s either side) and widens after each miss, so nobody is stuck. Click, Space or a controller button all count.
+- **The fall takes the helmet, the pickaxe and the boots**, at three points of the fall, and the miner walks to each and picks it up when standing for the first time. The pickaxe therefore comes from this scene; the lost bucket further on now gives only the bucket (the ore counter).
+- **Dizziness** (the view drifting, the dark edge, a faint heartbeat) wears off over the first 45 seconds of play. Render only. A slider for it comes with the settings screen (bible: every camera effect has one); until then it is short and mild.
+- **The opening** gains a scene inside the snow truck (two lines), a look down the hole with its depth, a slower descent with a winch slip, creaks and a flickering lamp, longer silences between the strikes, and a held breath after the cable snaps.
+- **A carried pickaxe** is always in front of the body and never tips back over the head; a strike turns the body toward it.
+- **The back wall** is one set of columns for the whole world on a fixed grid, so chunks join without seams. Pebbles and drifts keep clear of ledge edges.
+- **The first rubble can no longer be jumped over**: a rock lintel closes the gap above each rubble plug that must be broken.
+- **The world has a real left wall** behind the landing, and the camera shows it, instead of an unseen limit.
+- **Sound** starts at 50% and has a slider in the menu.
+
+## D-046 Returning to a pylon: only after the first one, and every 15 seconds (16 Dec 2026, Ruben's direction)
+
+The bible says recall has no cooldown. Ruben, after playing: "add a 15 second cooldown on each respawn back at pylons" and "dont allow respawning until at the first pylon". So R does nothing until a pylon is lit, and after a return it waits 15 seconds. A small chip under the height shows the key, or the seconds left. `GDD.md` and the rulebook are updated. Fall-cost budgets are unchanged: they never assumed a recall.
+
+## D-047 Controller support (16 Dec 2026, Ruben's direction)
+
+Left stick or d-pad runs, A (Cross) jumps, B (Circle), X (Square) or the right trigger swings the pickaxe, the right stick aims (the left stick if the right is at rest), Y (Triangle) returns to the pylon, LB looks around, Start opens the menu, and the menus work with the stick and A/B. Hints switch to controller names when a controller is touched. The swing rule (D-037) is kept in spirit: the hold-to-catch is the pickaxe button, never a movement key. Aim is read into the same 1,024 aim units as the mouse, so replays and determinism are untouched. Not tested with a real controller: the workspace has none.
+

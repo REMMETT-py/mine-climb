@@ -104,6 +104,123 @@ static func snow(parent: Node2D, amount: int, speed: float, z := 5) -> CPUPartic
 	return s
 
 
+## A piece of the miner's gear on its own: lying at the bottom, or torn off in the fall.
+static func draw_gear(c: CanvasItem, kind: String) -> void:
+	match kind:
+		"helmet":
+			var dome := PackedVector2Array()
+			for k in 13:
+				var a := PI + PI * k / 12.0
+				dome.append(Vector2(cos(a) * 14.0, -2.0 + sin(a) * 13.0))
+			c.draw_colored_polygon(dome, MinerView.COL_HELMET)
+			dome.append(dome[0])
+			c.draw_polyline(dome, MinerView.COL_LINE, 2.0)
+			c.draw_line(Vector2(-16, -2), Vector2(20, -2), MinerView.COL_HELMET.darkened(0.15), 4.0)
+			c.draw_circle(Vector2(11, -9), 4.5, MinerView.COL_LINE)
+			c.draw_circle(Vector2(11, -9), 3.3, MinerView.COL_LAMP)
+		"boots":
+			for dx: float in [-11.0, 9.0]:
+				var boot := PackedVector2Array([Vector2(dx - 6, -18), Vector2(dx + 4, -18), Vector2(dx + 5, -7),
+					Vector2(dx + 14, -5), Vector2(dx + 14, 0), Vector2(dx - 6, 0)])
+				c.draw_colored_polygon(boot, MinerView.COL_BOOT.lightened(0.12))
+				boot.append(boot[0])
+				c.draw_polyline(boot, MinerView.COL_LINE, 2.0)
+		"pick":
+			var from := Vector2(-34, -3)
+			var tip := Vector2(30, -9)
+			var along := (tip - from).normalized()
+			var across := Vector2(-along.y, along.x)
+			c.draw_line(from, tip, MinerView.COL_LINE, 8.0)
+			c.draw_line(from, tip, MinerView.COL_HANDLE, 5.0)
+			var steel := PackedVector2Array([tip - across * 23.0 - along * 10.0, tip - across * 12.0 - along,
+				tip + along * 3.0, tip + across * 6.0 - along])
+			c.draw_polyline(steel, MinerView.COL_LINE, 8.0)
+			c.draw_polyline(steel, MinerView.COL_STEEL, 5.0)
+
+
+# ------------------------------------------------------------------ 1b. the cab
+
+## Inside the snow truck, looking forward over two shoulders: the dark cab, the
+## lit dashboard, snow rushing at the glass in the headlights.
+static func cab(parent: Node2D) -> Dictionary:
+	paint(parent, func(c: Paint) -> void:
+		# Outside: night, the ice, the beams.
+		grad(c, Rect2(-1000, -560, 2000, 600), Color(0.03, 0.04, 0.11), Color(0.16, 0.22, 0.4))
+		grad(c, Rect2(-1000, 40, 2000, 300), Color(0.5, 0.58, 0.74), Color(0.2, 0.26, 0.42))
+		c.draw_polygon(PackedVector2Array([Vector2(-90, 44), Vector2(90, 44), Vector2(760, 340), Vector2(-760, 340)]),
+			PackedColorArray([Color(1, 0.95, 0.75, 0.0), Color(1, 0.95, 0.75, 0.0), Color(1, 0.95, 0.8, 0.5), Color(1, 0.95, 0.8, 0.5)]))
+		c.draw_line(Vector2(-1000, 40), Vector2(1000, 40), Color(0.7, 0.78, 0.92, 0.5), 2.0)
+		# Snow, coming straight at the glass.
+		var away := Vector2(0, 30)
+		for i in 130:
+			var angle := fposmod(i * 2.399, TAU)
+			var age := fposmod(c.t * (0.55 + 0.3 * fposmod(i * 0.37, 1.0)) + i * 0.173, 1.0)
+			var dir := Vector2.from_angle(angle)
+			var near := age * age
+			var a := away + dir * (40.0 + 1100.0 * near)
+			c.draw_line(a, a + dir * (6.0 + 90.0 * near), Color(0.95, 0.97, 1.0, 0.15 + 0.6 * near), 1.5 + 3.0 * near)
+	, -2, true)
+	var inside := paint(parent, func(c: Paint) -> void:
+		var bob := sin(c.t * 9.0) * 2.0 + sin(c.t * 2.3) * 3.0
+		c.draw_set_transform(Vector2(0, bob))
+		var dark := Color(0.035, 0.03, 0.045)
+		# Roof, pillars, dashboard: the glass is what is left.
+		c.draw_rect(Rect2(-1100, -700, 2200, 430), dark)
+		c.draw_colored_polygon(PackedVector2Array([Vector2(-1100, -300), Vector2(-760, -300), Vector2(-860, 260), Vector2(-1100, 260)]), dark)
+		c.draw_colored_polygon(PackedVector2Array([Vector2(1100, -300), Vector2(760, -300), Vector2(860, 260), Vector2(1100, 260)]), dark)
+		c.draw_colored_polygon(PackedVector2Array([Vector2(-14, -300), Vector2(14, -300), Vector2(20, 220), Vector2(-20, 220)]), dark)
+		c.draw_line(Vector2(-760, -300), Vector2(-860, 260), Color(0.3, 0.36, 0.5, 0.5), 3.0)
+		c.draw_line(Vector2(760, -300), Vector2(860, 260), Color(0.3, 0.36, 0.5, 0.5), 3.0)
+		# Wipers.
+		for side: float in [-1.0, 1.0]:
+			var pivot := Vector2(side * 380.0, 214.0)
+			var sweep := -PI * 0.5 + side * 0.25 + sin(c.t * 2.6) * 0.75
+			c.draw_line(pivot, pivot + Vector2.from_angle(sweep) * 300.0, dark, 6.0)
+		var dash := PackedVector2Array([Vector2(-1100, 230), Vector2(-500, 196), Vector2(500, 196), Vector2(1100, 230), Vector2(1100, 700), Vector2(-1100, 700)])
+		c.draw_colored_polygon(dash, Color(0.06, 0.05, 0.07))
+		c.draw_polyline(PackedVector2Array([Vector2(-1100, 230), Vector2(-500, 196), Vector2(500, 196), Vector2(1100, 230)]), Color(0.36, 0.42, 0.56, 0.6), 3.0)
+		# Dials and the radio.
+		for i in 3:
+			var at := Vector2(-470.0 + i * 96.0, 262.0)
+			c.draw_circle(at, 34.0, Color(0.02, 0.02, 0.03))
+			c.draw_arc(at, 30.0, PI * 0.8, PI * 2.2, 24, Color(1.0, 0.7, 0.3, 0.8), 3.0, true)
+			c.draw_line(at, at + Vector2.from_angle(PI * (1.2 + 0.25 * i) + sin(c.t * 1.3 + i) * 0.08) * 24.0, Color(1.0, 0.85, 0.6), 3.0)
+		c.draw_rect(Rect2(60, 236, 210, 60), Color(0.02, 0.02, 0.03))
+		c.draw_rect(Rect2(72, 248, 110, 20), Color(0.35, 0.9, 0.55, 0.75))
+		c.draw_circle(Vector2(240, 266), 7.0, Color(1.0, 0.35, 0.25, 0.6 + 0.4 * sin(c.t * 4.0)))
+		# The wheel, in the driver's hands.
+		c.draw_arc(Vector2(-420, 400), 150.0, PI, TAU, 40, Color(0.02, 0.02, 0.03), 26.0, true)
+		c.draw_arc(Vector2(-420, 400), 162.0, PI * 1.1, PI * 1.9, 32, Color(0.4, 0.46, 0.6, 0.5), 2.5, true)
+	, 1, true)
+	inside.name = "Inside"
+	# Two people from behind: the boss at the wheel, you beside him.
+	for who in 2:
+		var x := -420.0 if who == 0 else 400.0
+		var helmet := Color(0.92, 0.92, 0.9) if who == 0 else MinerView.COL_HELMET
+		var jacket := Color(0.22, 0.38, 0.66) if who == 0 else MinerView.COL_JACKET
+		paint(parent, func(c: Paint) -> void:
+			var bob := sin(c.t * 9.0 + who) * 2.0 + sin(c.t * 2.3 + who * 1.7) * 4.0
+			c.draw_set_transform(Vector2(x, 330.0 + bob))
+			var shade := Color(0.05, 0.04, 0.06)
+			# Seat, shoulders, head, helmet: dark shapes with a rim of light from the glass.
+			c.draw_colored_polygon(PackedVector2Array([Vector2(-190, 400), Vector2(-170, 10), Vector2(-120, -40), Vector2(120, -40), Vector2(170, 10), Vector2(190, 400)]), Color(0.03, 0.025, 0.04))
+			var body := PackedVector2Array([Vector2(-230, 400), Vector2(-210, 40), Vector2(-150, -20), Vector2(-60, -50), Vector2(60, -50), Vector2(150, -20), Vector2(210, 40), Vector2(230, 400)])
+			c.draw_colored_polygon(body, jacket.darkened(0.78))
+			c.draw_polyline(PackedVector2Array([Vector2(-210, 40), Vector2(-150, -20), Vector2(-60, -50), Vector2(60, -50), Vector2(150, -20), Vector2(210, 40)]), jacket.darkened(0.2), 4.0)
+			c.draw_rect(Rect2(-34, -90, 68, 50), shade)
+			c.draw_circle(Vector2(0, -130), 70.0, shade)
+			var dome := PackedVector2Array()
+			for k in 17:
+				var a := PI + PI * k / 16.0
+				dome.append(Vector2(cos(a) * 82.0, -128.0 + sin(a) * 80.0))
+			c.draw_colored_polygon(dome, helmet.darkened(0.72))
+			c.draw_polyline(dome, helmet.darkened(0.1), 4.0)
+			c.draw_line(Vector2(-90, -128), Vector2(90, -128), helmet.darkened(0.5), 8.0)
+		, 2, true)
+	glow(parent, Vector2(-380, 300), 520.0, Color(1.0, 0.6, 0.25, 0.1), 3)
+	return {}
+
+
 # ------------------------------------------------------------------ 1. the hut
 
 const HUT_FLOOR := 330.0

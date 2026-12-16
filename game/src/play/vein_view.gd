@@ -96,7 +96,7 @@ func _process(delta: float) -> void:
 	if hits_left <= 0:
 		_life = maxf(0.0, _life - delta * 0.8)   # mined heartglass slowly goes dark
 	var breathe := 0.5 + 0.5 * sin(_time * 1.3)
-	var warmth := (0.28 + 0.34 * nearness + 0.06 * breathe) * _life + 0.5 * _flare
+	var warmth := (0.5 + 0.3 * nearness + 0.1 * breathe) * _life + 0.5 * _flare
 	_glow.modulate.a = clampf(warmth, 0.0, 1.0)
 	queue_redraw()
 
@@ -111,7 +111,7 @@ func _draw() -> void:
 		var shifted := PackedVector2Array()
 		for p in points:
 			shifted.append((p if standing else p * 0.45 + Vector2(0, radius_px * 0.25)) + offset)
-		var lit := (0.55 + 0.45 * nearness) * _life
+		var lit := (0.82 + 0.18 * nearness) * _life
 		var color := COL_DARK.lerp(COL_GLASS.lerp(COL_CORE, 0.25 + 0.5 * _flare), lit if standing else lit * 0.35)
 		draw_colored_polygon(shifted, color)
 		if standing:

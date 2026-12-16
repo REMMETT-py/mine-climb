@@ -9,10 +9,29 @@ func test_every_action_is_registered() -> void:
 
 
 func test_keys_are_bound_by_position_not_letter() -> void:
+	var keys := 0
 	for event in InputMap.action_get_events("move_left"):
-		var key := event as InputEventKey
-		assert_not_null(key)
-		assert_ne(key.physical_keycode, KEY_NONE, "physical key set, so AZERTY keyboards work")
+		if event is InputEventKey:
+			keys += 1
+			assert_ne((event as InputEventKey).physical_keycode, KEY_NONE, "physical key set, so AZERTY keyboards work")
+	assert_gt(keys, 0, "move_left has keyboard keys")
+
+
+func test_a_controller_can_do_everything_the_keys_can() -> void:
+	for action in ["move_left", "move_right", "move_up", "move_down", "jump", "recall", "swing", "scout"]:
+		var pad := 0
+		for event in InputMap.action_get_events(action):
+			if event is InputEventJoypadButton or event is InputEventJoypadMotion:
+				pad += 1
+		assert_gt(pad, 0, "%s has a controller binding" % action)
+
+
+func test_controller_hints_name_controller_buttons() -> void:
+	Controls.pad_active = true
+	assert_eq(Controls.key_label("jump"), "A")
+	assert_eq(Controls.key_label("recall"), "Y")
+	Controls.pad_active = false
+	assert_ne(Controls.key_label("jump"), "A")
 
 
 func test_key_labels_are_printable() -> void:

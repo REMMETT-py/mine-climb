@@ -41,7 +41,7 @@ English and French. Username in the game: **Ruben** (admin).
 A miner falls thousands of metres to the bottom of an Antarctic cave (the Maw)
 and climbs out. One continuous tunnel, about 4,050 m, 18 blended biomes, about
 306 planning segments, 1,000+ unique obstacles, 12+ hours (aim 15 to 20).
-No death, only falling. One checkpoint stone per biome, recall with no cooldown.
+No death, only falling. One checkpoint pylon per biome; recall only once one is lit, then every 15 s (Ruben, D-046).
 Online only: accounts, a permanent unique flag, other players' flags on the wall.
 
 **Design pillars (judge every decision against them, §1):**
@@ -155,6 +155,7 @@ Before every push: `python3 tools/check_all.py && tools/ci/run_tests.sh`.
   skippable, never required. No voice acting by default.
 - **The opening is a cutscene that cannot be skipped (Ruben, D-040).** It plays by itself.
 - **Online and accounts come at the very end (Ruben, D-040).** Until then: a local save, and Right Shift flight for everyone.
+- **Controller as well as keys and mouse (Ruben, D-047).** Every action has a controller binding (tested).
 - **Texts are short and plain (Ruben, D-040):** a key cap and a word or two per hint.
 - **Finish before adding (D-040):** look, motion, sound and interface of a part are brought to a showable standard, and checked in motion, before new content.
 - **No placeholder art, audio or text ships. No stubs or TODOs in a release.**
@@ -175,7 +176,7 @@ Before every push: `python3 tools/check_all.py && tools/ci/run_tests.sh`.
 
 - [ ] Fluid biome blends, no jarring cuts, correct physics per material
 - [ ] No deaths; fall cost budgeted per section
-- [ ] One checkpoint per biome, relieving, beam to the previous; recall has no cooldown
+- [ ] One checkpoint per biome, relieving, beam to the previous; recall every 15 s once a pylon is lit (D-046)
 - [ ] Hooks: red ring with chain, mouse-aimed pickaxe and hands, waves, escalating
 - [ ] Every obstacle unique and proven beatable by a recorded replay
 - [ ] Same map for everyone; online-only; accounts; permanent unique rich flag

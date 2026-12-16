@@ -36,6 +36,7 @@ var rope := Vector2.ZERO      # while hooked: from the grip to the ring, in pixe
 var has_helmet := true        # the opening starts without gear
 var has_pick := true
 var has_pack := true
+var has_boots := true
 
 const GRIP := Vector2(0, -120)   # where the hands hold on while hanging (1.5 m above the feet)
 
@@ -67,7 +68,9 @@ func advance(delta: float, moved_m: float) -> void:
 	# Arms ease toward the cursor instead of snapping: they should feel alive.
 	_aim_smooth = lerp_angle(_aim_smooth, aim_angle, 1.0 - exp(-22.0 * delta))
 	# Standing still or swinging, the miner faces the cursor; moving, the way they run.
-	if mode == PlayerSim.Mode.SLIDE or mode == PlayerSim.Mode.HOOK or absf(speed_x) > 1.0:
+	if swing >= 0.0 and mode != PlayerSim.Mode.HOOK and absf(cos(aim_angle)) > 0.1:
+		_look = 1 if cos(aim_angle) > 0.0 else -1     # a strike turns the whole body to it
+	elif mode == PlayerSim.Mode.SLIDE or mode == PlayerSim.Mode.HOOK or absf(speed_x) > 1.0:
 		_look = facing
 	elif absf(cos(_aim_smooth)) > 0.2:
 		_look = 1 if cos(_aim_smooth) > 0.0 else -1
@@ -129,7 +132,14 @@ func _draw() -> void:
 	var side := 1.0
 	if has_pick:
 		var angle := _aim_smooth
+		# Carried, the pickaxe is always in front of the body, never held backwards.
+		if cos(angle) * f < 0.0:
+			angle = PI - angle
 		side = 1.0 if cos(angle) >= 0.0 else -1.0
+		if swing < 0.0:
+			# Carried, it also never tips back over the head, wherever the cursor is.
+			var lift := clampf(atan2(sin(angle), absf(cos(angle))), -0.8, 0.5)
+			angle = lift if side > 0.0 else PI - lift
 		var raise := 0.55 + 0.03 * sin(Time.get_ticks_msec() * 0.002)   # at rest the head of the pick is up, ready
 		var reach := 24.0
 		if swing >= 0.0:
@@ -162,7 +172,7 @@ func _draw() -> void:
 
 	# Back to front: far arm, far leg, bucket, torso, near leg, head, pickaxe, near arm.
 	_bone_pair(back_shoulder, hand_back, UPPER_ARM, FOREARM, -side if has_pick else -f, 8.0, jacket.darkened(0.28))
-	_bone_pair(hip + Vector2(-5.0 * f, 0), foot_a + Vector2(0, -5), THIGH, SHIN, f, 11.0, COL_TROUSERS.darkened(0.25))
+	_bone_pair(hip + Vector2(-5.0 * f, 0), foot_a + Vector2(0, -5), THIGH, SHIN, -f, 11.0, COL_TROUSERS.darkened(0.25))
 	_boot(foot_a, f)
 	if has_pack:
 		var b := hip + Vector2(-17.0 * f, -22)
@@ -181,7 +191,7 @@ func _draw() -> void:
 	var outline := torso.duplicate()
 	outline.append(torso[0])
 	draw_polyline(outline, COL_LINE, 2.0)
-	_bone_pair(hip + Vector2(5.0 * f, 0), foot_b + Vector2(0, -5), THIGH, SHIN, f, 11.0, COL_TROUSERS)
+	_bone_pair(hip + Vector2(5.0 * f, 0), foot_b + Vector2(0, -5), THIGH, SHIN, -f, 11.0, COL_TROUSERS)
 	_boot(foot_b, f)
 
 	# Head: face toward the look direction, helmet and its lamp.
@@ -261,4 +271,4 @@ func _boot(foot: Vector2, f: float) -> void:
 	var sole := PackedVector2Array([foot + Vector2(-7.0 * f, 0), foot + Vector2(11.0 * f, 0), foot + Vector2(11.0 * f, -5), foot + Vector2(4.0 * f, -10), foot + Vector2(-7.0 * f, -10)])
 	if f < 0.0:
 		sole.reverse()
-	draw_colored_polygon(sole, COL_BOOT)
+	draw_colored_polygon(sole, COL_BOOT if has_boots else COL_SKIN.darkened(0.1))

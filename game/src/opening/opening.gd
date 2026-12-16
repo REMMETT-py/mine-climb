@@ -1,8 +1,9 @@
 extends Node2D
 ## The opening: a true cutscene. It plays by itself from the first frame to the
-## impact, cannot be skipped, and asks nothing of the player. Five scenes, all
+## impact, cannot be skipped, and asks nothing of the player. Six scenes, all
 ## built before the first frame is shown so no cut ever stalls:
-## the hut, the ice, the rim of the Maw, the descent to the ore, the fall.
+## the hut, the cab of the snow truck, the ice, the rim of the Maw, the descent
+## to the ore, the fall.
 ## Waking at the bottom happens in the real world (Playground.play_intro).
 ## Development: `-- --opening-at=N` starts at scene N, `--speed=X` runs faster.
 
@@ -49,7 +50,7 @@ func _ready() -> void:
 	_camera.make_current()
 	_build_ui()
 	# Every scene is built now, behind black.
-	for build: Callable in [_build_hut, _build_ice, _build_rim, _build_shaft, _build_fall]:
+	for build: Callable in [_build_hut, _build_cab, _build_ice, _build_rim, _build_shaft, _build_fall]:
 		var stage := Node2D.new()
 		stage.visible = false
 		stage.process_mode = Node.PROCESS_MODE_DISABLED
@@ -62,7 +63,7 @@ func _ready() -> void:
 
 
 func _run() -> void:
-	var shots: Array[Callable] = [_shot_hut, _shot_ice, _shot_rim, _shot_shaft, _shot_fall]
+	var shots: Array[Callable] = [_shot_hut, _shot_cab, _shot_ice, _shot_rim, _shot_shaft, _shot_fall]
 	for i in range(start_shot, shots.size()):
 		_enter(i)
 		await shots[i].call()
@@ -211,6 +212,27 @@ func _walk(m: MinerView, to_x: float, speed: float) -> void:
 
 const ICE_LENGTH := 3400.0
 
+func _build_cab(stage: Node2D) -> Dictionary:
+	return OpeningSets.cab(stage)
+
+
+## Inside the snow truck, on the way: two lines, and what the job is.
+func _shot_cab() -> void:
+	Sfx.loop("engine", 0.3)
+	Sfx.loop("wind", 0.3)
+	_camera.zoom = Vector2.ONE * 1.0
+	var push := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	push.tween_property(_camera, "zoom", Vector2.ONE * 1.08, 9.0)
+	_fade_to(0.0, 1.0)
+	await _wait(2.2)
+	await _say("OP_NAME_BOSS", "OP_L_BOTTOM", VOICE_BOSS, false, 1.2)
+	await _wait(0.5)
+	await _say("OP_NAME_YOU", "OP_L_IWILL", VOICE_YOU, false, 1.3)
+	_fade_to(1.0, 0.9)
+	await _wait(1.0)
+	push.kill()
+
+
 func _build_ice(stage: Node2D) -> Dictionary:
 	var parts := OpeningSets.ice(stage, ICE_LENGTH)
 	parts["cat"] = OpeningSets.snowcat(stage, Vector2(-700, OpeningSets.ICE_Y + 120))
@@ -219,7 +241,7 @@ func _build_ice(stage: Node2D) -> Dictionary:
 
 
 func _shot_ice() -> void:
-	var p: Dictionary = _parts[1]
+	var p: Dictionary = _parts[2]
 	var cat: Node2D = p["cat"]
 	var snow: Node2D = p["snow"]
 	var maw: Vector2 = p["maw"]
@@ -272,7 +294,7 @@ func _build_rim(stage: Node2D) -> Dictionary:
 
 
 func _shot_rim() -> void:
-	var p: Dictionary = _parts[2]
+	var p: Dictionary = _parts[3]
 	var m: MinerView = p["miner"]
 	var boss: MinerView = p["boss"]
 	var cable: Line2D = p["cable"]
@@ -299,7 +321,16 @@ func _shot_rim() -> void:
 	clip.position = chest
 	clip.modulate.a = 0.9
 	create_tween().tween_property(clip, "modulate:a", 0.0, 0.6)
-	await _wait(0.4)
+	await _wait(0.6)
+	# A look down the hole before going in.
+	var down := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	down.tween_property(_camera, "position", Vector2(OpeningSets.RIM_CABLE_X + 40.0, y + 620.0), 2.6)
+	await _wait(1.6)
+	_show_caption("OP_CAP_DEPTH")
+	await _wait(3.6)
+	var back := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	back.tween_property(_camera, "position", Vector2(60, -80), 1.8)
+	await back.finished
 	await _say("OP_NAME_RADIO", "OP_L_LOWER", VOICE_RADIO, true)
 	# Off the edge and down into the dark.
 	m.mode = PlayerSim.Mode.AIR
@@ -368,7 +399,7 @@ func _build_shaft(stage: Node2D) -> Dictionary:
 
 
 func _shot_shaft() -> void:
-	var p: Dictionary = _parts[3]
+	var p: Dictionary = _parts[4]
 	var m: MinerView = p["miner"]
 	var cable: Line2D = p["cable"]
 	var lamp: Sprite2D = p["lamp"]
@@ -393,12 +424,42 @@ func _shot_shaft() -> void:
 	place.call(0.0)
 	_fade_to(0.0, 1.2)
 	var said := 0
+	var jolted := false
+	var creak_at := 620.0
+	var sway := 0.0
 	while m.position.y < stop_y:
 		var delta := get_process_delta_time()
 		var left := stop_y - m.position.y
-		m.position.y += clampf(left * 1.1 + 20.0, 20.0, 250.0) * delta
+		m.position.y += clampf(left * 0.7 + 18.0, 18.0, 160.0) * delta
 		m.speed_y = -1.0
+		# The cable is long now: the miner turns and sways a little on it.
+		sway += delta
+		m.position.x = CABLE_X + sin(sway * 0.9) * 7.0
+		m.rotation = sin(sway * 0.9 + 0.6) * 0.035
+		lamp.modulate.a = 0.22 * (0.4 if fposmod(sway, 5.3) < 0.07 or (fposmod(sway, 5.3) > 0.16 and fposmod(sway, 5.3) < 0.2) else 1.0)
 		place.call(delta)
+		if m.position.y > creak_at:
+			creak_at += 560.0
+			Sfx.play("creak", 0.3, 1.2)
+			_shake = 3.0
+		if not jolted and m.position.y > 1250.0:
+			# The winch slips: a drop, a stop, and nothing but the dark for a moment.
+			jolted = true
+			Sfx.stop_loop("winch")
+			Sfx.play("creak", 0.9, 0.9, 0.0)
+			Sfx.play("clink", 0.5, 0.6)
+			_shake = 14.0
+			var from := m.position.y
+			var slip := create_tween()
+			slip.tween_property(m, "position:y", from + 70.0, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			slip.tween_property(m, "position:y", from + 52.0, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			await _during(0.7, func(d: float) -> void: place.call(d))
+			lamp.modulate.a = 0.06
+			await _during(0.5, func(d: float) -> void: place.call(d))
+			lamp.modulate.a = 0.22
+			await _during(0.9, func(d: float) -> void: place.call(d))
+			await _say("OP_NAME_RADIO", "OP_L_STEADY", VOICE_RADIO, true, 0.7)
+			Sfx.loop("winch", 0.45)
 		if said == 0 and m.position.y > 500.0:
 			said = 1
 			_say("OP_NAME_RADIO", "OP_L_CHECK", VOICE_RADIO, true)
@@ -408,6 +469,8 @@ func _shot_shaft() -> void:
 		await get_tree().process_frame
 	Sfx.stop_loop("winch")
 	m.speed_y = 0.0
+	m.rotation = 0.0
+	m.position.x = CABLE_X
 	# Closer: the miner, the ore, the cable above.
 	var push := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	push.tween_property(_camera, "position", Vector2(150, stop_y - 190.0), 1.6)
@@ -438,7 +501,7 @@ func _shot_shaft() -> void:
 		m.swing = -1.0
 		m.advance(0.016, 0.0)
 		if hit == 0:
-			await _wait(0.55)
+			await _wait(1.3)
 		elif hit == 1:
 			# The cable complains.
 			Sfx.play("creak", 1.0, 1.0, 0.0)
@@ -448,9 +511,16 @@ func _shot_shaft() -> void:
 			jolt.tween_property(m, "position:y", stop_y + 8.0, 0.3)
 			_shake = 10.0
 			await _during(0.5, func(delta: float) -> void: place.call(delta); _camera.position = Vector2(150, stop_y - 190.0))
-			await _say("OP_NAME_RADIO", "OP_L_CABLE", VOICE_RADIO, true, 0.5)
+			await _say("OP_NAME_RADIO", "OP_L_CABLE", VOICE_RADIO, true, 0.6)
+			await _say("OP_NAME_YOU", "OP_L_ONEMORE", VOICE_YOU, false, 0.5)
+			await _wait(0.7)
 		else:
-			await _wait(0.3)
+			# Too quiet.
+			Sfx.stop_all_loops()
+			await _wait(1.1)
+			Sfx.play("creak", 0.7, 0.75, 0.0)
+			_shake = 5.0
+			await _wait(0.9)
 	# Snap. One held breath, then gone.
 	Sfx.stop_all_loops()
 	Sfx.play("snap", 1.0, 1.0, 0.0)
@@ -458,7 +528,10 @@ func _shot_shaft() -> void:
 	cable.points = PackedVector2Array([Vector2(CABLE_X, stop_y - 2600.0), fray.position + Vector2(0, -60)])
 	fray.position += Vector2(0, -60)
 	var tail := OpeningSets.line(_stage, PackedVector2Array([m.position + Vector2(0, -160), fray.position + Vector2(0, 80)]), Color(0.62, 0.62, 0.68), 5.0, 1)
-	await _wait(0.75)
+	# One held breath: the miner looks up.
+	create_tween().tween_property(_camera, "zoom", Vector2.ONE * 1.5, 1.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	create_tween().tween_property(m, "aim_angle", 1.3, 0.5)
+	await _during(1.5, func(d: float) -> void: m.advance(d, 0.0))
 	_say("OP_NAME_RADIO", "OP_L_HELLO", VOICE_RADIO, true, 1.0)
 	Sfx.loop("fall", 0.5)
 	var speed := 0.0
@@ -513,16 +586,38 @@ func _build_fall(stage: Node2D) -> Dictionary:
 
 
 func _shot_fall() -> void:
-	var p: Dictionary = _parts[4]
+	var p: Dictionary = _parts[5]
 	var m: MinerView = p["miner"]
 	Sfx.loop("fall", 0.85)
 	_depth.visible = true
 	_fade_to(0.0, 0.5)
 	var t := 0.0
+	# The fall takes the helmet, then the pickaxe, then the boots.
+	var losses := [[0.2, "helmet", -260.0], [0.47, "pick", 300.0], [0.72, "boots", -180.0]]
+	var lost: Array[Dictionary] = []
 	while t < FALL_SECONDS:
 		var delta := get_process_delta_time()
 		t += delta
 		var k := t / FALL_SECONDS
+		if not losses.is_empty() and k >= float(losses[0][0]):
+			var loss: Array = losses.pop_front()
+			var kind := str(loss[1])
+			match kind:
+				"helmet":
+					m.has_helmet = false
+				"pick":
+					m.has_pick = false
+				"boots":
+					m.has_boots = false
+			var item := OpeningSets.paint(_stage, func(c: CanvasItem) -> void: OpeningSets.draw_gear(c, kind), 3)
+			item.scale = Vector2.ONE * 1.5
+			lost.append({"node": item, "vx": float(loss[2]), "lag": 60.0, "x": m.position.x})
+			Sfx.play("whoosh", 0.7, 0.8)
+		for entry in lost:
+			entry["lag"] = float(entry["lag"]) + (260.0 + float(entry["lag"]) * 0.9) * delta
+			entry["x"] = float(entry["x"]) + float(entry["vx"]) * delta
+			var node: Node2D = entry["node"]
+			node.rotation += 5.0 * delta
 		var depth := lerpf(FALL_FROM_DEPTH, FALL_TO_DEPTH, k * k * (3.0 - 2.0 * k) * 0.35 + k * 0.65)
 		var y := (depth - FALL_FROM_DEPTH) * PX_PER_M_FALL
 		m.position = Vector2(sin(t * 0.8) * 190.0, y)
@@ -532,19 +627,21 @@ func _shot_fall() -> void:
 		_camera.position = Vector2(m.position.x * 0.3, y + 60.0)
 		(p["streaks"] as Node2D).position = _camera.position + Vector2(0, 640)
 		(p["lamp"] as Node2D).position = m.position
+		for entry in lost:
+			(entry["node"] as Node2D).position = Vector2(float(entry["x"]), y - float(entry["lag"]))
+		if not m.has_helmet and not lost.is_empty():
+			# The lamp was on the helmet: the light leaves with it.
+			(p["lamp"] as Node2D).position = (lost[0]["node"] as Node2D).position
 		_depth.text = "- " + tr("OP_DEPTH").format({"metres": "%d" % int(depth)})
 		Sfx.set_loop_pitch("fall", 0.85 + 0.5 * k)
 		_shake = 2.0 + 5.0 * k
 		await get_tree().process_frame
-	# Impact: no flash. Black, a heartbeat, and quiet.
+	# No impact is shown: black and quiet. The water at the bottom does the rest.
 	_fade.color.a = 1.0
 	_depth.visible = false
 	Sfx.stop_all_loops()
-	Sfx.play("thud", 1.0, 1.0, 0.0)
 	_shake = 0.0
-	await _wait(1.6)
-	Sfx.play("heartbeat", 0.9, 1.0, 0.0)
-	await _wait(2.6)
+	await _wait(1.8)
 
 
 func _biome_at(height_m: float) -> Dictionary:

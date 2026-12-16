@@ -21,7 +21,8 @@ const SIGN_FAR_M := 9.5     # and gone beyond this, so only the local hint shows
 var world: SimWorld
 var sim: PlayerSim
 var map: WorldMap
-var has_pick := true            # false until the miner finds the bucket (a world with a "bucket" prop)
+var has_pick := true            # false only while waking up, until the pickaxe is picked up again
+var has_bucket := true          # false until the miner finds the bucket (a world with a "bucket" prop)
 var _bucket_prop := -1
 var _props := {}                # prop index -> PropView (loaded chunks only)
 var _vista_zoom := 1.0
@@ -100,6 +101,32 @@ var _end_card: Label
 var _end_shown := false
 var _toast: PanelContainer
 var _toast_time := 0.0
+const RECALL_WAIT_S := 15.0      # Ruben: 15 seconds between two returns to a pylon (D-046)
+const BEAT_PERIOD := 1.05
+const BEATS_NEEDED := 3
+const DIZZY_SECONDS := 45.0
+var intro_auto := false          # automated runs: the heartbeat answers itself
+var _recall_wait := 0.0
+var _hud_recall: PanelContainer
+var _hud_recall_row: HBoxContainer
+var _recall_text := ""
+var _vignette: ColorRect
+var _vig_dark := 0.0
+var _vig_red := 0.0
+var _dizzy := 0.0                # 1 just after waking, 0 once the head is clear (render only)
+var _dizzy_time := 0.0
+var _beat_on := false
+var _beat_phase := 0.0
+var _beat_pulse := 0.0
+var _beat_hits := 0
+var _beat_misses := 0
+var _beat_count := 0
+var _beat_used := false
+var _beat_ui: Control
+var _miner_drop := Vector2.ZERO  # cutscene only: the drawn miner, off the simulated one
+var _cut_walk := 0.0             # cutscene only: walking by itself, in m/s
+var _cut_air := false
+var _cut_spin := false           # cutscene only: the miner turns about the middle of the body
 
 
 func _ready() -> void:
@@ -130,14 +157,14 @@ func _ready() -> void:
 	for i in map.props.size():
 		if str(map.props[i]["type"]) == "bucket":
 			_bucket_prop = i
-			has_pick = false
+			has_bucket = false
 	# A beacon standing at the spawn (the test shaft) is lit from the start.
 	for i in map.beacons.size():
 		if (map.beacons[i]["at"] as Vector2).distance_to(map.spawn) < 0.5:
 			_lit[i] = true
 			_recall_index = i
 	_miner.has_pick = has_pick
-	_miner.has_pack = has_pick
+	_miner.has_pack = has_bucket
 	_apply_look(Look.default_id())
 	_respawn()
 	_rig.snap_to(Vector2(sim.x, sim.y))
@@ -146,6 +173,9 @@ func _ready() -> void:
 	_place_camera()
 	_read_dev_args()
 	Loc.language_changed.connect(func(_code: String) -> void: _refresh_text())
+	Controls.device_changed.connect(func() -> void:
+		_recall_text = ""
+		_refresh_text())
 	_refresh_text()
 	if game_mode:
 		Sfx.loop("cave", 0.55)
@@ -163,28 +193,234 @@ func _exit_tree() -> void:
 
 # ------------------------------------------------------------------ waking, recall, flight, pause
 
-## The end of the opening, played in the real world: black, the lamp, the
-## miner getting up from the ash, one line, the name of the place.
+## The end of the opening, played in the real world. The water that poured
+## down the hole carries the miner into the pool; a few heartbeats, timed by
+## the player, bring them round; they stand and pick up what the fall took.
 func _play_intro() -> void:
 	_locked = true
+	has_pick = false
+	_miner.has_pick = false
+	_miner.has_helmet = false
+	_miner.has_boots = false
+	_miner.visible = false
 	_overlay.color = Color(0, 0, 0, 1)
+	_lamp.visible = false
+	_hud_height.visible = false
+	_hud_keys.visible = false
+	var spots := {"helmet": map.spawn.x + 4.4, "boots": map.spawn.x + 6.0, "pick": map.spawn.x + 7.6}
+	var gear := {}
+	for kind: String in spots:
+		gear[kind] = _gear_item(kind, float(spots[kind]))
+	await get_tree().create_timer(1.2).timeout
+	create_tween().tween_property(_overlay, "color:a", 0.0, 1.8)
+	await get_tree().create_timer(1.9).timeout
+	# Down the stream, limp, and into the pool.
+	_miner_drop = Vector2(0, -Units.m(6.4))
+	_miner.rotation = 0.9
+	_miner.modulate.a = 0.0
+	_miner.visible = true
+	_cut_air = true
+	_cut_spin = true
+	var fall := create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	fall.tween_property(self, "_miner_drop", Vector2(0, 58), 0.8)
+	fall.parallel().tween_property(_miner, "rotation", -PI * 0.5 - TAU, 0.8)
+	fall.parallel().tween_property(_miner, "modulate:a", 1.0, 0.12)
+	await fall.finished
+	_cut_air = false
 	_miner.rotation = -PI * 0.5
-	await get_tree().create_timer(1.0).timeout
-	var open := create_tween()
-	open.tween_property(_overlay, "color:a", 0.0, 2.6)
-	await get_tree().create_timer(3.0).timeout
+	Sfx.play("splash")
+	_rig.kick(16.0)
+	_splash(_miner.position)
+	await get_tree().create_timer(1.3).timeout
+	await _heartbeat()
+	# Up, slowly.
+	_dizzy = 1.0
 	var up := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	up.tween_property(_miner, "rotation", -0.6, 0.9)
-	up.tween_interval(0.5)
-	up.tween_property(_miner, "rotation", 0.0, 0.8)
+	up.tween_property(_miner, "rotation", -0.7, 1.3)
+	up.parallel().tween_property(self, "_miner_drop", Vector2.ZERO, 1.3)
+	up.tween_interval(0.7)
+	up.tween_property(_miner, "rotation", 0.0, 1.1)
 	await up.finished
+	_cut_spin = false
 	Sfx.play("step_a")
-	show_card(tr("INTRO_UP"), "", 3.2)
-	await get_tree().create_timer(4.4).timeout
+	await get_tree().create_timer(0.7).timeout
+	# What the fall took lies where the water left it.
+	for kind: String in ["helmet", "boots", "pick"]:
+		_cut_walk = 1.7
+		while sim.x < float(spots[kind]) - 0.6:
+			await get_tree().process_frame
+		_cut_walk = 0.0
+		await get_tree().create_timer(0.3).timeout
+		_take_gear(kind, gear[kind])
+		await get_tree().create_timer(0.75).timeout
+	has_pick = true
+	show_card(tr("INTRO_UP"), "", 3.0)
+	await get_tree().create_timer(3.6).timeout
 	_locked = false
+	_hud_height.visible = true
+	_hud_keys.visible = true
 	var lang := Loc.get_language()
 	var biomes: Array = (JSON.parse_string(FileAccess.get_file_as_string("res://data/biomes.json")) as Dictionary)["biomes"]
 	show_card(str((biomes[0] as Dictionary)["name_" + lang]), tr("OP_TITLE_HEARTH_SUB"), 3.5)
+
+
+## One piece of lost gear lying on the ground (render only).
+func _gear_item(kind: String, x: float) -> Node2D:
+	var item := OpeningSets.paint(_fx, func(c: CanvasItem) -> void: OpeningSets.draw_gear(c, kind), 1)
+	item.position = _to_screen(x, 0.0)
+	var shine := Sprite2D.new()
+	shine.texture = _glow_texture
+	shine.scale = Vector2.ONE * 0.55
+	shine.position = Vector2(0, -10)
+	shine.modulate = Color(1.0, 0.8, 0.5, 0.22)
+	shine.material = _additive()
+	shine.show_behind_parent = true
+	item.add_child(shine)
+	return item
+
+
+func _take_gear(kind: String, item: Node2D) -> void:
+	var to := _miner.position + Vector2(0, {"helmet": -Units.m(1.5), "boots": -6.0, "pick": -Units.m(0.9)}[kind])
+	var t := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	t.tween_property(item, "position", to, 0.32)
+	t.parallel().tween_property(item, "scale", Vector2.ONE * 0.6, 0.32)
+	t.tween_callback(func() -> void:
+		match kind:
+			"helmet":
+				_miner.has_helmet = true
+				_lamp.visible = true
+			"boots":
+				_miner.has_boots = true
+			"pick":
+				_miner.has_pick = true
+		_miner.on_landed(3.0)
+		item.queue_free())
+	Sfx.play("pickup", 0.8, {"helmet": 1.0, "boots": 0.85, "pick": 1.15}[kind])
+
+
+## Water thrown up where the miner hits the pool (render only).
+func _splash(at: Vector2) -> void:
+	var drops := CPUParticles2D.new()
+	drops.one_shot = true
+	drops.explosiveness = 0.95
+	drops.amount = 46
+	drops.lifetime = 0.9
+	drops.direction = Vector2.UP
+	drops.spread = 55.0
+	drops.gravity = Vector2(0, 900)
+	drops.initial_velocity_min = 220.0
+	drops.initial_velocity_max = 560.0
+	drops.scale_amount_min = 2.5
+	drops.scale_amount_max = 6.0
+	drops.color = Color(0.62, 0.8, 0.9, 0.8)
+	var fade := Gradient.new()
+	fade.set_color(fade.get_point_count() - 1, Color(1, 1, 1, 0.0))
+	drops.color_ramp = fade
+	drops.position = at
+	_fx.add_child(drops)
+	drops.emitting = true
+	drops.finished.connect(drops.queue_free)
+
+
+## The screen closes in red and black with each heartbeat until the player
+## has clicked in time with a few of them. Wide timing; it only gets kinder.
+func _heartbeat() -> void:
+	_beat_hits = 0
+	_beat_misses = 0
+	_beat_count = 0
+	_beat_phase = 0.35
+	_beat_ui = Control.new()
+	_beat_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_beat_ui.modulate.a = 0.0
+	_vignette.get_parent().add_child(_beat_ui)
+	var centre := Vector2(Units.VIEW_W_PX * 0.5, 470.0)
+	var dial := OpeningSets.paint(_beat_ui, func(c: OpeningSets.Paint) -> void:
+		var near := _beat_phase
+		c.draw_arc(Vector2.ZERO, 84.0, 0.0, TAU, 72, Color(Ui.PAPER, 0.55), 3.0, true)
+		c.draw_arc(Vector2.ZERO, 84.0 + 210.0 * (1.0 - near), 0.0, TAU, 96, Color(1.0, 0.45, 0.4, 0.15 + 0.75 * near * near), 5.0, true)
+		var size := 1.0 + 0.28 * _beat_pulse
+		var heart := PackedVector2Array()
+		for k in 40:
+			var a := TAU * k / 40.0
+			heart.append(Vector2(16.0 * pow(sin(a), 3.0), -(13.0 * cos(a) - 5.0 * cos(2.0 * a) - 2.0 * cos(3.0 * a) - cos(4.0 * a))) * 2.6 * size)
+		c.draw_colored_polygon(heart, Color(0.86, 0.14, 0.17).lerp(Color(1.0, 0.5, 0.45), _beat_pulse * 0.6))
+		for k in BEATS_NEEDED:
+			var at := Vector2((k - (BEATS_NEEDED - 1) * 0.5) * 44.0, 150.0)
+			c.draw_circle(at, 10.0, Color(Ui.PAPER, 0.25))
+			if k < _beat_hits:
+				c.draw_circle(at, 10.0, Color(1.0, 0.62, 0.5))
+	, 0, true)
+	dial.position = centre
+	var hint := Ui.prompt(tr("INTRO_BEAT"), 30)
+	_beat_ui.add_child(hint)
+	hint.reset_size()
+	hint.position = Vector2((Units.VIEW_W_PX - hint.get_combined_minimum_size().x) * 0.5, 700.0).round()
+	var close := create_tween()
+	close.tween_property(self, "_vig_dark", 0.9, 1.2)
+	close.parallel().tween_property(_beat_ui, "modulate:a", 1.0, 1.2)
+	_beat_on = true
+	while _beat_hits < BEATS_NEEDED:
+		await get_tree().process_frame
+	await get_tree().create_timer(0.5).timeout
+	_beat_on = false
+	var open := create_tween()
+	open.tween_property(_beat_ui, "modulate:a", 0.0, 0.8)
+	open.parallel().tween_property(self, "_vig_dark", 0.6, 1.6)
+	open.tween_callback(_beat_ui.queue_free)
+	Sfx.play("chime_c", 0.5, 0.8)
+
+
+func _beat_step(delta: float) -> void:
+	_beat_phase += delta / BEAT_PERIOD
+	if _beat_phase >= 1.0:
+		_beat_phase -= 1.0
+		_beat_pulse = 1.0
+		_beat_count += 1
+		Sfx.play("beat", 0.95)
+		if intro_auto and _beat_count >= 2:
+			_beat_hit()
+	if _beat_phase > 0.4 and _beat_phase < 0.6:
+		_beat_used = false
+	if _beat_hits < BEATS_NEEDED and (Input.is_action_just_pressed("swing") or Input.is_action_just_pressed("jump")):
+		var off := minf(_beat_phase, 1.0 - _beat_phase) * BEAT_PERIOD
+		if off <= minf(0.2 + 0.04 * _beat_misses, 0.36) and not _beat_used:
+			_beat_hit()
+		elif not _beat_used:
+			_beat_misses += 1
+			Sfx.play("ui_move", 0.4)
+
+
+func _beat_hit() -> void:
+	_beat_used = true
+	_beat_hits += 1
+	_beat_pulse = 1.0
+	Sfx.play("chime_a", 0.6, 0.8 + 0.12 * _beat_hits)
+
+
+## The red and black at the edge of the screen: the heartbeat scene, then
+## the dizziness that wears off over the first minute of play (render only).
+func _update_vignette(delta: float) -> void:
+	_beat_pulse = maxf(0.0, _beat_pulse - delta * 2.0)
+	if _beat_on:
+		_beat_step(delta)
+		_vig_red = (0.3 + 0.7 * _beat_pulse) * (1.0 - 0.2 * _beat_hits)
+	elif _dizzy > 0.0:
+		if not _locked:
+			_dizzy = maxf(0.0, _dizzy - delta / DIZZY_SECONDS)
+		_dizzy_time += delta
+		_beat_phase += delta / lerpf(1.35, BEAT_PERIOD, _dizzy)
+		if _beat_phase >= 1.0:
+			_beat_phase -= 1.0
+			_beat_pulse = 1.0
+			Sfx.play("beat", 0.6 * _dizzy)
+		_vig_dark = minf(_vig_dark, 0.6 * sqrt(_dizzy))
+		_vig_red = (0.1 + 0.3 * _beat_pulse) * _dizzy
+	else:
+		_vig_red = 0.0
+	_vignette.visible = _vig_dark > 0.002 or _vig_red > 0.002
+	var m := _vignette.material as ShaderMaterial
+	m.set_shader_parameter("dark", _vig_dark)
+	m.set_shader_parameter("red", _vig_red)
 
 
 ## Big words in the middle of the screen that fade in and out by themselves.
@@ -199,10 +435,21 @@ func show_card(title: String, sub: String, hold: float) -> void:
 	t.parallel().tween_property(_card_sub, "modulate:a", 0.0, 1.0)
 
 
-## R: the checkpoint's beam takes the miner back. No cooldown; the beam is short.
+## R: the pylon's beam takes the miner back. In the real game only once a
+## pylon is lit, and then every 15 seconds (Ruben, D-046).
 func _recall() -> void:
 	if _recalling:
 		return
+	if game_mode:
+		if _recall_index < 0:
+			return
+		if _recall_wait > 0.0:
+			Sfx.play("ui_move", 0.5)
+			var nudge := create_tween()
+			nudge.tween_property(_hud_recall, "modulate", Color(1.0, 0.6, 0.5), 0.08)
+			nudge.tween_property(_hud_recall, "modulate", Color.WHITE, 0.3)
+			return
+		_recall_wait = RECALL_WAIT_S
 	_recalling = true
 	_locked = true
 	Sfx.play("recall")
@@ -282,7 +529,7 @@ func _load_progress() -> void:
 		if int(i) < map.beacons.size():
 			_lit[int(i)] = true
 	_recall_index = clampi(int(data.get("recall", -1)), -1, map.beacons.size() - 1)
-	if bool(data.get("has_pick", false)) and not has_pick:
+	if (bool(data.get("has_bucket", false)) or bool(data.get("has_pick", false))) and not has_bucket:
 		_pick_up()
 	sim.bucket = int(data.get("ore", 0))
 	for i: int in _stones:
@@ -297,7 +544,7 @@ func _load_progress() -> void:
 
 func _save_progress() -> void:
 	if save_enabled:
-		Progress.store_save({"recall": _recall_index, "lit": _lit.keys(), "has_pick": has_pick, "ore": sim.bucket})
+		Progress.store_save({"recall": _recall_index, "lit": _lit.keys(), "has_bucket": has_bucket, "ore": sim.bucket})
 
 
 func _respawn() -> void:
@@ -318,6 +565,12 @@ func _respawn() -> void:
 
 
 func _process(delta: float) -> void:
+	_recall_wait = maxf(0.0, _recall_wait - delta)
+	_update_vignette(delta)
+	if _cut_walk != 0.0 and sim.is_grounded():
+		sim.x += _cut_walk * delta
+		_prev_x += _cut_walk * delta
+		sim.facing = 1 if _cut_walk > 0.0 else -1
 	if Input.is_action_just_pressed("recall") and not _locked:
 		if _soak or _frozen:
 			_respawn()
@@ -414,11 +667,13 @@ func _draw_frame(delta: float) -> void:
 	var before := _miner.position.x
 	# On a slope the collision box rests on its uphill corner; draw the feet on the rock.
 	var sink := sim.feel.half_width * absf(sim.ground_slope())
-	_miner.position = _to_screen(x, y - sink)
+	_miner.position = _to_screen(x, y - sink) + _miner_drop
+	if _cut_spin:
+		_miner.position += Vector2(0, -64) - Vector2(0, -64).rotated(_miner.rotation)
 	_miner.facing = sim.facing
-	_miner.mode = sim.mode
-	_miner.speed_x = sim.vx
-	_miner.speed_y = sim.vy
+	_miner.mode = PlayerSim.Mode.AIR if _cut_air else sim.mode
+	_miner.speed_x = sim.vx if _cut_walk == 0.0 else _cut_walk
+	_miner.speed_y = -9.0 if _cut_air else sim.vy
 	_miner.slope = sim.ground_slope()
 	var hooked := sim.mode == PlayerSim.Mode.HOOK
 	for i: int in _hooks:
@@ -496,6 +751,9 @@ func _draw_frame(delta: float) -> void:
 
 func _place_camera() -> void:
 	var at := _rig.position + _rig.kick_offset()
+	if _dizzy > 0.0:
+		# The head is still swimming: the view drifts, less and less (render only).
+		at += Vector2(sin(_dizzy_time * 0.83), sin(_dizzy_time * 1.31 + 1.0) * 0.6) * 0.22 * _dizzy
 	_camera.position = _to_screen(at.x, at.y)
 	_camera.zoom = Vector2.ONE * _rig.zoom
 	# The shading mask looks at exactly the same piece of world as the screen.
@@ -505,6 +763,9 @@ func _place_camera() -> void:
 
 
 func _aim_units() -> int:
+	if Controls.pad_active and not get_tree().root.has_meta("dev_mouse"):
+		var stick := Controls.pad_aim()
+		return int(round(atan2(-stick.y, stick.x) / TAU * Sim.AIM_UNITS)) & (Sim.AIM_UNITS - 1)
 	var mouse := get_global_mouse_position()
 	var root := get_tree().root
 	if root.has_meta("dev_mouse"):
@@ -665,6 +926,8 @@ func loaded_chunk_count() -> int:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START and game_mode:
+		_toggle_menu()
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
 			KEY_ESCAPE:
@@ -762,7 +1025,7 @@ func _build_rock_material() -> void:
 func _build_prop(back: Node, front: Node, i: int, origin: float) -> void:
 	var entry := map.props[i]
 	var kind := str(entry["type"])
-	if kind == "bucket" and has_pick:
+	if kind == "bucket" and has_bucket:
 		return   # already picked up
 	var view := PropView.new()
 	view.setup(entry, _look, _glow_texture)
@@ -776,7 +1039,7 @@ func _build_prop(back: Node, front: Node, i: int, origin: float) -> void:
 ## the vista opens the camera out. Render and HUD only.
 func _update_props(delta: float) -> void:
 	var here := Vector2(sim.x, sim.y)
-	if not has_pick and _bucket_prop >= 0 and here.distance_to(map.props[_bucket_prop]["at"]) < 1.0:
+	if not has_bucket and _bucket_prop >= 0 and here.distance_to(map.props[_bucket_prop]["at"]) < 1.0:
 		_pick_up()
 		_puff()
 		show_toast(tr("HUD_PICKED_UP"))
@@ -847,8 +1110,7 @@ func _soak_step() -> void:
 
 
 func _pick_up() -> void:
-	has_pick = true
-	_miner.has_pick = true
+	has_bucket = true
 	_miner.has_pack = true
 	if _props.has(_bucket_prop):
 		var prop: Node2D = _props[_bucket_prop]
@@ -1030,10 +1292,10 @@ func _build_miner() -> void:
 func _build_camera() -> void:
 	_camera = Camera2D.new()
 	var bounds := map.bounds
-	# In the real world the camera never shows past the outer walls.
-	var side := -1.5 if game_mode else 1.5
-	_rig.set_bounds(Rect2(bounds.position.x - side, bounds.position.y - 1.4,
-		bounds.size.x + side * 2.0, bounds.size.y + 2.9))
+	# The real world has a thick wall behind the landing: show it, so nothing blocks you unseen.
+	var left := bounds.position.x - (4.0 if game_mode else 1.5)
+	var right := bounds.end.x + (-1.5 if game_mode else 1.5)
+	_rig.set_bounds(Rect2(left, bounds.position.y - 1.4, right - left, bounds.size.y + 2.9))
 	add_child(_camera)
 	_camera.make_current()
 
@@ -1050,6 +1312,20 @@ func _build_hud() -> void:
 	_overlay.size = Vector2(Units.VIEW_W_PX, Units.VIEW_H_PX)
 	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(_overlay)
+	_vignette = ColorRect.new()
+	_vignette.size = _overlay.size
+	_vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var vig := ShaderMaterial.new()
+	vig.shader = load("res://src/art/vignette.gdshader")
+	_vignette.material = vig
+	_vignette.visible = false
+	layer.add_child(_vignette)
+	_hud_recall = Ui.panel(Ui.INK, Ui.EDGE, 10, 10)
+	_hud_recall_row = HBoxContainer.new()
+	_hud_recall_row.add_theme_constant_override("separation", 8)
+	_hud_recall.add_child(_hud_recall_row)
+	_hud_recall.visible = false
+	layer.add_child(_hud_recall)
 	_hud_version = _hud_label(layer, Vector2(28, 20), HORIZONTAL_ALIGNMENT_LEFT, 24)
 	_hud_stats = _hud_label(layer, Vector2(28, 20), HORIZONTAL_ALIGNMENT_RIGHT, 24)
 	_hud_keys = _hud_label(layer, Vector2(28, Units.VIEW_H_PX - 56), HORIZONTAL_ALIGNMENT_CENTER, 22)
@@ -1162,7 +1438,20 @@ func _refresh_stats() -> void:
 	if _hud_bucket == null:
 		return
 	_hud_bucket.text = tr("HUD_QUARTZ").format({"n": sim.bucket})
-	_hud_chip.visible = has_pick and not _clean
+	_hud_chip.visible = has_bucket and not _clean
+	var recall_text := ""
+	if game_mode and _recall_index >= 0 and not _clean:
+		var label := Controls.key_label("recall")
+		recall_text = tr("HUD_RECALL").format({"recall": label}) if _recall_wait <= 0.0 \
+			else tr("HUD_RECALL_WAIT").format({"recall": label, "n": int(ceil(_recall_wait))})
+	if recall_text != _recall_text:
+		_recall_text = recall_text
+		_hud_recall.visible = recall_text != ""
+		if recall_text != "":
+			Ui.fill_prompt(_hud_recall_row, recall_text, 24)
+			_hud_recall.reset_size()
+	_hud_recall.self_modulate.a = 1.0 if _recall_wait <= 0.0 else 0.6
+	_hud_recall.position = Vector2(Units.VIEW_W_PX - 32.0 - _hud_recall.size.x, 92.0).round()
 	_hud_chip.reset_size()
 	_hud_height.text = tr("HUD_HEIGHT").format({"n": int(maxf(sim.y, 0.0))})
 	if _hud_stats == null:
@@ -1230,7 +1519,7 @@ func _read_dev_args() -> void:
 				_prev_y = sim.y
 				sim.step(replay.records[i] & 0xFF, replay.records[i] >> 8)
 				_last_input = replay.records[i] & 0xFF
-				if not has_pick and _bucket_prop >= 0 and Vector2(sim.x, sim.y).distance_to(map.props[_bucket_prop]["at"]) < 1.0:
+				if not has_bucket and _bucket_prop >= 0 and Vector2(sim.x, sim.y).distance_to(map.props[_bucket_prop]["at"]) < 1.0:
 					_pick_up()
 			_frozen = true
 			_update_props(0.0)

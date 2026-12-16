@@ -148,7 +148,7 @@ Visual dressing only; the simulation never reads it. Each entry is `{"type", "at
 ## Local save and settings (until online accounts, D-044)
 
 Written by `game/src/core/progress.gd` into the player's user folder, never into the repo.
-- `user://progress.json`: `{"recall": beacon index or -1, "lit": [beacon indices], "has_pick": bool, "ore": int}`.
+- `user://progress.json`: `{"recall": beacon index or -1, "lit": [beacon indices], "has_bucket": bool, "ore": int}` (older saves say `has_pick`; both are read).
 - `user://settings.json`: `{"language": "en" or "fr", "sound": 0..1, "fullscreen": bool}`.
 Development runs (any `--start=`, `--shot` or `--pg-` argument) never read or write them.
 

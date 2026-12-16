@@ -41,11 +41,11 @@ Every built obstacle set-up, rendered from `tools/obstacles.json`. `tools/check_
 | B01-S03-O02 | B01-S03 | run_gap | none | 4 | 1 | `e6911fef5bed5276` | `game/data/replays/world_route.json` |
 | B01-S03-O03 | B01-S03 | run_gap | none | 5 | 1 | `5a6a96b191530670` | `game/data/replays/world_route.json` |
 | B01-S04-O01 | B01-S04 | ledge_hop | none | 3 | 0 | `e38c5ec76323a068` | `game/data/replays/world_route.json` |
-| B01-S04-O02 | B01-S04 | aim_pick | none | 3 | 0 | `f8ce5ca2487f766b` | `game/data/replays/world_route.json` |
+| B01-S04-O02 | B01-S04 | aim_pick | none | 3 | 0 | `358f05460e1b88e6` | `game/data/replays/world_route.json` |
 | B01-S04-O03 | B01-S04 | aim_pick, ledge_hop | none | 4 | 0 | `2448cadba8006b1a` | `game/data/replays/world_route.json` |
-| B01-S04-O04 | B01-S04 | aim_pick | none | 4 | 0 | `0d18bf8c6bd43dad` | `game/data/replays/world_route.json` |
-| B01-S04-O05 | B01-S04 | aim_pick, ledge_hop | none | 5 | 0 | `836cd4a11f4e8d76` | `game/data/replays/world_route.json` |
-| B01-S04-O06 | B01-S04 | aim_pick, ledge_hop | none | 6 | 0 | `865b108ed07269da` | `game/data/replays/world_route.json` |
+| B01-S04-O04 | B01-S04 | aim_pick | none | 4 | 0 | `0d1fac024d50e1de` | `game/data/replays/world_route.json` |
+| B01-S04-O05 | B01-S04 | aim_pick, ledge_hop | none | 5 | 0 | `a3a05c9eed3c68fb` | `game/data/replays/world_route.json` |
+| B01-S04-O06 | B01-S04 | aim_pick, ledge_hop | none | 6 | 0 | `8d25f9ad8e4ce457` | `game/data/replays/world_route.json` |
 | B01-S05-O01 | B01-S05 | mining | none | 2 | 0 | `f7c57803e14ba594` | `game/data/replays/world_route.json` |
 | B01-S05-O02 | B01-S05 | mining, ledge_hop | none | 3 | 0 | `6f6a5079e34c0660` | `game/data/replays/world_route.json` |
 | B01-S05-O03 | B01-S05 | mining, run_gap | none | 4 | 1 | `23877134e24de8fd` | `game/data/replays/world_route.json` |

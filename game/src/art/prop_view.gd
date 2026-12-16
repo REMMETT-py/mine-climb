@@ -13,6 +13,7 @@ var width_m := 0.0
 var warmth := 0.0                 # thread: 0 cold .. 1 lit by the miner passing
 var _time := 0.0
 var _glows: Array[CanvasItem] = []
+var _glow_tex: Texture2D
 var _look: Look
 
 
@@ -22,6 +23,7 @@ static func back_kinds() -> PackedStringArray:
 
 
 func setup(entry: Dictionary, look: Look, glow_texture: Texture2D) -> void:
+	_glow_tex = glow_texture
 	kind = str(entry.get("type", ""))
 	width_m = float(entry.get("w", entry.get("len", 0.0)))
 	_look = look
@@ -32,6 +34,10 @@ func setup(entry: Dictionary, look: Look, glow_texture: Texture2D) -> void:
 			_cable()
 		"thread":
 			_thread(glow_texture)
+		"pool":
+			_pool()
+		"stream":
+			_stream(float(entry.get("h", 7.0)))
 		"ash_bed":
 			_ash_bed(glow_texture)
 		"speck":
@@ -56,6 +62,75 @@ func _process(delta: float) -> void:
 			var pulse := 0.85 + 0.15 * sin(_time * 1.3)
 			for g in _glows:
 				g.modulate.a = pulse
+
+
+## A wide shallow pool on the floor, with slow rings where the stream lands.
+func _pool() -> void:
+	var half := width_m * M * 0.5
+	var water := OpeningSets.paint(self, func(c: OpeningSets.Paint) -> void:
+		var pts := PackedVector2Array()
+		var cols := PackedColorArray()
+		for i in 25:
+			var k := i / 24.0
+			pts.append(Vector2(lerpf(-half, half, k), 1.0 + 1.5 * sin(c.t * 2.0 + k * 19.0) * sin(PI * k)))
+			cols.append(Color(0.3, 0.55, 0.7, 0.8))
+		for i in 25:
+			var k := 1.0 - i / 24.0
+			pts.append(Vector2(lerpf(-half, half, k), 3.0 + 24.0 * pow(sin(PI * k), 0.6)))
+			cols.append(Color(0.05, 0.13, 0.22, 0.92))
+		c.draw_polygon(pts, cols)
+		for i in 24:
+			var k0 := i / 24.0
+			var k1 := (i + 1) / 24.0
+			c.draw_line(Vector2(lerpf(-half, half, k0), 1.0 + 1.5 * sin(c.t * 2.0 + k0 * 19.0) * sin(PI * k0)),
+				Vector2(lerpf(-half, half, k1), 1.0 + 1.5 * sin(c.t * 2.0 + k1 * 19.0) * sin(PI * k1)), Color(0.7, 0.9, 1.0, 0.55), 2.0)
+		for ring in 4:
+			var age := fposmod(c.t * 0.45 + ring / 4.0, 1.0)
+			var r := 30.0 + age * half * 0.85
+			c.draw_line(Vector2(-r, 4.0), Vector2(-r + 34.0, 4.0), Color(0.8, 0.93, 1.0, 0.45 * (1.0 - age)), 2.0)
+			c.draw_line(Vector2(r - 34.0, 4.0), Vector2(r, 4.0), Color(0.8, 0.93, 1.0, 0.45 * (1.0 - age)), 2.0)
+	, 3, true)
+	water.material = _unshaded()
+
+
+## The stream of water falling from the dark above into the pool.
+func _stream(height_m: float) -> void:
+	var top := -height_m * M
+	var water := OpeningSets.paint(self, func(c: OpeningSets.Paint) -> void:
+		var sway := 3.0 * sin(c.t * 1.7)
+		c.draw_polygon(PackedVector2Array([Vector2(-20, top), Vector2(20, top), Vector2(34 + sway, 2), Vector2(-34 + sway, 2)]),
+			PackedColorArray([Color(0.3, 0.52, 0.68, 0.22), Color(0.3, 0.52, 0.68, 0.22), Color(0.45, 0.7, 0.85, 0.5), Color(0.45, 0.7, 0.85, 0.5)]))
+		c.draw_polygon(PackedVector2Array([Vector2(-8, top), Vector2(8, top), Vector2(15 + sway, 2), Vector2(-15 + sway, 2)]),
+			PackedColorArray([Color(0.6, 0.82, 0.95, 0.2), Color(0.6, 0.82, 0.95, 0.2), Color(0.8, 0.94, 1.0, 0.5), Color(0.8, 0.94, 1.0, 0.5)]))
+		for i in 22:
+			var x := -22.0 + 44.0 * fposmod(i * 0.381, 1.0)
+			var y := top + fposmod(c.t * (950.0 + 70.0 * (i % 5)) + i * 137.0, -top)
+			c.draw_line(Vector2(x, y), Vector2(x + sway * (y - top) / -top, minf(y + 90.0, 0.0)), Color(0.9, 0.97, 1.0, 0.4), 2.0)
+		# Foam and spray where it lands.
+		for i in 12:
+			var age := fposmod(c.t * 1.5 + i / 12.0, 1.0)
+			var dir := -1.0 if i % 2 == 0 else 1.0
+			c.draw_circle(Vector2(sway + dir * (12.0 + (50.0 + 9.0 * (i % 4)) * age), -4.0 - (40.0 + 6.0 * (i % 3)) * sin(PI * age)),
+				3.5 * (1.0 - age) + 1.0, Color(0.85, 0.95, 1.0, 0.55 * (1.0 - age)))
+		for i in 5:
+			c.draw_circle(Vector2(sway + (i - 2) * 16.0, 0.0), 13.0 + 3.0 * sin(c.t * 5.0 + i), Color(0.8, 0.93, 1.0, 0.13))
+	, 0, true)
+	water.material = _unshaded()
+	var mist := Sprite2D.new()
+	mist.texture = _glow_tex
+	mist.scale = Vector2(1.6, 0.9)
+	mist.position = Vector2(0, -30)
+	mist.modulate = Color(0.55, 0.8, 1.0, 0.16)
+	mist.material = _unshaded(true)
+	add_child(mist)
+
+
+static func _unshaded(additive := false) -> CanvasItemMaterial:
+	var m := CanvasItemMaterial.new()
+	m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	if additive:
+		m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	return m
 
 
 func _poly(points: PackedVector2Array, color: Color) -> Polygon2D:

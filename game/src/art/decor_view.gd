@@ -30,10 +30,11 @@ func build(world: SimWorld, look: Look, box_list: PackedInt32Array, origin: floa
 			if not world.rect_hits_box(x - 0.15, y1 + 0.05, x + 0.15, y1 + 0.6) and not _under_ramp(world, x, y1):
 				var at := Vector2(Units.m(x), -Units.m(y1 - origin))
 				var roll := rng.randf()
-				if roll < 0.45:
+				var room := minf(x - x0, x1 - x) * Units.PX_PER_M - 6.0   # never past the ledge's own edge
+				if roll < 0.45 and room > 32.0:
 					_pebbles(at, rng, mid, look.rim)
-				elif roll < 0.62:
-					_drift(at, rng, look.rock_top.lerp(look.rim, 0.12))
+				elif roll < 0.62 and room > 30.0:
+					_drift(at, rng, look.rock_top.lerp(look.rim, 0.12), room)
 			x += rng.randf_range(0.5, 1.4)
 		# The ceiling under it.
 		x = x0 + rng.randf_range(0.2, 0.6)
@@ -64,8 +65,8 @@ func _pebbles(at: Vector2, rng: RandomNumberGenerator, color: Color, rim: Color)
 		_lines.append([pts[1], pts[2], Color(rim, 0.55), 2.0])
 
 
-func _drift(at: Vector2, rng: RandomNumberGenerator, color: Color) -> void:
-	var w := rng.randf_range(26.0, 60.0)
+func _drift(at: Vector2, rng: RandomNumberGenerator, color: Color, room: float) -> void:
+	var w := minf(rng.randf_range(26.0, 60.0), room)
 	var h := rng.randf_range(5.0, 11.0)
 	var pts := PackedVector2Array([at + Vector2(-w, 0), at + Vector2(-w * 0.4, -h * 0.8), at + Vector2(w * 0.1, -h), at + Vector2(w * 0.6, -h * 0.5), at + Vector2(w, 0)])
 	_shapes.append([pts, PackedColorArray([color, color, color, color, color])])

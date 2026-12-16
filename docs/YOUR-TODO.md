@@ -4,16 +4,18 @@ Only things that need you. Everything else I do myself. Newest needs first. When
 
 ## Right now
 
-### 1. Play build 0.3.0: the rebuilt opening and Biome 1 (30 to 40 minutes)
-1. Download the zip from the thread. Open it and double-click `MineClimb-0.3.0.exe`. If a blue box says **Windows protected your PC**, click **More info**, then **Run anyway**.
-2. Turn your sound on. Click **New climb** and watch the opening (about 80 seconds, it plays by itself).
-3. Climb. **Esc** opens the menu with the controls. **R** beams you back to the checkpoint. **Right Shift** lets you fly.
-4. Tell me in your own words:
-   - **The opening:** is the story clear now? Which scene still looks weak?
-   - **The sounds:** I cannot hear them. Which ones are good, which are annoying, too loud or too quiet? Do the mumbling voices work?
-   - **The look:** rock, miner, background. What still looks cheap?
-   - **The menus and hints:** clear, or still too much?
-   - **Anything broken:** where, and what you were doing.
+### 1. Play build 0.3.1: your notes, fixed (30 minutes)
+1. Download the zip from the thread. Open it and double-click `MineClimb-0.3.1.exe`. If a blue box says **Windows protected your PC**, click **More info**, then **Run anyway**.
+2. Click **New climb** and watch the opening (about two minutes now, it plays by itself).
+3. At the bottom, click on each heartbeat to wake up. Then climb.
+4. If you have a controller, plug it in and try it: stick to run, **A** jump, **B** pickaxe, right stick to aim.
+5. Tell me in your own words:
+   - **The descent and the fall:** tense enough now? Too slow anywhere?
+   - **The heartbeat:** easy to understand? Too easy, too hard?
+   - **The dizziness** after waking: good, or annoying? It lasts 45 seconds.
+   - **Textures:** any place where something still cuts off or does not line up. A screenshot helps a lot.
+   - **The invisible wall:** was it at the very start, on the left? That one is fixed. If it was somewhere else, tell me where.
+   - **Controller:** anything that feels wrong.
 
 ### 2. Read the story and tell me what to change (15 minutes)
 Open `docs/LORE.md` (attached in the thread). The first section lists five choices I made that I most want your opinion on. Say "approved", or tell me what to change in your own words.
@@ -29,7 +31,7 @@ I am not allowed to publish Release pages from my workspace, but you can start o
 
 1. Open https://github.com/REMMETT-py/mine-climb/actions/workflows/release.yml
 2. Click **Run workflow** (grey button on the right).
-3. In the box **Version number, like 0.1.0**, type the version I last announced (now `0.2.0`).
+3. In the box **Version number, like 0.1.0**, type the version I last announced (now `0.3.1`).
 4. Click the green **Run workflow** button. About three minutes later the build is at https://github.com/REMMETT-py/mine-climb/releases/latest under **Assets**.
 
 ## Done

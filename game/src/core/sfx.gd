@@ -6,7 +6,7 @@ extends Node
 const DIR := "res://assets/audio/"
 const VOICES := 10
 
-var master := 0.8: set = set_master
+var master := 0.5: set = set_master
 var _streams := {}
 var _pool: Array[AudioStreamPlayer] = []
 var _next := 0

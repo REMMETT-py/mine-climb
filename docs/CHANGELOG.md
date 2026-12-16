@@ -2,6 +2,22 @@
 
 What exists, newest first. Written for a reader who was not here.
 
+## Build 0.3.1: Ruben's notes on 0.3.0 (16 Dec 2026)
+
+Decisions D-045 to D-047.
+
+- **Landing:** a stream of water and a pool. The miner drops out of the stream, the screen pulses red and black, and three clicks in time with the heartbeat wake them. They stand, walk to the helmet, the boots and the pickaxe, and pick each up. Dizziness fades over the first 45 seconds.
+- **Opening:** a new scene inside the snow truck, a look down the hole ("4,050 metres down"), a slower descent with a winch slip, creaks and a flickering lamp, longer pauses between the strikes, a held breath after the snap. The helmet, the pickaxe and the boots are torn off during the fall. About 110 seconds now.
+- **Miner:** never walks backwards, never holds the pickaxe behind the head, turns toward a strike.
+- **Textures:** the back wall no longer cuts off in bands or at chunk seams. Pebbles and ash drifts no longer hang off ledge edges. Ore is bright from any side.
+- **Level:** the first rubble cannot be jumped over any more. A real wall stands behind the landing.
+- **Return to pylon (R):** only once a pylon is lit, then every 15 seconds, with a small indicator.
+- **Controller:** sticks, A jump, B or X pickaxe, right stick aim, Y pylon, Start menu.
+- **Sound:** a volume slider, starting at 50%. New heartbeat and splash sounds.
+- **Texts:** hints rewritten in plainer words ("Jump on the small rock, then up").
+- **Tests:** 114 pass (new: return rules, controller bindings, waking without gear).
+- **Not tested by a person:** a real controller, how the new sounds sound, the timing feel of the heartbeat clicks, the full opening in real time on Windows.
+
 ## Build 0.3.0: the quality rebuild (16 Dec 2026)
 
 Everything Ruben listed after playing 0.2.0 (D-040 to D-044).

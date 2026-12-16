@@ -209,23 +209,6 @@ func _veil(parent: Node, strength: float) -> void:
 ## The far wall: broad bands of rock with faint heartglass threads in it.
 func _strata(parent: Node, scroll: float, rng: RandomNumberGenerator) -> void:
 	var span := _span(scroll)
-	var y := 0.0
-	while y < TILE:
-		var upper := PackedVector2Array()
-		var lower := PackedVector2Array()
-		var x := span.x
-		while true:
-			upper.append(Vector2(x, y + rng.randf_range(-30.0, 30.0)))
-			lower.append(Vector2(x, y + 250.0 + rng.randf_range(-30.0, 30.0)))
-			if x >= span.y:
-				break
-			x = minf(x + 300.0, span.y)
-		lower.reverse()
-		upper.append_array(lower)
-		var tone := rng.randf_range(0.0, 0.03)
-		var c := _dim(_look.layers[2])
-		_poly(parent, upper, Color(c.r + tone, c.g + tone, c.b + tone))
-		y += 200.0
 	if _look.thread_strength <= 0.0:
 		return
 	var px := span.x + 200.0

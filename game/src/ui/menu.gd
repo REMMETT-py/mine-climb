@@ -14,6 +14,8 @@ var _ids: Array = []
 var _heading: Label
 var _heading_key := ""
 var _controls: VBoxContainer
+var _sound_label: Label
+var _sound_value: Label
 
 
 ## ids: any of "new", "continue", "resume", "language", "fullscreen", "sound", "quit".
@@ -39,10 +41,15 @@ func setup(ids: Array, heading_key := "", dim := false, show_controls := false, 
 		gap.custom_minimum_size = Vector2(0, 18)
 		_column.add_child(gap)
 	for id: String in ids:
+		if id == "sound":
+			_column.add_child(_sound_row())
+			continue
 		var b := Ui.button("")
 		b.pressed.connect(_on_pressed.bind(id))
 		_column.add_child(b)
 		_buttons[id] = b
+	if not ids.is_empty() and _buttons.has(ids[0]):
+		(_buttons[ids[0]] as Button).grab_focus.call_deferred()
 	if show_controls:
 		_controls = VBoxContainer.new()
 		_controls.add_theme_constant_override("separation", 10)
@@ -53,6 +60,67 @@ func setup(ids: Array, heading_key := "", dim := false, show_controls := false, 
 	_column.position = Vector2((VIEW.x - 380.0) * 0.5 - (330.0 if show_controls else 0.0), top)
 
 
+## Volume: a label, a slider and the number.
+func _sound_row() -> Control:
+	var panel := Ui.panel(Color(0.1, 0.07, 0.08, 0.82), Ui.EDGE, 8, 22)
+	panel.mouse_filter = Control.MOUSE_FILTER_PASS
+	panel.custom_minimum_size = Vector2(380, 64)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	panel.add_child(row)
+	_sound_label = Ui.label("", 30, Ui.PAPER, Ui.FONT_HEAD)
+	_sound_label.add_theme_constant_override("outline_size", 0)
+	row.add_child(_sound_label)
+	var slider := HSlider.new()
+	slider.min_value = 0.0
+	slider.max_value = 100.0
+	slider.step = 5.0
+	slider.value = round(Sfx.master * 100.0)
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	slider.custom_minimum_size = Vector2(150, 28)
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color(0.3, 0.24, 0.22)
+	track.set_corner_radius_all(4)
+	track.content_margin_top = 4
+	track.content_margin_bottom = 4
+	var fill := track.duplicate() as StyleBoxFlat
+	fill.bg_color = Ui.EMBER
+	slider.add_theme_stylebox_override("slider", track)
+	slider.add_theme_stylebox_override("grabber_area", fill)
+	slider.add_theme_stylebox_override("grabber_area_highlight", fill)
+	var knob := GradientTexture2D.new()
+	knob.width = 26
+	knob.height = 26
+	knob.fill = GradientTexture2D.FILL_RADIAL
+	knob.fill_from = Vector2(0.5, 0.5)
+	knob.fill_to = Vector2(1.0, 0.5)
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.8, 1.0])
+	g.colors = PackedColorArray([Ui.PAPER, Ui.PAPER, Color(Ui.PAPER, 0.0)])
+	knob.gradient = g
+	slider.add_theme_icon_override("grabber", knob)
+	slider.add_theme_icon_override("grabber_highlight", knob)
+	slider.value_changed.connect(func(v: float) -> void:
+		Sfx.master = v / 100.0
+		_sound_value.text = "%d%%" % int(v)
+		Progress.store_settings())
+	slider.drag_ended.connect(func(_changed: bool) -> void: Sfx.play("ui_click"))
+	row.add_child(slider)
+	_sound_value = Ui.label("%d%%" % int(slider.value), 28, Ui.PAPER, Ui.FONT_HEAD)
+	_sound_value.add_theme_constant_override("outline_size", 0)
+	_sound_value.custom_minimum_size = Vector2(64, 0)
+	_sound_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row.add_child(_sound_value)
+	return panel
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and _ids.has("resume") and event is InputEventJoypadButton:
+		chosen.emit("resume")
+		get_viewport().set_input_as_handled()
+
+
 func _on_pressed(id: String) -> void:
 	match id:
 		"language":
@@ -61,16 +129,6 @@ func _on_pressed(id: String) -> void:
 		"fullscreen":
 			var window := get_window()
 			window.mode = Window.MODE_WINDOWED if window.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
-			Progress.store_settings()
-			_refresh_text()
-		"sound":
-			var steps := [1.0, 0.75, 0.5, 0.25, 0.0]
-			var next := 0
-			for i in steps.size():
-				if absf(float(steps[i]) - Sfx.master) < 0.13:
-					next = (i + 1) % steps.size()
-			Sfx.master = steps[next]
-			Sfx.play("ui_click")
 			Progress.store_settings()
 			_refresh_text()
 		_:
@@ -84,8 +142,9 @@ func _refresh_text(_code := "") -> void:
 		"new": tr("MENU_NEW"), "continue": tr("MENU_CONTINUE"), "resume": tr("MENU_RESUME"),
 		"language": tr("MENU_LANGUAGE"), "quit": tr("MENU_QUIT"),
 		"fullscreen": tr("MENU_FULL_ON" if get_window() != null and get_window().mode == Window.MODE_FULLSCREEN else "MENU_FULL_OFF"),
-		"sound": tr("MENU_SOUND").format({"n": int(round(Sfx.master * 100.0))}),
 	}
+	if _sound_label != null:
+		_sound_label.text = tr("MENU_SOUND")
 	for id: String in _buttons:
 		(_buttons[id] as Button).text = str(texts.get(id, id))
 	if _controls != null:
@@ -96,7 +155,7 @@ func _refresh_text(_code := "") -> void:
 			"jump": Controls.key_label("jump"), "recall": Controls.key_label("recall")}
 		var title := Ui.heading(tr("MENU_CONTROLS"), 40, Ui.EMBER)
 		_controls.add_child(title)
-		for key: String in ["CTRL_RUN", "CTRL_JUMP", "CTRL_AIM", "CTRL_RECALL", "CTRL_LOOK", "CTRL_FLY", "CTRL_MENU"]:
+		for key: String in ["CTRL_RUN", "CTRL_JUMP", "CTRL_AIM", "CTRL_RECALL", "CTRL_LOOK", "CTRL_FLY", "CTRL_MENU", "CTRL_PAD", "CTRL_PAD_B"]:
 			var row := HBoxContainer.new()
 			row.add_theme_constant_override("separation", 10)
 			Ui.fill_prompt(row, tr(key).format(keys), 28)

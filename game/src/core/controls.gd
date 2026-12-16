@@ -17,6 +17,33 @@ const MOUSE := {
 	"action": MOUSE_BUTTON_RIGHT,
 }
 
+## Controller: left stick or d-pad runs, A (Cross) jumps, B (Circle) or the
+## right trigger swings the pickaxe, Y (Triangle) recalls, the right stick aims.
+const PAD_BUTTONS := {
+	"move_left": [JOY_BUTTON_DPAD_LEFT],
+	"move_right": [JOY_BUTTON_DPAD_RIGHT],
+	"move_up": [JOY_BUTTON_DPAD_UP],
+	"move_down": [JOY_BUTTON_DPAD_DOWN],
+	"jump": [JOY_BUTTON_A],
+	"swing": [JOY_BUTTON_B, JOY_BUTTON_X],
+	"recall": [JOY_BUTTON_Y],
+	"scout": [JOY_BUTTON_LEFT_SHOULDER],
+}
+const PAD_AXES := {
+	"move_left": [JOY_AXIS_LEFT_X, -1.0],
+	"move_right": [JOY_AXIS_LEFT_X, 1.0],
+	"move_up": [JOY_AXIS_LEFT_Y, -1.0],
+	"move_down": [JOY_AXIS_LEFT_Y, 1.0],
+	"swing": [JOY_AXIS_TRIGGER_RIGHT, 1.0],
+}
+const STICK_DEAD := 0.35
+
+signal device_changed
+
+const PAD_LABELS := {"jump": "A", "recall": "Y", "move_left": "Stick", "move_right": "Stick", "move_up": "Stick", "move_down": "Stick"}
+
+var pad_active := false          # the last thing touched was a controller
+var _pad_aim := Vector2.RIGHT
 var _jump_latch := false
 
 
@@ -35,12 +62,42 @@ func _ready() -> void:
 		var event := InputEventMouseButton.new()
 		event.button_index = MOUSE[action]
 		InputMap.action_add_event(action, event)
+	for action: String in PAD_BUTTONS:
+		for button: JoyButton in PAD_BUTTONS[action]:
+			var event := InputEventJoypadButton.new()
+			event.button_index = button
+			InputMap.action_add_event(action, event)
+	for action: String in PAD_AXES:
+		var motion := InputEventJoypadMotion.new()
+		motion.axis = PAD_AXES[action][0]
+		motion.axis_value = PAD_AXES[action][1]
+		InputMap.action_add_event(action, motion)
+		InputMap.action_set_deadzone(action, 0.45)
 
 
 func _input(event: InputEvent) -> void:
 	# A very quick tap can start and end between two frames: remember it.
 	if event.is_action_pressed("jump"):
 		_jump_latch = true
+	var was := pad_active
+	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.5):
+		pad_active = true
+	elif event is InputEventKey or event is InputEventMouseButton or (event is InputEventMouseMotion and (event as InputEventMouseMotion).relative.length() > 2.0):
+		pad_active = false
+	if was != pad_active:
+		device_changed.emit()
+
+
+## Where a controller aims: the right stick, else the left stick, else where it last pointed.
+## Screen directions (y down). Only meaningful while pad_active.
+func pad_aim() -> Vector2:
+	var right := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
+	var left := Vector2(Input.get_joy_axis(0, JOY_AXIS_LEFT_X), Input.get_joy_axis(0, JOY_AXIS_LEFT_Y))
+	if right.length() > STICK_DEAD:
+		_pad_aim = right.normalized()
+	elif left.length() > STICK_DEAD:
+		_pad_aim = left.normalized()
+	return _pad_aim
 
 
 ## The key bits for one simulation step (see Sim.IN_*).
@@ -69,6 +126,8 @@ func sample() -> int:
 func key_label(action: String) -> String:
 	if not KEYS.has(action):
 		return ""
+	if pad_active and PAD_LABELS.has(action):
+		return PAD_LABELS[action]
 	var physical: Key = KEYS[action][0]
 	if physical == KEY_SPACE:
 		return tr("KEY_SPACE")

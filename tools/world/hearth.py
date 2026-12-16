@@ -45,6 +45,10 @@ class Tunnel:
     def box(self, x0, y0, x1, y1, mat="basalt"):
         self.w.box(x0, y0, x1, y1, mat)
 
+    def lintel(self, x0, x1, y):
+        """Rock hanging from the roof down to y: nothing gets over what stands under it."""
+        self.w.box(x0, y, x1, self.f + ROOF + 4.0, "basalt")
+
     def ramp(self, length, rise):
         """A walkable slope from the current floor up by `rise` over `length`."""
         x0, f0 = self.x, self.f
@@ -160,10 +164,12 @@ def build(world) -> float:
     W = world
 
     # The far wall behind the landing: you came from above, there is nothing left.
+    W.box(-8.0, -FILL, 0.0, ROOF + 14.0, "basalt")
     t.col(2.0, 0.0, "ash")
     W.spawn = (4.2, 0.0)
-    W.prop("ash_bed", 4.0, 0.0, w=6.0)
-    W.prop("speck", 4.0, 0.0)
+    # Water from far above poured you into this pool: it is why you are alive.
+    W.prop("pool", 4.2, 0.0, w=6.4)
+    W.prop("stream", 4.2, 0.0, h=ROOF)
     t.col(6.0, 0.0, "ash")
 
     # ---------------------------------------------------------- S01 The Landing (run_momentum)
@@ -255,6 +261,7 @@ def build(world) -> float:
     t.col(2.0)
     rx = t.x
     t.box(rx, t.f, rx + 1.0, t.f + 2.6, "rubble")
+    t.lintel(rx, rx + 1.0, t.f + 2.6)
     t.run_to(rx - 0.75)
     t.strike(rx + 0.3, t.f + 1.3)
     t.col(5.0)
@@ -277,6 +284,7 @@ def build(world) -> float:
     hx = t.x
     t.col(3.0)
     t.box(hx, t.f + 1.0, hx + 1.4, t.f + 2.4, "rubble")
+    t.lintel(hx, hx + 1.4, t.f + 2.4)
     t.run_to(hx - 0.7)
     t.strike(hx + 0.2, t.f + 1.6, times=2)
     t.col(4.0)
@@ -288,6 +296,7 @@ def build(world) -> float:
     px = t.x
     t.box(px, t.f, px + 1.0, t.f + 0.9, "rubble")
     t.box(px, t.f + 0.9, px + 1.0, t.f + 2.2, "rubble")
+    t.lintel(px, px + 1.0, t.f + 2.2)
     t.run_to(px - 0.7)
     t.strike(px + 0.25, t.f + 1.6)
     t.strike(px + 0.25, t.f + 0.5)
@@ -300,6 +309,7 @@ def build(world) -> float:
     t.up(1.4, 2.6)
     qx = t.x
     t.box(qx, t.f, qx + 0.9, t.f + 2.0, "rubble")
+    t.lintel(qx, qx + 0.9, t.f + 2.0)
     t.run_to(qx - 0.75)
     t.strike(qx + 0.3, t.f + 1.4)
     t.col(3.0)

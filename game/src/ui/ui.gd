@@ -93,14 +93,20 @@ static func fill_prompt(row: HBoxContainer, text: String, size := 28) -> void:
 		row.remove_child(child)
 		child.queue_free()
 	var rest := text
+	var last_cap := ""
 	while not rest.is_empty():
 		var open := rest.find("[")
 		var close := rest.find("]", open + 1)
 		if open < 0 or close < 0:
 			_word(row, rest, size)
 			break
-		_word(row, rest.substr(0, open), size)
-		row.add_child(key_cap(rest.substr(open + 1, close - open - 1), size - 4))
+		var between := rest.substr(0, open)
+		var cap := rest.substr(open + 1, close - open - 1)
+		_word(row, between, size)
+		# "[Stick] [Stick] Run" on a controller reads as one cap.
+		if cap != last_cap or not between.strip_edges().is_empty():
+			row.add_child(key_cap(cap, size - 4))
+		last_cap = cap
 		rest = rest.substr(close + 1)
 
 
@@ -125,9 +131,11 @@ static func button(text: String, size := 34) -> Button:
 	b.add_theme_stylebox_override("normal", box(Color(0.1, 0.07, 0.08, 0.82), EDGE, 8, 30))
 	b.add_theme_stylebox_override("hover", box(EMBER, Color(1.0, 0.85, 0.6), 8, 30))
 	b.add_theme_stylebox_override("pressed", box(Color(1.0, 0.8, 0.5), Color(1, 1, 1), 8, 30))
-	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	var ring := box(Color(0, 0, 0, 0), Color(1.0, 0.85, 0.6), 8, 30)
+	ring.set_border_width_all(3)
+	b.add_theme_stylebox_override("focus", ring)
 	b.custom_minimum_size = Vector2(380, 64)
-	b.focus_mode = Control.FOCUS_NONE
+	b.focus_mode = Control.FOCUS_ALL
 	b.mouse_entered.connect(func() -> void: Sfx.play("ui_move", 0.6))
 	b.pressed.connect(func() -> void: Sfx.play("ui_click"))
 	return b
