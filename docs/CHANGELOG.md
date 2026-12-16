@@ -2,6 +2,14 @@
 
 What exists, newest first. Written for a reader who was not here.
 
+## Phase 1, milestone 1.5: the camera (16 Dec 2026)
+
+**Built:** a smooth spring camera that shows more above you while climbing and leads you down in a fall, looks ahead while running, widens with speed, gives a small kick on ricochets and big landings, glides after a recall, and lets you look around with Left Alt and the mouse. Every effect has a 0 to 1 setting for the options menu.
+
+**Proven automatically (94 tests):** no camera lurch at 30, 60 or 144 frames per second over the whole recorded run; the miner always well inside the view; the simulation identical with every effect on or off; kicks small and short.
+
+**Not tested yet:** how it feels in the hand.
+
 ## Phase 1, milestone 1.4: materials and falls (16 Dec 2026)
 
 **Built**

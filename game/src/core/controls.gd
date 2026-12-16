@@ -10,6 +10,7 @@ const KEYS := {
 	"move_down": [KEY_S, KEY_DOWN],
 	"jump": [KEY_SPACE],
 	"recall": [KEY_R],
+	"scout": [KEY_ALT],
 }
 const MOUSE := {
 	"swing": MOUSE_BUTTON_LEFT,

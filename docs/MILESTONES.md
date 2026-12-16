@@ -2,7 +2,7 @@
 
 Phases come from the design bible, section 13. Each milestone has acceptance tests; "auto" means a test or validator proves it on every change, "Ruben" means only he can judge it. A milestone is done when every line is true and the changelog says so.
 
-**Current position: Phase 1. Milestones 1.1 to 1.3 built; Ruben's feedback applied in builds 0.1.3 and 0.1.4 (no climbing on rock, D-029; tighter jump, D-030; hooking without a click and a calmer swing, D-031; biome beacons, D-032). Three looks offered (1.6, D-033), waiting for Ruben's pick. Next: 1.5 camera.**
+**Current position: Phase 1. Milestones 1.1 to 1.3 built; Ruben's feedback applied in builds 0.1.3 and 0.1.4 (no climbing on rock, D-029; tighter jump, D-030; hooking without a click and a calmer swing, D-031; biome beacons, D-032). Three looks offered (1.6, D-033), waiting for Ruben's pick. Next: 1.8 the continuous world (chunk streaming and floating origin), so biome 1 can be built on it.**
 
 ## Phase 0: setup and plan
 
@@ -28,7 +28,7 @@ Risks: movement feel can only be judged by a human; determinism must hold across
 | 1.2 Mouse-aimed arms and pickaxe, swing, mining a vein | auto: aim is part of the replay; Ruben: the arms feel alive. Status: auto tests pass (12 pickaxe tests); build 0.1.1 with Ruben |
 | 1.3 Hook: red ring, throw, pendulum, pump, chain climb, release, trajectory hint | auto: energy never increases without pumping; release arcs match the predicted arc; replays deterministic. Ruben: "did the hook feel fair?" Status: auto tests pass (13 hook tests); build 0.1.2 with Ruben |
 | 1.4 Materials system and fall physics: grip, slide, bounce, crumble; speed bands, ricochets, scrape, pick-catch | auto: ricochet rules (max 3 bounces, never above the start, none from short drops) hold over a sweep of thousands of simulated falls. Status: done, 2,000-fall sweep passes; pick-catch became pick-scrape (D-034) |
-| 1.5 Camera: spring follow, look-ahead, scout look, fall effects as render-only offsets | auto: no frame-to-frame camera jump above threshold in any replay; simulation identical with effects on and off |
+| 1.5 Camera: spring follow, look-ahead, scout look, fall effects as render-only offsets | auto: no frame-to-frame camera jump above threshold in any replay; simulation identical with effects on and off. Status: done (D-035) |
 | 1.6 Hand lamp and lighting, three art-direction options | Ruben picks one from screenshots |
 | 1.7 Day and night, weather prototype | auto: every replay gives identical results under every weather and time state |
 | 1.8 Floating origin over a 4,000 m test shaft | auto: a replay through the full height matches one run without shifting, to the last bit; no visible hitch |

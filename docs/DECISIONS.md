@@ -185,3 +185,14 @@ Bible §3 asks for 2 or 3 looks before scaling up the art. All three share the s
 - **Landing.** Falls of about 5.5 m or more (landing faster than 25 m/s) on hard ground stagger you for 0.3 s: no jumping, weak steering. Pressing S just before touching down (0.15 s) or landing on soft ground absorbs it. Jumping down a step never staggers.
 - **Pick-scrape instead of pick-catch.** The brief's pick-catch stuck the pickaxe in a wall to stop a fall. After Ruben's rule that rock is never climbed (D-029), the pickaxe can only drag along a soft or icy wall while the swing button is held: it slows a fall to 4 m/s and never holds or lifts you. Hard basalt cannot be scraped.
 - Floors do not bounce you: a landing is a landing (falls already cost height; bouncing off floors would read as "dumb", pillar 2).
+
+## D-035 The camera rig (16 Dec 2026, milestone 1.5)
+
+One render-only camera (`game/src/play/camera_rig.gd`) that reads the miner and never writes to the simulation:
+- A critically damped spring (2.6 Hz) that leads the target by the miner's smoothed speed, so it neither overshoots nor trails a long fall.
+- Look-ahead: 1.6 m up when standing or climbing (this is a climbing game), easing to 4.5 m down at full fall speed, up to 2.2 m ahead while running or swinging.
+- Scout look: hold Left Alt and the view eases up to 7 m toward the mouse and widens a little.
+- Dynamic zoom: widens to 0.84 at full speed, back to 1.0 when calm.
+- Kicks on ricochets and big landings: a short smooth wobble under a quarter metre that dies in well under two seconds. Never a flash, never a jitter.
+- The level's edges bound the camera's target, not the camera itself, so it eases up to an edge instead of hitting it. The miner never leaves the middle 75 % of the view except while gliding after a recall (the camera glides there instead of cutting: one continuous camera).
+- Every effect has a setting from 0 to 1 (look-ahead, zoom effects, shake) for the options menu. Tests replay the run at 30, 60 and 144 frames per second and fail on any lurch; the simulation is identical with every effect on or off.

@@ -20,6 +20,7 @@ var _prev_x := 0.0
 var _prev_y := 0.0
 var _miner: MinerView
 var _camera: Camera2D
+var _rig := CameraRig.new()
 var _dust: CPUParticles2D
 var _hooks: Array[HookView] = []
 var _rope_line: Line2D
@@ -62,6 +63,8 @@ func _ready() -> void:
 	_build_hud()
 	_apply_look(Look.default_id())
 	_respawn()
+	_rig.snap_to(Vector2(sim.x, sim.y))
+	_place_camera()
 	_read_dev_args()
 	Loc.language_changed.connect(func(_code: String) -> void: _refresh_text())
 	_refresh_text()
@@ -81,7 +84,7 @@ func _respawn() -> void:
 	_prev_x = sim.x
 	_prev_y = sim.y
 	if _camera != null:
-		_camera.position = _camera_target(_to_screen(sim.x, sim.y))
+		_rig.glide()
 
 
 func _process(delta: float) -> void:
@@ -113,7 +116,10 @@ func _process(delta: float) -> void:
 			elif sim.ev_strike == PlayerSim.STRIKE_ROCK:
 				_sparks.position = _to_screen(sim.ev_strike_x, sim.ev_strike_y)
 				_sparks.restart()
+			if sim.ev_staggered:
+				_rig.kick(sim.ev_land_speed)
 			if sim.ev_ricochet or sim.ev_deflected:
+				_rig.kick(sim.ev_impact_speed)
 				_miner.on_landed(sim.ev_impact_speed * 0.5)
 				_sparks.position = _to_screen(sim.x, sim.y + 0.8)
 				_sparks.restart()
@@ -167,8 +173,13 @@ func _draw_frame(delta: float) -> void:
 	var aim := sim.swing_aim if sim.swing_left > 0 else sim.aim
 	_miner.aim_angle = TAU * float(aim) / float(Sim.AIM_UNITS)
 	_miner.advance(delta, Units.to_m(absf(_miner.position.x - before)))
-	var target := _camera_target(_miner.position)
-	_camera.position = _camera.position.lerp(target, 1.0 - exp(-7.0 * delta))
+	var mouse := get_viewport().get_mouse_position()
+	var view := Vector2(Units.VIEW_W_PX, Units.VIEW_H_PX)
+	var scout_dir := (mouse - view * 0.5) / (view * 0.5)
+	scout_dir.y = -scout_dir.y
+	_rig.update(delta, Vector2(x, y), Vector2(sim.vx, sim.vy), sim.is_grounded(),
+		sim.mode == PlayerSim.Mode.HOOK, Input.is_action_pressed("scout") and not _frozen, scout_dir)
+	_place_camera()
 	var chest := _miner.position + Vector2(0, -Units.m(1.0))
 	for vein in _veins:
 		var away := Units.to_m((vein.position - chest).length())
@@ -186,8 +197,10 @@ func _draw_frame(delta: float) -> void:
 		label.modulate.a = lerpf(label.modulate.a, shown, 1.0 - exp(-6.0 * delta))
 
 
-func _camera_target(miner_px: Vector2) -> Vector2:
-	return miner_px + Vector2(0.0, -Units.m(2.2))
+func _place_camera() -> void:
+	var at := _rig.position + _rig.kick_offset()
+	_camera.position = _to_screen(at.x, at.y)
+	_camera.zoom = Vector2.ONE * _rig.zoom
 
 
 func _aim_units() -> int:
@@ -417,10 +430,8 @@ func _build_miner() -> void:
 func _build_camera() -> void:
 	_camera = Camera2D.new()
 	var bounds: Array = level.get("bounds", [0.0, 0.0, 40.0, 16.0])
-	_camera.limit_left = int(Units.m(float(bounds[0]) - 1.5))
-	_camera.limit_right = int(Units.m(float(bounds[2]) + 1.5))
-	_camera.limit_bottom = int(Units.m(1.4 - float(bounds[1])))
-	_camera.limit_top = int(-Units.m(float(bounds[3]) + 1.5))
+	_rig.set_bounds(Rect2(float(bounds[0]) - 1.5, float(bounds[1]) - 1.4,
+		float(bounds[2]) - float(bounds[0]) + 3.0, float(bounds[3]) - float(bounds[1]) + 2.9))
 	add_child(_camera)
 	_camera.make_current()
 
@@ -499,7 +510,8 @@ func _read_dev_args() -> void:
 				sim.place(float(parts[0]), float(parts[1]))
 				_prev_x = sim.x
 				_prev_y = sim.y
-				_camera.position = _camera_target(_to_screen(sim.x, sim.y))
+				_rig.snap_to(Vector2(sim.x, sim.y))
+				_place_camera()
 		elif arg.begins_with("--look="):
 			_apply_look(arg.trim_prefix("--look="))
 		elif arg == "--pg-lit":
@@ -525,7 +537,8 @@ func _read_dev_args() -> void:
 				sim.step(replay.records[i] & 0xFF, replay.records[i] >> 8)
 				_last_input = replay.records[i] & 0xFF
 			_frozen = true
-			_camera.position = _camera_target(_to_screen(sim.x, sim.y))
+			_rig.snap_to(Vector2(sim.x, sim.y))
+			_place_camera()
 
 
 static func _unshaded() -> CanvasItemMaterial:
