@@ -113,6 +113,18 @@ func _process(delta: float) -> void:
 			elif sim.ev_strike == PlayerSim.STRIKE_ROCK:
 				_sparks.position = _to_screen(sim.ev_strike_x, sim.ev_strike_y)
 				_sparks.restart()
+			if sim.ev_ricochet or sim.ev_deflected:
+				_miner.on_landed(sim.ev_impact_speed * 0.5)
+				_sparks.position = _to_screen(sim.x, sim.y + 0.8)
+				_sparks.restart()
+			if sim.ev_scrape and sim.step_count % 6 == 0:
+				_sparks.position = _to_screen(sim.x + sim.feel.half_width * sim.facing, sim.y + 1.3)
+				_sparks.restart()
+			if sim.ev_crumbled >= 0:
+				_rocks.set_box_visible(sim.ev_crumbled, false)
+				_puff()
+			if sim.ev_regrew >= 0:
+				_rocks.set_box_visible(sim.ev_regrew, true)
 	_draw_frame(delta)
 	_stats_timer -= delta
 	if _stats_timer <= 0.0:
@@ -145,6 +157,12 @@ func _draw_frame(delta: float) -> void:
 		_rope_line.points = PackedVector2Array([ring, grip])
 		_update_hint()
 	_touch_stones()
+	# A ledge about to crumble trembles (render only).
+	for b in sim.crumble_left.size():
+		if sim.crumble_left[b] > 0:
+			_rocks.shake_box(b, sin(float(sim.step_count) * 1.7) * 2.5)
+		elif sim.regrow_left[b] == 0 and sim.gone[b] == 0:
+			_rocks.shake_box(b, 0.0)
 	_miner.swing = sim.swing_progress()
 	var aim := sim.swing_aim if sim.swing_left > 0 else sim.aim
 	_miner.aim_angle = TAU * float(aim) / float(Sim.AIM_UNITS)

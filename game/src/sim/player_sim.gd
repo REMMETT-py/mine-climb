@@ -42,6 +42,14 @@ var regrab: int = 0           # steps until any hook can be caught again
 var last_hook: int = -1       # the hook just let go of: caught again only after landing
 var bucket: int = 0
 var veins_left := PackedInt32Array()   # hits still needed per vein; 0 = mined out
+var ground_box: int = -1      # the box under the feet, for its material
+var bounces: int = 0          # ricochets in the current fall
+var fall_top: float = 0.0     # highest point since leaving the ground or a hook
+var stagger: int = 0          # steps of stagger left after a hard landing
+var down_ago: int = 10000     # steps since S was last pressed (soft landing)
+var gone := PackedByteArray()          # per box: 1 while crumbled away
+var crumble_left := PackedInt32Array() # per box: steps until it falls, 0 = not crumbling
+var regrow_left := PackedInt32Array()  # per box: steps until it returns
 
 # --- things that happened during the last step (for sound, dust, tests) ---
 var ev_jumped: bool = false
@@ -57,6 +65,14 @@ var ev_vein: int = -1                # which vein was struck
 var ev_vein_broken: bool = false
 var ev_hooked: bool = false
 var ev_released: bool = false
+var ev_ricochet: bool = false
+var ev_deflected: bool = false
+var ev_impact_speed: float = 0.0
+var ev_scrape: bool = false
+var ev_soft_landed: bool = false
+var ev_staggered: bool = false
+var ev_crumbled: int = -1            # box that just fell away
+var ev_regrew: int = -1              # box that just came back
 
 # --- derived from feel once ---
 var _hw: float
@@ -72,6 +88,7 @@ var _buffer_steps: int
 var _swing_steps: int
 var _impact_left: int
 var _regrab_steps: int
+var _hit_box: int = -1
 
 
 func _init(p_feel: Feel, p_world: SimWorld) -> void:
@@ -91,6 +108,19 @@ func _init(p_feel: Feel, p_world: SimWorld) -> void:
 	_impact_left = _swing_steps - int(round(_swing_steps * feel.swing_impact))
 	_regrab_steps = Sim.steps(feel.hook_regrab_time)
 	reset_progress()
+	reset_world()
+
+
+## Puts every crumbled ledge back.
+func reset_world() -> void:
+	var n := world.box_count()
+	gone.resize(n)
+	gone.fill(0)
+	crumble_left.resize(n)
+	crumble_left.fill(0)
+	regrow_left.resize(n)
+	regrow_left.fill(0)
+	world.off = gone
 
 
 ## Puts every vein back and empties the bucket.
@@ -115,6 +145,11 @@ func place(px: float, py: float) -> void:
 	hook = -1
 	regrab = 0
 	last_hook = -1
+	ground_box = -1
+	bounces = 0
+	fall_top = py
+	stagger = 0
+	down_ago = 10000
 
 
 func is_grounded() -> bool:
@@ -142,7 +177,15 @@ func step(input: int, aim_units: int = 0) -> void:
 	ev_vein_broken = false
 	ev_hooked = false
 	ev_released = false
+	ev_ricochet = false
+	ev_deflected = false
+	ev_scrape = false
+	ev_soft_landed = false
+	ev_staggered = false
+	ev_crumbled = -1
+	ev_regrew = -1
 	step_count += 1
+	_step_crumbles()
 	aim = aim_units & (Sim.AIM_UNITS - 1)
 
 	var pressed := input & ~prev_input
@@ -150,6 +193,12 @@ func step(input: int, aim_units: int = 0) -> void:
 
 	if regrab > 0:
 		regrab -= 1
+	if stagger > 0:
+		stagger -= 1
+	if (pressed & Sim.IN_DOWN) != 0:
+		down_ago = 0
+	elif down_ago < 10000:
+		down_ago += 1
 	if swing_left > 0:
 		swing_left -= 1
 		if swing_left == _impact_left:
@@ -169,6 +218,8 @@ func step(input: int, aim_units: int = 0) -> void:
 			_release()
 		else:
 			_step_hook(input)
+			fall_top = y
+			bounces = 0
 			return
 
 	var dir := 0
@@ -186,10 +237,14 @@ func step(input: int, aim_units: int = 0) -> void:
 			_run_velocity(dir)
 			if dir != 0:
 				facing = dir
-		if buffer > 0:
+		if buffer > 0 and stagger == 0:
 			_jump()
 	else:
 		_air_velocity(dir)
+		if (input & Sim.IN_SWING) != 0 and vy < -feel.scrape_speed and _touching_scrape_wall():
+			# The pick drags along soft rock: it sheds speed, it never holds you up.
+			vy = Sim.approach(vy, -feel.scrape_speed, feel.scrape_decel * Sim.DT)
+			ev_scrape = true
 		if dir != 0:
 			facing = dir
 		if coyote > 0:
@@ -214,23 +269,37 @@ func step(input: int, aim_units: int = 0) -> void:
 		last_hook = -1
 	elif not down and regrab == 0:
 		_try_hook()
+	if mode == Mode.AIR:
+		fall_top = maxf(fall_top, y)
+	else:
+		fall_top = y
+		bounces = 0
 
 
 # ---------------------------------------------------------------- velocity
 
 func _run_velocity(dir: int) -> void:
 	var tx := world.ramp_info[ground * 3 + 1] if ground >= 0 else 1.0
-	var top := feel.run_speed * tx
+	var grip := 1.0
+	var slip := 1.0
+	var speed := 1.0
+	if ground == GROUND_BOX and ground_box >= 0:
+		grip = world.mat(ground_box, SimWorld.M_GRIP)
+		slip = world.mat(ground_box, SimWorld.M_SLIP)
+		speed = world.mat(ground_box, SimWorld.M_SPEED)
+	if stagger > 0:
+		grip *= feel.stagger_control
+	var top := feel.run_speed * tx * speed
 	if dir == 0:
-		vx = Sim.approach(vx, 0.0, _decel * Sim.DT)
+		vx = Sim.approach(vx, 0.0, _decel * slip * Sim.DT)
 		return
 	var target := top * dir
 	if vx * dir > top:
-		vx = Sim.approach(vx, target, feel.overspeed_decel * Sim.DT)   # keep momentum for a moment
+		vx = Sim.approach(vx, target, feel.overspeed_decel * slip * Sim.DT)   # keep momentum for a moment
 	elif vx * dir < 0.0:
-		vx = Sim.approach(vx, target, _decel * Sim.DT)                 # turning round
+		vx = Sim.approach(vx, target, _decel * slip * Sim.DT)                 # turning round
 	else:
-		vx = Sim.approach(vx, target, _accel * Sim.DT)
+		vx = Sim.approach(vx, target, _accel * grip * Sim.DT)
 
 
 func _air_velocity(dir: int) -> void:
@@ -297,14 +366,16 @@ func _move_grounded() -> void:
 	# Find what is under the feet now.
 	var best := -INF
 	var best_kind := GROUND_NONE
+	var best_box := -1
 	var i := 0
 	var n := world.boxes.size()
 	while i < n:
 		var top := world.boxes[i + 3]
-		if top <= y + SimWorld.EPS and top >= y - feel.ground_snap and top > best \
+		if world.off[i >> 2] == 0 and top <= y + SimWorld.EPS and top >= y - feel.ground_snap and top > best \
 				and x - _hw < world.boxes[i + 2] - SimWorld.EPS and x + _hw > world.boxes[i] + SimWorld.EPS:
 			best = top
 			best_kind = GROUND_BOX
+			best_box = i >> 2
 		i += 4
 	for r in world.ramp_count():
 		var s := world.ramp_support(r, x, _hw)
@@ -327,6 +398,8 @@ func _move_grounded() -> void:
 	y = best
 	vy = 0.0
 	ground = best_kind
+	ground_box = best_box if best_kind == GROUND_BOX else -1
+	_touch_crumble(ground_box)
 
 
 func _move_air() -> void:
@@ -340,6 +413,7 @@ func _move_air() -> void:
 		_rise(dy)
 	elif dy < 0.0:
 		if _fall(dy):
+			ground_box = _hit_box
 			_land(GROUND_BOX, impact)
 			return
 	# Sloped floors.
@@ -354,6 +428,7 @@ func _move_air() -> void:
 				var steep := absf(world.ramp_info[r * 3]) > feel.max_walk_slope
 				if steep or (prev_input & Sim.IN_DOWN) != 0:
 					vx = (vx * tx + vy * ty) * tx   # a fall turns into slide speed
+				ground_box = -1
 				_land(r, -into)
 				return
 
@@ -366,6 +441,78 @@ func _land(kind: int, speed: float) -> void:
 	can_cut_jump = false
 	ev_landed = true
 	ev_land_speed = speed
+	bounces = 0
+	var soft := ground_box >= 0 and world.mat(ground_box, SimWorld.M_SOFT) > 0.0
+	if speed >= feel.stagger_speed:
+		if soft or down_ago <= Sim.steps(feel.soft_land_window):
+			ev_soft_landed = true
+		else:
+			stagger = Sim.steps(feel.stagger_time)
+			ev_staggered = true
+	_touch_crumble(ground_box)
+
+
+## A crumbling ledge starts its countdown the first time it is stood on.
+func _touch_crumble(b: int) -> void:
+	if b < 0 or crumble_left[b] > 0 or regrow_left[b] > 0:
+		return
+	var seconds := world.mat(b, SimWorld.M_CRUMBLE)
+	if seconds > 0.0:
+		crumble_left[b] = maxi(1, Sim.steps(seconds))
+
+
+func _step_crumbles() -> void:
+	for b in crumble_left.size():
+		if crumble_left[b] > 0:
+			crumble_left[b] -= 1
+			if crumble_left[b] == 0:
+				gone[b] = 1
+				regrow_left[b] = maxi(1, Sim.steps(world.mat(b, SimWorld.M_REGROW)))
+				ev_crumbled = b
+		elif regrow_left[b] > 0:
+			regrow_left[b] -= 1
+			if regrow_left[b] == 0:
+				var o := b * 4
+				# Never grows back through the miner: waits until the space is clear.
+				if x - _hw < world.boxes[o + 2] and x + _hw > world.boxes[o] and y < world.boxes[o + 3] and y + _h > world.boxes[o + 1]:
+					regrow_left[b] = 1
+				else:
+					gone[b] = 0
+					ev_regrew = b
+	world.off = gone
+
+
+## What a wall does to a falling miner (D-034): stop, a soft deflection, or a
+## ricochet, by speed band and material. Only after a real fall, never from a
+## jump, at most max_bounces times, and it never adds upward speed.
+func _wall_hit(b: int) -> void:
+	var s := sqrt(vx * vx + vy * vy)
+	ev_impact_speed = s
+	if mode != Mode.AIR or vy >= 0.0 or fall_top - y < feel.fall_ricochet_drop \
+			or s < feel.wall_absorb_speed or bounces >= feel.max_bounces \
+			or world.mat(b, SimWorld.M_SOFT) > 0.0:
+		vx = 0.0
+		return
+	if s < feel.wall_deflect_speed or world.mat(b, SimWorld.M_HARD) <= 0.0:
+		vx = -vx * feel.wall_deflect_keep
+		ev_deflected = true
+		return
+	var e := clampf(feel.ricochet_min + feel.ricochet_gain * (s - feel.wall_deflect_speed), feel.ricochet_min, feel.ricochet_max)
+	vx = -vx * e
+	bounces += 1
+	ev_ricochet = true
+
+
+func _touching_scrape_wall() -> bool:
+	var i := 0
+	var n := world.boxes.size()
+	while i < n:
+		if world.off[i >> 2] == 0 and y < world.boxes[i + 3] and y + _h > world.boxes[i + 1] \
+				and world.mat(i >> 2, SimWorld.M_SCRAPE) > 0.0 \
+				and (absf(world.boxes[i] - (x + _hw)) < 0.03 or absf(world.boxes[i + 2] - (x - _hw)) < 0.03):
+			return true
+		i += 4
+	return false
 
 
 ## Horizontal move with a swept test, so thin walls are never skipped.
@@ -380,7 +527,7 @@ func _sweep_x(dx: float, grounded: bool) -> void:
 		var i := 0
 		var n := world.boxes.size()
 		while i < n:
-			if y < world.boxes[i + 3] - SimWorld.EPS and y + _h > world.boxes[i + 1] + SimWorld.EPS:
+			if world.off[i >> 2] == 0 and y < world.boxes[i + 3] - SimWorld.EPS and y + _h > world.boxes[i + 1] + SimWorld.EPS:
 				if remaining > 0.0:
 					var face := world.boxes[i] - _hw
 					if face >= x - SimWorld.EPS and face < limit:
@@ -405,7 +552,10 @@ func _sweep_x(dx: float, grounded: bool) -> void:
 			if not world.rect_hits_box(x - _hw + nudge, top, x + _hw + nudge, top + _h):
 				y = top
 				continue
-		vx = 0.0
+		if grounded:
+			vx = 0.0
+		else:
+			_wall_hit(hit >> 2)
 		return
 
 
@@ -419,7 +569,7 @@ func _rise(dy: float) -> void:
 		var n := world.boxes.size()
 		while i < n:
 			var bottom := world.boxes[i + 1]
-			if bottom >= head - SimWorld.EPS and bottom < limit \
+			if world.off[i >> 2] == 0 and bottom >= head - SimWorld.EPS and bottom < limit \
 					and x - _hw < world.boxes[i + 2] - SimWorld.EPS and x + _hw > world.boxes[i] + SimWorld.EPS:
 				limit = bottom
 				hit = i
@@ -455,10 +605,11 @@ func _fall(dy: float) -> bool:
 	var n := world.boxes.size()
 	while i < n:
 		var top := world.boxes[i + 3]
-		if top <= y + SimWorld.EPS and top > limit \
+		if world.off[i >> 2] == 0 and top <= y + SimWorld.EPS and top > limit \
 				and x - _hw < world.boxes[i + 2] - SimWorld.EPS and x + _hw > world.boxes[i] + SimWorld.EPS:
 			limit = top
 			landed = true
+			_hit_box = i >> 2
 		i += 4
 	y = limit
 	return landed
@@ -644,6 +795,14 @@ func copy_from(other: PlayerSim) -> void:
 	rope = other.rope
 	regrab = other.regrab
 	last_hook = other.last_hook
+	ground_box = other.ground_box
+	bounces = other.bounces
+	fall_top = other.fall_top
+	stagger = other.stagger
+	down_ago = other.down_ago
+	gone = other.gone.duplicate()
+	crumble_left = other.crumble_left.duplicate()
+	regrow_left = other.regrow_left.duplicate()
 	bucket = other.bucket
 	veins_left = other.veins_left.duplicate()
 
@@ -701,7 +860,10 @@ func snapshot() -> PackedFloat64Array:
 		x, y, vx, vy, mode, ground, facing, step_count, coyote, buffer,
 		1.0 if can_cut_jump else 0.0, prev_input, aim, swing_left, swing_aim,
 		bucket, hook, rope, regrab, last_hook,
+		ground_box, bounces, fall_top, stagger, down_ago,
 	])
+	for i in gone.size():
+		state.append(gone[i] + 2 * crumble_left[i] + 100000 * regrow_left[i])
 	for left in veins_left:
 		state.append(left)
 	return state

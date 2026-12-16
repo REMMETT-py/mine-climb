@@ -10,10 +10,33 @@ var _rects: Array[Rect2] = []          # every box, pixels, y down
 var _ramp_feet: Array[Vector3] = []    # x0, x1, y of each ramp's flat base
 var _flat: CanvasItemMaterial
 var _rng := RandomNumberGenerator.new()
+var _holders: Array[Node2D] = []       # one per box, so a crumbling ledge can vanish
+var _holder: Node2D = null
+var _world: SimWorld
+
+
+func _put(node: Node) -> void:
+	if _holder != null:
+		_holder.add_child(node)
+	else:
+		add_child(node)
+
+
+## Shows or hides box i (a crumbled ledge).
+func set_box_visible(i: int, shown: bool) -> void:
+	if i >= 0 and i < _holders.size():
+		_holders[i].visible = shown
+
+
+## Shakes a ledge that is about to give way (render only).
+func shake_box(i: int, amount: float) -> void:
+	if i >= 0 and i < _holders.size():
+		_holders[i].position = Vector2(amount, 0.0)
 
 
 func build(world: SimWorld, look: Look) -> void:
 	_look = look
+	_world = world
 	_rng.seed = 4207   # visual only, the same rock on every machine
 	_flat = CanvasItemMaterial.new()
 	_flat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
@@ -37,17 +60,24 @@ func build(world: SimWorld, look: Look) -> void:
 			_shadow(_corners(rect))
 		for ramp in ramps:
 			_shadow(ramp)
-	for rect in _rects:
-		_body(rect)
+	for i in _rects.size():
+		var holder := Node2D.new()
+		add_child(holder)
+		_holders.append(holder)
+		_holder = holder
+		_body(_rects[i])
+		_tint(_rects[i], world.box_mat[i])
+		_holder = null
 	for ramp in ramps:
 		var slope := Polygon2D.new()
 		slope.polygon = ramp
 		slope.color = look.rock_top.lerp(look.rock_deep, 0.35)
-		add_child(slope)
-	for rect in _rects:
-		_details(rect)
+		_put(slope)
 	for i in _rects.size():
+		_holder = _holders[i]
+		_details(_rects[i])
 		_edges(i)
+		_holder = null
 	for ramp in ramps:
 		_rim(ramp[0], ramp[1])
 
@@ -63,7 +93,7 @@ func _shadow(points: PackedVector2Array) -> void:
 	shade.color = Color(0.0, 0.0, 0.0, _look.shadow)
 	shade.material = _flat
 	shade.z_index = -1
-	add_child(shade)
+	_put(shade)
 
 
 ## Lighter near its own top, settling to the deep colour: a sense of mass.
@@ -74,12 +104,41 @@ func _body(rect: Rect2) -> void:
 	var upper := Polygon2D.new()
 	upper.polygon = _corners(Rect2(rect.position, Vector2(rect.size.x, fade)))
 	upper.vertex_colors = PackedColorArray([_look.rock_top, _look.rock_top, deep, deep])
-	add_child(upper)
+	_put(upper)
 	if rect.size.y > fade:
 		var lower := Polygon2D.new()
 		lower.polygon = _corners(Rect2(rect.position + Vector2(0, fade), rect.size - Vector2(0, fade)))
 		lower.color = _look.rock_deep
-		add_child(lower)
+		_put(lower)
+
+
+## Materials read at a glance: a wash of the material's colour over the rock,
+## strongest at the top where you stand (visual only, data/materials.json).
+func _tint(rect: Rect2, material: int) -> void:
+	var tint := LevelView.material_tint(material)
+	if tint.a <= 0.0:
+		return
+	var depth := minf(rect.size.y, 60.0)
+	var wash := Polygon2D.new()
+	wash.polygon = _corners(Rect2(rect.position, Vector2(rect.size.x, depth)))
+	var clear := Color(tint, 0.0)
+	wash.vertex_colors = PackedColorArray([tint, tint, clear, clear])
+	_put(wash)
+	var whole := Polygon2D.new()
+	whole.polygon = _corners(rect)
+	whole.color = Color(tint, tint.a * 0.35)
+	_put(whole)
+
+
+static var _tints: Array[Color] = []
+
+
+static func material_tint(material: int) -> Color:
+	if _tints.is_empty():
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(SimWorld.MATERIALS_PATH))
+		for name: String in parsed["order"]:
+			_tints.append(Color(str(parsed["materials"][name].get("tint", "#00000000"))))
+	return _tints[material] if material >= 0 and material < _tints.size() else Color(0, 0, 0, 0)
 
 
 func _details(rect: Rect2) -> void:
@@ -122,7 +181,7 @@ func _cracks(rect: Rect2) -> void:
 		else:
 			crack.width = 2.0
 			crack.default_color = Color(_look.rock_deep.darkened(0.35), 0.7)
-		add_child(crack)
+		_put(crack)
 
 
 ## Soft bands, as if the rock had been laid down slowly.
@@ -141,7 +200,7 @@ func _strata(rect: Rect2) -> void:
 		band.width = _rng.randf_range(3.0, 9.0)
 		band.default_color = Color(_look.detail_color, _look.detail_strength * _rng.randf_range(0.12, 0.3))
 		band.joint_mode = Line2D.LINE_JOINT_ROUND
-		add_child(band)
+		_put(band)
 		y += _rng.randf_range(46.0, 110.0)
 
 
@@ -161,7 +220,7 @@ func _facets(rect: Rect2) -> void:
 			Vector2(clampf(a + slant, rect.position.x, rect.end.x), rect.position.y + depth),
 		])
 		facet.color = Color(_look.detail_color, _look.detail_strength * _rng.randf_range(0.14, 0.3))
-		add_child(facet)
+		_put(facet)
 
 
 ## Rim, cap, sides and underside, each only where it faces open air.
@@ -229,7 +288,7 @@ func _cap(x0: float, x1: float, y: float, depth: float) -> void:
 	var strong := Color(_look.cap, 0.6)
 	var clear := Color(_look.cap, 0.0)
 	cap.vertex_colors = PackedColorArray([strong, strong, clear, clear])
-	add_child(cap)
+	_put(cap)
 
 
 func _rim(from: Vector2, to: Vector2) -> void:
@@ -249,5 +308,5 @@ func _line(from: Vector2, to: Vector2, color: Color, width: float, flat: bool) -
 	line.end_cap_mode = Line2D.LINE_CAP_ROUND
 	if flat:
 		line.material = _flat
-	add_child(line)
+	_put(line)
 	return line

@@ -9,10 +9,27 @@ extends RefCounted
 ##          needed, minerals given. Never solid, never required for progress.
 ##   hooks: red rings the pickaxe can catch, 4 numbers each: x, y, ring radius,
 ##          length of the chain hanging below it (how far the miner can descend).
+##   box_mat: each box's material, an index into the material table (D-034).
+##   off: per box, 1 while it has crumbled away. The simulation that owns the
+##        crumble timers writes this before every step; every query skips it.
 
 const EPS: float = 1e-9
 const VEIN_STRIDE: int = 5
 const HOOK_STRIDE: int = 4
+const MAT_STRIDE: int = 8
+# Offsets into a material record.
+const M_GRIP: int = 0
+const M_SLIP: int = 1
+const M_SPEED: int = 2
+const M_SOFT: int = 3
+const M_HARD: int = 4
+const M_SCRAPE: int = 5
+const M_CRUMBLE: int = 6
+const M_REGROW: int = 7
+const MATERIALS_PATH := "res://data/materials.json"
+
+static var _table := PackedFloat64Array()
+static var _names: PackedStringArray = []
 
 var boxes := PackedFloat64Array()
 var ramps := PackedFloat64Array()
@@ -20,11 +37,49 @@ var ramps := PackedFloat64Array()
 var ramp_info := PackedFloat64Array()
 var veins := PackedFloat64Array()
 var hooks := PackedFloat64Array()
+var box_mat := PackedInt32Array()
+var off := PackedByteArray()
 
 
-func add_box(x0: float, y0: float, x1: float, y1: float) -> void:
+## The material table, read once from data. Index 0 is the reference rock.
+static func materials() -> PackedFloat64Array:
+	if _table.is_empty():
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(MATERIALS_PATH))
+		var data: Dictionary = parsed if typeof(parsed) == TYPE_DICTIONARY else {}
+		for name: String in data.get("order", ["basalt"]):
+			var m: Dictionary = data.get("materials", {}).get(name, {})
+			_names.append(name)
+			_table.append_array(PackedFloat64Array([
+				float(m.get("grip", 1.0)), float(m.get("slip", 1.0)), float(m.get("speed", 1.0)),
+				1.0 if m.get("soft", false) else 0.0, 1.0 if m.get("hard", true) else 0.0,
+				1.0 if m.get("scrape", false) else 0.0,
+				float(m.get("crumble", 0.0)), float(m.get("regrow", 0.0)),
+			]))
+	return _table
+
+
+static func material_index(name: String) -> int:
+	materials()
+	var i := _names.find(name)
+	assert(i >= 0, "unknown material %s" % name)
+	return maxi(i, 0)
+
+
+static func material_name(index: int) -> String:
+	materials()
+	return _names[index] if index >= 0 and index < _names.size() else "basalt"
+
+
+## One property of the material of box i.
+func mat(i: int, field: int) -> float:
+	return materials()[box_mat[i] * MAT_STRIDE + field]
+
+
+func add_box(x0: float, y0: float, x1: float, y1: float, material: int = 0) -> void:
 	assert(x1 > x0 and y1 > y0, "box needs positive size")
 	boxes.append_array(PackedFloat64Array([x0, y0, x1, y1]))
+	box_mat.append(material)
+	off.append(0)
 
 
 func add_ramp(x0: float, y0: float, x1: float, y1: float) -> void:
@@ -60,6 +115,9 @@ func segment_hits_box(ax: float, ay: float, bx: float, by: float) -> float:
 	var i := 0
 	var n := boxes.size()
 	while i < n:
+		if off[i >> 2] != 0:
+			i += 4
+			continue
 		var t0 := 0.0
 		var t1 := 1.0
 		var hit := true
@@ -97,7 +155,7 @@ func rect_hits_box(ax0: float, ay0: float, ax1: float, ay1: float) -> bool:
 	var i := 0
 	var n := boxes.size()
 	while i < n:
-		if ax0 < boxes[i + 2] - EPS and ax1 > boxes[i] + EPS and ay0 < boxes[i + 3] - EPS and ay1 > boxes[i + 1] + EPS:
+		if off[i >> 2] == 0 and ax0 < boxes[i + 2] - EPS and ax1 > boxes[i] + EPS and ay0 < boxes[i + 3] - EPS and ay1 > boxes[i + 1] + EPS:
 			return true
 		i += 4
 	return false
@@ -121,7 +179,8 @@ func ramp_support(r: int, x: float, half_width: float) -> float:
 static func from_dict(data: Dictionary) -> SimWorld:
 	var world := SimWorld.new()
 	for b in data.get("boxes", []):
-		world.add_box(float(b[0]), float(b[1]), float(b[2]), float(b[3]))
+		var material := material_index(str(b[4])) if b.size() > 4 else 0
+		world.add_box(float(b[0]), float(b[1]), float(b[2]), float(b[3]), material)
 	for r in data.get("ramps", []):
 		world.add_ramp(float(r[0]), float(r[1]), float(r[2]), float(r[3]))
 	for h: Dictionary in data.get("hooks", []):

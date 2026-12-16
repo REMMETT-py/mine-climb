@@ -115,3 +115,7 @@ Translation keys `CODEX_C0703_TITLE` and `CODEX_C0703_BODY` in both languages; a
 ## game/data/beacons.json (D-032)
 
 `{version, beacons: {biome_key: {ornament, core_shape}}}`. Colours come from that biome's `palette` in `biomes.json` (`solid`, `rim`, `stone`, `glow`). `ornament` picks what the monument is built from; `core_shape` is one of `spire`, `hex`, `seed`, `drop`, `lantern`, `gear`. Visual only.
+
+## game/data/materials.json (D-034)
+
+`{version, order: [names], materials: {name: {grip, slip, speed, soft, hard, scrape, crumble, regrow, tint}}}`. The order gives each material its index; index 0 (`basalt`) is the default. In level data a box may carry a fifth element, the material name: `[x0, y0, x1, y1, "ash"]`. `tint` is visual only.

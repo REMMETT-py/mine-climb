@@ -2,6 +2,20 @@
 
 What exists, newest first. Written for a reader who was not here.
 
+## Phase 1, milestone 1.4: materials and falls (16 Dec 2026)
+
+**Built**
+- Seven materials (basalt, ash, wet rock, moss, ice, metal, crumbling ash) with their own grip, stopping, speed, softness and look.
+- Falls: walls stop, deflect or ricochet you by speed and material; big landings stagger unless absorbed; the pickaxe scrapes soft walls; crumbling ledges tremble, fall and grow back.
+- The test shaft's slide-jump landing is now a soft ash bed.
+
+**Proven automatically (88 tests)**
+- 2,000 seeded random falls: never more than 3 ricochets, never higher than the start, none from short drops, none from slow contacts.
+- Jumps into walls never bounce; moss never throws you; scraping never lifts you; copies stepped ahead never disturb crumbling ledges.
+
+**Not tested yet**
+- How a ricochet feels and reads on screen: it needs the camera work (1.5) and real fall shafts (biome 1).
+
 ## Smooth hook, checkpoint beacons, three looks (16 Dec 2026), build 0.1.4
 
 **You can play:** the same test shaft. Jump into the chain or the red ring and the pickaxe hooks it by itself, no click. The swing is slower and rounder, settles when left alone, and Space pushes off a little. The three rest points are now tall beacons that ignite when you reach them. Keys 1, 2 and 3 switch between three looks for the whole game.

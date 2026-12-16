@@ -75,6 +75,23 @@ func jump_cut_speed() -> float:
 	var first_step := jump_speed() * Sim.DT
 	return sqrt(2.0 * rise_gravity() * maxf(short_hop_height - first_step, 0.05))
 
+@export_group("Falls")
+## Fall physics (D-034). Bands are by speed at the moment of contact.
+@export var fall_ricochet_drop: float = 2.5   ## a wall can only throw you back after a fall this long: jumps into walls never bounce
+@export var wall_absorb_speed: float = 6.0    ## slower than this: you just stop against the wall
+@export var wall_deflect_speed: float = 14.0  ## up to this: a soft deflection
+@export var wall_deflect_keep: float = 0.2    ## share of sideways speed a soft deflection keeps
+@export var ricochet_min: float = 0.25        ## restitution of a fast fall off hard rock ...
+@export var ricochet_gain: float = 0.02       ## ... rising this much per m/s over the deflect speed ...
+@export var ricochet_max: float = 0.45        ## ... up to this cap
+@export var max_bounces: int = 3              ## after this many ricochets in one fall, walls only stop you
+@export var stagger_speed: float = 25.0       ## landing faster than this on hard ground staggers you (a fall of about 5.5 m or more; jumping down a step never does)
+@export var stagger_time: float = 0.3         ## no jumping and weak steering while staggered
+@export var stagger_control: float = 0.4
+@export var soft_land_window: float = 0.15    ## pressing S this soon before touching down cancels the stagger
+@export var scrape_speed: float = 4.0         ## dragging the pickaxe on a soft wall slows a fall to this ...
+@export var scrape_decel: float = 100.0       ## ... shedding speed this fast (more than gravity). It never holds you: no climbing
+
 @export_group("Hook")
 ## The pickaxe hooks a ring or a chain by itself when the hands come within reach
 ## in the air: no click, no aiming (D-031). Hold S to fall past without grabbing.
