@@ -8,17 +8,24 @@ from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parent
 CHECKS = [
-    "check_secrets.py",
-    "check_i18n.py",
+    ["check_secrets.py"],
+    ["check_i18n.py"],
+    ["build_plan.py", "--check"],   # generated data and docs are up to date
+    ["check_plan.py"],              # world, curriculum, variety, novelty, budgets
+    ["check_obstacles.py"],         # uniqueness registry
+    ["check_docs.py"],              # required docs exist, rulebook is short, bible unchanged
 ]
 
 
 def main() -> int:
     failed = []
-    for name in CHECKS:
-        print(f"\n=== {name}")
-        if subprocess.run([sys.executable, str(TOOLS / name)]).returncode != 0:
+    for name, *args in CHECKS:
+        print(f"\n=== {name} {' '.join(args)}".rstrip())
+        if subprocess.run([sys.executable, str(TOOLS / name), *args]).returncode != 0:
             failed.append(name)
+    print("\n=== validator self-tests")
+    if subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", str(TOOLS / "tests"), "-q"]).returncode != 0:
+        failed.append("validator self-tests")
     print("\n" + ("ALL CHECKS PASSED" if not failed else "FAILED: " + ", ".join(failed)))
     return 1 if failed else 0
 

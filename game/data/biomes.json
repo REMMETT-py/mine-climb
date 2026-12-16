@@ -1,0 +1,1470 @@
+{
+ "version": 1,
+ "unit": {
+  "px_per_m": 80,
+  "view_w_m": 24.0,
+  "view_h_m": 13.5
+ },
+ "total_height_m": 4050.0,
+ "total_expected_min": 945.0,
+ "total_obstacles_target": 1073,
+ "total_segments": 306,
+ "rim_y_m": 4050.0,
+ "language": {
+  "hook_ring": "#E23B2E",
+  "hook_ring_highlight": "#FF8A72",
+  "hazard_accent": "#FFD23F",
+  "hazard_motif": "dashed edge-light with a chevron, so the cue survives without colour",
+  "solid_rule": "every standable surface carries a rim-light on its top edge",
+  "background_rule": "backgrounds stay below the foreground in contrast and saturation"
+ },
+ "biomes": [
+  {
+   "id": "B01",
+   "index": 1,
+   "key": "hearth",
+   "name_en": "The Hearth",
+   "name_fr": "Le Foyer",
+   "title_card_en": "where the world keeps its warmth",
+   "title_card_fr": "là où le monde garde sa chaleur",
+   "y0_m": 0.0,
+   "y1_m": 150.0,
+   "height_m": 150,
+   "time_target_min": 30,
+   "obstacles_target": 50,
+   "segments": 14,
+   "first_segment": "B01-S01",
+   "last_segment": "B01-S14",
+   "difficulty_base": 5,
+   "fall_cost_max_m": 4,
+   "big_drop_max_m": 0,
+   "checkpoint_y_m": 89.5,
+   "blend_in_m": 0.0,
+   "blend_out_m": 9.38,
+   "blend_zone_above": [
+    140.62,
+    160.0
+   ],
+   "aim_assist_ring_radii": 0,
+   "detail_min": {
+    "far": 4,
+    "mid": 6,
+    "near": 5
+   },
+   "meaning": "The world's warm heart. You should have died here and did not. The cave is not hostile; it is very old and very large.",
+   "mood": "Safe, awed, hushed. Dark and lava-lit but calm and welcoming, never a final-boss look.",
+   "look": "Dark basalt in broad soft shapes. A calm lava glow far below and far away, never near the path. Slow ember motes. Heat shimmer at the edges.",
+   "story": "The landing. The snapped cable end, the bucket, the first heartglass thread. Halden's radio is dead.",
+   "signature": "Tutorial: run, momentum, the running jump, mantle, short hop, mouse-aimed pickaxe, mining, the first safe fall.",
+   "materials": [
+    {
+     "name": "dry basalt",
+     "behaviour": "high grip, no bounce; the reference surface"
+    },
+    {
+     "name": "ash bed",
+     "behaviour": "soft: absorbs any fall, slows running slightly"
+    }
+   ],
+   "palette": {
+    "far": "#1A0E12",
+    "mid": "#2A161A",
+    "near": "#3A2024",
+    "solid": "#4A2E30",
+    "rim": "#F0A060",
+    "glow": "#FF7A2E",
+    "fog": "#5A1E14",
+    "stone": "#E2552E"
+   },
+   "lighting": "Low warm ambient from below, lamp dominant. Lava light breathes slowly (the cave's breath).",
+   "sky": "Cave's breath: a slow geothermal glow pulse replaces the sun. Night only deepens the pulse.",
+   "weather": [
+    "clear"
+   ],
+   "weather_note": "No sky reaches here. Drifting embers stand in for weather.",
+   "particles": "ember motes, fine ash, heat shimmer",
+   "life": "none yet: only you",
+   "animation": "lava glow pulse, embers rising, slow rockfall dust",
+   "dressing": {
+    "far": "lava lake glow, basalt cliffs, distant falling sparks",
+    "mid": "cooled lava flows, basalt blocks, cracks with glow",
+    "near": "ash drifts, small stones, glowing fissures, your own cable"
+   },
+   "postfx": "soft bloom on glow, heat shimmer, warm vignette",
+   "ambience": "deep rumble, distant lava hiss, ticking of cooling rock",
+   "music": "Low drones, slow sub-pulses, distant metallic resonance, a fragile piano fragment of the Lou theme.",
+   "blend_to_next": "Glow recedes and cools; ash begins to dust the ledges; embers thin into falling ash."
+  },
+  {
+   "id": "B02",
+   "index": 2,
+   "key": "cinder",
+   "name_en": "Cinder Terraces",
+   "name_fr": "Terrasses de Cendre",
+   "title_card_en": "where the fire forgot itself",
+   "title_card_fr": "là où le feu s'est oublié",
+   "y0_m": 150.0,
+   "y1_m": 310.0,
+   "height_m": 160,
+   "time_target_min": 33,
+   "obstacles_target": 52,
+   "segments": 15,
+   "first_segment": "B02-S01",
+   "last_segment": "B02-S15",
+   "difficulty_base": 10,
+   "fall_cost_max_m": 6,
+   "big_drop_max_m": 0,
+   "checkpoint_y_m": 229.0,
+   "blend_in_m": 10.0,
+   "blend_out_m": 10.0,
+   "blend_zone_above": [
+    300.0,
+    320.62
+   ],
+   "aim_assist_ring_radii": 0,
+   "detail_min": {
+    "far": 4,
+    "mid": 6,
+    "near": 5
+   },
+   "meaning": "Cooling. What the fire left behind. The first place where falling costs something.",
+   "mood": "Calm, grey, a little melancholy. Soft and quiet underfoot.",
+   "look": "Terraces of packed ash and shelves of black obsidian. Muted greys with the last orange in the cracks. Obsidian mirrors the lamp.",
+   "story": "No one has ever stood here. The cave is still only geology.",
+   "signature": "Crumbling ash ledges, small ember updrafts, edge landings, slope slides.",
+   "materials": [
+    {
+     "name": "packed ash",
+     "behaviour": "crumbles a beat after loading, then re-forms"
+    },
+    {
+     "name": "obsidian",
+     "behaviour": "smooth: slides on slopes, narrow lips grip at the edge"
+    }
+   ],
+   "palette": {
+    "far": "#18141A",
+    "mid": "#26202A",
+    "near": "#34303A",
+    "solid": "#4A454E",
+    "rim": "#D9B48A",
+    "glow": "#E8743A",
+    "fog": "#3A3038",
+    "stone": "#8E7CA6"
+   },
+   "lighting": "Cool grey ambient with warm accents in fissures. Lamp reflections on obsidian.",
+   "sky": "Cave's breath, fainter. Night makes the fissure glow the main light.",
+   "weather": [
+    "clear",
+    "ashfall (light)"
+   ],
+   "weather_note": "Ashfall is this biome's snow: slow, soft, purely visual.",
+   "particles": "falling ash, occasional ember, dust puffs",
+   "life": "none",
+   "animation": "ash sifting from ledges, vents breathing, fissure glow",
+   "dressing": {
+    "far": "ash dunes, terraced cliffs, vent plumes",
+    "mid": "obsidian shards, slag heaps, fumaroles",
+    "near": "ash drifts, glassy pebbles, cracked crust, footprints that stay"
+   },
+   "postfx": "soft bloom, light film of drifting ash, cool vignette",
+   "ambience": "soft hiss of vents, ash sliding, muffled rumble from below",
+   "music": "Dry soft percussion like falling ash, glass pads, sparse plucks.",
+   "blend_to_next": "Ash thins to bare rock; the rock begins to stand in six-sided columns; grey turns slate blue."
+  },
+  {
+   "id": "B03",
+   "index": 3,
+   "key": "basalt",
+   "name_en": "Basalt Colonnades",
+   "name_fr": "Colonnades de Basalte",
+   "title_card_en": "where the stone learned to count",
+   "title_card_fr": "là où la pierre apprit à compter",
+   "y0_m": 310.0,
+   "y1_m": 480.0,
+   "height_m": 170,
+   "time_target_min": 35,
+   "obstacles_target": 53,
+   "segments": 15,
+   "first_segment": "B03-S01",
+   "last_segment": "B03-S15",
+   "difficulty_base": 16,
+   "fall_cost_max_m": 8,
+   "big_drop_max_m": 0,
+   "checkpoint_y_m": 395.75,
+   "blend_in_m": 10.62,
+   "blend_out_m": 10.62,
+   "blend_zone_above": [
+    469.38,
+    490.94
+   ],
+   "aim_assist_ring_radii": 2.2,
+   "detail_min": {
+    "far": 4,
+    "mid": 6,
+    "near": 5
+   },
+   "meaning": "Order and geometry. The world before life, exact and patient. The first hook: you are not only walking any more.",
+   "mood": "Steady, clear, a little grand. The pleasure of precision.",
+   "look": "Hexagonal columns in ranks and stairs, like an organ or a ruined temple nobody built. Slate blues with bright edges.",
+   "story": "Still no human trace, except the red rings. Someone bolted them here. Who?",
+   "signature": "Precise stepping, stair rhythm, slow moving columns. Hook Wave 1: one huge safe ring, then the release.",
+   "materials": [
+    {
+     "name": "columnar basalt",
+     "behaviour": "high grip, crisp edges, exact heights"
+    },
+    {
+     "name": "tilted column face",
+     "behaviour": "slides when steep"
+    }
+   ],
+   "palette": {
+    "far": "#10141C",
+    "mid": "#1A2230",
+    "near": "#263244",
+    "solid": "#34425A",
+    "rim": "#A8C4E0",
+    "glow": "#5C8FD6",
+    "fog": "#1C2838",
+    "stone": "#5B7FA8"
+   },
+   "lighting": "Cool ambient, hard-edged rim light, long shadows of columns from the lamp.",
+   "sky": "Cave's breath, cold and slow. A single far shaft of light crosses the great hall by day.",
+   "weather": [
+    "clear",
+    "drizzle"
+   ],
+   "weather_note": "Rare seep from far above: single drops, long apart.",
+   "particles": "slow dust in the lamp beam, single water drops",
+   "life": "none",
+   "animation": "columns rising and sinking, dust settling",
+   "dressing": {
+    "far": "colonnade halls, fallen pillars, the far shaft of light",
+    "mid": "stepped columns, broken hexagons, the first ring bolts",
+    "near": "hexagonal paving, chips, old bolt holes"
+   },
+   "postfx": "crisp contrast, faint depth blur on far columns",
+   "ambience": "long reverberant quiet, stone settling, far water",
+   "music": "Geometric marimba and pizzicato, steady and ordered.",
+   "blend_to_next": "Moss takes the seams between columns; edges soften; blue warms toward green."
+  },
+  {
+   "id": "B04",
+   "index": 4,
+   "key": "mossbed",
+   "name_en": "Mossbed Hollows",
+   "name_fr": "Creux de Mousse",
+   "title_card_en": "where life came back",
+   "title_card_fr": "là où la vie est revenue",
+   "y0_m": 480.0,
+   "y1_m": 655.0,
+   "height_m": 175,
+   "time_target_min": 38,
+   "obstacles_target": 54,
+   "segments": 15,
+   "first_segment": "B04-S01",
+   "last_segment": "B04-S15",
+   "difficulty_base": 21,
+   "fall_cost_max_m": 10,
+   "big_drop_max_m": 0,
+   "checkpoint_y_m": 567.75,
+   "blend_in_m": 10.94,
+   "blend_out_m": 10.94,
+   "blend_zone_above": [
+    644.06,
+    666.56
+   ],
+   "aim_assist_ring_radii": 2.0,
+   "detail_min": {
+    "far": 5,
+    "mid": 8,
+    "near": 7
+   },
+   "meaning": "Life returns, fed by the heat below. And the first sign of people: you are not the first to climb.",
+   "mood": "Soft, warm, humid. Relief.",
+   "look": "Geothermal moss in deep cushions, hanging roots, warm springs steaming. Greens with a soft inner glow.",
+   "story": "The Calloway party, 1913: a rope camp, a tin box. Their words: 'light that rises'.",
+   "signature": "Grip versus slick, wall-cling and wall-jump, the wall scrape. Hook Wave 2: chains to climb, the pump-swing.",
+   "materials": [
+    {
+     "name": "moss",
+     "behaviour": "very high grip, absorbs falls, clingable walls"
+    },
+    {
+     "name": "wet rock",
+     "behaviour": "slick: long stopping distance"
+    },
+    {
+     "name": "hemp rope",
+     "behaviour": "climbable with W/S"
+    }
+   ],
+   "palette": {
+    "far": "#0E1A14",
+    "mid": "#16281C",
+    "near": "#203A28",
+    "solid": "#2E4A34",
+    "rim": "#B8E08A",
+    "glow": "#7FD46A",
+    "fog": "#1E3A2A",
+    "stone": "#2F8F4E"
+   },
+   "lighting": "Green-gold ambient, soft glow from moss, steam catching the lamp.",
+   "sky": "Cave's breath, warm. By night the moss glow strengthens.",
+   "weather": [
+    "clear",
+    "drizzle"
+   ],
+   "weather_note": "Warm drizzle from condensation on the roof.",
+   "particles": "drifting seeds, steam wisps, water droplets",
+   "life": "glow-moths, small beetles, pale ferns uncurling",
+   "animation": "swaying moss and roots, steam, dripping",
+   "dressing": {
+    "far": "hanging gardens, root curtains, steam columns",
+    "mid": "moss boulders, ferns, the Calloway rope and pegs",
+    "near": "moss cushions, tiny flowers, droplets, a tin mug"
+   },
+   "postfx": "soft bloom, humid haze, gentle green grade",
+   "ambience": "dripping, soft steam, moth wings, a hush like a greenhouse",
+   "music": "Warm cello and soft woodwinds, breathing pads.",
+   "blend_to_next": "Moss gives way to pale fungus; green cools to teal; spores begin to drift."
+  },
+  {
+   "id": "B05",
+   "index": 5,
+   "key": "fungal",
+   "name_en": "Fungal Gardens",
+   "name_fr": "Jardins Fongiques",
+   "title_card_en": "where the dark grew its own stars",
+   "title_card_fr": "là où l'obscurité fit pousser ses étoiles",
+   "y0_m": 655.0,
+   "y1_m": 840.0,
+   "height_m": 185,
+   "time_target_min": 41,
+   "obstacles_target": 55,
+   "segments": 16,
+   "first_segment": "B05-S01",
+   "last_segment": "B05-S16",
+   "difficulty_base": 26,
+   "fall_cost_max_m": 12,
+   "big_drop_max_m": 0,
+   "checkpoint_y_m": 752.75,
+   "blend_in_m": 11.56,
+   "blend_out_m": 11.56,
+   "blend_zone_above": [
+    828.44,
+    852.19
+   ],
+   "aim_assist_ring_radii": 1.8,
+   "detail_min": {
+    "far": 6,
+    "mid": 9,
+    "near": 8
+   },
+   "meaning": "Wonder. Life that never needed the sun. Play.",
+   "mood": "Warm, strange, delighted.",
+   "look": "Bioluminescent caps from thumb-sized to tower-sized, gills like vaulting, slow clouds of lit spores. Teal and soft violet.",
+   "story": "Calloway's botanist pressed specimens here and wrote that she did not want to leave.",
+   "signature": "Bounce caps, spore drift, momentum stacking. Hook Wave 3: rings that sway.",
+   "materials": [
+    {
+     "name": "fungal cap",
+     "behaviour": "bounces: fixed height, higher with Space held"
+    },
+    {
+     "name": "stalk",
+     "behaviour": "soft clingable wall"
+    },
+    {
+     "name": "spore cloud",
+     "behaviour": "gentle sideways push in air"
+    }
+   ],
+   "palette": {
+    "far": "#0C1620",
+    "mid": "#122434",
+    "near": "#1A3444",
+    "solid": "#264658",
+    "rim": "#8EF0E0",
+    "glow": "#3FE0C8",
+    "fog": "#143040",
+    "stone": "#2FC7B8"
+   },
+   "lighting": "Dark ambient lit almost entirely by the fungi themselves; the lamp warms what is near.",
+   "sky": "Cave's breath. Night doubles the bioluminescence.",
+   "weather": [
+    "clear",
+    "spore fall",
+    "drizzle"
+   ],
+   "weather_note": "Spore fall is this biome's snow: glowing, slow, visual only.",
+   "particles": "lit spores, pollen-like motes, soft glints",
+   "life": "fungal critters that scuttle from the lamp, light-jellies",
+   "animation": "caps breathing, gills pulsing, spores drifting",
+   "dressing": {
+    "far": "giant caps, light-threads in the rock, drifting jellies",
+    "mid": "cap clusters, stalks, gill ceilings",
+    "near": "tiny caps, puffballs, glowing moss, a pressed flower"
+   },
+   "postfx": "bloom on bioluminescence, soft depth blur, teal grade",
+   "ambience": "soft puffs, a low organic hum, tiny chimes of spores",
+   "music": "Playful glassy bells, kalimba, whole-tone colour.",
+   "blend_to_next": "Caps shrink and pale; limestone shows through; the glow gives way to wet shine."
+  },
+  {
+   "id": "B06",
+   "index": 6,
+   "key": "drip",
+   "name_en": "Drip Caverns",
+   "name_fr": "Cavernes des Gouttes",
+   "title_card_en": "where time falls one drop at a time",
+   "title_card_fr": "là où le temps tombe goutte à goutte",
+   "y0_m": 840.0,
+   "y1_m": 1035.0,
+   "height_m": 195,
+   "time_target_min": 43,
+   "obstacles_target": 56,
+   "segments": 16,
+   "first_segment": "B06-S01",
+   "last_segment": "B06-S16",
+   "difficulty_base": 31,
+   "fall_cost_max_m": 15,
+   "big_drop_max_m": 0,
+   "checkpoint_y_m": 942.0,
+   "blend_in_m": 12.19,
+   "blend_out_m": 12.19,
+   "blend_zone_above": [
+    1022.81,
+    1047.81
+   ],
+   "aim_assist_ring_radii": 1.65,
+   "detail_min": {
+    "far": 5,
+    "mid": 8,
+    "near": 6
+   },
+   "meaning": "Slow time. Stone made by water over ages. Patience, and the first long way down.",
+   "mood": "Still, resonant, unhurried.",
+   "look": "Pale limestone, stalactites and flowstone like frozen waterfalls, everything wet and bright in the lamp.",
+   "story": "The 1913 lantern line still hangs across the great chamber. A journal page beneath the last lantern.",
+   "signature": "Slick momentum, telegraphed drips, pick-catch, reading ricochet walls. Swing-to-swing transfers.",
+   "materials": [
+    {
+     "name": "wet limestone",
+     "behaviour": "slick: keeps momentum"
+    },
+    {
+     "name": "clay bank",
+     "behaviour": "soft: absorbs falls, takes a pick-catch"
+    },
+    {
+     "name": "flowstone rib",
+     "behaviour": "hard and glossy: ricochets a fast fall"
+    }
+   ],
+   "palette": {
+    "far": "#1A1814",
+    "mid": "#2A2620",
+    "near": "#3C3830",
+    "solid": "#565044",
+    "rim": "#F0E2B8",
+    "glow": "#E8C26A",
+    "fog": "#2C2A24",
+    "stone": "#D9B84A"
+   },
+   "lighting": "Neutral ambient with warm lamp highlights on every wet surface. Faint light threads.",
+   "sky": "A faint tinted ambient follows the day; by night the wet stone holds only the lamp.",
+   "weather": [
+    "clear",
+    "drizzle",
+    "rain"
+   ],
+   "weather_note": "Seepage from the roof. Authored drips are gameplay; weather rain is not, and looks different (fine, grey, everywhere).",
+   "particles": "drips, ripples, mist near pools",
+   "life": "blind white crickets, a few bats far off",
+   "animation": "drops gathering and falling, slow ripples, lantern sway",
+   "dressing": {
+    "far": "stalactite forests, the lantern line, great columns",
+    "mid": "flowstone, draperies, rimstone pools",
+    "near": "soda straws, cave pearls, wet sheen, a brass lantern"
+   },
+   "postfx": "specular wet sheen, long soft reverb in the picture: gentle bloom and depth fog",
+   "ambience": "drips at many distances, each a different pitch; a long cathedral echo",
+   "music": "Sparse piano drops whose tempo follows the drips, deep reverb.",
+   "blend_to_next": "Pools join into standing water; the floor floods; pale gold cools to sea green."
+  },
+  {
+   "id": "B07",
+   "index": 7,
+   "key": "flooded",
+   "name_en": "Flooded Galleries",
+   "name_fr": "Galeries Englouties",
+   "title_card_en": "where the old sea still sleeps",
+   "title_card_fr": "là où dort encore la mer ancienne",
+   "y0_m": 1035.0,
+   "y1_m": 1240.0,
+   "height_m": 205,
+   "time_target_min": 46,
+   "obstacles_target": 57,
+   "segments": 16,
+   "first_segment": "B07-S01",
+   "last_segment": "B07-S16",
+   "difficulty_base": 37,
+   "fall_cost_max_m": 20,
+   "big_drop_max_m": 35,
+   "checkpoint_y_m": 1143.5,
+   "blend_in_m": 12.81,
+   "blend_out_m": 12.81,
+   "blend_zone_above": [
+    1227.19,
+    1253.12
+   ],
+   "aim_assist_ring_radii": 1.5,
+   "detail_min": {
+    "far": 5,
+    "mid": 8,
+    "near": 6
+   },
+   "meaning": "The old sea. Calm depth. Water as a friend: it catches you.",
+   "mood": "Calm, weightless, blue. Never a death trap.",
+   "look": "Drowned arches and galleries, water clear enough to see the floor, reflections and caustics on every wall.",
+   "story": "A Calloway camp on a beach of pale sand, the meal still laid out. They went on from here, or back.",
+   "signature": "Swimming and buoyancy, dive and breach, current riding. Hook Wave 4: underwater hooks, hooks in currents.",
+   "materials": [
+    {
+     "name": "water",
+     "behaviour": "buoyant, no air limit, always safe"
+    },
+    {
+     "name": "current",
+     "behaviour": "carries the player along a visible path"
+    },
+    {
+     "name": "wet shelf",
+     "behaviour": "slick on exit"
+    }
+   ],
+   "palette": {
+    "far": "#081820",
+    "mid": "#0E2A34",
+    "near": "#164048",
+    "solid": "#235560",
+    "rim": "#A0E8E0",
+    "glow": "#4FC3C8",
+    "fog": "#0E3038",
+    "stone": "#3BAA8C"
+   },
+   "lighting": "Blue-green ambient, caustics on walls and ceiling, lamp light scattering in the water.",
+   "sky": "Faint shafts through ceiling holes: sun by day, moon by night, both visible in the water.",
+   "weather": [
+    "clear",
+    "drizzle",
+    "rain",
+    "storm"
+   ],
+   "weather_note": "Heavy rain through ceiling holes, with rings on the water. Thunder is far and muffled.",
+   "particles": "silt, bubbles, rain rings, mist",
+   "life": "pale fish, glowing shrimp, a slow eel far below",
+   "animation": "water surface, caustics, weed swaying, drips into pools",
+   "dressing": {
+    "far": "drowned halls, light shafts in water, far waterfalls",
+    "mid": "sunken arches, weed beds, Kestrel oil drums",
+    "near": "shells, sand ripples, bubbles, a tin plate on the sand"
+   },
+   "postfx": "caustics, underwater muffling and tint, reflection of the lamp",
+   "ambience": "water lapping, distant falls, everything muffled below the surface",
+   "music": "Muffled choir, slow harp arpeggios, very long reverb.",
+   "blend_to_next": "Water drains through crystal-lined fissures; glints of colour multiply; blue shifts to violet."
+  },
+  {
+   "id": "B08",
+   "index": 8,
+   "key": "crystal",
+   "name_en": "Crystal Geodes",
+   "name_fr": "Géodes de Cristal",
+   "title_card_en": "where the light is kept",
+   "title_card_fr": "là où la lumière est gardée",
+   "y0_m": 1240.0,
+   "y1_m": 1450.0,
+   "height_m": 210,
+   "time_target_min": 49,
+   "obstacles_target": 58,
+   "segments": 17,
+   "first_segment": "B08-S01",
+   "last_segment": "B08-S17",
+   "difficulty_base": 42,
+   "fall_cost_max_m": 25,
+   "big_drop_max_m": 0,
+   "checkpoint_y_m": 1357.0,
+   "blend_in_m": 13.12,
+   "blend_out_m": 13.12,
+   "blend_zone_above": [
+    1436.88,
+    1463.75
+   ],
+   "aim_assist_ring_radii": 1.4,
+   "detail_min": {
+    "far": 6,
+    "mid": 9,
+    "near": 7
+   },
+   "meaning": "Beauty and resonance. Light and sound become things you can stand on.",
+   "mood": "Luminous, delicate, musical.",
+   "look": "The inside of vast geodes. Refractive crystal, light beams crossing the dark, rose and violet with white points.",
+   "story": "Heartglass grows thickest here. The first Kestrel rail appears at the top: someone came to mine this.",
+   "signature": "Lamp-triggered platforms, resonance platforms, redirected light beams. Shatter hooks.",
+   "materials": [
+    {
+     "name": "quartz",
+     "behaviour": "high grip, hard: ricochets"
+    },
+    {
+     "name": "dormant crystal",
+     "behaviour": "solid only while lit by lamp or beam"
+    },
+    {
+     "name": "resonant crystal",
+     "behaviour": "solid while its note sustains"
+    }
+   ],
+   "palette": {
+    "far": "#140E22",
+    "mid": "#20163A",
+    "near": "#2E2050",
+    "solid": "#40306A",
+    "rim": "#F0C8FF",
+    "glow": "#C77DFF",
+    "fog": "#241848",
+    "stone": "#D98AD6"
+   },
+   "lighting": "Dark ambient crossed by coloured beams; crystals cast coloured light; the lamp refracts.",
+   "sky": "Shafts from cracks above feed the beams: golden by day, silver by night, never required for a puzzle.",
+   "weather": [
+    "clear",
+    "drizzle"
+   ],
+   "weather_note": "Occasional fine seep that sparkles in the beams.",
+   "particles": "glints, dust in beams, crystal chips",
+   "life": "none: only light",
+   "animation": "shimmer, slow beam drift, crystals humming faintly",
+   "dressing": {
+    "far": "geode vaults, crossing beams, giant crystal clusters",
+    "mid": "crystal columns, prisms, mirror faces",
+    "near": "small clusters, chips, heartglass veins, a rusted rail end"
+   },
+   "postfx": "light shafts and god-rays, bloom, gentle chromatic sparkle (no flashing)",
+   "ambience": "glass harmonics, faint ringing that answers your footsteps",
+   "music": "Glass harmonica and crystalline harmonics, resonant.",
+   "blend_to_next": "Crystal gives way to shored-up rock; timber and rail appear; violet warms to lantern amber."
+  },
+  {
+   "id": "B09",
+   "index": 9,
+   "key": "workings",
+   "name_en": "The Old Workings",
+   "name_fr": "Les Vieux Chantiers",
+   "title_card_en": "where others stopped",
+   "title_card_fr": "là où d'autres se sont arrêtés",
+   "y0_m": 1450.0,
+   "y1_m": 1670.0,
+   "height_m": 220,
+   "time_target_min": 51,
+   "obstacles_target": 59,
+   "segments": 17,
+   "first_segment": "B09-S01",
+   "last_segment": "B09-S17",
+   "difficulty_base": 47,
+   "fall_cost_max_m": 30,
+   "big_drop_max_m": 50,
+   "checkpoint_y_m": 1574.0,
+   "blend_in_m": 13.75,
+   "blend_out_m": 13.75,
+   "blend_zone_above": [
+    1656.25,
+    1684.38
+   ],
+   "aim_assist_ring_radii": 1.3,
+   "detail_min": {
+    "far": 6,
+    "mid": 10,
+    "near": 8
+   },
+   "meaning": "Humans were here before. Ambition, labour, and leaving in a hurry. The heart of the story.",
+   "mood": "Weary, intimate, haunted without horror.",
+   "look": "Ruined scaffolds, rails, ore carts, winches, lanterns, bunk rooms. Warm amber on old wood and rust.",
+   "story": "Station Kestrel, 1974. Tapes, a mess room, a sealed level. And the file that links then to now: the cables.",
+   "signature": "Collapsing timber, winches and counterweights, cart riding. Crumbling hooks.",
+   "materials": [
+    {
+     "name": "old timber",
+     "behaviour": "creaks, then collapses for good"
+    },
+    {
+     "name": "iron rail",
+     "behaviour": "carts roll, feet slide a little"
+    },
+    {
+     "name": "packed spoil",
+     "behaviour": "soft: absorbs falls"
+    }
+   ],
+   "palette": {
+    "far": "#16120E",
+    "mid": "#241C14",
+    "near": "#36281C",
+    "solid": "#4E3A28",
+    "rim": "#F2C078",
+    "glow": "#F0A040",
+    "fog": "#2A2018",
+    "stone": "#E8A23C"
+   },
+   "lighting": "Pools of lantern amber in deep brown dark. Dust in every beam.",
+   "sky": "Faint shafts down the old hoist shaft. Night leaves only the lanterns you light.",
+   "weather": [
+    "clear",
+    "drizzle",
+    "rain"
+   ],
+   "weather_note": "Rain down the hoist shaft, pattering on tin roofs.",
+   "particles": "dust, sawdust, rust flakes, moths at lanterns",
+   "life": "moths, a rat or two, bats in the roof",
+   "animation": "lanterns swinging, timber creaking, chains swaying, a loose sheet of tin",
+   "dressing": {
+    "far": "scaffold towers, hoist shafts, rail bridges",
+    "mid": "carts, winches, bunk rooms, lockers, signs",
+    "near": "tools set down mid-task, mugs, tally marks, carved names, a child's mitten"
+   },
+   "postfx": "warm grade, dust shafts, soft vignette, light film grain",
+   "ambience": "creaking timber, dripping, a tape recorder's hiss, wind in the shaft",
+   "music": "Weary strings, detuned upright piano, tape hiss for the 1974 layer.",
+   "blend_to_next": "Timber gives way to riveted iron; the knocking of a machine grows; amber burns to rust orange."
+  },
+  {
+   "id": "B10",
+   "index": 10,
+   "key": "engines",
+   "name_en": "Rust Engines",
+   "name_fr": "Machines de Rouille",
+   "title_card_en": "where the work never ended",
+   "title_card_fr": "là où le travail n'a jamais cessé",
+   "y0_m": 1670.0,
+   "y1_m": 1900.0,
+   "height_m": 230,
+   "time_target_min": 54,
+   "obstacles_target": 60,
+   "segments": 17,
+   "first_segment": "B10-S01",
+   "last_segment": "B10-S17",
+   "difficulty_base": 53,
+   "fall_cost_max_m": 30,
+   "big_drop_max_m": 0,
+   "checkpoint_y_m": 1797.25,
+   "blend_in_m": 14.38,
+   "blend_out_m": 14.38,
+   "blend_zone_above": [
+    1885.62,
+    1915.0
+   ],
+   "aim_assist_ring_radii": 1.2,
+   "detail_min": {
+    "far": 6,
+    "mid": 10,
+    "near": 8
+   },
+   "meaning": "Machines and rhythm. What people build outlasts why they built it.",
+   "mood": "Driving, hypnotic, strangely cheerful.",
+   "look": "Gears as big as houses, pistons, belts, steam. Kestrel's ore plant, still running on geothermal steam with nobody to stop it.",
+   "story": "The plant was built to process heartglass. The gauges show what Kestrel found out about it.",
+   "signature": "Rhythm timing, conveyor momentum, piston launches, bounce buffering. Hooks on moving gears.",
+   "materials": [
+    {
+     "name": "iron plate",
+     "behaviour": "hard: ricochets; good grip when dry"
+    },
+    {
+     "name": "conveyor belt",
+     "behaviour": "adds or removes speed"
+    },
+    {
+     "name": "oily plate",
+     "behaviour": "slick"
+    }
+   ],
+   "palette": {
+    "far": "#180E0A",
+    "mid": "#2A1810",
+    "near": "#40241A",
+    "solid": "#5A3424",
+    "rim": "#F09A5A",
+    "glow": "#E8642A",
+    "fog": "#301810",
+    "stone": "#C8562A"
+   },
+   "lighting": "Furnace orange through grilles, cool steam, moving shadows of machinery.",
+   "sky": "Almost none. A slot of sky far up the flue shows day or night.",
+   "weather": [
+    "clear",
+    "steam haze"
+   ],
+   "weather_note": "Steam haze is this biome's drizzle. Visual only; authored vents are separate objects.",
+   "particles": "steam, sparks (soft, never flashing), oil drips, rust dust",
+   "life": "none: the machines are the life",
+   "animation": "everything turns: gears, belts, pistons, governor balls, gauges",
+   "dressing": {
+    "far": "gear walls, flywheels, steam stacks",
+    "mid": "pistons, belts, pipe runs, catwalks",
+    "near": "rivets, gauges, valve wheels, oil cans, a foreman's chalk marks"
+   },
+   "postfx": "warm grade, steam depth fog, subtle heat shimmer at vents",
+   "ambience": "a strict mechanical beat the music locks to, hiss, clank, chain rattle",
+   "music": "Metallic percussion, mechanical groove, industrial loops.",
+   "blend_to_next": "Machines thin out and fall silent; lights end; orange drains to black."
+  },
+  {
+   "id": "B11",
+   "index": 11,
+   "key": "quiet",
+   "name_en": "The Quiet Dark",
+   "name_fr": "Le Noir Silencieux",
+   "title_card_en": "where you are alone",
+   "title_card_fr": "là où tu es seul",
+   "y0_m": 1900.0,
+   "y1_m": 2140.0,
+   "height_m": 240,
+   "time_target_min": 56,
+   "obstacles_target": 61,
+   "segments": 17,
+   "first_segment": "B11-S01",
+   "last_segment": "B11-S17",
+   "difficulty_base": 58,
+   "fall_cost_max_m": 35,
+   "big_drop_max_m": 0,
+   "checkpoint_y_m": 2033.5,
+   "blend_in_m": 15.0,
+   "blend_out_m": 15.0,
+   "blend_zone_above": [
+    2125.0,
+    2155.31
+   ],
+   "aim_assist_ring_radii": 1.15,
+   "detail_min": {
+    "far": 2,
+    "mid": 4,
+    "near": 3
+   },
+   "meaning": "Solitude. Nothing built, nothing grown. Only you, the thread of light, and the next step.",
+   "mood": "Silent, close, tender. Loneliness, not fear.",
+   "look": "Near-black. Terrain drawn in brief sonar outlines, heartglass threads, and the small circle of the lamp.",
+   "story": "The Meridian survey team came down this far last year. A marker. A tent. Two sleeping bags used, of three.",
+   "signature": "Light threads, sonar ping, lamp-dim navigation. Chime-cued hooks hidden in the dark.",
+   "materials": [
+    {
+     "name": "dark rock",
+     "behaviour": "normal grip; visible only by lamp, ping or thread"
+    },
+    {
+     "name": "soft silt",
+     "behaviour": "absorbs falls"
+    }
+   ],
+   "palette": {
+    "far": "#04060A",
+    "mid": "#080C12",
+    "near": "#0E141C",
+    "solid": "#161E2A",
+    "rim": "#5A7A9A",
+    "glow": "#2E6FA8",
+    "fog": "#060A10",
+    "stone": "#1F5F8F"
+   },
+   "lighting": "Almost none. Lamp, threads, pings, and self-lit hooks and hazards. Readability is the whole design here.",
+   "sky": "None. Day and night are the same here, by design.",
+   "weather": [
+    "clear"
+   ],
+   "weather_note": "Nothing falls here. The silence is the weather.",
+   "particles": "dust in the lamp only",
+   "life": "one or two glow-worms, far apart",
+   "animation": "threads brightening as you near, ping outlines fading",
+   "dressing": {
+    "far": "thread constellations in distant walls",
+    "mid": "outlined ledges, survey markers, a tent",
+    "near": "footprints in silt, a dropped glove, chalk arrows"
+   },
+   "postfx": "deep vignette, sonar outline shader, no bloom except on threads",
+   "ambience": "near silence: your breath, cloth, the lamp's creak, one far drip",
+   "music": "Near silence, sub tones, echoing pings, one voice-like pad.",
+   "blend_to_next": "Air begins to move; dust shows in the lamp; black lifts to storm grey."
+  },
+  {
+   "id": "B12",
+   "index": 12,
+   "key": "wind",
+   "name_en": "Wind Chimneys",
+   "name_fr": "Cheminées du Vent",
+   "title_card_en": "where the cave breathes",
+   "title_card_fr": "là où la grotte respire",
+   "y0_m": 2140.0,
+   "y1_m": 2385.0,
+   "height_m": 245,
+   "time_target_min": 59,
+   "obstacles_target": 62,
+   "segments": 18,
+   "first_segment": "B12-S01",
+   "last_segment": "B12-S18",
+   "difficulty_base": 63,
+   "fall_cost_max_m": 40,
+   "big_drop_max_m": 70,
+   "checkpoint_y_m": 2270.25,
+   "blend_in_m": 15.31,
+   "blend_out_m": 15.31,
+   "blend_zone_above": [
+    2369.69,
+    2400.94
+   ],
+   "aim_assist_ring_radii": 1.1,
+   "detail_min": {
+    "far": 4,
+    "mid": 6,
+    "near": 5
+   },
+   "meaning": "The cave breathes. The first air from the surface: there is a way out, and it is above.",
+   "mood": "Open, restless, hopeful.",
+   "look": "Tall vertical shafts, wind-carved ribs and flutes, drifting dust that shows every current. Greys and pale blue.",
+   "story": "Halden's signal crackles back in fragments. The fossil ribs of something vast span the shaft.",
+   "signature": "Gust reading, updraft gliding, downdraft counters, hook-cancel. Wind-pushed hooks.",
+   "materials": [
+    {
+     "name": "wind-polished rock",
+     "behaviour": "normal grip, hard: ricochets"
+    },
+    {
+     "name": "updraft",
+     "behaviour": "glide with Space held"
+    },
+    {
+     "name": "downdraft",
+     "behaviour": "shortens jumps"
+    }
+   ],
+   "palette": {
+    "far": "#1C222A",
+    "mid": "#2A323C",
+    "near": "#3A4450",
+    "solid": "#4E5A68",
+    "rim": "#D0E4F4",
+    "glow": "#9CC8EC",
+    "fog": "#323C48",
+    "stone": "#8FC3EA"
+   },
+   "lighting": "Cool ambient from far above; moving dust catches every shaft of light.",
+   "sky": "Strong sky influence begins: sun shafts by day, moon and the first hint of aurora by night.",
+   "weather": [
+    "clear",
+    "drizzle",
+    "rain",
+    "storm"
+   ],
+   "weather_note": "Wind-driven rain. Weather wind is visual streaks only; gameplay gusts are separate, telegraphed objects with their own look.",
+   "particles": "dust streams, leaves of lichen, rain streaks",
+   "life": "swifts or bats riding the updrafts, lichen",
+   "animation": "dust currents, swinging chains, wind chimes of loose stone",
+   "dressing": {
+    "far": "shaft walls rising out of sight, the fossil ribcage, far daylight",
+    "mid": "fluted ribs, wind-cut arches, hanging chains",
+    "near": "lichen, dust ripples, stone chimes, a torn survey flag"
+   },
+   "postfx": "airy grade, moving dust layers, wind sway",
+   "ambience": "wind in many voices, stone chimes, the radio's hiss",
+   "music": "Airy flutes, wind chimes, rising lines.",
+   "blend_to_next": "Dust darkens to iron; sparks crawl on the rock; grey deepens to blue-violet."
+  },
+  {
+   "id": "B13",
+   "index": 13,
+   "key": "magnetite",
+   "name_en": "Magnetite Veins",
+   "name_fr": "Veines de Magnétite",
+   "title_card_en": "where the stone pulls",
+   "title_card_fr": "là où la pierre attire",
+   "y0_m": 2385.0,
+   "y1_m": 2640.0,
+   "height_m": 255,
+   "time_target_min": 62,
+   "obstacles_target": 63,
+   "segments": 18,
+   "first_segment": "B13-S01",
+   "last_segment": "B13-S18",
+   "difficulty_base": 69,
+   "fall_cost_max_m": 50,
+   "big_drop_max_m": 0,
+   "checkpoint_y_m": 2532.5,
+   "blend_in_m": 15.94,
+   "blend_out_m": 15.94,
+   "blend_zone_above": [
+    2624.06,
+    2656.56
+   ],
+   "aim_assist_ring_radii": 1.0,
+   "detail_min": {
+    "far": 5,
+    "mid": 7,
+    "near": 6
+   },
+   "meaning": "Hidden forces. Things act on you that you cannot see, and can still learn.",
+   "mood": "Taut, electric, focused.",
+   "look": "Dark iron rock veined blue and violet, slow sparks, iron filings standing in lines along the fields.",
+   "story": "Meridian's instruments failed here. Their last clean readings, and the first doubts in their notes.",
+   "signature": "Polarity flip, curved trajectories. Magnetic hooks, aiming around obstacles.",
+   "materials": [
+    {
+     "name": "magnetite",
+     "behaviour": "normal grip; field source"
+    },
+    {
+     "name": "blue vein",
+     "behaviour": "pulls a matched pick"
+    },
+    {
+     "name": "violet vein",
+     "behaviour": "pushes a matched pick"
+    }
+   ],
+   "palette": {
+    "far": "#0A0A14",
+    "mid": "#121224",
+    "near": "#1C1C36",
+    "solid": "#2A2A4C",
+    "rim": "#9E9EFF",
+    "glow": "#6A5CFF",
+    "fog": "#141430",
+    "stone": "#6B5BE0"
+   },
+   "lighting": "Dark ambient with blue and violet field glow. Field lines are drawn faintly, always.",
+   "sky": "Faint tinted shafts. At night the aurora's colour seems to seep into the veins.",
+   "weather": [
+    "clear",
+    "storm"
+   ],
+   "weather_note": "Dry storms: soft, low-contrast sheet glow far above. Never strobing; can be disabled.",
+   "particles": "iron filings, slow sparks, static motes",
+   "life": "none",
+   "animation": "filings aligning, sparks crawling, hanging iron turning",
+   "dressing": {
+    "far": "hanging lodestones, vein lattices, arcs of filings",
+    "mid": "iron boulders, field-bent stalactites, dead Meridian instruments",
+    "near": "filings standing on end, a compass spinning, bolts stuck to the wall"
+   },
+   "postfx": "cool grade, faint field-line shader, bloom on sparks (soft)",
+   "ambience": "electric hum, ticks, a low throb near strong fields",
+   "music": "Electric hum, modulated synths, taut tension.",
+   "blend_to_next": "Iron pales under salt; sparks die; violet washes out to white-grey."
+  },
+  {
+   "id": "B14",
+   "index": 14,
+   "key": "pale",
+   "name_en": "Pale Hollows",
+   "name_fr": "Creux Pâles",
+   "title_card_en": "where everything holds its breath",
+   "title_card_fr": "là où tout retient son souffle",
+   "y0_m": 2640.0,
+   "y1_m": 2905.0,
+   "height_m": 265,
+   "time_target_min": 64,
+   "obstacles_target": 64,
+   "segments": 18,
+   "first_segment": "B14-S01",
+   "last_segment": "B14-S18",
+   "difficulty_base": 74,
+   "fall_cost_max_m": 60,
+   "big_drop_max_m": 90,
+   "checkpoint_y_m": 2794.5,
+   "blend_in_m": 16.56,
+   "blend_out_m": 16.56,
+   "blend_zone_above": [
+    2888.44,
+    2922.19
+   ],
+   "aim_assist_ring_radii": 0.9,
+   "detail_min": {
+    "far": 3,
+    "mid": 5,
+    "near": 4
+   },
+   "meaning": "The air dries; the surface is near. Fragility. The truth, found in a white room.",
+   "mood": "Bright, brittle, hushed. Grief with dignity.",
+   "look": "Salt crust, white and grey, crystal chandeliers, untouched dust. The brightest place since the fall.",
+   "story": "The Meridian survey team's last camp. The notebook. What they knew about the cables, and who they told.",
+   "signature": "Brittle platforms, soft landings, double-release. Weight-limited hooks.",
+   "materials": [
+    {
+     "name": "salt crust",
+     "behaviour": "brittle: breaks under a hard landing"
+    },
+    {
+     "name": "salt-glass",
+     "behaviour": "rings; cracks with momentum"
+    },
+    {
+     "name": "salt dust",
+     "behaviour": "soft: absorbs falls"
+    }
+   ],
+   "palette": {
+    "far": "#6E6A66",
+    "mid": "#8A8680",
+    "near": "#A6A29A",
+    "solid": "#D8D4CA",
+    "rim": "#FFFFFF",
+    "glow": "#FFF2D8",
+    "fog": "#9A968E",
+    "stone": "#F4EFE4"
+   },
+   "lighting": "High-key but soft: brightness is capped so white never glares. Shadows do the drawing.",
+   "sky": "Strong: daylight glows through thin salt roofs; by night everything turns blue-silver.",
+   "weather": [
+    "clear",
+    "light snow"
+   ],
+   "weather_note": "Salt dust drifting down like the lightest snow.",
+   "particles": "salt dust, falling crystals, slow glints",
+   "life": "none: nothing lives in salt",
+   "animation": "crystals shedding, chandeliers swaying, dust undisturbed until you pass",
+   "dressing": {
+    "far": "salt chandeliers, white halls, crystal curtains",
+    "mid": "salt pillars, glass bridges, the survey camp",
+    "near": "crust plates, crystal flowers, footprints (yours, and three older sets)"
+   },
+   "postfx": "soft high-key grade with a brightness cap, gentle bloom, no vignette darkening",
+   "ambience": "dry silence, tiny cracks and ticks, salt-glass ringing",
+   "music": "Dry, brittle, high strings, lots of space.",
+   "blend_to_next": "Salt gives way to rime; breath shows; white takes on blue."
+  },
+  {
+   "id": "B15",
+   "index": 15,
+   "key": "frost",
+   "name_en": "First Frost",
+   "name_fr": "Premier Givre",
+   "title_card_en": "where the cold begins",
+   "title_card_fr": "là où le froid commence",
+   "y0_m": 2905.0,
+   "y1_m": 3180.0,
+   "height_m": 275,
+   "time_target_min": 67,
+   "obstacles_target": 65,
+   "segments": 19,
+   "first_segment": "B15-S01",
+   "last_segment": "B15-S19",
+   "difficulty_base": 79,
+   "fall_cost_max_m": 70,
+   "big_drop_max_m": 100,
+   "checkpoint_y_m": 3061.5,
+   "blend_in_m": 17.19,
+   "blend_out_m": 17.19,
+   "blend_zone_above": [
+    3162.81,
+    3197.5
+   ],
+   "aim_assist_ring_radii": 0.8,
+   "detail_min": {
+    "far": 4,
+    "mid": 6,
+    "near": 5
+   },
+   "meaning": "The cold creeps in. Time becomes the hazard: you cannot stand still any more.",
+   "mood": "Crisp, urgent, clear-headed.",
+   "look": "Frosted rock, hoar-frost feathers, breath fog, the last warm pipe from the old workings.",
+   "story": "Halden's voice in longer fragments. He has not stopped calling.",
+   "signature": "Grip loss and regain, keep-moving frost, tight timing windows. Shrinking hooks, release-timing launches.",
+   "materials": [
+    {
+     "name": "frosted rock",
+     "behaviour": "normal grip until frost completes, then ice"
+    },
+    {
+     "name": "black ice",
+     "behaviour": "no grip"
+    },
+    {
+     "name": "warm rock",
+     "behaviour": "never frosts"
+    }
+   ],
+   "palette": {
+    "far": "#1A2028",
+    "mid": "#28323E",
+    "near": "#3A4856",
+    "solid": "#54687A",
+    "rim": "#E0F0FF",
+    "glow": "#A8D8F8",
+    "fog": "#303C4A",
+    "stone": "#C8E0F0"
+   },
+   "lighting": "Cold ambient, warm lamp. Frost sparkles only inside the lamp zone.",
+   "sky": "Strong: blue daylight through cracks, moonlit frost at night, aurora glimpsed overhead.",
+   "weather": [
+    "clear",
+    "light snow",
+    "heavy snow"
+   ],
+   "weather_note": "Snow increases from here upward. Cosmetic snow settles on ledges and clears; it never changes grip.",
+   "particles": "breath fog, frost crystals, light snow",
+   "life": "none",
+   "animation": "frost creeping, vents puffing, rime growing and shedding",
+   "dressing": {
+    "far": "frost-white galleries, ice-filled cracks with daylight behind",
+    "mid": "rimed boulders, the steam pipe, frozen drips",
+    "near": "frost feathers, ice lenses, your breath, a frozen glove"
+   },
+   "postfx": "cool grade, breath fog, frost creeping at the lens edges (subtle, adjustable)",
+   "ambience": "cold quiet, ice ticking, the pipe's faint knock, wind far above",
+   "music": "Cold glassy piano, slow strings, breath-like textures.",
+   "blend_to_next": "Rock disappears under ice; light comes through the ice itself; silver deepens to glacier blue."
+  },
+  {
+   "id": "B16",
+   "index": 16,
+   "key": "glacier",
+   "name_en": "Glacier Veins",
+   "name_fr": "Veines du Glacier",
+   "title_card_en": "where the old ice flows in",
+   "title_card_fr": "là où s'écoule la vieille glace",
+   "y0_m": 3180.0,
+   "y1_m": 3460.0,
+   "height_m": 280,
+   "time_target_min": 70,
+   "obstacles_target": 66,
+   "segments": 19,
+   "first_segment": "B16-S01",
+   "last_segment": "B16-S19",
+   "difficulty_base": 84,
+   "fall_cost_max_m": 80,
+   "big_drop_max_m": 120,
+   "checkpoint_y_m": 3319.5,
+   "blend_in_m": 17.5,
+   "blend_out_m": 17.5,
+   "blend_zone_above": [
+    3442.5,
+    3478.12
+   ],
+   "aim_assist_ring_radii": 0.65,
+   "detail_min": {
+    "far": 5,
+    "mid": 7,
+    "near": 6
+   },
+   "meaning": "Antarctica's old ice flowing into the cave. Grandeur. Speed you cannot take back.",
+   "mood": "Vast, solemn, exhilarating.",
+   "look": "A blue ice cathedral: vaults, frozen falls, ice clear enough to see daylight through. Icicles like organ pipes.",
+   "story": "Bram's voice joins Halden's. They are lowering a line. It will not reach.",
+   "signature": "Ice sliding, banked ice, icicle timing, pick-in-ice climbing with a grip meter. Advanced techniques become required.",
+   "materials": [
+    {
+     "name": "blue ice",
+     "behaviour": "no friction: keeps all speed; hard: ricochets"
+    },
+    {
+     "name": "ice wall",
+     "behaviour": "pick-climbable, drains grip"
+    },
+    {
+     "name": "snowbank",
+     "behaviour": "soft: absorbs falls"
+    }
+   ],
+   "palette": {
+    "far": "#0A1C30",
+    "mid": "#103050",
+    "near": "#184870",
+    "solid": "#2A6898",
+    "rim": "#C8F0FF",
+    "glow": "#58B8F0",
+    "fog": "#123858",
+    "stone": "#2E8FD8"
+   },
+   "lighting": "Light transmitted through ice: blue ambient with bright seams. The lamp glows inside the ice.",
+   "sky": "Strong: the ice glows with the sky's colour, gold at dawn, green under aurora.",
+   "weather": [
+    "clear",
+    "light snow",
+    "heavy snow"
+   ],
+   "weather_note": "Snow sifts through crevasses above.",
+   "particles": "ice dust, snow sift, glints",
+   "life": "none",
+   "animation": "ice creaking, meltwater threads, icicles trembling",
+   "dressing": {
+    "far": "ice vaults, frozen waterfalls, daylight in the ice",
+    "mid": "icicle ranks, crevasse walls, trapped air bubbles",
+    "near": "ice lenses, frost flowers, old pick marks that are not yours"
+   },
+   "postfx": "cool grade, ice refraction, soft glare bloom (capped), breath fog",
+   "ambience": "deep ice groans, creaks, meltwater, a long cold reverb",
+   "music": "Vast choir-like pads, ice resonance, grandeur.",
+   "blend_to_next": "The ice begins to move; cracks open; blue breaks into white and shadow."
+  },
+  {
+   "id": "B17",
+   "index": 17,
+   "key": "fracture",
+   "name_en": "Fracture Fields",
+   "name_fr": "Champs de Fractures",
+   "title_card_en": "where nothing stays",
+   "title_card_fr": "là où rien ne reste",
+   "y0_m": 3460.0,
+   "y1_m": 3750.0,
+   "height_m": 290,
+   "time_target_min": 72,
+   "obstacles_target": 68,
+   "segments": 19,
+   "first_segment": "B17-S01",
+   "last_segment": "B17-S19",
+   "difficulty_base": 90,
+   "fall_cost_max_m": 100,
+   "big_drop_max_m": 140,
+   "checkpoint_y_m": 3605.25,
+   "blend_in_m": 18.12,
+   "blend_out_m": 18.12,
+   "blend_zone_above": [
+    3731.88,
+    3768.75
+   ],
+   "aim_assist_ring_radii": 0.5,
+   "detail_min": {
+    "far": 4,
+    "mid": 6,
+    "near": 5
+   },
+   "meaning": "Instability. The ground itself is not a promise. Trust in your own hands.",
+   "mood": "Tense, dynamic, fierce.",
+   "look": "Crevasses, shifting plates of ice the size of houses, snow slopes on the move, a white sky glimpsed through the cracks.",
+   "story": "The surface crew can hear you. They can do nothing but talk you up.",
+   "signature": "Moving ice plates, snow slides, avalanche running. Hooks on plates, multi-hook relays.",
+   "materials": [
+    {
+     "name": "moving plate",
+     "behaviour": "blue ice that travels"
+    },
+    {
+     "name": "loose snow",
+     "behaviour": "carries you downslope"
+    },
+    {
+     "name": "snow bridge",
+     "behaviour": "brittle"
+    }
+   ],
+   "palette": {
+    "far": "#283440",
+    "mid": "#3C4C5C",
+    "near": "#586C7E",
+    "solid": "#8098AC",
+    "rim": "#F4FAFF",
+    "glow": "#9CCBE8",
+    "fog": "#485866",
+    "stone": "#E8F0F6"
+   },
+   "lighting": "Cold daylight from above through cracks; hard contrast between lit snow and blue shadow.",
+   "sky": "Dominant: the sky is in every crack. Stars and aurora at night.",
+   "weather": [
+    "clear",
+    "light snow",
+    "heavy snow",
+    "blizzard"
+   ],
+   "weather_note": "Building toward the storm above.",
+   "particles": "spindrift, snow plumes, ice chips",
+   "life": "none",
+   "animation": "plates grinding, snow sloughing, cracks opening and closing",
+   "dressing": {
+    "far": "crevasse fields, leaning seracs, the storm's underside",
+    "mid": "plate edges, snow cornices, ice bridges",
+    "near": "spindrift, sastrugi, a guide pole snapped off"
+   },
+   "postfx": "cold high-contrast grade (capped), blowing snow layers",
+   "ambience": "ice cracking like gunshots far off (soft, low), wind building, snow hiss",
+   "music": "Driving rhythm, cracking percussion, dissonant tension.",
+   "blend_to_next": "The roof opens; wind takes over; everything dissolves into white."
+  },
+  {
+   "id": "B18",
+   "index": 18,
+   "key": "whiteout",
+   "name_en": "The Whiteout",
+   "name_fr": "Le Blanc Total",
+   "title_card_en": "where the world ends, and begins",
+   "title_card_fr": "là où le monde finit, et commence",
+   "y0_m": 3750.0,
+   "y1_m": 4050.0,
+   "height_m": 300,
+   "time_target_min": 75,
+   "obstacles_target": 70,
+   "segments": 20,
+   "first_segment": "B18-S01",
+   "last_segment": "B18-S20",
+   "difficulty_base": 95,
+   "fall_cost_max_m": 100,
+   "big_drop_max_m": 150,
+   "checkpoint_y_m": 3893.5,
+   "blend_in_m": 18.75,
+   "blend_out_m": 0.0,
+   "blend_zone_above": null,
+   "aim_assist_ring_radii": 0.3,
+   "detail_min": {
+    "far": 3,
+    "mid": 5,
+    "near": 4
+   },
+   "meaning": "Survival, and the surface. Everything you learned, asked of you at once. Then dawn.",
+   "mood": "Extreme, harsh, single-minded. Then, at the Rim, peace.",
+   "look": "Blizzard. Low visibility, harsh wind, guide poles, dark rock and ice as silhouettes in white. The Rim at dawn, matching the opening.",
+   "story": "Halden's voice clears. The line he said at breakfast returns. The drawing, the sun, the flag, and everyone else's flags.",
+   "signature": "Whiteout visibility, guide poles, storm gusts. Hook gauntlets and expert chains. The Last Wall. The Rim.",
+   "materials": [
+    {
+     "name": "storm ice",
+     "behaviour": "blue ice under spindrift"
+    },
+    {
+     "name": "wind-packed snow",
+     "behaviour": "firm, good grip"
+    },
+    {
+     "name": "rock rib",
+     "behaviour": "shelter from gusts"
+    }
+   ],
+   "palette": {
+    "far": "#8A9098",
+    "mid": "#70767E",
+    "near": "#565C64",
+    "solid": "#3A4048",
+    "rim": "#FFFFFF",
+    "glow": "#FFD9A0",
+    "fog": "#C8CED6",
+    "stone": "#C9B27A"
+   },
+   "lighting": "Flat white storm light with dark silhouettes; the lamp is a warm circle. At the Rim: low gold dawn.",
+   "sky": "Total: storm by day and night; stars and aurora in the Eye; dawn at the Rim regardless of the player's clock.",
+   "weather": [
+    "blizzard"
+   ],
+   "weather_note": "Permanent blizzard, calmer only in the Eye. Gameplay gusts are separate and telegraphed.",
+   "particles": "driven snow in three layers, spindrift, ice needles in the lamp",
+   "life": "none, until the Rim: the flags of everyone who made it",
+   "animation": "snow, flags and poles straining, cornices smoking",
+   "dressing": {
+    "far": "the storm itself, the Maw's lip, a grey line of dawn",
+    "mid": "guide poles, rock ribs, drift walls",
+    "near": "rime on everything, the last survey flags, rope ends frozen stiff"
+   },
+   "postfx": "blowing snow, lens frost, low-contrast white grade with silhouettes kept dark; dawn grade at the Rim",
+   "ambience": "wind above all, guide-pole chimes, the radio, your breath",
+   "music": "Wind-dominated, the Lou theme fragmented under the storm, building to its resolution at the Rim.",
+   "blend_to_next": "At the Rim the storm is below you. Dawn, the camp, the sun as Lou drew it."
+  }
+ ]
+}
