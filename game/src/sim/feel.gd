@@ -81,3 +81,15 @@ func fall_gravity() -> float:
 func jump_cut_speed() -> float:
 	var first_step := jump_speed() * Sim.DT
 	return sqrt(2.0 * rise_gravity() * maxf(short_hop_height - first_step, 0.05))
+
+@export_group("Hook")
+@export var hook_assist: float = 1.6          ## the ring's hit area is its radius times this (shrinks across the game)
+@export var hook_grip_height: float = 1.5     ## where the miner hangs from, above the feet
+@export var hook_gravity: float = 32.0
+@export var hook_pump_accel: float = 5.0      ## A / D push while hanging
+@export var hook_pump_limit: float = 0.8      ## pumping stops adding once the swing would reach this share of the chain's length above its lowest point (0.8 is about 78 degrees)
+@export var hook_climb_speed: float = 2.2     ## W / S along the chain
+@export var hook_min_length: float = 0.9
+@export var hook_damping: float = 0.06        ## share of swing speed lost per second
+@export var hook_max_speed: float = 18.0
+@export var hook_release_keep: float = 1.0    ## share of speed kept when letting go

@@ -6,7 +6,7 @@ extends RefCounted
 ## Nothing here reads the clock, the frame rate, the engine's physics or any
 ## random number, and no trigonometry runs inside a step.
 
-enum Mode { AIR, GROUND, SLIDE, MANTLE }
+enum Mode { AIR, GROUND, SLIDE, MANTLE, HOOK }
 
 const GROUND_NONE: int = -2
 const GROUND_BOX: int = -1   # values 0 and up are a ramp index
@@ -41,6 +41,8 @@ var mantle_from_y: float = 0.0
 var mantle_to_x: float = 0.0
 var mantle_to_y: float = 0.0
 var mantle_side: int = 1
+var hook: int = -1            # which ring the pick is in, or -1
+var rope: float = 0.0         # current length from the ring to the grip
 var bucket: int = 0
 var veins_left := PackedInt32Array()   # hits still needed per vein; 0 = mined out
 
@@ -57,6 +59,8 @@ var ev_strike_x: float = 0.0
 var ev_strike_y: float = 0.0
 var ev_vein: int = -1                # which vein was struck
 var ev_vein_broken: bool = false
+var ev_hooked: bool = false
+var ev_released: bool = false
 
 # --- derived from feel once ---
 var _hw: float
@@ -112,6 +116,7 @@ func place(px: float, py: float) -> void:
 	can_cut_jump = false
 	swing_left = 0
 	mantle_step = 0
+	hook = -1
 
 
 func is_grounded() -> bool:
@@ -143,6 +148,8 @@ func step(input: int, aim_units: int = 0) -> void:
 	ev_strike = STRIKE_NONE
 	ev_vein = -1
 	ev_vein_broken = false
+	ev_hooked = false
+	ev_released = false
 	step_count += 1
 	aim = aim_units & (Sim.AIM_UNITS - 1)
 
@@ -151,12 +158,17 @@ func step(input: int, aim_units: int = 0) -> void:
 
 	if swing_left > 0:
 		swing_left -= 1
-		if swing_left == _impact_left:
+		# From the click to the moment the pick lands, it catches any ring it reaches.
+		if swing_left >= _impact_left and mode != Mode.HOOK and mode != Mode.MANTLE and _try_hook():
+			swing_left = 0
+		elif swing_left == _impact_left:
 			_strike()
 	if (pressed & Sim.IN_SWING) != 0 and swing_left == 0 and mode != Mode.MANTLE:
 		swing_left = _swing_steps
 		swing_aim = aim
 		ev_swing_started = true
+		if mode != Mode.HOOK and _try_hook():   # a ring already in reach is caught at once
+			swing_left = 0
 
 	if (pressed & Sim.IN_JUMP) != 0:
 		buffer = _buffer_steps
@@ -166,6 +178,12 @@ func step(input: int, aim_units: int = 0) -> void:
 	if mode == Mode.MANTLE:
 		_step_mantle()
 		return
+	if mode == Mode.HOOK:
+		if (pressed & Sim.IN_JUMP) != 0:
+			_release()
+		else:
+			_step_hook(input)
+			return
 
 	if (input & Sim.IN_UP) != 0 and _try_start_mantle():
 		return
@@ -534,6 +552,161 @@ func _step_mantle() -> void:
 		mantle_step = 0
 
 
+# ---------------------------------------------------------------- hook
+
+## Does the aimed line from the shoulder reach a ring's hit area right now?
+func _try_hook() -> bool:
+	var sx := x
+	var sy := y + feel.shoulder_height
+	var dx := AimTable.cos_of(aim)
+	var dy := AimTable.sin_of(aim)
+	var reach := feel.pick_reach
+	var t_rock := world.segment_hits_box(sx, sy, sx + dx * reach, sy + dy * reach)
+	var length := reach if t_rock > 1.0 else t_rock * reach
+	var best := -1
+	var best_along := INF
+	for i in world.hook_count():
+		var o := i * SimWorld.HOOK_STRIDE
+		var rx := world.hooks[o] - sx
+		var ry := world.hooks[o + 1] - sy
+		var along := clampf(rx * dx + ry * dy, 0.0, length)
+		var ox := rx - dx * along
+		var oy := ry - dy * along
+		var limit := world.hooks[o + 2] * feel.hook_assist
+		if ox * ox + oy * oy <= limit * limit and along < best_along:
+			best = i
+			best_along = along
+	if best < 0:
+		return false
+	hook = best
+	var gx := x - world.hooks[best * SimWorld.HOOK_STRIDE]
+	var gy := y + feel.hook_grip_height - world.hooks[best * SimWorld.HOOK_STRIDE + 1]
+	rope = maxf(sqrt(gx * gx + gy * gy), feel.hook_min_length)
+	mode = Mode.HOOK
+	ground = GROUND_NONE
+	coyote = 0
+	buffer = 0
+	can_cut_jump = false
+	ev_hooked = true
+	return true
+
+
+func _release() -> void:
+	hook = -1
+	mode = Mode.AIR
+	ground = GROUND_NONE
+	vx *= feel.hook_release_keep
+	vy *= feel.hook_release_keep
+	coyote = 0
+	buffer = 0
+	can_cut_jump = false
+	ev_released = true
+
+
+## Hanging from a ring: a free body under gravity, held by a chain that can
+## pull but never push. A / D pump, W / S climb. Space (handled above) lets go.
+func _step_hook(input: int) -> void:
+	var o := hook * SimWorld.HOOK_STRIDE
+	var hx := world.hooks[o]
+	var hy := world.hooks[o + 1]
+	var grip := feel.hook_grip_height
+	var longest := maxf(world.hooks[o + 3], feel.hook_min_length)
+	if (input & Sim.IN_UP) != 0:
+		rope = maxf(rope - feel.hook_climb_speed * Sim.DT, feel.hook_min_length)
+	elif (input & Sim.IN_DOWN) != 0 and rope < longest:
+		rope = minf(rope + feel.hook_climb_speed * Sim.DT, longest)
+	var dir := 0
+	if (input & Sim.IN_RIGHT) != 0:
+		dir += 1
+	if (input & Sim.IN_LEFT) != 0:
+		dir -= 1
+	if dir != 0:
+		facing = dir
+	# Pumping only works while hanging well below the ring: nobody can push on a slack chain.
+	if dir != 0 and hy - (y + grip) > 0.25 * rope:
+		# Pushing with the swing stops helping once it is already as wide as pumping
+		# may make it; pushing against it always works.
+		var above_lowest := (y + grip) - (hy - rope)
+		var swing_energy := 0.5 * (vx * vx + vy * vy) + feel.hook_gravity * above_lowest
+		if dir * vx < 0.0 or swing_energy < feel.hook_gravity * rope * feel.hook_pump_limit:
+			vx += dir * feel.hook_pump_accel * Sim.DT
+	vy -= feel.hook_gravity * Sim.DT
+	var keep := 1.0 - feel.hook_damping * Sim.DT
+	vx = clampf(vx * keep, -feel.hook_max_speed, feel.hook_max_speed)
+	vy = clampf(vy * keep, -feel.hook_max_speed, feel.hook_max_speed)
+	_hook_move(vx * Sim.DT, vy * Sim.DT, true)
+	# The chain: if the grip is further from the ring than the chain allows,
+	# bring it back and cancel the speed that was stretching it.
+	var gx := x - hx
+	var gy := y + grip - hy
+	var d2 := gx * gx + gy * gy
+	if d2 > rope * rope:
+		var d := sqrt(d2)
+		var nx := gx / d
+		var ny := gy / d
+		var out := vx * nx + vy * ny
+		if out > 0.0:
+			vx -= out * nx
+			vy -= out * ny
+		var pull := d - rope
+		_hook_move(-nx * pull, -ny * pull, false)
+
+
+func _hook_move(dx: float, dy: float, with_friction: bool) -> void:
+	_sweep_x(dx, false)
+	if dy > 0.0:
+		_rise(dy)
+	elif dy < 0.0:
+		if _fall(dy):
+			vy = maxf(vy, 0.0)
+			if with_friction:
+				vx = Sim.approach(vx, 0.0, _decel * Sim.DT)   # feet on rock: no skating about
+	for r in world.ramp_count():
+		var s := world.ramp_support(r, x, _hw)
+		if y < s and s - y <= 0.6:
+			y = s
+			vy = maxf(vy, 0.0)
+
+
+## Where the grip would hang, for drawing: the ring's position, or (0, 0).
+func hook_x() -> float:
+	return world.hooks[hook * SimWorld.HOOK_STRIDE] if hook >= 0 else 0.0
+
+
+func hook_y() -> float:
+	return world.hooks[hook * SimWorld.HOOK_STRIDE + 1] if hook >= 0 else 0.0
+
+
+## Copies every piece of state from another simulation of the same world, so
+## the copy can be stepped ahead (the release-arc hint) without touching the original.
+func copy_from(other: PlayerSim) -> void:
+	x = other.x
+	y = other.y
+	vx = other.vx
+	vy = other.vy
+	mode = other.mode
+	ground = other.ground
+	facing = other.facing
+	step_count = other.step_count
+	coyote = other.coyote
+	buffer = other.buffer
+	can_cut_jump = other.can_cut_jump
+	prev_input = other.prev_input
+	aim = other.aim
+	swing_left = other.swing_left
+	swing_aim = other.swing_aim
+	mantle_step = other.mantle_step
+	mantle_from_x = other.mantle_from_x
+	mantle_from_y = other.mantle_from_y
+	mantle_to_x = other.mantle_to_x
+	mantle_to_y = other.mantle_to_y
+	mantle_side = other.mantle_side
+	hook = other.hook
+	rope = other.rope
+	bucket = other.bucket
+	veins_left = other.veins_left.duplicate()
+
+
 # ---------------------------------------------------------------- pickaxe
 
 ## The pick lands: along the aimed line from the shoulder, what does it meet?
@@ -586,7 +759,7 @@ func snapshot() -> PackedFloat64Array:
 	var state := PackedFloat64Array([
 		x, y, vx, vy, mode, ground, facing, step_count, coyote, buffer,
 		1.0 if can_cut_jump else 0.0, prev_input, aim, swing_left, swing_aim,
-		mantle_step, mantle_from_x, mantle_from_y, mantle_to_x, mantle_to_y, mantle_side, bucket,
+		mantle_step, mantle_from_x, mantle_from_y, mantle_to_x, mantle_to_y, mantle_side, bucket, hook, rope,
 	])
 	for left in veins_left:
 		state.append(left)

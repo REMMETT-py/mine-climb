@@ -7,15 +7,19 @@ extends RefCounted
 ##          from above: level data must back it with boxes (docs/DATA-FORMATS.md).
 ##   veins: things the pickaxe can mine, 5 numbers each: x, y, radius, hits
 ##          needed, minerals given. Never solid, never required for progress.
+##   hooks: red rings the pickaxe can catch, 4 numbers each: x, y, ring radius,
+##          length of the chain hanging below it (how far the miner can descend).
 
 const EPS: float = 1e-9
 const VEIN_STRIDE: int = 5
+const HOOK_STRIDE: int = 4
 
 var boxes := PackedFloat64Array()
 var ramps := PackedFloat64Array()
 ## Per ramp: slope (rise over run), tangent x, tangent y (unit, pointing +x).
 var ramp_info := PackedFloat64Array()
 var veins := PackedFloat64Array()
+var hooks := PackedFloat64Array()
 
 
 func add_box(x0: float, y0: float, x1: float, y1: float) -> void:
@@ -33,6 +37,14 @@ func add_ramp(x0: float, y0: float, x1: float, y1: float) -> void:
 
 func add_vein(x: float, y: float, radius: float, hits: int, value: int) -> void:
 	veins.append_array(PackedFloat64Array([x, y, radius, hits, value]))
+
+
+func add_hook(x: float, y: float, radius: float, chain: float) -> void:
+	hooks.append_array(PackedFloat64Array([x, y, radius, chain]))
+
+
+func hook_count() -> int:
+	return hooks.size() / HOOK_STRIDE
 
 
 func vein_count() -> int:
@@ -112,6 +124,8 @@ static func from_dict(data: Dictionary) -> SimWorld:
 		world.add_box(float(b[0]), float(b[1]), float(b[2]), float(b[3]))
 	for r in data.get("ramps", []):
 		world.add_ramp(float(r[0]), float(r[1]), float(r[2]), float(r[3]))
+	for h: Dictionary in data.get("hooks", []):
+		world.add_hook(float(h["at"][0]), float(h["at"][1]), float(h.get("r", 0.4)), float(h.get("chain", 1.5)))
 	for v: Dictionary in data.get("veins", []):
 		world.add_vein(float(v["at"][0]), float(v["at"][1]), float(v.get("r", 0.35)), int(v.get("hits", 2)), int(v.get("value", 1)))
 	return world
