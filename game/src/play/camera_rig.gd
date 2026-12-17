@@ -38,12 +38,27 @@ var _kick_time := 0.0
 var _travel := 0.0            # seconds left of a free glide (after a recall)
 var _lead := Vector2.ZERO     # smoothed miner velocity, so the spring does not trail behind
 var _bounds := Rect2(-1e6, -1e6, 2e6, 2e6)
+# A scene is driving the camera (the pylon flyover): it sets where to look and
+# how wide; the rig only keeps it inside the world. Render only, like the rest.
+var cine := false
+var cine_position := Vector2.ZERO
+var cine_zoom := 1.0
 var _view := Vector2(Units.VIEW_W_M, Units.VIEW_H_M)
 
 
 ## The area the camera may show, metres, y up (x0, y0 = bottom left).
 func set_bounds(bounds: Rect2) -> void:
 	_bounds = bounds
+
+
+## Where the camera comes to rest over a miner standing still: a scene that
+## hands the camera back ends exactly here, so the handover is not seen.
+func rest(miner: Vector2) -> Vector2:
+	return _clamp(miner + Vector2(0.0, 0.9 + CLIMB_LOOK_UP * look_ahead + area_look), rest_zoom())
+
+
+func rest_zoom() -> float:
+	return minf(1.0, _area_eased)
 
 
 func snap_to(miner: Vector2) -> void:
@@ -68,6 +83,14 @@ func kick(impact_speed: float) -> void:
 func update(delta: float, miner: Vector2, speed: Vector2, grounded: bool, hooked: bool,
 		scout: bool, scout_dir: Vector2) -> void:
 	delta = minf(delta, 0.1)
+	if cine:
+		zoom = cine_zoom
+		position = _clamp(cine_position, zoom)
+		_velocity = Vector2.ZERO
+		_lead = Vector2.ZERO
+		_look = Vector2(0.0, CLIMB_LOOK_UP * look_ahead + area_look)
+		_kick *= exp(-KICK_DECAY * delta)
+		return
 	var look := Vector2.ZERO
 	if scout:
 		look = scout_dir.limit_length(1.0) * scout_reach

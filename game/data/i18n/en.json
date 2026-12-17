@@ -132,5 +132,7 @@
   "B04_SIGN_KICK": "[{jump}] at moss: kick off",
   "B04_SIGN_SCRAPE": "Hold [{pick}] on moss to slow down",
   "B04_SIGN_ROPE": "[{pick}] anywhere on the rope",
-  "B04_SIGN_TIME": "Let go at the front: high"
+  "B04_SIGN_TIME": "Let go at the front: high",
+  "FLY_LEVEL": "Level {n}",
+  "MENU_FLY": "Flying speed"
 }

@@ -132,5 +132,7 @@
   "B04_SIGN_KICK": "[{jump}] contre la mousse : rebondis",
   "B04_SIGN_SCRAPE": "Tiens [{pick}] sur la mousse pour freiner",
   "B04_SIGN_ROPE": "[{pick}] n'importe où sur la corde",
-  "B04_SIGN_TIME": "Lâche à l'avant : haut"
+  "B04_SIGN_TIME": "Lâche à l'avant : haut",
+  "FLY_LEVEL": "Niveau {n}",
+  "MENU_FLY": "Vitesse de vol"
 }

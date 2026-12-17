@@ -38,12 +38,18 @@ static func clear_save() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
 
 
+const FLY_SLOWEST := 5.0
+const FLY_FASTEST := 200.0
+static var fly_speed := 15.0     # metres a second in free flight; set in the pause menu
+
+
 static func load_settings() -> Dictionary:
 	return _read(SETTINGS)
 
 
 static func store_settings() -> void:
 	_write(SETTINGS, {"language": Loc.get_language(), "sound": Sfx.master, "bindings": Controls.to_dict(),
+		"fly_speed": fly_speed,
 		"fullscreen": DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN})
 
 
@@ -54,6 +60,8 @@ static func apply_settings() -> void:
 		Loc.set_language(str(s["language"]))
 	if s.has("sound"):
 		Sfx.master = float(s["sound"])
+	if s.has("fly_speed"):
+		fly_speed = clampf(float(s["fly_speed"]), FLY_SLOWEST, FLY_FASTEST)
 	if s.get("bindings") is Dictionary:
 		Controls.from_dict(s["bindings"])
 	if bool(s.get("fullscreen", false)) and DisplayServer.get_name() != "headless":

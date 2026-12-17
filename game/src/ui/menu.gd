@@ -14,10 +14,11 @@ var _ids: Array = []
 var _heading: Label
 var _heading_key := ""
 var _sound_label: Label
-var _sound_value: Label
+var _fly_label: Label
+var _sliders: Array[HSlider] = []
 
 
-## ids: any of "new", "continue", "resume", "controls", "language", "fullscreen", "sound", "quit".
+## ids: any of "new", "continue", "resume", "controls", "language", "fullscreen", "sound", "fly", "quit".
 func setup(ids: Array, heading_key := "", dim := false, _unused := false, top := 560.0) -> void:
 	layer = 50
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -28,6 +29,7 @@ func setup(ids: Array, heading_key := "", dim := false, _unused := false, top :=
 		shade.color = Color(0.02, 0.01, 0.02, 0.78)
 		shade.size = VIEW
 		add_child(shade)
+	var width := 460.0 if ids.has("fly") else 380.0
 	_column = VBoxContainer.new()
 	_column.add_theme_constant_override("separation", 14)
 	_column.alignment = BoxContainer.ALIGNMENT_BEGIN
@@ -41,7 +43,12 @@ func setup(ids: Array, heading_key := "", dim := false, _unused := false, top :=
 		_column.add_child(gap)
 	for id: String in ids:
 		if id == "sound":
-			_column.add_child(_sound_row())
+			_sound_label = _slider_row(width, 0.0, 100.0, 5.0, round(Sfx.master * 100.0), "%d%%",
+				func(v: float) -> void: Sfx.master = v / 100.0)
+			continue
+		if id == "fly":
+			_fly_label = _slider_row(width, Progress.FLY_SLOWEST, Progress.FLY_FASTEST, 5.0, Progress.fly_speed, "%d m/s",
+				func(v: float) -> void: Progress.fly_speed = v)
 			continue
 		var b := Ui.button("")
 		b.pressed.connect(_on_pressed.bind(id))
@@ -51,29 +58,31 @@ func setup(ids: Array, heading_key := "", dim := false, _unused := false, top :=
 		(_buttons[ids[0]] as Button).grab_focus.call_deferred()
 	Loc.language_changed.connect(_refresh_text)
 	_refresh_text()
-	_column.size = Vector2(380, 0)
-	_column.position = Vector2((VIEW.x - 380.0) * 0.5, top)
+	_column.size = Vector2(width, 0)
+	_column.position = Vector2((VIEW.x - width) * 0.5, top)
 
 
-## Volume: a label, a slider and the number.
-func _sound_row() -> Control:
+## A setting on a slider: a label, the slider and its value. Returns the label
+## (its text follows the language). `changed` gets the new value; it is stored.
+func _slider_row(width: float, low: float, high: float, step: float, value: float, shown: String, changed: Callable) -> Label:
 	var panel := Ui.panel(Color(0.1, 0.07, 0.08, 0.82), Ui.EDGE, 8, 22)
 	panel.mouse_filter = Control.MOUSE_FILTER_PASS
-	panel.custom_minimum_size = Vector2(380, 64)
+	panel.custom_minimum_size = Vector2(width, 64)
+	_column.add_child(panel)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
 	panel.add_child(row)
-	_sound_label = Ui.label("", 30, Ui.PAPER, Ui.FONT_HEAD)
-	_sound_label.add_theme_constant_override("outline_size", 0)
-	row.add_child(_sound_label)
+	var name_label := Ui.label("", 30, Ui.PAPER, Ui.FONT_HEAD)
+	name_label.add_theme_constant_override("outline_size", 0)
+	row.add_child(name_label)
 	var slider := HSlider.new()
-	slider.min_value = 0.0
-	slider.max_value = 100.0
-	slider.step = 5.0
-	slider.value = round(Sfx.master * 100.0)
+	slider.min_value = low
+	slider.max_value = high
+	slider.step = step
+	slider.value = value
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	slider.custom_minimum_size = Vector2(150, 28)
+	slider.custom_minimum_size = Vector2(130, 28)
 	var track := StyleBoxFlat.new()
 	track.bg_color = Color(0.3, 0.24, 0.22)
 	track.set_corner_radius_all(4)
@@ -96,18 +105,19 @@ func _sound_row() -> Control:
 	knob.gradient = g
 	slider.add_theme_icon_override("grabber", knob)
 	slider.add_theme_icon_override("grabber_highlight", knob)
+	row.add_child(slider)
+	var value_label := Ui.label(shown % int(slider.value), 28, Ui.PAPER, Ui.FONT_HEAD)
+	value_label.add_theme_constant_override("outline_size", 0)
+	value_label.custom_minimum_size = Vector2(64 if shown.ends_with("%%") else 104, 0)
+	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row.add_child(value_label)
 	slider.value_changed.connect(func(v: float) -> void:
-		Sfx.master = v / 100.0
-		_sound_value.text = "%d%%" % int(v)
+		changed.call(v)
+		value_label.text = shown % int(v)
 		Progress.store_settings())
 	slider.drag_ended.connect(func(_changed: bool) -> void: Sfx.play("ui_click"))
-	row.add_child(slider)
-	_sound_value = Ui.label("%d%%" % int(slider.value), 28, Ui.PAPER, Ui.FONT_HEAD)
-	_sound_value.add_theme_constant_override("outline_size", 0)
-	_sound_value.custom_minimum_size = Vector2(64, 0)
-	_sound_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	row.add_child(_sound_value)
-	return panel
+	_sliders.append(slider)
+	return name_label
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -147,5 +157,7 @@ func _refresh_text(_code := "") -> void:
 	}
 	if _sound_label != null:
 		_sound_label.text = tr("MENU_SOUND")
+	if _fly_label != null:
+		_fly_label.text = tr("MENU_FLY")
 	for id: String in _buttons:
 		(_buttons[id] as Button).text = str(texts.get(id, id))

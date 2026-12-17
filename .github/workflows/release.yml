@@ -1,11 +1,10 @@
 name: Release build
 
-# Publishes a GitHub Release with a single-file Windows .exe (plus Linux and
-# macOS builds). Two ways to start it:
+# Publishes a GitHub Release with a single-file Windows .exe (Windows only,
+# D-060). Two ways to start it:
 #   1. Push a tag like v0.1.0.
-#   2. On github.com: Actions, "Release build", "Run workflow", type a version
-#      like 0.1.0. The owner does this; the cloud workspace is not allowed to
-#      push tags or create Releases (see docs/DECISIONS.md, D-018).
+#   2. "Run workflow" with a version like 0.1.0, on github.com or through the
+#      API from the workspace (D-059).
 on:
   push:
     tags: ['v*']
@@ -61,5 +60,5 @@ jobs:
         run: |
           NOTES="docs/release-notes/${TAG}.md"
           [[ -f "$NOTES" ]] || NOTES="docs/release-notes/default.md"
-          gh release create "$TAG" dist/MineClimb-windows.exe dist/MineClimb-linux.zip dist/MineClimb-mac.zip dist/SHA256SUMS.txt \
+          gh release create "$TAG" dist/MineClimb-windows.exe dist/SHA256SUMS.txt \
             --title "Mine Climb ${TAG}" --notes-file "$NOTES" --target "$GITHUB_SHA"

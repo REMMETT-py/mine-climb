@@ -79,3 +79,40 @@ func test_the_miner_wakes_without_gear_and_cannot_swing() -> void:
 	add_child_autofree(game)
 	assert_false(game.has_pick, "the pickaxe was lost in the fall")
 	assert_true(game._locked, "the scene plays by itself")
+
+
+func test_the_pause_menu_has_a_flying_speed_slider_at_the_bottom() -> void:
+	var before := Progress.fly_speed
+	var menu := Menu.new()
+	add_child_autofree(menu)
+	menu.setup(["resume", "controls", "language", "fullscreen", "sound", "fly", "quit"], "MENU_PAUSED", true)
+	assert_eq(menu._sliders.size(), 2, "sound and flying speed")
+	var fly: HSlider = menu._sliders[1]
+	assert_eq(fly.min_value, Progress.FLY_SLOWEST)
+	assert_eq(fly.max_value, Progress.FLY_FASTEST)
+	assert_almost_eq(fly.value, before, 2.5, "it shows the stored speed")
+	fly.value = 60.0
+	assert_almost_eq(Progress.fly_speed, 60.0, 0.001, "moving it sets the speed")
+	assert_eq(menu._fly_label.text, tr("MENU_FLY"))
+	# The last slider, with only Quit under it.
+	var rows := menu._column.get_children()
+	assert_true(rows[rows.size() - 1] is Button, "Quit stays last")
+	assert_true(fly.is_ancestor_of(fly) or rows[rows.size() - 2].is_ancestor_of(fly), "the slider sits just above it")
+	Progress.fly_speed = before
+	Progress.store_settings()
+
+
+func test_flying_moves_at_the_chosen_speed() -> void:
+	var before := Progress.fly_speed
+	var game := _game()
+	game.sim.place(60.0, 20.0)
+	game._flying = true
+	Input.action_press("move_right")
+	Progress.fly_speed = 10.0
+	game._fly_step(0.5)
+	assert_almost_eq(game.sim.x, 65.0, 0.01, "10 m/s for half a second")
+	Progress.fly_speed = 100.0
+	game._fly_step(0.5)
+	assert_almost_eq(game.sim.x, 115.0, 0.01, "100 m/s for half a second")
+	Input.action_release("move_right")
+	Progress.fly_speed = before

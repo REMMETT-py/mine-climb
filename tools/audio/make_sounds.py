@@ -253,6 +253,23 @@ def stroke():
         + tone(95 - 25 * min(1.0, t * 3), t) * env(t, 0.03, 0.1) * 0.25)
 
 
+def cine_boom():
+    """The black bars close at a pylon: a deep, soft boom with air behind it."""
+    nz = Noise(60, 0.05, 0.004)
+    return make(3.4, lambda t: tone(46 - 10 * min(1.0, t * 1.5), t) * env(t, 0.02, 0.9) * 0.9
+        + tone(92, t) * env(t, 0.03, 0.5) * 0.18 + nz() * env(t - 0.05, 0.3, 1.1) * 1.6)
+
+
+def cine_air():
+    """The camera in flight over a level: moving air and a held low note (loops)."""
+    nz = Noise(61, 0.1, 0.01); hiss = Noise(62, 0.45, 0.15)
+    def f(t):
+        swell = 0.8 + 0.2 * math.sin(TAU * t / 3.25)
+        return (nz() * 1.6 * swell + hiss() * 0.3 * (0.7 + 0.3 * math.sin(TAU * t / 2.17 + 1.0))
+            + tone(55, t) * 0.22 + tone(82.4, t) * 0.12 * swell)
+    return loopable(make(6.5, f))
+
+
 def vent():
     """Warm air rising out of a crack: a breathy roar, a low rumble, embers ticking."""
     nz = Noise(50, 0.12, 0.01); hiss = Noise(51, 0.6, 0.2); r = random.Random(50)
@@ -370,6 +387,7 @@ def main():
     save("pickup", pickup(), 0.5); save("mumble", mumble(), 0.45); save("radio", radio(), 0.35)
     save("creak", creak(), 0.6); save("snap", snap(), 0.95); save("thud", thud(), 0.95)
     save("heartbeat", heartbeat(), 0.8); save("beat", beat(), 0.85); save("splash", splash(), 0.8); save("stroke", stroke(), 0.45)
+    save("cine_boom", cine_boom(), 0.7); save("loop_cine", cine_air(), 0.5)
     save("loop_wind", wind(30, 0.08, 0.5), 0.5); save("loop_fall", wind(31, 0.25, 0.25, 5.0), 0.7)
     save("loop_cave", cave(), 0.4); save("loop_lava", lava(), 0.45)
     save("loop_engine", engine(), 0.4); save("loop_winch", winch(), 0.35); save("loop_title", title_drone(), 0.5)
