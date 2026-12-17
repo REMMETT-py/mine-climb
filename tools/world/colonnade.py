@@ -483,6 +483,222 @@ def build(world, t) -> list:
     t.go("R", "x>=", m_a + 3.6)
     t.end()
 
+    t.begin("B03-S06-O04", ["stair_rhythm", "moving_platform", "short_hop"], ["wide"], difficulty=14, fall_cost=3.0)
+    # Down the pipes to a column that is rising and sinking, ride it up,
+    # and climb on up the pipes from its top.
+    stairs([("hop", -0.6, 2.4), ("hop", -0.6, 2.4)])
+    x1, f1 = t.x, t.f
+    mover(x1, x1 + 1.8, f1, 2.0, period, 150, SLOW["hold"])
+    t.go("R", "x>=", x1 - 0.5)
+    stop(10)
+    wait_low(x1 + 0.9, f1)
+    t.go("R", "x>=", x1 + 0.6)
+    stop(20)
+    wait_high(x1 + 0.9, f1 + 2.0)
+    t.x = x1 + 1.8
+    t.f = f1 + 2.0
+    stairs([("mid", 1.0, 2.4), ("hop", 0.5, 2.6)])     # jumped from the column's top while it waits up there
+    paved(2.0)
+    t.go("R", "x>=", t.x - 1.0)
+    t.end()
+
+    # ---------------------------------------------------------- S07 The Colonnade (exam)
+    rise_to(PLAN["B03-S07"])
+    paved(3.0)
+    t.sign(0.0, "B03_SIGN_HALL")
+    W.prop("hall", t.x, t.f, w=90.0)
+    EXAM = ["chain", "high", "narrow"]
+
+    t.begin("B03-S07-O01", ["column_steps", "run_gap"], EXAM, difficulty=16, fall_cost=6.6)
+    # Narrow tops high over the floor of the hall.
+    check(course([("full", 0.6, 1.0, "col"), ("full", 0.5, 0.9, "col"), ("mid", 0.4, 0.9, "col"),
+                  ("full", 0.6, 3.0, "rock")], t.f - 5.0))
+    t.run_to(t.x - 1.5)
+    t.end()
+
+    t.begin("B03-S07-O02", ["stair_rhythm", "run_gap", "column_steps"], EXAM, difficulty=17, fall_cost=6.6)
+    # Up the organ pipes, then straight off the top pipe over the deep floor.
+    stairs([("mid", 1.0, 2.2), ("mid", 1.0, 2.0), ("hop", 0.5, 2.0)])
+    check(course([("full", -0.4, 0.9, "col"), ("full", 0.2, 0.9, "col"), ("full", 0.4, 3.0, "rock")], t.f - 6.6))
+    t.run_to(t.x - 1.5)
+    t.end()
+
+    t.begin("B03-S07-O03", ["moving_platform", "run_gap"], EXAM, difficulty=18, fall_cost=8.0)
+    # Two columns rise out of the floor of the hall, the second a moment after
+    # the first. Jump onto the first as it arrives, then onto the second.
+    # Down on the floor they sink flush, so nobody is ever shut in.
+    x0, f = t.x, t.f
+    low = f - 3.2
+    a1 = x0 + 1.4
+    a2 = a1 + 1.8 + 0.5
+    hold = 240
+    p3 = 2 * hold + 2 * SLOW["travel"]
+    floor(a2 + 1.6 + 1.0, low)            # the floor of the hall, with a step out by the near edge
+    mover(a1, a1 + 1.8, low, 5.2, p3, 0, hold)
+    mover(a2, a2 + 1.6, low, 7.0, p3, -120, hold)
+    paved(4.0, f + 4.8)
+    t.go("R", "x>=", x0 - 0.9)
+    stop(40)
+    wait_low(a1 + 0.9, low)
+    wait_high(a1 + 0.9, f + 2.0)
+    jump("stand", f + 2.0)
+    stop(20)
+    wait_high(a2 + 0.8, f + 3.8)
+    jump("stand", f + 3.8)
+    stop(20)
+    t.go("R", "x>=", a2 + 1.1)
+    jump("stand", f + 4.8)
+    t.run_to(t.x - 1.5)
+    t.end()
+
+    t.begin("B03-S07-O04", ["run_gap", "column_steps", "edge_landing"], EXAM, difficulty=19, fall_cost=6.9)
+    # The long jumps: four narrow columns, a full run-up jump to each.
+    check(course([("full", 0.2, 1.0, "col"), ("full", 0.0, 0.9, "col"), ("full", 0.3, 0.9, "col"),
+                  ("full", 0.4, 0.9, "col"), ("full", 0.5, 3.0, "rock")], t.f - 6.0))
+    t.run_to(t.x - 1.5)
+    t.end()
+
+    t.begin("B03-S07-O05", ["column_steps", "stair_rhythm", "run_gap", "edge_landing"], ["chain", "high", "narrow", "crumble"],
+            difficulty=20, fall_cost=8.0)
+    # The last of the hall: broken columns dusted with ash, a long climb of
+    # pipes, and eight metres of air under all of it.
+    check(course([("full", 0.8, 1.0, "col"), ("full", 0.0, 1.4, "ash"), ("full", 0.6, 0.9, "col"),
+                  ("full", 0.4, 0.9, "col"), ("full", 0.6, 2.4, "rock")], t.f - 6.2))
+    stairs([("mid", 1.0, 2.2), ("mid", 1.2, 2.2), ("hop", 0.5, 2.6)])
+    paved(2.0)
+    t.end()
+
+    # ---------------------------------------------------------- S08 Basalt Stone (rest, checkpoint)
+    rise_to(PLAN["B03-S08"])
+    paved(4.0)
+    ramp_up(4.0, 1.2)
+    paved(12.0, roof=8.0)
+    W.beacon(t.x - 6.0, t.f, "basalt")
+    W.prop("dais", t.x - 6.0, t.f, w=7.0)
+    t.run_to(t.x - 6.0)
+    stop(90)
+    paved(4.0)
+
+    # ---------------------------------------------------------- rings (D-037)
+    # Hold the pickaxe button aimed at a ring and the miner hangs from it; the
+    # swing runs by itself; let go and you are flung the way you swing. Where a
+    # release lands is measured from the movement code (tools/dev, "ring probe"):
+    # metres past the ring, for a release at x = ring + k, at a height h above
+    # the lowest point of the feet on the swing (ring height - 3.4 for the usual
+    # chain). RING_LAND[k] = ((h, x), ...). The fling is always 7 m/s sideways.
+    RING_LAND = {
+        0.0: ((-2.0, 3.22), (-1.0, 3.01), (0.0, 2.76), (1.0, 2.25)),
+        0.6: ((-2.0, 3.96), (-1.0, 3.78), (0.0, 3.57), (1.0, 3.21)),
+        1.2: ((-2.0, 4.68), (-1.0, 4.54), (0.0, 4.36), (1.0, 4.13)),
+        1.6: ((-2.0, 5.21), (-1.0, 5.09), (0.0, 4.95), (1.0, 4.77)),
+    }
+    HANG = 3.4          # ring height above the lowest point of the feet (chain 1.5, ring 0.4)
+
+    def ring_land(k, h):
+        table = RING_LAND[k]
+        if h <= table[0][0]:
+            return table[0][1]
+        for (a, ra), (b, rb) in zip(table, table[1:]):
+            if h <= b + 1e-9:
+                return ra + (rb - ra) * (h - a) / (b - a)
+        a, ra = table[-2]
+        b, rb = table[-1]
+        return rb + (rb - ra) * (h - b) / (b - a)
+
+    def ring(x, y, r=0.4, chain=1.5):
+        W.hook(x, y, r, chain)
+
+    def hang(hx, hy, keys="RJS"):
+        """Jump (keys already chosen) holding the pickaxe on the ring until hanging."""
+        t.go(keys, "mode", "HOOK", f"@{round(hx, 4)},{round(hy, 4)}")
+
+    def let_go_at(x, hx, hy, y, back=False):
+        """Ride the swing until x, let go, and land at height y."""
+        t.go("S", "x<=" if back else "x>=", x, f"@{round(hx, 4)},{round(hy, 4)}")
+        t.go("", "land", y)
+
+    def ring_gap(oid, mech, mods, diff, *, dx=2.2, lift=0.0, r=0.4, pit=1.6, far_h=1.0, far_at=None, k=0.6,
+                 far_len=4.0, pit_mat="ash", run_up=True):
+        """A gap no jump crosses, a ring over it. The near edge is t.x at t.f; the ring
+        hangs dx past the edge, HANG + lift above the floor; the far ledge is far_h
+        above the floor and starts far_at past the ring (default: where a release at
+        the bottom of the swing still lands). Under it all, a soft pit `pit` deep.
+        The route lets go at ring + k. Returns the fall cost."""
+        E, f = t.x, t.f
+        hx, hy = E + dx, f + HANG + lift
+        h = far_h - lift                       # the far ledge above the lowest point of the swing
+        def brushes(at):
+            gx = at - 0.3                      # where the body would meet the ledge's face
+            return gx < 1.74 and 1.9 - math.sqrt(max(1.9 * 1.9 - gx * gx, 0.0)) < h + 0.05
+        if far_at is None:
+            far_at = round(ring_land(0.0, h) - 0.3, 2)
+            while brushes(far_at):
+                far_at = round(far_at + 0.05, 2)
+        land = ring_land(k, h)
+        if land + 0.28 < far_at + 0.3:
+            raise ValueError(f"{oid}: a release at +{k} lands at {land:.2f}, short of the ledge at {far_at}")
+        if far_h + pit < 2.45:
+            raise ValueError(f"{oid}: the far ledge can be jumped to from the pit")
+        if pit > 2.0:
+            raise ValueError(f"{oid}: pit deeper than a jump out")
+        if brushes(far_at):
+            raise ValueError(f"{oid}: the swing would brush the far ledge")
+        t.begin(oid, mech, mods, difficulty=diff, fall_cost=pit)
+        floor(hx + far_at, f - pit, ceil=hy + 2.0)
+        t.cols[-1]["ceil"] = hy + 2.0
+        paved(far_len, f + far_h)
+        ring(hx, hy, r)
+        if run_up:
+            t.go("R", "x>=", E - 0.3)
+            t.go("RJ", "steps", 1)
+        else:
+            t.go("", "steps", 30)
+            t.go("RJ", "steps", 1)
+        hang(hx, hy)
+        let_go_at(hx + k, hx, hy, f + far_h)
+        t.run_to(t.x - 1.5)
+        t.end()
+        return pit
+
+    # ---------------------------------------------------------- S09 The First Ring (SP-0302, teach: hook_static)
+    rise_to(PLAN["B03-S09"])
+    paved(4.0, roof=8.0)
+    t.sign(0.0, "B03_SIGN_RING")
+    W.prop("first_ring", t.x + 2.2, t.f + HANG + 0.2, w=10.0)
+    RING = ["hook_static", "aim_pick"]
+    # One huge ring over a soft hollow, a ledge beside it that no jump reaches.
+    ring_gap("B03-S09-O01", RING, [], 8, r=0.6, lift=0.2, far_h=1.0, k=0.6)
+    paved(1.0)
+    # Again, the ring a little further out: run, jump, hold.
+    ring_gap("B03-S09-O02", RING, [], 9, dx=3.0, r=0.6, lift=0.5, far_h=1.4, k=0.6)
+    paved(1.0)
+    # The usual ring now, as every ring from here on: smaller, same red.
+    ring_gap("B03-S09-O03", RING, [], 10, far_h=1.0, k=0.6)
+    paved(1.0)
+    # A lower ledge across a deeper hollow.
+    ring_gap("B03-S09-O04", RING, [], 11, pit=2.0, far_h=0.5, k=0.6)
+    paved(1.0)
+
+    t.begin("B03-S09-O05", RING, [], difficulty=12, fall_cost=1.6)
+    # Two rings: let go of the first, and hold on the second as you fly past.
+    E, f = t.x, t.f
+    h1x, h1y = E + 2.2, f + HANG
+    h2x, h2y = h1x + 4.4, f + HANG + 0.4
+    far_at = 2.3
+    floor(h2x + far_at, f - 1.6, ceil=h2y + 2.0)
+    paved(4.0, f + 1.2)
+    ring(h1x, h1y)
+    ring(h2x, h2y)
+    t.go("R", "x>=", E - 0.3)
+    t.go("RJ", "steps", 1)
+    hang(h1x, h1y)
+    t.go("S", "x>=", h1x + 0.6, f"@{h1x},{h1y}")
+    t.go("", "steps", 6)
+    hang(h2x, h2y, keys="S")
+    let_go_at(h2x + 0.6, h2x, h2y, f + 1.2)
+    t.run_to(t.x - 1.5)
+    t.end()
+
     # ---- (in progress) end of the built part
     paved(6.0, roof=8.0)
     W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)

@@ -42,6 +42,7 @@ var rope: float = 0.0         # current length from the ring to the grip
 var regrab: int = 0           # steps until any hook can be caught again
 var swing_dir: int = 1         # which way the swing is going: +1 right, -1 left
 var swing_top: float = 0.0     # how high above its lowest point every sway reaches
+const HOOK_TOP_MAX := 0.98     # the highest a sway can start, as a share of the chain: just below level with the ring
 var last_hook: int = -1       # the hook just let go of: caught again only after landing
 var bucket: int = 0
 var veins_left := PackedInt32Array()   # hits still needed per vein; 0 = mined out
@@ -782,9 +783,21 @@ func _try_hook() -> bool:
 		gy = y + feel.hook_grip_height - world.hooks[o + 1]
 	# The swing's direction is the way the miner was moving (or facing).
 	swing_dir = 1 if vx > 0.0 else (-1 if vx < 0.0 else facing)
-	# Every swing reaches the same height, unless caught higher already.
+	# Every swing reaches the same height, unless caught higher already: then
+	# the first sway starts from where the catch was, as a pendulum let go from
+	# there (never a stall at the catch), and the sways settle down to the usual
+	# height within a sway or two. Caught level with the ring or above it, the
+	# chain goes taut just below level.
 	var above_lowest := maxf(gy + rope, 0.0)
-	swing_top = clampf(above_lowest, rope * feel.hook_swing_rise, rope * feel.hook_swing_rise_max)
+	swing_top = clampf(above_lowest, rope * feel.hook_swing_rise, rope * HOOK_TOP_MAX)
+	if above_lowest > swing_top:
+		var side := signf(gx) if gx != 0.0 else -float(swing_dir)
+		var drop := rope - swing_top                     # how far below the ring the grip hangs at swing_top
+		var nx := world.hooks[o] + side * sqrt(maxf(rope * rope - drop * drop, 0.0))
+		var ny := world.hooks[o + 1] - drop - feel.hook_grip_height
+		if not world.rect_hits_box(nx - _hw, ny, nx + _hw, ny + _h, world.near(ny - 1.0, ny + _h + 1.0)):
+			x = nx
+			y = ny
 	_set_swing_speed()
 	mode = Mode.HOOK
 	ground = GROUND_NONE
@@ -856,6 +869,10 @@ func _step_hook() -> void:
 	gy = y + grip - hy
 	d = sqrt(gx * gx + gy * gy)
 	var above_lowest := gy + rope
+	# Caught higher than the usual sway: come down to it on the way up.
+	var usual := rope * feel.hook_swing_rise_max
+	if swing_top > usual and swing_dir * gx > 0.0:
+		swing_top = maxf(usual, maxf(swing_top - feel.hook_settle_rate * Sim.DT, above_lowest + 0.0001))
 	# Turn round at the top of the sway, or early where rock is in the way:
 	# the swing is never stopped and never stuck.
 	if (above_lowest >= swing_top - 0.01 and swing_dir * gx > 0.0) or hit or absf(d - rope) > 0.05:

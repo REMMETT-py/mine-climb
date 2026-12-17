@@ -108,6 +108,7 @@ func jump_cut_speed() -> float:
 @export var hook_gravity: float = 24.0        ## the swing's gravity: sets how long one sway takes
 @export var hook_swing_rise: float = 0.5      ## every swing reaches this share of the chain's length above its lowest point (0.5 is 60 degrees each side)
 @export var hook_swing_rise_max: float = 0.6  ## a catch already higher than the usual swing keeps its height, up to this (0.6 is about 66 degrees)
+@export var hook_settle_rate: float = 1.2     ## caught higher still, the sways come down to that height this fast (metres a second, on the way up)
 @export var hook_min_length: float = 0.9
 @export var hook_fling_speed: float = 7.0     ## letting go flings you this fast in the swing's direction
 @export var hook_fling_up_min: float = 6.5    ## upward speed when letting go at the back of the swing

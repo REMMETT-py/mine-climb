@@ -270,3 +270,33 @@ func test_hooked_swing_does_not_mine() -> void:
 	for _i in 120:
 		s.step(HOLD, AIM_RIGHT)
 	assert_eq(s.veins_left[0], 1, "hanging is not mining")
+
+
+func test_a_high_catch_swings_down_at_once_and_settles() -> void:
+	# Caught from the side, level with the ring: no stall at the catch (the
+	# first sway starts there, like a pendulum let go) and the sways come
+	# down to the usual height within two sways.
+	var w := _world(1.5)
+	var s := PlayerSim.new(feel, w)
+	s.place(-1.85, -feel.hook_grip_height + 0.05)
+	s.vx = 5.0
+	s.step(HOLD, AIM_RIGHT)
+	assert_eq(s.mode, PlayerSim.Mode.HOOK, "caught")
+	var start_y := s.y
+	for _i in 12:
+		s.step(HOLD, AIM_RIGHT)
+	assert_lt(s.y, start_y - 0.12, "a tenth of a second later it is already swinging down")
+	var tops: Array[float] = []
+	var last_dir := s.swing_dir
+	var highest := 0.0
+	for _i in 120 * 6:
+		s.step(HOLD, AIM_UP)
+		highest = maxf(highest, _above_lowest(s))
+		if s.swing_dir != last_dir:
+			tops.append(highest)
+			highest = 0.0
+			last_dir = s.swing_dir
+	assert_gt(tops.size(), 4, "still swinging")
+	for i in range(2, tops.size()):
+		assert_almost_eq(tops[i], s.rope * feel.hook_swing_rise_max, 0.06, "settled to the usual height by the third sway")
+	assert_lt(absf(_chain_stretch(s)), 0.001, "the chain never stretches")
