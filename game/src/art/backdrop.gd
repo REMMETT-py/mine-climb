@@ -311,16 +311,16 @@ func _build_embers() -> void:
 	_embers.z_index = -1
 	if _look.particles == "ash":
 		# Ashfall: slow soft flakes drifting down, swaying. Purely visual.
-		_embers.amount = 120
+		_embers.amount = 220
 		_embers.direction = Vector2(0.15, 1.0)
 		_embers.spread = 22.0
 		_embers.initial_velocity_min = 14.0
 		_embers.initial_velocity_max = 40.0
 		_embers.angular_velocity_min = -40.0
 		_embers.angular_velocity_max = 40.0
-		_embers.scale_amount_min = 2.0
-		_embers.scale_amount_max = 4.5
-		_embers.color = Color(_look.ember, 0.55)
+		_embers.scale_amount_min = 2.5
+		_embers.scale_amount_max = 5.0
+		_embers.color = Color(_look.ember, 0.7)
 		_embers.lifetime = 22.0
 		_embers.preprocess = 22.0
 	add_child(_embers)

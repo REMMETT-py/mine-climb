@@ -15,8 +15,9 @@ func build(world: SimWorld, base_look: Look, box_list: PackedInt32Array, origin:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 9100 + seed_value * 7919
 	var plain := SimWorld.material_index("basalt")
+	var packed := SimWorld.material_index("ash")
 	for b in box_list:
-		if world.box_mat[b] != plain:
+		if world.box_mat[b] != plain and world.box_mat[b] != packed:
 			continue
 		var x0 := world.boxes[b * 4]
 		var y0 := world.boxes[b * 4 + 1]
@@ -28,11 +29,22 @@ func build(world: SimWorld, base_look: Look, box_list: PackedInt32Array, origin:
 		# The floor on top of the box.
 		var x := x0 + rng.randf_range(0.2, 0.7)
 		while x < x1 - 0.2:
-			if not world.rect_hits_box(x - 0.15, y1 + 0.05, x + 0.15, y1 + 0.6) and not _under_ramp(world, x, y1):
+			if not world.rect_hits_box(x - 0.15, y1 + 0.05, x + 0.15, y1 + 0.6) and not _under_ramp(world, x, y1) and not _near_vent(world, x, y1):
 				var at := Vector2(Units.m(x), -Units.m(y1 - origin))
 				var roll := rng.randf()
 				var room := minf(x - x0, x1 - x) * Units.PX_PER_M - 6.0   # never past the ledge's own edge
-				if roll < 0.45 and room > 32.0:
+				if look.particles == "ash":
+					# The Cinder Terraces: cooling columns, slag and the last
+					# orange light in the cracks of the floor.
+					if roll < 0.2 and room > 76.0:
+						_column_stubs(at, rng, look.rock_deep.lerp(look.rock_top, 0.25), look.rim)
+					elif roll < 0.42 and room > 40.0:
+						_ember_crack(at, rng, look.detail_color, room)
+					elif roll < 0.58 and room > 30.0:
+						_slag_lump(at, rng, look.rock_deep.darkened(0.2), look.detail_color)
+					elif roll < 0.78 and room > 30.0:
+						_drift(at, rng, look.rock_top.lerp(look.rim, 0.18), room)
+				elif roll < 0.45 and room > 32.0:
 					_pebbles(at, rng, mid, look.rim)
 				elif roll < 0.62 and room > 30.0:
 					_drift(at, rng, look.rock_top.lerp(look.rim, 0.12), room)
@@ -46,6 +58,15 @@ func build(world: SimWorld, base_look: Look, box_list: PackedInt32Array, origin:
 			if rng.randf() < 0.7 and not world.rect_hits_box(x - 0.3, y0 - CLEAR_BELOW_M, x + 0.3, y0 - 0.05):
 				_stalactite(Vector2(Units.m(x), -Units.m(y0 - origin)), rng, dark, look.rim)
 			x += rng.randf_range(0.35, 1.1)
+
+
+## Nothing sits in or right beside a warm air vent: its mouth stays clear.
+func _near_vent(world: SimWorld, x: float, y: float) -> bool:
+	for v in world.vent_count():
+		var o := v * SimWorld.VENT_STRIDE
+		if x > world.vents[o] - 1.0 and x < world.vents[o + 1] + 1.0 and y > world.vents[o + 2] - 1.0 and y < world.vents[o + 3]:
+			return true
+	return false
 
 
 func _under_ramp(world: SimWorld, x: float, y: float) -> bool:
@@ -74,6 +95,60 @@ func _drift(at: Vector2, rng: RandomNumberGenerator, color: Color, room: float) 
 	var h := rng.randf_range(5.0, 11.0)
 	var pts := PackedVector2Array([at + Vector2(-w, 0), at + Vector2(-w * 0.4, -h * 0.8), at + Vector2(w * 0.1, -h), at + Vector2(w * 0.6, -h * 0.5), at + Vector2(w, 0)])
 	_shapes.append([pts, PackedColorArray([color, color, color, color, color])])
+
+
+## Two to four short basalt columns, hexagonal tops catching the lamp.
+func _column_stubs(at: Vector2, rng: RandomNumberGenerator, color: Color, rim: Color) -> void:
+	var x := at.x - rng.randf_range(22.0, 34.0)
+	for k in rng.randi_range(2, 3):
+		var w := rng.randf_range(13.0, 22.0)
+		var h := rng.randf_range(14.0, 40.0)
+		var top := at.y - h
+		var lean := rng.randf_range(-2.0, 2.0)
+		var body := PackedVector2Array([Vector2(x, at.y + 2), Vector2(x + lean, top + 3), Vector2(x + w * 0.5 + lean, top), Vector2(x + w + lean, top + 3), Vector2(x + w, at.y + 2)])
+		color = color.darkened(0.12)
+		var side := color.darkened(0.3)
+		_shapes.append([body, PackedColorArray([side, color, color.lightened(0.12), color, side])])
+		_lines.append([Vector2(x + lean, top + 3), Vector2(x + w * 0.5 + lean, top), Color(rim, 0.6), 2.0])
+		_lines.append([Vector2(x + w * 0.5 + lean, top), Vector2(x + w + lean, top + 3), Color(rim, 0.35), 2.0])
+		_lines.append([Vector2(x + w * 0.5, at.y), Vector2(x + w * 0.5 + lean, top + 2), Color(0, 0, 0, 0.25), 1.5])
+		x += w + rng.randf_range(0.0, 3.0)
+
+
+## A thin crack in the floor with heat still glowing in it.
+func _ember_crack(at: Vector2, rng: RandomNumberGenerator, glow: Color, room: float) -> void:
+	var half := minf(rng.randf_range(26.0, 56.0), room - 8.0)
+	var pts := PackedVector2Array()
+	var x := at.x - half
+	var steps := 5
+	for k in steps + 1:
+		var y := at.y + 3.0 + (rng.randf_range(0.0, 4.0) if k > 0 and k < steps else 0.0)
+		pts.append(Vector2(x, y))
+		x += half * 2.0 / steps
+	for k in steps:
+		_lines.append([pts[k] + Vector2(0, -3), pts[k + 1] + Vector2(0, -3), Color(glow, 0.12), 12.0])
+	for k in steps:
+		_lines.append([pts[k], pts[k + 1], Color(0.04, 0.03, 0.04, 0.9), 4.0])
+	for k in steps:
+		var hot := 0.55 + 0.45 * sin(float(k) / steps * PI)
+		_lines.append([pts[k], pts[k + 1], Color(glow.lightened(0.25), hot), 2.2])
+
+
+## A cooled lump of slag, dark and glassy, with a hot speck left in it.
+func _slag_lump(at: Vector2, rng: RandomNumberGenerator, color: Color, glow: Color) -> void:
+	var w := rng.randf_range(8.0, 16.0)
+	var h := w * rng.randf_range(0.55, 0.85)
+	var c := at + Vector2(rng.randf_range(-10, 10), 1.0)
+	var pts := PackedVector2Array()
+	for k in 9:
+		var a := PI + PI * float(k) / 8.0
+		pts.append(c + Vector2(cos(a) * w * rng.randf_range(0.85, 1.1), sin(a) * h * rng.randf_range(0.8, 1.05)))
+	var cols := PackedColorArray()
+	for k in 9:
+		cols.append(color.lightened(0.18) if k > 2 and k < 6 else color)
+	_shapes.append([pts, cols])
+	var speck := c + Vector2(rng.randf_range(-w * 0.3, w * 0.3), -h * rng.randf_range(0.2, 0.5))
+	_lines.append([speck, speck + Vector2(2.5, 0.5), Color(glow, 0.9), 2.5])
 
 
 func _stalactite(at: Vector2, rng: RandomNumberGenerator, color: Color, rim: Color) -> void:

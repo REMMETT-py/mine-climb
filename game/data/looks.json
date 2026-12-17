@@ -144,7 +144,7 @@
       "rim_glow": 0.18,
       "detail": "cracks",
       "detail_color": "#E8743A",
-      "detail_strength": 0.3,
+      "detail_strength": 0.6,
       "ambient": "#6C6872",
       "lamp": "#FFE0B8",
       "lamp_energy": 1.25,

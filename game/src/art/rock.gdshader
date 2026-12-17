@@ -78,6 +78,6 @@ void fragment() {
 	col = mix(col, ash_tint.rgb * (0.85 + 0.3 * n3), clamp(ash * 1.6, 0.0, 1.0) * (0.35 + 0.5 * skin));
 	// A few fractures still glow, deep inside, where the heat is.
 	float ember = (1.0 - fracture) * smoothstep(0.62, 0.8, n1) * vein_strength;
-	col += vein_color.rgb * ember * (0.35 + 0.65 * depth);
+	col += vein_color.rgb * ember * (0.5 + 0.9 * depth);
 	COLOR = vec4(col, COLOR.a);
 }
