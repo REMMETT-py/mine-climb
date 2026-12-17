@@ -59,6 +59,25 @@
    ]
   },
   {
+   "id": "B01-S01-O04",
+   "biome": "B01",
+   "segment": "B01-S01",
+   "mechanics": [
+    "run_momentum"
+   ],
+   "modifiers": [],
+   "difficulty": 3,
+   "fall_cost_m": 0.0,
+   "layout_hash": "5b50e01227c2d35b",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    82.0,
+    5.3,
+    103.5,
+    12.4
+   ]
+  },
+  {
    "id": "B01-S02-O01",
    "biome": "B01",
    "segment": "B01-S02",
@@ -71,10 +90,10 @@
    "layout_hash": "37531e391a4fa5ce",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    88.6263,
-    9.4,
-    97.1263,
-    14.2
+    108.1,
+    11.4,
+    116.6,
+    16.2
    ]
   },
   {
@@ -90,10 +109,10 @@
    "layout_hash": "f029bcc0e9bb9b3a",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    97.1263,
-    11.1,
-    107.6263,
-    17.3
+    116.6,
+    13.1,
+    127.1,
+    19.3
    ]
   },
   {
@@ -109,10 +128,29 @@
    "layout_hash": "fd503591e99c8292",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    107.6263,
-    14.2,
-    116.6263,
-    20.3
+    127.1,
+    16.2,
+    136.1,
+    22.3
+   ]
+  },
+  {
+   "id": "B01-S02-O04",
+   "biome": "B01",
+   "segment": "B01-S02",
+   "mechanics": [
+    "ledge_hop"
+   ],
+   "modifiers": [],
+   "difficulty": 4,
+   "fall_cost_m": 0.0,
+   "layout_hash": "1f0861cbd8302fe0",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    136.1,
+    19.2,
+    146.6,
+    26.5
    ]
   },
   {
@@ -128,10 +166,10 @@
    "layout_hash": "8617a0f6e174572d",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    123.6549,
-    17.9,
-    130.2549,
-    22.0
+    149.6,
+    22.4,
+    156.2,
+    26.5
    ]
   },
   {
@@ -147,10 +185,10 @@
    "layout_hash": "e6911fef5bed5276",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    130.2549,
-    17.9,
-    142.2549,
-    23.0
+    156.2,
+    22.4,
+    168.2,
+    27.5
    ]
   },
   {
@@ -166,10 +204,29 @@
    "layout_hash": "5a6a96b191530670",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    142.2549,
-    18.9,
-    154.6549,
-    24.7
+    168.2,
+    23.4,
+    180.6,
+    29.2
+   ]
+  },
+  {
+   "id": "B01-S03-O04",
+   "biome": "B01",
+   "segment": "B01-S03",
+   "mechanics": [
+    "run_gap"
+   ],
+   "modifiers": [],
+   "difficulty": 5,
+   "fall_cost_m": 1.0,
+   "layout_hash": "56d5d6077645f6a8",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    180.6,
+    25.1,
+    192.6,
+    29.5
    ]
   },
   {
@@ -185,10 +242,10 @@
    "layout_hash": "e38c5ec76323a068",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    168.112,
-    28.4,
-    175.112,
-    32.8
+    209.1778,
+    34.4,
+    216.1778,
+    38.8
    ]
   },
   {
@@ -204,10 +261,10 @@
    "layout_hash": "358f05460e1b88e6",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    175.112,
-    29.7,
-    182.112,
-    32.8
+    216.1778,
+    35.7,
+    223.1778,
+    38.8
    ]
   },
   {
@@ -224,10 +281,10 @@
    "layout_hash": "2448cadba8006b1a",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    182.112,
-    29.7,
-    189.112,
-    34.0
+    223.1778,
+    35.7,
+    230.1778,
+    40.0
    ]
   },
   {
@@ -243,10 +300,10 @@
    "layout_hash": "0d1fac024d50e1de",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    189.112,
-    30.9,
-    198.112,
-    34.0
+    230.1778,
+    36.9,
+    239.1778,
+    40.0
    ]
   },
   {
@@ -263,10 +320,10 @@
    "layout_hash": "a3a05c9eed3c68fb",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    198.112,
-    30.9,
-    207.612,
-    35.0
+    239.1778,
+    36.9,
+    248.6778,
+    41.0
    ]
   },
   {
@@ -283,10 +340,30 @@
    "layout_hash": "8d25f9ad8e4ce457",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    207.612,
-    31.9,
-    218.212,
-    37.2
+    248.6778,
+    37.9,
+    259.2778,
+    43.2
+   ]
+  },
+  {
+   "id": "B01-S04-O07",
+   "biome": "B01",
+   "segment": "B01-S04",
+   "mechanics": [
+    "aim_pick",
+    "run_gap"
+   ],
+   "modifiers": [],
+   "difficulty": 6,
+   "fall_cost_m": 1.0,
+   "layout_hash": "c0fc8916583b5d3e",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    259.2778,
+    39.1,
+    267.7778,
+    43.2
    ]
   },
   {
@@ -302,10 +379,10 @@
    "layout_hash": "f7c57803e14ba594",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    235.887,
-    42.4,
-    248.887,
-    46.9
+    291.6222,
+    51.9,
+    304.6222,
+    56.4
    ]
   },
   {
@@ -322,10 +399,10 @@
    "layout_hash": "6f6a5079e34c0660",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    248.887,
-    43.8,
-    255.887,
-    48.0
+    304.6222,
+    53.3,
+    311.6222,
+    57.5
    ]
   },
   {
@@ -342,10 +419,30 @@
    "layout_hash": "23877134e24de8fd",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    255.887,
-    43.9,
-    263.087,
-    48.4
+    311.6222,
+    53.4,
+    318.8222,
+    57.9
+   ]
+  },
+  {
+   "id": "B01-S05-O04",
+   "biome": "B01",
+   "segment": "B01-S05",
+   "mechanics": [
+    "mining",
+    "ledge_hop"
+   ],
+   "modifiers": [],
+   "difficulty": 4,
+   "fall_cost_m": 0.0,
+   "layout_hash": "424fd3771dd6d1b9",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    318.8222,
+    54.8,
+    330.0222,
+    60.4
    ]
   },
   {
@@ -364,10 +461,10 @@
    "layout_hash": "9c8c5a417fa2c4cc",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    281.3315,
-    50.4,
-    288.4315,
-    55.0
+    346.0972,
+    61.9,
+    353.1972,
+    66.5
    ]
   },
   {
@@ -386,10 +483,10 @@
    "layout_hash": "b1dac39dab27b939",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    288.4315,
-    50.1,
-    295.4315,
-    55.3
+    353.1972,
+    61.6,
+    360.1972,
+    66.8
    ]
   },
   {
@@ -408,10 +505,10 @@
    "layout_hash": "828982d77dfd8049",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    295.4315,
-    50.2,
-    309.8315,
-    56.9
+    360.1972,
+    61.7,
+    374.5972,
+    68.4
    ]
   },
   {
@@ -430,10 +527,32 @@
    "layout_hash": "5136d002129ceeea",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    309.8315,
-    51.8,
-    321.0315,
-    59.2
+    374.5972,
+    63.3,
+    385.7972,
+    70.7
+   ]
+  },
+  {
+   "id": "B01-S06-O05",
+   "biome": "B01",
+   "segment": "B01-S06",
+   "mechanics": [
+    "run_gap",
+    "run_momentum"
+   ],
+   "modifiers": [
+    "wide"
+   ],
+   "difficulty": 9,
+   "fall_cost_m": 2.0,
+   "layout_hash": "56aeb10f625d683e",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    385.7972,
+    65.6,
+    399.4972,
+    71.6
    ]
   },
   {
@@ -449,10 +568,10 @@
    "layout_hash": "7941563efe70272f",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    337.4886,
-    61.9,
-    347.8886,
-    66.0
+    419.7183,
+    76.4,
+    430.1183,
+    80.5
    ]
   },
   {
@@ -468,10 +587,10 @@
    "layout_hash": "5ef893f2635f5ea5",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    347.8886,
-    61.9,
-    360.0886,
-    66.0
+    430.1183,
+    76.4,
+    442.3183,
+    80.5
    ]
   },
   {
@@ -488,10 +607,31 @@
    "layout_hash": "8b3cd86e898de1e1",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    360.0886,
-    61.9,
-    374.5886,
-    66.6
+    442.3183,
+    76.4,
+    456.8183,
+    81.1
+   ]
+  },
+  {
+   "id": "B01-S07-O04",
+   "biome": "B01",
+   "segment": "B01-S07",
+   "mechanics": [
+    "short_hop"
+   ],
+   "modifiers": [
+    "chain"
+   ],
+   "difficulty": 7,
+   "fall_cost_m": 1.0,
+   "layout_hash": "3faaae40557a0dfd",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    456.8183,
+    77.0,
+    470.4183,
+    81.1
    ]
   },
   {
@@ -507,10 +647,10 @@
    "layout_hash": "03534d76df4b38eb",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    396.0136,
-    69.4,
-    407.5136,
-    75.5
+    494.304,
+    85.9,
+    505.804,
+    92.0
    ]
   },
   {
@@ -527,10 +667,10 @@
    "layout_hash": "32aee983033ebb9c",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    407.5136,
-    69.4,
-    414.3136,
-    75.5
+    505.804,
+    85.9,
+    512.604,
+    92.0
    ]
   },
   {
@@ -547,10 +687,10 @@
    "layout_hash": "c90d99797bb856b5",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    414.3136,
-    69.9,
-    427.2136,
-    76.0
+    512.604,
+    86.4,
+    525.504,
+    92.5
    ]
   },
   {
@@ -567,10 +707,10 @@
    "layout_hash": "3facdf19408b309b",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    427.2136,
-    69.9,
-    443.4136,
-    76.0
+    525.504,
+    86.4,
+    541.704,
+    92.5
    ]
   },
   {
@@ -587,10 +727,10 @@
    "layout_hash": "a104849066d3025b",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    443.4136,
-    70.4,
-    451.1136,
-    76.6
+    541.704,
+    86.9,
+    549.404,
+    93.1
    ]
   },
   {
@@ -607,10 +747,52 @@
    "layout_hash": "1d6a55c85356cb2a",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    451.1136,
-    70.5,
-    466.6136,
-    77.9
+    549.404,
+    87.0,
+    564.904,
+    94.4
+   ]
+  },
+  {
+   "id": "B01-S08-O07",
+   "biome": "B01",
+   "segment": "B01-S08",
+   "mechanics": [
+    "safe_fall",
+    "run_gap",
+    "ledge_hop"
+   ],
+   "modifiers": [],
+   "difficulty": 6,
+   "fall_cost_m": 3.0,
+   "layout_hash": "7d3a74c665f54257",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    564.904,
+    87.3,
+    581.504,
+    94.9
+   ]
+  },
+  {
+   "id": "B01-S08-O08",
+   "biome": "B01",
+   "segment": "B01-S08",
+   "mechanics": [
+    "ledge_hop"
+   ],
+   "modifiers": [
+    "chain"
+   ],
+   "difficulty": 6,
+   "fall_cost_m": 0.0,
+   "layout_hash": "9ea578dc043903bf",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    581.504,
+    91.8,
+    593.104,
+    101.1
    ]
   },
   {
@@ -629,10 +811,10 @@
    "layout_hash": "21776c1b4767bd6b",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    523.3914,
-    90.4,
-    532.1914,
-    97.3
+    645.2209,
+    111.9,
+    654.0209,
+    118.8
    ]
   },
   {
@@ -652,10 +834,10 @@
    "layout_hash": "5024527fbe6a50d2",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    532.1914,
-    92.2,
-    544.8914,
-    99.9
+    654.0209,
+    113.7,
+    666.7209,
+    121.4
    ]
   },
   {
@@ -674,10 +856,10 @@
    "layout_hash": "dbddafe751863e7c",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    544.8914,
-    94.8,
-    555.2914,
-    102.3
+    666.7209,
+    116.3,
+    677.1209,
+    123.8
    ]
   },
   {
@@ -696,10 +878,32 @@
    "layout_hash": "b5e95215715580fa",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    555.2914,
-    97.2,
-    566.4914,
-    105.5
+    677.1209,
+    118.7,
+    688.3209,
+    127.0
+   ]
+  },
+  {
+   "id": "B01-S10-O05",
+   "biome": "B01",
+   "segment": "B01-S10",
+   "mechanics": [
+    "short_hop",
+    "run_gap"
+   ],
+   "modifiers": [
+    "high"
+   ],
+   "difficulty": 9,
+   "fall_cost_m": 2.0,
+   "layout_hash": "404fbcee2f0731dc",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    688.3209,
+    121.9,
+    701.0209,
+    128.0
    ]
   },
   {
@@ -718,10 +922,10 @@
    "layout_hash": "eeac0ed9cf6a50d2",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    576.2025,
-    102.4,
-    602.2025,
-    107.5
+    714.4781,
+    126.9,
+    740.4781,
+    132.0
    ]
   },
   {
@@ -739,10 +943,10 @@
    "layout_hash": "f9778ff86c27f8c6",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    599.2025,
-    105.2,
-    602.2025,
-    109.0
+    737.4781,
+    129.7,
+    740.4781,
+    133.5
    ]
   },
   {
@@ -760,10 +964,10 @@
    "layout_hash": "28ec7bbec033c592",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    578.2025,
-    107.0,
-    586.2025,
-    110.1
+    716.4781,
+    131.5,
+    724.4781,
+    134.6
    ]
   },
   {
@@ -782,10 +986,32 @@
    "layout_hash": "4f25e9b01ddb7699",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    591.8025,
-    112.4,
-    602.2025,
-    114.7
+    730.0781,
+    136.9,
+    740.4781,
+    139.2
+   ]
+  },
+  {
+   "id": "B01-S11-O05",
+   "biome": "B01",
+   "segment": "B01-S11",
+   "mechanics": [
+    "short_hop",
+    "ledge_hop"
+   ],
+   "modifiers": [
+    "combo"
+   ],
+   "difficulty": 10,
+   "fall_cost_m": 1.0,
+   "layout_hash": "2623615a6dce9df3",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    746.4781,
+    135.9,
+    759.9781,
+    142.9
    ]
   },
   {
@@ -802,10 +1028,10 @@
    "layout_hash": "073f3426e3e68789",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    617.5288,
-    113.4,
-    623.1288,
-    118.5
+    766.9781,
+    140.2,
+    772.5781,
+    145.3
    ]
   },
   {
@@ -821,10 +1047,10 @@
    "layout_hash": "3ece81d1fdb53aa1",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    623.1288,
-    113.4,
-    628.7288,
-    118.9
+    772.5781,
+    140.2,
+    778.1781,
+    145.7
    ]
   },
   {
@@ -841,10 +1067,10 @@
    "layout_hash": "74161400c9bb6910",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    628.7288,
-    113.8,
-    634.4288,
-    118.9
+    778.1781,
+    140.6,
+    783.8781,
+    145.7
    ]
   },
   {
@@ -860,10 +1086,10 @@
    "layout_hash": "31288f05e5a55b73",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    634.4288,
-    113.1,
-    639.4288,
-    119.3
+    783.8781,
+    139.9,
+    788.8781,
+    146.1
    ]
   },
   {
@@ -880,10 +1106,10 @@
    "layout_hash": "db99853857cb7a45",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    639.4288,
-    114.2,
-    645.9288,
-    119.3
+    788.8781,
+    141.0,
+    795.3781,
+    146.1
    ]
   },
   {
@@ -897,13 +1123,53 @@
    "modifiers": [],
    "difficulty": 10,
    "fall_cost_m": 2.0,
-   "layout_hash": "909b0cbef3d5dc72",
+   "layout_hash": "004ca1de4338c291",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    645.9288,
-    113.4,
-    653.9288,
-    119.5
+    795.3781,
+    140.2,
+    801.1781,
+    146.3
+   ]
+  },
+  {
+   "id": "B01-S12-O07",
+   "biome": "B01",
+   "segment": "B01-S12",
+   "mechanics": [
+    "run_gap",
+    "run_momentum"
+   ],
+   "modifiers": [],
+   "difficulty": 11,
+   "fall_cost_m": 2.0,
+   "layout_hash": "3da74482bfd86a49",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    801.1781,
+    141.2,
+    809.4781,
+    146.9
+   ]
+  },
+  {
+   "id": "B01-S12-O08",
+   "biome": "B01",
+   "segment": "B01-S12",
+   "mechanics": [
+    "ledge_hop",
+    "run_gap"
+   ],
+   "modifiers": [],
+   "difficulty": 10,
+   "fall_cost_m": 2.0,
+   "layout_hash": "3d40827bc8914082",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    821.4781,
+    144.5,
+    834.8781,
+    153.6
    ]
   },
   {
@@ -922,10 +1188,10 @@
    "layout_hash": "b3bf1e64cf788c65",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    689.3288,
-    129.4,
-    700.1288,
-    138.6
+    851.7781,
+    159.4,
+    862.5781,
+    168.6
    ]
   },
   {
@@ -944,10 +1210,10 @@
    "layout_hash": "bbfa9e5262727180",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    700.1288,
-    131.5,
-    710.9288,
-    140.4
+    862.5781,
+    161.5,
+    873.3781,
+    170.4
    ]
   },
   {
@@ -967,10 +1233,10 @@
    "layout_hash": "a161e775f67331ce",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    710.9288,
-    136.3,
-    723.5288,
-    142.0
+    873.3781,
+    166.3,
+    885.9781,
+    172.0
    ]
   },
   {
@@ -990,10 +1256,10 @@
    "layout_hash": "95045c80632195c3",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    723.5288,
-    137.3,
-    737.3288,
-    147.4
+    885.9781,
+    167.3,
+    899.7781,
+    177.4
    ]
   },
   {
@@ -1014,10 +1280,33 @@
    "layout_hash": "0a62ad07c81b3419",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    737.3288,
-    140.3,
-    756.9288,
-    151.2
+    899.7781,
+    170.3,
+    919.3781,
+    181.2
+   ]
+  },
+  {
+   "id": "B01-S13-O06",
+   "biome": "B01",
+   "segment": "B01-S13",
+   "mechanics": [
+    "run_gap",
+    "ledge_hop",
+    "safe_fall"
+   ],
+   "modifiers": [
+    "chain"
+   ],
+   "difficulty": 15,
+   "fall_cost_m": 4.0,
+   "layout_hash": "a802c55034475a84",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    919.3781,
+    175.6,
+    936.7781,
+    185.5
    ]
   },
   {
@@ -1033,10 +1322,10 @@
    "layout_hash": "4052f6aabfba567f",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    811.9288,
-    150.0,
-    818.1288,
-    154.1
+    991.7781,
+    184.3,
+    997.9781,
+    188.4
    ]
   },
   {
@@ -1052,10 +1341,10 @@
    "layout_hash": "079914f5d5bbd322",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    818.1288,
-    149.8,
-    827.3288,
-    154.1
+    997.9781,
+    184.1,
+    1007.1781,
+    188.4
    ]
   },
   {
@@ -1069,13 +1358,33 @@
    "modifiers": [],
    "difficulty": 6,
    "fall_cost_m": 1.4,
-   "layout_hash": "6a63150379af02e0",
+   "layout_hash": "fbb3a8e7421f1c87",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    827.3288,
-    150.4,
-    837.2538,
-    155.6
+    1007.1781,
+    184.7,
+    1017.1031,
+    189.9
+   ]
+  },
+  {
+   "id": "B02-S01-O04",
+   "biome": "B02",
+   "segment": "B02-S01",
+   "mechanics": [
+    "crumble_ledge",
+    "run_gap"
+   ],
+   "modifiers": [],
+   "difficulty": 7,
+   "fall_cost_m": 1.5,
+   "layout_hash": "e934fa37d41ca71d",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    1017.1031,
+    186.1,
+    1031.2231,
+    190.7
    ]
   },
   {
@@ -1094,10 +1403,10 @@
    "layout_hash": "b5215f3df3425f79",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    850.7872,
-    157.7,
-    868.4672,
-    164.2
+    1050.6898,
+    195.4,
+    1068.3698,
+    201.9
    ]
   },
   {
@@ -1116,10 +1425,10 @@
    "layout_hash": "c74fb1694dddf47f",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    868.4672,
-    159.1,
-    880.4672,
-    164.2
+    1068.3698,
+    196.8,
+    1080.3698,
+    201.9
    ]
   },
   {
@@ -1138,10 +1447,10 @@
    "layout_hash": "2e26cecf14ad88c2",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    880.4672,
-    158.5,
-    894.4172,
-    164.8
+    1080.3698,
+    196.2,
+    1094.3198,
+    202.5
    ]
   },
   {
@@ -1158,13 +1467,35 @@
    ],
    "difficulty": 11,
    "fall_cost_m": 2.2,
-   "layout_hash": "9a8558a6ee2c7891",
+   "layout_hash": "355d4dbfa94cf913",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    894.4172,
-    160.2,
-    906.7655,
-    165.5
+    1094.3198,
+    197.9,
+    1106.6681,
+    203.2
+   ]
+  },
+  {
+   "id": "B02-S02-O05",
+   "biome": "B02",
+   "segment": "B02-S02",
+   "mechanics": [
+    "crumble_ledge",
+    "run_gap"
+   ],
+   "modifiers": [
+    "crumble"
+   ],
+   "difficulty": 11,
+   "fall_cost_m": 2.4,
+   "layout_hash": "0129a0b4b37cead5",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    1106.6681,
+    198.1,
+    1125.0014,
+    204.0
    ]
   },
   {
@@ -1180,10 +1511,10 @@
    "layout_hash": "339dcabf8ad08630",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    924.2988,
-    168.7,
-    935.1988,
-    173.0
+    1145.6903,
+    208.7,
+    1156.5903,
+    213.0
    ]
   },
   {
@@ -1196,13 +1527,13 @@
    "modifiers": [],
    "difficulty": 7,
    "fall_cost_m": 1.5,
-   "layout_hash": "23864e1f024d9b74",
+   "layout_hash": "d15b7a8c62119652",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    935.1988,
-    169.0,
-    950.6288,
-    174.0
+    1156.5903,
+    209.0,
+    1172.0203,
+    214.0
    ]
   },
   {
@@ -1219,10 +1550,29 @@
    "layout_hash": "9ae1ff638aa9070e",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    950.6288,
-    169.5,
-    958.2288,
-    174.6
+    1172.0203,
+    209.5,
+    1179.6203,
+    214.6
+   ]
+  },
+  {
+   "id": "B02-S03-O04",
+   "biome": "B02",
+   "segment": "B02-S03",
+   "mechanics": [
+    "edge_landing"
+   ],
+   "modifiers": [],
+   "difficulty": 8,
+   "fall_cost_m": 1.4,
+   "layout_hash": "fddf89b3388f2cac",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    1179.6203,
+    210.3,
+    1195.287,
+    215.0
    ]
   },
   {
@@ -1235,13 +1585,13 @@
    "modifiers": [],
    "difficulty": 11,
    "fall_cost_m": 3.0,
-   "layout_hash": "bc5d1f83fe1a89d5",
+   "layout_hash": "a6ecff5fb84f3917",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    976.4815,
-    177.9,
-    987.3065,
-    184.0
+    1218.462,
+    220.4,
+    1229.287,
+    226.5
    ]
   },
   {
@@ -1257,10 +1607,10 @@
    "layout_hash": "20e325e3d634c613",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    987.3065,
-    179.9,
-    1000.5681,
-    186.3
+    1229.287,
+    222.4,
+    1242.5486,
+    228.8
    ]
   },
   {
@@ -1274,13 +1624,13 @@
    "modifiers": [],
    "difficulty": 12,
    "fall_cost_m": 3.2,
-   "layout_hash": "cbe1421a67ed21c6",
+   "layout_hash": "f9972f2806e3ce2e",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1000.5681,
-    182.2,
-    1022.3331,
-    187.8
+    1242.5486,
+    224.7,
+    1264.3136,
+    230.3
    ]
   },
   {
@@ -1293,13 +1643,13 @@
    "modifiers": [],
    "difficulty": 13,
    "fall_cost_m": 3.4,
-   "layout_hash": "8ecd46efdff41640",
+   "layout_hash": "6fad9655606afb41",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1022.3331,
-    183.7,
-    1036.9131,
-    190.1
+    1264.3136,
+    226.2,
+    1278.8936,
+    232.6
    ]
   },
   {
@@ -1316,10 +1666,31 @@
    "layout_hash": "49359ddcf274f99f",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1036.9131,
-    186.0,
-    1048.4931,
-    193.0
+    1278.8936,
+    228.5,
+    1290.4736,
+    235.5
+   ]
+  },
+  {
+   "id": "B02-S04-O06",
+   "biome": "B02",
+   "segment": "B02-S04",
+   "mechanics": [
+    "crumble_ledge",
+    "run_momentum",
+    "short_hop"
+   ],
+   "modifiers": [],
+   "difficulty": 14,
+   "fall_cost_m": 3.5,
+   "layout_hash": "1ea65c64d2d3ee67",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    1290.4736,
+    231.4,
+    1304.727,
+    238.2
    ]
   },
   {
@@ -1335,10 +1706,10 @@
    "layout_hash": "3394a2c8ff61a1c2",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1059.4931,
-    189.9,
-    1073.0931,
-    195.4
+    1318.8556,
+    235.5,
+    1332.4556,
+    241.0
    ]
   },
   {
@@ -1355,10 +1726,10 @@
    "layout_hash": "d76464044f922f39",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1073.0931,
-    186.8,
-    1088.4931,
-    194.2
+    1332.4556,
+    232.4,
+    1347.8556,
+    239.8
    ]
   },
   {
@@ -1375,10 +1746,10 @@
    "layout_hash": "9d086ef862e25855",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1088.4931,
-    185.7,
-    1101.4931,
-    191.4
+    1347.8556,
+    231.3,
+    1360.8556,
+    237.0
    ]
   },
   {
@@ -1397,10 +1768,10 @@
    "layout_hash": "467b8ef5be55dc2c",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1130.2265,
-    196.4,
-    1147.8265,
-    204.5
+    1395.3,
+    244.4,
+    1412.9,
+    252.5
    ]
   },
   {
@@ -1419,10 +1790,10 @@
    "layout_hash": "2300b0da664687ff",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1147.8265,
-    193.7,
-    1167.0265,
-    202.6
+    1412.9,
+    241.7,
+    1432.1,
+    250.6
    ]
   },
   {
@@ -1441,10 +1812,10 @@
    "layout_hash": "339c0acaeddf4590",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1167.0265,
-    191.7,
-    1183.6265,
-    199.8
+    1432.1,
+    239.7,
+    1448.7,
+    247.8
    ]
   },
   {
@@ -1464,10 +1835,52 @@
    "layout_hash": "7520282650d15685",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1183.6265,
-    188.9,
-    1204.8265,
-    198.4
+    1448.7,
+    236.9,
+    1469.9,
+    246.4
+   ]
+  },
+  {
+   "id": "B02-S06-O05",
+   "biome": "B02",
+   "segment": "B02-S06",
+   "mechanics": [
+    "slope_slide",
+    "edge_landing"
+   ],
+   "modifiers": [
+    "wide"
+   ],
+   "difficulty": 12,
+   "fall_cost_m": 2.7,
+   "layout_hash": "add1cd2eafee654e",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    1469.9,
+    234.4,
+    1486.9,
+    242.8
+   ]
+  },
+  {
+   "id": "B02-S06-O06",
+   "biome": "B02",
+   "segment": "B02-S06",
+   "mechanics": [
+    "edge_landing",
+    "run_gap"
+   ],
+   "modifiers": [],
+   "difficulty": 12,
+   "fall_cost_m": 3.0,
+   "layout_hash": "dc2c8da008ee0417",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    1486.9,
+    237.9,
+    1506.05,
+    244.8
    ]
   },
   {
@@ -1487,10 +1900,10 @@
    "layout_hash": "50fdb300fb4966c5",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1248.9265,
-    208.9,
-    1266.7465,
-    219.4
+    1551.4,
+    259.9,
+    1569.22,
+    270.4
    ]
   },
   {
@@ -1510,10 +1923,10 @@
    "layout_hash": "8633ec385681fd1d",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1266.7465,
-    213.3,
-    1281.3865,
-    222.6
+    1569.22,
+    264.3,
+    1583.86,
+    273.6
    ]
   },
   {
@@ -1533,10 +1946,10 @@
    "layout_hash": "3b8c9ba1e02c940d",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1281.3865,
-    216.5,
-    1293.1631,
-    224.0
+    1583.86,
+    267.5,
+    1595.6367,
+    275.0
    ]
   },
   {
@@ -1557,10 +1970,10 @@
    "layout_hash": "c3212b4bc89afe51",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1293.1631,
-    217.9,
-    1311.9931,
-    227.4
+    1595.6367,
+    268.9,
+    1614.4667,
+    278.4
    ]
   },
   {
@@ -1582,10 +1995,34 @@
    "layout_hash": "f2dda9d169be7021",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1311.9931,
-    219.7,
-    1321.3698,
-    230.0
+    1614.4667,
+    270.7,
+    1623.8433,
+    281.0
+   ]
+  },
+  {
+   "id": "B02-S07-O06",
+   "biome": "B02",
+   "segment": "B02-S07",
+   "mechanics": [
+    "edge_landing",
+    "crumble_ledge",
+    "run_gap"
+   ],
+   "modifiers": [
+    "chain",
+    "high"
+   ],
+   "difficulty": 19,
+   "fall_cost_m": 5.0,
+   "layout_hash": "783c3cc864f82e1c",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    1623.8433,
+    274.9,
+    1637.9633,
+    283.8
    ]
   },
   {
@@ -1601,10 +2038,10 @@
    "layout_hash": "a9195351464ee577",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1355.4961,
-    231.9,
-    1361.0961,
-    238.6
+    1675.7633,
+    287.9,
+    1681.3633,
+    294.6
    ]
   },
   {
@@ -1621,10 +2058,10 @@
    "layout_hash": "440fabb0732a699f",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1361.0961,
-    234.0,
-    1369.6961,
-    239.0
+    1681.3633,
+    290.0,
+    1689.9633,
+    295.0
    ]
   },
   {
@@ -1641,10 +2078,10 @@
    "layout_hash": "ae6be44923b56b3d",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1369.6961,
-    234.9,
-    1377.2961,
-    243.4
+    1689.9633,
+    290.9,
+    1697.5633,
+    299.4
    ]
   },
   {
@@ -1663,10 +2100,10 @@
    "layout_hash": "1bb43786f581e566",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1382.7532,
-    238.9,
-    1391.5532,
-    244.0
+    1708.0669,
+    297.4,
+    1716.8669,
+    302.5
    ]
   },
   {
@@ -1685,10 +2122,10 @@
    "layout_hash": "b6f47834aafa9883",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1391.5532,
-    238.5,
-    1400.3532,
-    244.8
+    1716.8669,
+    297.0,
+    1725.6669,
+    303.3
    ]
   },
   {
@@ -1707,10 +2144,10 @@
    "layout_hash": "fef2f44847c6ede6",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1400.3532,
-    239.1,
-    1409.4532,
-    244.8
+    1725.6669,
+    297.6,
+    1734.7669,
+    303.3
    ]
   },
   {
@@ -1729,10 +2166,32 @@
    "layout_hash": "1a0dece08d3e0c5f",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1409.4532,
-    238.1,
-    1418.4532,
-    245.4
+    1734.7669,
+    296.6,
+    1743.7669,
+    303.9
+   ]
+  },
+  {
+   "id": "B02-S10-O05",
+   "biome": "B02",
+   "segment": "B02-S10",
+   "mechanics": [
+    "ember_updraft",
+    "run_gap"
+   ],
+   "modifiers": [
+    "mirror"
+   ],
+   "difficulty": 13,
+   "fall_cost_m": 2.8,
+   "layout_hash": "8502b5e1b7da2ebe",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    1743.7669,
+    298.0,
+    1752.9669,
+    304.3
    ]
   },
   {
@@ -1749,10 +2208,10 @@
    "layout_hash": "e3ee403078bd94c3",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1440.2532,
-    249.4,
-    1450.8532,
-    256.1
+    1783.0812,
+    310.9,
+    1793.6812,
+    317.6
    ]
   },
   {
@@ -1768,10 +2227,10 @@
    "layout_hash": "80de8cf79ba29a4c",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1450.8532,
-    250.5,
-    1462.2532,
-    256.9
+    1793.6812,
+    312.0,
+    1805.0812,
+    318.4
    ]
   },
   {
@@ -1788,10 +2247,10 @@
    "layout_hash": "63fc3662cb735e98",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1462.2532,
-    250.3,
-    1478.2532,
-    264.9
+    1805.0812,
+    311.8,
+    1821.0812,
+    326.4
    ]
   },
   {
@@ -1808,10 +2267,10 @@
    "layout_hash": "54b3b42acdfdc7b7",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1478.2532,
-    254.8,
-    1487.4532,
-    261.5
+    1821.0812,
+    316.3,
+    1830.2812,
+    323.0
    ]
   },
   {
@@ -1828,10 +2287,30 @@
    "layout_hash": "0ca19e2332055a9a",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1487.4532,
-    256.2,
-    1504.7366,
-    264.9
+    1830.2812,
+    317.7,
+    1847.5645,
+    326.4
+   ]
+  },
+  {
+   "id": "B02-S11-O06",
+   "biome": "B02",
+   "segment": "B02-S11",
+   "mechanics": [
+    "ember_updraft",
+    "edge_landing"
+   ],
+   "modifiers": [],
+   "difficulty": 15,
+   "fall_cost_m": 3.0,
+   "layout_hash": "3c06016a08f1a41d",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    1847.5645,
+    321.1,
+    1858.5645,
+    328.0
    ]
   },
   {
@@ -1852,10 +2331,10 @@
    "layout_hash": "dba8b7acdabe92e2",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1514.1629,
-    263.3,
-    1522.5629,
-    271.8
+    1871.6395,
+    327.8,
+    1880.0395,
+    336.3
    ]
   },
   {
@@ -1876,10 +2355,10 @@
    "layout_hash": "1f5c6d41d840f6f0",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1522.5629,
-    267.3,
-    1530.7629,
-    275.6
+    1880.0395,
+    331.8,
+    1888.2395,
+    340.1
    ]
   },
   {
@@ -1900,10 +2379,10 @@
    "layout_hash": "d3295c3411881fef",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1530.7629,
-    271.3,
-    1538.7629,
-    280.0
+    1888.2395,
+    335.8,
+    1896.2395,
+    344.5
    ]
   },
   {
@@ -1925,10 +2404,34 @@
    "layout_hash": "2492d409a84c9e6f",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1538.7629,
-    275.1,
-    1547.3629,
-    284.0
+    1896.2395,
+    339.6,
+    1904.8395,
+    348.5
+   ]
+  },
+  {
+   "id": "B02-S12-O05",
+   "biome": "B02",
+   "segment": "B02-S12",
+   "mechanics": [
+    "crumble_ledge",
+    "ember_updraft",
+    "ledge_hop"
+   ],
+   "modifiers": [
+    "combo",
+    "fast"
+   ],
+   "difficulty": 17,
+   "fall_cost_m": 4.0,
+   "layout_hash": "06143070ff978fb2",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    1904.8395,
+    343.9,
+    1913.1395,
+    352.5
    ]
   },
   {
@@ -1945,10 +2448,10 @@
    "layout_hash": "f8443f9f7d054bb0",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1553.4629,
-    279.2,
-    1561.4629,
-    285.5
+    1916.1395,
+    346.2,
+    1924.1395,
+    352.5
    ]
   },
   {
@@ -1965,10 +2468,10 @@
    "layout_hash": "4e7d42850712426a",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1561.4629,
-    274.8,
-    1569.0629,
-    282.3
+    1924.1395,
+    341.8,
+    1931.7395,
+    349.3
    ]
   },
   {
@@ -1986,10 +2489,10 @@
    "layout_hash": "6f3df6a3aeb5e3e0",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1569.0629,
-    271.3,
-    1585.8629,
-    277.9
+    1931.7395,
+    338.3,
+    1948.5395,
+    344.9
    ]
   },
   {
@@ -2006,10 +2509,10 @@
    "layout_hash": "96c5b157e7ccc061",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1585.8629,
-    273.6,
-    1600.3929,
-    280.5
+    1948.5395,
+    340.6,
+    1963.0695,
+    347.5
    ]
   },
   {
@@ -2027,10 +2530,31 @@
    "layout_hash": "1dbd89f3846dfa9d",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1600.3929,
-    272.8,
-    1616.7929,
-    280.5
+    1963.0695,
+    339.8,
+    1979.4695,
+    347.5
+   ]
+  },
+  {
+   "id": "B02-S13-O06",
+   "biome": "B02",
+   "segment": "B02-S13",
+   "mechanics": [
+    "slope_slide",
+    "edge_landing",
+    "run_momentum"
+   ],
+   "modifiers": [],
+   "difficulty": 16,
+   "fall_cost_m": 3.0,
+   "layout_hash": "b0fec13826eef85b",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    1979.4695,
+    338.6,
+    1997.2695,
+    346.7
    ]
   },
   {
@@ -2050,10 +2574,10 @@
    "layout_hash": "292f010a67377d47",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1644.7718,
-    283.5,
-    1659.3718,
-    293.0
+    2032.9011,
+    353.4,
+    2047.5011,
+    362.9
    ]
   },
   {
@@ -2074,10 +2598,10 @@
    "layout_hash": "0c0b6e2acadc56a2",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1659.3718,
-    286.9,
-    1673.1918,
-    296.4
+    2047.5011,
+    356.8,
+    2061.3211,
+    366.3
    ]
   },
   {
@@ -2098,10 +2622,10 @@
    "layout_hash": "abb434f622603e5d",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1673.1918,
-    287.1,
-    1694.3685,
-    296.4
+    2061.3211,
+    357.0,
+    2082.4978,
+    366.3
    ]
   },
   {
@@ -2123,10 +2647,59 @@
    "layout_hash": "186a247e84de1320",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1694.3685,
-    289.9,
-    1711.6885,
-    299.8
+    2082.4978,
+    359.8,
+    2099.8178,
+    369.7
+   ]
+  },
+  {
+   "id": "B02-S14-O05",
+   "biome": "B02",
+   "segment": "B02-S14",
+   "mechanics": [
+    "ember_updraft",
+    "crumble_ledge",
+    "ledge_hop",
+    "run_gap"
+   ],
+   "modifiers": [
+    "combo",
+    "fast"
+   ],
+   "difficulty": 21,
+   "fall_cost_m": 5.0,
+   "layout_hash": "ba38bb10dda80f19",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    2099.8178,
+    364.6,
+    2108.0178,
+    373.9
+   ]
+  },
+  {
+   "id": "B02-S14-O06",
+   "biome": "B02",
+   "segment": "B02-S14",
+   "mechanics": [
+    "crumble_ledge",
+    "edge_landing",
+    "run_gap"
+   ],
+   "modifiers": [
+    "chain",
+    "high"
+   ],
+   "difficulty": 21,
+   "fall_cost_m": 5.6,
+   "layout_hash": "6f1f36284022e53d",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    2108.0178,
+    367.4,
+    2126.6178,
+    376.7
    ]
   },
   {
@@ -2142,10 +2715,10 @@
    "layout_hash": "f250cad4529b341e",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1788.4885,
-    308.7,
-    1804.5318,
-    313.6
+    2198.2844,
+    383.7,
+    2214.3278,
+    388.6
    ]
   },
   {
@@ -2158,13 +2731,13 @@
    "modifiers": [],
    "difficulty": 7,
    "fall_cost_m": 1.8,
-   "layout_hash": "5b69546ca86b23ce",
+   "layout_hash": "d0f06ada72356afd",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1804.5318,
-    309.9,
-    1821.5935,
-    314.9
+    2214.3278,
+    384.9,
+    2231.3894,
+    389.9
    ]
   },
   {
@@ -2181,10 +2754,29 @@
    "layout_hash": "dc26eb6b76e6b212",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1821.5935,
-    311.4,
-    1835.0068,
-    316.9
+    2231.3894,
+    386.4,
+    2244.8028,
+    391.9
+   ]
+  },
+  {
+   "id": "B03-S01-O04",
+   "biome": "B03",
+   "segment": "B03-S01",
+   "mechanics": [
+    "column_steps"
+   ],
+   "modifiers": [],
+   "difficulty": 8,
+   "fall_cost_m": 1.6,
+   "layout_hash": "d84d16a2aa9755a3",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    2244.8028,
+    388.2,
+    2258.7494,
+    393.0
    ]
   },
   {
@@ -2200,10 +2792,10 @@
    "layout_hash": "01fb4e97bc6ef1ec",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1851.3245,
-    319.9,
-    1861.5028,
-    325.5
+    2278.3141,
+    397.4,
+    2288.4925,
+    403.0
    ]
   },
   {
@@ -2219,10 +2811,10 @@
    "layout_hash": "a4f0c7b40572e38c",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1861.5028,
-    322.4,
-    1878.7145,
-    330.7
+    2288.4925,
+    399.9,
+    2305.7041,
+    408.2
    ]
   },
   {
@@ -2239,10 +2831,29 @@
    "layout_hash": "fca873e07edc1a9b",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1878.7145,
-    327.6,
-    1891.9712,
-    333.7
+    2305.7041,
+    405.1,
+    2318.9608,
+    411.2
+   ]
+  },
+  {
+   "id": "B03-S02-O04",
+   "biome": "B03",
+   "segment": "B03-S02",
+   "mechanics": [
+    "stair_rhythm"
+   ],
+   "modifiers": [],
+   "difficulty": 8,
+   "fall_cost_m": 1.2,
+   "layout_hash": "d41f0c7c09d99f15",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    2318.9608,
+    408.1,
+    2333.8275,
+    415.0
    ]
   },
   {
@@ -2261,10 +2872,10 @@
    "layout_hash": "25e88f7d68b423c3",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1894.9712,
-    328.6,
-    1913.2362,
-    334.8
+    2336.8275,
+    409.9,
+    2355.0925,
+    416.1
    ]
   },
   {
@@ -2283,10 +2894,10 @@
    "layout_hash": "3df7597c5336a2e1",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1913.2362,
-    329.3,
-    1931.5128,
-    335.8
+    2355.0925,
+    410.6,
+    2373.3691,
+    417.1
    ]
   },
   {
@@ -2306,10 +2917,10 @@
    "layout_hash": "230021498cf05d16",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1931.5128,
-    330.3,
-    1949.2245,
-    337.5
+    2373.3691,
+    411.6,
+    2391.0808,
+    418.8
    ]
   },
   {
@@ -2328,10 +2939,32 @@
    "layout_hash": "ebfc90811dcc660a",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1949.2245,
-    331.8,
-    1971.5428,
-    338.9
+    2391.0808,
+    413.1,
+    2413.3991,
+    420.2
+   ]
+  },
+  {
+   "id": "B03-S03-O05",
+   "biome": "B03",
+   "segment": "B03-S03",
+   "mechanics": [
+    "column_steps",
+    "edge_landing"
+   ],
+   "modifiers": [
+    "crumble"
+   ],
+   "difficulty": 12,
+   "fall_cost_m": 3.6,
+   "layout_hash": "b3570fcc5b418f79",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    2413.3991,
+    414.7,
+    2435.8541,
+    421.5
    ]
   },
   {
@@ -2347,10 +2980,10 @@
    "layout_hash": "c50dd6c8396b04fa",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1987.2722,
-    341.4,
-    1994.0722,
-    347.3
+    2451.4659,
+    423.9,
+    2458.2659,
+    429.8
    ]
   },
   {
@@ -2366,10 +2999,10 @@
    "layout_hash": "d968ec1f970fb4b2",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    1994.0722,
-    344.2,
-    2003.8722,
-    351.3
+    2458.2659,
+    426.7,
+    2468.0659,
+    433.8
    ]
   },
   {
@@ -2386,10 +3019,30 @@
    "layout_hash": "a4c1c1bc2041b81b",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2003.8722,
-    348.2,
-    2013.8722,
-    354.1
+    2468.0659,
+    430.7,
+    2478.0659,
+    436.6
+   ]
+  },
+  {
+   "id": "B03-S04-O04",
+   "biome": "B03",
+   "segment": "B03-S04",
+   "mechanics": [
+    "moving_platform",
+    "stair_rhythm"
+   ],
+   "modifiers": [],
+   "difficulty": 8,
+   "fall_cost_m": 1.2,
+   "layout_hash": "82cf77900d3d72c7",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    2478.0659,
+    433.5,
+    2486.5359,
+    440.2
    ]
   },
   {
@@ -2405,10 +3058,10 @@
    "layout_hash": "c920c7fd02f7a363",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2018.9428,
-    349.2,
-    2029.1428,
-    354.5
+    2489.5359,
+    434.9,
+    2499.7359,
+    440.2
    ]
   },
   {
@@ -2425,10 +3078,10 @@
    "layout_hash": "386f170f165cf9ca",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2031.1428,
-    349.2,
-    2043.9428,
-    355.34
+    2501.7359,
+    434.9,
+    2514.5359,
+    441.04
    ]
   },
   {
@@ -2444,10 +3097,10 @@
    "layout_hash": "e3ee74c4bd9cc5f7",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2045.9428,
-    349.84,
-    2060.3428,
-    355.34
+    2516.5359,
+    435.54,
+    2530.9359,
+    441.04
    ]
   },
   {
@@ -2464,10 +3117,10 @@
    "layout_hash": "7ed1919661d34727",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2062.3428,
-    350.04,
-    2073.1428,
-    355.94
+    2532.9359,
+    435.74,
+    2543.7359,
+    441.64
    ]
   },
   {
@@ -2484,10 +3137,10 @@
    "layout_hash": "1149757e9fdd0270",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2075.1428,
-    350.44,
-    2088.3428,
-    355.94
+    2545.7359,
+    436.14,
+    2558.9359,
+    441.64
    ]
   },
   {
@@ -2504,10 +3157,10 @@
    "layout_hash": "00f13f0751bc140a",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2090.3428,
-    350.24,
-    2106.9428,
-    356.93
+    2560.9359,
+    435.94,
+    2577.5359,
+    442.63
    ]
   },
   {
@@ -2526,10 +3179,10 @@
    "layout_hash": "b22261abd01012bd",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2139.4252,
-    364.1,
-    2155.2085,
-    369.6
+    2614.3477,
+    452.1,
+    2630.131,
+    457.6
    ]
   },
   {
@@ -2545,13 +3198,13 @@
    ],
    "difficulty": 13,
    "fall_cost_m": 2.6,
-   "layout_hash": "878fa446e21713eb",
+   "layout_hash": "bccee8e13689c2ad",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2155.2085,
-    366.5,
-    2166.0735,
-    373.7
+    2630.131,
+    454.5,
+    2640.996,
+    461.7
    ]
   },
   {
@@ -2571,10 +3224,10 @@
    "layout_hash": "10abd5b552427386",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2166.0735,
-    367.0,
-    2182.2735,
-    374.1
+    2640.996,
+    455.0,
+    2657.196,
+    462.1
    ]
   },
   {
@@ -2594,10 +3247,32 @@
    "layout_hash": "9be4b587c63bf33f",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2182.2735,
-    369.8,
-    2198.1668,
-    376.4
+    2657.196,
+    457.8,
+    2673.0893,
+    464.4
+   ]
+  },
+  {
+   "id": "B03-S06-O05",
+   "biome": "B03",
+   "segment": "B03-S06",
+   "mechanics": [
+    "slope_slide",
+    "stair_rhythm"
+   ],
+   "modifiers": [
+    "wide"
+   ],
+   "difficulty": 14,
+   "fall_cost_m": 1.4,
+   "layout_hash": "8ade553f0a30945d",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    2673.0893,
+    459.9,
+    2688.2627,
+    465.6
    ]
   },
   {
@@ -2615,13 +3290,13 @@
    ],
    "difficulty": 16,
    "fall_cost_m": 6.6,
-   "layout_hash": "57bd7a52b0f9bc0d",
+   "layout_hash": "a3660acc4dc135fb",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2210.661,
-    372.4,
-    2227.3826,
-    382.6
+    2704.345,
+    463.4,
+    2721.0667,
+    473.6
    ]
   },
   {
@@ -2643,10 +3318,10 @@
    "layout_hash": "cea7c4c81cd69c21",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2227.3826,
-    375.4,
-    2249.5176,
-    385.3
+    2721.0667,
+    466.4,
+    2743.2017,
+    476.3
    ]
   },
   {
@@ -2667,10 +3342,10 @@
    "layout_hash": "9db54938183adedb",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2249.5176,
-    379.0,
-    2259.8176,
-    390.1
+    2743.2017,
+    470.0,
+    2753.5017,
+    481.1
    ]
   },
   {
@@ -2689,13 +3364,13 @@
    ],
    "difficulty": 19,
    "fall_cost_m": 6.9,
-   "layout_hash": "818f75d912f4c4cc",
+   "layout_hash": "9f455f03d1bf62dc",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2259.8176,
-    381.0,
-    2282.2276,
-    391.5
+    2753.5017,
+    472.0,
+    2775.9117,
+    482.5
    ]
   },
   {
@@ -2719,10 +3394,35 @@
    "layout_hash": "592df775e4615cf3",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2282.2276,
-    382.2,
-    2313.371,
-    396.6
+    2775.9117,
+    473.2,
+    2807.055,
+    487.6
+   ]
+  },
+  {
+   "id": "B03-S07-O06",
+   "biome": "B03",
+   "segment": "B03-S07",
+   "mechanics": [
+    "column_steps",
+    "run_gap",
+    "edge_landing"
+   ],
+   "modifiers": [
+    "chain",
+    "high",
+    "narrow"
+   ],
+   "difficulty": 20,
+   "fall_cost_m": 7.0,
+   "layout_hash": "59b80d37facb7d1d",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    2807.055,
+    478.7,
+    2823.9567,
+    489.3
    ]
   },
   {
@@ -2739,10 +3439,10 @@
    "layout_hash": "06ad6b2912ad7d43",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2350.9827,
-    397.3,
-    2359.2327,
-    403.0
+    2868.2861,
+    493.1,
+    2876.5361,
+    498.8
    ]
   },
   {
@@ -2759,10 +3459,10 @@
    "layout_hash": "4a39e0f8d56a1963",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2360.2327,
-    398.3,
-    2369.2327,
-    404.4
+    2877.5361,
+    494.1,
+    2886.5361,
+    500.2
    ]
   },
   {
@@ -2779,10 +3479,10 @@
    "layout_hash": "5db2c4400fff42e4",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2370.2327,
-    399.7,
-    2378.4327,
-    405.4
+    2887.5361,
+    495.5,
+    2895.7361,
+    501.2
    ]
   },
   {
@@ -2799,10 +3499,10 @@
    "layout_hash": "3b593f71e27e3655",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2379.4327,
-    400.3,
-    2387.8427,
-    405.9
+    2896.7361,
+    496.1,
+    2905.1461,
+    501.7
    ]
   },
   {
@@ -2819,10 +3519,49 @@
    "layout_hash": "c776778a5fb46d0f",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2388.8427,
-    401.2,
-    2401.7427,
-    407.1
+    2906.1461,
+    497.0,
+    2919.0461,
+    502.9
+   ]
+  },
+  {
+   "id": "B03-S09-O06",
+   "biome": "B03",
+   "segment": "B03-S09",
+   "mechanics": [
+    "hook_static",
+    "aim_pick"
+   ],
+   "modifiers": [],
+   "difficulty": 12,
+   "fall_cost_m": 1.8,
+   "layout_hash": "5e9db7c97c997372",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    2919.0461,
+    498.0,
+    2927.4961,
+    503.7
+   ]
+  },
+  {
+   "id": "B03-S09-O07",
+   "biome": "B03",
+   "segment": "B03-S09",
+   "mechanics": [
+    "stair_rhythm"
+   ],
+   "modifiers": [],
+   "difficulty": 9,
+   "fall_cost_m": 1.2,
+   "layout_hash": "72d3ac94779e3f76",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    2928.4961,
+    500.6,
+    2943.2044,
+    508.4
    ]
   },
   {
@@ -2840,10 +3579,10 @@
    "layout_hash": "fa53a9e39f757f39",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2464.8933,
-    417.0,
-    2468.8933,
-    420.1
+    3002.9903,
+    516.5,
+    3006.9903,
+    519.6
    ]
   },
   {
@@ -2862,10 +3601,10 @@
    "layout_hash": "65f37d055c526387",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2451.2933,
-    417.0,
-    2460.7933,
-    420.1
+    2989.3903,
+    516.5,
+    2998.8903,
+    519.6
    ]
   },
   {
@@ -2884,10 +3623,10 @@
    "layout_hash": "194cf5213250b333",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2442.2333,
-    417.4,
-    2451.7333,
-    420.5
+    2980.3303,
+    516.9,
+    2989.8303,
+    520.0
    ]
   },
   {
@@ -2907,10 +3646,31 @@
    "layout_hash": "0728cd3c61727032",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2426.0133,
-    417.4,
-    2434.0133,
-    425.5
+    2964.1103,
+    516.9,
+    2972.1103,
+    525.0
+   ]
+  },
+  {
+   "id": "B03-S10-O05",
+   "biome": "B03",
+   "segment": "B03-S10",
+   "mechanics": [
+    "hook_static",
+    "aim_pick",
+    "ledge_hop"
+   ],
+   "modifiers": [],
+   "difficulty": 15,
+   "fall_cost_m": 1.6,
+   "layout_hash": "c18742762101e4f2",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    3012.9903,
+    520.3,
+    3021.2403,
+    526.2
    ]
   },
   {
@@ -2927,10 +3687,10 @@
    "layout_hash": "4497d95e41bc2e0c",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2482.9051,
-    423.0,
-    2492.8051,
-    428.6
+    3036.1933,
+    525.5,
+    3046.0933,
+    531.1
    ]
   },
   {
@@ -2947,10 +3707,30 @@
    "layout_hash": "4fd0b3b909ec356a",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2493.8051,
-    424.3,
-    2503.4051,
-    430.6
+    3047.0933,
+    526.8,
+    3056.6933,
+    533.1
+   ]
+  },
+  {
+   "id": "B03-S11-O04",
+   "biome": "B03",
+   "segment": "B03-S11",
+   "mechanics": [
+    "release_launch",
+    "hook_static"
+   ],
+   "modifiers": [],
+   "difficulty": 14,
+   "fall_cost_m": 1.8,
+   "layout_hash": "17555407b2d27687",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    3057.6933,
+    528.2,
+    3067.7933,
+    534.5
    ]
   },
   {
@@ -2968,10 +3748,10 @@
    "layout_hash": "8fe2c3d08e3df59b",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2504.4051,
-    425.6,
-    2515.6551,
-    431.6
+    3068.7933,
+    529.5,
+    3080.0433,
+    535.5
    ]
   },
   {
@@ -2992,10 +3772,10 @@
    "layout_hash": "22e769cd2824c1d6",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2533.3257,
-    433.9,
-    2558.0897,
-    441.0
+    3100.0197,
+    538.4,
+    3124.7837,
+    545.5
    ]
   },
   {
@@ -3015,10 +3795,10 @@
    "layout_hash": "1219b0cee7ba1b20",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2558.0897,
-    433.8,
-    2577.4957,
-    440.9
+    3124.7837,
+    538.3,
+    3144.1897,
+    545.4
    ]
   },
   {
@@ -3036,13 +3816,13 @@
    ],
    "difficulty": 16,
    "fall_cost_m": 3.6,
-   "layout_hash": "b2743530db394a30",
+   "layout_hash": "8393f3c01bc907d1",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2577.4957,
-    435.4,
-    2600.3173,
-    442.3
+    3144.1897,
+    539.9,
+    3167.0114,
+    546.8
    ]
   },
   {
@@ -3062,10 +3842,33 @@
    "layout_hash": "17e6907830206266",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2600.3173,
-    436.6,
-    2627.7953,
-    443.6
+    3167.0114,
+    541.1,
+    3194.4894,
+    548.1
+   ]
+  },
+  {
+   "id": "B03-S12-O05",
+   "biome": "B03",
+   "segment": "B03-S12",
+   "mechanics": [
+    "column_steps",
+    "release_launch",
+    "hook_static"
+   ],
+   "modifiers": [
+    "fast"
+   ],
+   "difficulty": 17,
+   "fall_cost_m": 4.0,
+   "layout_hash": "ff520b265e57b304",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    3194.4894,
+    542.4,
+    3215.6864,
+    548.9
    ]
   },
   {
@@ -3085,10 +3888,10 @@
    "layout_hash": "e1bb968a6f2d5ef6",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2644.8777,
-    443.4,
-    2659.6577,
-    449.8
+    3236.5923,
+    550.7,
+    3251.3723,
+    557.1
    ]
   },
   {
@@ -3106,13 +3909,13 @@
    ],
    "difficulty": 17,
    "fall_cost_m": 3.6,
-   "layout_hash": "7bcd76fac3f7f171",
+   "layout_hash": "ed5d8f1fff4b59fa",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2659.6577,
-    443.7,
-    2678.8587,
-    450.7
+    3251.3723,
+    551.0,
+    3270.5733,
+    558.0
    ]
   },
   {
@@ -3132,10 +3935,10 @@
    "layout_hash": "e5eb51a3f77138ae",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2678.8587,
-    445.1,
-    2689.5287,
-    453.7
+    3270.5733,
+    552.4,
+    3281.2433,
+    561.0
    ]
   },
   {
@@ -3155,10 +3958,34 @@
    "layout_hash": "060b38a78db89325",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2689.5287,
-    447.0,
-    2711.7387,
-    455.3
+    3281.2433,
+    554.3,
+    3303.4533,
+    562.6
+   ]
+  },
+  {
+   "id": "B03-S13-O05",
+   "biome": "B03",
+   "segment": "B03-S13",
+   "mechanics": [
+    "crumble_ledge",
+    "hook_static",
+    "release_launch",
+    "run_gap"
+   ],
+   "modifiers": [
+    "combo"
+   ],
+   "difficulty": 19,
+   "fall_cost_m": 4.0,
+   "layout_hash": "9e3d0e84154e83b5",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    3303.4533,
+    556.5,
+    3322.8753,
+    563.5
    ]
   },
   {
@@ -3179,10 +4006,10 @@
    "layout_hash": "1f4fee118fec005b",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2729.6446,
-    452.8,
-    2755.2706,
-    463.5
+    3346.087,
+    562.9,
+    3371.713,
+    573.6
    ]
   },
   {
@@ -3202,10 +4029,10 @@
    "layout_hash": "678d66eb74a27d04",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2755.2706,
-    457.4,
-    2770.1906,
-    466.9
+    3371.713,
+    567.5,
+    3386.633,
+    577.0
    ]
   },
   {
@@ -3226,10 +4053,10 @@
    "layout_hash": "1dbc013b661279e0",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2770.1906,
-    458.3,
-    2789.1826,
-    468.5
+    3386.633,
+    568.4,
+    3405.625,
+    578.6
    ]
   },
   {
@@ -3250,10 +4077,35 @@
    "layout_hash": "ae416cef97d20c0c",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2789.1826,
-    459.4,
-    2812.5766,
-    470.0
+    3405.625,
+    569.5,
+    3429.019,
+    580.1
+   ]
+  },
+  {
+   "id": "B03-S14-O06",
+   "biome": "B03",
+   "segment": "B03-S14",
+   "mechanics": [
+    "release_launch",
+    "hook_static",
+    "column_steps",
+    "run_gap"
+   ],
+   "modifiers": [
+    "high",
+    "chain"
+   ],
+   "difficulty": 22,
+   "fall_cost_m": 7.0,
+   "layout_hash": "0a94134b2a87cc95",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    3429.019,
+    571.0,
+    3454.604,
+    581.5
    ]
   },
   {
@@ -3272,10 +4124,10 @@
    "layout_hash": "41d2fa0c2e59810b",
    "replay": "game/data/replays/world_route.json",
    "area": [
-    2815.5766,
-    458.9,
-    2830.3766,
-    470.0
+    3457.604,
+    570.4,
+    3472.404,
+    581.5
    ]
   }
  ],

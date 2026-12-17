@@ -12,7 +12,7 @@ The full intent is in `DESIGN-BIBLE.md`. This file fixes the numbers everything 
 | Zoom | Changes slowly and rarely: out to 1.6x area at vistas and in long falls, in to 0.85x at checkpoints and precision sections | camera config (Phase 1) |
 | The miner | 1.7 m tall, 0.6 m wide; collision box 0.56 x 1.6 m | feel config (Phase 1) |
 | Tunnel width | 12 m chimneys to 80 m caverns, walls always framing play | level data |
-| Total climb | **4,050 m**, landing site at 0 m, the Rim at 4,050 m. Extend toward 5,000 m only if measured play time falls short | `game/data/biomes.json` |
+| Total climb | **5,000 m** (Ruben, D-057), landing site at 0 m, the Rim at 5,000 m | `game/data/biomes.json` |
 | Biomes | 18, heights 150 m rising to 300 m | same |
 | Planning segments | 306 (invisible to the player) | `tools/segments.json` |
 | Obstacles | 1,073 planned, 50 to 70 per biome | `tools/obstacles.json` as built |

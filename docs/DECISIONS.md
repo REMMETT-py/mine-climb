@@ -338,6 +338,8 @@ Ruben: every level brings its own gimmicks, they come back in later levels and b
 
 Every level has its own colour grade, through the spectrum from red at the bottom to white at the Rim: red, orange, gold, green, turquoise, cyan, deep blue, indigo, violet, magenta, almost black, pink, lavender, pearl grey, glacier blue, very pale blue, bluish white, white. The plan palettes are generated from this order (`tools/plan/biomes.py`, shown in BIOMES.md). In game the Cinder Terraces became orange and the Basalt Colonnades gold, since they read as snow. The gold is kept cream and muted at the rims so the yellow hazard accent stays the only strong yellow.
 
-## D-057 Stretching the climb to 5 km (17 Dec 2026, Ruben's direction, in progress)
+## D-057 Stretching the climb to 5 km (17 Dec 2026, Ruben's direction)
 
 Ruben asked for 5,000 m instead of 4,050 m, with the empty space filled with content, not stretched. Plan: every level grows by about 23 % (heights, time, obstacles scale together, about 20 hours and about 1,320 obstacles). Levels 1 to 3 get new obstacles to reach their new heights. This lands with build 0.6.0, together with level 4, because the plan and the built world must change together or the validators fail.
+
+Done: heights 185 to 370 m per level (5,000 m), time 37 to 93 min (about 19.5 h), obstacles 62 to 86 per level (1,324). Levels 1 to 3 got 40 new obstacles (14, 13, 13), each with its recorded solution; four of them sit in the longest stretches of plain steps between obstacles so the extra height is climbed, not walked. The test shaft, the opening's depth line and the texts now say 5,000 m. Biome heights are read from the plan by the world builders and the tests, never typed in twice.

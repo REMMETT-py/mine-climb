@@ -39,8 +39,8 @@ English and French. Username in the game: **Ruben** (admin).
 ## 2. The game in one screen
 
 A miner falls thousands of metres to the bottom of an Antarctic cave (the Maw)
-and climbs out. One continuous tunnel, about 4,050 m, 18 blended biomes, about
-306 planning segments, 1,000+ unique obstacles, 12+ hours (aim 15 to 20).
+and climbs out. One continuous tunnel, 5,000 m (Ruben, D-057), 18 blended biomes, about
+306 planning segments, 1,300+ unique obstacles, about 20 hours.
 No death, only falling. One checkpoint pylon per biome; recall only once one is lit, then every 15 s (Ruben, D-046).
 Online only: accounts, a permanent unique flag, other players' flags on the wall.
 
@@ -186,7 +186,7 @@ Before every push: `python3 tools/check_all.py && tools/ci/run_tests.sh`.
 - [ ] Camera: vertical look-ahead, scout look (Left Alt), dynamic zoom, all adjustable
 - [ ] Dense, alive detail on every screen without hurting readability
 - [ ] Admin Mode: Right Ctrl flight, writes nothing, restores prior state exactly
-- [ ] One continuous tunnel, 4,000+ m, one camera, no loading, exactly one path
+- [ ] One continuous tunnel, 5,000 m, one camera, no loading, exactly one path
 - [ ] Suspenseful falls (render-only), deterministic readable ricochets, never "dumb"
 - [ ] Keeps teaching to the end; variety rules pass; 54+ one-off set pieces
 - [ ] Hand lamp with visible light zone; day/night; weather never affects gameplay

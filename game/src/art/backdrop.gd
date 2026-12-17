@@ -4,7 +4,7 @@ extends Node2D
 ## than the camera, rising embers and soft foreground motes. Visual only: fixed
 ## seeds, and nothing here is ever read by the simulation.
 ## The far layers live in screen space and repeat vertically, so they work at
-## any height of a 4,050 m world and are untouched by the floating origin.
+## any height of a 5,000 m world and are untouched by the floating origin.
 ## Call follow() every frame with the camera's absolute position in pixels.
 ## The lamp-lit back wall is not here: it is built per chunk (WallView).
 

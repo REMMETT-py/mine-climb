@@ -16,10 +16,10 @@ GLOBAL_LANGUAGE = {
     "background_rule": "backgrounds stay below the foreground in contrast and saturation",
 }
 
-# Per-biome budgets. Index 0 is biome 1.
-HEIGHT_M = [150, 160, 170, 175, 185, 195, 205, 210, 220, 230, 240, 245, 255, 265, 275, 280, 290, 300]
-TIME_MIN = [30, 33, 35, 38, 41, 43, 46, 49, 51, 54, 56, 59, 62, 64, 67, 70, 72, 75]
-OBSTACLES = [50, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 68, 70]
+# Per-biome budgets. Index 0 is biome 1. Stretched to 5,000 m (Ruben, D-057).
+HEIGHT_M = [185, 200, 210, 215, 230, 240, 255, 260, 270, 285, 295, 300, 315, 325, 340, 345, 360, 370]
+TIME_MIN = [37, 41, 43, 47, 51, 53, 57, 60, 63, 67, 69, 73, 77, 79, 83, 86, 89, 93]
+OBSTACLES = [62, 64, 65, 67, 68, 69, 70, 72, 73, 74, 75, 77, 78, 79, 80, 81, 84, 86]
 # Largest height a normal mistake may cost in the biome (metres), and the cap
 # for a deliberately marked, visible-in-advance "big drop".
 FALL_MAX_M = [4, 6, 8, 10, 12, 15, 20, 25, 30, 30, 35, 40, 50, 60, 70, 80, 100, 100]

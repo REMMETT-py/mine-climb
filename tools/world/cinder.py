@@ -56,7 +56,7 @@ def build(world, t) -> list:
     from pathlib import Path
     plan = json.loads((Path(__file__).resolve().parents[1] / "segments.json").read_text(encoding="utf-8"))
     PLAN = {seg["id"]: seg["y0_m"] for seg in plan["segments"] if seg["biome"] == "B02"}
-    PLAN["end"] = 310.0
+    PLAN["end"] = max(seg["y1_m"] for seg in plan["segments"] if seg["biome"] == "B02")
     W = world
     keep = []
 
@@ -225,6 +225,12 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end()
 
+    t.begin("B02-S01-O04", ["crumble_ledge", "run_gap"], difficulty=7, fall_cost=1.5)
+    # Two shelves in a row, each a little higher: no stopping on either.
+    check(course([("full", 0.4, 1.6, "ash"), ("full", 0.4, 1.6, "ash"), ("full", 0.0, 3.0, "rock")], t.f - 0.7))
+    t.run_to(t.x - 1.5)
+    t.end()
+
     # ---------------------------------------------------------- S02 Commit or Leave (test)
     t.reach(PLAN["B02-S02"], steps=True)
     t.col(2.0, mat="ash")
@@ -259,6 +265,13 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.2)
     t.end()
 
+    t.begin("B02-S02-O05", ["crumble_ledge", "run_gap"], ["crumble"], difficulty=11, fall_cost=2.4)
+    # Down, up, down, up: the shelves see-saw, and the rhythm changes every jump.
+    check(course([("full", -0.4, 1.6, "ash"), ("full", 0.8, 1.6, "ash"), ("full", -0.4, 1.6, "ash"), ("full", 0.8, 3.0, "rock")],
+                 t.f - 2.0))
+    t.run_to(t.x - 1.2)
+    t.end()
+
     # ---------------------------------------------------------- S03 Glass Ledges (teach: edge_landing)
     t.reach(PLAN["B02-S03"], steps=True)
     t.col(3.0)
@@ -288,6 +301,12 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end()
 
+    t.begin("B02-S03-O04", ["edge_landing"], difficulty=8, fall_cost=1.4)
+    # A ledge a little below, then one a little above: stop on each.
+    check(course([("full", -0.4, 1.2, "glass"), ("stand", 0.6, 1.0, "glass"), ("stand", 0.2, 3.0, "rock")], t.f - 1.2))
+    t.run_to(t.x - 1.5)
+    t.end()
+
     # ---------------------------------------------------------- S04 The Ash Stair (SP-0201)
     t.reach(PLAN["B02-S04"], steps=True)
     t.col(4.0, mat="ash")
@@ -313,6 +332,7 @@ def build(world, t) -> list:
     t.end()
     flight("B02-S04-O04", [(1.3, 0.7), (1.5, 0.2), (1.3, 0.7), (1.5, 0.2)], ["crumble_ledge"], 13, 3.4)
     flight("B02-S04-O05", [(1.3, 0.8), (1.3, 0.8), (1.3, 0.8)], ["crumble_ledge", "run_momentum"], 14, 3.5)
+    flight("B02-S04-O06", [(1.2, 0.4), (1.5, 0.7), (1.2, 0.4), (1.5, 0.7)], ["crumble_ledge", "run_momentum", "short_hop"], 14, 3.5)
     t.col(4.0, mat="ash")
 
     # ---------------------------------------------------------- S05 Glass Slope (teach: slope_slide)
@@ -385,6 +405,14 @@ def build(world, t) -> list:
     slide_and_stick("B02-S06-O02", 6.0, 3.0, 5.4, 1.4, -0.4, 3.6, 11, 2.8)
     slide_and_stick("B02-S06-O03", 4.0, 2.4, 4.9, 1.3, 0.4, 2.8, 11, 2.6)
     slide_and_stick("B02-S06-O04", 7.0, 3.4, 6.5, 1.3, -0.8, 4.0, 12, 3.0, ("slope_slide", "edge_landing", "run_gap"))
+    slide_and_stick("B02-S06-O05", 4.5, 2.6, 4.8, 1.3, 0.2, 2.9, 12, 2.7)
+
+    t.begin("B02-S06-O06", ["edge_landing", "run_gap"], difficulty=12, fall_cost=3.0)
+    # Back up from the slides: three glass ledges climbing a metre each. Stop on each.
+    check(course([("full", 1.0, 1.2, "glass"), ("stand", 1.0, 1.1, "glass"), ("stand", 1.0, 1.1, "glass"),
+                  ("stand", 0.8, 3.0, "rock")], t.f))
+    t.run_to(t.x - 1.2)
+    t.end()
 
     # ---------------------------------------------------------- S07 Terrace Wall (exam)
     t.reach(PLAN["B02-S07"], steps=True)
@@ -420,6 +448,12 @@ def build(world, t) -> list:
     t.begin("B02-S07-O05", ["run_gap", "crumble_ledge", "short_hop"], ["chain", "high", "narrow"], difficulty=19, fall_cost=6.0)
     # The top of the face: two big jumps, a tread in between, six metres down if you miss.
     check(course([("full", 1.4, 1.4, "ash"), ("full", 1.2, 3.4, "rock")], t.f - 4.6), 6.0)
+    t.run_to(t.x - 1.2)
+    t.end()
+
+    t.begin("B02-S07-O06", ["edge_landing", "crumble_ledge", "run_gap"], ["chain", "high"], difficulty=19, fall_cost=5.0)
+    # Over the top of the face: an ash tread, then a glass ledge, then rock.
+    check(course([("full", 1.0, 1.4, "ash"), ("full", 0.8, 1.1, "glass"), ("stand", 1.0, 3.2, "rock")], t.f - 3.0))
     t.run_to(t.x - 1.2)
     t.end()
 
@@ -501,6 +535,7 @@ def build(world, t) -> list:
     vent_gap("B02-S10-O02", 6.0, 0.8, 4.2, 2.4, 12)
     vent_gap("B02-S10-O03", 6.3, -0.6, 4.5, 2.6, 12)
     vent_gap("B02-S10-O04", 6.2, 1.2, 4.4, 3.0, 13)
+    vent_gap("B02-S10-O05", 6.4, 0.4, 4.6, 2.8, 13)
 
     # ---------------------------------------------------------- S11 Ember Breath (SP-0202)
     t.reach(PLAN["B02-S11"], steps=True)
@@ -588,6 +623,23 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.0)
     t.end()
 
+    t.begin("B02-S11-O06", ["ember_updraft", "edge_landing"], difficulty=15, fall_cost=3.0)
+    # One more slow breath, out over a ledge of glass that you must stop on.
+    x0, f = t.x, t.f
+    t.col(8.0, f - 2.2, "ash")
+    v = vent(x0 + 3.6, f - 2.2, 1.8, 5.6, period=400, on=280, phase=60)
+    ledge(x0 + 5.2, x0 + 7.6, f + 0.8)
+    t.col(3.0, f + 1.6)
+    breath(v, x0 - 1.6)
+    t.go("R", "x>=", x0 - 0.3)
+    ride(x0 + 2.9, f + 2.2)
+    t.go("RJ", "x>=", x0 + 5.0)
+    t.go("J", "land", f + 0.8)
+    stop(80)
+    jump("stand", f + 1.6)
+    t.run_to(t.x - 1.0)
+    t.end()
+
     # ---------------------------------------------------------- S12 Rising Ash (twist)
     t.reach(PLAN["B02-S12"], steps=True)
     t.col(3.0)
@@ -632,7 +684,8 @@ def build(world, t) -> list:
     lift_to_shelf("B02-S12-O01", 1.6, 2.4, 1.6, 1.4, 15, 4.0)
     lift_to_shelf("B02-S12-O02", 1.4, 2.6, 1.4, 1.2, 16, 4.0)
     lift_to_shelf("B02-S12-O03", 1.2, 2.8, 1.2, 1.6, 16, 4.0)
-    last_lift = lift_to_shelf("B02-S12-O04", 1.8, 2.2, 1.8, 1.8, 16, 4.0, ("crumble_ledge", "ember_updraft", "ledge_hop", "run_gap"))
+    lift_to_shelf("B02-S12-O04", 1.8, 2.2, 1.8, 1.8, 16, 4.0, ("crumble_ledge", "ember_updraft", "ledge_hop", "run_gap"))
+    last_lift = lift_to_shelf("B02-S12-O05", 1.5, 2.5, 1.5, 1.5, 17, 4.0)
 
     # ---------------------------------------------------------- S13 The Obsidian Mirror (SP-0203)
     t.reach(PLAN["B02-S13"] + 6.0, steps=True)
@@ -690,6 +743,22 @@ def build(world, t) -> list:
     t.go("RDJ", "x>=", e + 3.0)
     t.go("J", "land", f + 0.4)
     again(f + 1.2)                       # glass: no stopping here, jump again the moment you land
+    t.run_to(t.x - 1.0)
+    t.end()
+
+    t.begin("B02-S13-O06", ["slope_slide", "edge_landing", "run_momentum"], difficulty=16, fall_cost=3.0)
+    # Last look in the mirror: a longer chute, a farther ledge, a little lower.
+    t.run_to(t.x - 0.2)
+    glass_down(5.0, 2.4)
+    e, f = t.x, t.f
+    t.col(0.6, f, GLASS)
+    ground(e + 0.6 + 5.8 + 1.2 + 2.0, f - 2.6)
+    ledge(e + 0.6 + 5.8, e + 0.6 + 7.0, f + 0.2)
+    t.col(3.2, f + 1.0)
+    t.go("RD", "x>=", e + 0.3)
+    t.go("RDJ", "x>=", e + 3.2)
+    t.go("J", "land", f + 0.2)
+    again(f + 1.0)
     t.run_to(t.x - 1.0)
     t.end()
 
@@ -784,6 +853,15 @@ def build(world, t) -> list:
     leap(sx + 1.6 - 0.3, top + 0.8)
     stop(80)
     jump("stand", top + 1.6)
+    t.run_to(t.x - 1.0)
+    t.end()
+
+    lift_to_shelf("B02-S14-O05", 2.0, 2.6, 1.4, 1.6, 21, 5.0, ("ember_updraft", "crumble_ledge", "ledge_hop", "run_gap"))
+
+    t.begin("B02-S14-O06", ["crumble_ledge", "edge_landing", "run_gap"], ["chain", "high"], difficulty=21, fall_cost=5.6)
+    # The very top: ash, glass, ash, rock. Go, stop, go, and out of the terraces.
+    check(course([("full", 0.8, 1.4, "ash"), ("full", 0.6, 1.1, "glass"), ("stand", 0.8, 1.4, "ash"), ("full", 0.6, 3.4, "rock")],
+                 t.f - 3.4))
     t.run_to(t.x - 1.0)
     t.end()
 

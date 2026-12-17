@@ -60,7 +60,7 @@ var box_mat := PackedInt32Array()
 var off := PackedByteArray()
 var last_box: int = -1               # the box segment_hits_box struck first, or -1
 ## Spatial index: boxes listed by the 8 m height bands they touch, so a
-## 4,050 m world costs the same per step as a single room. Built on demand.
+## 5,000 m world costs the same per step as a single room. Built on demand.
 const BAND: float = 8.0
 var _bands: Array[PackedInt32Array] = []
 var _band_base: int = 0

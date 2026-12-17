@@ -18,7 +18,7 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 
 ## The numbers
 
-- **83 items** taught across 18 biomes: one new skill or mechanic every 11.4 expected minutes on average; the longest gap is 34.7 minutes.
+- **83 items** taught across 18 biomes: one new skill or mechanic every 14.1 expected minutes on average; the longest gap is 42.7 minutes.
 - **56 set pieces**, 11 optional shortcuts, 5 secret alcoves.
 - **60 base mechanics** (mechanic, hook and physics items) x 17 modifiers feed the obstacle registry.
 

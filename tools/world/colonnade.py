@@ -34,7 +34,7 @@ def build(world, t) -> list:
     from pathlib import Path
     plan = json.loads((Path(__file__).resolve().parents[1] / "segments.json").read_text(encoding="utf-8"))
     PLAN = {seg["id"]: seg["y0_m"] for seg in plan["segments"] if seg["biome"] == "B03"}
-    PLAN["end"] = 480.0
+    PLAN["end"] = max(seg["y1_m"] for seg in plan["segments"] if seg["biome"] == "B03")
     W = world
     keep = []
 
@@ -231,6 +231,13 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end()
 
+    t.begin("B03-S01-O04", ["column_steps"], difficulty=8, fall_cost=1.6)
+    # Up, a little down, up again: tops at odd heights, every one safe to stop on.
+    check(course([("mid", 0.4, 1.2, "col"), ("mid", -0.2, 1.2, "col"), ("mid", 0.6, 1.1, "col"),
+                  ("mid", 0.3, 3.0, "rock")], t.f - 0.6, fair=True))
+    t.run_to(t.x - 1.5)
+    t.end()
+
     # ---------------------------------------------------------- S02 Organ Steps (teach: stair_rhythm)
     rise_to(PLAN["B03-S02"])
     paved(3.0)
@@ -250,6 +257,12 @@ def build(world, t) -> list:
     t.begin("B03-S02-O03", ["stair_rhythm", "short_hop"], difficulty=8, fall_cost=1.2)
     # Small pipes: hop, hop, hop, then one tall pipe.
     stairs([("hop", 0.5, 2.1), ("hop", 0.4, 2.1), ("hop", 0.5, 2.1), ("full", 1.6, 3.6)])
+    paved(2.0)
+    t.end()
+
+    t.begin("B03-S02-O04", ["stair_rhythm"], difficulty=8, fall_cost=1.2)
+    # A longer song: jump, hop, jump, hop, jump.
+    stairs([("mid", 1.1, 2.2), ("hop", 0.4, 2.2), ("mid", 1.0, 2.2), ("hop", 0.4, 2.4), ("mid", 0.9, 2.6)])
     paved(2.0)
     t.end()
 
@@ -281,6 +294,13 @@ def build(world, t) -> list:
     # Down the broken rank and up again: the drop is the run-up.
     check(course([("full", -0.6, 1.0, "col"), ("full", -0.5, 1.2, "ash"), ("full", 1.0, 0.9, "col"),
                   ("full", 1.0, 0.9, "col"), ("full", 0.5, 3.0, "rock")], t.f - 2.6))
+    t.run_to(t.x - 1.5)
+    t.end()
+
+    t.begin("B03-S03-O05", ["column_steps", "edge_landing"], ["crumble"], difficulty=12, fall_cost=3.6)
+    # Two ash stubs side by side: no stopping on either, then the standing columns.
+    check(course([("full", 0.3, 1.0, "col"), ("full", 0.0, 1.3, "ash"), ("full", 0.0, 1.3, "ash"),
+                  ("full", 0.6, 0.9, "col"), ("full", 0.4, 3.0, "rock")], t.f - 2.4))
     t.run_to(t.x - 1.5)
     t.end()
 
@@ -348,6 +368,22 @@ def build(world, t) -> list:
     t.go("R", "x>=", x0 + 3.1)
     jump("full", f + 2.8)
     t.run_to(t.x - 1.5)
+    t.end()
+
+    t.begin("B03-S04-O04", ["moving_platform", "stair_rhythm"], difficulty=8, fall_cost=1.2)
+    # Up a pipe first, then the slow column from there: a lift from a landing.
+    stairs([("mid", 1.2, 2.2)])
+    x1, f1 = t.x, t.f
+    mover(x1, x1 + 1.8, f1, 2.4, period, 200, SLOW["hold"])
+    t.x = x1 + 1.8
+    paved(4.0, f1 + 2.4)
+    t.go("R", "x>=", x1 - 0.5)
+    stop(10)
+    wait_low(x1 + 0.9, f1)
+    t.go("R", "x>=", x1 + 0.6)
+    stop(20)
+    wait_high(x1 + 0.9, f1 + 2.4)
+    t.go("R", "x>=", x1 + 3.6)
     t.end()
 
     # ---------------------------------------------------------- S05 The Giant's Causeway (SP-0301)
@@ -505,6 +541,15 @@ def build(world, t) -> list:
     t.go("R", "x>=", t.x - 1.0)
     t.end()
 
+    t.begin("B03-S06-O05", ["slope_slide", "stair_rhythm"], ["wide"], difficulty=14, fall_cost=1.4)
+    # A shorter, steeper face, and a longer climb of pipes on its speed.
+    t.run_to(t.x - 0.2)
+    tilt_down(4.0, 1.4)
+    t.go("RD", "x>=", t.x - 0.5)
+    stairs([("full", 1.2, 3.0), ("hop", 0.4, 2.4), ("mid", 1.0, 2.6)])
+    paved(2.0)
+    t.end()
+
     # ---------------------------------------------------------- S07 The Colonnade (exam)
     rise_to(PLAN["B03-S07"])
     paved(3.0)
@@ -568,6 +613,13 @@ def build(world, t) -> list:
                   ("full", 0.4, 0.9, "col"), ("full", 0.6, 2.4, "rock")], t.f - 6.2))
     stairs([("mid", 1.0, 2.2), ("mid", 1.2, 2.2), ("hop", 0.5, 2.6)])
     paved(2.0)
+    t.end()
+
+    t.begin("B03-S07-O06", ["column_steps", "run_gap", "edge_landing"], EXAM, difficulty=20, fall_cost=7.0)
+    # Out of the hall: narrow tops, one taken with a shorter jump, high over the floor.
+    check(course([("full", 0.5, 0.9, "col"), ("mid", 0.4, 0.9, "col"), ("full", 0.2, 1.0, "col"),
+                  ("full", 0.6, 3.0, "rock")], t.f - 5.8))
+    t.run_to(t.x - 1.5)
     t.end()
 
     # ---------------------------------------------------------- S08 Basalt Stone (rest, checkpoint)
@@ -719,6 +771,16 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end()
 
+    # One more on your own: further out, over a deeper hollow.
+    ring_gap("B03-S09-O06", RING, [], 12, dx=2.4, pit=1.8, far_h=0.8, k=0.6)
+    paved(1.0)
+
+    t.begin("B03-S09-O07", ["stair_rhythm"], difficulty=9, fall_cost=1.2)
+    # Up the pipes to the gallery hall: two jumps, a hop, two jumps.
+    stairs([("mid", 1.1, 2.2), ("mid", 1.0, 2.2), ("hop", 0.5, 2.2), ("mid", 1.1, 2.4), ("mid", 1.0, 2.6)])
+    paved(2.0)
+    t.end()
+
     # ---------------------------------------------------------- S10 Second Ring (test, mirror)
     # A tall hall. In along the floor to the far wall, up a step onto a
     # gallery, and back left along it ring by ring; at the left wall, up two
@@ -828,6 +890,11 @@ def build(world, t) -> list:
     paved(4.0)
     t.go("R", "x>=", X1 + 1.0)
 
+    paved(2.0)
+    # Out of the hall, rightward again: a ring to a ledge higher than you started.
+    ring_gap("B03-S10-O05", RING + ["ledge_hop"], [], 15, pit=1.6, far_h=1.2, k=0.6)
+    paved(1.0)
+
     # ---------------------------------------------------------- S11 Let Go (teach: release_launch)
     # Where you let go decides where you land, and the dotted line shows it.
     rise_to(PLAN["B03-S11"])
@@ -838,6 +905,9 @@ def build(world, t) -> list:
     paved(1.0)
     # A ledge as high as a full jump: only the front of the swing throws that high.
     ring_gap("B03-S11-O02", LAUNCH, [], 13, pit=1.2, far_h=2.0, far_at=3.4, k=1.4)
+    paved(1.0)
+    # High and far: the front of the swing, the full throw.
+    ring_gap("B03-S11-O04", LAUNCH, [], 14, pit=1.8, far_h=1.4, far_at=3.9, k=1.4)
     paved(1.0)
 
     t.begin("B03-S11-O03", LAUNCH + ["column_steps"], [], difficulty=14, fall_cost=1.9)
@@ -1005,6 +1075,13 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end()
 
+    t.begin("B03-S12-O05", TO_COL, ["fast"], difficulty=17, fall_cost=4.0)
+    # A medium throw, a short one, a long one: never the same twice.
+    check(ring_course([("ring", 0.9, 0.2, 1.2, "col"), ("ring", 0.3, 0.4, 1.1, "col"), ("ring", 1.2, 0.2, 3.0, "rock")],
+                      t.f - 2.6))
+    t.run_to(t.x - 1.5)
+    t.end()
+
     # ---------------------------------------------------------- S13 Ring over Ash (twist: combo, moving)
     rise_to(PLAN["B03-S13"])
     paved(4.0)
@@ -1054,6 +1131,13 @@ def build(world, t) -> list:
     # Ash, ash, and a last late throw up to the rock.
     check(ring_course([("ring", 0.6, 0.0, 1.4, "ash"), ("ring", 0.9, 0.4, 1.3, "ash"), ("ring", 1.4, 1.2, 3.0, "rock")],
                       t.f - 3.6))
+    t.run_to(t.x - 1.5)
+    t.end()
+
+    t.begin("B03-S13-O05", ASH_RING + ["run_gap"], ["combo"], difficulty=19, fall_cost=4.0)
+    # Jump to ash, swing from it before it goes, land on ash again, swing on.
+    check(ring_course([("jump", "full", 0.2, 1.4, "ash"), ("ring", 0.6, 0.3, 1.4, "ash"), ("ring", 0.9, 0.4, 3.0, "rock")],
+                      t.f - 3.0))
     t.run_to(t.x - 1.5)
     t.end()
 
@@ -1136,6 +1220,13 @@ def build(world, t) -> list:
     # Ash, a ring to a narrow top, ash again, and a late throw up to the rock.
     check(ring_course([("jump", "full", 0.4, 1.4, "ash"), ("ring", 1.2, 0.3, 1.0, "col"), ("jump", "mid", 0.3, 1.4, "ash"),
                        ("ring", 0.9, 0.5, 3.0, "rock")], t.f - 6.0, forgiving=False))
+    t.run_to(t.x - 1.5)
+    t.end()
+
+    t.begin("B03-S14-O06", ["release_launch", "hook_static", "column_steps", "run_gap"], ["high", "chain"], difficulty=22, fall_cost=7.0)
+    # Long throw, a jump, a medium throw, a short throw: the whole level in one breath.
+    check(ring_course([("ring", 1.2, 0.3, 1.0, "col"), ("jump", "full", 0.3, 1.0, "col"), ("ring", 0.9, 0.4, 1.0, "col"),
+                       ("ring", 0.6, 0.4, 3.0, "rock")], t.f - 6.0, forgiving=False))
     t.run_to(t.x - 1.5)
     t.end()
 

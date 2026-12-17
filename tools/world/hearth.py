@@ -159,7 +159,7 @@ def build(world) -> float:
     from pathlib import Path
     plan = json.loads((Path(__file__).resolve().parents[1] / "segments.json").read_text(encoding="utf-8"))
     PLAN = {seg["id"]: seg["y0_m"] for seg in plan["segments"] if seg["biome"] == "B01"}
-    PLAN["end"] = 150.0
+    PLAN["end"] = max(seg["y1_m"] for seg in plan["segments"] if seg["biome"] == "B01")
     t = Tunnel(world)
     W = world
 
@@ -216,6 +216,17 @@ def build(world) -> float:
     t.run_to(t.x - 1.0)
     t.end()
 
+    t.begin("B01-S01-O04", ["run_momentum"], difficulty=3, fall_cost=0.0)
+    # A long dip and a long climb out: speed carried down makes the slope easy.
+    t.down(0.8, 2.5, "ash")
+    t.ramp(4.0, 0.6)
+    t.ramp(5.0, 2.4)
+    t.col(2.0)
+    t.ramp(3.0, 1.0)
+    t.col(5.0)
+    t.run_to(t.x - 1.0)
+    t.end()
+
     # ---------------------------------------------------------- S02 Knee-High (ledge_hop)
     t.reach(PLAN["B01-S02"], steps=False)
     t.sign(-1.0, "B01_SIGN_JUMP")
@@ -241,6 +252,13 @@ def build(world) -> float:
     t.col(5.0, t.f + 3.0)
     t.end()
 
+    t.begin("B01-S02-O04", ["ledge_hop"], difficulty=4, fall_cost=0.0)
+    # Three shelves, each a little higher, each a little shorter.
+    t.up(1.1, 3.2)
+    t.up(1.4, 2.8)
+    t.up(1.7, 4.5)
+    t.end()
+
     # ---------------------------------------------------------- S03 The First Gap (run_gap)
     t.reach(PLAN["B01-S03"], steps=True)
     t.col(3.0)
@@ -255,6 +273,11 @@ def build(world) -> float:
     t.begin("B01-S03-O03", ["run_gap"], difficulty=5, fall_cost=1.0)
     t.gap(2.4, 5.0, rise=0.5, catch=1.0)
     t.up(1.2, 5.0)
+    t.end()
+    t.begin("B01-S03-O04", ["run_gap"], difficulty=5, fall_cost=1.0)
+    # Two gaps and a narrow island: land, take two steps, jump again.
+    t.gap(2.2, 2.2, catch=1.0)
+    t.gap(2.6, 5.0, rise=0.3, catch=1.0)
     t.end()
 
     # ---------------------------------------------------------- S04 The Fallen Bucket (SP-0101, aim_pick)
@@ -329,6 +352,17 @@ def build(world) -> float:
     t.up(0.8, 5.0)
     t.end()
 
+    t.begin("B01-S04-O07", ["aim_pick", "run_gap"], difficulty=6, fall_cost=1.0)
+    # Across a gap onto a narrow ledge, and the way on is plugged: strike from the ledge.
+    t.gap(1.8, 2.2, catch=1.0)
+    gx = t.x
+    t.box(gx, t.f, gx + 1.0, t.f + 2.4, "rubble")
+    t.lintel(gx, gx + 1.0, t.f + 2.4)
+    t.run_to(gx - 0.75)
+    t.strike(gx + 0.3, t.f + 1.2)
+    t.col(4.5)
+    t.end()
+
     # ---------------------------------------------------------- S05 Warm Veins (mining)
     t.reach(PLAN["B01-S05"], steps=True)
     t.sign(1.0, "B01_SIGN_VEIN")
@@ -372,6 +406,22 @@ def build(world) -> float:
     t.go("RJ", "landed")
     t.end()
 
+    t.begin("B01-S05-O04", ["mining", "ledge_hop"], difficulty=4, fall_cost=0.0)
+    # A vein on each step of a stair: mine as you climb.
+    t.col(2.0)
+    t.up(1.2, 3.2)
+    va = t.x - 1.2
+    W.vein(va, t.f + 1.7)
+    t.run_to(va - 0.5)
+    t.strike(va, t.f + 1.7)
+    t.up(1.3, 4.0)
+    vb = t.x - 2.0
+    W.vein(vb, t.f + 1.5, hits=3, value=2)
+    t.run_to(vb - 0.5)
+    t.strike(vb, t.f + 1.5, times=3)
+    t.col(2.0)
+    t.end()
+
     # ---------------------------------------------------------- S06 Basalt Shelves (wide)
     t.reach(PLAN["B01-S06"], steps=True)
     t.col(4.0)
@@ -389,6 +439,12 @@ def build(world) -> float:
     t.begin("B01-S06-O04", ["run_gap", "ledge_hop"], ["wide"], difficulty=8, fall_cost=2.0)
     t.gap(3.2, 3.0, rise=0.8, catch=2.0)
     t.up(1.5, 5.0)
+    t.end()
+    t.begin("B01-S06-O05", ["run_gap", "run_momentum"], ["wide"], difficulty=9, fall_cost=2.0)
+    # The widest yet: it only reaches because the far shelf is a little lower.
+    t.col(2.0)
+    t.gap(3.7, 3.0, rise=-0.4, catch=2.0)
+    t.up(1.3, 5.0)
     t.end()
 
     # ---------------------------------------------------------- S07 Low Roof (short_hop)
@@ -423,6 +479,19 @@ def build(world) -> float:
     t.box(e + 0.7, f + 2.7, e + 1.8, f + 7.0)
     t.hop_from(e - 0.3)
     t.gap(2.0, 5.0, rise=0.6, catch=1.0)
+    t.end()
+    t.begin("B01-S07-O04", ["short_hop"], ["chain"], difficulty=7, fall_cost=1.0)
+    # Two tapped hops under one long low roof, a short island between.
+    t.col(2.0, ceil=t.f + 2.75)
+    e1, f = t.x, t.f
+    t.col(1.8, f - 1.0, "ash", ceil=f + 2.75)
+    t.col(1.8, f, ceil=f + 2.75)
+    e2 = t.x
+    t.col(2.0, f - 1.0, "ash", ceil=f + 2.75)
+    t.col(4.0, f, ceil=f + 2.75)
+    t.hop_from(e1 - 0.3)
+    t.hop_from(e2 - 0.3)
+    t.col(2.0)
     t.end()
 
     # ---------------------------------------------------------- S08 The Gentle Drop (SP-0102)
@@ -481,6 +550,23 @@ def build(world) -> float:
     t.up(1.6, 5.0)
     t.end()
 
+    t.begin("B01-S08-O07", ["safe_fall", "run_gap", "ledge_hop"], difficulty=6, fall_cost=3.0)
+    # Drop into a deep bowl on purpose, cross a pit inside it, climb out the far side.
+    t.col(1.0)
+    t.down(3.0, 3.0, "ash")
+    t.gap(2.4, 2.6, rise=0.4, catch=1.0)
+    t.up(1.5, 2.6)
+    t.up(1.6, 5.0)
+    t.end()
+
+    t.begin("B01-S08-O08", ["ledge_hop"], ["chain"], difficulty=6, fall_cost=0.0)
+    # Out of the drop country: four shelves, each a full jump.
+    t.up(1.4, 2.6)
+    t.up(1.6, 2.4)
+    t.up(1.5, 2.6)
+    t.up(1.7, 4.0)
+    t.end()
+
     # ---------------------------------------------------------- S09 First Stone (rest, checkpoint)
     t.reach(PLAN["B01-S09"], steps=True)
     t.col(4.0)
@@ -536,6 +622,20 @@ def build(world) -> float:
     t.col(5.0, f + 3.2)
     t.jump_from(e - 0.35)
     t.jump_from(e + 4.0)
+    t.end()
+
+    t.begin("B01-S10-O05", ["short_hop", "run_gap"], ["high"], difficulty=9, fall_cost=2.0)
+    # Stones stepping down, a tap each, then one full jump up to the high shelf.
+    e, f = t.x, t.f
+    t.col(1.6, f - 2.0, "ash")
+    t.col(1.6, f - 0.3)
+    t.col(1.6, f - 2.0, "ash")
+    t.col(1.6, f - 0.6)
+    t.col(1.8, f - 2.0, "ash")
+    t.col(4.5, f + 1.0)
+    t.hop_from(e - 0.25)
+    t.hop_from(e + 2.95)
+    t.jump_from(e + 6.05)
     t.end()
 
     # ---------------------------------------------------------- S11 The Kiln (combo, mirror)
@@ -608,6 +708,17 @@ def build(world) -> float:
     t.col(6.0)
     t.run_to(t.x - 2.0)
 
+    t.begin("B01-S11-O05", ["short_hop", "ledge_hop"], ["combo"], difficulty=10, fall_cost=1.0)
+    # The kiln's mouth: a tap under its low lip, then straight up two shelves.
+    t.col(2.0, ceil=t.f + 2.8)
+    e, f = t.x, t.f
+    t.col(2.0, f - 1.0, "ash", ceil=f + 2.8)
+    t.col(2.4, f)
+    t.hop_from(e - 0.3)
+    t.up(1.5, 2.6)
+    t.up(1.4, 4.5)
+    t.end()
+
     # ---------------------------------------------------------- S12 The Ember Lake (SP-0103)
     t.reach(PLAN["B01-S12"], steps=True)
     # The tunnel opens over a lake of lava far below. Basalt stacks cross it with
@@ -639,7 +750,8 @@ def build(world) -> float:
     lake_jump(3.3, -0.3, 2.4, "B01-S12-O03", ["run_gap", "run_momentum"], 9, 2.0)
     lake_jump(2.8, 0.8, 2.2, "B01-S12-O04", ["run_gap"], 9, 2.0)
     lake_jump(3.5, 0.0, 3.0, "B01-S12-O05", ["run_gap", "run_momentum"], 10, 2.0)
-    lake_jump(3.0, 1.0, 5.0, "B01-S12-O06", ["run_gap", "safe_fall"], 10, 2.0)
+    lake_jump(3.0, 1.0, 2.8, "B01-S12-O06", ["run_gap", "safe_fall"], 10, 2.0)
+    lake_jump(3.3, 1.6, 5.0, "B01-S12-O07", ["run_gap", "run_momentum"], 11, 2.0)
     lava = shelf - LAKE_DEEP + 1.4
     t.box(lake0, lava - 4.0, t.x, lava, "basalt")
     W.prop("lava", lake0, lava, w=t.x - lake0)
@@ -647,6 +759,14 @@ def build(world) -> float:
     t.col(4.0, fill=LAKE_DEEP + 4.0)
     t.ramp(4.0, 1.2)
     t.col(4.0)
+
+    t.begin("B01-S12-O08", ["ledge_hop", "run_gap"], difficulty=10, fall_cost=2.0)
+    # Climbing away from the lake: up, across a gap and up, and up again.
+    t.up(1.5, 2.4)
+    t.gap(2.4, 2.2, rise=1.0, catch=2.0)
+    t.up(1.6, 2.4)
+    t.up(1.4, 4.0)
+    t.end()
 
     # ---------------------------------------------------------- S13 Chimney of Cinders (exam)
     t.reach(PLAN["B01-S13"], steps=True)
@@ -688,6 +808,14 @@ def build(world) -> float:
     t.hop_from(e2 - 0.3)
     t.up(1.6, 3.0)
     t.up(1.4, 5.0)
+    t.end()
+
+    t.begin("B01-S13-O06", ["run_gap", "ledge_hop", "safe_fall"], ["chain"], difficulty=15, fall_cost=4.0)
+    # Everything the Hearth taught, no rest between: up, across, up, and the long one.
+    t.up(1.5, 2.4)
+    t.gap(2.6, 2.2, rise=0.8, catch=4.0)
+    t.up(1.6, 2.2)
+    t.gap(3.0, 5.0, rise=0.4, catch=4.0)
     t.end()
 
     # ---------------------------------------------------------- S14 Cooling Air (rest)

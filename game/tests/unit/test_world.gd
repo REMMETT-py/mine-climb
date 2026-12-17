@@ -1,5 +1,5 @@
 extends GutTest
-## Milestone 1.8: one continuous world. The 4,050 m test shaft is cut into
+## Milestone 1.8: one continuous world. The 5,000 m test shaft is cut into
 ## 32 m chunks like the real climb; these tests prove the whole height can be
 ## climbed on the simulation, that it stays exact at the top, and that drawing
 ## streams with a floating origin and never shows a seam.
@@ -18,8 +18,8 @@ func before_all() -> void:
 
 
 func test_shaft_is_the_full_height_in_chunks_with_every_beacon() -> void:
-	assert_almost_eq(map.bounds.size.y, 4050.0, 0.001, "the climb is 4,050 m")
-	assert_eq(map.chunks.size(), 127, "4,050 m in 32 m chunks")
+	assert_almost_eq(map.bounds.size.y, 5000.0, 0.001, "the climb is 5,000 m")
+	assert_eq(map.chunks.size(), 157, "5,000 m in 32 m chunks")
 	var biomes: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/biomes.json"))["biomes"]
 	assert_eq(map.beacons.size(), biomes.size(), "one beacon per biome")
 	for i in biomes.size():

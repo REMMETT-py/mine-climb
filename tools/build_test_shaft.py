@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the 4,050 m streaming test shaft: game/data/worlds/test_shaft/.
+"""Builds the 5,000 m streaming test shaft: game/data/worlds/test_shaft/.
 
 Not game content. It is the full height of the climb, cut into 32 m chunks
 exactly like the real world will be, so streaming, the floating origin and
@@ -22,7 +22,7 @@ OUT = ROOT / "game" / "data" / "worlds" / "test_shaft"
 BIOMES = ROOT / "game" / "data" / "biomes.json"
 
 WIDTH = 24.0          # shaft width, metres
-TOP = 4050.0          # height of the Rim
+TOP = 5000.0          # height of the Rim
 CHUNK = 32.0          # chunk height, metres
 SPACING = 2.1         # floor to floor
 THICK = 0.3           # floor thickness

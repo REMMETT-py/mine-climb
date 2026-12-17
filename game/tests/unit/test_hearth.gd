@@ -41,16 +41,22 @@ func test_the_built_biomes_match_the_plan() -> void:
 	for a: Array in index["obstacles"]:
 		var b := str(a[0]).substr(0, 3)
 		per[b] = int(per.get(b, 0)) + 1
-	assert_eq(int(per.get("B01", 0)), 50, "the plan asks for 50 obstacles in The Hearth")
-	assert_eq(int(per.get("B02", 0)), 52, "the plan asks for 52 obstacles in the Cinder Terraces")
-	assert_between(float(map.finish[1]), 476.0, 482.0, "the climb ends near 480 m, where biome 4 begins")
+	# The plan sets each built biome's height and its least number of obstacles (5 km, D-057).
+	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/biomes.json"))
+	var biomes: Array = plan["biomes"]
+	for i in 3:
+		var bid := "B%02d" % (i + 1)
+		assert_gte(int(per.get(bid, 0)), int(biomes[i]["obstacles_target"]), "%s has at least the obstacles the plan asks for" % bid)
+	var top := float(biomes[2]["y1_m"])
+	assert_between(float(map.finish[1]), top - 2.0, top + 2.0, "the climb ends where biome 4 begins")
 	assert_eq(map.beacons.size(), 3, "one checkpoint pylon per biome")
 	assert_eq(str(map.beacons[0]["biome"]), "hearth", "the first pylon stands in The Hearth")
 	assert_eq(str(map.beacons[1]["biome"]), "cinder", "the second in the Cinder Terraces")
 	# Each pylon stands at the entrance of its biome (Ruben, D-055).
 	assert_between((map.beacons[0]["at"] as Vector2).y, -0.5, 2.0, "the Hearth pylon stands where you wake")
-	assert_between((map.beacons[1]["at"] as Vector2).y, 150.0, 156.0, "the Cinder pylon at the entrance of the Cinder Terraces")
-	assert_between((map.beacons[2]["at"] as Vector2).y, 310.0 - 1.0, 316.0, "the Basalt pylon at the entrance of the Colonnades")
+	for i in [1, 2]:
+		var y0 := float(biomes[i]["y0_m"])
+		assert_between((map.beacons[i]["at"] as Vector2).y, y0 - 1.0, y0 + 6.0, "pylon %d at the entrance of its biome" % (i + 1))
 
 
 func test_recorded_run_climbs_the_whole_biome() -> void:
