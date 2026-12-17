@@ -1,0 +1,109 @@
+# Progress: everything in the final brief
+
+The checklist for `docs/FINAL-BRIEF.md`. **A box is ticked only when the thing is built AND tested** (automated test, recorded route, or a screenshot I looked at). Read this at the start of every session and after every release. Update it in the same commit as the work.
+
+Legend: `[x]` built and tested, `[~]` partly there (what is missing is written beside it), `[ ]` not started.
+
+## Fix these first (brief §6)
+
+- [ ] 1. Nothing floats: every platform is held by rock, beams, struts, roots, crystals, ice or bolts; a validator fails the build on a floating block; dust, creak and a small dip on landing
+- [ ] 2. Real water: fall in, swim, buoyancy, splashes, ripples, caustics (currents come with level 7)
+- [ ] 3. The start area rebuilt: the slope and the waterfall look and play naturally
+- [ ] 4. One consistent tunnel: the opening fall follows the winding shaft past glimpses of later levels; the exit mirrors the entrance (exit half lands with level 18)
+
+## Levels (brief §4, §13). Each: layout proven by the recorded route, look, sound, set pieces, pylon at the start
+
+- [x] 1. The Hearth (0 to 185 m): 62+ obstacles, route recorded. Open: codex, music
+- [x] 2. Ash (185 to 385 m): vents, glass, ash ledges, slides. Open: codex, music
+- [x] 3. Columns (385 to 595 m): columns, movers, first rings, launch, falling catch. Open: codex, music
+- [~] 4. Moss (595 to 810 m): built in 0.6.0, wall kicks, wet rock, long chains. Waiting for Ruben's feel notes; pump-swing not in; codex, music
+- [ ] 5. Mushrooms (810 to 1040 m): bounce caps (hold Space for height), spore drift, momentum stacking, self-swinging rings
+- [ ] 6. Drip (1040 to 1280 m): slick rock, telegraphed drips that push, pick-drag braking, ring to ring with no floor
+- [ ] 7. Flood (1280 to 1535 m): swimming, buoyancy, dive and breach, currents, underwater rings, air pockets
+- [ ] 8. Crystal (1535 to 1795 m): lamp-revealed platforms, humming crystals, light beams turned with the pickaxe, shatter rings
+- [ ] 9. The Old Mine (1795 to 2065 m): collapsing timbers, winches and counterweights, mine carts, rope bridges
+- [ ] 10. Machines (2065 to 2350 m): rhythm machinery, conveyors, launching pistons, rings on gears, steam
+- [ ] 11. The Dark (2350 to 2645 m): glowing threads, sonar, rings found by chime
+- [ ] 12. Wind (2645 to 2945 m): gusts, updraft gliding, downdrafts, wind-pushed rings
+- [ ] 13. Magnet (2945 to 3260 m): polarity flip, curved jumps, magnetic rings and seesaws
+- [ ] 14. The Pale (3260 to 3585 m): brittle floors, soft landings, double release, rings that hold an instant
+- [ ] 15. Frost (3585 to 3925 m): frost steals grip, timing windows, shrinking rings, the frost clock
+- [ ] 16. Glacier (3925 to 4270 m): ice slides, icicles, pick-in-ice climb with a grip meter
+- [ ] 17. Fractures (4270 to 4630 m): moving ice plates, snow slides, the upward avalanche, ring relays
+- [ ] 18. Whiteout (4630 to 5000 m): blizzard, guide poles, gusts, the hardest chains, the Final Wall, the exit
+
+## Cinematics (brief §7, §8)
+
+- [~] Opening: plays, cannot be skipped, mumbled voices, cable close-ups, water chute, heartbeat wake-up. Missing: the camp at dawn with the crew at work, the son's drawing in the helmet, the lot waved through, the slow build of warnings, the strand-by-strand snap, the long fall down the real tunnel with gear torn off, real camera work
+- [ ] Ending: the same tunnel mouth, white-out, the surface, the site from the other side, the radio clear, the son, the flag at the Rim, credits with time and falls
+
+## Difficulty and mastery (brief §3)
+
+- [x] Fall-cost budget per section, checked by a tool
+- [x] Early ring misses land on a step nearby
+- [ ] Each level ramps from warm-up to its hardest stretch before the next pylon (tool check on the built difficulty curve)
+- [ ] Speedrun timer and splits per level
+- [ ] Fall counter and stats screen
+- [ ] Height-record graph
+- [ ] Personal-best ghost
+- [ ] Hidden harder side routes and collectibles in risky spots (one rejoining shortcut per level from level 4 up)
+- [ ] "No pylon" hardcore mode
+- [ ] Post-game Rim run
+
+## Mechanics and variety (brief §4)
+
+- [x] Teach, test, twist, exam for every mechanic, checked by a tool (`docs/CURRICULUM.md`)
+- [x] No more than 3 segments in a row from one family; 3+ set pieces per level; no repeated obstacle
+- [ ] Something new at least every 5 minutes on average, never 10 minutes without (tool)
+- [ ] A new mechanic or technique every 30 to 45 minutes (tool: 45 max is in; 30 to 45 typical to check)
+- [ ] Technique ladder written into the curriculum: momentum stacking, pump-swing, wall-bounce, ring-cancel, double release, bounce buffering, pick-drag braking, frame-tight chains
+- [~] Ring kinds built: single, chains, falling catch, ring to column, long chain, rope. Not yet: moving, self-swinging, breaking, timed, shrinking, into water, to wall-bounce, on gears, magnetic, wind-pushed, by sound, on ice plates, double release
+- [ ] Set pieces from the brief's list placed in the plan, each once
+
+## Decided by the player (brief §5): keep
+
+- [x] 5,000 m, 18 levels
+- [x] Pylon at the start of every level, in that level's materials
+- [x] Hold R with a charge ring, taught at the first pylon
+- [x] Slide only while holding S
+- [x] No climbing on rock; rings and chains with the mouse; the swing runs by itself; release flings forward and up
+- [x] Few tips, no repeated text
+- [x] "My son", never a name on screen
+
+## Look, colour, atmosphere (brief §9)
+
+- [~] One colour per level: levels 1 to 4 done (red, orange, gold, green). The rest come with their levels
+- [x] Gradual blend between levels (height-driven look blend). Open: sound and music blend
+- [ ] 5 to 7 parallax layers and foreground silhouettes on every level (today: fewer layers)
+- [ ] Screen effects per level (heat haze, mist, caustics...) with a reduced-effects option
+- [ ] Tool that flags over-repeated props and textures
+- [ ] Short level names in English and French; the shaft renamed
+- [~] Environmental storytelling: the 1913 rope camp is in. Codex entries not yet in the game
+
+## Polish (brief §10)
+
+- [~] Miner animation: idle, run, jump, land, fall, grip, swing, crawl, slide. Missing: flail, swim, recover
+- [~] Sound for every action: most. Ambient soundscape per level: partly. Music: none yet (route A, synthesized, unless Ruben says otherwise)
+- [~] Menus: title, pause, settings with volume, controls screen, controller support, English and French, save and continue. Missing: performance toggle, screen-shake slider, control remap, stats screen
+
+## Performance (brief §11)
+
+- [x] Streaming spread over frames (0.5.1)
+- [ ] Frame-time measurement across the whole climb in every release, with a budget that fails the build
+- [ ] Culling of off-screen particles and layers; pooled effects
+- [ ] Optional performance mode
+
+## Testing (brief §12)
+
+- [x] One recorded route climbs every built level; every obstacle area must be visited
+- [x] Fall-cost, uniqueness, curriculum and variety validators
+- [ ] No-floating-blocks validator
+- [ ] Invisible-wall check (drawn rock equals solid rock everywhere)
+- [ ] Stuck-spot sweep (a bot dropped along the route always gets back to the path)
+- [ ] Screenshot sheet of every level, blend and cinematic beat, looked at before each release
+
+## Delivery (brief §14)
+
+- [x] Windows zip in the thread at each milestone
+- [x] GitHub Release at each milestone (I can start the release build myself since 17 Dec 2026)
+- [x] Photos sent along the way (Ruben, 17 Dec 2026)

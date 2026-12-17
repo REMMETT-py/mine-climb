@@ -9,23 +9,23 @@ Every built obstacle set-up, rendered from `tools/obstacles.json`. `tools/check_
 | # | Biome | Target | Registered | Planned in segments |
 |---|---|---|---|---|
 | 1 | The Hearth | 62 | 64 | 62 |
-| 2 | Cinder Terraces | 64 | 65 | 64 |
-| 3 | Basalt Colonnades | 65 | 66 | 65 |
-| 4 | Mossbed Hollows | 67 | 67 | 67 |
-| 5 | Fungal Gardens | 68 | 0 | 68 |
-| 6 | Drip Caverns | 69 | 0 | 69 |
-| 7 | Flooded Galleries | 70 | 0 | 70 |
-| 8 | Crystal Geodes | 72 | 0 | 72 |
-| 9 | The Old Workings | 73 | 0 | 73 |
-| 10 | Rust Engines | 74 | 0 | 74 |
-| 11 | The Quiet Dark | 75 | 0 | 75 |
-| 12 | Wind Chimneys | 77 | 0 | 77 |
-| 13 | Magnetite Veins | 78 | 0 | 78 |
-| 14 | Pale Hollows | 79 | 0 | 79 |
-| 15 | First Frost | 80 | 0 | 80 |
-| 16 | Glacier Veins | 81 | 0 | 81 |
-| 17 | Fracture Fields | 84 | 0 | 84 |
-| 18 | The Whiteout | 86 | 0 | 86 |
+| 2 | Ash | 64 | 65 | 64 |
+| 3 | Columns | 65 | 66 | 65 |
+| 4 | Moss | 67 | 67 | 67 |
+| 5 | Mushrooms | 68 | 0 | 68 |
+| 6 | The Drip | 69 | 0 | 69 |
+| 7 | The Flood | 70 | 0 | 70 |
+| 8 | Crystal | 72 | 0 | 72 |
+| 9 | The Old Mine | 73 | 0 | 73 |
+| 10 | Machines | 74 | 0 | 74 |
+| 11 | The Dark | 75 | 0 | 75 |
+| 12 | Wind | 77 | 0 | 77 |
+| 13 | Magnet | 78 | 0 | 78 |
+| 14 | The Pale | 79 | 0 | 79 |
+| 15 | Frost | 80 | 0 | 80 |
+| 16 | Glacier | 81 | 0 | 81 |
+| 17 | Fractures | 84 | 0 | 84 |
+| 18 | Whiteout | 86 | 0 | 86 |
 
 ## All obstacles
 

@@ -1,12 +1,16 @@
 # MINE CLIMB: rulebook for the AI building it
 
-This is the short rulebook. The full, unchanged brief is `docs/DESIGN-BIBLE.md`
-(section numbers below, like "§6", point into it). When this file and the bible
-disagree, the bible wins: fix this file.
+This is the short rulebook. Two briefs stand behind it, both unchanged:
+`docs/DESIGN-BIBLE.md` (the first, section numbers like "§6" point into it) and
+`docs/FINAL-BRIEF.md` (Ruben, 17 Dec 2026). **Where they disagree, the final
+brief wins.** When this file disagrees with either, fix this file.
 
-**At the start of every session:** read this file, then `docs/CHANGELOG.md`
-(what exists), `docs/MILESTONES.md` (what is next), `docs/YOUR-TODO.md` (what the
-user owes us), and the docs for the area you are about to touch.
+**At the start of every session and after every release:** read this file,
+then `docs/PROGRESS.md` (the checklist of the whole final brief: what is built
+and tested, what is not), `docs/CHANGELOG.md` (what exists), `docs/YOUR-TODO.md`
+(what the user owes us), and the docs for the area you are about to touch.
+**Do not stop to ask whether to continue:** finish a level, release it, start
+the next, until all 18 and the ending are done (final brief §13).
 
 ## 1. Who you work for
 
@@ -38,7 +42,7 @@ English and French. Username in the game: **Ruben** (admin).
 
 ## 2. The game in one screen
 
-A miner falls thousands of metres to the bottom of an Antarctic cave (the Maw)
+A miner falls thousands of metres to the bottom of an Antarctic cave (the Sigh)
 and climbs out. One continuous tunnel, 5,000 m (Ruben, D-057), 18 blended biomes, about
 306 planning segments, 1,300+ unique obstacles, about 20 hours.
 No death, only falling. One checkpoint pylon per biome; recall only once one is lit, then every 15 s (Ruben, D-046).
@@ -90,7 +94,9 @@ Before every push: `python3 tools/check_all.py && tools/ci/run_tests.sh`.
 
 | Path | What |
 |---|---|
-| `docs/DESIGN-BIBLE.md` | The full brief, unchanged. Source of truth for intent. |
+| `docs/DESIGN-BIBLE.md` | The first brief, unchanged. |
+| `docs/FINAL-BRIEF.md` | The final brief, unchanged. Wins over the bible. |
+| `docs/PROGRESS.md` | Checklist of the whole final brief, ticked only when built and tested |
 | `docs/GDD.md` | World scale, feel targets, difficulty and fall-cost tables |
 | `docs/BIOMES.md` | Generated: every biome's look, physics, budgets, detail minimums |
 | `docs/CURRICULUM.md` | Generated: every skill, where taught, tested, twisted, examined |
@@ -129,9 +135,15 @@ Before every push: `python3 tools/check_all.py && tools/ci/run_tests.sh`.
 - **Teach, test, twist, exam.** One new idea at a time. Nothing is required
   before it has been taught (checked by `tools/check_plan.py`).
 - **Variety rules** (checked): no more than 3 consecutive segments of one
-  mechanic family, no repeated segment signature, no 10 expected minutes
-  without a novelty, a new mechanic or technique at least every 45 minutes,
-  at least 3 one-off set pieces per biome.
+  mechanic family, no repeated segment signature, something new every 5
+  minutes on average in each built level and never 10 minutes without, a new
+  mechanic or technique at least every 45 minutes, at least 3 one-off set
+  pieces per biome.
+- **Nothing floats (final brief §6).** Every platform is held by rock, beams,
+  roots, crystals, ice or bolts; `tools/check_supports.py` fails the build on
+  a floating block.
+- **Level names are short** (Ash, Moss, The Flood...) and the shaft is **the
+  Sigh / le Soupir** (D-059).
 - **Every obstacle is unique** (mechanics + modifiers + layout hash) and has a
   recorded solution replay. The build fails on a duplicate.
 - **One path.** No branches, portals or skips. At most one risky, rejoining

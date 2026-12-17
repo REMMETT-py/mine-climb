@@ -788,8 +788,10 @@
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
-   "landmark": null,
-   "novelty": [],
+   "landmark": "the slag heaps",
+   "novelty": [
+    "landmark: the slag heaps"
+   ],
    "idea": "A wide, safe place to catch your breath before the climb goes on."
   },
   {
@@ -1293,8 +1295,10 @@
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
-   "landmark": null,
-   "novelty": [],
+   "landmark": "the great hall of columns",
+   "novelty": [
+    "landmark: the great hall of columns"
+   ],
    "idea": "A grand hall of pillars. Everything so far, in order, with eight metres of air under the worst of it."
   },
   {
@@ -1397,8 +1401,10 @@
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
-   "landmark": null,
-   "novelty": [],
+   "landmark": "the ring gallery",
+   "novelty": [
+    "landmark: the ring gallery"
+   ],
    "idea": "A smaller ring, still over a ledge. Aim, hold, ride one sway and let go onto the shelf beside it."
   },
   {
@@ -1828,8 +1834,10 @@
    "bible_seed": null,
    "shortcut": "A wall-jump chain up the bare left chimney skips the two upper shelves. Saves about 40 seconds; a slip costs the whole throat.",
    "secret": null,
-   "landmark": null,
-   "novelty": [],
+   "landmark": "the Hollow's Throat",
+   "novelty": [
+    "landmark: the Hollow's Throat"
+   ],
    "idea": "A tall mossy throat with slick ribs. Ten metres of fall at worst, and a wall to scrape on all the way down."
   },
   {
@@ -2078,8 +2086,10 @@
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
-   "landmark": null,
-   "novelty": [],
+   "landmark": "the root arches",
+   "novelty": [
+    "landmark: the root arches"
+   ],
    "idea": "Great roots of heartglass and moss. Hooks over slick ribs, long chains, one release that has to be right."
   },
   {
@@ -10872,11 +10882,11 @@
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
-   "landmark": "the lip of the Maw, seen from underneath",
+   "landmark": "the lip of the Sigh, seen from underneath",
    "novelty": [
-    "landmark: the lip of the Maw, seen from underneath"
+    "landmark: the lip of the Sigh, seen from underneath"
    ],
-   "idea": "The overhanging lip of the Maw, from underneath."
+   "idea": "The overhanging lip of the Sigh, from underneath."
   },
   {
    "id": "B18-S18",
@@ -10945,7 +10955,7 @@
    "novelty": [
     "set piece"
    ],
-   "idea": "Twenty minutes. Every mechanic you were taught, in the order you learned them, on the final wall of the Maw."
+   "idea": "Twenty minutes. Every mechanic you were taught, in the order you learned them, on the final wall of the Sigh."
   },
   {
    "id": "B18-S20",

@@ -363,7 +363,7 @@ static func hut(parent: Node2D) -> Dictionary:
 
 const ICE_Y := 260.0
 
-## The plain at dawn, `length` pixels long, with the Maw at the far end.
+## The plain at dawn, `length` pixels long, with the Sigh at the far end.
 static func ice(parent: Node2D, length: float) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 51
@@ -406,7 +406,7 @@ static func ice(parent: Node2D, length: float) -> Dictionary:
 			c.draw_line(at, at + Vector2(w, 0), Color(1, 1, 1, 0.35), 3.0)
 			c.draw_line(at + Vector2(8, 5), at + Vector2(w - 6, 5), Color(0.3, 0.42, 0.7, 0.25), 3.0)
 	, 0)
-	# The Maw: a black wound in the ice, the camp's tower and lights at its edge.
+	# The Sigh: a black wound in the ice, the camp's tower and lights at its edge.
 	var maw := Vector2(length, ICE_Y + 110.0)
 	paint(parent, func(c: CanvasItem) -> void:
 		c.draw_set_transform(maw, 0.0, Vector2(1.0, 0.22))
@@ -498,7 +498,7 @@ const RIM_PULLEY := Vector2(420.0, -330.0)
 const RIM_GATE_X := 330.0
 const RIM_DRUM := Vector2(-330.0, 154.0)
 
-## The edge of the Maw: the winch tower, a gangway over the drop, a floodlight.
+## The edge of the Sigh: the winch tower, a gangway over the drop, a floodlight.
 static func rim(parent: Node2D) -> Dictionary:
 	paint(parent, func(c: CanvasItem) -> void:
 		grad(c, Rect2(-1700, -640, 3400, 700), Color(0.05, 0.07, 0.17), Color(0.34, 0.42, 0.62))
@@ -602,7 +602,7 @@ static func rim(parent: Node2D) -> Dictionary:
 
 const SHAFT_WALL_X := 250.0
 
-## The wall of the Maw seen from the cable. Returns the positions of small
+## The wall of the Sigh seen from the cable. Returns the positions of small
 ## veins, and the big glowing ore at `ore_y`.
 static func shaft(parent: Node2D, height: float, ore_y: float) -> Dictionary:
 	var rng := RandomNumberGenerator.new()

@@ -36,7 +36,7 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 | **Short hop** | move | Tap Space for a low hop, hold for full height. | B01-S07 | B01-S10, B09-S07 | B01-S11, B04-S04 (+2) | B01-S13, B02-S07 (+3) | B02, B04, B05, B08, B09, B11, B13, B16 |
 | **Falling is not dying** | concept | A fall costs height and time, nothing else. Catch ledges keep early mistakes to seconds. | B01-S08 | B01-S12 | - | B01-S13 | - |
 
-### 2. Cinder Terraces
+### 2. Ash
 
 | Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
 |---|---|---|---|---|---|---|---|
@@ -45,7 +45,7 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 | **Slope slide** | move | Hold S on a slope to slide and carry the speed into a jump. | B02-S05 | B02-S06, B03-S06 (+1) | B02-S13 | B02-S14, B15-S10 | B03, B14, B15 |
 | **Ember updrafts** | mechanic | Small warm vents lengthen a held jump. | B02-S09 | B02-S10, B02-S11 | B02-S12, B05-S07 (+1) | B02-S14 | B05, B12 |
 
-### 3. Basalt Colonnades
+### 3. Columns
 
 | Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
 |---|---|---|---|---|---|---|---|
@@ -55,7 +55,7 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 | **Hook basics** | hook | Aim at the red ring, click to throw the pick, hang. | B03-S09 | B03-S10 | B03-S13, B07-S12 (+2) | B03-S14, B04-S14 | B04, B07, B08, B09 |
 | **Release launch** | hook | Let go of the mouse button: the swing flings you the way it is going, never straight down. | B03-S11 | B03-S12, B04-S11 (+3) | B03-S13, B05-S13 (+2) | B03-S14, B11-S15 | B04, B05, B08, B09, B10, B11, B13, B14 |
 
-### 4. Mossbed Hollows
+### 4. Moss
 
 | Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
 |---|---|---|---|---|---|---|---|
@@ -65,7 +65,7 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 | **Chain and rope grip** | hook | Catch a hanging chain or rope at any height with the pickaxe: where it bites sets how long and wide the swing is. Never with bare hands. | B04-S09 | B04-S11, B06-S14 (+2) | B04-S12, B05-S14 | B04-S14, B05-S15 (+2) | B05, B06, B08, B09, B11, B12 |
 | **Swing timing** | hook | The swing runs by itself; let go at the front for a high fling, at the back for a low, long one. | B04-S10 | B04-S11, B05-S11 (+6) | B04-S12 | B04-S14, B08-S16 (+1) | B05, B06, B08, B09, B11, B12, B13, B15 |
 
-### 5. Fungal Gardens
+### 5. Mushrooms
 
 | Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
 |---|---|---|---|---|---|---|---|
@@ -74,7 +74,7 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 | **Momentum stacking** | technique | Carry speed through consecutive jumps and bounces. Optional here. | B05-S06 | B10-S04 | - | - | B10 |
 | **Moving hooks** | hook | Rings that sway: throw where the ring will be. | B05-S10 | B05-S11, B09-S15 | B05-S13, B06-S12 (+3) | B05-S15, B06-S15 (+2) | B06, B07, B08, B09, B10, B11, B14 |
 
-### 6. Drip Caverns
+### 6. The Drip
 
 | Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
 |---|---|---|---|---|---|---|---|
@@ -84,7 +84,7 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 | **Reading ricochet walls** | concept | Glossy hard ribs bounce a fast fall; matte soft banks absorb it. | B06-S07 | - | - | B07-S15 | B07 |
 | **Swing-to-swing transfers** | hook | Release from one ring into reach of the next. | B06-S10 | B06-S11, B13-S14 (+2) | B06-S12, B06-S13 (+10) | B06-S15, B07-S15 (+1) | B07, B08, B09, B10, B11, B12, B13, B14, B15, B16 |
 
-### 7. Flooded Galleries
+### 7. The Flood
 
 | Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
 |---|---|---|---|---|---|---|---|
@@ -93,7 +93,7 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 | **Current riding** | mechanic | Currents carry you; leave them at the right moment. | B07-S06 | B07-S11, B17-S17 | B07-S07, B07-S12 | B07-S08, B07-S14 (+1) | B17 |
 | **Underwater hooks** | hook | A slow pendulum below the surface, a strong launch out of it. | B07-S10 | B07-S11 | B07-S13 | B07-S15, B09-S16 | B09 |
 
-### 8. Crystal Geodes
+### 8. Crystal
 
 | Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
 |---|---|---|---|---|---|---|---|
@@ -102,7 +102,7 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 | **Redirecting light beams** | mechanic | Strike a prism to turn a beam onto a dormant platform. | B08-S07 | B08-S08 | B16-S16 | B08-S09, B08-S15 (+1) | B16 |
 | **Shatter hooks** | hook | Crystal rings that break after a single use. | B08-S11 | B08-S12 | B08-S14, B14-S14 | B08-S16 | B14 |
 
-### 9. The Old Workings
+### 9. The Old Mine
 
 | Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
 |---|---|---|---|---|---|---|---|
@@ -111,7 +111,7 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 | **Cart riding** | mechanic | Ride rail carts; jump-switches change the track. | B09-S06 | B09-S07 | B09-S08, B10-S13 | B09-S09, B09-S16 | B10 |
 | **Crumbling hooks** | hook | Ring bolts that pull out seconds after they take your weight. | B09-S11 | B09-S12 | B09-S14, B12-S15 | B09-S16 | B12 |
 
-### 10. Rust Engines
+### 10. Machines
 
 | Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
 |---|---|---|---|---|---|---|---|
@@ -121,7 +121,7 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 | **Bounce buffering** | technique | Press just before contact for the strongest launch. Optional here. | B10-S08 | B18-S15 | - | B17-S18 | B17, B18 |
 | **Hooks on gears** | hook | Rings riding the rims of great slow wheels. | B10-S11 | B10-S12 | B10-S15, B13-S16 | B10-S16 | B13 |
 
-### 11. The Quiet Dark
+### 11. The Dark
 
 | Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
 |---|---|---|---|---|---|---|---|
@@ -130,7 +130,7 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 | **Lamp-dim navigation** | mechanic | In the thickest dark the lamp gutters to a small glow. It never goes out. | B11-S06 | B11-S07, B11-S13 (+1) | B11-S08 | B11-S09, B11-S16 | B18 |
 | **Chime-cued hooks** | hook | Hidden rings chime as your aim sweeps past them. | B11-S11 | B11-S12 | B11-S14, B18-S16 | B11-S15, B11-S16 | B18 |
 
-### 12. Wind Chimneys
+### 12. Wind
 
 | Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
 |---|---|---|---|---|---|---|---|
@@ -140,7 +140,7 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 | **Wind-pushed hooks** | hook | Rings that lean with the gusts. | B12-S11 | B12-S12, B18-S12 | B12-S13, B12-S15 (+2) | B12-S17 | B15, B17, B18 |
 | **Hook-cancel** | technique | Release and re-hook in one motion. Optional here, required near the top. | B12-S14 | B16-S15, B17-S12 (+1) | - | B16-S18 | B16, B17, B18 |
 
-### 13. Magnetite Veins
+### 13. Magnet
 
 | Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
 |---|---|---|---|---|---|---|---|
@@ -149,7 +149,7 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 | **Magnetic hooks** | hook | Matched polarity draws the pick in from farther; opposed, it refuses. | B13-S04 | B13-S07, B14-S16 | B13-S15, B13-S16 (+1) | B13-S17 | B14, B18 |
 | **Aiming around obstacles** | hook | Rings behind outcrops: find the angle, or bend the throw. | B13-S13 | B13-S14 | B13-S16 | B13-S17, B14-S17 | B14 |
 
-### 14. Pale Hollows
+### 14. The Pale
 
 | Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
 |---|---|---|---|---|---|---|---|
@@ -158,7 +158,7 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 | **Weight-limited hooks** | hook | Salt rings hold for a breath: one or two sways, then let go. | B14-S05 | B14-S07, B14-S16 | B14-S14, B14-S15 | B14-S17, B15-S18 | B15 |
 | **Double-release** | technique | Let go and re-hook the same ring on the back-swing for extra height. Optional here. | B14-S13 | B18-S15 | B16-S17 | B17-S16 | B16, B17, B18 |
 
-### 15. First Frost
+### 15. Frost
 
 | Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
 |---|---|---|---|---|---|---|---|
@@ -168,7 +168,7 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 | **Shrinking hooks** | hook | Rime closes the ring. Hit it early. | B15-S12 | B15-S13, B18-S12 | B15-S14, B15-S17 (+3) | B15-S18 | B16, B17, B18 |
 | **Release-timing launches** | hook | Only one moment of the swing clears the gap, and nothing draws the arc for you. | B15-S15 | B15-S16, B17-S07 | B15-S17 | B15-S18, B16-S18 (+2) | B16, B17, B18 |
 
-### 16. Glacier Veins
+### 16. Glacier
 
 | Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
 |---|---|---|---|---|---|---|---|
@@ -177,7 +177,7 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 | **Icicle timing** | mechanic | Icicles shiver, then drop, and knock you down a step. | B16-S06 | B16-S07 | B16-S08, B16-S13 | B16-S09, B16-S14 | - |
 | **Pick-in-ice climbing** | mechanic | Swing the pick into ice walls to climb while a grip meter drains. | B16-S11 | B16-S12, B18-S05 | B16-S13, B16-S16 (+1) | B16-S14, B16-S18 (+2) | B17, B18 |
 
-### 17. Fracture Fields
+### 17. Fractures
 
 | Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
 |---|---|---|---|---|---|---|---|
@@ -187,7 +187,7 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 | **Multi-hook relays** | hook | Three, five, seven rings with no ground between. | B17-S11 | B17-S12 | B17-S15, B18-S06 | B17-S16, B17-S18 | B18 |
 | **Avalanche running** | mechanic | Snow pours past as you climb through it. It shoves you back, it never buries you. | B17-S13 | B17-S17 | B17-S14 | B17-S18 | - |
 
-### 18. The Whiteout
+### 18. Whiteout
 
 | Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
 |---|---|---|---|---|---|---|---|
@@ -288,7 +288,7 @@ Aim-assist radius shrinks slowly from 2.2 ring radii in biome 3 to 0.3 in biome 
 | SP-1703 | **The Long Relay** | 17 | B17-S16 | new | exam | Nine rings over a crevasse with no bottom you can see. The longest time off the ground in the game. |
 | SP-1801 | **The Beacon Relay** | 18 | B18-S06 | 18 | twist | A line of poles across a blind gulf, each with a ring. Light one, and the next one calls. |
 | SP-1802 | **The Eye of the Storm** | 18 | B18-S18 | new | rest | The wind stops. Snow hangs in the air. Above, for the first time, stars, and a line of grey in the east. On the radio, Halden, clear as a hand on your shoulder. |
-| SP-1803 | **The Last Wall** | 18 | B18-S19 | 30 | exam | Twenty minutes. Every mechanic you were taught, in the order you learned them, on the final wall of the Maw. |
+| SP-1803 | **The Last Wall** | 18 | B18-S19 | 30 | exam | Twenty minutes. Every mechanic you were taught, in the order you learned them, on the final wall of the Sigh. |
 
 ## Optional shortcuts
 

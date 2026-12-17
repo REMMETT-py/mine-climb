@@ -342,7 +342,7 @@ func _cable() -> void:
 	for k in 6:
 		var a := -0.9 + k * 0.32
 		_line(PackedVector2Array([tip, tip + Vector2(cos(a), sin(a)) * (10 + (k % 3) * 5)]), Color(0.7, 0.62, 0.5), 1.5)
-	# The dye line Bram painted on it at the Maw, still bright.
+	# The dye line Bram painted on it at the Sigh, still bright.
 	_line(PackedVector2Array([points[10], points[13]]), Color(0.86, 0.18, 0.16), 6.0)
 
 

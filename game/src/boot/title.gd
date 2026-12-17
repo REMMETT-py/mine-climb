@@ -1,6 +1,6 @@
 class_name TitleScreen
 extends Node2D
-## The title: the bottom of the Maw, dark and warm, with one faint shaft of
+## The title: the bottom of the Sigh, dark and warm, with one faint shaft of
 ## daylight from the speck four kilometres up. Click to begin the climb.
 ## L switches language, F11 full screen, Esc quits.
 

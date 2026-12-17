@@ -15,13 +15,18 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-MIN_TOTAL_HEIGHT_M = 4000
+MIN_TOTAL_HEIGHT_M = 5000
 MIN_TOTAL_MINUTES = 15 * 60      # expected climb before falls; hard floor of the bible is 12 h
 MIN_OBSTACLES_TOTAL = 1000
 OBSTACLES_PER_BIOME = (50, 90)
 SEGMENTS_RANGE = (280, 330)
 MAX_SAME_FAMILY_RUN = 3
 MAX_NOVELTY_GAP_MIN = 10.0
+# Final brief §4: something never seen before at least every 5 minutes. Held
+# as an average per level, and no 10 minutes from one novelty to the next;
+# enforced on every level that is built, reported for the ones still planned
+# (their beats are tightened as each is built).
+NOVELTY_EVERY_MIN = 5.0
 MAX_TEACH_GAP_MIN = 45.0
 MIN_SET_PIECES_PER_BIOME = 3
 MIN_SET_PIECES_TOTAL = 54
@@ -35,7 +40,7 @@ def load(rel):
     return json.loads((ROOT / rel).read_text(encoding="utf-8"))
 
 
-def check(world, plan, curriculum):
+def check(world, plan, curriculum, built=()):
     errors = []
     err = errors.append
     biomes, segs, items = world["biomes"], plan["segments"], {i["id"]: i for i in curriculum["items"]}
@@ -165,6 +170,19 @@ def check(world, plan, curriculum):
                 err(f"{s['id']}: {s['t0_min'] - last_teach:.1f} minutes since the last new mechanic or technique in {last_teach_id} (max {MAX_TEACH_GAP_MIN:g})")
             last_teach, last_teach_id = s["t0_min"], s["id"]
 
+    # --- the five-minute rule, on built levels
+    for b in world["biomes"]:
+        mine = [s for s in segs if s["biome"] == b["id"]]
+        minutes = sum(s["expected_min"] for s in mine)
+        news = [s for s in mine if s["novelty"]]
+        if b["id"] not in built:
+            continue
+        if not news or minutes / len(news) > NOVELTY_EVERY_MIN + 1e-6:
+            err(f"{b['id']}: something new only every {minutes / max(1, len(news)):.1f} minutes (must be {NOVELTY_EVERY_MIN:g} or less)")
+        for prev, nxt in zip(news, news[1:]):
+            if nxt["t0_min"] - prev["t0_min"] > MAX_NOVELTY_GAP_MIN + 1e-6:
+                err(f"{nxt['id']}: {nxt['t0_min'] - prev['t0_min']:.1f} minutes from the novelty in {prev['id']} to this one (max {MAX_NOVELTY_GAP_MIN:g})")
+
     # --- set pieces
     sp_ids, seeds = {}, {}
     for s in segs:
@@ -235,9 +253,23 @@ def check(world, plan, curriculum):
 
 
 def main() -> int:
-    errors, stats = check(load("game/data/biomes.json"), load("tools/segments.json"), load("tools/curriculum.json"))
+    world, plan = load("game/data/biomes.json"), load("tools/segments.json")
+    registry = ROOT / "tools" / "obstacles.json"
+    built = set()
+    if registry.exists():
+        built = {o["biome"] for o in json.loads(registry.read_text(encoding="utf-8"))["obstacles"]}
+    errors, stats = check(world, plan, load("tools/curriculum.json"), built)
     for e in errors:
         print("plan:", e)
+    loose = []
+    for b in world["biomes"]:
+        mine = [s for s in plan["segments"] if s["biome"] == b["id"]]
+        news = sum(1 for s in mine if s["novelty"])
+        if b["id"] not in built and sum(s["expected_min"] for s in mine) / max(1, news) > NOVELTY_EVERY_MIN:
+            loose.append(b["id"])
+    if loose:
+        print(f"plan: note: {len(loose)} planned level(s) not yet at one novelty per {NOVELTY_EVERY_MIN:g} minutes "
+              f"({', '.join(loose)}); each is tightened when it is built")
     print(f"plan: {stats['segments']} segments, {stats['items']} skills, {stats['set_pieces']} set pieces, "
           f"{stats['obstacles']} obstacles, {stats['minutes'] / 60:.2f} h expected, {len(errors)} problem(s)")
     return 1 if errors else 0

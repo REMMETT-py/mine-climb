@@ -20,7 +20,7 @@ If you would rather the survey team's fate stayed fully unknown, or that all thr
 
 ## 1. The spine
 
-A miner falls to the bottom of the deepest cave on Earth because someone signed a false certificate. They climb four kilometres back to daylight, through everything the world has ever been, past the traces of everyone who came before. On the way they learn that the fall was not bad luck, that others were told it was safe too, and that the way out was marked for them a century ago by people they will never meet. At the top, at dawn, they plant a flag where other climbers' flags are already flying.
+A miner falls to the bottom of the deepest cave on Earth because someone signed a false certificate. They climb five kilometres back to daylight, through everything the world has ever been, past the traces of everyone who came before. On the way they learn that the fall was not bad luck, that others were told it was safe too, and that the way out was marked for them a century ago by people they will never meet. At the top, at dawn, they plant a flag where other climbers' flags are already flying.
 
 **The feeling:** quiet, lonely, awe-struck, human, hopeful. Warm humour in small doses. No gore, no horror, no villain speech. The only villain is a signature on a form, and we never meet the hand.
 
@@ -30,7 +30,7 @@ A miner falls to the bottom of the deepest cave on Earth because someone signed 
 
 ## 2. Setting
 
-- **The Maw.** Retreating Antarctic ice exposed a vertical shaft at the edge of a glacier. Four kilometres deep. Nobody knows how old.
+- **The Sigh.** Retreating Antarctic ice exposed a vertical shaft at the edge of a glacier. Five kilometres deep. Nobody knows how old.
 - **Meridian Deep Works.** Won the lease. Offers triple pay for a six-week contract extracting rare stones. Not evil: a company with a schedule, where a procurement office far away replaced a failed inspection with a clean piece of paper.
 - **Heartglass.** A mineral that grows from the planet's deep heat as veins running up the cave walls like roots. It glows warmer when a living person is near. In the darkest places its faint threads show the direction of the climb. Mined, it slowly goes dark.
 - **The cave as archive.** The deeper you go, the older the traces. Climbing is travelling forward in time: fire, stone, life, water, crystal, people, machines, silence, wind, salt, ice, daylight.
@@ -42,7 +42,7 @@ A miner falls to the bottom of the deepest cave on Earth because someone signed 
 - **The son**, seven. Drew a sun over a mountain, in yellow and orange crayon, and signed it with a backwards letter. Never appears. Is in every checkpoint chord.
 - **Halden**, surface radio dispatcher. Dry, unhurried, funny in the way of people who have waited through a lot of weather. Was dispatcher last year too. The only one who believed the survey team. His promise in the first minute, "I'll leave the radio on", is the last thing he says at the Rim.
 - **Bram**, foreman. Decent, tired, proud of his crew. Waves off the discoloured strand because he read the certificate himself. He was told it was safe. Learning that he was lied to is his whole arc, and it happens in two radio lines.
-- **Inès**, rigger, the youngest on the crew, teases everyone. **Tomas**, snowcat driver, superstitious about the Maw. They give the convoy its warmth and never appear again, except as voices at the Rim.
+- **Inès**, rigger, the youngest on the crew, teases everyone. **Tomas**, snowcat driver, superstitious about the Sigh. They give the convoy its warmth and never appear again, except as voices at the Rim.
 
 **Last year: the Meridian survey team**
 - **Noor Castellan**, lead surveyor. Precise, stubborn. Writes in numbered points even when frightened.
@@ -64,10 +64,10 @@ A miner falls to the bottom of the deepest cave on Earth because someone signed 
 
 | When | What happened | Where you find it |
 |---|---|---|
-| 1913 | The Calloway party finds the Maw by chance, lowers a lantern line, descends for forty days following "light that rises". At their deepest point they turn round. Pike bolts red rings all the way back up. All five climb out. Nobody believes them. | Biomes 3 to 7; rings everywhere |
+| 1913 | The Calloway party finds the Sigh by chance, lowers a lantern line, descends for forty days following "light that rises". At their deepest point they turn round. Pike bolts red rings all the way back up. All five climb out. Nobody believes them. | Biomes 3 to 7; rings everywhere |
 | 1974 | Station Kestrel: a research-and-mining crew builds rails, carts, winches and an ore plant. They learn heartglass dims when mined. A collapse traps Sorensen for two days. Aldane seals the deep level, reports the deposit worthless, and they leave within a week. Marchetti leaves the plant running. | Biomes 8 to 10; traces to 15 |
 | Last year | Meridian wins the lease and sends three surveyors. Ramanan finds the cable certificates are false and Castellan sends a warning. Weir's line parts in the Wind Chimneys. The other two bury him, cut the lines, reach Kestrel's old radio for eleven seconds, leave their evidence there, and climb. They reach the Rim in a storm. The company calls it human error. | Biomes 9 to 14; poles in 18 |
-| This year | A new crew, new paperwork, the same cable lot. Alex Moreau is lowered into the Maw. | The opening |
+| This year | A new crew, new paperwork, the same cable lot. Alex Moreau is lowered into the Sigh. | The opening |
 | Now | The fall. The climb. | The game |
 
 Because you climb from the bottom, you meet each story backwards: its end first, its cause last. The survey team's story ends in the Quiet Dark (biome 11) and begins in the Pale Hollows (biome 14), so the reason arrives last and lands hardest.
@@ -87,8 +87,8 @@ Because you climb from the bottom, you meet each story backwards: its end first,
 Letterboxed. Cold blue dawn warming to lamp amber during the descent. Hold any key to skip; replayable from the menu.
 
 1. **Before the light (0:00 to 1:30).** A cramped bunk. Wind. The radio: *"Morning, Moreau. Still dark, still cold, still here. I'll leave the radio on."* You pin the son's drawing inside the helmet. Pick up helmet, pickaxe, bucket. The son's theme, four notes, on a piano that sounds far away.
-2. **The white road (1:30 to 3:00).** Snowcats in whiteout. Inès: *"Tomas says the hole breathes."* Tomas: *"I said it sighs. There's a difference."* Someone mentions the survey team: *"Went home early, I heard." "All of them?"* A pause, then the horizon opens: the Maw, black and silent in the ice. Nobody jokes.
-3. **The Maw (3:00 to 4:30).** Camp. Bram reads the contract aloud and makes it sound like a toast. Gear check: you inspect harness and cable. One strand is a shade off. Bram, kindly: *"That's the dye marker. New lot. I read the sheet myself."* The drum behind him reads K-7.
+2. **The white road (1:30 to 3:00).** Snowcats in whiteout. Inès: *"Tomas says the hole breathes."* Tomas: *"I said it sighs. There's a difference."* Someone mentions the survey team: *"Went home early, I heard." "All of them?"* A pause, then the horizon opens: the Sigh, black and silent in the ice. Nobody jokes.
+3. **The Sigh (3:00 to 4:30).** Camp. Bram reads the contract aloud and makes it sound like a toast. Gear check: you inspect harness and cable. One strand is a shade off. Bram, kindly: *"That's the dye marker. New lot. I read the sheet myself."* The drum behind him reads K-7.
 4. **The descent (4:30 to 6:30).** You are lowered. Lamp on rock; then threads of heartglass warming as you pass. You strike the wall, fill the bucket, learn the mouse-aimed pickaxe. Halden's voice gets smaller: *"Two hundred. Three hundred. You're a long way down, Moreau. How's the view?"*
 5. **The glint (6:30 to 7:30).** One large glow, far across the wall. You swing for it, learning the swing the hooks will later build on. At the top of the swing: the creak, the snap, one second with no sound at all.
 6. **The fall (30 to 60 seconds).** Chaos, then scale: glowing caverns, an underground sea, old bridges, the lights of machines, the speck of daylight shrinking. You can steer a little. Impact. A long quiet. One low light. The speck, far above.
@@ -103,7 +103,7 @@ Letterboxed. Cold blue dawn warming to lamp amber during the descent. Hold any k
 
 **The Rim, at dawn.** The storm is below you. The sun comes up over the mountain exactly as the son drew it, and the game shows the drawing beside it for three seconds. Halden: *"Told you I'd leave the radio on."* You plant your flag.
 
-**The shared ending.** The camera pulls back. Along the whole lip of the Maw, faint in the dawn, are the flags of every other player who has reached the top. Among them, weathered, two small orange survey flags.
+**The shared ending.** The camera pulls back. Along the whole lip of the Sigh, faint in the dawn, are the flags of every other player who has reached the top. Among them, weathered, two small orange survey flags.
 
 **After the credits** you can keep climbing and exploring. The world stays online. One last codex entry unlocks at the Rim (see biome 18).
 
@@ -115,7 +115,7 @@ Halden's signal dies with the fall and returns in pieces. Typed text, tonal blip
 |---|---|---|---|
 | Opening | Halden | Morning, Moreau. Still dark, still cold, still here. I'll leave the radio on. | Bonjour, Moreau. Toujours nuit, toujours froid, toujours là. Je laisse la radio allumée. |
 | Biome 11, last segment | (static) | ...kssh... | ...kssh... |
-| Biome 12 | Halden | ...any station... this is Maw camp... any... | ...à toute station... ici le camp du Gouffre... à toute... |
+| Biome 12 | Halden | ...any station... this is Sigh camp... any... | ...à toute station... ici le camp du Soupir... à toute... |
 | Biome 13 | Halden | ...fourteen months I've... and nobody... still here. | ...quatorze mois que je... et personne... toujours là. |
 | Biome 15 | Halden | If that's a lamp I'm seeing in the ice, flash it twice. ...I'll take that as twice. | Si c'est une lampe que je vois dans la glace, fais deux éclairs. ...Je compte ça pour deux. |
 | Biome 16 | Bram | We're putting a line down. New cable. I checked this one with my own hands. | On descend une ligne. Câble neuf. Celui-là, je l'ai vérifié de mes mains. |
@@ -142,7 +142,7 @@ A meal laid out and never eaten on a beach of pale sand. Tools set down mid-task
 | C-0104 | Specimen | Ember-quartz | Warm to the touch for an hour after you mine it. |
 | C-0105 | Specimen | Hearth basalt | The oldest stone you will ever hold. |
 | C-0106 | Sight | The first thread | A vein of light that brightens when you come near, and dims when you leave. |
-| C-0107 | Sight | The speck | Daylight, four kilometres up. The size of a grain of salt. |
+| C-0107 | Sight | The speck | Daylight, five kilometres up. The size of a grain of salt. |
 
 ### 2. Cinder Terraces
 | Id | Type | Title | What it says or shows |
@@ -227,7 +227,7 @@ A meal laid out and never eaten on a beach of pale sand. Tools set down mid-task
 | C-0901 | Specimen | Ore, graded | A Kestrel sample bag. The heartglass inside is dull as slate. |
 | C-0902 | Specimen | Fool's gold | Pyrite. Sorensen's label: "For the investors." |
 | C-0903 | Recording | Kestrel tape 3 | Marchetti: "Two days he was in there. He says the wall kept a light on for him. I'm not putting that in the log." |
-| C-0904 | Object | The mitten | A child's red mitten on a nail above a bunk. A father brought it four kilometres down, for luck. |
+| C-0904 | Object | The mitten | A child's red mitten on a nail above a bunk. A father brought it down into the dark, for luck. |
 | C-0905 | Note | Aldane's report | "DEPOSIT UNECONOMIC. RECOMMEND NO FURTHER WORKS." In the margin, by hand: "Forgive me. It is not ours." |
 | C-0906 | Object | **The sleeve** | On the mess table, in plastic: cable certificates for lot K-7. A note clipped on: "These numbers do not exist. N. Castellan. If you came down on K-7, do not go up on it." |
 | C-0907 ✦ | Recording | Kestrel tape 4, the last | In Sorensen's locker. Aldane: "We are leaving it switched on, Sparks. Somebody should be able to find their way by it." |

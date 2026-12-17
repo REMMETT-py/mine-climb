@@ -2,7 +2,7 @@ extends Node2D
 ## The opening: a true cutscene. It plays by itself from the first frame to the
 ## impact, cannot be skipped, and asks nothing of the player. Six scenes, all
 ## built before the first frame is shown so no cut ever stalls:
-## the hut, the cab of the snow truck, the ice, the rim of the Maw, the descent
+## the hut, the cab of the snow truck, the ice, the rim of the Sigh, the descent
 ## to the ore, the fall.
 ## Waking at the bottom happens in the real world (Playground.play_intro).
 ## Development: `-- --opening-at=N` starts at scene N, `--speed=X` runs faster.

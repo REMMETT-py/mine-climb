@@ -28,7 +28,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 | B01-S13 | Chimney of Cinders | exam | 159.5-177.5 | 4.1 | 16 | 4 | 6 | Running jump, Short hop, Shelf jumping, Falling is not dying | chain, low, slow | The first real climb: a narrow chimney of shelves that asks for the same arc eight times. A slip costs four metres at most. |
 | B01-S14 | Cooling Air | rest | 177.5-185.0 | 1.2 | 1 | 0 | 0 | none | none | The glow falls behind. Grey ash dusts the ledges and the air loses its shimmer. |
 
-## 2. Cinder Terraces (185 m to 385 m)
+## 2. Ash (185 m to 385 m)
 
 | Id | Name | Purpose | Height (m) | Min | Diff | Fall | Obst | Uses | Modifiers | The idea |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -48,7 +48,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 | B02-S14 | The Last Terrace | exam | 360.0-377.5 | 4.0 | 21 | 6 | 6 | Ember updrafts, Slope slide, Crumbling ledges, Edge-landing precision | chain, low, slow | Slide, float, land on ash, go. The first place where a fall costs real time, and you can see exactly how much before you jump. |
 | B02-S15 | The Cooling | rest | 377.5-385.0 | 1.2 | 6 | 0 | 0 | none | none | Ash thins to bare rock. Ahead, the stone stands in six-sided columns. |
 
-## 3. Basalt Colonnades (385 m to 595 m)
+## 3. Columns (385 m to 595 m)
 
 | Id | Name | Purpose | Height (m) | Min | Diff | Fall | Obst | Uses | Modifiers | The idea |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -68,7 +68,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 | B03-S14 | The Colonnade Launch | set (exam) | 569.0-587.0 | 3.8 | 22 | 8 | 6 | Release launch, Hook basics, Moving platforms | none | *SP-0303.* From a ring at the top of the great hall, one long release carries you over the whole colonnade to a far ledge. |
 | B03-S15 | Green Seam | rest | 587.0-595.0 | 1.3 | 12 | 0 | 0 | none | none | A seam of green in a crack: the first living thing since the fall. |
 
-## 4. Mossbed Hollows (595 m to 810 m)
+## 4. Moss (595 m to 810 m)
 
 | Id | Name | Purpose | Height (m) | Min | Diff | Fall | Obst | Uses | Modifiers | The idea |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -88,7 +88,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 | B04-S14 | Root Cathedral | exam | 783.0-802.0 | 4.8 | 32 | 10 | 6 | Chain and rope grip, Swing timing, Hook basics, Grip versus slick | chain, high, narrow | Great roots of heartglass and moss. Hooks over slick ribs, long chains, one release that has to be right. |
 | B04-S15 | Spores on the Air | rest | 802.0-810.0 | 1.4 | 17 | 0 | 0 | none | none | Pale motes drift down from above, each with its own small light. |
 
-## 5. Fungal Gardens (810 m to 1040 m)
+## 5. Mushrooms (810 m to 1040 m)
 
 | Id | Name | Purpose | Height (m) | Min | Diff | Fall | Obst | Uses | Modifiers | The idea |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -109,7 +109,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 | B05-S15 | Canopy | exam | 1013.5-1032.0 | 4.7 | 37 | 12 | 6 | Moving hooks, Bounce caps, Spore drift, Chain and rope grip | blind_start, chain, wide | The roof of the garden: swaying rings above caps above cloud. *Secret:* Calloway pressed-specimen book in a hollow stalk, a dead-end alcove. |
 | B05-S16 | First Drips | rest | 1032.0-1040.0 | 1.4 | 22 | 0 | 0 | none | none | The glow thins. Water ticks somewhere in pale stone. |
 
-## 6. Drip Caverns (1040 m to 1280 m)
+## 6. The Drip (1040 m to 1280 m)
 
 | Id | Name | Purpose | Height (m) | Min | Diff | Fall | Obst | Uses | Modifiers | The idea |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -130,7 +130,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 | B06-S15 | Cathedral of Slow Time | exam | 1251.5-1271.5 | 5.0 | 42 | 15 | 6 | Swing-to-swing transfers, Moving hooks, Wet limestone, Wall scrape | chain, offset, slow | The great chamber. Rings over slick ledges, and the first long fall you could really take. *Shortcut:* A long release from the third ring reaches the upper gallery directly. Saves about 45 seconds; a miss falls to the chamber floor. |
 | B06-S16 | Still Water | rest | 1271.5-1280.0 | 1.5 | 27 | 0 | 0 | none | none | The drips gather into a pool so still it holds the lamp like a second one. |
 
-## 7. Flooded Galleries (1280 m to 1535 m)
+## 7. The Flood (1280 m to 1535 m)
 
 | Id | Name | Purpose | Height (m) | Min | Diff | Fall | Obst | Uses | Modifiers | The idea |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -151,7 +151,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 | B07-S15 | The Old Sea **BIG** | exam | 1505.5-1526.0 | 5.2 | 48 | 35 | 6 | Underwater hooks, Current riding, Swing-to-swing transfers, Reading ricochet walls | chain, low, moving | The last flooded hall. Above the water the walls fall away, and for the first time the drop is marked: a long one, visible from the top. |
 | B07-S16 | First Glints | rest | 1526.0-1535.0 | 1.6 | 33 | 0 | 0 | none | none | Points of colour in the rock, catching the lamp. |
 
-## 8. Crystal Geodes (1535 m to 1795 m)
+## 8. Crystal (1535 m to 1795 m)
 
 | Id | Name | Purpose | Height (m) | Min | Diff | Fall | Obst | Uses | Modifiers | The idea |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -173,7 +173,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 | B08-S16 | Refraction | exam | 1766.5-1786.5 | 5.2 | 53 | 25 | 6 | Shatter hooks, Redirecting light beams, Resonance platforms, Swing timing | chain, fast, moving | Rings that break, platforms that fade, a beam to set before you start. |
 | B08-S17 | Timber in the Dark | rest | 1786.5-1795.0 | 1.5 | 38 | 0 | 0 | none | none | A sawn beam wedged across the tunnel, and a length of rusted rail. |
 
-## 9. The Old Workings (1795 m to 2065 m)
+## 9. The Old Mine (1795 m to 2065 m)
 
 | Id | Name | Purpose | Height (m) | Min | Diff | Fall | Obst | Uses | Modifiers | The idea |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -195,7 +195,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 | B09-S16 | The Deep Level **BIG** | exam | 2036.0-2056.5 | 5.4 | 58 | 50 | 6 | Crumbling hooks, Cart riding, Collapsing timber, Underwater hooks | chain, high, mirror | The level Kestrel sealed, half flooded now. Rings under black water, bolts that will not hold, and one clean line through. |
 | B09-S17 | Iron Breath | rest | 2056.5-2065.0 | 1.6 | 43 | 0 | 0 | none | none | Warm oil on the air, and from above a slow, patient knocking. |
 
-## 10. Rust Engines (2065 m to 2350 m)
+## 10. Machines (2065 m to 2350 m)
 
 | Id | Name | Purpose | Height (m) | Min | Diff | Fall | Obst | Uses | Modifiers | The idea |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -217,7 +217,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 | B10-S16 | The Drum | set (exam) | 2319.5-2340.5 | 5.2 | 59 | 30 | 6 | Moving platforms, Hooks on gears, Piston launches | none | *SP-1004, bible seed 8.* A drum the size of a house turns around you. Floor becomes wall becomes roof. Keep climbing what is, for now, the floor. |
 | B10-S17 | The Machines Stop | rest | 2340.5-2350.0 | 1.8 | 49 | 0 | 0 | none | none | Behind you the knocking slows, and stops. Ahead there is no light at all. |
 
-## 11. The Quiet Dark (2350 m to 2645 m)
+## 11. The Dark (2350 m to 2645 m)
 
 | Id | Name | Purpose | Height (m) | Min | Diff | Fall | Obst | Uses | Modifiers | The idea |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -239,7 +239,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 | B11-S16 | Out of the Dark | exam | 2613.0-2635.5 | 5.9 | 69 | 35 | 6 | Light threads, Lamp-dim navigation, Chime-cued hooks, Pick-catch | chain, low, offset | The last of it. Above, something moves the air. |
 | B11-S17 | A Breath of Air | rest | 2635.5-2645.0 | 1.8 | 54 | 0 | 0 | none | none | Cool air on your face, the first from the surface. The radio hisses, once. |
 
-## 12. Wind Chimneys (2645 m to 2945 m)
+## 12. Wind (2645 m to 2945 m)
 
 | Id | Name | Purpose | Height (m) | Min | Diff | Fall | Obst | Uses | Modifiers | The idea |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -262,7 +262,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 | B12-S17 | The Throat of the World **BIG** | exam | 2914.0-2936.0 | 6.1 | 74 | 70 | 6 | Wind-pushed hooks, Downdraft counters, Updraft gliding, Swing-to-swing transfers | chain, high, mirror | The widest shaft. All the winds at once, and you can see every metre you might lose. |
 | B12-S18 | Iron Taste | rest | 2936.0-2945.0 | 1.8 | 59 | 0 | 0 | none | none | The dust turns dark. The pickaxe tugs faintly toward the wall. |
 
-## 13. Magnetite Veins (2945 m to 3260 m)
+## 13. Magnet (2945 m to 3260 m)
 
 | Id | Name | Purpose | Height (m) | Min | Diff | Fall | Obst | Uses | Modifiers | The idea |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -285,7 +285,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 | B13-S17 | The Violet Vein | exam | 3228.0-3250.5 | 6.3 | 80 | 50 | 6 | Magnetic hooks, Aiming around obstacles, Curved trajectories, Polarity flip | chain, wide, wind | The last and strongest field. Hooks you must flip for, around corners, on arcs that bend. |
 | B13-S18 | White Dust | rest | 3250.5-3260.0 | 1.9 | 65 | 0 | 0 | none | none | The dark rock pales. A fine white dust lies on everything, undisturbed. |
 
-## 14. Pale Hollows (3260 m to 3585 m)
+## 14. The Pale (3260 m to 3585 m)
 
 | Id | Name | Purpose | Height (m) | Min | Diff | Fall | Obst | Uses | Modifiers | The idea |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -308,7 +308,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 | B14-S17 | The Last Dry Step **BIG** | exam | 3551.5-3575.0 | 6.5 | 85 | 90 | 7 | Weight-limited hooks, Brittle platforms, Soft landing, Aiming around obstacles | blind_start, chain, rhythm | Rings that do not last above floors that do not forgive. |
 | B14-S18 | Breath Fog | rest | 3575.0-3585.0 | 1.9 | 70 | 0 | 0 | none | none | Your breath shows in the lamp light. The salt gives way to frost. |
 
-## 15. First Frost (3585 m to 3925 m)
+## 15. Frost (3585 m to 3925 m)
 
 | Id | Name | Purpose | Height (m) | Min | Diff | Fall | Obst | Uses | Modifiers | The idea |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -332,7 +332,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 | B15-S18 | The Cold Door **BIG** | exam | 3891.5-3915.0 | 6.5 | 90 | 100 | 6 | Grip loss and regain, Shrinking hooks, Release-timing launches, Weight-limited hooks | chain, offset, slow | The way narrows to a door of ice. Everything about time, at once. |
 | B15-S19 | Blue Light | rest | 3915.0-3925.0 | 2.0 | 75 | 0 | 0 | none | none | Light comes through the ice itself now, blue and old. |
 
-## 16. Glacier Veins (3925 m to 4270 m)
+## 16. Glacier (3925 m to 4270 m)
 
 | Id | Name | Purpose | Height (m) | Min | Diff | Fall | Obst | Uses | Modifiers | The idea |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -356,7 +356,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 | B16-S18 | The Cathedral Roof **BIG** | exam | 4236.5-4260.0 | 6.6 | 95 | 120 | 6 | Pick-in-ice climbing, Ice sliding, Hook-cancel, Release-timing launches | chain, low, moving | The vault of the glacier, climbed on a draining grip, with one slide you cannot take back. |
 | B16-S19 | The Ground Moves | rest | 4260.0-4270.0 | 2.0 | 80 | 0 | 0 | none | none | A crack runs through the floor. Far off, the ice groans and settles. |
 
-## 17. Fracture Fields (4270 m to 4630 m)
+## 17. Fractures (4270 m to 4630 m)
 
 | Id | Name | Purpose | Height (m) | Min | Diff | Fall | Obst | Uses | Modifiers | The idea |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -380,7 +380,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 | B17-S18 | The Shear **BIG** | exam | 4594.5-4619.5 | 7.0 | 100 | 140 | 6 | Multi-hook relays, Hooks on moving plates, Avalanche running, Bounce buffering | chain, high, mirror | The last of the ice field, and the least stable. |
 | B17-S19 | The Wind Finds You | rest | 4619.5-4630.0 | 2.1 | 86 | 0 | 0 | none | none | The roof is gone. Above is only white, and the wind in it. |
 
-## 18. The Whiteout (4630 m to 5000 m)
+## 18. Whiteout (4630 m to 5000 m)
 
 | Id | Name | Purpose | Height (m) | Min | Diff | Fall | Obst | Uses | Modifiers | The idea |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -400,7 +400,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 | B18-S14 | Iron in the Ice | twist | 4862.0-4881.5 | 5.2 | 100 | 70 | 5 | Hook gauntlets, Polarity flip, Magnetic hooks, Curved trajectories | combo, rhythm | A seam of magnetite surfaces here. Flip in the storm. |
 | B18-S15 | The Drill Wall | test | 4881.5-4900.0 | 4.6 | 98 | 50 | 5 | Expert chains, Hook-cancel, Double-release, Bounce buffering | dark | The same chain, without the snowbank. |
 | B18-S16 | Blind Rings | twist | 4900.0-4919.5 | 5.2 | 100 | 70 | 5 | Hook gauntlets, Sonar ping, Chime-cued hooks, Light threads | combo, wind | The white is as blind as the dark was. Ping, listen, throw, and follow the thread of heartglass that has climbed all this way inside the ice. |
-| B18-S17 | The Cornice **BIG** | exam | 4919.5-4943.5 | 6.8 | 100 | 150 | 6 | Hook gauntlets, Storm gusts, Whiteout visibility, Release-timing launches | chain, narrow, wide | The overhanging lip of the Maw, from underneath. |
+| B18-S17 | The Cornice **BIG** | exam | 4919.5-4943.5 | 6.8 | 100 | 150 | 6 | Hook gauntlets, Storm gusts, Whiteout visibility, Release-timing launches | chain, narrow, wide | The overhanging lip of the Sigh, from underneath. |
 | B18-S18 | The Eye of the Storm | set (rest) | 4943.5-4967.0 | 5.9 | 91 | 0 | 0 | none | none | *SP-1802.* The wind stops. Snow hangs in the air. Above, for the first time, stars, and a line of grey in the east. On the radio, Halden, clear as a hand on your shoulder. |
-| B18-S19 | The Last Wall | set (exam) | 4967.0-4990.0 | 5.9 | 100 | 100 | 6 | Hook gauntlets, Expert chains, Pick-in-ice climbing, Storm gusts | none | *SP-1803, bible seed 30.* Twenty minutes. Every mechanic you were taught, in the order you learned them, on the final wall of the Maw. |
+| B18-S19 | The Last Wall | set (exam) | 4967.0-4990.0 | 5.9 | 100 | 100 | 6 | Hook gauntlets, Expert chains, Pick-in-ice climbing, Storm gusts | none | *SP-1803, bible seed 30.* Twenty minutes. Every mechanic you were taught, in the order you learned them, on the final wall of the Sigh. |
 | B18-S20 | The Rim | rest | 4990.0-5000.0 | 2.1 | 91 | 0 | 0 | none | none | The lip of the cave, at dawn. The sun over the mountain, the way your son drew it. Plant your flag. |
