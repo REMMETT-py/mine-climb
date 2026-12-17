@@ -11,6 +11,7 @@ extends Node2D
 const VIEW := Vector2(Units.VIEW_W_PX, Units.VIEW_H_PX)
 const TILE := 2400.0            # vertical repeat of every far layer, pixels
 const BREATH_SECONDS := 9.0     # the cave's breath: one slow pulse of the glow
+const WARM_FPS := 5             # steps per second while the embers fill in (see _build_embers)
 
 var _look: Look
 var _breath: Array[CanvasItem] = []
@@ -27,10 +28,28 @@ var _sky: Array[CanvasItem] = []
 var _fade := 1.0
 var _sky_fade := 1.0
 var ambient_node: CanvasModulate
+var built := false
+var _warm_frames := 0                 # false while a spread-out build is still going
+
+
+## Hiding the backdrop hides its screen layers too (they do not follow the
+## node's own visibility), so a backdrop waiting off stage costs nothing to draw.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED:
+		_sync_layers()
+
+
+func _sync_layers() -> void:
+	var shown := is_visible_in_tree()
+	for child in get_children():
+		if child is CanvasLayer:
+			(child as CanvasLayer).visible = shown
 
 
 ## x_range: the world's horizontal extent in pixels (x = min, y = max).
-func build(look: Look, x_range: Vector2) -> void:
+## With `spread`, the work is shared over several frames (one layer a frame),
+## so building the next biome's backdrop ahead of time never stalls a frame.
+func build(look: Look, x_range: Vector2, spread := false) -> void:
 	_look = look
 	_flat = CanvasItemMaterial.new()
 	_flat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
@@ -44,6 +63,9 @@ func build(look: Look, x_range: Vector2) -> void:
 	sky.layer = -20
 	add_child(sky)
 	_build_sky(sky)
+	if spread:
+		_sync_layers()
+		await get_tree().process_frame
 	var far := CanvasLayer.new()
 	far.layer = -19
 	add_child(far)
@@ -55,6 +77,9 @@ func build(look: Look, x_range: Vector2) -> void:
 		_colonnade(pillars, 0.12, rng, _dim(look.layers[0]), Vector2(70.0, 130.0), 0.35)
 	else:
 		_pillars(pillars, 0.12, rng, _dim(look.layers[0]), 380.0, Vector2(140.0, 360.0))
+	if spread:
+		_sync_layers()
+		await get_tree().process_frame
 	_veil(far, 1.0)
 	var columns := _layer(far, 0.25)
 	if colonnade:
@@ -63,17 +88,32 @@ func build(look: Look, x_range: Vector2) -> void:
 	else:
 		_pillars(columns, 0.25, rng, _dim(look.layers[1]), 560.0, Vector2(180.0, 420.0))
 		_shafts(columns, 0.25, rng)
+	if spread:
+		_sync_layers()
+		await get_tree().process_frame
 	_veil(far, 0.8)
 	var strata := _layer(far, 0.42)
 	_strata(strata, 0.42, rng)
+	if spread:
+		_sync_layers()
+		await get_tree().process_frame
 	_veil(far, 0.6)
 	var bridges := _layer(far, 0.65)
 	_bridges(bridges, 0.65, rng)
+	if spread:
+		_sync_layers()
+		await get_tree().process_frame
 	var ambient := CanvasModulate.new()
 	ambient.color = look.ambient
 	add_child(ambient)
 	ambient_node = ambient
+	if spread:
+		_sync_layers()
+		await get_tree().process_frame
 	_build_embers()
+	if spread:
+		_sync_layers()
+		await get_tree().process_frame
 	var front := CanvasLayer.new()
 	front.layer = 1
 	add_child(front)
@@ -85,6 +125,9 @@ func build(look: Look, x_range: Vector2) -> void:
 			_faders.append(item as CanvasItem)
 	if _embers != null:
 		_faders.append(_embers)
+	_sync_layers()
+	set_fade(_fade, _sky_fade)
+	built = true
 
 
 ## Crossfade between two biomes' backdrops (LookBlend): `all` dims everything
@@ -122,6 +165,10 @@ func follow(camera_px: Vector2, local_px: Vector2, zoom: float, delta: float) ->
 		layer.scale = Vector2(s, s)
 		var wrapped := fposmod(camera_px.y * scroll, TILE)
 		layer.position = VIEW * 0.5 - Vector2((camera_px.x - _x_min) * scroll, wrapped) * s
+	if _embers != null and _embers.fixed_fps != 0 and _embers.is_visible_in_tree():
+		_warm_frames += 1
+		if _warm_frames > 2:
+			_embers.fixed_fps = 0
 	if _embers != null:
 		var below := VIEW.y * (-0.6 if _look.particles == "ash" else (0.0 if _look.particles == "dust" else 0.6))
 		_embers.position = local_px + Vector2(0.0, below)
@@ -422,6 +469,10 @@ func _build_embers() -> void:
 		_embers.color = Color(_look.ember, 0.7)
 		_embers.lifetime = 22.0
 		_embers.preprocess = 22.0
+	# The first time the embers show, they are filled in from many seconds of
+	# drift at once. Doing that in coarse steps costs a few milliseconds
+	# instead of a long frame; once they are running they move smoothly again.
+	_embers.fixed_fps = WARM_FPS
 	add_child(_embers)
 
 

@@ -17,14 +17,49 @@ static func _wobble(column: int, k: int, side: int) -> float:
 ## y range in metres (bottom, top), x range in metres, floating origin.
 ## With a LookBlend the colours follow the height, so a biome blend has no seams.
 func build(look: Look, y_range: Vector2, x_range: Vector2, origin: float, _chunk: int, blend: LookBlend = null) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 7001
-	var k0 := int(floor(y_range.x / STEP_M))
-	var k1 := int(ceil(y_range.y / STEP_M))
-	var x := Units.m(x_range.x) - 600.0 + rng.randf_range(0.0, 420.0)
-	var x_end := Units.m(x_range.y) + 600.0
-	var column := 0
-	while x < x_end:
+	begin(look, y_range, x_range, origin, _chunk, blend)
+	while not build_some(0):
+		pass
+
+
+# Can be spread over frames: begin, then build_some until it returns true.
+var _rng: RandomNumberGenerator
+var _look: Look
+var _blend: LookBlend
+var _origin := 0.0
+var _k0 := 0
+var _k1 := 0
+var _x := 0.0
+var _x_end := 0.0
+var _column := 0
+
+
+func begin(look: Look, y_range: Vector2, x_range: Vector2, origin: float, _chunk: int, blend: LookBlend = null) -> void:
+	_rng = RandomNumberGenerator.new()
+	_rng.seed = 7001
+	_look = look
+	_blend = blend
+	_origin = origin
+	_k0 = int(floor(y_range.x / STEP_M))
+	_k1 = int(ceil(y_range.y / STEP_M))
+	_x = Units.m(x_range.x) - 600.0 + _rng.randf_range(0.0, 420.0)
+	_x_end = Units.m(x_range.y) + 600.0
+	_column = 0
+
+
+func build_some(budget_usec: int) -> bool:
+	var start := Time.get_ticks_usec()
+	var rng := _rng
+	var look := _look
+	var blend := _blend
+	var origin := _origin
+	var k0 := _k0
+	var k1 := _k1
+	while _x < _x_end:
+		if budget_usec > 0 and Time.get_ticks_usec() - start > budget_usec:
+			return false
+		var x := _x
+		var column := _column
 		var w := rng.randf_range(300.0, 620.0)
 		var tone := rng.randf_range(-0.012, 0.012)
 		var left := PackedVector2Array()
@@ -94,5 +129,6 @@ func build(look: Look, y_range: Vector2, x_range: Vector2, origin: float, _chunk
 				edge.gradient = edge_gradient
 			edge.joint_mode = Line2D.LINE_JOINT_ROUND
 			add_child(edge)
-		x += w + rng.randf_range(420.0 * 0.6, 420.0 * 1.4)
-		column += 1
+		_x = x + w + rng.randf_range(420.0 * 0.6, 420.0 * 1.4)
+		_column = column + 1
+	return true

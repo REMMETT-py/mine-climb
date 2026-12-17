@@ -7,8 +7,10 @@ extends Node2D
 ## loading). The simulation always holds the whole world.
 
 const LEVEL_PATH := "res://data/playground.json"
-const STREAM_NEAR_M := 20.0    # chunks within this of the camera are drawn
-const STREAM_FAR_M := 34.0     # and freed beyond this (hysteresis, so no flicker)
+const STREAM_NEAR_M := 30.0    # chunks within this of the camera are drawn (built a little each frame)
+const STREAM_FAR_M := 44.0     # and freed beyond this (hysteresis, so no flicker)
+const STREAM_URGENT_M := 10.0  # a chunk this close to the camera is finished at once
+const STREAM_BUDGET_USEC := 3000   # otherwise building takes at most this much of a frame
 const ORIGIN_LIMIT_M := 200.0  # shift the floating origin when the camera is this far from it
 const ORIGIN_STEP_M := 100.0   # and move it in whole steps of this
 const FEEL_PATH := "res://data/feel.tres"
@@ -26,6 +28,10 @@ var has_bucket := true          # false until the miner finds the bucket (a worl
 var _bucket_prop := -1
 var _props := {}                # prop index -> PropView (loaded chunks only)
 var _vista_zoom := 1.0
+var _perf: Replay = null         # development: play the recorded climb live and time each frame (-- --pg-perf)
+var _perf_i := 0
+var _building := {}              # chunk -> its build so far, while it is spread over frames
+var _perf_log: Array = []
 var _soak := false              # development: random play for crash hunting (-- --pg-soak)
 var _soak_rng := RandomNumberGenerator.new()
 var _soak_frames := 0
@@ -611,6 +617,7 @@ func _process(delta: float) -> void:
 			_recall()
 	if _soak:
 		_soak_step()
+	var t0 := Time.get_ticks_usec()
 	var steps := 0 if _frozen else _clock.advance(delta)
 	if _flying:
 		_fly_step(delta)
@@ -626,6 +633,13 @@ func _process(delta: float) -> void:
 		for _i in steps:
 			_prev_x = sim.x
 			_prev_y = sim.y
+			if _perf != null:
+				if _perf_i >= _perf.length():
+					_perf_report()
+					return
+				input = _perf.records[_perf_i] & 0xFF
+				aim = _perf.records[_perf_i] >> 8
+				_perf_i += 1
 			sim.step(input, aim)
 			if sim.ev_landed:
 				_miner.on_landed(sim.ev_land_speed)
@@ -690,8 +704,17 @@ func _process(delta: float) -> void:
 			if sim.ev_regrew >= 0:
 				_show_box(sim.ev_regrew, true)
 				_regrow[sim.ev_regrew] = 0.0
+	var t1 := Time.get_ticks_usec()
 	_update_props(delta)
+	var t2 := Time.get_ticks_usec()
 	_draw_frame(delta)
+	var t3 := Time.get_ticks_usec()
+	if _perf != null:
+		_perf_log.append([t1 - t0, t2 - t1, t3 - t2, sim.y, _perf_stream_us,
+			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+			int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
+			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME)])
+		_perf_stream_us = 0
 	_stats_timer -= delta
 	if _stats_timer <= 0.0:
 		_stats_timer = 0.2
@@ -718,6 +741,11 @@ func _draw_frame(delta: float) -> void:
 	for i: int in _hooks:
 		_hooks[i].held = hooked and sim.hook == i
 	_rope_line.visible = hooked
+	if hooked and not _hint.visible:
+		# A new catch: no dots until its own path is worked out.
+		_hint_next = 0
+		for dot in _hint.get_children():
+			(dot as Polygon2D).visible = false
 	_hint.visible = hooked
 	if hooked:
 		var ring := _to_screen(sim.hook_x(), sim.hook_y())
@@ -855,22 +883,43 @@ func _shake_box(b: int, amount: float) -> void:
 ## Draws the chunks near the camera and frees the far ones. `all_now` builds
 ## every needed chunk at once (start, recall); otherwise one chunk per frame,
 ## far enough ahead that it is ready long before it comes into view.
+var _perf_stream_us := 0
+
+
 func _stream(all_now: bool) -> void:
+	var t := Time.get_ticks_usec()
+	_stream_work(all_now)
+	_perf_stream_us += Time.get_ticks_usec() - t
+
+
+func _stream_work(all_now: bool) -> void:
 	var at := _rig.position.y
 	for c: int in _chunks.keys():
 		var chunk := map.chunks[c]
 		if chunk["y1"] < at - STREAM_FAR_M or chunk["y0"] > at + STREAM_FAR_M:
 			_free_chunk(c)
+	for c: int in _building.keys():
+		var chunk := map.chunks[c]
+		if chunk["y1"] < at - STREAM_FAR_M or chunk["y0"] > at + STREAM_FAR_M:
+			_cancel_chunk(c)
 	var wanted := map.chunks_between(at - STREAM_NEAR_M, at + STREAM_NEAR_M)
 	# Nearest first, so the chunk on screen is never the one still waiting.
 	var order := Array(wanted)
 	order.sort_custom(func(a: int, b: int) -> bool:
 		return _chunk_gap(a, at) < _chunk_gap(b, at))
+	var start := Time.get_ticks_usec()
 	for c: int in order:
-		if not _chunks.has(c):
-			_build_chunk(c)
-			if not all_now:
-				break
+		if _chunks.has(c):
+			continue
+		if not _building.has(c):
+			_begin_chunk(c)
+		if all_now or _chunk_gap(c, at) < STREAM_URGENT_M:
+			# About to come on screen: finish it now rather than show a gap.
+			_build_chunk_some(c, 0)
+			continue
+		var left := STREAM_BUDGET_USEC - (Time.get_ticks_usec() - start)
+		if left <= 0 or not _build_chunk_some(c, left):
+			break
 
 
 func _chunk_gap(c: int, at: float) -> float:
@@ -905,56 +954,164 @@ func _place_chunk(c: int) -> void:
 		(_chunks[c]["moving"] as LevelView).mask.position = offset
 
 
+## A chunk is built in stages that can be spread over frames (see _stream):
+## the back wall, the rock (itself in slices), the moving columns, the floor
+## decoration, the hooks and signs, then the props. Nothing is shown until
+## every stage is done, so a half-built chunk is never seen.
 func _build_chunk(c: int) -> void:
+	_begin_chunk(c)
+	while not _build_chunk_some(c, 0):
+		pass
+
+
+func _begin_chunk(c: int) -> void:
+	_building[c] = {"stage": 0, "origin": _origin}
+
+
+func _build_chunk_some(c: int, budget_usec: int) -> bool:
+	var start := Time.get_ticks_usec()
+	var job: Dictionary = _building[c]
 	var chunk := map.chunks[c]
-	var o := _origin
-	var wall := WallView.new()
-	wall.build(_look, Vector2(chunk["y0"], chunk["y1"]),
-		Vector2(map.bounds.position.x, map.bounds.end.x), o, c, _blend)
-	_walls.add_child(wall)
-	var rocks := LevelView.new()
-	_rock_layer.add_child(rocks)
-	rocks.build(world, _look, chunk["boxes"], chunk["ramps"], o, _rock_material, _blend)
-	_mask_root.add_child(rocks.mask)
+	var o: float = job["origin"]
+	while true:
+		if budget_usec > 0 and Time.get_ticks_usec() - start > budget_usec:
+			return false
+		var stage: int = job["stage"]
+		var _t0 := Time.get_ticks_usec()
+		if stage == 0:
+			var wall := WallView.new()
+			wall.visible = false
+			wall.begin(_look, Vector2(chunk["y0"], chunk["y1"]),
+				Vector2(map.bounds.position.x, map.bounds.end.x), o, c, _blend)
+			_walls.add_child(wall)
+			job["wall"] = wall
+			job["stage"] = 10
+		elif stage == 10:
+			if (job["wall"] as WallView).build_some(_slice(start, budget_usec)):
+				job["stage"] = 11
+		elif stage == 11:
+			var rocks := LevelView.new()
+			rocks.visible = false
+			_rock_layer.add_child(rocks)
+			rocks.begin(world, _look, chunk["boxes"], chunk["ramps"], o, _rock_material, _blend)
+			rocks.mask.visible = false
+			_mask_root.add_child(rocks.mask)
+			job["rocks"] = rocks
+			job["stage"] = 1
+		elif stage == 1:
+			if (job["rocks"] as LevelView).build_some(_slice(start, budget_usec)):
+				job["stage"] = 2
+		elif stage == 2:
+			var movers: PackedInt32Array = chunk.get("movers", PackedInt32Array())
+			if not movers.is_empty():
+				# Rising and sinking columns: drawn like the rest of the rock, moved every frame.
+				var list := PackedInt32Array()
+				var lifts := PackedFloat64Array()
+				for m in movers:
+					var b := int(world.movers[m * SimWorld.MOVER_STRIDE])
+					list.append(b)
+					lifts.append(world.boxes[b * 4 + 3] - world.movers[m * SimWorld.MOVER_STRIDE + 6])
+				var moving := LevelView.new()
+				moving.visible = false
+				_rock_layer.add_child(moving)
+				moving.build(world, _look, list, PackedInt32Array(), o, _rock_material, _blend)
+				moving.outline_moving((_blend.at(world.boxes[list[0] * 4 + 3]) if _blend != null else _look).rim)
+				moving.mask.visible = false
+				_mask_root.add_child(moving.mask)
+				job["moving"] = moving
+				job["movers"] = movers
+				job["lifts"] = lifts
+			job["stage"] = 3
+		elif stage == 3:
+			var items := Node2D.new()
+			items.visible = false
+			_items.add_child(items)
+			var decor := DecorView.new()
+			decor.begin(world, _look, chunk["boxes"], o, c, _blend)
+			items.add_child(decor)
+			job["items"] = items
+			job["decor"] = decor
+			job["stage"] = 12
+		elif stage == 12:
+			if (job["decor"] as DecorView).build_some(_slice(start, budget_usec)):
+				job["stage"] = 4
+		elif stage == 4:
+			var items: Node2D = job["items"]
+			for i in chunk["veins"]:
+				_build_vein(items, i, o)
+			for i in chunk["hooks"]:
+				_build_hook(items, i, o)
+			for i in chunk["beacons"]:
+				_build_beacon(items, i, o)
+			for i in chunk["signs"]:
+				_build_sign(items, i, o)
+			var back := Node2D.new()
+			back.visible = false
+			_backs.add_child(back)
+			for i in chunk.get("props", PackedInt32Array()):
+				_build_prop(back, items, i, o)
+			job["back"] = back
+			job["stage"] = 5
+		else:
+			_finish_chunk(c)
+			_perf_stage(stage, Time.get_ticks_usec() - _t0)
+			return true
+		_perf_stage(stage, Time.get_ticks_usec() - _t0)
+	return true
+
+
+var _perf_max := {}             # development: the slowest time of each build stage (--pg-perf)
+
+func _perf_stage(stage: int, us: int) -> void:
+	if stage >= 0 and us > int(_perf_max.get(stage, 0)):
+		_perf_max[stage] = us
+
+
+## What is left of this frame's building time (0: no limit).
+func _slice(start: int, budget_usec: int) -> int:
+	return 0 if budget_usec == 0 else maxi(1, budget_usec - (Time.get_ticks_usec() - start))
+
+
+func _finish_chunk(c: int) -> void:
+	var job: Dictionary = _building[c]
+	_building.erase(c)
+	var chunk := map.chunks[c]
+	var rocks: LevelView = job["rocks"]
+	_chunks[c] = {"origin": job["origin"], "wall": job["wall"], "back": job["back"], "rocks": rocks, "items": job["items"]}
+	if job.has("moving"):
+		_chunks[c].merge({"moving": job["moving"], "movers": job["movers"], "lifts": job["lifts"]})
+		(job["moving"] as LevelView).visible = true
+		(job["moving"] as LevelView).mask.visible = true
+	# Ledges that went while this was being built stay gone.
 	for b in chunk["boxes"]:
 		if b < sim.gone.size() and sim.gone[b] != 0:
 			rocks.set_box_visible(b, false)
-	var entry := {}
-	var movers: PackedInt32Array = chunk.get("movers", PackedInt32Array())
-	if not movers.is_empty():
-		# Rising and sinking columns: drawn like the rest of the rock, moved every frame.
-		var list := PackedInt32Array()
-		var lifts := PackedFloat64Array()
-		for m in movers:
-			var b := int(world.movers[m * SimWorld.MOVER_STRIDE])
-			list.append(b)
-			lifts.append(world.boxes[b * 4 + 3] - world.movers[m * SimWorld.MOVER_STRIDE + 6])
-		var moving := LevelView.new()
-		_rock_layer.add_child(moving)
-		moving.build(world, _look, list, PackedInt32Array(), o, _rock_material, _blend)
-		moving.outline_moving((_blend.at(world.boxes[list[0] * 4 + 3]) if _blend != null else _look).rim)
-		_mask_root.add_child(moving.mask)
-		entry = {"moving": moving, "movers": movers, "lifts": lifts}
-	var items := Node2D.new()
-	_items.add_child(items)
-	var decor := DecorView.new()
-	decor.build(world, _look, chunk["boxes"], o, c, _blend)
-	items.add_child(decor)
-	for i in chunk["veins"]:
-		_build_vein(items, i, o)
-	for i in chunk["hooks"]:
-		_build_hook(items, i, o)
-	for i in chunk["beacons"]:
-		_build_beacon(items, i, o)
-	for i in chunk["signs"]:
-		_build_sign(items, i, o)
-	var back := Node2D.new()
-	_backs.add_child(back)
-	for i in chunk.get("props", PackedInt32Array()):
-		_build_prop(back, items, i, o)
-	_chunks[c] = {"origin": o, "wall": wall, "back": back, "rocks": rocks, "items": items}
-	_chunks[c].merge(entry)
+	for key: String in ["wall", "back", "rocks", "items"]:
+		(_chunks[c][key] as Node2D).visible = true
+	rocks.mask.visible = true
+	if float(job["origin"]) != _origin:
+		_place_chunk(c)
 	_refresh_signs()
+
+
+## Drops a chunk that was still being built (it went out of range first).
+func _cancel_chunk(c: int) -> void:
+	var job: Dictionary = _building[c]
+	_building.erase(c)
+	if int(job["stage"]) >= 5 or job.has("back"):
+		# Its hooks, signs and props were registered: free it the normal way.
+		_chunks[c] = {"origin": job["origin"], "wall": job["wall"], "back": job["back"], "rocks": job["rocks"], "items": job["items"]}
+		if job.has("moving"):
+			_chunks[c].merge({"moving": job["moving"], "movers": job["movers"], "lifts": job["lifts"]})
+		_free_chunk(c)
+		return
+	for key: String in ["wall", "rocks", "items", "moving"]:
+		if job.has(key):
+			(job[key] as Node).queue_free()
+	if job.has("rocks"):
+		(job["rocks"] as LevelView).mask.queue_free()
+	if job.has("moving"):
+		(job["moving"] as LevelView).mask.queue_free()
 
 
 ## Rising and sinking columns, drawn between the last two steps like the miner.
@@ -1010,6 +1167,8 @@ func _free_chunk(c: int) -> void:
 
 
 func _rebuild_all_chunks() -> void:
+	for c: int in _building.keys():
+		_cancel_chunk(c)
 	for c: int in _chunks.keys():
 		_free_chunk(c)
 	_stream(true)
@@ -1081,21 +1240,32 @@ func _update_biome_look() -> void:
 	var t: float = k[2]
 	var wanted := {from: true, to: true}
 	# Build the next biome's backdrop early, so crossing into a zone never stalls.
-	for ahead in [at + 24.0, at - 24.0]:
+	for ahead in [at + 40.0, at - 40.0]:
 		var k2 := _blend.keys_at(ahead)
 		wanted[k2[0]] = true
 		wanted[k2[1]] = true
+	# Kept a little further than built, so hovering at a boundary never
+	# builds and drops the same backdrop over and over.
+	var keep := wanted.duplicate()
+	for ahead in [at + 70.0, at - 70.0]:
+		var k3 := _blend.keys_at(ahead)
+		keep[k3[0]] = true
+		keep[k3[1]] = true
 	for key: String in _backdrops.keys():
-		if not wanted.has(key):
+		if not keep.has(key):
 			remove_child(_backdrops[key])
 			(_backdrops[key] as Node).queue_free()
 			_backdrops.erase(key)
 	for key: String in wanted:
 		if not _backdrops.has(key):
 			var backdrop := Backdrop.new()
+			# Needed right now (a start or a long beam): build it at once.
+			# Otherwise it is built a layer a frame, out of sight, well ahead of time.
+			var now := key == from or key == to
+			backdrop.visible = now
 			add_child(backdrop)
 			move_child(backdrop, 0)
-			backdrop.build(_blend.biome_look(key), Vector2(Units.m(map.bounds.position.x), Units.m(map.bounds.end.x)))
+			backdrop.build(_blend.biome_look(key), Vector2(Units.m(map.bounds.position.x), Units.m(map.bounds.end.x)), not now)
 			backdrop.follow(Vector2(Units.m(_rig.position.x), -Units.m(_rig.position.y)),
 				_to_screen(_rig.position.x, _rig.position.y), _rig.zoom, 0.0)
 			_backdrops[key] = backdrop
@@ -1104,7 +1274,8 @@ func _update_biome_look() -> void:
 	var applied := "%s|%s|%.3f" % [from, to, t]
 	if applied == _blend_key:
 		return
-	_blend_key = applied
+	# A backdrop still being built is applied again once it is done.
+	_blend_key = applied if (_backdrops[from] as Backdrop).built and (_backdrops[to] as Backdrop).built else ""
 	_look = look
 	_backdrop = _backdrops[from]
 	for key: String in _backdrops:
@@ -1118,9 +1289,11 @@ func _update_biome_look() -> void:
 		else:
 			backdrop.set_fade(0.0, 0.0)
 		# One ambient light for the whole canvas: the lower biome's, blended.
-		backdrop.ambient_node.visible = key == from
+		if backdrop.ambient_node != null:
+			backdrop.ambient_node.visible = key == from
 		backdrop.visible = key == from or key == to
-	_backdrop.ambient_node.color = look.ambient
+	if _backdrop.ambient_node != null:
+		_backdrop.ambient_node.color = look.ambient
 	_rock_material.set_shader_parameter("rock_top", look.rock_top)
 	_rock_material.set_shader_parameter("rock_deep", look.rock_deep)
 	_rock_material.set_shader_parameter("vein_color", look.detail_color)
@@ -1290,6 +1463,34 @@ func _update_biome_card() -> void:
 
 
 ## Development only: mashes random inputs, recalls and jumps around the map.
+## Development: a summary of where frame time went over the recorded climb.
+func _perf_report() -> void:
+	var names := ["sim", "props", "draw", "y", "stream", "calls", "nodes", "objects"]
+	var n := _perf_log.size()
+	print("perf: frames ", n)
+	for k in [0, 1, 2, 4, 5, 6, 7]:
+		var vals: Array = []
+		for row: Array in _perf_log:
+			vals.append(row[k])
+		vals.sort()
+		var total := 0.0
+		for v in vals:
+			total += float(v)
+		print("perf: %-8s mean %8.0f  p50 %8.0f  p95 %8.0f  p99 %8.0f  max %8.0f" % [names[k],
+			total / n, float(vals[n / 2]), float(vals[n * 95 / 100]), float(vals[n * 99 / 100]), float(vals[n - 1])])
+	print("perf: worst stage ", _perf_max)
+	# The worst frames, with where they happened.
+	var idx := range(n)
+	idx.sort_custom(func(a: int, b: int) -> bool:
+		var ra: Array = _perf_log[a]
+		var rb: Array = _perf_log[b]
+		return ra[0] + ra[1] + ra[2] > rb[0] + rb[1] + rb[2])
+	for j in mini(15, n):
+		var r: Array = _perf_log[idx[j]]
+		print("perf: slow frame %d at %.0f m: sim %d props %d draw %d (stream %d) calls %d nodes %d" % [idx[j], r[3], r[0], r[1], r[2], r[4], r[5], r[6]])
+	get_tree().quit()
+
+
 func _soak_step() -> void:
 	_soak_frames += 1
 	if _soak_frames % 18 == 0:
@@ -1408,25 +1609,44 @@ func _build_rope() -> void:
 		dot.material = _unshaded()
 		_hint.add_child(dot)
 	_ghost = PlayerSim.new(sim.feel, world)
+	_hint_at.resize(_hint.get_child_count())
 
 
 ## The faint release hint: where the miner would fly if they let go right now
 ## and kept holding the same keys. It runs the real simulation on a copy, so
 ## it is exact, and it stops where the copy would touch rock.
 func _update_hint() -> void:
-	_ghost.copy_from(sim)
-	_ghost.step(_last_input & ~Sim.IN_SWING, sim.aim)
+	# The prediction is worked out over two frames (half the dots each) and
+	# shown when complete: the same path, at half the cost per frame.
 	var dots := _hint.get_child_count()
-	for i in dots:
-		var alive := true
+	if _hint_next == 0:
+		_ghost.copy_from(sim)
+		_ghost.step(_last_input & ~Sim.IN_SWING, sim.aim)
+		_hint_alive = true
+		_hint_input = _last_input & ~Sim.IN_SWING
+		_hint_aim = sim.aim
+	var stop := mini(dots, _hint_next + (dots + 1) / 2)
+	for i in range(_hint_next, stop):
 		for _k in 7:
 			if _ghost.mode != PlayerSim.Mode.AIR:
-				alive = false
+				_hint_alive = false
 				break
-			_ghost.step(_last_input & ~Sim.IN_SWING, sim.aim)
-		var dot := _hint.get_child(i) as Polygon2D
-		dot.visible = alive
-		dot.position = _to_screen(_ghost.x, _ghost.y + 0.8)
+			_ghost.step(_hint_input, _hint_aim)
+		_hint_at[i] = Vector3(_ghost.x, _ghost.y + 0.8, 1.0 if _hint_alive else 0.0)
+	_hint_next = stop
+	if _hint_next >= dots:
+		_hint_next = 0
+		for i in dots:
+			var dot := _hint.get_child(i) as Polygon2D
+			dot.visible = _hint_at[i].z > 0.5
+			dot.position = _to_screen(_hint_at[i].x, _hint_at[i].y)
+
+
+var _hint_next := 0
+var _hint_alive := true
+var _hint_input := 0
+var _hint_aim := 0
+var _hint_at: Array[Vector3] = []
 
 
 ## Beacons: the checkpoint monuments. Walking past one lights it for good;
@@ -1718,6 +1938,15 @@ func _read_dev_args() -> void:
 			_forced_input = int(arg.trim_prefix("--pg-input="))
 		elif arg == "--pg-menu":
 			get_tree().create_timer(1.2).timeout.connect(_toggle_menu)
+		elif arg == "--pg-perf":
+			_perf = Replay.load_file("res://data/replays/world_route.json")
+			sim.place(_perf.spawn_x, _perf.spawn_y)
+			_prev_x = sim.x
+			_prev_y = sim.y
+			_rig.snap_to(Vector2(sim.x, sim.y))
+			_follow_origin()
+			_stream(true)
+			_place_camera()
 		elif arg == "--pg-soak":
 			_soak = true
 			_soak_rng.seed = 20261216

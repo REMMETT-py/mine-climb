@@ -12,24 +12,80 @@ var _lines: Array = []          # [a, b, color, width]
 
 
 func build(world: SimWorld, base_look: Look, box_list: PackedInt32Array, origin: float, seed_value: int, blend: LookBlend = null) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 9100 + seed_value * 7919
-	var plain := SimWorld.material_index("basalt")
-	var packed := SimWorld.material_index("ash")
+	begin(world, base_look, box_list, origin, seed_value, blend)
+	while not build_some(0):
+		pass
+
+
+# Can be spread over frames like LevelView: begin, then build_some until true.
+var _rng: RandomNumberGenerator
+var _world: SimWorld
+var _base: Look
+var _list := PackedInt32Array()
+var _origin := 0.0
+var _blend: LookBlend
+var _next := 0
+var _plain := 0
+var _packed := 0
+var _ramps := PackedInt32Array()
+var _vents := PackedInt32Array()
+
+
+func begin(world: SimWorld, base_look: Look, box_list: PackedInt32Array, origin: float, seed_value: int, blend: LookBlend = null) -> void:
+	_rng = RandomNumberGenerator.new()
+	_rng.seed = 9100 + seed_value * 7919
+	_world = world
+	_base = base_look
+	_list = box_list
+	_origin = origin
+	_blend = blend
+	_next = 0
+	_plain = SimWorld.material_index("basalt")
+	_packed = SimWorld.material_index("ash")
+	var lo := INF
+	var hi := -INF
 	for b in box_list:
+		lo = minf(lo, world.boxes[b * 4 + 1])
+		hi = maxf(hi, world.boxes[b * 4 + 3])
+	# Only ramps and vents near these boxes can matter: same answers, less work.
+	for r in world.ramp_count():
+		if maxf(world.ramps[r * 4 + 1], world.ramps[r * 4 + 3]) > lo - 2.0 and minf(world.ramps[r * 4 + 1], world.ramps[r * 4 + 3]) < hi + 2.0:
+			_ramps.append(r)
+	for v in world.vent_count():
+		var o := v * SimWorld.VENT_STRIDE
+		if world.vents[o + 3] > lo - 2.0 and world.vents[o + 2] < hi + 2.0:
+			_vents.append(v)
+
+
+func build_some(budget_usec: int) -> bool:
+	var start := Time.get_ticks_usec()
+	var world := _world
+	var rng := _rng
+	var origin := _origin
+	var blend := _blend
+	var base_look := _base
+	var plain := _plain
+	var packed := _packed
+	while _next < _list.size():
+		if budget_usec > 0 and Time.get_ticks_usec() - start > budget_usec:
+			return false
+		var b := _list[_next]
+		_next += 1
 		if world.box_mat[b] != plain and world.box_mat[b] != packed:
 			continue
 		var x0 := world.boxes[b * 4]
 		var y0 := world.boxes[b * 4 + 1]
 		var x1 := world.boxes[b * 4 + 2]
 		var y1 := world.boxes[b * 4 + 3]
+		# Only the rock near this box can be in the way: same answers, far less work.
+		var close := world.near(y0 - CLEAR_BELOW_M - 1.0, y1 + 1.0)
 		var look := base_look if blend == null else blend.at(y1)
 		var dark := look.rock_deep.darkened(0.25)
 		var mid := look.rock_top.lerp(look.rock_deep, 0.5)
 		# The floor on top of the box.
 		var x := x0 + rng.randf_range(0.2, 0.7)
 		while x < x1 - 0.2:
-			if not world.rect_hits_box(x - 0.15, y1 + 0.05, x + 0.15, y1 + 0.6) and not _under_ramp(world, x, y1) and not _near_vent(world, x, y1):
+			if not world.rect_hits_box(x - 0.15, y1 + 0.05, x + 0.15, y1 + 0.6, close) and not _under_ramp(world, x, y1) and not _near_vent(world, x, y1):
 				var at := Vector2(Units.m(x), -Units.m(y1 - origin))
 				var roll := rng.randf()
 				var room := minf(x - x0, x1 - x) * Units.PX_PER_M - 6.0   # never past the ledge's own edge
@@ -55,14 +111,16 @@ func build(world: SimWorld, base_look: Look, box_list: PackedInt32Array, origin:
 			dark = look.rock_deep.darkened(0.25)
 		x = x0 + rng.randf_range(0.2, 0.6)
 		while x < x1 - 0.2:
-			if rng.randf() < 0.7 and not world.rect_hits_box(x - 0.3, y0 - CLEAR_BELOW_M, x + 0.3, y0 - 0.05):
+			if rng.randf() < 0.7 and not world.rect_hits_box(x - 0.3, y0 - CLEAR_BELOW_M, x + 0.3, y0 - 0.05, close):
 				_stalactite(Vector2(Units.m(x), -Units.m(y0 - origin)), rng, dark, look.rim)
 			x += rng.randf_range(0.35, 1.1)
+	queue_redraw()
+	return true
 
 
 ## Nothing sits in or right beside a warm air vent: its mouth stays clear.
 func _near_vent(world: SimWorld, x: float, y: float) -> bool:
-	for v in world.vent_count():
+	for v in _vents:
 		var o := v * SimWorld.VENT_STRIDE
 		if x > world.vents[o] - 1.0 and x < world.vents[o + 1] + 1.0 and y > world.vents[o + 2] - 1.0 and y < world.vents[o + 3]:
 			return true
@@ -70,7 +128,7 @@ func _near_vent(world: SimWorld, x: float, y: float) -> bool:
 
 
 func _under_ramp(world: SimWorld, x: float, y: float) -> bool:
-	for r in world.ramp_count():
+	for r in _ramps:
 		var ax := world.ramps[r * 4]
 		var ay := world.ramps[r * 4 + 1]
 		var bx := world.ramps[r * 4 + 2]

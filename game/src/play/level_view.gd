@@ -92,8 +92,27 @@ func _box_rect(b: int) -> Rect2:
 ## in pixels relative to the floating origin `origin` (metres).
 func build(world: SimWorld, look: Look, box_list := PackedInt32Array(), ramp_list := PackedInt32Array(),
 		origin := 0.0, rock_material: Material = null, blend: LookBlend = null) -> void:
+	begin(world, look, box_list, ramp_list, origin, rock_material, blend)
+	while not build_some(0):
+		pass
+
+
+# Building can be spread over several frames (begin, then build_some until it
+# returns true), so streaming the next stretch of cave never freezes a frame.
+# The result is exactly the same as one build().
+var _base_look: Look
+var _blend: LookBlend
+var _boxes := PackedInt32Array()
+var _ramp_polys: Array[PackedVector2Array] = []
+var _phase := 0
+var _next := 0
+
+
+func begin(world: SimWorld, look: Look, box_list := PackedInt32Array(), ramp_list := PackedInt32Array(),
+		origin := 0.0, rock_material: Material = null, blend: LookBlend = null) -> void:
 	_look = look
-	var base_look := look
+	_base_look = look
+	_blend = blend
 	_world = world
 	_origin = origin
 	_material = rock_material
@@ -103,65 +122,93 @@ func build(world: SimWorld, look: Look, box_list := PackedInt32Array(), ramp_lis
 			box_list.append(i)
 		for i in world.ramp_count():
 			ramp_list.append(i)
+	_boxes = box_list
 	for i in box_list:
 		_rects[i] = _box_rect(i)
-	var ramps: Array[PackedVector2Array] = []
 	for i in ramp_list:
 		var a := Vector2(Units.m(world.ramps[i * 4]), -Units.m(world.ramps[i * 4 + 1] - origin))
 		var b := Vector2(Units.m(world.ramps[i * 4 + 2]), -Units.m(world.ramps[i * 4 + 3] - origin))
 		var base_y := maxf(a.y, b.y)
 		var corner := Vector2(b.x, base_y) if b.y < a.y else Vector2(a.x, base_y)
-		ramps.append(PackedVector2Array([a, b, corner]))
+		_ramp_polys.append(PackedVector2Array([a, b, corner]))
 	for i in world.ramp_count():
 		var a := Vector2(Units.m(world.ramps[i * 4]), -Units.m(world.ramps[i * 4 + 1] - origin))
 		var b := Vector2(Units.m(world.ramps[i * 4 + 2]), -Units.m(world.ramps[i * 4 + 3] - origin))
 		_ramp_feet.append(Vector3(a.x, b.x, maxf(a.y, b.y)))
+	_phase = 0
+	_next = 0
 
-	for i in box_list:
-		if blend != null:
-			_look = blend.at((world.boxes[i * 4 + 1] + world.boxes[i * 4 + 3]) * 0.5)
-		var holder := Node2D.new()
-		add_child(holder)
-		_holders[i] = holder
-		var twin := Node2D.new()
-		mask.add_child(twin)
-		_mask_holders[i] = twin
-		_holder = holder
-		var kind := SimWorld.material_name(world.box_mat[i])
-		var soft := kind == "ash" or kind == "crumble_ash"
-		var shape := Polygon2D.new()
-		shape.polygon = _corners(_rects[i])
-		shape.color = Color(1.0, 1.0 if soft else 0.0, 0.0)
-		twin.add_child(shape)
-		if kind == "rubble":
-			_rubble(_rects[i], i)
-		elif kind == "crumble_ash":
-			_crust(_rects[i], i)
-		elif kind == "obsidian":
-			_glass(_rects[i], i)
-		elif kind == "column":
-			_solid(_corners(_rects[i]))
-			_column(_rects[i], i)
+
+## Does more of the build, for about `budget_usec` microseconds (0: all of it).
+## Returns true once everything is built.
+func build_some(budget_usec: int) -> bool:
+	var start := Time.get_ticks_usec()
+	var world := _world
+	while _phase < 4:
+		if budget_usec > 0 and Time.get_ticks_usec() - start > budget_usec:
+			return false
+		if _phase == 0:
+			if _next >= _boxes.size():
+				_phase = 1
+				_next = 0
+				continue
+			var i := _boxes[_next]
+			_next += 1
+			if _blend != null:
+				_look = _blend.at((world.boxes[i * 4 + 1] + world.boxes[i * 4 + 3]) * 0.5)
+			var holder := Node2D.new()
+			add_child(holder)
+			_holders[i] = holder
+			var twin := Node2D.new()
+			mask.add_child(twin)
+			_mask_holders[i] = twin
+			_holder = holder
+			var kind := SimWorld.material_name(world.box_mat[i])
+			var soft := kind == "ash" or kind == "crumble_ash"
+			var shape := Polygon2D.new()
+			shape.polygon = _corners(_rects[i])
+			shape.color = Color(1.0, 1.0 if soft else 0.0, 0.0)
+			twin.add_child(shape)
+			if kind == "rubble":
+				_rubble(_rects[i], i)
+			elif kind == "crumble_ash":
+				_crust(_rects[i], i)
+			elif kind == "obsidian":
+				_glass(_rects[i], i)
+			elif kind == "column":
+				_solid(_corners(_rects[i]))
+				_column(_rects[i], i)
+			else:
+				_solid(_corners(_rects[i]))
+			_holder = null
+		elif _phase == 1:
+			for ramp in _ramp_polys:
+				_solid(ramp)
+				var shape := Polygon2D.new()
+				shape.polygon = ramp
+				shape.color = Color(1.0, 0.0, 0.0)
+				mask.add_child(shape)
+			_phase = 2
+			_next = 0
+		elif _phase == 2:
+			if _next >= _boxes.size():
+				_phase = 3
+				continue
+			var i := _boxes[_next]
+			_next += 1
+			if _blend != null:
+				_look = _blend.at(world.boxes[i * 4 + 3])
+			_holder = _holders[i]
+			_edges(i)
+			_holder = null
 		else:
-			_solid(_corners(_rects[i]))
-		_holder = null
-	for ramp in ramps:
-		_solid(ramp)
-		var shape := Polygon2D.new()
-		shape.polygon = ramp
-		shape.color = Color(1.0, 0.0, 0.0)
-		mask.add_child(shape)
-	for i in box_list:
-		if blend != null:
-			_look = blend.at(world.boxes[i * 4 + 3])
-		_holder = _holders[i]
-		_edges(i)
-		_holder = null
-	for ramp in ramps:
-		if blend != null:
-			_look = blend.at(origin - Units.to_m((ramp[0].y + ramp[1].y) * 0.5))
-		_rim_slope(ramp[0], ramp[1])
-	_look = base_look
+			for ramp in _ramp_polys:
+				if _blend != null:
+					_look = _blend.at(_origin - Units.to_m((ramp[0].y + ramp[1].y) * 0.5))
+				_rim_slope(ramp[0], ramp[1])
+			_look = _base_look
+			_phase = 4
+	return true
 
 
 static func _corners(rect: Rect2) -> PackedVector2Array:

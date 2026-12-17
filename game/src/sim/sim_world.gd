@@ -65,6 +65,7 @@ const BAND: float = 8.0
 var _bands: Array[PackedInt32Array] = []
 var _band_base: int = 0
 var _all := PackedInt32Array()
+var _joined := {}                     # (first band, last band) -> the boxes in them, sorted
 var _indexed := false
 
 
@@ -221,6 +222,7 @@ func vein_count() -> int:
 
 func _build_index() -> void:
 	_bands.clear()
+	_joined.clear()
 	_all.resize(box_count())
 	for b in box_count():
 		_all[b] = b
@@ -265,6 +267,10 @@ func near(y_lo: float, y_hi: float) -> PackedInt32Array:
 	var last := clampi(int(floor(y_hi / BAND)) - _band_base, 0, _bands.size() - 1)
 	if first == last:
 		return _bands[first]
+	# Joined lists are kept: the same few spans are asked for every step.
+	var key := first * 65536 + last
+	if _joined.has(key):
+		return _joined[key]
 	var found := PackedInt32Array()
 	for k in range(first, last + 1):
 		found.append_array(_bands[k])
@@ -275,6 +281,7 @@ func near(y_lo: float, y_hi: float) -> PackedInt32Array:
 		if b != prev:
 			unique.append(b)
 			prev = b
+	_joined[key] = unique
 	return unique
 
 
