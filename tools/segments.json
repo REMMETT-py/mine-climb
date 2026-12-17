@@ -27,7 +27,7 @@
    "fall_cost_m": 1.0,
    "big_drop": false,
    "obstacles": 3,
-   "checkpoint": false,
+   "checkpoint": true,
    "set_piece": null,
    "bible_seed": null,
    "shortcut": null,
@@ -35,9 +35,10 @@
    "landmark": "the speck of daylight, straight up",
    "novelty": [
     "teaches Run and momentum",
-    "landmark: the speck of daylight, straight up"
+    "landmark: the speck of daylight, straight up",
+    "checkpoint stone"
    ],
-   "idea": "You wake on a bed of warm ash where you fell. Far above, one speck of daylight. A long flat run teaches how speed builds, then low steps ask for nothing more."
+   "idea": "You wake on a bed of warm ash where you fell. Far above, one speck of daylight. A long flat run teaches how speed builds, then low steps ask for nothing more. Beside you stands the Hearth pylon, ember red. Touch it and a chord swells: this is where a fall can bring you back."
   },
   {
    "id": "B01-S02",
@@ -299,7 +300,7 @@
    "id": "B01-S09",
    "biome": "B01",
    "index": 9,
-   "name": "First Stone",
+   "name": "First Rest",
    "purpose": "rest",
    "role": "rest",
    "family": "rest",
@@ -316,16 +317,14 @@
    "fall_cost_m": 0.0,
    "big_drop": false,
    "obstacles": 0,
-   "checkpoint": true,
+   "checkpoint": false,
    "set_piece": null,
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
    "landmark": null,
-   "novelty": [
-    "checkpoint stone"
-   ],
-   "idea": "A wide warm ledge and the Hearth stone, ember red. Touch it and a chord swells: this is where a fall will bring you back."
+   "novelty": [],
+   "idea": "A wide warm ledge, the first place the climb lets you sit down."
   },
   {
    "id": "B01-S10",
@@ -534,16 +533,17 @@
    "fall_cost_m": 1.5,
    "big_drop": false,
    "obstacles": 3,
-   "checkpoint": false,
+   "checkpoint": true,
    "set_piece": null,
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
    "landmark": null,
    "novelty": [
-    "teaches Crumbling ledges"
+    "teaches Crumbling ledges",
+    "checkpoint stone"
    ],
-   "idea": "A shelf of packed ash sags under you, holds for a beat, then lets go. The floor is right below. It returns after a few seconds."
+   "idea": "A shelf of packed ash sags under you, holds for a beat, then lets go. The floor is right below. It returns after a few seconds. At the entrance stands the biome's pylon. A terrace wide enough to sit on, and the Cinder stone, the grey-violet of cooled slag."
   },
   {
    "id": "B02-S02",
@@ -766,7 +766,7 @@
    "id": "B02-S08",
    "biome": "B02",
    "index": 8,
-   "name": "Cinder Stone",
+   "name": "Cinder Rest",
    "purpose": "rest",
    "role": "rest",
    "family": "rest",
@@ -783,16 +783,14 @@
    "fall_cost_m": 0.0,
    "big_drop": false,
    "obstacles": 0,
-   "checkpoint": true,
+   "checkpoint": false,
    "set_piece": null,
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
    "landmark": null,
-   "novelty": [
-    "checkpoint stone"
-   ],
-   "idea": "A terrace wide enough to sit on, and the Cinder stone, the grey-violet of cooled slag."
+   "novelty": [],
+   "idea": "A wide, safe place to catch your breath before the climb goes on."
   },
   {
    "id": "B02-S09",
@@ -1069,16 +1067,17 @@
    "fall_cost_m": 2.0,
    "big_drop": false,
    "obstacles": 3,
-   "checkpoint": false,
+   "checkpoint": true,
    "set_piece": null,
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
    "landmark": null,
    "novelty": [
-    "teaches Precise stepping"
+    "teaches Precise stepping",
+    "checkpoint stone"
    ],
-   "idea": "Column tops as small exact platforms, each a different height. Nothing moves. Precision, with a floor close below."
+   "idea": "Column tops as small exact platforms, each a different height. Nothing moves. Precision, with a floor close below. At the entrance stands the biome's pylon. A flat hexagonal dais and the Basalt stone, cold slate blue with a bright edge."
   },
   {
    "id": "B03-S02",
@@ -1302,7 +1301,7 @@
    "id": "B03-S08",
    "biome": "B03",
    "index": 8,
-   "name": "Basalt Stone",
+   "name": "Basalt Rest",
    "purpose": "rest",
    "role": "rest",
    "family": "rest",
@@ -1319,16 +1318,14 @@
    "fall_cost_m": 0.0,
    "big_drop": false,
    "obstacles": 0,
-   "checkpoint": true,
+   "checkpoint": false,
    "set_piece": null,
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
    "landmark": null,
-   "novelty": [
-    "checkpoint stone"
-   ],
-   "idea": "A flat hexagonal dais and the Basalt stone, cold slate blue with a bright edge."
+   "novelty": [],
+   "idea": "A wide, safe place to catch your breath before the climb goes on."
   },
   {
    "id": "B03-S09",
@@ -1605,16 +1602,17 @@
    "fall_cost_m": 2.5,
    "big_drop": false,
    "obstacles": 3,
-   "checkpoint": false,
+   "checkpoint": true,
    "set_piece": null,
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
    "landmark": null,
    "novelty": [
-    "teaches Grip versus slick"
+    "teaches Grip versus slick",
+    "checkpoint stone"
    ],
-   "idea": "Moss holds your feet. Bare wet rock beside it does not. The same jump stops in two different places."
+   "idea": "Moss holds your feet. Bare wet rock beside it does not. The same jump stops in two different places. At the entrance stands the biome's pylon. The Moss stone is deep green."
   },
   {
    "id": "B04-S02",
@@ -1838,7 +1836,7 @@
    "id": "B04-S08",
    "biome": "B04",
    "index": 8,
-   "name": "Moss Stone",
+   "name": "Moss Rest",
    "purpose": "rest",
    "role": "rest",
    "family": "rest",
@@ -1855,17 +1853,16 @@
    "fall_cost_m": 0.0,
    "big_drop": false,
    "obstacles": 0,
-   "checkpoint": true,
+   "checkpoint": false,
    "set_piece": null,
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
    "landmark": "the Calloway rope camp, 1913",
    "novelty": [
-    "landmark: the Calloway rope camp, 1913",
-    "checkpoint stone"
+    "landmark: the Calloway rope camp, 1913"
    ],
-   "idea": "A dry hollow with an old rope coiled on a peg: the first sign that people came this way. The Moss stone is deep green."
+   "idea": "A dry hollow with an old rope coiled on a peg: the first sign that people came this way."
   },
   {
    "id": "B04-S09",
@@ -2142,16 +2139,17 @@
    "fall_cost_m": 3.0,
    "big_drop": false,
    "obstacles": 3,
-   "checkpoint": false,
+   "checkpoint": true,
    "set_piece": null,
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
    "landmark": null,
    "novelty": [
-    "teaches Bounce caps"
+    "teaches Bounce caps",
+    "checkpoint stone"
    ],
-   "idea": "A broad fungal cap throws you up. Hold Space and it throws you higher."
+   "idea": "A broad fungal cap throws you up. Hold Space and it throws you higher. At the entrance stands the biome's pylon. A ring of small caps around a stone that glows teal."
   },
   {
    "id": "B05-S02",
@@ -2410,7 +2408,7 @@
    "id": "B05-S09",
    "biome": "B05",
    "index": 9,
-   "name": "Fungal Stone",
+   "name": "Fungal Rest",
    "purpose": "rest",
    "role": "rest",
    "family": "rest",
@@ -2427,16 +2425,14 @@
    "fall_cost_m": 0.0,
    "big_drop": false,
    "obstacles": 0,
-   "checkpoint": true,
+   "checkpoint": false,
    "set_piece": null,
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
    "landmark": null,
-   "novelty": [
-    "checkpoint stone"
-   ],
-   "idea": "A ring of small caps around a stone that glows teal."
+   "novelty": [],
+   "idea": "A wide, safe place to catch your breath before the climb goes on."
   },
   {
    "id": "B05-S10",
@@ -2713,16 +2709,17 @@
    "fall_cost_m": 4.0,
    "big_drop": false,
    "obstacles": 3,
-   "checkpoint": false,
+   "checkpoint": true,
    "set_piece": null,
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
    "landmark": null,
    "novelty": [
-    "teaches Wet limestone"
+    "teaches Wet limestone",
+    "checkpoint stone"
    ],
-   "idea": "Wet limestone, bright in the lamp. You keep your speed on it. A long flat with a wall at the end to prove it."
+   "idea": "Wet limestone, bright in the lamp. You keep your speed on it. A long flat with a wall at the end to prove it. At the entrance stands the biome's pylon. The Drip stone is pale gold."
   },
   {
    "id": "B06-S02",
@@ -2983,7 +2980,7 @@
    "id": "B06-S09",
    "biome": "B06",
    "index": 9,
-   "name": "Drip Stone",
+   "name": "Drip Rest",
    "purpose": "rest",
    "role": "rest",
    "family": "rest",
@@ -3000,16 +2997,14 @@
    "fall_cost_m": 0.0,
    "big_drop": false,
    "obstacles": 0,
-   "checkpoint": true,
+   "checkpoint": false,
    "set_piece": null,
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
    "landmark": null,
-   "novelty": [
-    "checkpoint stone"
-   ],
-   "idea": "A dry alcove behind a curtain of drops. The Drip stone is pale gold."
+   "novelty": [],
+   "idea": "A dry alcove behind a curtain of drops."
   },
   {
    "id": "B06-S10",
@@ -3286,16 +3281,17 @@
    "fall_cost_m": 5.0,
    "big_drop": false,
    "obstacles": 3,
-   "checkpoint": false,
+   "checkpoint": true,
    "set_piece": null,
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
    "landmark": null,
    "novelty": [
-    "teaches Swimming and buoyancy"
+    "teaches Swimming and buoyancy",
+    "checkpoint stone"
    ],
-   "idea": "Step in and the water holds you. You float up by yourself. There is no air meter and nothing down there to fear."
+   "idea": "Step in and the water holds you. You float up by yourself. There is no air meter and nothing down there to fear. At the entrance stands the biome's pylon. A beach of pale sand in the dark, and the Tide stone, sea green."
   },
   {
    "id": "B07-S02",
@@ -3554,7 +3550,7 @@
    "id": "B07-S09",
    "biome": "B07",
    "index": 9,
-   "name": "Tide Stone",
+   "name": "Tide Rest",
    "purpose": "rest",
    "role": "rest",
    "family": "rest",
@@ -3571,17 +3567,16 @@
    "fall_cost_m": 0.0,
    "big_drop": false,
    "obstacles": 0,
-   "checkpoint": true,
+   "checkpoint": false,
    "set_piece": null,
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
    "landmark": "an abandoned Calloway camp with a meal still laid out",
    "novelty": [
-    "landmark: an abandoned Calloway camp with a meal still laid out",
-    "checkpoint stone"
+    "landmark: an abandoned Calloway camp with a meal still laid out"
    ],
-   "idea": "A beach of pale sand in the dark, and the Tide stone, sea green."
+   "idea": "A wide, safe place to catch your breath before the climb goes on."
   },
   {
    "id": "B07-S10",
@@ -3859,16 +3854,17 @@
    "fall_cost_m": 6.0,
    "big_drop": false,
    "obstacles": 3,
-   "checkpoint": false,
+   "checkpoint": true,
    "set_piece": null,
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
    "landmark": null,
    "novelty": [
-    "teaches Lamp-triggered platforms"
+    "teaches Lamp-triggered platforms",
+    "checkpoint stone"
    ],
-   "idea": "Clouded crystal turns clear and solid where your lamp light touches it, and fades a moment after the light leaves."
+   "idea": "Clouded crystal turns clear and solid where your lamp light touches it, and fades a moment after the light leaves. At the entrance stands the biome's pylon. The Prism stone is rose and violet."
   },
   {
    "id": "B08-S02",
@@ -4162,7 +4158,7 @@
    "id": "B08-S10",
    "biome": "B08",
    "index": 10,
-   "name": "Prism Stone",
+   "name": "Prism Rest",
    "purpose": "rest",
    "role": "rest",
    "family": "rest",
@@ -4179,16 +4175,14 @@
    "fall_cost_m": 0.0,
    "big_drop": false,
    "obstacles": 0,
-   "checkpoint": true,
+   "checkpoint": false,
    "set_piece": null,
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
    "landmark": null,
-   "novelty": [
-    "checkpoint stone"
-   ],
-   "idea": "A floor of clear quartz over a drop you can see into. The Prism stone is rose and violet."
+   "novelty": [],
+   "idea": "A floor of clear quartz over a drop you can see into."
   },
   {
    "id": "B08-S11",
@@ -4466,16 +4460,17 @@
    "fall_cost_m": 7.5,
    "big_drop": false,
    "obstacles": 3,
-   "checkpoint": false,
+   "checkpoint": true,
    "set_piece": null,
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
    "landmark": null,
    "novelty": [
-    "teaches Collapsing timber"
+    "teaches Collapsing timber",
+    "checkpoint stone"
    ],
-   "idea": "Scaffold planks that creak when you land and fall a second later. They do not come back."
+   "idea": "Scaffold planks that creak when you land and fall a second later. They do not come back. At the entrance stands the biome's pylon. The stone is lantern amber."
   },
   {
    "id": "B09-S02",
@@ -4769,7 +4764,7 @@
    "id": "B09-S10",
    "biome": "B09",
    "index": 10,
-   "name": "Lantern Stone",
+   "name": "Lantern Rest",
    "purpose": "rest",
    "role": "rest",
    "family": "rest",
@@ -4786,17 +4781,16 @@
    "fall_cost_m": 0.0,
    "big_drop": false,
    "obstacles": 0,
-   "checkpoint": true,
+   "checkpoint": false,
    "set_piece": null,
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
    "landmark": "the Kestrel mess room",
    "novelty": [
-    "landmark: the Kestrel mess room",
-    "checkpoint stone"
+    "landmark: the Kestrel mess room"
    ],
-   "idea": "Station Kestrel's mess room: mugs on the table, a calendar stopped in 1974, a tape recorder. The stone is lantern amber."
+   "idea": "Station Kestrel's mess room: mugs on the table, a calendar stopped in 1974, a tape recorder."
   },
   {
    "id": "B09-S11",
@@ -5073,16 +5067,17 @@
    "fall_cost_m": 7.5,
    "big_drop": false,
    "obstacles": 3,
-   "checkpoint": false,
+   "checkpoint": true,
    "set_piece": null,
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
    "landmark": null,
    "novelty": [
-    "teaches Rhythm timing"
+    "teaches Rhythm timing",
+    "checkpoint stone"
    ],
-   "idea": "Stampers rise and fall on a strict beat you can hear before you see. They shove you back. They never crush."
+   "idea": "Stampers rise and fall on a strict beat you can hear before you see. They shove you back. They never crush. At the entrance stands the biome's pylon. The Rust stone is oxide orange."
   },
   {
    "id": "B10-S02",
@@ -5377,7 +5372,7 @@
    "id": "B10-S10",
    "biome": "B10",
    "index": 10,
-   "name": "Rust Stone",
+   "name": "Rust Rest",
    "purpose": "rest",
    "role": "rest",
    "family": "rest",
@@ -5394,16 +5389,14 @@
    "fall_cost_m": 0.0,
    "big_drop": false,
    "obstacles": 0,
-   "checkpoint": true,
+   "checkpoint": false,
    "set_piece": null,
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
    "landmark": null,
-   "novelty": [
-    "checkpoint stone"
-   ],
-   "idea": "A control gallery with a window over the hall. The Rust stone is oxide orange."
+   "novelty": [],
+   "idea": "A control gallery with a window over the hall."
   },
   {
    "id": "B10-S11",
@@ -5678,16 +5671,17 @@
    "fall_cost_m": 9.0,
    "big_drop": false,
    "obstacles": 3,
-   "checkpoint": false,
+   "checkpoint": true,
    "set_piece": null,
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
    "landmark": null,
    "novelty": [
-    "teaches Light threads"
+    "teaches Light threads",
+    "checkpoint stone"
    ],
-   "idea": "Threads of heartglass in the rock brighten as you come near and point along the climb. Where they are warm, the ground is close."
+   "idea": "Threads of heartglass in the rock brighten as you come near and point along the climb. Where they are warm, the ground is close. At the entrance stands the biome's pylon. A stone that glows alone in the dark, the colour of deep water."
   },
   {
    "id": "B11-S02",
@@ -5984,7 +5978,7 @@
    "id": "B11-S10",
    "biome": "B11",
    "index": 10,
-   "name": "Quiet Stone",
+   "name": "Quiet Rest",
    "purpose": "rest",
    "role": "rest",
    "family": "rest",
@@ -6001,17 +5995,16 @@
    "fall_cost_m": 0.0,
    "big_drop": false,
    "obstacles": 0,
-   "checkpoint": true,
+   "checkpoint": false,
    "set_piece": null,
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
    "landmark": "a Meridian survey marker, last year's",
    "novelty": [
-    "landmark: a Meridian survey marker, last year's",
-    "checkpoint stone"
+    "landmark: a Meridian survey marker, last year's"
    ],
-   "idea": "A stone that glows alone in the dark, the colour of deep water. The first light you did not carry."
+   "idea": "The first light you did not carry."
   },
   {
    "id": "B11-S11",
@@ -6289,16 +6282,17 @@
    "fall_cost_m": 10.0,
    "big_drop": false,
    "obstacles": 3,
-   "checkpoint": false,
+   "checkpoint": true,
    "set_piece": null,
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
    "landmark": null,
    "novelty": [
-    "teaches Gust reading"
+    "teaches Gust reading",
+    "checkpoint stone"
    ],
-   "idea": "Streaks of dust run across the shaft a beat before each gust pushes. Read the streaks."
+   "idea": "Streaks of dust run across the shaft a beat before each gust pushes. Read the streaks. At the entrance stands the biome's pylon. The Wind stone is pale sky blue."
   },
   {
    "id": "B12-S02",
@@ -6596,7 +6590,7 @@
    "id": "B12-S10",
    "biome": "B12",
    "index": 10,
-   "name": "Wind Stone",
+   "name": "Wind Rest",
    "purpose": "rest",
    "role": "rest",
    "family": "rest",
@@ -6613,17 +6607,16 @@
    "fall_cost_m": 0.0,
    "big_drop": false,
    "obstacles": 0,
-   "checkpoint": true,
+   "checkpoint": false,
    "set_piece": null,
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
    "landmark": "the wind singing in the rock like an organ",
    "novelty": [
-    "landmark: the wind singing in the rock like an organ",
-    "checkpoint stone"
+    "landmark: the wind singing in the rock like an organ"
    ],
-   "idea": "A sheltered cleft where the wind sings in the rock. The Wind stone is pale sky blue."
+   "idea": "A sheltered cleft where the wind sings in the rock."
   },
   {
    "id": "B12-S11",
@@ -6938,16 +6931,17 @@
    "fall_cost_m": 12.5,
    "big_drop": false,
    "obstacles": 3,
-   "checkpoint": false,
+   "checkpoint": true,
    "set_piece": null,
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
    "landmark": null,
    "novelty": [
-    "teaches Polarity flip"
+    "teaches Polarity flip",
+    "checkpoint stone"
    ],
-   "idea": "Right click flips the pick's polarity. Blue veins pull you, violet veins push. The glow on the pick shows which you are."
+   "idea": "Right click flips the pick's polarity. Blue veins pull you, violet veins push. The glow on the pick shows which you are. At the entrance stands the biome's pylon. The Lode stone is blue-violet, with slow sparks."
   },
   {
    "id": "B13-S02",
@@ -7279,7 +7273,7 @@
    "id": "B13-S11",
    "biome": "B13",
    "index": 11,
-   "name": "Lode Stone",
+   "name": "Lode Rest",
    "purpose": "rest",
    "role": "rest",
    "family": "rest",
@@ -7296,16 +7290,16 @@
    "fall_cost_m": 0.0,
    "big_drop": false,
    "obstacles": 0,
-   "checkpoint": true,
+   "checkpoint": false,
    "set_piece": null,
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
-   "landmark": null,
+   "landmark": "iron filings standing up in slow ridges, like a field of grass",
    "novelty": [
-    "checkpoint stone"
+    "landmark: iron filings standing up in slow ridges, like a field of grass"
    ],
-   "idea": "A calm pocket where the fields cancel. The Lode stone is blue-violet, with slow sparks."
+   "idea": "A calm pocket where the fields cancel."
   },
   {
    "id": "B13-S12",
@@ -7583,16 +7577,17 @@
    "fall_cost_m": 15.0,
    "big_drop": false,
    "obstacles": 3,
-   "checkpoint": false,
+   "checkpoint": true,
    "set_piece": null,
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
    "landmark": null,
    "novelty": [
-    "teaches Brittle platforms"
+    "teaches Brittle platforms",
+    "checkpoint stone"
    ],
-   "idea": "A white crust over nothing. Land hard and it breaks. Step on from level and it holds."
+   "idea": "A white crust over nothing. Land hard and it breaks. Step on from level and it holds. At the entrance stands the biome's pylon. The Salt stone is the white of paper, and warm."
   },
   {
    "id": "B14-S02",
@@ -7923,7 +7918,7 @@
    "id": "B14-S11",
    "biome": "B14",
    "index": 11,
-   "name": "Salt Stone",
+   "name": "Salt Rest",
    "purpose": "rest",
    "role": "rest",
    "family": "rest",
@@ -7940,16 +7935,16 @@
    "fall_cost_m": 0.0,
    "big_drop": false,
    "obstacles": 0,
-   "checkpoint": true,
+   "checkpoint": false,
    "set_piece": null,
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
-   "landmark": null,
+   "landmark": "the lamp splitting into a hundred small rainbows on the crystal",
    "novelty": [
-    "checkpoint stone"
+    "landmark: the lamp splitting into a hundred small rainbows on the crystal"
    ],
-   "idea": "A room of white crystal. The Salt stone is the white of paper, and warm."
+   "idea": "A room of white crystal. A wide, safe place to catch your breath before the climb goes on."
   },
   {
    "id": "B14-S12",
@@ -8224,16 +8219,17 @@
    "fall_cost_m": 17.5,
    "big_drop": false,
    "obstacles": 3,
-   "checkpoint": false,
+   "checkpoint": true,
    "set_piece": null,
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
    "landmark": null,
    "novelty": [
-    "teaches Grip loss and regain"
+    "teaches Grip loss and regain",
+    "checkpoint stone"
    ],
-   "idea": "Dark glassy patches where your feet find nothing. Bare rock beside them, where they do."
+   "idea": "Dark glassy patches where your feet find nothing. Bare rock beside them, where they do. At the entrance stands the biome's pylon. The Frost stone is silver-white with a blue core."
   },
   {
    "id": "B15-S02",
@@ -8564,7 +8560,7 @@
    "id": "B15-S11",
    "biome": "B15",
    "index": 11,
-   "name": "Frost Stone",
+   "name": "Frost Rest",
    "purpose": "rest",
    "role": "rest",
    "family": "rest",
@@ -8581,16 +8577,14 @@
    "fall_cost_m": 0.0,
    "big_drop": false,
    "obstacles": 0,
-   "checkpoint": true,
+   "checkpoint": false,
    "set_piece": null,
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
    "landmark": null,
-   "novelty": [
-    "checkpoint stone"
-   ],
-   "idea": "A hollow lined with hoar-frost feathers. The Frost stone is silver-white with a blue core."
+   "novelty": [],
+   "idea": "A hollow lined with hoar-frost feathers."
   },
   {
    "id": "B15-S12",
@@ -8905,16 +8899,17 @@
    "fall_cost_m": 20.0,
    "big_drop": false,
    "obstacles": 3,
-   "checkpoint": false,
+   "checkpoint": true,
    "set_piece": null,
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
    "landmark": null,
    "novelty": [
-    "teaches Ice sliding"
+    "teaches Ice sliding",
+    "checkpoint stone"
    ],
-   "idea": "Blue ice. You keep every bit of your speed. A long gentle run with a snowbank at the end."
+   "idea": "Blue ice. You keep every bit of your speed. A long gentle run with a snowbank at the end. At the entrance stands the biome's pylon. The Glacier stone is the blue of the deep ice."
   },
   {
    "id": "B16-S02",
@@ -9211,7 +9206,7 @@
    "id": "B16-S10",
    "biome": "B16",
    "index": 10,
-   "name": "Glacier Stone",
+   "name": "Glacier Rest",
    "purpose": "rest",
    "role": "rest",
    "family": "rest",
@@ -9228,16 +9223,14 @@
    "fall_cost_m": 0.0,
    "big_drop": false,
    "obstacles": 0,
-   "checkpoint": true,
+   "checkpoint": false,
    "set_piece": null,
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
    "landmark": null,
-   "novelty": [
-    "checkpoint stone"
-   ],
-   "idea": "A cave in the ice where the air is perfectly still. The Glacier stone is the blue of the deep ice."
+   "novelty": [],
+   "idea": "A cave in the ice where the air is perfectly still."
   },
   {
    "id": "B16-S11",
@@ -9587,16 +9580,17 @@
    "fall_cost_m": 25.0,
    "big_drop": false,
    "obstacles": 3,
-   "checkpoint": false,
+   "checkpoint": true,
    "set_piece": null,
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
    "landmark": null,
    "novelty": [
-    "teaches Moving ice plates"
+    "teaches Moving ice plates",
+    "checkpoint stone"
    ],
-   "idea": "Plates of ice the size of houses slide slowly past each other. Step on. Step off before it leaves."
+   "idea": "Plates of ice the size of houses slide slowly past each other. Step on. Step off before it leaves. At the entrance stands the biome's pylon. The stone is white with a dark crack of blue."
   },
   {
    "id": "B17-S02",
@@ -9893,7 +9887,7 @@
    "id": "B17-S10",
    "biome": "B17",
    "index": 10,
-   "name": "Fracture Stone",
+   "name": "Fracture Rest",
    "purpose": "rest",
    "role": "rest",
    "family": "rest",
@@ -9910,16 +9904,14 @@
    "fall_cost_m": 0.0,
    "big_drop": false,
    "obstacles": 0,
-   "checkpoint": true,
+   "checkpoint": false,
    "set_piece": null,
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
    "landmark": null,
-   "novelty": [
-    "checkpoint stone"
-   ],
-   "idea": "A pinnacle of ice that somehow stands still. The stone is white with a dark crack of blue."
+   "novelty": [],
+   "idea": "A pinnacle of ice that somehow stands still."
   },
   {
    "id": "B17-S11",
@@ -10269,16 +10261,17 @@
    "fall_cost_m": 25.0,
    "big_drop": false,
    "obstacles": 3,
-   "checkpoint": false,
+   "checkpoint": true,
    "set_piece": null,
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
    "landmark": null,
    "novelty": [
-    "teaches Whiteout visibility"
+    "teaches Whiteout visibility",
+    "checkpoint stone"
    ],
-   "idea": "The world shrinks to your lamp's circle and grey shapes beyond it. Rings stay red. Hazards stay lit."
+   "idea": "The world shrinks to your lamp's circle and grey shapes beyond it. Rings stay red. Hazards stay lit. At the entrance stands the biome's pylon. The last stone, the grey-gold of a storm before dawn."
   },
   {
    "id": "B18-S02",
@@ -10579,7 +10572,7 @@
    "id": "B18-S10",
    "biome": "B18",
    "index": 10,
-   "name": "Storm Stone",
+   "name": "Storm Rest",
    "purpose": "rest",
    "role": "rest",
    "family": "rest",
@@ -10596,17 +10589,16 @@
    "fall_cost_m": 0.0,
    "big_drop": false,
    "obstacles": 0,
-   "checkpoint": true,
+   "checkpoint": false,
    "set_piece": null,
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
    "landmark": "Halden's voice, almost clear",
    "novelty": [
-    "landmark: Halden's voice, almost clear",
-    "checkpoint stone"
+    "landmark: Halden's voice, almost clear"
    ],
-   "idea": "A hollow in the lee of a rock. The last stone, the grey-gold of a storm before dawn. On the radio, half a sentence."
+   "idea": "A hollow in the lee of a rock. On the radio, half a sentence."
   },
   {
    "id": "B18-S11",

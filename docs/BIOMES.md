@@ -19,26 +19,26 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 
 | # | Biome | Height (m) | From-to (m) | Time (min) | Obstacles | Segments | Base difficulty | Max fall cost (m) | Marked big drop (m) | Checkpoint at (m) | Aim assist (ring radii) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | **The Hearth** / Le Foyer | 150 | 0-150 | 30 | 50 | 14 | 5 | 4 | none | 90 | no hooks yet |
-| 2 | **Cinder Terraces** / Terrasses de Cendre | 160 | 150-310 | 33 | 52 | 15 | 10 | 6 | none | 229 | no hooks yet |
-| 3 | **Basalt Colonnades** / Colonnades de Basalte | 170 | 310-480 | 35 | 53 | 15 | 16 | 8 | none | 396 | 2.2 |
-| 4 | **Mossbed Hollows** / Creux de Mousse | 175 | 480-655 | 38 | 54 | 15 | 21 | 10 | none | 568 | 2.0 |
-| 5 | **Fungal Gardens** / Jardins Fongiques | 185 | 655-840 | 41 | 55 | 16 | 26 | 12 | none | 753 | 1.8 |
-| 6 | **Drip Caverns** / Cavernes des Gouttes | 195 | 840-1035 | 43 | 56 | 16 | 31 | 15 | none | 942 | 1.65 |
-| 7 | **Flooded Galleries** / Galeries Englouties | 205 | 1035-1240 | 46 | 57 | 16 | 37 | 20 | 35 | 1144 | 1.5 |
-| 8 | **Crystal Geodes** / Géodes de Cristal | 210 | 1240-1450 | 49 | 58 | 17 | 42 | 25 | none | 1357 | 1.4 |
-| 9 | **The Old Workings** / Les Vieux Chantiers | 220 | 1450-1670 | 51 | 59 | 17 | 47 | 30 | 50 | 1574 | 1.3 |
-| 10 | **Rust Engines** / Machines de Rouille | 230 | 1670-1900 | 54 | 60 | 17 | 53 | 30 | none | 1797 | 1.2 |
-| 11 | **The Quiet Dark** / Le Noir Silencieux | 240 | 1900-2140 | 56 | 61 | 17 | 58 | 35 | none | 2034 | 1.15 |
-| 12 | **Wind Chimneys** / Cheminées du Vent | 245 | 2140-2385 | 59 | 62 | 18 | 63 | 40 | 70 | 2270 | 1.1 |
-| 13 | **Magnetite Veins** / Veines de Magnétite | 255 | 2385-2640 | 62 | 63 | 18 | 69 | 50 | none | 2532 | 1.0 |
-| 14 | **Pale Hollows** / Creux Pâles | 265 | 2640-2905 | 64 | 64 | 18 | 74 | 60 | 90 | 2794 | 0.9 |
-| 15 | **First Frost** / Premier Givre | 275 | 2905-3180 | 67 | 65 | 19 | 79 | 70 | 100 | 3062 | 0.8 |
-| 16 | **Glacier Veins** / Veines du Glacier | 280 | 3180-3460 | 70 | 66 | 19 | 84 | 80 | 120 | 3320 | 0.65 |
-| 17 | **Fracture Fields** / Champs de Fractures | 290 | 3460-3750 | 72 | 68 | 19 | 90 | 100 | 140 | 3605 | 0.5 |
-| 18 | **The Whiteout** / Le Blanc Total | 300 | 3750-4050 | 75 | 70 | 20 | 95 | 100 | 150 | 3894 | 0.3 |
+| 1 | **The Hearth** / Le Foyer | 150 | 0-150 | 30 | 50 | 14 | 5 | 4 | none | 2 | no hooks yet |
+| 2 | **Cinder Terraces** / Terrasses de Cendre | 160 | 150-310 | 33 | 52 | 15 | 10 | 6 | none | 152 | no hooks yet |
+| 3 | **Basalt Colonnades** / Colonnades de Basalte | 170 | 310-480 | 35 | 53 | 15 | 16 | 8 | none | 312 | 2.2 |
+| 4 | **Mossbed Hollows** / Creux de Mousse | 175 | 480-655 | 38 | 54 | 15 | 21 | 10 | none | 482 | 2.0 |
+| 5 | **Fungal Gardens** / Jardins Fongiques | 185 | 655-840 | 41 | 55 | 16 | 26 | 12 | none | 657 | 1.8 |
+| 6 | **Drip Caverns** / Cavernes des Gouttes | 195 | 840-1035 | 43 | 56 | 16 | 31 | 15 | none | 842 | 1.65 |
+| 7 | **Flooded Galleries** / Galeries Englouties | 205 | 1035-1240 | 46 | 57 | 16 | 37 | 20 | 35 | 1037 | 1.5 |
+| 8 | **Crystal Geodes** / Géodes de Cristal | 210 | 1240-1450 | 49 | 58 | 17 | 42 | 25 | none | 1242 | 1.4 |
+| 9 | **The Old Workings** / Les Vieux Chantiers | 220 | 1450-1670 | 51 | 59 | 17 | 47 | 30 | 50 | 1452 | 1.3 |
+| 10 | **Rust Engines** / Machines de Rouille | 230 | 1670-1900 | 54 | 60 | 17 | 53 | 30 | none | 1672 | 1.2 |
+| 11 | **The Quiet Dark** / Le Noir Silencieux | 240 | 1900-2140 | 56 | 61 | 17 | 58 | 35 | none | 1902 | 1.15 |
+| 12 | **Wind Chimneys** / Cheminées du Vent | 245 | 2140-2385 | 59 | 62 | 18 | 63 | 40 | 70 | 2142 | 1.1 |
+| 13 | **Magnetite Veins** / Veines de Magnétite | 255 | 2385-2640 | 62 | 63 | 18 | 69 | 50 | none | 2387 | 1.0 |
+| 14 | **Pale Hollows** / Creux Pâles | 265 | 2640-2905 | 64 | 64 | 18 | 74 | 60 | 90 | 2642 | 0.9 |
+| 15 | **First Frost** / Premier Givre | 275 | 2905-3180 | 67 | 65 | 19 | 79 | 70 | 100 | 2907 | 0.8 |
+| 16 | **Glacier Veins** / Veines du Glacier | 280 | 3180-3460 | 70 | 66 | 19 | 84 | 80 | 120 | 3182 | 0.65 |
+| 17 | **Fracture Fields** / Champs de Fractures | 290 | 3460-3750 | 72 | 68 | 19 | 90 | 100 | 140 | 3462 | 0.5 |
+| 18 | **The Whiteout** / Le Blanc Total | 300 | 3750-4050 | 75 | 70 | 20 | 95 | 100 | 150 | 3752 | 0.3 |
 
-**Fall-cost budget.** "Max fall cost" is the most height a normal mistake may cost anywhere in the biome. A "marked big drop" is a deliberate, visible-in-advance exception, at most one or two per biome. Per-segment budgets are in `docs/SEGMENTS.md`; the validator simulates falls from every ledge against them. Recall (no cooldown) always returns the player to the last checkpoint stone, so no fall can cost more than the climb since that stone.
+**Fall-cost budget.** "Max fall cost" is the most height a normal mistake may cost anywhere in the biome. A "marked big drop" is a deliberate, visible-in-advance exception, at most one or two per biome. Per-segment budgets are in `docs/SEGMENTS.md`; the validator simulates falls from every ledge against them. Holding R (or the controller recall button) returns the player to the last pylon reached, once one is lit, then every 15 s. Each biome's pylon stands at its entrance (D-046, D-055).
 
 **Blend zones.** Each biome gives 6.25 % of its height at the top and at the bottom to blending with its neighbour (12.5 % in total, inside the bible's 10 to 15 %). Inside a zone every environment parameter is interpolated by height: backgrounds, palette, light, fog, particles, ambience, music stems, materials and obstacle dressing.
 
@@ -56,7 +56,7 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Signature mechanics:** Tutorial: run, momentum, the running jump, shelf jumping (rock is never climbed), short hop, mouse-aimed pickaxe, mining, the first safe fall.
 - **New materials:** *dry basalt* (high grip, no bounce; the reference surface); *ash bed* (soft: absorbs any fall, slows running slightly).
 - **Fall cost:** at most 4 m from a normal mistake; no big drops.
-- **Checkpoint stone:** at about 90 m, colour `#E2552E`.
+- **Checkpoint stone:** at about 2 m, colour `#E2552E`.
 - **Palette:** far `#1A0E12`, mid `#2A161A`, near `#3A2024`, solid `#4A2E30`, rim-light `#F0A060`, glow `#FF7A2E`, fog `#5A1E14`.
 - **Lighting:** Low warm ambient from below, lamp dominant. Lava light breathes slowly (the cave's breath).
 - **Day and night here:** Cave's breath: a slow geothermal glow pulse replaces the sun. Night only deepens the pulse.
@@ -82,7 +82,7 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Signature mechanics:** Crumbling ash ledges, small ember updrafts, edge landings, slope slides.
 - **New materials:** *packed ash* (crumbles a beat after loading, then re-forms); *obsidian* (smooth: slides on slopes, narrow lips grip at the edge).
 - **Fall cost:** at most 6 m from a normal mistake; no big drops.
-- **Checkpoint stone:** at about 229 m, colour `#8E7CA6`.
+- **Checkpoint stone:** at about 152 m, colour `#8E7CA6`.
 - **Palette:** far `#18141A`, mid `#26202A`, near `#34303A`, solid `#4A454E`, rim-light `#D9B48A`, glow `#E8743A`, fog `#3A3038`.
 - **Lighting:** Cool grey ambient with warm accents in fissures. Lamp reflections on obsidian.
 - **Day and night here:** Cave's breath, fainter. Night makes the fissure glow the main light.
@@ -108,7 +108,7 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Signature mechanics:** Precise stepping, stair rhythm, slow moving columns. Hook Wave 1: one huge safe ring, then the release.
 - **New materials:** *columnar basalt* (high grip, crisp edges, exact heights); *tilted column face* (slides when steep).
 - **Fall cost:** at most 8 m from a normal mistake; no big drops.
-- **Checkpoint stone:** at about 396 m, colour `#5B7FA8`.
+- **Checkpoint stone:** at about 312 m, colour `#5B7FA8`.
 - **Palette:** far `#10141C`, mid `#1A2230`, near `#263244`, solid `#34425A`, rim-light `#A8C4E0`, glow `#5C8FD6`, fog `#1C2838`.
 - **Lighting:** Cool ambient, hard-edged rim light, long shadows of columns from the lamp.
 - **Day and night here:** Cave's breath, cold and slow. A single far shaft of light crosses the great hall by day.
@@ -134,7 +134,7 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Signature mechanics:** Grip versus slick, the wall-jump, the wall scrape. Hook Wave 2: chains gripped anywhere, swing timing.
 - **New materials:** *moss* (very high grip, absorbs falls, walls you can kick off); *wet rock* (slick: long stopping distance); *hemp rope* (climbable only when gripped with the pickaxe).
 - **Fall cost:** at most 10 m from a normal mistake; no big drops.
-- **Checkpoint stone:** at about 568 m, colour `#2F8F4E`.
+- **Checkpoint stone:** at about 482 m, colour `#2F8F4E`.
 - **Palette:** far `#0E1A14`, mid `#16281C`, near `#203A28`, solid `#2E4A34`, rim-light `#B8E08A`, glow `#7FD46A`, fog `#1E3A2A`.
 - **Lighting:** Green-gold ambient, soft glow from moss, steam catching the lamp.
 - **Day and night here:** Cave's breath, warm. By night the moss glow strengthens.
@@ -160,7 +160,7 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Signature mechanics:** Bounce caps, spore drift, momentum stacking. Hook Wave 3: rings that sway.
 - **New materials:** *fungal cap* (bounces: fixed height, higher with Space held); *stalk* (soft wall you can kick off); *spore cloud* (gentle sideways push in air).
 - **Fall cost:** at most 12 m from a normal mistake; no big drops.
-- **Checkpoint stone:** at about 753 m, colour `#2FC7B8`.
+- **Checkpoint stone:** at about 657 m, colour `#2FC7B8`.
 - **Palette:** far `#0C1620`, mid `#122434`, near `#1A3444`, solid `#264658`, rim-light `#8EF0E0`, glow `#3FE0C8`, fog `#143040`.
 - **Lighting:** Dark ambient lit almost entirely by the fungi themselves; the lamp warms what is near.
 - **Day and night here:** Cave's breath. Night doubles the bioluminescence.
@@ -186,7 +186,7 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Signature mechanics:** Slick momentum, telegraphed drips, pick-catch, reading ricochet walls. Swing-to-swing transfers.
 - **New materials:** *wet limestone* (slick: keeps momentum); *clay bank* (soft: absorbs falls, takes a pick-catch); *flowstone rib* (hard and glossy: ricochets a fast fall).
 - **Fall cost:** at most 15 m from a normal mistake; no big drops.
-- **Checkpoint stone:** at about 942 m, colour `#D9B84A`.
+- **Checkpoint stone:** at about 842 m, colour `#D9B84A`.
 - **Palette:** far `#1A1814`, mid `#2A2620`, near `#3C3830`, solid `#565044`, rim-light `#F0E2B8`, glow `#E8C26A`, fog `#2C2A24`.
 - **Lighting:** Neutral ambient with warm lamp highlights on every wet surface. Faint light threads.
 - **Day and night here:** A faint tinted ambient follows the day; by night the wet stone holds only the lamp.
@@ -212,7 +212,7 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Signature mechanics:** Swimming and buoyancy, dive and breach, current riding. Hook Wave 4: underwater hooks, hooks in currents.
 - **New materials:** *water* (buoyant, no air limit, always safe); *current* (carries the player along a visible path); *wet shelf* (slick on exit).
 - **Fall cost:** at most 20 m from a normal mistake; one marked big drop of up to 35 m.
-- **Checkpoint stone:** at about 1144 m, colour `#3BAA8C`.
+- **Checkpoint stone:** at about 1037 m, colour `#3BAA8C`.
 - **Palette:** far `#081820`, mid `#0E2A34`, near `#164048`, solid `#235560`, rim-light `#A0E8E0`, glow `#4FC3C8`, fog `#0E3038`.
 - **Lighting:** Blue-green ambient, caustics on walls and ceiling, lamp light scattering in the water.
 - **Day and night here:** Faint shafts through ceiling holes: sun by day, moon by night, both visible in the water.
@@ -238,7 +238,7 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Signature mechanics:** Lamp-triggered platforms, resonance platforms, redirected light beams. Shatter hooks.
 - **New materials:** *quartz* (high grip, hard: ricochets); *dormant crystal* (solid only while lit by lamp or beam); *resonant crystal* (solid while its note sustains).
 - **Fall cost:** at most 25 m from a normal mistake; no big drops.
-- **Checkpoint stone:** at about 1357 m, colour `#D98AD6`.
+- **Checkpoint stone:** at about 1242 m, colour `#D98AD6`.
 - **Palette:** far `#140E22`, mid `#20163A`, near `#2E2050`, solid `#40306A`, rim-light `#F0C8FF`, glow `#C77DFF`, fog `#241848`.
 - **Lighting:** Dark ambient crossed by coloured beams; crystals cast coloured light; the lamp refracts.
 - **Day and night here:** Shafts from cracks above feed the beams: golden by day, silver by night, never required for a puzzle.
@@ -264,7 +264,7 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Signature mechanics:** Collapsing timber, winches and counterweights, cart riding. Crumbling hooks.
 - **New materials:** *old timber* (creaks, then collapses for good); *iron rail* (carts roll, feet slide a little); *packed spoil* (soft: absorbs falls).
 - **Fall cost:** at most 30 m from a normal mistake; one marked big drop of up to 50 m.
-- **Checkpoint stone:** at about 1574 m, colour `#E8A23C`.
+- **Checkpoint stone:** at about 1452 m, colour `#E8A23C`.
 - **Palette:** far `#16120E`, mid `#241C14`, near `#36281C`, solid `#4E3A28`, rim-light `#F2C078`, glow `#F0A040`, fog `#2A2018`.
 - **Lighting:** Pools of lantern amber in deep brown dark. Dust in every beam.
 - **Day and night here:** Faint shafts down the old hoist shaft. Night leaves only the lanterns you light.
@@ -290,7 +290,7 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Signature mechanics:** Rhythm timing, conveyor momentum, piston launches, bounce buffering. Hooks on moving gears.
 - **New materials:** *iron plate* (hard: ricochets; good grip when dry); *conveyor belt* (adds or removes speed); *oily plate* (slick).
 - **Fall cost:** at most 30 m from a normal mistake; no big drops.
-- **Checkpoint stone:** at about 1797 m, colour `#C8562A`.
+- **Checkpoint stone:** at about 1672 m, colour `#C8562A`.
 - **Palette:** far `#180E0A`, mid `#2A1810`, near `#40241A`, solid `#5A3424`, rim-light `#F09A5A`, glow `#E8642A`, fog `#301810`.
 - **Lighting:** Furnace orange through grilles, cool steam, moving shadows of machinery.
 - **Day and night here:** Almost none. A slot of sky far up the flue shows day or night.
@@ -316,7 +316,7 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Signature mechanics:** Light threads, sonar ping, lamp-dim navigation. Chime-cued hooks hidden in the dark.
 - **New materials:** *dark rock* (normal grip; visible only by lamp, ping or thread); *soft silt* (absorbs falls).
 - **Fall cost:** at most 35 m from a normal mistake; no big drops.
-- **Checkpoint stone:** at about 2034 m, colour `#1F5F8F`.
+- **Checkpoint stone:** at about 1902 m, colour `#1F5F8F`.
 - **Palette:** far `#04060A`, mid `#080C12`, near `#0E141C`, solid `#161E2A`, rim-light `#5A7A9A`, glow `#2E6FA8`, fog `#060A10`.
 - **Lighting:** Almost none. Lamp, threads, pings, and self-lit hooks and hazards. Readability is the whole design here.
 - **Day and night here:** None. Day and night are the same here, by design.
@@ -342,7 +342,7 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Signature mechanics:** Gust reading, updraft gliding, downdraft counters, hook-cancel. Wind-pushed hooks.
 - **New materials:** *wind-polished rock* (normal grip, hard: ricochets); *updraft* (glide with Space held); *downdraft* (shortens jumps).
 - **Fall cost:** at most 40 m from a normal mistake; one marked big drop of up to 70 m.
-- **Checkpoint stone:** at about 2270 m, colour `#8FC3EA`.
+- **Checkpoint stone:** at about 2142 m, colour `#8FC3EA`.
 - **Palette:** far `#1C222A`, mid `#2A323C`, near `#3A4450`, solid `#4E5A68`, rim-light `#D0E4F4`, glow `#9CC8EC`, fog `#323C48`.
 - **Lighting:** Cool ambient from far above; moving dust catches every shaft of light.
 - **Day and night here:** Strong sky influence begins: sun shafts by day, moon and the first hint of aurora by night.
@@ -368,7 +368,7 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Signature mechanics:** Polarity flip, curved trajectories. Magnetic hooks, aiming around obstacles.
 - **New materials:** *magnetite* (normal grip; field source); *blue vein* (pulls a matched pick); *violet vein* (pushes a matched pick).
 - **Fall cost:** at most 50 m from a normal mistake; no big drops.
-- **Checkpoint stone:** at about 2532 m, colour `#6B5BE0`.
+- **Checkpoint stone:** at about 2387 m, colour `#6B5BE0`.
 - **Palette:** far `#0A0A14`, mid `#121224`, near `#1C1C36`, solid `#2A2A4C`, rim-light `#9E9EFF`, glow `#6A5CFF`, fog `#141430`.
 - **Lighting:** Dark ambient with blue and violet field glow. Field lines are drawn faintly, always.
 - **Day and night here:** Faint tinted shafts. At night the aurora's colour seems to seep into the veins.
@@ -394,7 +394,7 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Signature mechanics:** Brittle platforms, soft landings, double-release. Weight-limited hooks.
 - **New materials:** *salt crust* (brittle: breaks under a hard landing); *salt-glass* (rings; cracks with momentum); *salt dust* (soft: absorbs falls).
 - **Fall cost:** at most 60 m from a normal mistake; one marked big drop of up to 90 m.
-- **Checkpoint stone:** at about 2794 m, colour `#F4EFE4`.
+- **Checkpoint stone:** at about 2642 m, colour `#F4EFE4`.
 - **Palette:** far `#6E6A66`, mid `#8A8680`, near `#A6A29A`, solid `#D8D4CA`, rim-light `#FFFFFF`, glow `#FFF2D8`, fog `#9A968E`.
 - **Lighting:** High-key but soft: brightness is capped so white never glares. Shadows do the drawing.
 - **Day and night here:** Strong: daylight glows through thin salt roofs; by night everything turns blue-silver.
@@ -420,7 +420,7 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Signature mechanics:** Grip loss and regain, keep-moving frost, tight timing windows. Shrinking hooks, release-timing launches.
 - **New materials:** *frosted rock* (normal grip until frost completes, then ice); *black ice* (no grip); *warm rock* (never frosts).
 - **Fall cost:** at most 70 m from a normal mistake; one marked big drop of up to 100 m.
-- **Checkpoint stone:** at about 3062 m, colour `#C8E0F0`.
+- **Checkpoint stone:** at about 2907 m, colour `#C8E0F0`.
 - **Palette:** far `#1A2028`, mid `#28323E`, near `#3A4856`, solid `#54687A`, rim-light `#E0F0FF`, glow `#A8D8F8`, fog `#303C4A`.
 - **Lighting:** Cold ambient, warm lamp. Frost sparkles only inside the lamp zone.
 - **Day and night here:** Strong: blue daylight through cracks, moonlit frost at night, aurora glimpsed overhead.
@@ -446,7 +446,7 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Signature mechanics:** Ice sliding, banked ice, icicle timing, pick-in-ice climbing with a grip meter. Advanced techniques become required.
 - **New materials:** *blue ice* (no friction: keeps all speed; hard: ricochets); *ice wall* (pick-climbable, drains grip); *snowbank* (soft: absorbs falls).
 - **Fall cost:** at most 80 m from a normal mistake; one marked big drop of up to 120 m.
-- **Checkpoint stone:** at about 3320 m, colour `#2E8FD8`.
+- **Checkpoint stone:** at about 3182 m, colour `#2E8FD8`.
 - **Palette:** far `#0A1C30`, mid `#103050`, near `#184870`, solid `#2A6898`, rim-light `#C8F0FF`, glow `#58B8F0`, fog `#123858`.
 - **Lighting:** Light transmitted through ice: blue ambient with bright seams. The lamp glows inside the ice.
 - **Day and night here:** Strong: the ice glows with the sky's colour, gold at dawn, green under aurora.
@@ -472,7 +472,7 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Signature mechanics:** Moving ice plates, snow slides, avalanche running. Hooks on plates, multi-hook relays.
 - **New materials:** *moving plate* (blue ice that travels); *loose snow* (carries you downslope); *snow bridge* (brittle).
 - **Fall cost:** at most 100 m from a normal mistake; one marked big drop of up to 140 m.
-- **Checkpoint stone:** at about 3605 m, colour `#E8F0F6`.
+- **Checkpoint stone:** at about 3462 m, colour `#E8F0F6`.
 - **Palette:** far `#283440`, mid `#3C4C5C`, near `#586C7E`, solid `#8098AC`, rim-light `#F4FAFF`, glow `#9CCBE8`, fog `#485866`.
 - **Lighting:** Cold daylight from above through cracks; hard contrast between lit snow and blue shadow.
 - **Day and night here:** Dominant: the sky is in every crack. Stars and aurora at night.
@@ -498,7 +498,7 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Signature mechanics:** Whiteout visibility, guide poles, storm gusts. Hook gauntlets and expert chains. The Last Wall. The Rim.
 - **New materials:** *storm ice* (blue ice under spindrift); *wind-packed snow* (firm, good grip); *rock rib* (shelter from gusts).
 - **Fall cost:** at most 100 m from a normal mistake; one marked big drop of up to 150 m.
-- **Checkpoint stone:** at about 3894 m, colour `#C9B27A`.
+- **Checkpoint stone:** at about 3752 m, colour `#C9B27A`.
 - **Palette:** far `#8A9098`, mid `#70767E`, near `#565C64`, solid `#3A4048`, rim-light `#FFFFFF`, glow `#FFD9A0`, fog `#C8CED6`.
 - **Lighting:** Flat white storm light with dark silhouettes; the lamp is a warm circle. At the Rim: low gold dawn.
 - **Day and night here:** Total: storm by day and night; stars and aurora in the Eye; dawn at the Rim regardless of the player's clock.

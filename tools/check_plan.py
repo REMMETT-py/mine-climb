@@ -26,7 +26,6 @@ MAX_TEACH_GAP_MIN = 45.0
 MIN_SET_PIECES_PER_BIOME = 3
 MIN_SET_PIECES_TOTAL = 54
 BIBLE_SEEDS = set(range(1, 31))
-CHECKPOINT_BAND = (0.35, 0.65)
 BLEND_SHARE_RANGE = (0.10, 0.15)
 NO_SHORTCUT_BIOMES = {1, 2, 3}
 LAST_CALLBACK_BIOME = 15
@@ -197,11 +196,9 @@ def check(world, plan, curriculum):
             err(f"{b['id']}: {len(cps)} checkpoint stones (exactly one per biome)")
         else:
             cp = cps[0]
-            pos = ((cp["y0_m"] + cp["y1_m"]) / 2 - b["y0_m"]) / b["height_m"]
-            if cp["purpose"] != "rest":
-                err(f"{cp['id']}: the checkpoint must sit on a rest segment")
-            if not CHECKPOINT_BAND[0] <= pos <= CHECKPOINT_BAND[1]:
-                err(f"{cp['id']}: checkpoint at {pos:.0%} of the biome (must be about the middle: {CHECKPOINT_BAND})")
+            # Ruben (D-055): the pylon stands at the entrance of its biome.
+            if cp is not own[0]:
+                err(f"{cp['id']}: the checkpoint pylon must stand in the biome's first segment")
         shortcuts = [s for s in own if s["shortcut"]]
         if len(shortcuts) > 1 or (shortcuts and b["index"] in NO_SHORTCUT_BIOMES):
             err(f"{b['id']}: {len(shortcuts)} shortcuts (max one, none in biomes 1 to 3)")

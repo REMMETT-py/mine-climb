@@ -38,7 +38,7 @@
    "difficulty_base": 5,
    "fall_cost_max_m": 4,
    "big_drop_max_m": 0,
-   "checkpoint_y_m": 89.5,
+   "checkpoint_y_m": 2.0,
    "blend_in_m": 0.0,
    "blend_out_m": 9.38,
    "blend_zone_above": [
@@ -114,7 +114,7 @@
    "difficulty_base": 10,
    "fall_cost_max_m": 6,
    "big_drop_max_m": 0,
-   "checkpoint_y_m": 229.0,
+   "checkpoint_y_m": 152.0,
    "blend_in_m": 10.0,
    "blend_out_m": 10.0,
    "blend_zone_above": [
@@ -191,7 +191,7 @@
    "difficulty_base": 16,
    "fall_cost_max_m": 8,
    "big_drop_max_m": 0,
-   "checkpoint_y_m": 395.75,
+   "checkpoint_y_m": 312.0,
    "blend_in_m": 10.62,
    "blend_out_m": 10.62,
    "blend_zone_above": [
@@ -268,7 +268,7 @@
    "difficulty_base": 21,
    "fall_cost_max_m": 10,
    "big_drop_max_m": 0,
-   "checkpoint_y_m": 567.75,
+   "checkpoint_y_m": 482.0,
    "blend_in_m": 10.94,
    "blend_out_m": 10.94,
    "blend_zone_above": [
@@ -349,7 +349,7 @@
    "difficulty_base": 26,
    "fall_cost_max_m": 12,
    "big_drop_max_m": 0,
-   "checkpoint_y_m": 752.75,
+   "checkpoint_y_m": 657.0,
    "blend_in_m": 11.56,
    "blend_out_m": 11.56,
    "blend_zone_above": [
@@ -431,7 +431,7 @@
    "difficulty_base": 31,
    "fall_cost_max_m": 15,
    "big_drop_max_m": 0,
-   "checkpoint_y_m": 942.0,
+   "checkpoint_y_m": 842.0,
    "blend_in_m": 12.19,
    "blend_out_m": 12.19,
    "blend_zone_above": [
@@ -513,7 +513,7 @@
    "difficulty_base": 37,
    "fall_cost_max_m": 20,
    "big_drop_max_m": 35,
-   "checkpoint_y_m": 1143.5,
+   "checkpoint_y_m": 1037.0,
    "blend_in_m": 12.81,
    "blend_out_m": 12.81,
    "blend_zone_above": [
@@ -596,7 +596,7 @@
    "difficulty_base": 42,
    "fall_cost_max_m": 25,
    "big_drop_max_m": 0,
-   "checkpoint_y_m": 1357.0,
+   "checkpoint_y_m": 1242.0,
    "blend_in_m": 13.12,
    "blend_out_m": 13.12,
    "blend_zone_above": [
@@ -677,7 +677,7 @@
    "difficulty_base": 47,
    "fall_cost_max_m": 30,
    "big_drop_max_m": 50,
-   "checkpoint_y_m": 1574.0,
+   "checkpoint_y_m": 1452.0,
    "blend_in_m": 13.75,
    "blend_out_m": 13.75,
    "blend_zone_above": [
@@ -759,7 +759,7 @@
    "difficulty_base": 53,
    "fall_cost_max_m": 30,
    "big_drop_max_m": 0,
-   "checkpoint_y_m": 1797.25,
+   "checkpoint_y_m": 1672.0,
    "blend_in_m": 14.38,
    "blend_out_m": 14.38,
    "blend_zone_above": [
@@ -840,7 +840,7 @@
    "difficulty_base": 58,
    "fall_cost_max_m": 35,
    "big_drop_max_m": 0,
-   "checkpoint_y_m": 2033.5,
+   "checkpoint_y_m": 1902.0,
    "blend_in_m": 15.0,
    "blend_out_m": 15.0,
    "blend_zone_above": [
@@ -916,7 +916,7 @@
    "difficulty_base": 63,
    "fall_cost_max_m": 40,
    "big_drop_max_m": 70,
-   "checkpoint_y_m": 2270.25,
+   "checkpoint_y_m": 2142.0,
    "blend_in_m": 15.31,
    "blend_out_m": 15.31,
    "blend_zone_above": [
@@ -999,7 +999,7 @@
    "difficulty_base": 69,
    "fall_cost_max_m": 50,
    "big_drop_max_m": 0,
-   "checkpoint_y_m": 2532.5,
+   "checkpoint_y_m": 2387.0,
    "blend_in_m": 15.94,
    "blend_out_m": 15.94,
    "blend_zone_above": [
@@ -1080,7 +1080,7 @@
    "difficulty_base": 74,
    "fall_cost_max_m": 60,
    "big_drop_max_m": 90,
-   "checkpoint_y_m": 2794.5,
+   "checkpoint_y_m": 2642.0,
    "blend_in_m": 16.56,
    "blend_out_m": 16.56,
    "blend_zone_above": [
@@ -1161,7 +1161,7 @@
    "difficulty_base": 79,
    "fall_cost_max_m": 70,
    "big_drop_max_m": 100,
-   "checkpoint_y_m": 3061.5,
+   "checkpoint_y_m": 2907.0,
    "blend_in_m": 17.19,
    "blend_out_m": 17.19,
    "blend_zone_above": [
@@ -1243,7 +1243,7 @@
    "difficulty_base": 84,
    "fall_cost_max_m": 80,
    "big_drop_max_m": 120,
-   "checkpoint_y_m": 3319.5,
+   "checkpoint_y_m": 3182.0,
    "blend_in_m": 17.5,
    "blend_out_m": 17.5,
    "blend_zone_above": [
@@ -1325,7 +1325,7 @@
    "difficulty_base": 90,
    "fall_cost_max_m": 100,
    "big_drop_max_m": 140,
-   "checkpoint_y_m": 3605.25,
+   "checkpoint_y_m": 3462.0,
    "blend_in_m": 18.12,
    "blend_out_m": 18.12,
    "blend_zone_above": [
@@ -1408,7 +1408,7 @@
    "difficulty_base": 95,
    "fall_cost_max_m": 100,
    "big_drop_max_m": 150,
-   "checkpoint_y_m": 3893.5,
+   "checkpoint_y_m": 3752.0,
    "blend_in_m": 18.75,
    "blend_out_m": 0.0,
    "blend_zone_above": null,

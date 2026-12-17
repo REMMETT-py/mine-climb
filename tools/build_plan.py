@@ -141,7 +141,7 @@ def build():
                 novelty=novelty, idea=idea,
             )
             if seg["checkpoint"]:
-                checkpoint_y = round(sy + heights[si] / 2, 2)
+                checkpoint_y = round(sy + 2.0, 2)   # the pylon stands at the entrance (D-055)
             segments.append(seg)
             seg_ids.append(sid)
             sy += heights[si]
@@ -231,7 +231,7 @@ def md_biomes(world, plan):
           "**Fall-cost budget.** \"Max fall cost\" is the most height a normal mistake may cost anywhere in the biome. "
           "A \"marked big drop\" is a deliberate, visible-in-advance exception, at most one or two per biome. "
           "Per-segment budgets are in `docs/SEGMENTS.md`; the validator simulates falls from every ledge against them. "
-          "Recall (no cooldown) always returns the player to the last checkpoint stone, so no fall can cost more than the climb since that stone.", "",
+          "Holding R (or the controller recall button) returns the player to the last pylon reached, once one is lit, then every 15 s. Each biome's pylon stands at its entrance (D-046, D-055).", "",
           "**Blend zones.** Each biome gives 6.25 % of its height at the top and at the bottom to blending with its neighbour "
           "(12.5 % in total, inside the bible's 10 to 15 %). Inside a zone every environment parameter is interpolated by height: "
           "backgrounds, palette, light, fog, particles, ambience, music stems, materials and obstacle dressing.", "",

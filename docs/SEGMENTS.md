@@ -13,7 +13,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 
 | Id | Name | Purpose | Height (m) | Min | Diff | Fall | Obst | Uses | Modifiers | The idea |
 |---|---|---|---|---|---|---|---|---|---|---|
-| B01-S01 | The Landing | teach | 0.0-9.5 | 1.8 | 1 | 1 | 3 | **Run and momentum** | none | You wake on a bed of warm ash where you fell. Far above, one speck of daylight. A long flat run teaches how speed builds, then low steps ask for nothing more. |
+| B01-S01 | The Landing **CP** | teach | 0.0-9.5 | 1.8 | 1 | 1 | 3 | **Run and momentum** | none | You wake on a bed of warm ash where you fell. Far above, one speck of daylight. A long flat run teaches how speed builds, then low steps ask for nothing more. Beside you stands the Hearth pylon, ember red. Touch it and a chord swells: this is where a fall can bring you back. |
 | B01-S02 | Knee-High | teach | 9.5-19.0 | 1.8 | 1 | 1 | 3 | **Shelf jumping** | none | Shelves you can jump onto, three in a row, each a little higher. The last is just too tall: rock is never climbed, so you find the lower step beside it. |
 | B01-S03 | The First Gap | teach | 19.0-28.5 | 1.8 | 2 | 1 | 3 | **Running jump** | none | A two-metre gap with the floor just below it. Miss and you walk three steps back. Clear it and the arc is already familiar. |
 | B01-S04 | The Fallen Bucket | set (teach) | 28.5-42.5 | 2.9 | 8 | 1 | 6 | **Mouse-aimed pickaxe**, Shelf jumping | none | *SP-0101.* Your bucket and the frayed end of your cable lie on a ledge. Picking them up wakes the arms: hands and pickaxe follow the cursor. A heartglass thread on the wall warms as you pass. |
@@ -21,7 +21,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 | B01-S06 | Basalt Shelves | test | 52.0-63.0 | 2.2 | 7 | 2 | 4 | Running jump, Shelf jumping, Run and momentum | wide | Three gaps that grow a hand's width each time, with a catch floor under every one. A running start starts to matter. |
 | B01-S07 | Low Roof | teach | 63.0-72.5 | 1.8 | 3 | 1 | 3 | **Short hop** | none | A hanging lip of basalt. A full jump bumps it and drops short; a tap clears the gap underneath. |
 | B01-S08 | The Gentle Drop | set (teach) | 72.5-86.5 | 2.9 | 9 | 3 | 6 | **Falling is not dying**, Running jump | none | *SP-0102.* A crust of cooled lava gives way under you. The camera shows the ash bed below before it goes. Three metres down, a soft landing, and a short walk back up. |
-| B01-S09 | First Stone **CP** | rest | 86.5-92.5 | 1.0 | 1 | 0 | 0 | none | none | A wide warm ledge and the Hearth stone, ember red. Touch it and a chord swells: this is where a fall will bring you back. |
+| B01-S09 | First Rest | rest | 86.5-92.5 | 1.0 | 1 | 0 | 0 | none | none | A wide warm ledge, the first place the climb lets you sit down. |
 | B01-S10 | Ember Steps | test | 92.5-103.5 | 2.2 | 8 | 2 | 4 | Short hop, Run and momentum, Running jump | high | Stepping stones of alternating height. Short hop, long jump, short hop, with the rhythm set by the ground. |
 | B01-S11 | The Kiln | twist | 103.5-115.5 | 2.6 | 11 | 3 | 4 | Shelf jumping, Running jump, Short hop | combo, mirror | Run in, hop under a lip, jump the shelves out at the far end: three things learned, in one breath. |
 | B01-S12 | The Ember Lake | set (test) | 115.5-129.5 | 2.9 | 10 | 2.5 | 6 | Running jump, Run and momentum, Falling is not dying | none | *SP-0103.* The tunnel opens over a calm lake of lava, far below and far away. Basalt stacks cross it, with a broad catch shelf beneath. The first vista: how big this place is. |
@@ -32,14 +32,14 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 
 | Id | Name | Purpose | Height (m) | Min | Diff | Fall | Obst | Uses | Modifiers | The idea |
 |---|---|---|---|---|---|---|---|---|---|---|
-| B02-S01 | Ash Shelf | teach | 150.0-159.0 | 1.8 | 6 | 1.5 | 3 | **Crumbling ledges** | none | A shelf of packed ash sags under you, holds for a beat, then lets go. The floor is right below. It returns after a few seconds. |
+| B02-S01 | Ash Shelf **CP** | teach | 150.0-159.0 | 1.8 | 6 | 1.5 | 3 | **Crumbling ledges** | none | A shelf of packed ash sags under you, holds for a beat, then lets go. The floor is right below. It returns after a few seconds. At the entrance stands the biome's pylon. A terrace wide enough to sit on, and the Cinder stone, the grey-violet of cooled slag. |
 | B02-S02 | Commit or Leave | test | 159.0-170.0 | 2.2 | 10 | 3 | 4 | Crumbling ledges, Running jump | crumble | Three ash shelves in a row over a shallow pit. Stand still and you ride one down. Keep moving and they are just steps. |
 | B02-S03 | Obsidian Lips | teach | 170.0-179.0 | 1.7 | 7 | 1.5 | 3 | **Edge-landing precision** | none | Narrow glassy lips of obsidian. Land on the edge and the miner grips and pulls up. |
 | B02-S04 | The Ash Stair | set (twist) | 179.0-192.5 | 2.8 | 13 | 3.5 | 5 | Crumbling ledges, Run and momentum | none | *SP-0201.* A whole staircase of ash that falls away behind you, slowly, step by step. Never a chase: a steady walk is fast enough. |
 | B02-S05 | Glass Slope | teach | 192.5-201.5 | 1.7 | 7 | 1.5 | 3 | **Slope slide** | none | A polished slope. Hold S and slide; the speed carries into a jump at the lip. |
 | B02-S06 | Slide and Stick | test | 201.5-212.0 | 2.2 | 11 | 3 | 4 | Slope slide, Edge-landing precision | wide | Slide, leap, and land on a narrow lip. The slope sets the speed, so the jump is always the same. |
 | B02-S07 | Terrace Wall | exam | 212.0-226.0 | 3.3 | 19 | 6 | 5 | Crumbling ledges, Edge-landing precision, Short hop, Running jump | chain, high, narrow | Terraces stacked like a quarry face: crumbling treads, narrow lips, low roofs. Six metres is the most a slip can cost. |
-| B02-S08 | Cinder Stone **CP** | rest | 226.0-232.0 | 1.0 | 4 | 0 | 0 | none | none | A terrace wide enough to sit on, and the Cinder stone, the grey-violet of cooled slag. |
+| B02-S08 | Cinder Rest | rest | 226.0-232.0 | 1.0 | 4 | 0 | 0 | none | none | A wide, safe place to catch your breath before the climb goes on. |
 | B02-S09 | Warm Breath | teach | 232.0-241.0 | 1.7 | 8 | 1.5 | 3 | **Ember updrafts** | none | Small vents breathe warm air. Hold Space above one and the jump lasts longer. |
 | B02-S10 | Vent Hopping | test | 241.0-251.5 | 2.2 | 13 | 3 | 4 | Ember updrafts, Running jump | mirror | Gaps too wide for a jump alone, each with a vent halfway. |
 | B02-S11 | Ember Breath | set (test) | 251.5-265.0 | 2.8 | 15 | 3.5 | 5 | Ember updrafts, Edge-landing precision | none | *SP-0202.* A fumarole the width of a house exhales every few seconds. Ride its breath across a gulf that looked impossible. |
@@ -52,14 +52,14 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 
 | Id | Name | Purpose | Height (m) | Min | Diff | Fall | Obst | Uses | Modifiers | The idea |
 |---|---|---|---|---|---|---|---|---|---|---|
-| B03-S01 | Hexes | teach | 310.0-320.0 | 1.9 | 12 | 2 | 3 | **Precise stepping** | none | Column tops as small exact platforms, each a different height. Nothing moves. Precision, with a floor close below. |
+| B03-S01 | Hexes **CP** | teach | 310.0-320.0 | 1.9 | 12 | 2 | 3 | **Precise stepping** | none | Column tops as small exact platforms, each a different height. Nothing moves. Precision, with a floor close below. At the entrance stands the biome's pylon. A flat hexagonal dais and the Basalt stone, cold slate blue with a bright edge. |
 | B03-S02 | Organ Steps | teach | 320.0-330.0 | 1.9 | 12 | 2 | 3 | **Slope and stair rhythm** | none | A long run of stepped columns like organ pipes. Take them in a cadence: jump, jump, hop. |
 | B03-S03 | Broken Order | test | 330.0-341.5 | 2.4 | 17 | 4 | 4 | Precise stepping, Edge-landing precision | crumble | The pattern has gaps where columns fell. Count the missing ones and step exactly. |
 | B03-S04 | Slow Stone | teach | 341.5-351.5 | 1.9 | 13 | 2 | 3 | **Moving platforms** | none | Columns rise and sink on trapped gas, slow as breathing. Step on at the bottom, step off at the top. |
 | B03-S05 | The Giant's Causeway | set (twist) | 351.5-366.0 | 3.1 | 19 | 5 | 6 | Moving platforms, Precise stepping | none | *SP-0301.* A hall of columns rising and falling in a slow travelling wave. Walk the crest of it across. |
 | B03-S06 | Stairs Down, Stairs Up | test | 366.0-377.5 | 2.4 | 17 | 4 | 4 | Slope and stair rhythm, Moving platforms, Slope slide | wide | Slide a tilted column face, catch the rhythm of the stairs, and time the one step that moves. |
 | B03-S07 | The Colonnade | exam | 377.5-392.5 | 3.6 | 25 | 8 | 5 | Precise stepping, Slope and stair rhythm, Moving platforms, Running jump | chain, high, narrow | A grand hall of pillars. Everything so far, in order, with eight metres of air under the worst of it. |
-| B03-S08 | Basalt Stone **CP** | rest | 392.5-399.0 | 1.1 | 10 | 0 | 0 | none | none | A flat hexagonal dais and the Basalt stone, cold slate blue with a bright edge. |
+| B03-S08 | Basalt Rest | rest | 392.5-399.0 | 1.1 | 10 | 0 | 0 | none | none | A wide, safe place to catch your breath before the climb goes on. |
 | B03-S09 | The First Ring | set (teach) | 399.0-413.5 | 3.1 | 20 | 2 | 5 | **Hook basics**, Mouse-aimed pickaxe | none | *SP-0302.* One huge red ring on a short chain, above a soft ledge. Aim, click, and you are hanging. The first hook, impossible to miss. |
 | B03-S10 | Second Ring | test | 413.5-425.0 | 2.4 | 19 | 4 | 4 | Hook basics, Mouse-aimed pickaxe, Shelf jumping | mirror | A smaller ring, still over a ledge. Aim, hold, ride one sway and let go onto the shelf beside it. |
 | B03-S11 | Let Go | teach | 425.0-435.0 | 1.9 | 15 | 2 | 3 | **Release launch** | none | Let go of the button. A faint line of dots shows where the swing will send you. |
@@ -72,14 +72,14 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 
 | Id | Name | Purpose | Height (m) | Min | Diff | Fall | Obst | Uses | Modifiers | The idea |
 |---|---|---|---|---|---|---|---|---|---|---|
-| B04-S01 | Green and Grey | teach | 480.0-490.0 | 2.1 | 17 | 2.5 | 3 | **Grip versus slick** | none | Moss holds your feet. Bare wet rock beside it does not. The same jump stops in two different places. |
+| B04-S01 | Green and Grey **CP** | teach | 480.0-490.0 | 2.1 | 17 | 2.5 | 3 | **Grip versus slick** | none | Moss holds your feet. Bare wet rock beside it does not. The same jump stops in two different places. At the entrance stands the biome's pylon. The Moss stone is deep green. |
 | B04-S02 | Soft Wall | teach | 490.0-500.0 | 2.1 | 17 | 2.5 | 3 | **Wall-jump** | none | Jump into a mossy face and kick off to the one opposite. A chimney with a floor below it. |
 | B04-S03 | Patchwork | test | 500.0-512.0 | 2.6 | 22 | 5 | 4 | Grip versus slick, Wall-jump | low | Bands of moss and slick rock up a wall. Kick off only where it is green. |
 | B04-S04 | The Warm Spring Wall | set (twist) | 512.0-527.0 | 3.3 | 24 | 6 | 6 | Wall-jump, Grip versus slick, Short hop | none | *SP-0403.* A steaming waterfall runs down one side of a chimney. Climb the dry mossy side, crossing the wet bands fast. |
 | B04-S05 | Lean In | teach | 527.0-537.0 | 2.1 | 18 | 6 | 3 | **Wall scrape** | none | A six-metre drop beside a wall of moss. Lean into it on the way down and feel the fall slow. |
 | B04-S06 | Overgrown Columns | test | 537.0-549.0 | 2.6 | 22 | 5 | 4 | Wall-jump, Precise stepping, Edge-landing precision | slow | The last of the basalt, furred green. Wall-jump between column sides to reach their tops. *Secret:* Calloway cache: a tin box behind a moss curtain, a dead-end alcove one jump off the path. |
 | B04-S07 | The Hollow's Throat | exam | 549.0-564.5 | 3.8 | 30 | 10 | 6 | Grip versus slick, Wall-jump, Wall scrape, Running jump | blind_start, chain, crumble | A tall mossy throat with slick ribs. Ten metres of fall at worst, and a wall to scrape on all the way down. *Shortcut:* A wall-jump chain up the bare left chimney skips the two upper shelves. Saves about 40 seconds; a slip costs the whole throat. |
-| B04-S08 | Moss Stone **CP** | rest | 564.5-571.0 | 1.2 | 15 | 0 | 0 | none | none | A dry hollow with an old rope coiled on a peg: the first sign that people came this way. The Moss stone is deep green. |
+| B04-S08 | Moss Rest | rest | 564.5-571.0 | 1.2 | 15 | 0 | 0 | none | none | A dry hollow with an old rope coiled on a peg: the first sign that people came this way. |
 | B04-S09 | The Old Rope | teach | 571.0-581.0 | 2.0 | 19 | 2.5 | 3 | **Chain and rope grip** | none | A ring with a long chain, and beside it a hemp rope a hundred years old. Catch it low for a long, wide swing, high for a short, quick one. |
 | B04-S10 | Front or Back | teach | 581.0-591.0 | 2.0 | 20 | 2.5 | 3 | **Swing timing** | none | A long chain over a soft bank. Let go at the front of the sway and you fly high; at the back, low and long. |
 | B04-S11 | Grip, Swing, Land | test | 591.0-603.0 | 2.6 | 24 | 5 | 4 | Chain and rope grip, Swing timing, Release launch | wide | Choose where to bite the chain, wait for the right moment of the sway, land on a ledge above. |
@@ -92,7 +92,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 
 | Id | Name | Purpose | Height (m) | Min | Diff | Fall | Obst | Uses | Modifiers | The idea |
 |---|---|---|---|---|---|---|---|---|---|---|
-| B05-S01 | First Cap | teach | 655.0-665.0 | 2.0 | 22 | 3 | 3 | **Bounce caps** | none | A broad fungal cap throws you up. Hold Space and it throws you higher. |
+| B05-S01 | First Cap **CP** | teach | 655.0-665.0 | 2.0 | 22 | 3 | 3 | **Bounce caps** | none | A broad fungal cap throws you up. Hold Space and it throws you higher. At the entrance stands the biome's pylon. A ring of small caps around a stone that glows teal. |
 | B05-S02 | Cap to Lip | test | 665.0-676.5 | 2.5 | 26 | 6 | 4 | Bounce caps, Edge-landing precision | mirror | Bounce and land on a narrow shelf. The cap always gives the same height. |
 | B05-S03 | Drifting | teach | 676.5-686.5 | 2.0 | 23 | 3 | 3 | **Spore drift** | none | A slow cloud of spores pushes you sideways in the air. Steer into it. |
 | B05-S04 | Lean into the Drift | test | 686.5-698.0 | 2.5 | 27 | 6 | 4 | Spore drift, Running jump | fast | Gaps where the cloud helps one way and hinders the other. |
@@ -100,7 +100,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 | B05-S06 | Carry It | teach | 712.5-722.5 | 2.0 | 23 | 3 | 3 | **Momentum stacking** | none | A row of caps on a gentle slope. Arrive fast and every bounce is longer than the last. A gold spore marks the far ledge only speed can reach. *Shortcut:* Stacked bounces clear the middle terrace entirely. Saves about 30 seconds; missing drops you to the terrace start. |
 | B05-S07 | Warm Spores | twist | 722.5-734.5 | 2.9 | 31 | 8.5 | 4 | Bounce caps, Spore drift, Ember updrafts | combo, moving | A warm vent under a cap, a drifting cloud above it. Bounce, float, steer. |
 | B05-S08 | The Understory | exam | 734.5-749.5 | 3.8 | 35 | 12 | 5 | Bounce caps, Spore drift, Wall-jump, Short hop | chain, low, offset | Caps, clouds, soft walls and low roofs of gills. Twelve metres to lose, all of it in view. |
-| B05-S09 | Fungal Stone **CP** | rest | 749.5-756.0 | 1.1 | 20 | 0 | 0 | none | none | A ring of small caps around a stone that glows teal. |
+| B05-S09 | Fungal Rest | rest | 749.5-756.0 | 1.1 | 20 | 0 | 0 | none | none | A wide, safe place to catch your breath before the climb goes on. |
 | B05-S10 | Swaying Ring | teach | 756.0-766.0 | 2.0 | 24 | 3 | 3 | **Moving hooks** | none | A ring on a long stalk that sways. Throw where it will be. Its swing is slow and never changes. |
 | B05-S11 | Catch and Ride | test | 766.0-777.5 | 2.5 | 29 | 6 | 4 | Moving hooks, Swing timing | slow | Catch the moving ring and let its sway carry yours. |
 | B05-S12 | The Light-Jelly | set (test) | 777.5-792.0 | 3.3 | 31 | 7 | 5 | Spore drift, Edge-landing precision | none | *SP-0502, bible seed 27.* A drifting, glowing jelly as wide as a table floats between ledges on the spore wind. Step on. It sinks a little, and carries you. |
@@ -113,7 +113,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 
 | Id | Name | Purpose | Height (m) | Min | Diff | Fall | Obst | Uses | Modifiers | The idea |
 |---|---|---|---|---|---|---|---|---|---|---|
-| B06-S01 | Shine | teach | 840.0-850.5 | 2.2 | 27 | 4 | 3 | **Wet limestone** | none | Wet limestone, bright in the lamp. You keep your speed on it. A long flat with a wall at the end to prove it. |
+| B06-S01 | Shine **CP** | teach | 840.0-850.5 | 2.2 | 27 | 4 | 3 | **Wet limestone** | none | Wet limestone, bright in the lamp. You keep your speed on it. A long flat with a wall at the end to prove it. At the entrance stands the biome's pylon. The Drip stone is pale gold. |
 | B06-S02 | Long Slide Jump | test | 850.5-863.0 | 2.7 | 31 | 7.5 | 4 | Wet limestone, Running jump, Run and momentum | narrow | Use the slick run-up: the fastest jump yet, repeatable because the stone never changes. |
 | B06-S03 | Slow Rain | teach | 863.0-873.5 | 2.2 | 28 | 4 | 3 | **Telegraphed drips** | none | A heavy drop gathers on a stalactite, trembles, falls, and shoves you down one step. You can always see it coming. |
 | B06-S04 | Between Drops | test | 873.5-886.0 | 2.7 | 32 | 7.5 | 4 | Telegraphed drips, Precise stepping | high | Stalagmite tops under a row of drips, each on its own slow clock. |
@@ -121,7 +121,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 | B06-S06 | Bite the Clay | teach | 901.5-912.0 | 2.2 | 28 | 4 | 3 | **Pick-catch** | none | A drop beside a bank of clay. Click as you fall and the pick bites: you stop, and lose a moment prying it free. |
 | B06-S07 | Hard Rib, Soft Bank | teach | 912.0-922.5 | 2.2 | 29 | 10 | 3 | **Reading ricochet walls** | none | A safe ten-metre shaft built to show it: glossy edge-lit ribs bounce a fast fall, matte clay swallows it. |
 | B06-S08 | The Flowstone | exam | 922.5-938.5 | 4.0 | 40 | 15 | 5 | Wet limestone, Telegraphed drips, Pick-catch, Edge-landing precision | chain, fast, mirror | A frozen cascade of stone, slick and dripping. Fifteen metres at worst, with clay to catch on. |
-| B06-S09 | Drip Stone **CP** | rest | 938.5-945.5 | 1.2 | 25 | 0 | 0 | none | none | A dry alcove behind a curtain of drops. The Drip stone is pale gold. |
+| B06-S09 | Drip Rest | rest | 938.5-945.5 | 1.2 | 25 | 0 | 0 | none | none | A dry alcove behind a curtain of drops. |
 | B06-S10 | Ring to Ring | teach | 945.5-956.0 | 2.1 | 29 | 4 | 3 | **Swing-to-swing transfers** | none | Two rings close together. Release from the first at the top of its swing and the second is in reach. |
 | B06-S11 | Three in a Row | test | 956.0-968.5 | 2.7 | 34 | 7.5 | 4 | Swing-to-swing transfers, Swing timing | moving | Three rings, a little farther apart each time. |
 | B06-S12 | The Stone Forest | set (twist) | 968.5-984.0 | 3.5 | 36 | 9 | 5 | Swing-to-swing transfers, Moving hooks, Wet limestone | none | *SP-0602.* A forest of stalactites as tall as towers, rings bolted to their tips. Swing through it without touching the ground. |
@@ -134,7 +134,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 
 | Id | Name | Purpose | Height (m) | Min | Diff | Fall | Obst | Uses | Modifiers | The idea |
 |---|---|---|---|---|---|---|---|---|---|---|
-| B07-S01 | Buoyant | teach | 1035.0-1046.0 | 2.3 | 33 | 5 | 3 | **Swimming and buoyancy** | none | Step in and the water holds you. You float up by yourself. There is no air meter and nothing down there to fear. |
+| B07-S01 | Buoyant **CP** | teach | 1035.0-1046.0 | 2.3 | 33 | 5 | 3 | **Swimming and buoyancy** | none | Step in and the water holds you. You float up by yourself. There is no air meter and nothing down there to fear. At the entrance stands the biome's pylon. A beach of pale sand in the dark, and the Tide stone, sea green. |
 | B07-S02 | Pools and Shelves | test | 1046.0-1059.0 | 2.8 | 37 | 10 | 4 | Shelf jumping, Swimming and buoyancy | crumble | Swim to a shelf, jump out from the shallows, cross, slip into the next pool. |
 | B07-S03 | Breach | teach | 1059.0-1070.0 | 2.3 | 34 | 5 | 3 | **Dive and breach** | none | Dive deep, turn, and let the water throw you out higher than any jump. |
 | B07-S04 | Breach to Lip | test | 1070.0-1083.0 | 2.8 | 38 | 10 | 4 | Edge-landing precision, Dive and breach | blind_start | Breach onto a narrow ledge. The deeper the dive, the higher the leap, exactly. |
@@ -142,7 +142,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 | B07-S06 | The Pull | teach | 1099.0-1110.0 | 2.3 | 34 | 5 | 3 | **Current riding** | none | A current you can see by the silt in it. It carries you. Leave it where it bends. |
 | B07-S07 | Flume | twist | 1110.0-1123.5 | 3.2 | 42 | 14 | 4 | Wet limestone, Current riding, Dive and breach | combo, wide | A current that ends in a breach onto slick stone. Arrive fast, stay fast. |
 | B07-S08 | The Sunken Gallery | exam | 1123.5-1140.0 | 4.2 | 46 | 20 | 5 | Current riding, Swimming and buoyancy, Dive and breach, Running jump | chain, high, narrow | Drowned arches. Ride, dive, breach, run. Twenty metres to lose where the water does not catch you. |
-| B07-S09 | Tide Stone **CP** | rest | 1140.0-1147.0 | 1.3 | 31 | 0 | 0 | none | none | A beach of pale sand in the dark, and the Tide stone, sea green. |
+| B07-S09 | Tide Rest | rest | 1140.0-1147.0 | 1.3 | 31 | 0 | 0 | none | none | A wide, safe place to catch your breath before the climb goes on. |
 | B07-S10 | Ring Below | teach | 1147.0-1158.0 | 2.2 | 35 | 5 | 3 | **Underwater hooks** | none | A ring under the surface. The swing is slow and heavy; the release throws you clear of the water. |
 | B07-S11 | Against the Flow | test | 1158.0-1171.0 | 2.8 | 40 | 10 | 4 | Underwater hooks, Current riding | mirror | Hook in a current: it lengthens the swing one way and shortens it the other. |
 | B07-S12 | The Ferry | set (twist) | 1171.0-1187.0 | 3.7 | 42 | 12 | 5 | Current riding, Hook basics, Swing-to-swing transfers | none | *SP-0702, bible seed 7.* A raft of Kestrel oil drums rides an underground river. Stand on it, and hook the rings overhead to steer it past the falls. |
@@ -155,7 +155,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 
 | Id | Name | Purpose | Height (m) | Min | Diff | Fall | Obst | Uses | Modifiers | The idea |
 |---|---|---|---|---|---|---|---|---|---|---|
-| B08-S01 | Wake the Glass | teach | 1240.0-1250.5 | 2.3 | 38 | 6 | 3 | **Lamp-triggered platforms** | none | Clouded crystal turns clear and solid where your lamp light touches it, and fades a moment after the light leaves. |
+| B08-S01 | Wake the Glass **CP** | teach | 1240.0-1250.5 | 2.3 | 38 | 6 | 3 | **Lamp-triggered platforms** | none | Clouded crystal turns clear and solid where your lamp light touches it, and fades a moment after the light leaves. At the entrance stands the biome's pylon. The Prism stone is rose and violet. |
 | B08-S02 | Light Bridge | test | 1250.5-1263.0 | 2.8 | 42 | 12.5 | 4 | Lamp-triggered platforms, Running jump | offset | Walk your light forward and the bridge follows. Jump, and the landing wakes as the lamp arrives. |
 | B08-S03 | Ring It | teach | 1263.0-1273.5 | 2.3 | 38 | 6 | 3 | **Resonance platforms** | none | Strike a crystal with the pick. Its platform holds while the note sustains, and you can hear it fading. |
 | B08-S04 | Sustain | test | 1273.5-1286.0 | 2.8 | 43 | 12.5 | 4 | Resonance platforms, Precise stepping | slow | Strike, cross, strike the next before the first note dies. |
@@ -164,7 +164,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 | B08-S07 | Turn the Beam | teach | 1314.5-1325.0 | 2.3 | 40 | 6 | 3 | **Redirecting light beams** | none | A shaft of light from a crack above. Strike the prism in its path and the beam swings onto a sleeping platform. |
 | B08-S08 | Two Lights | test | 1325.0-1337.5 | 2.8 | 44 | 12.5 | 4 | Redirecting light beams, Lamp-triggered platforms | blind_start | Beam and lamp together: set the beam, then carry your own light to the rest. |
 | B08-S09 | The Geode Heart | exam | 1337.5-1353.5 | 4.2 | 51 | 25 | 5 | Resonance platforms, Lamp-triggered platforms, Redirecting light beams, Short hop | chain, narrow, wide | The inside of a vast geode. Light, note and beam, in that order, with twenty-five metres under you. |
-| B08-S10 | Prism Stone **CP** | rest | 1353.5-1360.5 | 1.3 | 36 | 0 | 0 | none | none | A floor of clear quartz over a drop you can see into. The Prism stone is rose and violet. |
+| B08-S10 | Prism Rest | rest | 1353.5-1360.5 | 1.3 | 36 | 0 | 0 | none | none | A floor of clear quartz over a drop you can see into. |
 | B08-S11 | One Swing Only | teach | 1360.5-1371.0 | 2.3 | 40 | 6 | 3 | **Shatter hooks** | none | A ring of crystal. It takes your weight once, sings, and breaks. A ledge waits below this first one. |
 | B08-S12 | No Second Try | test | 1371.0-1383.5 | 2.8 | 45 | 12.5 | 4 | Shatter hooks, Release launch | high | One swing, one release. It regrows if you return, slowly. |
 | B08-S13 | The Crystal Organ | set (twist) | 1383.5-1399.0 | 3.7 | 47 | 15 | 4 | Resonance platforms, Swing-to-swing transfers, Hook basics | none | *SP-0801, bible seed 2.* A wall of rings, each a different note. Hook them in the order the cave hums and the melody opens the way up. |
@@ -177,7 +177,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 
 | Id | Name | Purpose | Height (m) | Min | Diff | Fall | Obst | Uses | Modifiers | The idea |
 |---|---|---|---|---|---|---|---|---|---|---|
-| B09-S01 | Old Timber | teach | 1450.0-1461.0 | 2.4 | 43 | 7.5 | 3 | **Collapsing timber** | none | Scaffold planks that creak when you land and fall a second later. They do not come back. |
+| B09-S01 | Old Timber **CP** | teach | 1450.0-1461.0 | 2.4 | 43 | 7.5 | 3 | **Collapsing timber** | none | Scaffold planks that creak when you land and fall a second later. They do not come back. At the entrance stands the biome's pylon. The stone is lantern amber. |
 | B09-S02 | Scaffold | test | 1461.0-1474.0 | 2.9 | 47 | 15 | 4 | Collapsing timber, Edge-landing precision | low | Up a scaffold tower that is coming apart, plank by plank, behind you. |
 | B09-S03 | The Winch | teach | 1474.0-1485.0 | 2.4 | 44 | 7.5 | 3 | **Winches and counterweights** | none | Strike a lever with the pick. A counterweight drops, and the platform you stand on rises. |
 | B09-S04 | Up with the Weight | test | 1485.0-1498.0 | 2.9 | 48 | 15 | 4 | Winches and counterweights, Chain and rope grip | offset | Ride the platform up, catch the weight's chain as it passes, ride it to the top and let go. |
@@ -186,7 +186,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 | B09-S07 | Low Beams | test | 1525.0-1538.0 | 2.9 | 48 | 15 | 4 | Cart riding, Short hop | slow | Ride under low beams: hop out and back in as the cart passes beneath. |
 | B09-S08 | The Long Rail | set (twist) | 1538.0-1554.0 | 3.8 | 51 | 18 | 5 | Cart riding, Winches and counterweights, Release launch | none | *SP-0902, bible seed 6.* A full ride on the Kestrel ore line: switches, a lift, a jump between two carts, and a last launch off the end of the rail. |
 | B09-S09 | The Kestrel Gallery | exam | 1554.0-1570.5 | 4.4 | 56 | 30 | 5 | Collapsing timber, Winches and counterweights, Cart riding, Wet limestone | blind_start, chain, crumble | The main gallery, half fallen in. Timber, winches and one cart, thirty metres above the floor. |
-| B09-S10 | Lantern Stone **CP** | rest | 1570.5-1577.5 | 1.3 | 41 | 0 | 0 | none | none | Station Kestrel's mess room: mugs on the table, a calendar stopped in 1974, a tape recorder. The stone is lantern amber. |
+| B09-S10 | Lantern Rest | rest | 1570.5-1577.5 | 1.3 | 41 | 0 | 0 | none | none | Station Kestrel's mess room: mugs on the table, a calendar stopped in 1974, a tape recorder. |
 | B09-S11 | Rotten Anchor | teach | 1577.5-1588.5 | 2.3 | 46 | 7.5 | 3 | **Crumbling hooks** | none | Ring bolts in rotten rock. They hold for three seconds after they take your weight, and you can hear them going. |
 | B09-S12 | Swing Now | test | 1588.5-1601.0 | 2.9 | 50 | 15 | 4 | Crumbling hooks, Swing timing | wide | One sway is all the bolt allows. Make it count. |
 | B09-S13 | The Counterweights | set (twist) | 1601.0-1617.0 | 3.8 | 52 | 18 | 4 | Winches and counterweights, Hook basics, Swing-to-swing transfers | none | *SP-0903, bible seed 9.* A shaft of old elevators. Hook a counterweight and your own weight sends a cage up; swing to it before it stops. |
@@ -199,7 +199,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 
 | Id | Name | Purpose | Height (m) | Min | Diff | Fall | Obst | Uses | Modifiers | The idea |
 |---|---|---|---|---|---|---|---|---|---|---|
-| B10-S01 | The Beat | teach | 1670.0-1681.5 | 2.6 | 49 | 7.5 | 3 | **Rhythm timing** | none | Stampers rise and fall on a strict beat you can hear before you see. They shove you back. They never crush. |
+| B10-S01 | The Beat **CP** | teach | 1670.0-1681.5 | 2.6 | 49 | 7.5 | 3 | **Rhythm timing** | none | Stampers rise and fall on a strict beat you can hear before you see. They shove you back. They never crush. At the entrance stands the biome's pylon. The Rust stone is oxide orange. |
 | B10-S02 | In Time | test | 1681.5-1695.5 | 3.2 | 53 | 15 | 4 | Rhythm timing, Slope and stair rhythm | fast | A stair of stampers. Walk it on the beat and none of them touch you. |
 | B10-S03 | Belts | teach | 1695.5-1707.0 | 2.6 | 50 | 7.5 | 3 | **Conveyor momentum** | none | A belt adds its speed to yours, or takes it away. Jump with it and you fly. |
 | B10-S04 | Long Belt Leap | test | 1707.0-1721.0 | 3.2 | 54 | 15 | 4 | Conveyor momentum, Running jump, Momentum stacking | moving | The longest jump in the game so far, given to you by a belt. |
@@ -208,7 +208,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 | B10-S07 | Belt to Piston | test | 1750.0-1764.0 | 3.2 | 54 | 15 | 4 | Piston launches, Conveyor momentum | low | A belt delivers you to the piston. Arrive on the beat. |
 | B10-S08 | Early Press | teach | 1764.0-1775.5 | 2.6 | 51 | 7.5 | 3 | **Bounce buffering** | none | Press Space a hair before the piston fires and it throws you higher. A brass plate above marks what that reaches. *Shortcut:* A buffered piston launch reaches the upper catwalk and skips the second belt run. Saves about 35 seconds; too late and you land back on the piston. |
 | B10-S09 | The Engine Hall | exam | 1775.5-1793.5 | 4.8 | 62 | 30 | 5 | Rhythm timing, Conveyor momentum, Piston launches, Collapsing timber | chain, offset, slow | The great hall, all of it moving, and the catwalks between the machines as rotten as the scaffolds below. Read the beat, ride the belt, take the launch. |
-| B10-S10 | Rust Stone **CP** | rest | 1793.5-1801.0 | 1.5 | 47 | 0 | 0 | none | none | A control gallery with a window over the hall. The Rust stone is oxide orange. |
+| B10-S10 | Rust Rest | rest | 1793.5-1801.0 | 1.5 | 47 | 0 | 0 | none | none | A control gallery with a window over the hall. |
 | B10-S11 | Ring on a Wheel | teach | 1801.0-1812.5 | 2.6 | 52 | 7.5 | 3 | **Hooks on gears** | none | A ring bolted to the rim of a slow gear. Catch it low, ride it round, leave at the top. |
 | B10-S12 | Top of the Turn | test | 1812.5-1826.5 | 3.2 | 56 | 15 | 4 | Hooks on gears, Release launch | crumble | The gear decides your arc. Choose the moment on it. |
 | B10-S13 | The Steam Slalom | set (twist) | 1826.5-1844.0 | 4.2 | 58 | 18 | 5 | Rhythm timing, Telegraphed drips, Cart riding | none | *SP-1001, bible seed 10.* An ore cart on a rail laid along a bank of pipes, with vents that hiss in sequence. Strike the jump-switches to weave between the plumes. |
@@ -221,7 +221,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 
 | Id | Name | Purpose | Height (m) | Min | Diff | Fall | Obst | Uses | Modifiers | The idea |
 |---|---|---|---|---|---|---|---|---|---|---|
-| B11-S01 | Follow the Warmth | teach | 1900.0-1912.0 | 2.6 | 54 | 9 | 3 | **Light threads** | none | Threads of heartglass in the rock brighten as you come near and point along the climb. Where they are warm, the ground is close. |
+| B11-S01 | Follow the Warmth **CP** | teach | 1900.0-1912.0 | 2.6 | 54 | 9 | 3 | **Light threads** | none | Threads of heartglass in the rock brighten as you come near and point along the climb. Where they are warm, the ground is close. At the entrance stands the biome's pylon. A stone that glows alone in the dark, the colour of deep water. |
 | B11-S02 | Ping | teach | 1912.0-1924.0 | 2.6 | 54 | 9 | 3 | **Sonar ping** | none | Right click. A pulse goes out, and for a moment every edge around you is drawn in light. |
 | B11-S03 | Outline, Then Jump | test | 1924.0-1938.0 | 3.2 | 58 | 17.5 | 4 | Sonar ping, Running jump | rhythm | Ping, look, jump before the outline fades. It lasts long enough. |
 | B11-S04 | Warm Stones Move | test | 1938.0-1952.0 | 3.2 | 59 | 17.5 | 4 | Light threads, Moving platforms | dark | Slow lifts you can only see by the thread that runs through them. |
@@ -230,7 +230,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 | B11-S07 | Close Walls | test | 1982.0-1996.0 | 3.2 | 60 | 17.5 | 4 | Lamp-dim navigation, Lamp-triggered platforms | wide | Crystal steps like those in the geodes, but the lamp is an ember now: each step wakes only when you are almost on it. |
 | B11-S08 | Sounding the Shelf | twist | 1996.0-2011.0 | 3.7 | 63 | 24.5 | 4 | Lamp-dim navigation, Sonar ping, Crumbling ledges | combo, narrow | Ash shelves in the dark. The ping shows which will hold a moment longer. |
 | B11-S09 | The Long Night | exam | 2011.0-2029.5 | 4.9 | 67 | 35 | 5 | Sonar ping, Light threads, Lamp-dim navigation, Short hop | chain, high, mirror | Thirty-five metres of climbing by thread, ping and ember light. |
-| B11-S10 | Quiet Stone **CP** | rest | 2029.5-2037.5 | 1.5 | 52 | 0 | 0 | none | none | A stone that glows alone in the dark, the colour of deep water. The first light you did not carry. |
+| B11-S10 | Quiet Rest | rest | 2029.5-2037.5 | 1.5 | 52 | 0 | 0 | none | none | The first light you did not carry. |
 | B11-S11 | Listen | teach | 2037.5-2049.5 | 2.6 | 56 | 9 | 3 | **Chime-cued hooks** | none | Hidden rings. Sweep your aim and they chime, louder as you near them. Throw at the sound. |
 | B11-S12 | By Ear | test | 2049.5-2063.5 | 3.2 | 61 | 17.5 | 4 | Chime-cued hooks, Swing timing | fast | Find the ring by ear, then swing by feel. |
 | B11-S13 | The Thread | set (test) | 2063.5-2081.0 | 4.2 | 63 | 21 | 5 | Light threads, Lamp-dim navigation, Chain and rope grip | none | *SP-1102.* One thread of heartglass through total dark, and nothing else. Follow it from chain to chain up a shaft as tall as a tower while it brightens for you. |
@@ -243,7 +243,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 
 | Id | Name | Purpose | Height (m) | Min | Diff | Fall | Obst | Uses | Modifiers | The idea |
 |---|---|---|---|---|---|---|---|---|---|---|
-| B12-S01 | Dust Tells | teach | 2140.0-2151.5 | 2.6 | 59 | 10 | 3 | **Gust reading** | none | Streaks of dust run across the shaft a beat before each gust pushes. Read the streaks. |
+| B12-S01 | Dust Tells **CP** | teach | 2140.0-2151.5 | 2.6 | 59 | 10 | 3 | **Gust reading** | none | Streaks of dust run across the shaft a beat before each gust pushes. Read the streaks. At the entrance stands the biome's pylon. The Wind stone is pale sky blue. |
 | B12-S02 | Jump with the Gust | test | 2151.5-2165.5 | 3.3 | 63 | 20 | 4 | Gust reading, Running jump | slow | Gaps that a gust makes easy one moment and impossible the next. |
 | B12-S03 | Open Coat | teach | 2165.5-2177.0 | 2.6 | 59 | 10 | 3 | **Updraft gliding** | none | A strong updraft. Hold Space and the miner's coat spreads: you glide, and rise. |
 | B12-S04 | Set Down Gently | test | 2177.0-2191.0 | 3.3 | 64 | 20 | 4 | Updraft gliding, Edge-landing precision | crumble | Glide to a ledge and let go of Space at the right height. |
@@ -252,7 +252,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 | B12-S07 | Against the Fall | test | 2220.0-2234.0 | 3.3 | 64 | 20 | 4 | Downdraft counters, Slope and stair rhythm | blind_start | Steps under a steady downdraft. Every jump needs a little more. |
 | B12-S08 | A Cap in the Wind | twist | 2234.0-2248.5 | 3.7 | 68 | 28 | 4 | Bounce caps, Gust reading, Downdraft counters, Spore drift | combo, rhythm | Pale caps have seeded up here. A bounce in a gust goes where the gust says. |
 | B12-S09 | The Flue | exam | 2248.5-2266.5 | 4.9 | 72 | 40 | 5 | Gust reading, Updraft gliding, Downdraft counters, Crumbling ledges | chain, dark, wind | Forty metres of shaft with all three winds and footing that will not wait. |
-| B12-S10 | Wind Stone **CP** | rest | 2266.5-2274.0 | 1.5 | 57 | 0 | 0 | none | none | A sheltered cleft where the wind sings in the rock. The Wind stone is pale sky blue. |
+| B12-S10 | Wind Rest | rest | 2266.5-2274.0 | 1.5 | 57 | 0 | 0 | none | none | A sheltered cleft where the wind sings in the rock. |
 | B12-S11 | The Ring Leans | teach | 2274.0-2285.5 | 2.6 | 61 | 10 | 3 | **Wind-pushed hooks** | none | Rings on long chains lean with each gust. Throw where the streaks say it will be. |
 | B12-S12 | Swing in Weather | test | 2285.5-2299.5 | 3.3 | 66 | 20 | 4 | Wind-pushed hooks, Swing timing | wide | The gust stretches the sway one way and shortens it the other. Let go on the long side. |
 | B12-S13 | The Ribcage | set (twist) | 2299.5-2316.5 | 4.2 | 68 | 24 | 5 | Gust reading, Wind-pushed hooks, Swing-to-swing transfers | none | *SP-1202, bible seed 12.* The ribs of something vast, fossilised across the shaft. Wind breathes in and out through them. Swing rib to rib on the breath. |
@@ -266,7 +266,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 
 | Id | Name | Purpose | Height (m) | Min | Diff | Fall | Obst | Uses | Modifiers | The idea |
 |---|---|---|---|---|---|---|---|---|---|---|
-| B13-S01 | Flip | teach | 2385.0-2397.0 | 2.7 | 65 | 12.5 | 3 | **Polarity flip** | none | Right click flips the pick's polarity. Blue veins pull you, violet veins push. The glow on the pick shows which you are. |
+| B13-S01 | Flip **CP** | teach | 2385.0-2397.0 | 2.7 | 65 | 12.5 | 3 | **Polarity flip** | none | Right click flips the pick's polarity. Blue veins pull you, violet veins push. The glow on the pick shows which you are. At the entrance stands the biome's pylon. The Lode stone is blue-violet, with slow sparks. |
 | B13-S02 | Pulled Across | test | 2397.0-2411.0 | 3.4 | 69 | 25 | 4 | Polarity flip, Running jump | fast | A gap too wide, with a blue vein on the far side. |
 | B13-S03 | Bent Jumps | teach | 2411.0-2423.0 | 2.7 | 65 | 12.5 | 3 | **Curved trajectories** | none | A field bends your jump into a curve. Aim wide and it brings you in. |
 | B13-S04 | The Ring Reaches | teach | 2423.0-2435.0 | 2.7 | 66 | 12.5 | 3 | **Magnetic hooks** | none | Iron rings. Matched, the pick leaps to them from far off. Opposed, it will not go. |
@@ -276,7 +276,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 | B13-S08 | Iron Belt | test | 2481.0-2495.0 | 3.4 | 71 | 25 | 4 | Conveyor momentum, Polarity flip | offset | A river of filings flows along a vein. Matched, it carries you. Opposed, you walk on it. |
 | B13-S09 | Thrown and Bent | twist | 2495.0-2510.0 | 3.9 | 74 | 35 | 4 | Polarity flip, Curved trajectories, Piston launches | combo, slow | A slab kicks you into a field. Flip mid-air to choose which way it bends. |
 | B13-S10 | The Lodestone Gallery | exam | 2510.0-2528.5 | 5.1 | 78 | 50 | 5 | Polarity flip, Curved trajectories, Moving platforms, Edge-landing precision | blind_start, chain, crumble | Fifty metres of fields. Every jump curves and every curve is known. |
-| B13-S11 | Lode Stone **CP** | rest | 2528.5-2536.5 | 1.5 | 63 | 0 | 0 | none | none | A calm pocket where the fields cancel. The Lode stone is blue-violet, with slow sparks. |
+| B13-S11 | Lode Rest | rest | 2528.5-2536.5 | 1.5 | 63 | 0 | 0 | none | none | A calm pocket where the fields cancel. |
 | B13-S12 | The Iron Rain | set (twist) | 2536.5-2554.5 | 4.4 | 74 | 30 | 5 | Polarity flip, Rhythm timing, Precise stepping | none | *SP-1303.* Iron plates hang in the air like held breath. Flip and they snap together into steps; flip back and they drift apart behind you. |
 | B13-S13 | Around the Corner | teach | 2554.5-2566.5 | 2.7 | 68 | 12.5 | 3 | **Aiming around obstacles** | none | A ring behind an outcrop. Step to the one place with a clean line, or bend the throw around. |
 | B13-S14 | Threading | test | 2566.5-2580.5 | 3.4 | 72 | 25 | 4 | Aiming around obstacles, Swing-to-swing transfers | rhythm | Two rings with rock between them. Release, turn, throw past the edge. |
@@ -289,7 +289,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 
 | Id | Name | Purpose | Height (m) | Min | Diff | Fall | Obst | Uses | Modifiers | The idea |
 |---|---|---|---|---|---|---|---|---|---|---|
-| B14-S01 | Salt Crust | teach | 2640.0-2652.5 | 2.8 | 70 | 15 | 3 | **Brittle platforms** | none | A white crust over nothing. Land hard and it breaks. Step on from level and it holds. |
+| B14-S01 | Salt Crust **CP** | teach | 2640.0-2652.5 | 2.8 | 70 | 15 | 3 | **Brittle platforms** | none | A white crust over nothing. Land hard and it breaks. Step on from level and it holds. At the entrance stands the biome's pylon. The Salt stone is the white of paper, and warm. |
 | B14-S02 | Bend the Knees | teach | 2652.5-2665.0 | 2.8 | 70 | 15 | 3 | **Soft landing** | none | Tap S just before you land. The miner folds into it, and the crust does not break. |
 | B14-S03 | Light Feet | test | 2665.0-2680.0 | 3.5 | 74 | 30 | 4 | Brittle platforms, Soft landing | narrow | A staircase of crusts, each a drop below the last. |
 | B14-S04 | Fast Is Heavy | test | 2680.0-2695.0 | 3.5 | 75 | 30 | 4 | Slope slide, Brittle platforms | high | Slide in too fast and the crust goes. Brake on the slope first. |
@@ -299,7 +299,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 | B14-S08 | Float Down | twist | 2741.0-2756.5 | 4.0 | 79 | 42 | 4 | Brittle platforms, Updraft gliding | combo, fast | A warm draught from below. Glide and you arrive as lightly as a step. |
 | B14-S09 | The Salt Shaft | test | 2756.5-2771.5 | 3.5 | 76 | 15 | 4 | Soft landing, Wall scrape | moving | A fifteen-metre drop you choose to take. Scrape the soft wall, tap S, walk away. |
 | B14-S10 | The Dry Gallery | exam | 2771.5-2790.5 | 5.2 | 83 | 60 | 6 | Brittle platforms, Soft landing, Downdraft counters, Edge-landing precision | chain, low, offset | A white gallery with cold air pouring down through it. Heavy air makes heavy landings. Light feet, sixty metres up. |
-| B14-S11 | Salt Stone **CP** | rest | 2790.5-2798.5 | 1.6 | 68 | 0 | 0 | none | none | A room of white crystal. The Salt stone is the white of paper, and warm. |
+| B14-S11 | Salt Rest | rest | 2790.5-2798.5 | 1.6 | 68 | 0 | 0 | none | none | A room of white crystal. A wide, safe place to catch your breath before the climb goes on. |
 | B14-S12 | The White Room | set (rest) | 2798.5-2817.0 | 4.6 | 69 | 0 | 0 | none | none | *SP-1402, bible seed 29.* No mechanics. A long walk through a silent white cavern where nothing has been touched except one small camp: three places set, a notebook weighted with a stone. |
 | B14-S13 | Twice in One Arc | teach | 2817.0-2829.5 | 2.8 | 73 | 15 | 3 | **Double-release** | none | A steel ring among the salt. Release at the front of the swing and catch the same ring on the way back, higher. *Shortcut:* A double-release on the steel ring reaches the upper crust shelf. Saves about 25 seconds; a miss lands on the brittle floor below. |
 | B14-S14 | Brittle Chain | twist | 2829.5-2845.0 | 4.0 | 80 | 42 | 4 | Weight-limited hooks, Swing-to-swing transfers, Shatter hooks | combo, slow | Salt rings and one crystal ring, in a line. None will hold twice. |
@@ -312,7 +312,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 
 | Id | Name | Purpose | Height (m) | Min | Diff | Fall | Obst | Uses | Modifiers | The idea |
 |---|---|---|---|---|---|---|---|---|---|---|
-| B15-S01 | Black Ice | teach | 2905.0-2917.5 | 2.8 | 75 | 17.5 | 3 | **Grip loss and regain** | none | Dark glassy patches where your feet find nothing. Bare rock beside them, where they do. |
+| B15-S01 | Black Ice **CP** | teach | 2905.0-2917.5 | 2.8 | 75 | 17.5 | 3 | **Grip loss and regain** | none | Dark glassy patches where your feet find nothing. Bare rock beside them, where they do. At the entrance stands the biome's pylon. The Frost stone is silver-white with a blue core. |
 | B15-S02 | Plan the Stop | test | 2917.5-2932.0 | 3.5 | 79 | 35 | 4 | Grip loss and regain, Running jump | dark | Jump to where the rock is bare, not to where the ledge begins. |
 | B15-S03 | Don't Linger | teach | 2932.0-2944.5 | 2.8 | 75 | 17.5 | 3 | **Keep-moving frost** | none | Frost creeps in from the edges of whatever you stand on. When it is all white, it is ice. |
 | B15-S04 | Keep Moving | test | 2944.5-2959.0 | 3.5 | 80 | 35 | 4 | Keep-moving frost, Precise stepping | wind | Small platforms that give you three seconds each. |
@@ -322,7 +322,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 | B15-S08 | Cold Lifts | twist | 3004.5-3020.0 | 4.0 | 84 | 49 | 4 | Winches and counterweights, Keep-moving frost, Tight timing windows | combo, narrow | Kestrel's last lifts: strike the lever, ride up, and step off before the frost that is creeping over the platform reaches your feet. |
 | B15-S09 | The Frost Clock | set (exam) | 3020.0-3038.5 | 4.6 | 83 | 70 | 5 | Keep-moving frost, Tight timing windows, Edge-landing precision | none | *SP-1501, bible seed 15.* A round chamber where platforms freeze one after another, in order, like the hand of a clock. Stay ahead of the hand. |
 | B15-S10 | The Rime Wall | exam | 3038.5-3057.5 | 5.3 | 88 | 70 | 4 | Grip loss and regain, Keep-moving frost, Tight timing windows, Slope slide | chain, high, mirror | A slide on frost that must end on bare rock, seventy metres up. |
-| B15-S11 | Frost Stone **CP** | rest | 3057.5-3065.5 | 1.6 | 73 | 0 | 0 | none | none | A hollow lined with hoar-frost feathers. The Frost stone is silver-white with a blue core. |
+| B15-S11 | Frost Rest | rest | 3057.5-3065.5 | 1.6 | 73 | 0 | 0 | none | none | A hollow lined with hoar-frost feathers. |
 | B15-S12 | Closing Ring | teach | 3065.5-3078.0 | 2.8 | 77 | 17.5 | 3 | **Shrinking hooks** | none | Rime closes a ring from the outside in. The red stays bright; the opening gets smaller. |
 | B15-S13 | Before It Closes | test | 3078.0-3092.5 | 3.5 | 82 | 35 | 4 | Shrinking hooks, Swing timing | fast | The ring reopens when you leave it. You get one good sway each time. |
 | B15-S14 | The Breath Bridge | set (twist) | 3092.5-3110.5 | 4.5 | 84 | 42 | 4 | Tight timing windows, Shrinking hooks, Soft landing | none | *SP-1502.* Warm air puffs from a line of vents and for a moment each puff freezes into a step of rime. Cross on the breath of the cave. |
@@ -336,7 +336,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 
 | Id | Name | Purpose | Height (m) | Min | Diff | Fall | Obst | Uses | Modifiers | The idea |
 |---|---|---|---|---|---|---|---|---|---|---|
-| B16-S01 | No Brakes | teach | 3180.0-3192.5 | 2.9 | 80 | 20 | 3 | **Ice sliding** | none | Blue ice. You keep every bit of your speed. A long gentle run with a snowbank at the end. |
+| B16-S01 | No Brakes **CP** | teach | 3180.0-3192.5 | 2.9 | 80 | 20 | 3 | **Ice sliding** | none | Blue ice. You keep every bit of your speed. A long gentle run with a snowbank at the end. At the entrance stands the biome's pylon. The Glacier stone is the blue of the deep ice. |
 | B16-S02 | Slide Leap | test | 3192.5-3207.5 | 3.6 | 84 | 40 | 4 | Running jump, Ice sliding | crumble | The ice sets your speed; the jump at the lip is the same each time. |
 | B16-S03 | Banked | teach | 3207.5-3220.0 | 2.9 | 80 | 20 | 3 | **Banked ice** | none | A curve of ice carries you up and round and gives your speed back at the top. |
 | B16-S04 | Bank to Lip | test | 3220.0-3235.0 | 3.6 | 85 | 40 | 4 | Edge-landing precision, Banked ice | blind_start | Leave the bank at the right height for a narrow ledge. |
@@ -345,7 +345,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 | B16-S07 | Under the Teeth | test | 3266.0-3281.0 | 3.6 | 85 | 40 | 4 | Icicle timing, Slope and stair rhythm | rhythm | A stair beneath a row of them, each on its own count. |
 | B16-S08 | Thaw Line | twist | 3281.0-3296.5 | 4.1 | 89 | 56 | 4 | Ice sliding, Icicle timing, Telegraphed drips | combo, dark | Meltwater drips and icicles together, over ice that will not let you wait. |
 | B16-S09 | The Blue Nave | exam | 3296.5-3315.5 | 5.4 | 93 | 80 | 5 | Ice sliding, Banked ice, Icicle timing, Soft landing | chain, wide, wind | A nave of ice. Speed you cannot shed, eighty metres above the floor. |
-| B16-S10 | Glacier Stone **CP** | rest | 3315.5-3323.5 | 1.6 | 78 | 0 | 0 | none | none | A cave in the ice where the air is perfectly still. The Glacier stone is the blue of the deep ice. |
+| B16-S10 | Glacier Rest | rest | 3315.5-3323.5 | 1.6 | 78 | 0 | 0 | none | none | A cave in the ice where the air is perfectly still. |
 | B16-S11 | Pick and Hold | teach | 3323.5-3336.0 | 2.9 | 82 | 20 | 3 | **Pick-in-ice climbing** | none | Swing the pick into an ice wall and hang from it. Climb swing by swing while a grip meter drains. Any ledge refills it. |
 | B16-S12 | Wall to Ledge | test | 3336.0-3350.5 | 3.6 | 86 | 40 | 4 | Pick-in-ice climbing, Shelf jumping | narrow | Two walls with a ledge between. Rest is part of the route. |
 | B16-S13 | Catch on Ice | twist | 3350.5-3366.0 | 4.1 | 90 | 56 | 4 | Pick-catch, Pick-in-ice climbing, Icicle timing | combo, high | Knocked off the wall, you can catch it again on the way down, if you are quick. |
@@ -360,7 +360,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 
 | Id | Name | Purpose | Height (m) | Min | Diff | Fall | Obst | Uses | Modifiers | The idea |
 |---|---|---|---|---|---|---|---|---|---|---|
-| B17-S01 | Drift | teach | 3460.0-3473.0 | 3.0 | 86 | 25 | 3 | **Moving ice plates** | none | Plates of ice the size of houses slide slowly past each other. Step on. Step off before it leaves. |
+| B17-S01 | Drift **CP** | teach | 3460.0-3473.0 | 3.0 | 86 | 25 | 3 | **Moving ice plates** | none | Plates of ice the size of houses slide slowly past each other. Step on. Step off before it leaves. At the entrance stands the biome's pylon. The stone is white with a dark crack of blue. |
 | B17-S02 | Plate to Plate | test | 3473.0-3488.5 | 3.8 | 90 | 50 | 4 | Moving ice plates, Edge-landing precision | offset | Two plates passing in opposite directions. |
 | B17-S03 | Loose Snow | teach | 3488.5-3501.5 | 3.0 | 86 | 25 | 3 | **Snow slides** | none | A snow slope carries you down with it unless you run across and jump clear. |
 | B17-S04 | White to Blue | test | 3501.5-3517.0 | 3.8 | 91 | 50 | 4 | Snow slides, Ice sliding | slow | Snow slows you. Ice does not. One follows the other. |
@@ -369,7 +369,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 | B17-S07 | Moving Launch | test | 3549.5-3565.0 | 3.8 | 91 | 50 | 4 | Hooks on moving plates, Release-timing launches | crumble | The ring moves, so the moment to release moves too. |
 | B17-S08 | Thin Bridges | twist | 3565.0-3581.0 | 4.3 | 95 | 70 | 4 | Moving ice plates, Snow slides, Brittle platforms | blind_start, combo | Snow bridges between plates. They hold a soft step. |
 | B17-S09 | The Crevasse Stair | exam | 3581.0-3601.0 | 5.7 | 99 | 100 | 5 | Moving ice plates, Snow slides, Hooks on moving plates, Pick-in-ice climbing | chain, dark, rhythm | Up through a crevasse whose walls are moving, a hundred metres of blue below. |
-| B17-S10 | Fracture Stone **CP** | rest | 3601.0-3609.5 | 1.7 | 84 | 0 | 0 | none | none | A pinnacle of ice that somehow stands still. The stone is white with a dark crack of blue. |
+| B17-S10 | Fracture Rest | rest | 3601.0-3609.5 | 1.7 | 84 | 0 | 0 | none | none | A pinnacle of ice that somehow stands still. |
 | B17-S11 | Hand to Hand | teach | 3609.5-3622.5 | 3.0 | 88 | 25 | 3 | **Multi-hook relays** | none | Three rings, then five, with no ground between. Each release is the next throw. |
 | B17-S12 | No Floor | test | 3622.5-3638.0 | 3.8 | 92 | 50 | 4 | Multi-hook relays, Hook-cancel | wind | A relay where one ring is a decoy: cancel off it to the true line. |
 | B17-S13 | It Starts Small | teach | 3638.0-3651.0 | 3.0 | 89 | 25 | 3 | **Avalanche running** | none | A slough of snow pours down the slope you are climbing. It pushes. Keep your feet moving and angle across it. |
@@ -384,7 +384,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 
 | Id | Name | Purpose | Height (m) | Min | Diff | Fall | Obst | Uses | Modifiers | The idea |
 |---|---|---|---|---|---|---|---|---|---|---|
-| B18-S01 | White | teach | 3750.0-3763.0 | 3.0 | 91 | 25 | 3 | **Whiteout visibility** | none | The world shrinks to your lamp's circle and grey shapes beyond it. Rings stay red. Hazards stay lit. |
+| B18-S01 | White **CP** | teach | 3750.0-3763.0 | 3.0 | 91 | 25 | 3 | **Whiteout visibility** | none | The world shrinks to your lamp's circle and grey shapes beyond it. Rings stay red. Hazards stay lit. At the entrance stands the biome's pylon. The last stone, the grey-gold of a storm before dawn. |
 | B18-S02 | Poles | teach | 3763.0-3776.0 | 2.9 | 91 | 25 | 3 | **Guide poles** | none | Guide poles left by the survey team. Each chimes and glows when you reach it, and the next one answers. |
 | B18-S03 | Pole to Pole | test | 3776.0-3791.0 | 3.7 | 95 | 50 | 4 | Guide poles, Whiteout visibility, Running jump | fast | Follow the answering light across gaps you can only half see. |
 | B18-S04 | The Roar Comes First | teach | 3791.0-3804.0 | 2.9 | 92 | 25 | 3 | **Storm gusts** | none | A roar, streaks across the lamp light, then the shove. Brace behind rock, or stand where it pushes you toward the wall. |
@@ -393,7 +393,7 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 | B18-S07 | Storm on the Plates | twist | 3838.0-3854.0 | 4.2 | 99 | 70 | 4 | Storm gusts, Snow slides, Moving ice plates | combo, low | The last moving ice, in a wind that wants you off it. |
 | B18-S08 | Ride the Roar | twist | 3854.0-3870.0 | 4.2 | 99 | 70 | 4 | Storm gusts, Gust reading, Updraft gliding | combo, offset | A gust from below. Open the coat and let the storm carry you up. |
 | B18-S09 | The White Shelf | exam | 3870.0-3889.5 | 5.5 | 100 | 100 | 6 | Whiteout visibility, Guide poles, Storm gusts, Keep-moving frost | chain, crumble, slow | A hundred metres of shelf climbing where the ground frosts and the wind does not stop. |
-| B18-S10 | Storm Stone **CP** | rest | 3889.5-3897.5 | 1.7 | 89 | 0 | 0 | none | none | A hollow in the lee of a rock. The last stone, the grey-gold of a storm before dawn. On the radio, half a sentence. |
+| B18-S10 | Storm Rest | rest | 3889.5-3897.5 | 1.7 | 89 | 0 | 0 | none | none | A hollow in the lee of a rock. On the radio, half a sentence. |
 | B18-S11 | Rings in the Storm | teach | 3897.5-3910.0 | 2.9 | 93 | 25 | 3 | **Hook gauntlets** | none | A run of every kind of ring you have met. One new rule: the gust moves them all at once. |
 | B18-S12 | Six Rings | test | 3910.0-3925.0 | 3.7 | 97 | 50 | 4 | Hook gauntlets, Wind-pushed hooks, Shrinking hooks | blind_start | Leaning, closing, and no ground. |
 | B18-S13 | Everything at Once | teach | 3925.0-3937.5 | 2.9 | 94 | 25 | 3 | **Expert chains** | none | A sheltered wall with a snowbank under it, built for practice: cancel, double-release, buffer, in a row. |

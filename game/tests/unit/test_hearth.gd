@@ -47,7 +47,10 @@ func test_the_built_biomes_match_the_plan() -> void:
 	assert_eq(map.beacons.size(), 3, "one checkpoint pylon per biome")
 	assert_eq(str(map.beacons[0]["biome"]), "hearth", "the first pylon stands in The Hearth")
 	assert_eq(str(map.beacons[1]["biome"]), "cinder", "the second in the Cinder Terraces")
-	assert_between((map.beacons[1]["at"] as Vector2).y, 226.0, 232.0, "at the Cinder Stone rest, segment B02-S08")
+	# Each pylon stands at the entrance of its biome (Ruben, D-055).
+	assert_between((map.beacons[0]["at"] as Vector2).y, -0.5, 2.0, "the Hearth pylon stands where you wake")
+	assert_between((map.beacons[1]["at"] as Vector2).y, 150.0, 156.0, "the Cinder pylon at the entrance of the Cinder Terraces")
+	assert_between((map.beacons[2]["at"] as Vector2).y, 310.0 - 1.0, 316.0, "the Basalt pylon at the entrance of the Colonnades")
 
 
 func test_recorded_run_climbs_the_whole_biome() -> void:

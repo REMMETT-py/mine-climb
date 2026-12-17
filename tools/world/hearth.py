@@ -182,6 +182,10 @@ def build(world) -> float:
     W.prop("chute", lip_x, lip_y, top=[top_x, round(top_y, 4)], land=[4.0, 0.0])
     W.prop("gloom", -8.0, 7.5, w=9.2, h=6.0)            # the shaft fades into the dark above
     t.col(6.0, 0.0, "ash", roof=8.5)
+    # The Hearth pylon stands where you wake (D-055): touch it and a fall can bring you back here.
+    t.col(9.0, 0.0, "ash", roof=8.5)
+    W.beacon(t.x - 4.5, 0.0, "hearth")
+    t.run_to(t.x - 4.5)
 
     # ---------------------------------------------------------- S01 The Landing (run_momentum)
     t.sign(1.0, "B01_SIGN_RUN")
@@ -484,10 +488,7 @@ def build(world) -> float:
     t.col(4.0)
     t.ramp(4.0, 1.4)
     t.col(12.0, mat="basalt", roof=8.0)
-    W.beacon(t.x - 6.0, t.f, "hearth")
-    W.sign(t.x - 9.5, t.f + 2.2, "B01_STONE_HINT")
     t.run_to(t.x - 6.0)
-    t.go("", "steps", 90)
     t.col(4.0)
 
     # ---------------------------------------------------------- S10 Ember Steps (high)

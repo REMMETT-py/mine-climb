@@ -186,6 +186,12 @@ def build(world, t) -> list:
 
     # ---------------------------------------------------------- S01 Ash Shelf (teach: crumble_ledge)
     t.reach(PLAN["B02-S01"], steps=True)
+    # The Cinder pylon at the entrance (D-055).
+    t.col(4.0, mat="ash")
+    t.col(12.0, mat="ash", roof=8.0)
+    W.beacon(t.x - 6.0, t.f, "cinder")
+    W.prop("slag", t.x - 10.5, t.f, w=3.0)
+    t.run_to(t.x - 6.0)
     t.col(3.0, mat="ash")
     t.sign(0.0, "B02_SIGN_ASH")
     t.begin("B02-S01-O01", ["crumble_ledge"], difficulty=5, fall_cost=1.0)
@@ -424,10 +430,8 @@ def build(world, t) -> list:
     t.col(4.0, mat="ash")
     t.ramp(4.0, 1.2)
     t.col(12.0, mat="ash", roof=8.0)
-    W.beacon(t.x - 6.0, t.f, "cinder")
     W.prop("slag", t.x - 10.5, t.f, w=3.0)
     t.run_to(t.x - 6.0)
-    t.go("", "steps", 90)
     t.col(4.0, mat="ash")
 
     # ---------------------------------------------------------- S09 Warm Breath (teach: ember_updraft)

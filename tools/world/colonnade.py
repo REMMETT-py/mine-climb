@@ -202,6 +202,12 @@ def build(world, t) -> list:
 
     # ---------------------------------------------------------- S01 Hexes (teach: column_steps)
     rise_to(PLAN["B03-S01"])
+    # The Basalt pylon at the entrance (D-055), on its hexagonal dais.
+    paved(4.0)
+    paved(12.0, roof=8.0)
+    W.beacon(t.x - 6.0, t.f, "basalt")
+    W.prop("dais", t.x - 6.0, t.f, w=7.0)
+    t.run_to(t.x - 6.0)
     paved(3.0)
     t.sign(0.0, "B03_SIGN_HEX")
     t.begin("B03-S01-O01", ["column_steps"], difficulty=6, fall_cost=1.6)
@@ -573,10 +579,7 @@ def build(world, t) -> list:
     paved(4.0)
     ramp_up(4.0, 1.2)
     paved(12.0, roof=8.0)
-    W.beacon(t.x - 6.0, t.f, "basalt")
-    W.prop("dais", t.x - 6.0, t.f, w=7.0)
     t.run_to(t.x - 6.0)
-    stop(90)
     paved(4.0)
 
     # ---------------------------------------------------------- rings (D-037)
