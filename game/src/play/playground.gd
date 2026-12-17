@@ -583,7 +583,7 @@ func _respawn() -> void:
 	var spawn := map.spawn
 	if _recall_index >= 0:
 		spawn = map.beacons[_recall_index]["at"]
-	sim.place(spawn.x, spawn.y)
+	sim.settle(spawn.x, spawn.y)
 	_prev_x = sim.x
 	_prev_y = sim.y
 	if _camera != null:

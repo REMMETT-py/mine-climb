@@ -99,6 +99,7 @@ var _impact_left: int
 var _regrab_steps: int
 var _hit_box: int = -1
 var _vent_cap: float = 0.0
+const SETTLE_M := 0.01                 # settle(): how far a floor may be off
 var _near := PackedInt32Array()        # boxes close enough to matter this step (ascending)
 
 
@@ -175,6 +176,23 @@ func place(px: float, py: float) -> void:
 	fall_top = py
 	stagger = 0
 	down_ago = 10000
+
+
+## Places the miner like place(), then sets it exactly on the floor under its
+## feet if one is within SETTLE_M: positions kept as Vector2 (32-bit, such as
+## pylons and the spawn) come back a hair off the 64-bit rock.
+func settle(px: float, py: float) -> void:
+	place(px, py)
+	var best := -INF
+	for b in world.near(py - 1.0, py + 1.0):
+		var i := b << 2
+		var top := world.boxes[i + 3]
+		if world.off[b] == 0 and absf(top - py) <= SETTLE_M and top > best \
+				and px - _hw < world.boxes[i + 2] - SimWorld.EPS and px + _hw > world.boxes[i] + SimWorld.EPS:
+			best = top
+	if best > -INF:
+		y = best
+		fall_top = best
 
 
 func is_grounded() -> bool:
