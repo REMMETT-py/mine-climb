@@ -102,6 +102,22 @@ func jump_cut_speed() -> float:
 @export var scrape_speed: float = 4.0         ## dragging the pickaxe on a soft wall slows a fall to this ...
 @export var scrape_decel: float = 100.0       ## ... shedding speed this fast (more than gravity). It never holds you: no climbing
 
+@export_group("Water")
+## Real water (final brief §6.2). Shares are of the body's height under water.
+@export var float_line := 0.72         # at rest you float this deep: head and shoulders out
+@export var swim_depth := 0.5          # deeper than this you swim; shallower you wade or fall through
+@export var swim_speed := 3.2          # m/s
+@export var swim_accel := 14.0         # m/s^2
+@export var buoyancy := 16.0           # m/s^2 up when fully under
+@export var water_damp := 3.0          # 1/s: still water takes speed away
+@export var water_drag := 0.45         # 1/m: and takes it faster the faster you go (stops a fall)
+@export var swim_dive := 15.0          # m/s^2 down while S is held
+@export var swim_stroke := 3.4         # m/s one stroke adds under water
+@export var swim_stroke_time := 0.34   # s between strokes
+@export var breach_speed := 9.6        # m/s: Space at the surface throws you out of the water
+@export var breach_carry := 1.2        # times your rising speed added to it (dive, rise, jump: higher)
+@export var wade_slow := 0.55          # share of run speed lost when wading at the float line
+
 @export_group("Wall kick")
 ## Moss walls (D-058): jump into one and press jump to kick off it, away and up.
 ## There is no clinging, and the same wall never twice in a row: a single wall

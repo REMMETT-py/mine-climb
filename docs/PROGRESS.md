@@ -7,8 +7,8 @@ Legend: `[x]` built and tested, `[~]` partly there (what is missing is written b
 ## Fix these first (brief §6)
 
 - [ ] 1. Nothing floats: every platform is held by rock, beams, struts, roots, crystals, ice or bolts; a validator fails the build on a floating block; dust, creak and a small dip on landing
-- [ ] 2. Real water: fall in, swim, buoyancy, splashes, ripples, caustics (currents come with level 7)
-- [ ] 3. The start area rebuilt: the slope and the waterfall look and play naturally
+- [x] 2. Real water: fall in, swim, buoyancy, splashes, ripples, light on the bottom (0.6.1; 6 tests; currents are stored and applied, first used in level 7)
+- [x] 3. The start area rebuilt: a stream from a dark mouth in the wall into a real pool, a bank to wade out on (0.6.1; waiting for Ruben's eye)
 - [ ] 4. One consistent tunnel: the opening fall follows the winding shaft past glimpses of later levels; the exit mirrors the entrance (exit half lands with level 18)
 
 ## Levels (brief §4, §13). Each: layout proven by the recorded route, look, sound, set pieces, pylon at the start

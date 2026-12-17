@@ -153,6 +153,10 @@ class Tunnel:
         self.w.sign(self.x + dx, self.f + 2.2, key)
 
 
+def r4(v):
+    return round(v, 4)
+
+
 # =================================================================== the biome
 def build(world) -> float:
     import json
@@ -163,29 +167,35 @@ def build(world) -> float:
     t = Tunnel(world)
     W = world
 
-    # You came down this: a steep water chute from far above, out of sight even
-    # when looking around. Its lip is too high to jump to, so it is never a way.
-    lip_x, lip_y, slope, top_x = 1.2, 3.8, 1.2, -16.0
-    top_y = lip_y + (lip_x - top_x) * slope
-    W.box(-20.0, -FILL, lip_x, lip_y, "basalt")        # the wall under the chute
-    W.ramp(top_x, top_y, lip_x, lip_y)                  # the chute
-    W.box(-24.0, lip_y, top_x, 60.0, "basalt")         # rock beyond its top
-    W.box(lip_x, ROOF + 14.0, 14.0, 52.0, "basalt")    # the shaft's right wall, over the roof
-    W.box(-24.0, 46.0, 14.0, 60.0, "basalt")           # the shaft's ceiling
-    W.side_gaps.append((lip_y, 46.0))                   # the outer wall would close the shaft
+    # You came down with the water (final brief, section 6): it runs out of a low
+    # dark mouth in the wall, falls four metres and fills a real pool. You land
+    # in it, drift to the bank and walk out. The mouth is too high to reach from
+    # the water or the bank, so it is never a way.
+    lip_x, lip_y, back_x, back_y, mouth = 1.2, 3.8, -6.0, 4.3, 1.9
+    pool_f, surface, pool_len, bank_len = -1.7, -0.12, 4.0, 2.4
+    W.box(-20.0, -FILL, lip_x, lip_y, "basalt")                 # the wall under the mouth
+    W.ramp(back_x, back_y, lip_x, lip_y)                         # the mouth's floor leans out
+    W.box(-24.0, lip_y, back_x, 60.0, "basalt")                 # rock behind the mouth
+    W.box(back_x, back_y + mouth, lip_x, 60.0, "basalt")        # rock over it, up into the wall
+    W.box(lip_x, ROOF + 14.0, 14.0, 52.0, "basalt")             # rock over the cave roof
+    W.box(-24.0, 46.0, 14.0, 60.0, "basalt")
+    W.side_gaps.append((lip_y, back_y + mouth))                  # the outer wall would close the mouth
     t.x = lip_x
-    # The cave over the pool is as high as the one ahead: one smooth roof, no step.
-    t.col(0.8, 0.0, "ash", roof=8.5)
-    W.spawn = (4.2, 0.0)
-    # The water that carried you down pours into this pool: it is why you are alive.
-    W.prop("pool", 4.2, 0.0, w=6.4)
-    W.prop("chute", lip_x, lip_y, top=[top_x, round(top_y, 4)], land=[4.0, 0.0])
-    W.prop("gloom", -8.0, 7.5, w=9.2, h=6.0)            # the shaft fades into the dark above
-    t.col(6.0, 0.0, "ash", roof=8.5)
-    # The Hearth pylon stands where you wake (D-055): touch it and a fall can bring you back here.
-    t.col(9.0, 0.0, "ash", roof=8.5)
-    W.beacon(t.x - 4.5, 0.0, "hearth")
-    t.run_to(t.x - 4.5)
+    t.col(pool_len, pool_f, "basalt", roof=8.5)                  # the pool's floor
+    t.ramp(bank_len, -pool_f)                                    # the bank you walk out on
+    t.cols[-1]["roof"] = 8.5
+    bank_x = t.x
+    shore = lip_x + pool_len + bank_len * (surface - pool_f) / -pool_f
+    W.water(lip_x, pool_f, shore, surface, fall=3.5,
+            shape=[(lip_x, surface), (shore, surface), (lip_x + pool_len, pool_f), (lip_x, pool_f)])
+    W.prop("chute", lip_x, lip_y, top=[back_x, back_y], land=[3.5, surface], roof=mouth,
+           shore=[r4(bank_x - 0.3), surface])
+    W.spawn = (bank_x + 0.9, 0.0)
+    # The Hearth pylon stands just past where you wake (D-055): touch it and a
+    # fall can bring you back here.
+    t.col(17.0 - bank_x, 0.0, "ash", roof=8.5)
+    W.beacon(bank_x + 7.0, 0.0, "hearth")
+    t.run_to(bank_x + 7.0)
 
     # ---------------------------------------------------------- S01 The Landing (run_momentum)
     t.sign(1.0, "B01_SIGN_RUN")

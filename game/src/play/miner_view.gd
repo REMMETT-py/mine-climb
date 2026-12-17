@@ -32,6 +32,7 @@ var speed_y := 0.0
 var slope := 0.0
 var aim_angle := 0.0          # radians, 0 = right, counter-clockwise, y up
 var swing := -1.0             # 0..1 during a swing, -1 otherwise
+var swim := 0.0               # 0 dry .. 1 swimming under water
 var rope := Vector2.ZERO      # while hooked: from the grip to the ring, in pixels
 var has_helmet := true        # the opening starts without gear
 var has_pick := true
@@ -64,11 +65,13 @@ func advance(delta: float, moved_m: float) -> void:
 		lean_target = -0.5 * facing
 	elif mode == PlayerSim.Mode.GROUND:
 		lean_target = 0.08 * speed_x / 6.5
+	elif swim > 0.5:
+		lean_target = 0.95 * clampf(speed_x / 3.2, -1.0, 1.0)   # stretched out the way they swim
 	else:
 		lean_target = 0.05 * speed_x / 6.5
 	_lean = lerpf(_lean, lean_target, 1.0 - exp(-12.0 * delta))
 	# Falling for real (not a jump's arc): let go with one hand and fight the air.
-	var falling := mode == PlayerSim.Mode.AIR and speed_y < -6.5 and swing < 0.0
+	var falling := mode == PlayerSim.Mode.AIR and speed_y < -6.5 and swing < 0.0 and swim < 0.3
 	_flail = lerpf(_flail, 1.0 if falling else 0.0, 1.0 - exp(-(7.0 if falling else 12.0) * delta))
 	_flail_t += delta * (0.6 + 0.4 * _flail)
 	var hang_target := 0.0
@@ -125,6 +128,11 @@ func _draw() -> void:
 			var tuck := clampf(speed_y / 12.0, -1.0, 1.0)
 			foot_a = Vector2(-12.0 * f, -12.0 - 10.0 * tuck)
 			foot_b = Vector2(10.0 * f, -4.0 + 8.0 * tuck)
+			if swim > 0.5:
+				# Legs kick in turn; treading when still, driving when moving.
+				var kick := sin(Time.get_ticks_msec() * (0.007 + 0.004 * minf(absf(speed_x) / 3.2, 1.0)))
+				foot_a = Vector2(-8.0 * f + 9.0 * kick, -4.0 - 3.0 * kick)
+				foot_b = Vector2(8.0 * f - 9.0 * kick, -2.0 + 3.0 * kick)
 		PlayerSim.Mode.SLIDE:
 			if crawl:
 				# Holding S on the flat: a crouched shuffle, short low steps.

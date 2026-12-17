@@ -246,6 +246,13 @@ def splash():
         + tone(70 - 30 * min(1.0, t * 2), t) * env(t, 0.003, 0.12) * 0.9)
 
 
+def stroke():
+    """One swimming stroke: water pushed aside, soft and short."""
+    nz = Noise(44, 0.2, 0.02); hiss = Noise(45, 0.7, 0.3)
+    return make(0.55, lambda t: nz() * env(t, 0.05, 0.15) * 1.2 + hiss() * env(t - 0.06, 0.04, 0.12) * 0.22
+        + tone(95 - 25 * min(1.0, t * 3), t) * env(t, 0.03, 0.1) * 0.25)
+
+
 def vent():
     """Warm air rising out of a crack: a breathy roar, a low rumble, embers ticking."""
     nz = Noise(50, 0.12, 0.01); hiss = Noise(51, 0.6, 0.2); r = random.Random(50)
@@ -362,7 +369,7 @@ def main():
     save("ui_move", click(700, 0.05), 0.25); save("ui_click", click(480, 0.09), 0.4)
     save("pickup", pickup(), 0.5); save("mumble", mumble(), 0.45); save("radio", radio(), 0.35)
     save("creak", creak(), 0.6); save("snap", snap(), 0.95); save("thud", thud(), 0.95)
-    save("heartbeat", heartbeat(), 0.8); save("beat", beat(), 0.85); save("splash", splash(), 0.8)
+    save("heartbeat", heartbeat(), 0.8); save("beat", beat(), 0.85); save("splash", splash(), 0.8); save("stroke", stroke(), 0.45)
     save("loop_wind", wind(30, 0.08, 0.5), 0.5); save("loop_fall", wind(31, 0.25, 0.25, 5.0), 0.7)
     save("loop_cave", cave(), 0.4); save("loop_lava", lava(), 0.45)
     save("loop_engine", engine(), 0.4); save("loop_winch", winch(), 0.35); save("loop_title", title_drone(), 0.5)

@@ -55,6 +55,8 @@ func setup(entry: Dictionary, look: Look, glow_texture: Texture2D) -> void:
 			_thread(glow_texture)
 		"pool":
 			_pool()
+		"water":
+			_water(entry)
 		"chute":
 			_chute(entry)
 		"gloom":
@@ -216,11 +218,83 @@ func _pool() -> void:
 	water.material = _unshaded()
 
 
-## The water that brought the miner down: a sheet running down the steep chute
-## from out of sight, over the lip, and in an arc into the pool.
+## Real water (D-059): the basin's own outline, darker with depth, light moving
+## on the bottom, a living surface, rings where a stream lands and around the
+## miner. The simulation reads the same rectangle; this is only its picture.
+func _water(entry: Dictionary) -> void:
+	var at: Vector2 = Vector2(entry["at"][0], entry["at"][1])
+	var deep := float(entry.get("depth", 1.0)) * M
+	var shape := PackedVector2Array()
+	for raw: Variant in (entry["shape"] as Array):
+		var p := raw as Array
+		shape.append(Vector2((float(p[0]) - at.x) * M, -(float(p[1]) - at.y) * M))
+	var wide := width_m * M
+	var flat := wide
+	for p: Vector2 in shape:
+		if p.y > deep - 2.0:
+			flat = maxf(p.x, 0.0) if flat == wide else maxf(flat, p.x)
+	var fall_x := (float(entry["fall"]) - at.x) * M if entry.has("fall") else -1.0
+	var body := OpeningSets.paint(self, func(c: OpeningSets.Paint) -> void:
+		var cols := PackedColorArray()
+		for p: Vector2 in shape:
+			cols.append(Color(0.2, 0.5, 0.64, 0.3).lerp(Color(0.02, 0.09, 0.2, 0.7), clampf(p.y / deep, 0.0, 1.0)))
+		c.draw_polygon(shape, cols)
+		# Light let through the surface, leaning with the swell.
+		for i in 4:
+			var x := flat * (i + 0.6) / 4.4 + 10.0 * sin(c.t * 0.5 + i * 1.7)
+			var lean := 26.0 + 8.0 * sin(c.t * 0.4 + i)
+			c.draw_polygon(PackedVector2Array([Vector2(x, 2), Vector2(x + 22.0, 2), Vector2(x + 22.0 - lean, deep), Vector2(x - lean, deep)]),
+				PackedColorArray([Color(0.7, 0.95, 1.0, 0.1), Color(0.7, 0.95, 1.0, 0.1), Color(0.7, 0.95, 1.0, 0.0), Color(0.7, 0.95, 1.0, 0.0)]))
+		# Light nets on the bottom.
+		for i in 9:
+			var x := flat * (i + 0.5) / 9.0 + 12.0 * sin(c.t * 0.9 + i * 2.3)
+			var w := 16.0 + 10.0 * sin(c.t * 1.3 + i * 0.9)
+			c.draw_line(Vector2(x - w, deep - 2.0), Vector2(x + w, deep - 2.0),
+				Color(0.65, 0.95, 1.0, 0.1 + 0.08 * sin(c.t * 1.7 + i * 1.3)), 3.0)
+		# The surface: never still.
+		var line := PackedVector2Array()
+		for i in 41:
+			var k := i / 40.0
+			var calm := minf(1.0, minf(k, 1.0 - k) * 8.0)
+			line.append(Vector2(k * wide, (1.6 * sin(c.t * 2.1 + k * 23.0) + 1.0 * sin(c.t * 3.3 - k * 41.0)) * calm))
+		c.draw_polyline(line, Color(0.75, 0.93, 1.0, 0.6), 2.0)
+		for i in 40:
+			if i % 5 == int(c.t * 1.5) % 5:
+				c.draw_line(line[i] + Vector2(0, 3), line[i + 1] + Vector2(0, 3), Color(0.9, 0.98, 1.0, 0.35), 1.5)
+		# Rings where the stream lands, and around whoever is in the water.
+		var centres: Array[Vector3] = []
+		if fall_x >= 0.0:
+			centres.append(Vector3(fall_x, 1.0, 0.5))
+		if watch != Vector2.INF and watch.x > 0.0 and watch.x < wide and watch.y > -30.0 and watch.y < 150.0:
+			centres.append(Vector3(watch.x, 0.55, 0.9))
+		for centre: Vector3 in centres:
+			for ring in 3:
+				var age := fposmod(c.t * centre.z + ring / 3.0, 1.0)
+				var r := 16.0 + age * 150.0 * centre.y
+				for side: float in [-1.0, 1.0]:
+					var x0 := clampf(centre.x + side * r, 0.0, wide)
+					var x1 := clampf(centre.x + side * (r - 30.0), 0.0, wide)
+					c.draw_line(Vector2(x0, 1.0), Vector2(x1, 1.0), Color(0.88, 0.97, 1.0, 0.5 * centre.y * (1.0 - age)), 2.0)
+	, 3, true)
+	body.material = _unshaded()
+
+
+## The water that brought the miner down: a stream running out of a dark mouth
+## in the wall, over the lip, and in an arc into the pool.
 func _chute(entry: Dictionary) -> void:
 	var at: Vector2 = Vector2(entry["at"][0], entry["at"][1])
 	var top := Vector2((float(entry["top"][0]) - at.x) * M, -(float(entry["top"][1]) - at.y) * M)
+	if entry.has("roof"):
+		# Inside the mouth it is dark: the stream and whatever it carries come out of the black.
+		var roof_y := top.y - float(entry["roof"]) * M
+		var dusk := -250.0
+		OpeningSets.paint(self, func(c: CanvasItem) -> void:
+			var black := Color(0.01, 0.006, 0.012)
+			var floor_y := top.y * dusk / top.x
+			c.draw_polygon(PackedVector2Array([Vector2(top.x - 400.0, top.y), Vector2(dusk, floor_y), Vector2(dusk, roof_y), Vector2(top.x - 400.0, roof_y)]),
+				PackedColorArray([black, black, black, black]))
+			c.draw_polygon(PackedVector2Array([Vector2(dusk, floor_y), Vector2(6, 0), Vector2(6, roof_y), Vector2(dusk, roof_y)]),
+				PackedColorArray([black, Color(black, 0.25), Color(black, 0.25), black]))).material = _unshaded()
 	var land := Vector2((float(entry["land"][0]) - at.x) * M, -(float(entry["land"][1]) - at.y) * M)
 	var dir := -top.normalized()                    # down the slope
 	var out := Vector2(dir.y, -dir.x)              # away from the rock

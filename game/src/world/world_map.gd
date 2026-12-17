@@ -83,6 +83,8 @@ func _add_chunk(data: Dictionary) -> void:
 	var vent0 := w.vent_count()
 	for v: Dictionary in data.get("vents", []):
 		w.add_vent_entry(v)
+	for v: Dictionary in data.get("waters", []):
+		w.add_water_entry(v)
 	for entry: Dictionary in data.get("beacons", []):
 		beacons.append({"at": Vector2(float(entry["at"][0]), float(entry["at"][1])), "biome": str(entry.get("biome", data.get("biome", biome)))})
 	for entry: Dictionary in data.get("signs", []):

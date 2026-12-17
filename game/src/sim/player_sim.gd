@@ -54,6 +54,10 @@ var kick_side: int = 0      # side of the wall last kicked off (-1 left, 1 right
 var wall_side: int = 0      # side of the moss wall touched most recently
 var wall_ago: int = 10000   # steps since that touch
 var kick_lock: int = 0      # steps of no steering left after a kick
+var wet: float = 0.0        # share of the body under water: 0 dry .. 1 under
+var water: int = -1         # the water the body is in, or -1
+var stroke: int = 0         # steps until the next stroke under water
+var breaching: bool = false # jumping out of the water, until the jump is over
 var stagger: int = 0          # steps of stagger left after a hard landing
 var down_ago: int = 10000     # steps since S was last pressed (soft landing)
 var gone := PackedByteArray()          # per box: 1 while crumbled away
@@ -83,6 +87,10 @@ var ev_deflected: bool = false
 var ev_impact_speed: float = 0.0
 var ev_scrape: bool = false
 var ev_wall_kick: bool = false
+var ev_splash: bool = false          # went into water this step
+var ev_splash_speed: float = 0.0
+var ev_breach: bool = false          # jumped out of water
+var ev_stroke: bool = false          # a stroke under water
 var ev_soft_landed: bool = false
 var ev_staggered: bool = false
 var ev_crumbled: int = -1            # box that just fell away
@@ -188,6 +196,10 @@ func place(px: float, py: float) -> void:
 	fall_top = py
 	stagger = 0
 	down_ago = 10000
+	wet = 0.0
+	water = -1
+	stroke = 0
+	breaching = false
 	kick_side = 0
 	wall_side = 0
 	wall_ago = 10000
@@ -243,6 +255,9 @@ func step(input: int, aim_units: int = 0) -> void:
 	ev_deflected = false
 	ev_scrape = false
 	ev_wall_kick = false
+	ev_splash = false
+	ev_breach = false
+	ev_stroke = false
 	ev_soft_landed = false
 	ev_staggered = false
 	ev_crumbled = -1
@@ -252,6 +267,7 @@ func step(input: int, aim_units: int = 0) -> void:
 	_step_movers()
 	_near = world.near(y - 3.0, y + _h + 3.0)
 	_step_crumbles()
+	_update_water()
 	aim = aim_units & (Sim.AIM_UNITS - 1)
 
 	var pressed := input & ~prev_input
@@ -299,6 +315,12 @@ func step(input: int, aim_units: int = 0) -> void:
 		dir -= 1
 	var down := (input & Sim.IN_DOWN) != 0
 
+	if is_grounded() and wet >= feel.float_line + 0.04:
+		# Too deep to stand: the water lifts you off the bottom.
+		mode = Mode.AIR
+		ground = GROUND_NONE
+		coyote = 0
+	var swimming := _swimming()
 	if is_grounded():
 		_update_slide_state(down, dir)
 		if mode == Mode.SLIDE:
@@ -307,8 +329,14 @@ func step(input: int, aim_units: int = 0) -> void:
 			_run_velocity(dir)
 			if dir != 0:
 				facing = dir
+		if wet > 0.0:
+			var wade := feel.run_speed * (1.0 - feel.wade_slow * minf(wet / feel.float_line, 1.0))
+			vx = clampf(vx, -wade, wade)
 		if buffer > 0 and stagger == 0:
 			_jump()
+			vy *= 1.0 - 0.4 * minf(wet / feel.float_line, 1.0)
+	elif swimming:
+		_swim_velocity(dir)
 	else:
 		if kick_lock > 0:
 			kick_lock -= 1
@@ -452,6 +480,50 @@ func _slide_velocity(dir: int = 0) -> void:
 		facing = -1
 
 
+## Where the body is in water, and how deep. A splash when it goes in.
+func _update_water() -> void:
+	var was := wet
+	water = world.water_at(x, y, _h)
+	wet = 0.0
+	if water >= 0:
+		wet = clampf((world.waters[water * SimWorld.WATER_STRIDE + 3] - y) / _h, 0.0, 1.0)
+	if wet > 0.0 and was == 0.0 and vy < -2.0:
+		ev_splash = true
+		ev_splash_speed = -vy
+	if wet == 0.0 or vy <= 0.0:
+		breaching = false
+	if stroke > 0:
+		stroke -= 1
+
+
+func _swimming() -> bool:
+	return mode == Mode.AIR and wet >= feel.swim_depth and not breaching
+
+
+## Swimming: left and right at swim speed, carried by any current. Space at
+## the surface jumps out of the water (higher if you are rising fast from a
+## dive); Space under water is a stroke upward.
+func _swim_velocity(dir: int) -> void:
+	var flow := world.waters[water * SimWorld.WATER_STRIDE + 4]
+	vx = Sim.approach(vx, feel.swim_speed * dir + flow, feel.swim_accel * Sim.DT)
+	if dir != 0:
+		facing = dir
+	coyote = 0
+	can_cut_jump = false
+	kick_lock = 0
+	if buffer > 0:
+		if wet < 0.97:
+			vy = feel.breach_speed + maxf(vy, 0.0) * feel.breach_carry
+			breaching = true
+			buffer = 0
+			ev_breach = true
+		elif stroke == 0:
+			vy = minf(maxf(vy, 0.0) + feel.swim_stroke, feel.swim_stroke * 1.8)
+			stroke = Sim.steps(feel.swim_stroke_time)
+			buffer = 0
+			ev_stroke = true
+
+
 func _jump() -> void:
 	vy = _jump_v
 	mode = Mode.AIR
@@ -530,7 +602,21 @@ func _move_air() -> void:
 	_sweep_x(vx * Sim.DT, false)
 	var g := _g_up if vy > 0.0 else _g_down
 	var new_vy := vy - g * Sim.DT
-	var lift := _vent_lift()
+	var swimming := _swimming()
+	var lift := 0.0 if swimming else _vent_lift()
+	if swimming:
+		# Water: it pushes up below the float line and lets you sink to it from
+		# above, S pulls you down, and it takes speed away, faster the faster
+		# you go, so a fall is stopped within a body's length or two.
+		var deep := clampf((wet - feel.float_line) / (1.0 - feel.float_line), -1.0, 1.0)
+		var push := feel.buoyancy * deep
+		if (prev_input & Sim.IN_DOWN) != 0:
+			push -= feel.swim_dive
+		new_vy = vy + push * Sim.DT
+		new_vy -= new_vy * minf((feel.water_damp + feel.water_drag * absf(new_vy)) * Sim.DT, 1.0)
+		var flow_y := world.waters[water * SimWorld.WATER_STRIDE + 5]
+		if flow_y != 0.0:
+			new_vy += (flow_y - new_vy) * minf(feel.water_damp * Sim.DT, 1.0)
 	if lift > 0.0:
 		# Warm air: it slows a fall and carries you up, but never faster than
 		# its cap, and it never takes speed away from a jump already rising.
@@ -544,9 +630,12 @@ func _move_air() -> void:
 		_rise(dy)
 	elif dy < 0.0:
 		if _fall(dy):
-			ground_box = _hit_box
-			_land(GROUND_BOX, impact)
-			return
+			if swimming and wet >= feel.float_line + 0.04:
+				vy = 0.0   # the bottom of deep water: you rest on it, you do not stand
+			else:
+				ground_box = _hit_box
+				_land(GROUND_BOX, impact)
+				return
 	# Sloped floors.
 	for r in world.ramp_count():
 		var s := world.ramp_support(r, x, _hw)
@@ -555,6 +644,9 @@ func _move_air() -> void:
 			var ty := world.ramp_info[r * 3 + 2]
 			var into := -vx * ty + vy * tx   # speed along the surface normal; negative = into the slope
 			y = s
+			if swimming and wet >= feel.float_line + 0.04:
+				vy = maxf(vy, 0.0)   # a slope under deep water: it carries you up it, you do not stand yet
+				continue
 			if into < 0.0:
 				var steep := absf(world.ramp_info[r * 3]) > feel.max_walk_slope
 				if steep or (prev_input & Sim.IN_DOWN) != 0:
@@ -573,7 +665,7 @@ func _land(kind: int, speed: float) -> void:
 	ev_landed = true
 	ev_land_speed = speed
 	bounces = 0
-	var soft := ground_box >= 0 and world.mat(ground_box, SimWorld.M_SOFT) > 0.0
+	var soft := (ground_box >= 0 and world.mat(ground_box, SimWorld.M_SOFT) > 0.0) or wet > 0.3
 	if speed >= feel.stagger_speed:
 		if soft or down_ago <= Sim.steps(feel.soft_land_window):
 			ev_soft_landed = true
@@ -1043,6 +1135,10 @@ func copy_from(other: PlayerSim) -> void:
 	wall_side = other.wall_side
 	wall_ago = other.wall_ago
 	kick_lock = other.kick_lock
+	wet = other.wet
+	water = other.water
+	stroke = other.stroke
+	breaching = other.breaching
 	gone = other.gone.duplicate()
 	crumble_left = other.crumble_left.duplicate()
 	regrow_left = other.regrow_left.duplicate()
@@ -1120,6 +1216,7 @@ func snapshot() -> PackedFloat64Array:
 		bucket, hook, rope, regrab, last_hook,
 		ground_box, bounces, fall_top, stagger, down_ago, swing_dir, swing_top,
 		kick_side, wall_side, wall_ago, kick_lock,
+		stroke, 1.0 if breaching else 0.0,
 	])
 	for i in gone.size():
 		state.append(gone[i] + 2 * crumble_left[i] + 100000 * regrow_left[i])

@@ -45,6 +45,7 @@ class World:
         self.hooks = []
         self.vents = []
         self.movers = []         # rising and sinking columns (D-053)
+        self.waters = []         # real water: {"at": [x0, surface], "w", "depth", "flow"} (D-059)
         self.beacons = []
         self.signs = []
         self.props = []          # visual dressing the game draws: {"type", "at", ...}
@@ -139,6 +140,19 @@ class World:
             self._open["boxes"].append(["hook", r(x), r(y), r(radius), r(chain)])
         return h
 
+    def water(self, x0, bottom, x1, surface, flow=(0.0, 0.0), shape=None, fall=None):
+        """Real water you can fall into and swim in: the rectangle the simulation
+        reads, and the picture of it. `shape`: the basin's outline in metres when
+        it is not a plain rectangle (a sloping bank). `fall`: x where a stream lands."""
+        self.waters.append({"at": [r(x0), r(surface)], "w": r(x1 - x0), "depth": r(surface - bottom),
+                            "flow": [r(flow[0]), r(flow[1])]})
+        shape = shape or [(x0, surface), (x1, surface), (x1, bottom), (x0, bottom)]
+        extra = {"w": r(x1 - x0), "depth": r(surface - bottom), "shape": [[r(px), r(py)] for px, py in shape],
+                 "flow": [r(flow[0]), r(flow[1])]}
+        if fall is not None:
+            extra["fall"] = r(fall)
+        self.prop("water", x0, surface, **extra)
+
     def sign(self, x, y, key):
         self.signs.append({"at": [r(x), r(y)], "key": key})
 
@@ -200,7 +214,7 @@ class World:
             c = min(max(int(y // CHUNK), 0), n - 1)
             if c not in chunks:
                 chunks[c] = {"y0": c * CHUNK, "y1": (c + 1) * CHUNK, "biome": biome_of(c * CHUNK),
-                             "boxes": [], "movers": [], "ramps": [], "hooks": [], "veins": [], "vents": [], "beacons": [], "signs": [], "props": []}
+                             "boxes": [], "movers": [], "ramps": [], "hooks": [], "veins": [], "vents": [], "beacons": [], "signs": [], "props": [], "waters": []}
             return chunks[c]
 
         for c in range(n):
@@ -221,7 +235,7 @@ class World:
         for m in self.movers:
             chunk(m["box"][3])["movers"].append(m)     # drawn with the chunk its top is in
         for key, items in (("veins", self.veins), ("hooks", self.hooks), ("vents", self.vents), ("beacons", self.beacons),
-                           ("signs", self.signs), ("props", self.props)):
+                           ("signs", self.signs), ("props", self.props), ("waters", self.waters)):
             for it in items:
                 chunk(it["at"][1])[key].append(it)
         for c in range(n):

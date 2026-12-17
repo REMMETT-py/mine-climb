@@ -28,6 +28,7 @@ const EPS: float = 1e-9
 const VEIN_STRIDE: int = 5
 const HOOK_STRIDE: int = 4
 const VENT_STRIDE: int = 9
+const WATER_STRIDE: int = 6   # x0, bottom, x1, surface, flow x, flow y
 const MOVER_STRIDE: int = 7
 const MAT_STRIDE: int = 10
 # Offsets into a material record.
@@ -54,6 +55,7 @@ var ramp_mat := PackedInt32Array()     # per ramp: material index (glass slopes 
 var veins := PackedFloat64Array()
 var hooks := PackedFloat64Array()
 var vents := PackedFloat64Array()
+var waters := PackedFloat64Array()   # real water (final brief §6.2): bodies you fall into and swim in
 var movers := PackedFloat64Array()
 var mover_of := PackedInt32Array()    # per box: its mover, or -1
 var movers_step: int = 0              # the step the movers were last placed for
@@ -212,6 +214,35 @@ func add_vent_entry(v: Dictionary) -> void:
 	var w := float(v.get("w", 1.2))
 	add_vent(float(at[0]) - w * 0.5, float(at[0]) + w * 0.5, float(at[1]), float(at[1]) + float(v.get("h", 4.0)),
 		float(v.get("lift", 46.0)), float(v.get("cap", 3.0)), int(v.get("period", 0)), int(v.get("on", 0)), int(v.get("phase", 0)))
+
+
+## A body of water from x0 to x1, its bottom at y0 and its surface at y1,
+## with an optional steady current (metres a second).
+func add_water(x0: float, y0: float, x1: float, y1: float, flow_x := 0.0, flow_y := 0.0) -> void:
+	assert(x1 > x0 and y1 > y0, "water needs positive size")
+	waters.append_array(PackedFloat64Array([x0, y0, x1, y1, flow_x, flow_y]))
+
+
+## The water entry format of world chunks (docs/DATA-FORMATS.md): "at" is the
+## left end of the surface, "w" the width, "depth" how far down it goes.
+func add_water_entry(v: Dictionary) -> void:
+	var at: Array = v["at"]
+	var flow: Array = v.get("flow", [0.0, 0.0])
+	add_water(float(at[0]), float(at[1]) - float(v["depth"]), float(at[0]) + float(v["w"]), float(at[1]), float(flow[0]), float(flow[1]))
+
+
+func water_count() -> int:
+	return waters.size() / WATER_STRIDE
+
+
+## The water a body with its feet at (px, py) and h tall stands or floats in, or -1.
+func water_at(px: float, py: float, h: float) -> int:
+	var i := 0
+	while i < waters.size():
+		if px >= waters[i] and px <= waters[i + 2] and py < waters[i + 3] and py + h > waters[i + 1]:
+			return i / WATER_STRIDE
+		i += WATER_STRIDE
+	return -1
 
 
 func hook_count() -> int:
@@ -375,6 +406,8 @@ static func from_dict(data: Dictionary) -> SimWorld:
 		world.add_vein(float(v["at"][0]), float(v["at"][1]), float(v.get("r", 0.35)), int(v.get("hits", 2)), int(v.get("value", 1)))
 	for v: Dictionary in data.get("vents", []):
 		world.add_vent_entry(v)
+	for v: Dictionary in data.get("waters", []):
+		world.add_water_entry(v)
 	for m: Dictionary in data.get("movers", []):
 		world.add_mover_entry(m)
 	return world

@@ -65,7 +65,7 @@ Full biomes with blending, checkpoints, recall, 50+ obstacles each, day and nigh
 
 5: biomes 4 to 5. 6: biomes 6 to 8. 7: biomes 9 to 11. 8: biomes 12 to 14. 9: biomes 15 to 18 and the Rim ending.
 
-**Status (17 Dec 2026):** Biome 4 (Mossbed Hollows) built in 0.6.0: 67 obstacles, wall kicks off moss, wet rock, scrape on moss, long chains and ropes bitten anywhere, release timing, the Moss pylon at the entrance, eight new scenes, new sounds; one replay climbs biomes 1 to 4 (262 obstacles). Biome 5 is next. Still open for biome 4: codex entries, music, day and night.
+**Status (17 Dec 2026):** Biome 4 (Mossbed Hollows) built in 0.6.0: 67 obstacles, wall kicks off moss, wet rock, scrape on moss, long chains and ropes bitten anywhere, release timing, the Moss pylon at the entrance, eight new scenes, new sounds; one replay climbs biomes 1 to 4 (262 obstacles). Biome 5 is next. Still open for biome 4: codex entries, music, day and night. Build 0.6.1 (same day): real water in the simulation and the rebuilt start (final brief section 6, items 2 and 3).
 
 **Each ends with:** validators and replays passing, the difficulty chart updated, a build, and a playtest checkpoint with Ruben.
 

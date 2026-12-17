@@ -235,7 +235,7 @@ func _play_intro() -> void:
 	_lamp.visible = false
 	_hud_height.visible = false
 	_hud_keys.visible = false
-	var spots := {"helmet": map.spawn.x + 4.4, "boots": map.spawn.x + 6.0, "pick": map.spawn.x + 7.6}
+	var spots := {"helmet": map.spawn.x + 2.4, "boots": map.spawn.x + 3.6, "pick": map.spawn.x + 4.8}
 	var gear := {}
 	for kind: String in spots:
 		gear[kind] = _gear_item(kind, float(spots[kind]))
@@ -260,6 +260,9 @@ func _play_intro() -> void:
 		_cut_air = true
 		var slide := func(u: float) -> void:
 			var at := start.lerp(lip, u * u) + normal * 0.18
+			# Out of the dark of the mouth: unseen, then a shape, then him.
+			var seen := smoothstep(lip.x - 3.4, lip.x - 0.4, at.x)
+			_miner.modulate = Color(seen, seen, seen)
 			_miner_drop = Vector2(Units.m(at.x - sim.x), -Units.m(at.y - sim.y))
 		var down_t := create_tween()
 		down_t.tween_method(slide, 0.0, 1.0, 2.9)
@@ -273,19 +276,34 @@ func _play_intro() -> void:
 		off.parallel().tween_property(_miner, "rotation", -PI * 0.5, 0.55)
 		await off.finished
 	_cut_air = false
+	_miner.modulate = Color.WHITE
 	_miner.rotation = -PI * 0.5
 	Sfx.play("splash")
 	_rig.kick(16.0)
 	_splash(_miner.position)
+	# Under for a moment, then up: the pool carries him, on his back, to the shallows.
+	var drift_t: Tween = null
+	if chute.has("shore"):
+		var from := Vector2(chute["land"][0], chute["land"][1])
+		var shore := Vector2(chute["shore"][0], chute["shore"][1])
+		var drift := func(u: float) -> void:
+			var k := u * u * (3.0 - 2.0 * u)
+			var under := 0.5 * sin(PI * clampf(u / 0.14, 0.0, 1.0))
+			var at := Vector2(lerpf(from.x, shore.x, k), shore.y - 0.05 - under + 0.035 * sin(u * 30.0))
+			_miner_drop = Vector2(Units.m(at.x - sim.x), -Units.m(at.y - sim.y))
+		drift_t = create_tween()
+		drift_t.tween_method(drift, 0.0, 1.0, 5.5)
 	await get_tree().create_timer(1.3).timeout
 	await _heartbeat()
+	if drift_t != null and drift_t.is_running():
+		await drift_t.finished
 	# Up, slowly: the body turns about its middle from here on.
 	_cut_spin = true
 	_miner_drop -= Vector2(0, -64) - Vector2(0, -64).rotated(_miner.rotation)
 	_dizzy = 1.0
 	var up := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	up.tween_property(_miner, "rotation", -0.7, 1.3)
-	up.parallel().tween_property(self, "_miner_drop", Vector2.ZERO, 1.3)
+	up.tween_property(_miner, "rotation", -0.7, 1.9)
+	up.parallel().tween_property(self, "_miner_drop", Vector2.ZERO, 1.9)
 	up.tween_interval(0.7)
 	up.tween_property(_miner, "rotation", 0.0, 1.1)
 	await up.finished
@@ -347,17 +365,24 @@ func _take_gear(kind: String, item: Node2D) -> void:
 
 
 ## Water thrown up where the miner hits the pool (render only).
-func _splash(at: Vector2) -> void:
+## The surface of the water the miner is in (metres), or their feet if dry.
+func _water_surface() -> float:
+	if sim.water < 0:
+		return sim.y
+	return sim.world.waters[sim.water * SimWorld.WATER_STRIDE + 3]
+
+
+func _splash(at: Vector2, power := 1.0) -> void:
 	var drops := CPUParticles2D.new()
 	drops.one_shot = true
 	drops.explosiveness = 0.95
-	drops.amount = 46
+	drops.amount = int(10.0 + 36.0 * power)
 	drops.lifetime = 0.9
 	drops.direction = Vector2.UP
 	drops.spread = 55.0
 	drops.gravity = Vector2(0, 900)
-	drops.initial_velocity_min = 220.0
-	drops.initial_velocity_max = 560.0
+	drops.initial_velocity_min = 220.0 * (0.5 + 0.5 * power)
+	drops.initial_velocity_max = 560.0 * (0.4 + 0.6 * power)
 	drops.scale_amount_min = 2.5
 	drops.scale_amount_max = 6.0
 	drops.color = Color(0.62, 0.8, 0.9, 0.8)
@@ -764,6 +789,18 @@ func _process(delta: float) -> void:
 				_sparks.restart()
 				if sim.step_count % 18 == 0:
 					Sfx.play("rustle", 0.55)
+			if sim.ev_splash:
+				# Into water: the harder you hit it, the bigger and deeper the splash.
+				var hard := clampf(sim.ev_splash_speed / 16.0, 0.2, 1.0)
+				Sfx.play("splash", 0.3 + 0.6 * hard, 1.3 - 0.3 * hard)
+				_splash(_to_screen(sim.x, _water_surface()), hard)
+				if hard > 0.6:
+					_rig.kick(sim.ev_splash_speed * 0.4)
+			if sim.ev_breach:
+				Sfx.play("splash", 0.35, 1.5)
+				_splash(_to_screen(sim.x, _water_surface()), 0.35)
+			if sim.ev_stroke:
+				Sfx.play("stroke", 0.5, 0.95 + 0.1 * float(sim.step_count % 3))
 			if sim.ev_wall_kick:
 				Sfx.play("kick", 0.75)
 				_dust.position = _to_screen(sim.x + sim.feel.half_width * float(sim.kick_side), sim.y + 0.8)
@@ -805,6 +842,7 @@ func _draw_frame(delta: float) -> void:
 		_miner.position += Vector2(0, -64) - Vector2(0, -64).rotated(_miner.rotation)
 	_miner.facing = sim.facing
 	_miner.mode = PlayerSim.Mode.AIR if _cut_air else sim.mode
+	_miner.swim = sim.wet if sim._swimming() and not _locked else 0.0
 	_miner.speed_x = sim.vx if _cut_walk == 0.0 else _cut_walk
 	_miner.speed_y = -9.0 if _cut_air else sim.vy
 	_miner.slope = sim.ground_slope()
@@ -1438,6 +1476,9 @@ func _build_prop(back: Node, front: Node, i: int, origin: float) -> void:
 func _update_reflections(delta: float, walked: float) -> void:
 	for i: int in _props:
 		var view: PropView = _props[i]
+		if view.kind == "water":
+			view.watch = view.to_local(_miner.global_position) if sim.wet > 0.05 else Vector2.INF
+			continue
 		if view.kind != "mirror" or view.mirror.is_empty():
 			continue
 		var plane: Node2D = view.mirror["plane"]
@@ -1827,7 +1868,8 @@ func _build_camera() -> void:
 	# The real world has a thick wall behind the landing: show it, so nothing blocks you unseen.
 	var left := bounds.position.x - (4.0 if game_mode else 1.5)
 	var right := bounds.end.x + (-1.5 if game_mode else 1.5)
-	_rig.set_bounds(Rect2(left, bounds.position.y - 1.4, right - left, bounds.size.y + 2.9))
+	# The pool you land in lies a little under the first floor: show its bottom.
+	_rig.set_bounds(Rect2(left, bounds.position.y - 2.7, right - left, bounds.size.y + 4.2))
 	add_child(_camera)
 	_camera.make_current()
 

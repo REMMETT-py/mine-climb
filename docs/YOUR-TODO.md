@@ -4,6 +4,12 @@ Only things that need you. Everything else I do myself. Newest needs first. When
 
 ## Right now
 
+### 0. Play build 0.6.1: the new start and the water (10 minutes)
+1. Download the zip from the thread (or from the GitHub Release page). Open it and double-click `MineClimb-0.6.1.exe`.
+2. Click **New game** and watch the arrival: you slide out of the dark with the water, fall into the pool and wake in the shallows.
+3. When you can move, walk back into the pool. Swim with **A / D** (Q / D on AZERTY), dive with **S**, kick up with **Space**, and press **Space** at the surface to jump out.
+4. Tell me: does the start look natural now? Does swimming feel good, too slow, too floaty? Is the jump out of the water fair?
+
 ### 1. Play build 0.6.0, level 4 (30 minutes)
 1. Download the zip from the thread. Open it and double-click `MineClimb-0.6.0.exe`. If a blue box says **Windows protected your PC**, click **More info**, then **Run anyway**.
 2. Click **Continue**. To get to level 4 fast, hold **Right Shift** and fly up to about 595 m.
