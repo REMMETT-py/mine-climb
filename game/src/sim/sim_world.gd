@@ -29,7 +29,7 @@ const VEIN_STRIDE: int = 5
 const HOOK_STRIDE: int = 4
 const VENT_STRIDE: int = 9
 const MOVER_STRIDE: int = 7
-const MAT_STRIDE: int = 9
+const MAT_STRIDE: int = 10
 # Offsets into a material record.
 const M_GRIP: int = 0
 const M_SLIP: int = 1
@@ -40,6 +40,7 @@ const M_SCRAPE: int = 5
 const M_CRUMBLE: int = 6
 const M_REGROW: int = 7
 const M_HITS: int = 8
+const M_KICK: int = 9
 const MATERIALS_PATH := "res://data/materials.json"
 
 static var _table := PackedFloat64Array()
@@ -83,6 +84,7 @@ static func materials() -> PackedFloat64Array:
 				1.0 if m.get("scrape", false) else 0.0,
 				float(m.get("crumble", 0.0)), float(m.get("regrow", 0.0)),
 				float(m.get("hits", 0)),
+				1.0 if m.get("kick", false) else 0.0,
 			]))
 	return _table
 

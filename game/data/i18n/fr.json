@@ -128,5 +128,9 @@
   "B03_SIGN_SLIDE": "Glisse, puis monte les marches",
   "B03_SIGN_RING": "Tiens [{pick}] sur l'anneau",
   "HINT_RECALL_FIRST": "Maintiens [{recall}] pour revenir ici",
-  "HINT_RECALL_STUCK": "Coincé ? Maintiens [{recall}]"
+  "HINT_RECALL_STUCK": "Coincé ? Maintiens [{recall}]",
+  "B04_SIGN_KICK": "[{jump}] contre la mousse : rebondis",
+  "B04_SIGN_SCRAPE": "Tiens [{pick}] sur la mousse pour freiner",
+  "B04_SIGN_ROPE": "[{pick}] n'importe où sur la corde",
+  "B04_SIGN_TIME": "Lâche à l'avant : haut"
 }

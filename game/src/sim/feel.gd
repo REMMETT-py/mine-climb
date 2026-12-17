@@ -102,6 +102,15 @@ func jump_cut_speed() -> float:
 @export var scrape_speed: float = 4.0         ## dragging the pickaxe on a soft wall slows a fall to this ...
 @export var scrape_decel: float = 100.0       ## ... shedding speed this fast (more than gravity). It never holds you: no climbing
 
+@export_group("Wall kick")
+## Moss walls (D-058): jump into one and press jump to kick off it, away and up.
+## There is no clinging, and the same wall never twice in a row: a single wall
+## is never climbed, only a chimney of two.
+@export var wall_kick_height: float = 1.55    ## how high a kick lifts you
+@export var wall_kick_speed: float = 5.2      ## how fast it throws you away from the wall
+@export var wall_kick_lock: float = 0.13      ## no steering for this long after a kick
+@export var wall_kick_grace: float = 0.08     ## a kick still counts this long after leaving the wall
+
 @export_group("Hook")
 ## The pickaxe hooks a ring or a chain by itself when the hands come within reach
 ## in the air: no click, no aiming (D-031). Hold S to fall past without grabbing.
@@ -118,3 +127,7 @@ func jump_cut_speed() -> float:
 @export var hook_fling_up_min: float = 6.5    ## upward speed when letting go at the back of the swing
 @export var hook_fling_up_max: float = 12.5   ## ... and at the front, high on the upswing (about a full jump)
 @export var hook_regrab_time: float = 0.2     ## after letting go, another hook can be caught this soon; the same one only after landing
+
+
+func wall_kick_speed_up() -> float:
+	return sqrt(2.0 * rise_gravity() * wall_kick_height)

@@ -85,6 +85,8 @@ func _init() -> void:
 					var ddy := float(value[1]) - (sim.y + sim.feel.shoulder_height)
 					done = sqrt(ddx * ddx + ddy * ddy) <= float(value[2])
 				"rope<=": done = sim.rope <= float(value)
+				"wall": done = sim.wall_side == int(value) and sim.wall_ago == 0    # touching a moss wall on that side
+				"dir": done = sim.mode == PlayerSim.Mode.HOOK and sim.swing_dir == int(value)   # the sway is going that way
 				"mode": done = PlayerSim.Mode.keys()[sim.mode] == str(value)
 				"vent_on": done = sim.world.vent_on(int(value), sim.step_count + 1)
 				"vent_off": done = not sim.world.vent_on(int(value), sim.step_count + 1)

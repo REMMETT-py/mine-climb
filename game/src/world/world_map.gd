@@ -11,6 +11,7 @@ var bounds := Rect2()                 # metres, x0/y0 = bottom left
 var spawn := Vector2.ZERO
 var finish: Array = []
 var biome := "hearth"
+var hook_kinds := {}                  # hook index -> "chain" or "rope" (absent: the usual ring)
 var chunks: Array[Dictionary] = []    # {y0, y1, boxes, movers, ramps, veins, hooks, beacons, signs} (index ranges)
 var beacons: Array[Dictionary] = []   # {at: Vector2, biome: String}
 var signs: Array[Dictionary] = []     # {at: Vector2, key: String}
@@ -75,6 +76,7 @@ func _add_chunk(data: Dictionary) -> void:
 	for r in data.get("ramps", []):
 		w.add_ramp(float(r[0]), float(r[1]), float(r[2]), float(r[3]), SimWorld.material_index(str(r[4])) if r.size() > 4 else 0)
 	for h: Dictionary in data.get("hooks", []):
+		hook_kinds[w.hook_count()] = str(h.get("kind", "ring"))
 		w.add_hook(float(h["at"][0]), float(h["at"][1]), float(h.get("r", 0.4)), float(h.get("chain", 1.5)))
 	for v: Dictionary in data.get("veins", []):
 		w.add_vein(float(v["at"][0]), float(v["at"][1]), float(v.get("r", 0.35)), int(v.get("hits", 2)), int(v.get("value", 1)))

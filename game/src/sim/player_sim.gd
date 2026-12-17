@@ -50,6 +50,10 @@ var rubble_left := PackedInt32Array()  # per box: strikes still needed to break 
 var ground_box: int = -1      # the box under the feet, for its material
 var bounces: int = 0          # ricochets in the current fall
 var fall_top: float = 0.0     # highest point since leaving the ground or a hook
+var kick_side: int = 0      # side of the wall last kicked off (-1 left, 1 right), 0 since the ground
+var wall_side: int = 0      # side of the moss wall touched most recently
+var wall_ago: int = 10000   # steps since that touch
+var kick_lock: int = 0      # steps of no steering left after a kick
 var stagger: int = 0          # steps of stagger left after a hard landing
 var down_ago: int = 10000     # steps since S was last pressed (soft landing)
 var gone := PackedByteArray()          # per box: 1 while crumbled away
@@ -78,6 +82,7 @@ var ev_ricochet: bool = false
 var ev_deflected: bool = false
 var ev_impact_speed: float = 0.0
 var ev_scrape: bool = false
+var ev_wall_kick: bool = false
 var ev_soft_landed: bool = false
 var ev_staggered: bool = false
 var ev_crumbled: int = -1            # box that just fell away
@@ -98,6 +103,9 @@ var _buffer_steps: int
 var _swing_steps: int
 var _impact_left: int
 var _regrab_steps: int
+var _kick_v: float
+var _kick_lock_steps: int
+var _kick_grace_steps: int
 var _hit_box: int = -1
 var _vent_cap: float = 0.0
 const SETTLE_M := 0.01                 # settle(): how far a floor may be off
@@ -120,6 +128,9 @@ func _init(p_feel: Feel, p_world: SimWorld) -> void:
 	_swing_steps = Sim.steps(feel.swing_time)
 	_impact_left = _swing_steps - int(round(_swing_steps * feel.swing_impact))
 	_regrab_steps = Sim.steps(feel.hook_regrab_time)
+	_kick_v = feel.wall_kick_speed_up()
+	_kick_lock_steps = Sim.steps(feel.wall_kick_lock)
+	_kick_grace_steps = Sim.steps(feel.wall_kick_grace)
 	reset_progress()
 	reset_world()
 
@@ -177,6 +188,10 @@ func place(px: float, py: float) -> void:
 	fall_top = py
 	stagger = 0
 	down_ago = 10000
+	kick_side = 0
+	wall_side = 0
+	wall_ago = 10000
+	kick_lock = 0
 
 
 ## Places the miner like place(), then sets it exactly on the floor under its
@@ -227,6 +242,7 @@ func step(input: int, aim_units: int = 0) -> void:
 	ev_ricochet = false
 	ev_deflected = false
 	ev_scrape = false
+	ev_wall_kick = false
 	ev_soft_landed = false
 	ev_staggered = false
 	ev_crumbled = -1
@@ -272,6 +288,8 @@ func step(input: int, aim_units: int = 0) -> void:
 			_step_hook()
 			fall_top = y
 			bounces = 0
+			kick_side = 0
+			wall_side = 0
 			return
 
 	var dir := 0
@@ -292,7 +310,10 @@ func step(input: int, aim_units: int = 0) -> void:
 		if buffer > 0 and stagger == 0:
 			_jump()
 	else:
-		_air_velocity(dir)
+		if kick_lock > 0:
+			kick_lock -= 1
+		else:
+			_air_velocity(dir)
 		if (input & Sim.IN_SWING) != 0 and vy < -feel.scrape_speed and _touching_scrape_wall():
 			# The pick drags along soft rock: it sheds speed, it never holds you up.
 			vy = Sim.approach(vy, -feel.scrape_speed, feel.scrape_decel * Sim.DT)
@@ -304,6 +325,8 @@ func step(input: int, aim_units: int = 0) -> void:
 				_jump()
 			else:
 				coyote -= 1
+		if buffer > 0 and wall_side != 0 and wall_side != kick_side and wall_ago <= _kick_grace_steps:
+			_wall_kick()
 
 	if can_cut_jump:
 		if vy <= 0.0:
@@ -323,9 +346,19 @@ func step(input: int, aim_units: int = 0) -> void:
 		_try_hook()
 	if mode == Mode.AIR:
 		fall_top = maxf(fall_top, y)
+		var side := _kick_wall_side()
+		if side != 0:
+			wall_side = side
+			wall_ago = 0
+		elif wall_ago < 10000:
+			wall_ago += 1
 	else:
 		fall_top = y
 		bounces = 0
+		kick_side = 0
+		wall_side = 0
+		wall_ago = 10000
+		kick_lock = 0
 
 
 # ---------------------------------------------------------------- velocity
@@ -631,6 +664,40 @@ func _wall_hit(b: int) -> void:
 	vx = -vx * e
 	bounces += 1
 	ev_ricochet = true
+
+
+## Kicking off a moss wall: away from it and up. Never the same wall twice in
+## a row, so only a chimney of two walls can be climbed this way (D-029, D-058).
+func _wall_kick() -> void:
+	vy = _kick_v
+	vx = -wall_side * feel.wall_kick_speed
+	facing = -wall_side
+	kick_side = wall_side
+	kick_lock = _kick_lock_steps
+	wall_ago = 10000
+	buffer = 0
+	coyote = 0
+	can_cut_jump = false
+	fall_top = y
+	ev_wall_kick = true
+
+
+## Which side a kickable wall touches the miner's body on, at the middle of
+## the body: -1 left, 1 right, 0 none.
+func _kick_wall_side() -> int:
+	var mid0 := y + _h * 0.3
+	var mid1 := y + _h * 0.7
+	for b in _near:
+		var i := b << 2
+		if world.off[b] != 0 or world.mat(b, SimWorld.M_KICK) <= 0.0:
+			continue
+		if world.boxes[i + 1] >= mid1 or world.boxes[i + 3] <= mid0:
+			continue
+		if absf(world.boxes[i] - (x + _hw)) < 0.04:
+			return 1
+		if absf(world.boxes[i + 2] - (x - _hw)) < 0.04:
+			return -1
+	return 0
 
 
 func _touching_scrape_wall() -> bool:
@@ -972,6 +1039,10 @@ func copy_from(other: PlayerSim) -> void:
 	fall_top = other.fall_top
 	stagger = other.stagger
 	down_ago = other.down_ago
+	kick_side = other.kick_side
+	wall_side = other.wall_side
+	wall_ago = other.wall_ago
+	kick_lock = other.kick_lock
 	gone = other.gone.duplicate()
 	crumble_left = other.crumble_left.duplicate()
 	regrow_left = other.regrow_left.duplicate()
@@ -1048,6 +1119,7 @@ func snapshot() -> PackedFloat64Array:
 		1.0 if can_cut_jump else 0.0, prev_input, aim, swing_left, swing_aim,
 		bucket, hook, rope, regrab, last_hook,
 		ground_box, bounces, fall_top, stagger, down_ago, swing_dir, swing_top,
+		kick_side, wall_side, wall_ago, kick_lock,
 	])
 	for i in gone.size():
 		state.append(gone[i] + 2 * crumble_left[i] + 100000 * regrow_left[i])

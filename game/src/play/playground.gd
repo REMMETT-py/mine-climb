@@ -802,6 +802,10 @@ func _draw_frame(delta: float) -> void:
 	var hooked := sim.mode == PlayerSim.Mode.HOOK
 	for i: int in _hooks:
 		_hooks[i].held = hooked and sim.hook == i
+	if hooked and _hooks.has(sim.hook):
+		var hv: HookView = _hooks[sim.hook]
+		hv.grip = Vector2(Units.m(x - sim.hook_x()), -Units.m(y + sim.feel.hook_grip_height - sim.hook_y()))
+		_rope_line.default_color = HookView.COL_ROPE if hv.kind == "rope" else Color(0.72, 0.7, 0.76)
 	_rope_line.visible = hooked
 	if hooked and not _hint.visible:
 		# A new catch: no dots until its own path is worked out.
@@ -1645,7 +1649,7 @@ func _build_hook(parent: Node, i: int, origin: float) -> void:
 	view.position = _local(hx, hy, origin)
 	view.z_index = 1
 	parent.add_child(view)
-	view.setup(world.hooks[o + 2], world.hooks[o + 3], mount)
+	view.setup(world.hooks[o + 2], world.hooks[o + 3], mount, str(map.hook_kinds.get(i, "ring")) if map != null else "ring")
 	_hooks[i] = view
 
 

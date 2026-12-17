@@ -6,6 +6,7 @@ extends GutTest
 
 const WORLD := "res://data/world/index.json"
 const ROUTE := "res://data/replays/world_route"
+const BUILT := 4    # biomes built so far, bottom up
 
 var map: WorldMap
 
@@ -44,12 +45,12 @@ func test_the_built_biomes_match_the_plan() -> void:
 	# The plan sets each built biome's height and its least number of obstacles (5 km, D-057).
 	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/biomes.json"))
 	var biomes: Array = plan["biomes"]
-	for i in 3:
+	for i in BUILT:
 		var bid := "B%02d" % (i + 1)
 		assert_gte(int(per.get(bid, 0)), int(biomes[i]["obstacles_target"]), "%s has at least the obstacles the plan asks for" % bid)
-	var top := float(biomes[2]["y1_m"])
-	assert_between(float(map.finish[1]), top - 2.0, top + 2.0, "the climb ends where biome 4 begins")
-	assert_eq(map.beacons.size(), 3, "one checkpoint pylon per biome")
+	var top := float(biomes[BUILT - 1]["y1_m"])
+	assert_between(float(map.finish[1]), top - 2.0, top + 2.0, "the climb ends where the next biome begins")
+	assert_eq(map.beacons.size(), BUILT, "one checkpoint pylon per biome")
 	assert_eq(str(map.beacons[0]["biome"]), "hearth", "the first pylon stands in The Hearth")
 	assert_eq(str(map.beacons[1]["biome"]), "cinder", "the second in the Cinder Terraces")
 	# Each pylon stands at the entrance of its biome (Ruben, D-055).

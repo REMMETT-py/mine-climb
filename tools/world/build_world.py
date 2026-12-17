@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hearth  # noqa: E402
 import cinder  # noqa: E402
 import colonnade  # noqa: E402
+import mossbed  # noqa: E402
 
 OUT = ROOT / "game" / "data" / "world"
 COMMANDS = ROOT / "tools" / "dev" / "world.commands.json"
@@ -126,9 +127,13 @@ class World:
             self._open["boxes"].append(["mover", r(x0), r(y0), r(x1), r(y1), r(rise), int(period), int(hold)])
         return len(self.movers) - 1
 
-    def hook(self, x, y, radius=0.4, chain=1.5):
-        """A red ring at (x, y) on a chain hanging `chain` below it."""
+    def hook(self, x, y, radius=0.4, chain=1.5, kind="ring"):
+        """A red ring at (x, y) on a chain hanging `chain` below it. kind "chain"
+        is a long chain and "rope" an old hemp rope: the pickaxe bites anywhere
+        on them, and where it bites sets the swing (D-058). Same red ring on top."""
         h = {"at": [r(x), r(y)], "r": r(radius), "chain": r(chain)}
+        if kind != "ring":
+            h["kind"] = kind
         self.hooks.append(h)
         if self._open is not None:
             self._open["boxes"].append(["hook", r(x), r(y), r(radius), r(chain)])
@@ -281,6 +286,7 @@ def build_all(world: World) -> float:
     t, keep = hearth.build(world)
     keep += cinder.build(world, t)
     keep += colonnade.build(world, t)
+    keep += mossbed.build(world, t)
     t.finish(keep=keep)
     world.width = t.x
     return max(c.get("top", c["f"]) for c in t.cols) + 24.0
