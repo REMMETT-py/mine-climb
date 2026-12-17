@@ -166,7 +166,7 @@ def build():
             meaning=src["meaning"], mood=src["mood"], look=src["look"], story=src["story"],
             signature=src["signature"],
             materials=[dict(name=n, behaviour=b) for n, b in src["materials"]],
-            palette=src["palette"], lighting=src["lighting"], sky=src["sky"],
+            palette=src["palette"], grade_en=src["grade_en"], grade_fr=src["grade_fr"], lighting=src["lighting"], sky=src["sky"],
             weather=src["weather"], weather_note=src["weather_note"],
             particles=src["particles"], life=src["life"], animation=src["animation"],
             dressing=src["dressing"], postfx=src["postfx"], ambience=src["ambience"], music=src["music"],
@@ -243,7 +243,8 @@ def md_biomes(world, plan):
               f"*Title card:* **{_roman(b['index'])}. {b['name_en']}: {b['title_card_en']}** / **{_roman(b['index'])}. {b['name_fr']} : {b['title_card_fr']}**", "",
               f"- **Height:** {b['y0_m']:.0f} m to {b['y1_m']:.0f} m ({b['height_m']} m). **Time target:** {b['time_target_min']} min. "
               f"**Obstacles:** {b['obstacles_target']}. **Segments:** {b['first_segment']} to {b['last_segment']}.",
-              f"- **Meaning:** {b['meaning']}", f"- **Mood:** {b['mood']}", f"- **Look:** {b['look']}",
+              f"- **Meaning:** {b['meaning']}", f"- **Mood:** {b['mood']}",
+              f"- **Colour grade:** {b['grade_en']} ({b['grade_fr']}).", f"- **Look:** {b['look']}",
               f"- **Story layer:** {b['story']}", f"- **Signature mechanics:** {b['signature']}",
               "- **New materials:** " + "; ".join(f"*{m['name']}* ({m['behaviour']})" for m in b["materials"]) + ".",
               f"- **Fall cost:** at most {b['fall_cost_max_m']} m from a normal mistake" + (f"; one marked big drop of up to {b['big_drop_max_m']} m." if b["big_drop_max_m"] else "; no big drops."),

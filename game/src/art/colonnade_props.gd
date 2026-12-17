@@ -7,11 +7,11 @@ extends RefCounted
 ## first moss. Visual only. Fixed seeds everywhere. Slate blue, one cold light.
 
 const M := Units.PX_PER_M
-const FACE := Color(0.105, 0.135, 0.185)        # a column's lit face, far back
-const SIDE := Color(0.06, 0.078, 0.11)          # its shaded side
-const EDGE := Color(0.66, 0.77, 0.88)           # the cold light along an edge
-const MIST := Color(0.36, 0.46, 0.6)
-const LIGHT := Color(0.72, 0.82, 0.95)
+const FACE := Color(0.175, 0.14, 0.085)        # a column's lit face, far back
+const SIDE := Color(0.1, 0.078, 0.048)          # its shaded side
+const EDGE := Color(0.95, 0.84, 0.6)            # the warm light along an edge
+const MIST := Color(0.55, 0.45, 0.28)
+const LIGHT := Color(0.98, 0.86, 0.6)
 const MOSS := [Color(0.25, 0.4, 0.2), Color(0.36, 0.53, 0.26), Color(0.5, 0.66, 0.33), Color(0.66, 0.78, 0.42)]
 
 
@@ -99,7 +99,7 @@ static func colonnade_start(view: PropView, width_m: float) -> void:
 		x += cw + rng.randf_range(0.0, 0.1) * M
 	# Ash drifted against the first of them.
 	var drift := PackedVector2Array([Vector2(-1.0 * M, 0), Vector2(-1.0 * M, -1.6 * M), Vector2(w * 0.15, -1.1 * M), Vector2(w * 0.4, -0.3 * M), Vector2(w * 0.55, 0)])
-	_poly(view, drift, PackedColorArray([Color(0.2, 0.19, 0.2), Color(0.25, 0.24, 0.25), Color(0.2, 0.2, 0.22), Color(0.14, 0.16, 0.2), Color(0.12, 0.14, 0.18)]))
+	_poly(view, drift, PackedColorArray([Color(0.22, 0.19, 0.15), Color(0.27, 0.23, 0.18), Color(0.22, 0.19, 0.15), Color(0.17, 0.14, 0.1), Color(0.14, 0.12, 0.08)]))
 	_motes(view, w, 6.0 * M, 3103, 26, Color(EDGE, 0.35))
 
 
@@ -119,7 +119,7 @@ static func organ(view: PropView, width_m: float) -> void:
 			var ch := (lerpf(14.0, 7.0, absf(float(i) - mid) / maxf(mid, 1.0)) + rng.randf_range(-0.6, 0.6) + g * 2.0) * M
 			_column(view, gx + i * (cw + 2.0), cw, ch, rng, 0.25 + 0.1 * g)
 	# A low cold glow where the pipes meet the floor.
-	CinderProps._sprite_glow(view, view._glow_tex, Vector2(w * 0.5, -0.5 * M), Vector2(w * 1.1, 3.0 * M), Color(0.36, 0.56, 0.84, 0.1))
+	CinderProps._sprite_glow(view, view._glow_tex, Vector2(w * 0.5, -0.5 * M), Vector2(w * 1.1, 3.0 * M), Color(0.84, 0.62, 0.3, 0.1))
 	_motes(view, w, 10.0 * M, 3203, 30, Color(EDGE, 0.3))
 
 
@@ -159,8 +159,8 @@ static func tilt(view: PropView, entry: Dictionary) -> void:
 	var dir := end / maxf(length, 1.0)
 	var depth := 0.55 * M
 	var down := Vector2(0, depth)
-	var top := Color(0.36, 0.44, 0.56)
-	var deep := Color(0.1, 0.13, 0.18)
+	var top := Color(0.56, 0.46, 0.3)
+	var deep := Color(0.18, 0.14, 0.08)
 	_poly(view, PackedVector2Array([Vector2.ZERO, end, end + down, down]), PackedColorArray([top, top.darkened(0.15), deep, deep]))
 	_poly(view, PackedVector2Array([Vector2(0, 7), end + Vector2(0, 7), end + Vector2(0, 16), Vector2(0, 16)]), Color(0.0, 0.0, 0.0, 0.25))
 	var rng := RandomNumberGenerator.new()
@@ -185,7 +185,7 @@ static func hall(view: PropView, width_m: float) -> void:
 	rng.seed = 3701
 	var w := width_m * M
 	var far := Node2D.new()
-	far.modulate = Color(0.7, 0.75, 0.85)
+	far.modulate = Color(0.85, 0.76, 0.6)
 	view.add_child(far)
 	var x := -2.0 * M
 	while x < w + 2.0 * M:
@@ -223,9 +223,9 @@ static func dais(view: PropView, width_m: float) -> void:
 				var a := PI / 6.0 + k * PI / 3.0
 				pts.append(Vector2(x + cos(a) * r * 0.92, y + sin(a) * r * 0.62))
 			pts.append(pts[0])
-			_line(view, pts, Color(0.55, 0.74, 0.98, 0.22 * fade / (1.0 + row)), 1.6, true)
+			_line(view, pts, Color(0.98, 0.8, 0.48, 0.22 * fade / (1.0 + row)), 1.6, true)
 			x += r * 2.0
-	CinderProps._sprite_glow(view, view._glow_tex, Vector2(0, 0.2 * M), Vector2(w * 1.1, 1.0 * M), Color(0.4, 0.62, 0.95, 0.16))
+	CinderProps._sprite_glow(view, view._glow_tex, Vector2(0, 0.2 * M), Vector2(w * 1.1, 1.0 * M), Color(0.95, 0.7, 0.35, 0.16))
 
 
 # ------------------------------------------------------------------ rings
@@ -235,7 +235,7 @@ static func dais(view: PropView, width_m: float) -> void:
 static func first_ring(view: PropView, width_m: float) -> void:
 	var w := width_m * M
 	_light(view, 0.0, -24.0 * M, 4.0 * M, 0.35 * M, w * 0.28, 0.06)
-	CinderProps._sprite_glow(view, view._glow_tex, Vector2.ZERO, Vector2(3.2 * M, 3.2 * M), Color(0.75, 0.85, 1.0, 0.1))
+	CinderProps._sprite_glow(view, view._glow_tex, Vector2.ZERO, Vector2(3.2 * M, 3.2 * M), Color(1.0, 0.88, 0.66, 0.1))
 	var p := _motes(view, w * 0.4, 10.0 * M, 3901, 36, Color(LIGHT, 0.55))
 	p.position = Vector2(0.0, -3.0 * M)
 
@@ -275,7 +275,7 @@ static func launch_hall(view: PropView, entry: Dictionary) -> void:
 	rng.seed = 4201
 	var below := Node2D.new()
 	below.position = Vector2(0, 2.0 * M)
-	below.modulate = Color(0.75, 0.8, 0.9)
+	below.modulate = Color(0.9, 0.8, 0.64)
 	view.add_child(below)
 	var x := -4.0 * M
 	while x < w + 6.0 * M:
@@ -310,7 +310,7 @@ static func moss(view: PropView, width_m: float) -> void:
 	var seam := left.duplicate()
 	right.reverse()
 	seam.append_array(right)
-	_poly(view, seam, Color(0.015, 0.02, 0.03))
+	_poly(view, seam, Color(0.03, 0.02, 0.01))
 	right.reverse()
 	_line(view, right, Color(EDGE, 0.2), 1.4)
 	# A little warm light from somewhere above the crack.

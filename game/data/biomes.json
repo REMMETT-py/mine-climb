@@ -76,6 +76,8 @@
     "fog": "#5A1E14",
     "stone": "#E2552E"
    },
+   "grade_en": "red",
+   "grade_fr": "rouge",
    "lighting": "Low warm ambient from below, lamp dominant. Lava light breathes slowly (the cave's breath).",
    "sky": "Cave's breath: a slow geothermal glow pulse replaces the sun. Night only deepens the pulse.",
    "weather": [
@@ -129,7 +131,7 @@
    },
    "meaning": "Cooling. What the fire left behind. The first place where falling costs something.",
    "mood": "Calm, grey, a little melancholy. Soft and quiet underfoot.",
-   "look": "Terraces of packed ash and shelves of black obsidian. Muted greys with the last orange in the cracks. Obsidian mirrors the lamp.",
+   "look": "Terraces of packed ash and shelves of black obsidian. Warm ash greys washed in orange, the last fire in the cracks. Obsidian mirrors the lamp.",
    "story": "No one has ever stood here. The cave is still only geology.",
    "signature": "Crumbling ash ledges, small ember updrafts, edge landings, slope slides.",
    "materials": [
@@ -143,15 +145,17 @@
     }
    ],
    "palette": {
-    "far": "#18141A",
-    "mid": "#26202A",
-    "near": "#34303A",
-    "solid": "#4A454E",
-    "rim": "#D9B48A",
-    "glow": "#E8743A",
-    "fog": "#3A3038",
-    "stone": "#8E7CA6"
+    "far": "#1A1411",
+    "mid": "#29201B",
+    "near": "#3B2F27",
+    "solid": "#524238",
+    "rim": "#F2CAAF",
+    "glow": "#EB823C",
+    "fog": "#332820",
+    "stone": "#D98045"
    },
+   "grade_en": "orange",
+   "grade_fr": "orange",
    "lighting": "Cool grey ambient with warm accents in fissures. Lamp reflections on obsidian.",
    "sky": "Cave's breath, fainter. Night makes the fissure glow the main light.",
    "weather": [
@@ -206,7 +210,7 @@
    },
    "meaning": "Order and geometry. The world before life, exact and patient. The first hook: you are not only walking any more.",
    "mood": "Steady, clear, a little grand. The pleasure of precision.",
-   "look": "Hexagonal columns in ranks and stairs, like an organ or a ruined temple nobody built. Slate blues with bright edges.",
+   "look": "Hexagonal columns in ranks and stairs, like an organ or a ruined temple nobody built. Dark stone washed in gold and amber, bright warm edges.",
    "story": "Still no human trace, except the red rings. Someone bolted them here. Who?",
    "signature": "Precise stepping, stair rhythm, slow moving columns. Hook Wave 1: one huge safe ring, then the release.",
    "materials": [
@@ -220,15 +224,17 @@
     }
    ],
    "palette": {
-    "far": "#10141C",
-    "mid": "#1A2230",
-    "near": "#263244",
-    "solid": "#34425A",
-    "rim": "#A8C4E0",
-    "glow": "#5C8FD6",
-    "fog": "#1C2838",
-    "stone": "#5B7FA8"
+    "far": "#1E1B14",
+    "mid": "#2D291E",
+    "near": "#3F392A",
+    "solid": "#564F3C",
+    "rim": "#F2E1B1",
+    "glow": "#EBBE42",
+    "fog": "#363123",
+    "stone": "#D9B34A"
    },
+   "grade_en": "gold",
+   "grade_fr": "or",
    "lighting": "Cool ambient, hard-edged rim light, long shadows of columns from the lamp.",
    "sky": "Cave's breath, cold and slow. A single far shaft of light crosses the great hall by day.",
    "weather": [
@@ -301,15 +307,17 @@
     }
    ],
    "palette": {
-    "far": "#0E1A14",
-    "mid": "#16281C",
-    "near": "#203A28",
-    "solid": "#2E4A34",
-    "rim": "#B8E08A",
-    "glow": "#7FD46A",
-    "fog": "#1E3A2A",
-    "stone": "#2F8F4E"
+    "far": "#131A13",
+    "mid": "#1F291F",
+    "near": "#2C3B2C",
+    "solid": "#3F523F",
+    "rim": "#C1F2C1",
+    "glow": "#6CEB6C",
+    "fog": "#253325",
+    "stone": "#6DD96D"
    },
+   "grade_en": "green",
+   "grade_fr": "vert",
    "lighting": "Green-gold ambient, soft glow from moss, steam catching the lamp.",
    "sky": "Cave's breath, warm. By night the moss glow strengthens.",
    "weather": [
@@ -364,7 +372,7 @@
    },
    "meaning": "Wonder. Life that never needed the sun. Play.",
    "mood": "Warm, strange, delighted.",
-   "look": "Bioluminescent caps from thumb-sized to tower-sized, gills like vaulting, slow clouds of lit spores. Teal and soft violet.",
+   "look": "Bioluminescent caps from thumb-sized to tower-sized, gills like vaulting, slow clouds of lit spores. Turquoise, with soft violet in the spores.",
    "story": "Calloway's botanist pressed specimens here and wrote that she did not want to leave.",
    "signature": "Bounce caps, spore drift, momentum stacking. Hook Wave 3: rings that sway.",
    "materials": [
@@ -382,15 +390,17 @@
     }
    ],
    "palette": {
-    "far": "#0C1620",
-    "mid": "#122434",
-    "near": "#1A3444",
-    "solid": "#264658",
-    "rim": "#8EF0E0",
-    "glow": "#3FE0C8",
-    "fog": "#143040",
-    "stone": "#2FC7B8"
+    "far": "#121A18",
+    "mid": "#1C2926",
+    "near": "#293B37",
+    "solid": "#3B524D",
+    "rim": "#B6F2E6",
+    "glow": "#50EBCC",
+    "fog": "#223330",
+    "stone": "#56D9BF"
    },
+   "grade_en": "turquoise",
+   "grade_fr": "turquoise",
    "lighting": "Dark ambient lit almost entirely by the fungi themselves; the lamp warms what is near.",
    "sky": "Cave's breath. Night doubles the bioluminescence.",
    "weather": [
@@ -446,7 +456,7 @@
    },
    "meaning": "Slow time. Stone made by water over ages. Patience, and the first long way down.",
    "mood": "Still, resonant, unhurried.",
-   "look": "Pale limestone, stalactites and flowstone like frozen waterfalls, everything wet and bright in the lamp.",
+   "look": "Pale limestone in a cyan wash, stalactites and flowstone like frozen waterfalls, everything wet and bright in the lamp.",
    "story": "The 1913 lantern line still hangs across the great chamber. A journal page beneath the last lantern.",
    "signature": "Slick momentum, telegraphed drips, pick-catch, reading ricochet walls. Swing-to-swing transfers.",
    "materials": [
@@ -464,15 +474,17 @@
     }
    ],
    "palette": {
-    "far": "#1A1814",
-    "mid": "#2A2620",
-    "near": "#3C3830",
-    "solid": "#565044",
-    "rim": "#F0E2B8",
-    "glow": "#E8C26A",
-    "fog": "#2C2A24",
-    "stone": "#D9B84A"
+    "far": "#161E20",
+    "mid": "#212D2F",
+    "near": "#2D3E41",
+    "solid": "#405558",
+    "rim": "#B6EAF2",
+    "glow": "#50D6EB",
+    "fog": "#253538",
+    "stone": "#56C7D9"
    },
+   "grade_en": "cyan",
+   "grade_fr": "cyan",
    "lighting": "Neutral ambient with warm lamp highlights on every wet surface. Faint light threads.",
    "sky": "A faint tinted ambient follows the day; by night the wet stone holds only the lamp.",
    "weather": [
@@ -528,7 +540,7 @@
    },
    "meaning": "The old sea. Calm depth. Water as a friend: it catches you.",
    "mood": "Calm, weightless, blue. Never a death trap.",
-   "look": "Drowned arches and galleries, water clear enough to see the floor, reflections and caustics on every wall.",
+   "look": "Drowned arches and galleries in deep blue, water clear enough to see the floor, reflections and caustics on every wall.",
    "story": "A Calloway camp on a beach of pale sand, the meal still laid out. They went on from here, or back.",
    "signature": "Swimming and buoyancy, dive and breach, current riding. Hook Wave 4: underwater hooks, hooks in currents.",
    "materials": [
@@ -546,15 +558,17 @@
     }
    ],
    "palette": {
-    "far": "#081820",
-    "mid": "#0E2A34",
-    "near": "#164048",
-    "solid": "#235560",
-    "rim": "#A0E8E0",
-    "glow": "#4FC3C8",
-    "fog": "#0E3038",
-    "stone": "#3BAA8C"
+    "far": "#11141A",
+    "mid": "#1B2029",
+    "near": "#272E3B",
+    "solid": "#384252",
+    "rim": "#AFC7F2",
+    "glow": "#3C7CEB",
+    "fog": "#202733",
+    "stone": "#457BD9"
    },
+   "grade_en": "deep blue",
+   "grade_fr": "bleu profond",
    "lighting": "Blue-green ambient, caustics on walls and ceiling, lamp light scattering in the water.",
    "sky": "Faint shafts through ceiling holes: sun by day, moon by night, both visible in the water.",
    "weather": [
@@ -611,7 +625,7 @@
    },
    "meaning": "Beauty and resonance. Light and sound become things you can stand on.",
    "mood": "Luminous, delicate, musical.",
-   "look": "The inside of vast geodes. Refractive crystal, light beams crossing the dark, rose and violet with white points.",
+   "look": "The inside of vast geodes. Refractive crystal, light beams crossing the dark, indigo and violet with white points.",
    "story": "Heartglass grows thickest here. The first Kestrel rail appears at the top: someone came to mine this.",
    "signature": "Lamp-triggered platforms, resonance platforms, redirected light beams. Shatter hooks.",
    "materials": [
@@ -629,15 +643,17 @@
     }
    ],
    "palette": {
-    "far": "#140E22",
-    "mid": "#20163A",
-    "near": "#2E2050",
-    "solid": "#40306A",
-    "rim": "#F0C8FF",
-    "glow": "#C77DFF",
-    "fog": "#241848",
-    "stone": "#D98AD6"
+    "far": "#13121A",
+    "mid": "#1E1C29",
+    "near": "#2B293B",
+    "solid": "#3D3B52",
+    "rim": "#BCB6F2",
+    "glow": "#5F50EB",
+    "fog": "#242233",
+    "stone": "#6356D9"
    },
+   "grade_en": "indigo",
+   "grade_fr": "indigo",
    "lighting": "Dark ambient crossed by coloured beams; crystals cast coloured light; the lamp refracts.",
    "sky": "Shafts from cracks above feed the beams: golden by day, silver by night, never required for a puzzle.",
    "weather": [
@@ -692,7 +708,7 @@
    },
    "meaning": "Humans were here before. Ambition, labour, and leaving in a hurry. The heart of the story.",
    "mood": "Weary, intimate, haunted without horror.",
-   "look": "Ruined scaffolds, rails, ore carts, winches, lanterns, bunk rooms. Warm amber on old wood and rust.",
+   "look": "Ruined scaffolds, rails, ore carts, winches, lanterns, bunk rooms. Old wood and rust under a violet gloom, small warm lanterns.",
    "story": "Station Kestrel, 1974. Tapes, a mess room, a sealed level. And the file that links then to now: the cables.",
    "signature": "Collapsing timber, winches and counterweights, cart riding. Crumbling hooks.",
    "materials": [
@@ -710,15 +726,17 @@
     }
    ],
    "palette": {
-    "far": "#16120E",
-    "mid": "#241C14",
-    "near": "#36281C",
-    "solid": "#4E3A28",
-    "rim": "#F2C078",
-    "glow": "#F0A040",
-    "fog": "#2A2018",
-    "stone": "#E8A23C"
+    "far": "#17121A",
+    "mid": "#241D29",
+    "near": "#342A3B",
+    "solid": "#493C52",
+    "rim": "#DCBAF2",
+    "glow": "#B058EB",
+    "fog": "#2D2333",
+    "stone": "#A75DD9"
    },
+   "grade_en": "violet",
+   "grade_fr": "violet",
    "lighting": "Pools of lantern amber in deep brown dark. Dust in every beam.",
    "sky": "Faint shafts down the old hoist shaft. Night leaves only the lanterns you light.",
    "weather": [
@@ -774,7 +792,7 @@
    },
    "meaning": "Machines and rhythm. What people build outlasts why they built it.",
    "mood": "Driving, hypnotic, strangely cheerful.",
-   "look": "Gears as big as houses, pistons, belts, steam. Kestrel's ore plant, still running on geothermal steam with nobody to stop it.",
+   "look": "Gears as big as houses, pistons, belts, steam. Kestrel's ore plant, still running on geothermal steam with nobody to stop it, lit magenta.",
    "story": "The plant was built to process heartglass. The gauges show what Kestrel found out about it.",
    "signature": "Rhythm timing, conveyor momentum, piston launches, bounce buffering. Hooks on moving gears.",
    "materials": [
@@ -792,15 +810,17 @@
     }
    ],
    "palette": {
-    "far": "#180E0A",
-    "mid": "#2A1810",
-    "near": "#40241A",
-    "solid": "#5A3424",
-    "rim": "#F09A5A",
-    "glow": "#E8642A",
-    "fog": "#301810",
-    "stone": "#C8562A"
+    "far": "#1A1217",
+    "mid": "#291E25",
+    "near": "#3B2B36",
+    "solid": "#523D4B",
+    "rim": "#F2BCE2",
+    "glow": "#EB5EC0",
+    "fog": "#33242E",
+    "stone": "#D962B5"
    },
+   "grade_en": "magenta",
+   "grade_fr": "magenta",
    "lighting": "Furnace orange through grilles, cool steam, moving shadows of machinery.",
    "sky": "Almost none. A slot of sky far up the flue shows day or night.",
    "weather": [
@@ -869,15 +889,17 @@
     }
    ],
    "palette": {
-    "far": "#04060A",
-    "mid": "#080C12",
-    "near": "#0E141C",
-    "solid": "#161E2A",
-    "rim": "#5A7A9A",
-    "glow": "#2E6FA8",
-    "fog": "#060A10",
-    "stone": "#1F5F8F"
+    "far": "#0B0C0D",
+    "mid": "#18191D",
+    "near": "#27292E",
+    "solid": "#3B3E45",
+    "rim": "#D2DCF2",
+    "glow": "#96B2EB",
+    "fog": "#22252A",
+    "stone": "#91A9D9"
    },
+   "grade_en": "almost black",
+   "grade_fr": "presque noir",
    "lighting": "Almost none. Lamp, threads, pings, and self-lit hooks and hazards. Readability is the whole design here.",
    "sky": "None. Day and night are the same here, by design.",
    "weather": [
@@ -931,7 +953,7 @@
    },
    "meaning": "The cave breathes. The first air from the surface: there is a way out, and it is above.",
    "mood": "Open, restless, hopeful.",
-   "look": "Tall vertical shafts, wind-carved ribs and flutes, drifting dust that shows every current. Greys and pale blue.",
+   "look": "Tall vertical shafts, wind-carved ribs and flutes, drifting dust that shows every current. Dust lit pink by a far-off glow.",
    "story": "Halden's signal crackles back in fragments. The fossil ribs of something vast span the shaft.",
    "signature": "Gust reading, updraft gliding, downdraft counters, hook-cancel. Wind-pushed hooks.",
    "materials": [
@@ -949,15 +971,17 @@
     }
    ],
    "palette": {
-    "far": "#1C222A",
-    "mid": "#2A323C",
-    "near": "#3A4450",
-    "solid": "#4E5A68",
-    "rim": "#D0E4F4",
-    "glow": "#9CC8EC",
-    "fog": "#323C48",
-    "stone": "#8FC3EA"
+    "far": "#2A2224",
+    "mid": "#392E32",
+    "near": "#4B3D41",
+    "solid": "#625156",
+    "rim": "#F2CCD9",
+    "glow": "#EB88A9",
+    "fog": "#3F3236",
+    "stone": "#D985A1"
    },
+   "grade_en": "pink",
+   "grade_fr": "rose",
    "lighting": "Cool ambient from far above; moving dust catches every shaft of light.",
    "sky": "Strong sky influence begins: sun shafts by day, moon and the first hint of aurora by night.",
    "weather": [
@@ -1014,7 +1038,7 @@
    },
    "meaning": "Hidden forces. Things act on you that you cannot see, and can still learn.",
    "mood": "Taut, electric, focused.",
-   "look": "Dark iron rock veined blue and violet, slow sparks, iron filings standing in lines along the fields.",
+   "look": "Dark iron rock veined lavender, slow sparks, iron filings standing in lines along the fields.",
    "story": "Meridian's instruments failed here. Their last clean readings, and the first doubts in their notes.",
    "signature": "Polarity flip, curved trajectories. Magnetic hooks, aiming around obstacles.",
    "materials": [
@@ -1032,15 +1056,17 @@
     }
    ],
    "palette": {
-    "far": "#0A0A14",
-    "mid": "#121224",
-    "near": "#1C1C36",
-    "solid": "#2A2A4C",
-    "rim": "#9E9EFF",
-    "glow": "#6A5CFF",
-    "fog": "#141430",
-    "stone": "#6B5BE0"
+    "far": "#2E2B32",
+    "mid": "#3C3841",
+    "near": "#4C4853",
+    "solid": "#625D6A",
+    "rim": "#E1D7F2",
+    "glow": "#BEA4EB",
+    "fog": "#3F3B45",
+    "stone": "#B39DD9"
    },
+   "grade_en": "lavender",
+   "grade_fr": "lavande",
    "lighting": "Dark ambient with blue and violet field glow. Field lines are drawn faintly, always.",
    "sky": "Faint tinted shafts. At night the aurora's colour seems to seep into the veins.",
    "weather": [
@@ -1095,7 +1121,7 @@
    },
    "meaning": "The air dries; the surface is near. Fragility. The truth, found in a white room.",
    "mood": "Bright, brittle, hushed. Grief with dignity.",
-   "look": "Salt crust, white and grey, crystal chandeliers, untouched dust. The brightest place since the fall.",
+   "look": "Salt crust, pearl grey, crystal chandeliers, untouched dust. The brightest place since the fall.",
    "story": "The Meridian survey team's last camp. The notebook. What they knew about the cables, and who they told.",
    "signature": "Brittle platforms, soft landings, double-release. Weight-limited hooks.",
    "materials": [
@@ -1113,15 +1139,17 @@
     }
    ],
    "palette": {
-    "far": "#6E6A66",
-    "mid": "#8A8680",
-    "near": "#A6A29A",
-    "solid": "#D8D4CA",
-    "rim": "#FFFFFF",
-    "glow": "#FFF2D8",
-    "fog": "#9A968E",
-    "stone": "#F4EFE4"
+    "far": "#464544",
+    "mid": "#565453",
+    "near": "#686664",
+    "solid": "#7E7D7B",
+    "rim": "#F2EFEC",
+    "glow": "#EBE2DA",
+    "fog": "#555352",
+    "stone": "#D9D2CA"
    },
+   "grade_en": "pearl grey",
+   "grade_fr": "gris perle",
    "lighting": "High-key but soft: brightness is capped so white never glares. Shadows do the drawing.",
    "sky": "Strong: daylight glows through thin salt roofs; by night everything turns blue-silver.",
    "weather": [
@@ -1194,15 +1222,17 @@
     }
    ],
    "palette": {
-    "far": "#1A2028",
-    "mid": "#28323E",
-    "near": "#3A4856",
-    "solid": "#54687A",
-    "rim": "#E0F0FF",
-    "glow": "#A8D8F8",
-    "fog": "#303C4A",
-    "stone": "#C8E0F0"
+    "far": "#373F42",
+    "mid": "#444D52",
+    "near": "#535E63",
+    "solid": "#68747A",
+    "rim": "#D2E7F2",
+    "glow": "#96CEEB",
+    "fog": "#434D52",
+    "stone": "#91C1D9"
    },
+   "grade_en": "glacier blue",
+   "grade_fr": "bleu glacier",
    "lighting": "Cold ambient, warm lamp. Frost sparkles only inside the lamp zone.",
    "sky": "Strong: blue daylight through cracks, moonlit frost at night, aurora glimpsed overhead.",
    "weather": [
@@ -1276,15 +1306,17 @@
     }
    ],
    "palette": {
-    "far": "#0A1C30",
-    "mid": "#103050",
-    "near": "#184870",
-    "solid": "#2A6898",
-    "rim": "#C8F0FF",
-    "glow": "#58B8F0",
-    "fog": "#123858",
-    "stone": "#2E8FD8"
+    "far": "#4E5357",
+    "mid": "#5C6266",
+    "near": "#6C7378",
+    "solid": "#82898F",
+    "rim": "#DFEAF2",
+    "glow": "#B8D5EB",
+    "fog": "#565D61",
+    "stone": "#AEC7D9"
    },
+   "grade_en": "very pale blue",
+   "grade_fr": "bleu très pâle",
    "lighting": "Light transmitted through ice: blue ambient with bright seams. The lamp glows inside the ice.",
    "sky": "Strong: the ice glows with the sky's colour, gold at dawn, green under aurora.",
    "weather": [
@@ -1358,15 +1390,17 @@
     }
    ],
    "palette": {
-    "far": "#283440",
-    "mid": "#3C4C5C",
-    "near": "#586C7E",
-    "solid": "#8098AC",
-    "rim": "#F4FAFF",
-    "glow": "#9CCBE8",
-    "fog": "#485866",
-    "stone": "#E8F0F6"
+    "far": "#66696B",
+    "mid": "#75787A",
+    "near": "#86898C",
+    "solid": "#9DA0A3",
+    "rim": "#EAEEF2",
+    "glow": "#D4DFEB",
+    "fog": "#6B6E70",
+    "stone": "#C6CFD9"
    },
+   "grade_en": "bluish white",
+   "grade_fr": "blanc bleuté",
    "lighting": "Cold daylight from above through cracks; hard contrast between lit snow and blue shadow.",
    "sky": "Dominant: the sky is in every crack. Stars and aurora at night.",
    "weather": [
@@ -1438,15 +1472,17 @@
     }
    ],
    "palette": {
-    "far": "#8A9098",
-    "mid": "#70767E",
-    "near": "#565C64",
-    "solid": "#3A4048",
-    "rim": "#FFFFFF",
-    "glow": "#FFD9A0",
-    "fog": "#C8CED6",
-    "stone": "#C9B27A"
+    "far": "#807F7E",
+    "mid": "#8F8E8D",
+    "near": "#A1A09F",
+    "solid": "#B8B7B6",
+    "rim": "#F2F2F0",
+    "glow": "#EBE9E5",
+    "fog": "#807F7E",
+    "stone": "#D9D7D4"
    },
+   "grade_en": "white",
+   "grade_fr": "blanc",
    "lighting": "Flat white storm light with dark silhouettes; the lamp is a warm circle. At the Rim: low gold dawn.",
    "sky": "Total: storm by day and night; stars and aurora in the Eye; dawn at the Rim regardless of the player's clock.",
    "weather": [

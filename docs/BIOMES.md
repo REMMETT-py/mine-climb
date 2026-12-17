@@ -51,6 +51,7 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Height:** 0 m to 150 m (150 m). **Time target:** 30 min. **Obstacles:** 50. **Segments:** B01-S01 to B01-S14.
 - **Meaning:** The world's warm heart. You should have died here and did not. The cave is not hostile; it is very old and very large.
 - **Mood:** Safe, awed, hushed. Dark and lava-lit but calm and welcoming, never a final-boss look.
+- **Colour grade:** red (rouge).
 - **Look:** Dark basalt in broad soft shapes. A calm lava glow far below and far away, never near the path. Slow ember motes. Heat shimmer at the edges.
 - **Story layer:** The landing. The snapped cable end, the bucket, the first heartglass thread. Halden's radio is dead.
 - **Signature mechanics:** Tutorial: run, momentum, the running jump, shelf jumping (rock is never climbed), short hop, mouse-aimed pickaxe, mining, the first safe fall.
@@ -77,13 +78,14 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Height:** 150 m to 310 m (160 m). **Time target:** 33 min. **Obstacles:** 52. **Segments:** B02-S01 to B02-S15.
 - **Meaning:** Cooling. What the fire left behind. The first place where falling costs something.
 - **Mood:** Calm, grey, a little melancholy. Soft and quiet underfoot.
-- **Look:** Terraces of packed ash and shelves of black obsidian. Muted greys with the last orange in the cracks. Obsidian mirrors the lamp.
+- **Colour grade:** orange (orange).
+- **Look:** Terraces of packed ash and shelves of black obsidian. Warm ash greys washed in orange, the last fire in the cracks. Obsidian mirrors the lamp.
 - **Story layer:** No one has ever stood here. The cave is still only geology.
 - **Signature mechanics:** Crumbling ash ledges, small ember updrafts, edge landings, slope slides.
 - **New materials:** *packed ash* (crumbles a beat after loading, then re-forms); *obsidian* (smooth: slides on slopes, narrow lips grip at the edge).
 - **Fall cost:** at most 6 m from a normal mistake; no big drops.
-- **Checkpoint stone:** at about 152 m, colour `#8E7CA6`.
-- **Palette:** far `#18141A`, mid `#26202A`, near `#34303A`, solid `#4A454E`, rim-light `#D9B48A`, glow `#E8743A`, fog `#3A3038`.
+- **Checkpoint stone:** at about 152 m, colour `#D98045`.
+- **Palette:** far `#1A1411`, mid `#29201B`, near `#3B2F27`, solid `#524238`, rim-light `#F2CAAF`, glow `#EB823C`, fog `#332820`.
 - **Lighting:** Cool grey ambient with warm accents in fissures. Lamp reflections on obsidian.
 - **Day and night here:** Cave's breath, fainter. Night makes the fissure glow the main light.
 - **Weather profile:** clear, ashfall (light). Ashfall is this biome's snow: slow, soft, purely visual.
@@ -103,13 +105,14 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Height:** 310 m to 480 m (170 m). **Time target:** 35 min. **Obstacles:** 53. **Segments:** B03-S01 to B03-S15.
 - **Meaning:** Order and geometry. The world before life, exact and patient. The first hook: you are not only walking any more.
 - **Mood:** Steady, clear, a little grand. The pleasure of precision.
-- **Look:** Hexagonal columns in ranks and stairs, like an organ or a ruined temple nobody built. Slate blues with bright edges.
+- **Colour grade:** gold (or).
+- **Look:** Hexagonal columns in ranks and stairs, like an organ or a ruined temple nobody built. Dark stone washed in gold and amber, bright warm edges.
 - **Story layer:** Still no human trace, except the red rings. Someone bolted them here. Who?
 - **Signature mechanics:** Precise stepping, stair rhythm, slow moving columns. Hook Wave 1: one huge safe ring, then the release.
 - **New materials:** *columnar basalt* (high grip, crisp edges, exact heights); *tilted column face* (slides when steep).
 - **Fall cost:** at most 8 m from a normal mistake; no big drops.
-- **Checkpoint stone:** at about 312 m, colour `#5B7FA8`.
-- **Palette:** far `#10141C`, mid `#1A2230`, near `#263244`, solid `#34425A`, rim-light `#A8C4E0`, glow `#5C8FD6`, fog `#1C2838`.
+- **Checkpoint stone:** at about 312 m, colour `#D9B34A`.
+- **Palette:** far `#1E1B14`, mid `#2D291E`, near `#3F392A`, solid `#564F3C`, rim-light `#F2E1B1`, glow `#EBBE42`, fog `#363123`.
 - **Lighting:** Cool ambient, hard-edged rim light, long shadows of columns from the lamp.
 - **Day and night here:** Cave's breath, cold and slow. A single far shaft of light crosses the great hall by day.
 - **Weather profile:** clear, drizzle. Rare seep from far above: single drops, long apart.
@@ -129,13 +132,14 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Height:** 480 m to 655 m (175 m). **Time target:** 38 min. **Obstacles:** 54. **Segments:** B04-S01 to B04-S15.
 - **Meaning:** Life returns, fed by the heat below. And the first sign of people: you are not the first to climb.
 - **Mood:** Soft, warm, humid. Relief.
+- **Colour grade:** green (vert).
 - **Look:** Geothermal moss in deep cushions, hanging roots, warm springs steaming. Greens with a soft inner glow.
 - **Story layer:** The Calloway party, 1913: a rope camp, a tin box. Their words: 'light that rises'.
 - **Signature mechanics:** Grip versus slick, the wall-jump, the wall scrape. Hook Wave 2: chains gripped anywhere, swing timing.
 - **New materials:** *moss* (very high grip, absorbs falls, walls you can kick off); *wet rock* (slick: long stopping distance); *hemp rope* (climbable only when gripped with the pickaxe).
 - **Fall cost:** at most 10 m from a normal mistake; no big drops.
-- **Checkpoint stone:** at about 482 m, colour `#2F8F4E`.
-- **Palette:** far `#0E1A14`, mid `#16281C`, near `#203A28`, solid `#2E4A34`, rim-light `#B8E08A`, glow `#7FD46A`, fog `#1E3A2A`.
+- **Checkpoint stone:** at about 482 m, colour `#6DD96D`.
+- **Palette:** far `#131A13`, mid `#1F291F`, near `#2C3B2C`, solid `#3F523F`, rim-light `#C1F2C1`, glow `#6CEB6C`, fog `#253325`.
 - **Lighting:** Green-gold ambient, soft glow from moss, steam catching the lamp.
 - **Day and night here:** Cave's breath, warm. By night the moss glow strengthens.
 - **Weather profile:** clear, drizzle. Warm drizzle from condensation on the roof.
@@ -155,13 +159,14 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Height:** 655 m to 840 m (185 m). **Time target:** 41 min. **Obstacles:** 55. **Segments:** B05-S01 to B05-S16.
 - **Meaning:** Wonder. Life that never needed the sun. Play.
 - **Mood:** Warm, strange, delighted.
-- **Look:** Bioluminescent caps from thumb-sized to tower-sized, gills like vaulting, slow clouds of lit spores. Teal and soft violet.
+- **Colour grade:** turquoise (turquoise).
+- **Look:** Bioluminescent caps from thumb-sized to tower-sized, gills like vaulting, slow clouds of lit spores. Turquoise, with soft violet in the spores.
 - **Story layer:** Calloway's botanist pressed specimens here and wrote that she did not want to leave.
 - **Signature mechanics:** Bounce caps, spore drift, momentum stacking. Hook Wave 3: rings that sway.
 - **New materials:** *fungal cap* (bounces: fixed height, higher with Space held); *stalk* (soft wall you can kick off); *spore cloud* (gentle sideways push in air).
 - **Fall cost:** at most 12 m from a normal mistake; no big drops.
-- **Checkpoint stone:** at about 657 m, colour `#2FC7B8`.
-- **Palette:** far `#0C1620`, mid `#122434`, near `#1A3444`, solid `#264658`, rim-light `#8EF0E0`, glow `#3FE0C8`, fog `#143040`.
+- **Checkpoint stone:** at about 657 m, colour `#56D9BF`.
+- **Palette:** far `#121A18`, mid `#1C2926`, near `#293B37`, solid `#3B524D`, rim-light `#B6F2E6`, glow `#50EBCC`, fog `#223330`.
 - **Lighting:** Dark ambient lit almost entirely by the fungi themselves; the lamp warms what is near.
 - **Day and night here:** Cave's breath. Night doubles the bioluminescence.
 - **Weather profile:** clear, spore fall, drizzle. Spore fall is this biome's snow: glowing, slow, visual only.
@@ -181,13 +186,14 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Height:** 840 m to 1035 m (195 m). **Time target:** 43 min. **Obstacles:** 56. **Segments:** B06-S01 to B06-S16.
 - **Meaning:** Slow time. Stone made by water over ages. Patience, and the first long way down.
 - **Mood:** Still, resonant, unhurried.
-- **Look:** Pale limestone, stalactites and flowstone like frozen waterfalls, everything wet and bright in the lamp.
+- **Colour grade:** cyan (cyan).
+- **Look:** Pale limestone in a cyan wash, stalactites and flowstone like frozen waterfalls, everything wet and bright in the lamp.
 - **Story layer:** The 1913 lantern line still hangs across the great chamber. A journal page beneath the last lantern.
 - **Signature mechanics:** Slick momentum, telegraphed drips, pick-catch, reading ricochet walls. Swing-to-swing transfers.
 - **New materials:** *wet limestone* (slick: keeps momentum); *clay bank* (soft: absorbs falls, takes a pick-catch); *flowstone rib* (hard and glossy: ricochets a fast fall).
 - **Fall cost:** at most 15 m from a normal mistake; no big drops.
-- **Checkpoint stone:** at about 842 m, colour `#D9B84A`.
-- **Palette:** far `#1A1814`, mid `#2A2620`, near `#3C3830`, solid `#565044`, rim-light `#F0E2B8`, glow `#E8C26A`, fog `#2C2A24`.
+- **Checkpoint stone:** at about 842 m, colour `#56C7D9`.
+- **Palette:** far `#161E20`, mid `#212D2F`, near `#2D3E41`, solid `#405558`, rim-light `#B6EAF2`, glow `#50D6EB`, fog `#253538`.
 - **Lighting:** Neutral ambient with warm lamp highlights on every wet surface. Faint light threads.
 - **Day and night here:** A faint tinted ambient follows the day; by night the wet stone holds only the lamp.
 - **Weather profile:** clear, drizzle, rain. Seepage from the roof. Authored drips are gameplay; weather rain is not, and looks different (fine, grey, everywhere).
@@ -207,13 +213,14 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Height:** 1035 m to 1240 m (205 m). **Time target:** 46 min. **Obstacles:** 57. **Segments:** B07-S01 to B07-S16.
 - **Meaning:** The old sea. Calm depth. Water as a friend: it catches you.
 - **Mood:** Calm, weightless, blue. Never a death trap.
-- **Look:** Drowned arches and galleries, water clear enough to see the floor, reflections and caustics on every wall.
+- **Colour grade:** deep blue (bleu profond).
+- **Look:** Drowned arches and galleries in deep blue, water clear enough to see the floor, reflections and caustics on every wall.
 - **Story layer:** A Calloway camp on a beach of pale sand, the meal still laid out. They went on from here, or back.
 - **Signature mechanics:** Swimming and buoyancy, dive and breach, current riding. Hook Wave 4: underwater hooks, hooks in currents.
 - **New materials:** *water* (buoyant, no air limit, always safe); *current* (carries the player along a visible path); *wet shelf* (slick on exit).
 - **Fall cost:** at most 20 m from a normal mistake; one marked big drop of up to 35 m.
-- **Checkpoint stone:** at about 1037 m, colour `#3BAA8C`.
-- **Palette:** far `#081820`, mid `#0E2A34`, near `#164048`, solid `#235560`, rim-light `#A0E8E0`, glow `#4FC3C8`, fog `#0E3038`.
+- **Checkpoint stone:** at about 1037 m, colour `#457BD9`.
+- **Palette:** far `#11141A`, mid `#1B2029`, near `#272E3B`, solid `#384252`, rim-light `#AFC7F2`, glow `#3C7CEB`, fog `#202733`.
 - **Lighting:** Blue-green ambient, caustics on walls and ceiling, lamp light scattering in the water.
 - **Day and night here:** Faint shafts through ceiling holes: sun by day, moon by night, both visible in the water.
 - **Weather profile:** clear, drizzle, rain, storm. Heavy rain through ceiling holes, with rings on the water. Thunder is far and muffled.
@@ -233,13 +240,14 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Height:** 1240 m to 1450 m (210 m). **Time target:** 49 min. **Obstacles:** 58. **Segments:** B08-S01 to B08-S17.
 - **Meaning:** Beauty and resonance. Light and sound become things you can stand on.
 - **Mood:** Luminous, delicate, musical.
-- **Look:** The inside of vast geodes. Refractive crystal, light beams crossing the dark, rose and violet with white points.
+- **Colour grade:** indigo (indigo).
+- **Look:** The inside of vast geodes. Refractive crystal, light beams crossing the dark, indigo and violet with white points.
 - **Story layer:** Heartglass grows thickest here. The first Kestrel rail appears at the top: someone came to mine this.
 - **Signature mechanics:** Lamp-triggered platforms, resonance platforms, redirected light beams. Shatter hooks.
 - **New materials:** *quartz* (high grip, hard: ricochets); *dormant crystal* (solid only while lit by lamp or beam); *resonant crystal* (solid while its note sustains).
 - **Fall cost:** at most 25 m from a normal mistake; no big drops.
-- **Checkpoint stone:** at about 1242 m, colour `#D98AD6`.
-- **Palette:** far `#140E22`, mid `#20163A`, near `#2E2050`, solid `#40306A`, rim-light `#F0C8FF`, glow `#C77DFF`, fog `#241848`.
+- **Checkpoint stone:** at about 1242 m, colour `#6356D9`.
+- **Palette:** far `#13121A`, mid `#1E1C29`, near `#2B293B`, solid `#3D3B52`, rim-light `#BCB6F2`, glow `#5F50EB`, fog `#242233`.
 - **Lighting:** Dark ambient crossed by coloured beams; crystals cast coloured light; the lamp refracts.
 - **Day and night here:** Shafts from cracks above feed the beams: golden by day, silver by night, never required for a puzzle.
 - **Weather profile:** clear, drizzle. Occasional fine seep that sparkles in the beams.
@@ -259,13 +267,14 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Height:** 1450 m to 1670 m (220 m). **Time target:** 51 min. **Obstacles:** 59. **Segments:** B09-S01 to B09-S17.
 - **Meaning:** Humans were here before. Ambition, labour, and leaving in a hurry. The heart of the story.
 - **Mood:** Weary, intimate, haunted without horror.
-- **Look:** Ruined scaffolds, rails, ore carts, winches, lanterns, bunk rooms. Warm amber on old wood and rust.
+- **Colour grade:** violet (violet).
+- **Look:** Ruined scaffolds, rails, ore carts, winches, lanterns, bunk rooms. Old wood and rust under a violet gloom, small warm lanterns.
 - **Story layer:** Station Kestrel, 1974. Tapes, a mess room, a sealed level. And the file that links then to now: the cables.
 - **Signature mechanics:** Collapsing timber, winches and counterweights, cart riding. Crumbling hooks.
 - **New materials:** *old timber* (creaks, then collapses for good); *iron rail* (carts roll, feet slide a little); *packed spoil* (soft: absorbs falls).
 - **Fall cost:** at most 30 m from a normal mistake; one marked big drop of up to 50 m.
-- **Checkpoint stone:** at about 1452 m, colour `#E8A23C`.
-- **Palette:** far `#16120E`, mid `#241C14`, near `#36281C`, solid `#4E3A28`, rim-light `#F2C078`, glow `#F0A040`, fog `#2A2018`.
+- **Checkpoint stone:** at about 1452 m, colour `#A75DD9`.
+- **Palette:** far `#17121A`, mid `#241D29`, near `#342A3B`, solid `#493C52`, rim-light `#DCBAF2`, glow `#B058EB`, fog `#2D2333`.
 - **Lighting:** Pools of lantern amber in deep brown dark. Dust in every beam.
 - **Day and night here:** Faint shafts down the old hoist shaft. Night leaves only the lanterns you light.
 - **Weather profile:** clear, drizzle, rain. Rain down the hoist shaft, pattering on tin roofs.
@@ -285,13 +294,14 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Height:** 1670 m to 1900 m (230 m). **Time target:** 54 min. **Obstacles:** 60. **Segments:** B10-S01 to B10-S17.
 - **Meaning:** Machines and rhythm. What people build outlasts why they built it.
 - **Mood:** Driving, hypnotic, strangely cheerful.
-- **Look:** Gears as big as houses, pistons, belts, steam. Kestrel's ore plant, still running on geothermal steam with nobody to stop it.
+- **Colour grade:** magenta (magenta).
+- **Look:** Gears as big as houses, pistons, belts, steam. Kestrel's ore plant, still running on geothermal steam with nobody to stop it, lit magenta.
 - **Story layer:** The plant was built to process heartglass. The gauges show what Kestrel found out about it.
 - **Signature mechanics:** Rhythm timing, conveyor momentum, piston launches, bounce buffering. Hooks on moving gears.
 - **New materials:** *iron plate* (hard: ricochets; good grip when dry); *conveyor belt* (adds or removes speed); *oily plate* (slick).
 - **Fall cost:** at most 30 m from a normal mistake; no big drops.
-- **Checkpoint stone:** at about 1672 m, colour `#C8562A`.
-- **Palette:** far `#180E0A`, mid `#2A1810`, near `#40241A`, solid `#5A3424`, rim-light `#F09A5A`, glow `#E8642A`, fog `#301810`.
+- **Checkpoint stone:** at about 1672 m, colour `#D962B5`.
+- **Palette:** far `#1A1217`, mid `#291E25`, near `#3B2B36`, solid `#523D4B`, rim-light `#F2BCE2`, glow `#EB5EC0`, fog `#33242E`.
 - **Lighting:** Furnace orange through grilles, cool steam, moving shadows of machinery.
 - **Day and night here:** Almost none. A slot of sky far up the flue shows day or night.
 - **Weather profile:** clear, steam haze. Steam haze is this biome's drizzle. Visual only; authored vents are separate objects.
@@ -311,13 +321,14 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Height:** 1900 m to 2140 m (240 m). **Time target:** 56 min. **Obstacles:** 61. **Segments:** B11-S01 to B11-S17.
 - **Meaning:** Solitude. Nothing built, nothing grown. Only you, the thread of light, and the next step.
 - **Mood:** Silent, close, tender. Loneliness, not fear.
+- **Colour grade:** almost black (presque noir).
 - **Look:** Near-black. Terrain drawn in brief sonar outlines, heartglass threads, and the small circle of the lamp.
 - **Story layer:** The Meridian survey team came down this far last year. A marker. A tent. Two sleeping bags used, of three.
 - **Signature mechanics:** Light threads, sonar ping, lamp-dim navigation. Chime-cued hooks hidden in the dark.
 - **New materials:** *dark rock* (normal grip; visible only by lamp, ping or thread); *soft silt* (absorbs falls).
 - **Fall cost:** at most 35 m from a normal mistake; no big drops.
-- **Checkpoint stone:** at about 1902 m, colour `#1F5F8F`.
-- **Palette:** far `#04060A`, mid `#080C12`, near `#0E141C`, solid `#161E2A`, rim-light `#5A7A9A`, glow `#2E6FA8`, fog `#060A10`.
+- **Checkpoint stone:** at about 1902 m, colour `#91A9D9`.
+- **Palette:** far `#0B0C0D`, mid `#18191D`, near `#27292E`, solid `#3B3E45`, rim-light `#D2DCF2`, glow `#96B2EB`, fog `#22252A`.
 - **Lighting:** Almost none. Lamp, threads, pings, and self-lit hooks and hazards. Readability is the whole design here.
 - **Day and night here:** None. Day and night are the same here, by design.
 - **Weather profile:** clear. Nothing falls here. The silence is the weather.
@@ -337,13 +348,14 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Height:** 2140 m to 2385 m (245 m). **Time target:** 59 min. **Obstacles:** 62. **Segments:** B12-S01 to B12-S18.
 - **Meaning:** The cave breathes. The first air from the surface: there is a way out, and it is above.
 - **Mood:** Open, restless, hopeful.
-- **Look:** Tall vertical shafts, wind-carved ribs and flutes, drifting dust that shows every current. Greys and pale blue.
+- **Colour grade:** pink (rose).
+- **Look:** Tall vertical shafts, wind-carved ribs and flutes, drifting dust that shows every current. Dust lit pink by a far-off glow.
 - **Story layer:** Halden's signal crackles back in fragments. The fossil ribs of something vast span the shaft.
 - **Signature mechanics:** Gust reading, updraft gliding, downdraft counters, hook-cancel. Wind-pushed hooks.
 - **New materials:** *wind-polished rock* (normal grip, hard: ricochets); *updraft* (glide with Space held); *downdraft* (shortens jumps).
 - **Fall cost:** at most 40 m from a normal mistake; one marked big drop of up to 70 m.
-- **Checkpoint stone:** at about 2142 m, colour `#8FC3EA`.
-- **Palette:** far `#1C222A`, mid `#2A323C`, near `#3A4450`, solid `#4E5A68`, rim-light `#D0E4F4`, glow `#9CC8EC`, fog `#323C48`.
+- **Checkpoint stone:** at about 2142 m, colour `#D985A1`.
+- **Palette:** far `#2A2224`, mid `#392E32`, near `#4B3D41`, solid `#625156`, rim-light `#F2CCD9`, glow `#EB88A9`, fog `#3F3236`.
 - **Lighting:** Cool ambient from far above; moving dust catches every shaft of light.
 - **Day and night here:** Strong sky influence begins: sun shafts by day, moon and the first hint of aurora by night.
 - **Weather profile:** clear, drizzle, rain, storm. Wind-driven rain. Weather wind is visual streaks only; gameplay gusts are separate, telegraphed objects with their own look.
@@ -363,13 +375,14 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Height:** 2385 m to 2640 m (255 m). **Time target:** 62 min. **Obstacles:** 63. **Segments:** B13-S01 to B13-S18.
 - **Meaning:** Hidden forces. Things act on you that you cannot see, and can still learn.
 - **Mood:** Taut, electric, focused.
-- **Look:** Dark iron rock veined blue and violet, slow sparks, iron filings standing in lines along the fields.
+- **Colour grade:** lavender (lavande).
+- **Look:** Dark iron rock veined lavender, slow sparks, iron filings standing in lines along the fields.
 - **Story layer:** Meridian's instruments failed here. Their last clean readings, and the first doubts in their notes.
 - **Signature mechanics:** Polarity flip, curved trajectories. Magnetic hooks, aiming around obstacles.
 - **New materials:** *magnetite* (normal grip; field source); *blue vein* (pulls a matched pick); *violet vein* (pushes a matched pick).
 - **Fall cost:** at most 50 m from a normal mistake; no big drops.
-- **Checkpoint stone:** at about 2387 m, colour `#6B5BE0`.
-- **Palette:** far `#0A0A14`, mid `#121224`, near `#1C1C36`, solid `#2A2A4C`, rim-light `#9E9EFF`, glow `#6A5CFF`, fog `#141430`.
+- **Checkpoint stone:** at about 2387 m, colour `#B39DD9`.
+- **Palette:** far `#2E2B32`, mid `#3C3841`, near `#4C4853`, solid `#625D6A`, rim-light `#E1D7F2`, glow `#BEA4EB`, fog `#3F3B45`.
 - **Lighting:** Dark ambient with blue and violet field glow. Field lines are drawn faintly, always.
 - **Day and night here:** Faint tinted shafts. At night the aurora's colour seems to seep into the veins.
 - **Weather profile:** clear, storm. Dry storms: soft, low-contrast sheet glow far above. Never strobing; can be disabled.
@@ -389,13 +402,14 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Height:** 2640 m to 2905 m (265 m). **Time target:** 64 min. **Obstacles:** 64. **Segments:** B14-S01 to B14-S18.
 - **Meaning:** The air dries; the surface is near. Fragility. The truth, found in a white room.
 - **Mood:** Bright, brittle, hushed. Grief with dignity.
-- **Look:** Salt crust, white and grey, crystal chandeliers, untouched dust. The brightest place since the fall.
+- **Colour grade:** pearl grey (gris perle).
+- **Look:** Salt crust, pearl grey, crystal chandeliers, untouched dust. The brightest place since the fall.
 - **Story layer:** The Meridian survey team's last camp. The notebook. What they knew about the cables, and who they told.
 - **Signature mechanics:** Brittle platforms, soft landings, double-release. Weight-limited hooks.
 - **New materials:** *salt crust* (brittle: breaks under a hard landing); *salt-glass* (rings; cracks with momentum); *salt dust* (soft: absorbs falls).
 - **Fall cost:** at most 60 m from a normal mistake; one marked big drop of up to 90 m.
-- **Checkpoint stone:** at about 2642 m, colour `#F4EFE4`.
-- **Palette:** far `#6E6A66`, mid `#8A8680`, near `#A6A29A`, solid `#D8D4CA`, rim-light `#FFFFFF`, glow `#FFF2D8`, fog `#9A968E`.
+- **Checkpoint stone:** at about 2642 m, colour `#D9D2CA`.
+- **Palette:** far `#464544`, mid `#565453`, near `#686664`, solid `#7E7D7B`, rim-light `#F2EFEC`, glow `#EBE2DA`, fog `#555352`.
 - **Lighting:** High-key but soft: brightness is capped so white never glares. Shadows do the drawing.
 - **Day and night here:** Strong: daylight glows through thin salt roofs; by night everything turns blue-silver.
 - **Weather profile:** clear, light snow. Salt dust drifting down like the lightest snow.
@@ -415,13 +429,14 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Height:** 2905 m to 3180 m (275 m). **Time target:** 67 min. **Obstacles:** 65. **Segments:** B15-S01 to B15-S19.
 - **Meaning:** The cold creeps in. Time becomes the hazard: you cannot stand still any more.
 - **Mood:** Crisp, urgent, clear-headed.
+- **Colour grade:** glacier blue (bleu glacier).
 - **Look:** Frosted rock, hoar-frost feathers, breath fog, the last warm pipe from the old workings.
 - **Story layer:** Halden's voice in longer fragments. He has not stopped calling.
 - **Signature mechanics:** Grip loss and regain, keep-moving frost, tight timing windows. Shrinking hooks, release-timing launches.
 - **New materials:** *frosted rock* (normal grip until frost completes, then ice); *black ice* (no grip); *warm rock* (never frosts).
 - **Fall cost:** at most 70 m from a normal mistake; one marked big drop of up to 100 m.
-- **Checkpoint stone:** at about 2907 m, colour `#C8E0F0`.
-- **Palette:** far `#1A2028`, mid `#28323E`, near `#3A4856`, solid `#54687A`, rim-light `#E0F0FF`, glow `#A8D8F8`, fog `#303C4A`.
+- **Checkpoint stone:** at about 2907 m, colour `#91C1D9`.
+- **Palette:** far `#373F42`, mid `#444D52`, near `#535E63`, solid `#68747A`, rim-light `#D2E7F2`, glow `#96CEEB`, fog `#434D52`.
 - **Lighting:** Cold ambient, warm lamp. Frost sparkles only inside the lamp zone.
 - **Day and night here:** Strong: blue daylight through cracks, moonlit frost at night, aurora glimpsed overhead.
 - **Weather profile:** clear, light snow, heavy snow. Snow increases from here upward. Cosmetic snow settles on ledges and clears; it never changes grip.
@@ -441,13 +456,14 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Height:** 3180 m to 3460 m (280 m). **Time target:** 70 min. **Obstacles:** 66. **Segments:** B16-S01 to B16-S19.
 - **Meaning:** Antarctica's old ice flowing into the cave. Grandeur. Speed you cannot take back.
 - **Mood:** Vast, solemn, exhilarating.
+- **Colour grade:** very pale blue (bleu très pâle).
 - **Look:** A blue ice cathedral: vaults, frozen falls, ice clear enough to see daylight through. Icicles like organ pipes.
 - **Story layer:** Bram's voice joins Halden's. They are lowering a line. It will not reach.
 - **Signature mechanics:** Ice sliding, banked ice, icicle timing, pick-in-ice climbing with a grip meter. Advanced techniques become required.
 - **New materials:** *blue ice* (no friction: keeps all speed; hard: ricochets); *ice wall* (pick-climbable, drains grip); *snowbank* (soft: absorbs falls).
 - **Fall cost:** at most 80 m from a normal mistake; one marked big drop of up to 120 m.
-- **Checkpoint stone:** at about 3182 m, colour `#2E8FD8`.
-- **Palette:** far `#0A1C30`, mid `#103050`, near `#184870`, solid `#2A6898`, rim-light `#C8F0FF`, glow `#58B8F0`, fog `#123858`.
+- **Checkpoint stone:** at about 3182 m, colour `#AEC7D9`.
+- **Palette:** far `#4E5357`, mid `#5C6266`, near `#6C7378`, solid `#82898F`, rim-light `#DFEAF2`, glow `#B8D5EB`, fog `#565D61`.
 - **Lighting:** Light transmitted through ice: blue ambient with bright seams. The lamp glows inside the ice.
 - **Day and night here:** Strong: the ice glows with the sky's colour, gold at dawn, green under aurora.
 - **Weather profile:** clear, light snow, heavy snow. Snow sifts through crevasses above.
@@ -467,13 +483,14 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Height:** 3460 m to 3750 m (290 m). **Time target:** 72 min. **Obstacles:** 68. **Segments:** B17-S01 to B17-S19.
 - **Meaning:** Instability. The ground itself is not a promise. Trust in your own hands.
 - **Mood:** Tense, dynamic, fierce.
+- **Colour grade:** bluish white (blanc bleuté).
 - **Look:** Crevasses, shifting plates of ice the size of houses, snow slopes on the move, a white sky glimpsed through the cracks.
 - **Story layer:** The surface crew can hear you. They can do nothing but talk you up.
 - **Signature mechanics:** Moving ice plates, snow slides, avalanche running. Hooks on plates, multi-hook relays.
 - **New materials:** *moving plate* (blue ice that travels); *loose snow* (carries you downslope); *snow bridge* (brittle).
 - **Fall cost:** at most 100 m from a normal mistake; one marked big drop of up to 140 m.
-- **Checkpoint stone:** at about 3462 m, colour `#E8F0F6`.
-- **Palette:** far `#283440`, mid `#3C4C5C`, near `#586C7E`, solid `#8098AC`, rim-light `#F4FAFF`, glow `#9CCBE8`, fog `#485866`.
+- **Checkpoint stone:** at about 3462 m, colour `#C6CFD9`.
+- **Palette:** far `#66696B`, mid `#75787A`, near `#86898C`, solid `#9DA0A3`, rim-light `#EAEEF2`, glow `#D4DFEB`, fog `#6B6E70`.
 - **Lighting:** Cold daylight from above through cracks; hard contrast between lit snow and blue shadow.
 - **Day and night here:** Dominant: the sky is in every crack. Stars and aurora at night.
 - **Weather profile:** clear, light snow, heavy snow, blizzard. Building toward the storm above.
@@ -493,13 +510,14 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Height:** 3750 m to 4050 m (300 m). **Time target:** 75 min. **Obstacles:** 70. **Segments:** B18-S01 to B18-S20.
 - **Meaning:** Survival, and the surface. Everything you learned, asked of you at once. Then dawn.
 - **Mood:** Extreme, harsh, single-minded. Then, at the Rim, peace.
+- **Colour grade:** white (blanc).
 - **Look:** Blizzard. Low visibility, harsh wind, guide poles, dark rock and ice as silhouettes in white. The Rim at dawn, matching the opening.
 - **Story layer:** Halden's voice clears. The line he said at breakfast returns. The drawing, the sun, the flag, and everyone else's flags.
 - **Signature mechanics:** Whiteout visibility, guide poles, storm gusts. Hook gauntlets and expert chains. The Last Wall. The Rim.
 - **New materials:** *storm ice* (blue ice under spindrift); *wind-packed snow* (firm, good grip); *rock rib* (shelter from gusts).
 - **Fall cost:** at most 100 m from a normal mistake; one marked big drop of up to 150 m.
-- **Checkpoint stone:** at about 3752 m, colour `#C9B27A`.
-- **Palette:** far `#8A9098`, mid `#70767E`, near `#565C64`, solid `#3A4048`, rim-light `#FFFFFF`, glow `#FFD9A0`, fog `#C8CED6`.
+- **Checkpoint stone:** at about 3752 m, colour `#D9D7D4`.
+- **Palette:** far `#807F7E`, mid `#8F8E8D`, near `#A1A09F`, solid `#B8B7B6`, rim-light `#F2F2F0`, glow `#EBE9E5`, fog `#807F7E`.
 - **Lighting:** Flat white storm light with dark silhouettes; the lamp is a warm circle. At the Rim: low gold dawn.
 - **Day and night here:** Total: storm by day and night; stars and aurora in the Eye; dawn at the Rim regardless of the player's clock.
 - **Weather profile:** blizzard. Permanent blizzard, calmer only in the Eye. Gameplay gusts are separate and telegraphed.
