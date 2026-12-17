@@ -32,7 +32,7 @@ AIM_ASSIST = [0, 0, 2.2, 2.0, 1.8, 1.65, 1.5, 1.4, 1.3, 1.2, 1.15, 1.1, 1.0, 0.9
 
 BIOMES = [
     dict(
-        key="hearth", name_en="The Hearth", name_fr="Le Foyer",
+        key="hearth", name_en="Rock Bottom", name_fr="Le Fond du Trou",
         card_en="where the world keeps its warmth", card_fr="là où le monde garde sa chaleur",
         meaning="The world's warm heart. You should have died here and did not. The cave is not hostile; it is very old and very large.",
         mood="Safe, awed, hushed. Dark and lava-lit but calm and welcoming, never a final-boss look.",
@@ -53,7 +53,7 @@ BIOMES = [
         blend="Glow recedes and cools; ash begins to dust the ledges; embers thin into falling ash.",
     ),
     dict(
-        key="cinder", name_en="Ash", name_fr="Cendre",
+        key="cinder", name_en="Ashfall", name_fr="Sous la Cendre",
         card_en="where the fire forgot itself", card_fr="là où le feu s'est oublié",
         meaning="Cooling. What the fire left behind. The first place where falling costs something.",
         mood="Calm, grey, a little melancholy. Soft and quiet underfoot.",
@@ -74,7 +74,7 @@ BIOMES = [
         blend="Ash thins to bare rock; the rock begins to stand in six-sided columns; grey turns slate blue.",
     ),
     dict(
-        key="basalt", name_en="Columns", name_fr="Colonnes",
+        key="basalt", name_en="Gold Pillars", name_fr="Piliers d'Or",
         card_en="where the stone learned to count", card_fr="là où la pierre apprit à compter",
         meaning="Order and geometry. The world before life, exact and patient. The first hook: you are not only walking any more.",
         mood="Steady, clear, a little grand. The pleasure of precision.",
@@ -95,7 +95,7 @@ BIOMES = [
         blend="Moss takes the seams between columns; edges soften; blue warms toward green.",
     ),
     dict(
-        key="mossbed", name_en="Moss", name_fr="Mousse",
+        key="mossbed", name_en="Green Hollow", name_fr="Le Creux Vert",
         card_en="where life came back", card_fr="là où la vie est revenue",
         meaning="Life returns, fed by the heat below. And the first sign of people: you are not the first to climb.",
         mood="Soft, warm, humid. Relief.",
@@ -116,7 +116,7 @@ BIOMES = [
         blend="Moss gives way to pale fungus; green cools to teal; spores begin to drift.",
     ),
     dict(
-        key="fungal", name_en="Mushrooms", name_fr="Champignons",
+        key="fungal", name_en="Glow Forest", name_fr="La Forêt Lumineuse",
         card_en="where the dark grew its own stars", card_fr="là où l'obscurité fit pousser ses étoiles",
         meaning="Wonder. Life that never needed the sun. Play.",
         mood="Warm, strange, delighted.",
@@ -137,7 +137,7 @@ BIOMES = [
         blend="Caps shrink and pale; limestone shows through; the glow gives way to wet shine.",
     ),
     dict(
-        key="drip", name_en="The Drip", name_fr="Les Gouttes",
+        key="drip", name_en="Endless Rain", name_fr="Pluie sans Fin",
         card_en="where time falls one drop at a time", card_fr="là où le temps tombe goutte à goutte",
         meaning="Slow time. Stone made by water over ages. Patience, and the first long way down.",
         mood="Still, resonant, unhurried.",
@@ -158,7 +158,7 @@ BIOMES = [
         blend="Pools join into standing water; the floor floods; pale gold cools to sea green.",
     ),
     dict(
-        key="flooded", name_en="The Flood", name_fr="La Crue",
+        key="flooded", name_en="Deep Water", name_fr="Eaux Profondes",
         card_en="where the old sea still sleeps", card_fr="là où dort encore la mer ancienne",
         meaning="The old sea. Calm depth. Water as a friend: it catches you.",
         mood="Calm, weightless, blue. Never a death trap.",
@@ -179,7 +179,7 @@ BIOMES = [
         blend="Water drains through crystal-lined fissures; glints of colour multiply; blue shifts to violet.",
     ),
     dict(
-        key="crystal", name_en="Crystal", name_fr="Cristal",
+        key="crystal", name_en="Singing Crystals", name_fr="Cristaux Chantants",
         card_en="where the light is kept", card_fr="là où la lumière est gardée",
         meaning="Beauty and resonance. Light and sound become things you can stand on.",
         mood="Luminous, delicate, musical.",
@@ -200,7 +200,7 @@ BIOMES = [
         blend="Crystal gives way to shored-up rock; timber and rail appear; violet warms to lantern amber.",
     ),
     dict(
-        key="workings", name_en="The Old Mine", name_fr="La Vieille Mine",
+        key="workings", name_en="Ghost Mine", name_fr="La Mine Fantôme",
         card_en="where others stopped", card_fr="là où d'autres se sont arrêtés",
         meaning="Humans were here before. Ambition, labour, and leaving in a hurry. The heart of the story.",
         mood="Weary, intimate, haunted without horror.",
@@ -221,7 +221,7 @@ BIOMES = [
         blend="Timber gives way to riveted iron; the knocking of a machine grows; amber burns to rust orange.",
     ),
     dict(
-        key="engines", name_en="Machines", name_fr="Machines",
+        key="engines", name_en="Iron Heart", name_fr="Cœur de Fer",
         card_en="where the work never ended", card_fr="là où le travail n'a jamais cessé",
         meaning="Machines and rhythm. What people build outlasts why they built it.",
         mood="Driving, hypnotic, strangely cheerful.",
@@ -242,7 +242,7 @@ BIOMES = [
         blend="Machines thin out and fall silent; lights end; orange drains to black.",
     ),
     dict(
-        key="quiet", name_en="The Dark", name_fr="Le Noir",
+        key="quiet", name_en="Pitch Black", name_fr="Nuit Noire",
         card_en="where you are alone", card_fr="là où tu es seul",
         meaning="Solitude. Nothing built, nothing grown. Only you, the thread of light, and the next step.",
         mood="Silent, close, tender. Loneliness, not fear.",
@@ -263,7 +263,7 @@ BIOMES = [
         blend="Air begins to move; dust shows in the lamp; black lifts to storm grey.",
     ),
     dict(
-        key="wind", name_en="Wind", name_fr="Vent",
+        key="wind", name_en="Wild Wind", name_fr="Vent Fou",
         card_en="where the cave breathes", card_fr="là où la grotte respire",
         meaning="The cave breathes. The first air from the surface: there is a way out, and it is above.",
         mood="Open, restless, hopeful.",
@@ -284,7 +284,7 @@ BIOMES = [
         blend="Dust darkens to iron; sparks crawl on the rock; grey deepens to blue-violet.",
     ),
     dict(
-        key="magnetite", name_en="Magnet", name_fr="Aimant",
+        key="magnetite", name_en="Strange Pull", name_fr="Force Étrange",
         card_en="where the stone pulls", card_fr="là où la pierre attire",
         meaning="Hidden forces. Things act on you that you cannot see, and can still learn.",
         mood="Taut, electric, focused.",
@@ -305,7 +305,7 @@ BIOMES = [
         blend="Iron pales under salt; sparks die; violet washes out to white-grey.",
     ),
     dict(
-        key="pale", name_en="The Pale", name_fr="La Pâleur",
+        key="pale", name_en="Salt and Bone", name_fr="Sel et Os",
         card_en="where everything holds its breath", card_fr="là où tout retient son souffle",
         meaning="The air dries; the surface is near. Fragility. The truth, found in a white room.",
         mood="Bright, brittle, hushed. Grief with dignity.",
@@ -326,7 +326,7 @@ BIOMES = [
         blend="Salt gives way to rime; breath shows; white takes on blue.",
     ),
     dict(
-        key="frost", name_en="Frost", name_fr="Givre",
+        key="frost", name_en="Frostbite", name_fr="Grand Froid",
         card_en="where the cold begins", card_fr="là où le froid commence",
         meaning="The cold creeps in. Time becomes the hazard: you cannot stand still any more.",
         mood="Crisp, urgent, clear-headed.",
@@ -347,7 +347,7 @@ BIOMES = [
         blend="Rock disappears under ice; light comes through the ice itself; silver deepens to glacier blue.",
     ),
     dict(
-        key="glacier", name_en="Glacier", name_fr="Glacier",
+        key="glacier", name_en="Blue Ice", name_fr="Glace Bleue",
         card_en="where the old ice flows in", card_fr="là où s'écoule la vieille glace",
         meaning="Antarctica's old ice flowing into the cave. Grandeur. Speed you cannot take back.",
         mood="Vast, solemn, exhilarating.",
@@ -368,7 +368,7 @@ BIOMES = [
         blend="The ice begins to move; cracks open; blue breaks into white and shadow.",
     ),
     dict(
-        key="fracture", name_en="Fractures", name_fr="Failles",
+        key="fracture", name_en="Breaking Point", name_fr="Point de Rupture",
         card_en="where nothing stays", card_fr="là où rien ne reste",
         meaning="Instability. The ground itself is not a promise. Trust in your own hands.",
         mood="Tense, dynamic, fierce.",
@@ -389,7 +389,7 @@ BIOMES = [
         blend="The roof opens; wind takes over; everything dissolves into white.",
     ),
     dict(
-        key="whiteout", name_en="Whiteout", name_fr="Le Blanc",
+        key="whiteout", name_en="White Storm", name_fr="Tempête Blanche",
         card_en="where the world ends, and begins", card_fr="là où le monde finit, et commence",
         meaning="Survival, and the surface. Everything you learned, asked of you at once. Then dawn.",
         mood="Extreme, harsh, single-minded. Then, at the Rim, peace.",

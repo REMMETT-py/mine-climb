@@ -8,24 +8,24 @@ Every built obstacle set-up, rendered from `tools/obstacles.json`. `tools/check_
 
 | # | Biome | Target | Registered | Planned in segments |
 |---|---|---|---|---|
-| 1 | The Hearth | 62 | 64 | 62 |
-| 2 | Ash | 64 | 65 | 64 |
-| 3 | Columns | 65 | 66 | 65 |
-| 4 | Moss | 67 | 67 | 67 |
-| 5 | Mushrooms | 68 | 0 | 68 |
-| 6 | The Drip | 69 | 0 | 69 |
-| 7 | The Flood | 70 | 0 | 70 |
-| 8 | Crystal | 72 | 0 | 72 |
-| 9 | The Old Mine | 73 | 0 | 73 |
-| 10 | Machines | 74 | 0 | 74 |
-| 11 | The Dark | 75 | 0 | 75 |
-| 12 | Wind | 77 | 0 | 77 |
-| 13 | Magnet | 78 | 0 | 78 |
-| 14 | The Pale | 79 | 0 | 79 |
-| 15 | Frost | 80 | 0 | 80 |
-| 16 | Glacier | 81 | 0 | 81 |
-| 17 | Fractures | 84 | 0 | 84 |
-| 18 | Whiteout | 86 | 0 | 86 |
+| 1 | Rock Bottom | 62 | 64 | 62 |
+| 2 | Ashfall | 64 | 65 | 64 |
+| 3 | Gold Pillars | 65 | 66 | 65 |
+| 4 | Green Hollow | 67 | 67 | 67 |
+| 5 | Glow Forest | 68 | 0 | 68 |
+| 6 | Endless Rain | 69 | 0 | 69 |
+| 7 | Deep Water | 70 | 0 | 70 |
+| 8 | Singing Crystals | 72 | 0 | 72 |
+| 9 | Ghost Mine | 73 | 0 | 73 |
+| 10 | Iron Heart | 74 | 0 | 74 |
+| 11 | Pitch Black | 75 | 0 | 75 |
+| 12 | Wild Wind | 77 | 0 | 77 |
+| 13 | Strange Pull | 78 | 0 | 78 |
+| 14 | Salt and Bone | 79 | 0 | 79 |
+| 15 | Frostbite | 80 | 0 | 80 |
+| 16 | Blue Ice | 81 | 0 | 81 |
+| 17 | Breaking Point | 84 | 0 | 84 |
+| 18 | White Storm | 86 | 0 | 86 |
 
 ## All obstacles
 

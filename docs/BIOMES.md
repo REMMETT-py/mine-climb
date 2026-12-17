@@ -19,24 +19,24 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 
 | # | Biome | Height (m) | From-to (m) | Time (min) | Obstacles | Segments | Base difficulty | Max fall cost (m) | Marked big drop (m) | Checkpoint at (m) | Aim assist (ring radii) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | **The Hearth** / Le Foyer | 185 | 0-185 | 37 | 62 | 14 | 5 | 4 | none | 2 | no hooks yet |
-| 2 | **Ash** / Cendre | 200 | 185-385 | 41 | 64 | 15 | 10 | 6 | none | 187 | no hooks yet |
-| 3 | **Columns** / Colonnes | 210 | 385-595 | 43 | 65 | 15 | 16 | 8 | none | 387 | 2.2 |
-| 4 | **Moss** / Mousse | 215 | 595-810 | 47 | 67 | 15 | 21 | 10 | none | 597 | 2.0 |
-| 5 | **Mushrooms** / Champignons | 230 | 810-1040 | 51 | 68 | 16 | 26 | 12 | none | 812 | 1.8 |
-| 6 | **The Drip** / Les Gouttes | 240 | 1040-1280 | 53 | 69 | 16 | 31 | 15 | none | 1042 | 1.65 |
-| 7 | **The Flood** / La Crue | 255 | 1280-1535 | 57 | 70 | 16 | 37 | 20 | 35 | 1282 | 1.5 |
-| 8 | **Crystal** / Cristal | 260 | 1535-1795 | 60 | 72 | 17 | 42 | 25 | none | 1537 | 1.4 |
-| 9 | **The Old Mine** / La Vieille Mine | 270 | 1795-2065 | 63 | 73 | 17 | 47 | 30 | 50 | 1797 | 1.3 |
-| 10 | **Machines** / Machines | 285 | 2065-2350 | 67 | 74 | 17 | 53 | 30 | none | 2067 | 1.2 |
-| 11 | **The Dark** / Le Noir | 295 | 2350-2645 | 69 | 75 | 17 | 58 | 35 | none | 2352 | 1.15 |
-| 12 | **Wind** / Vent | 300 | 2645-2945 | 73 | 77 | 18 | 63 | 40 | 70 | 2647 | 1.1 |
-| 13 | **Magnet** / Aimant | 315 | 2945-3260 | 77 | 78 | 18 | 69 | 50 | none | 2947 | 1.0 |
-| 14 | **The Pale** / La Pâleur | 325 | 3260-3585 | 79 | 79 | 18 | 74 | 60 | 90 | 3262 | 0.9 |
-| 15 | **Frost** / Givre | 340 | 3585-3925 | 83 | 80 | 19 | 79 | 70 | 100 | 3587 | 0.8 |
-| 16 | **Glacier** / Glacier | 345 | 3925-4270 | 86 | 81 | 19 | 84 | 80 | 120 | 3927 | 0.65 |
-| 17 | **Fractures** / Failles | 360 | 4270-4630 | 89 | 84 | 19 | 90 | 100 | 140 | 4272 | 0.5 |
-| 18 | **Whiteout** / Le Blanc | 370 | 4630-5000 | 93 | 86 | 20 | 95 | 100 | 150 | 4632 | 0.3 |
+| 1 | **Rock Bottom** / Le Fond du Trou | 185 | 0-185 | 37 | 62 | 14 | 5 | 4 | none | 2 | no hooks yet |
+| 2 | **Ashfall** / Sous la Cendre | 200 | 185-385 | 41 | 64 | 15 | 10 | 6 | none | 187 | no hooks yet |
+| 3 | **Gold Pillars** / Piliers d'Or | 210 | 385-595 | 43 | 65 | 15 | 16 | 8 | none | 387 | 2.2 |
+| 4 | **Green Hollow** / Le Creux Vert | 215 | 595-810 | 47 | 67 | 15 | 21 | 10 | none | 597 | 2.0 |
+| 5 | **Glow Forest** / La Forêt Lumineuse | 230 | 810-1040 | 51 | 68 | 16 | 26 | 12 | none | 812 | 1.8 |
+| 6 | **Endless Rain** / Pluie sans Fin | 240 | 1040-1280 | 53 | 69 | 16 | 31 | 15 | none | 1042 | 1.65 |
+| 7 | **Deep Water** / Eaux Profondes | 255 | 1280-1535 | 57 | 70 | 16 | 37 | 20 | 35 | 1282 | 1.5 |
+| 8 | **Singing Crystals** / Cristaux Chantants | 260 | 1535-1795 | 60 | 72 | 17 | 42 | 25 | none | 1537 | 1.4 |
+| 9 | **Ghost Mine** / La Mine Fantôme | 270 | 1795-2065 | 63 | 73 | 17 | 47 | 30 | 50 | 1797 | 1.3 |
+| 10 | **Iron Heart** / Cœur de Fer | 285 | 2065-2350 | 67 | 74 | 17 | 53 | 30 | none | 2067 | 1.2 |
+| 11 | **Pitch Black** / Nuit Noire | 295 | 2350-2645 | 69 | 75 | 17 | 58 | 35 | none | 2352 | 1.15 |
+| 12 | **Wild Wind** / Vent Fou | 300 | 2645-2945 | 73 | 77 | 18 | 63 | 40 | 70 | 2647 | 1.1 |
+| 13 | **Strange Pull** / Force Étrange | 315 | 2945-3260 | 77 | 78 | 18 | 69 | 50 | none | 2947 | 1.0 |
+| 14 | **Salt and Bone** / Sel et Os | 325 | 3260-3585 | 79 | 79 | 18 | 74 | 60 | 90 | 3262 | 0.9 |
+| 15 | **Frostbite** / Grand Froid | 340 | 3585-3925 | 83 | 80 | 19 | 79 | 70 | 100 | 3587 | 0.8 |
+| 16 | **Blue Ice** / Glace Bleue | 345 | 3925-4270 | 86 | 81 | 19 | 84 | 80 | 120 | 3927 | 0.65 |
+| 17 | **Breaking Point** / Point de Rupture | 360 | 4270-4630 | 89 | 84 | 19 | 90 | 100 | 140 | 4272 | 0.5 |
+| 18 | **White Storm** / Tempête Blanche | 370 | 4630-5000 | 93 | 86 | 20 | 95 | 100 | 150 | 4632 | 0.3 |
 
 **Fall-cost budget.** "Max fall cost" is the most height a normal mistake may cost anywhere in the biome. A "marked big drop" is a deliberate, visible-in-advance exception, at most one or two per biome. Per-segment budgets are in `docs/SEGMENTS.md`; the validator simulates falls from every ledge against them. Holding R (or the controller recall button) returns the player to the last pylon reached, once one is lit, then every 15 s. Each biome's pylon stands at its entrance (D-046, D-055).
 
@@ -44,9 +44,9 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 
 **Detail minimums** are set-dressing items per screen-sized area (24 x 13.5 m) at far, mid and near depth. The "no empty screens" scan fails the build when any screen falls below them.
 
-## 1. The Hearth (Le Foyer)
+## 1. Rock Bottom (Le Fond du Trou)
 
-*Title card:* **I. The Hearth: where the world keeps its warmth** / **I. Le Foyer : là où le monde garde sa chaleur**
+*Title card:* **I. Rock Bottom: where the world keeps its warmth** / **I. Le Fond du Trou : là où le monde garde sa chaleur**
 
 - **Height:** 0 m to 185 m (185 m). **Time target:** 37 min. **Obstacles:** 62. **Segments:** B01-S01 to B01-S14.
 - **Meaning:** The world's warm heart. You should have died here and did not. The cave is not hostile; it is very old and very large.
@@ -71,9 +71,9 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Set pieces (each used once in the whole game):** SP-0101 *The Fallen Bucket* (B01-S04); SP-0102 *The Gentle Drop* (B01-S08); SP-0103 *The Ember Lake* (B01-S12).
 - **Blend into the next biome** (173 m to 198 m): Glow recedes and cools; ash begins to dust the ledges; embers thin into falling ash.
 
-## 2. Ash (Cendre)
+## 2. Ashfall (Sous la Cendre)
 
-*Title card:* **II. Ash: where the fire forgot itself** / **II. Cendre : là où le feu s'est oublié**
+*Title card:* **II. Ashfall: where the fire forgot itself** / **II. Sous la Cendre : là où le feu s'est oublié**
 
 - **Height:** 185 m to 385 m (200 m). **Time target:** 41 min. **Obstacles:** 64. **Segments:** B02-S01 to B02-S15.
 - **Meaning:** Cooling. What the fire left behind. The first place where falling costs something.
@@ -98,9 +98,9 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Set pieces (each used once in the whole game):** SP-0201 *The Ash Stair* (B02-S04); SP-0202 *Ember Breath* (B02-S11); SP-0203 *The Obsidian Mirror* (B02-S13).
 - **Blend into the next biome** (372 m to 398 m): Ash thins to bare rock; the rock begins to stand in six-sided columns; grey turns slate blue.
 
-## 3. Columns (Colonnes)
+## 3. Gold Pillars (Piliers d'Or)
 
-*Title card:* **III. Columns: where the stone learned to count** / **III. Colonnes : là où la pierre apprit à compter**
+*Title card:* **III. Gold Pillars: where the stone learned to count** / **III. Piliers d'Or : là où la pierre apprit à compter**
 
 - **Height:** 385 m to 595 m (210 m). **Time target:** 43 min. **Obstacles:** 65. **Segments:** B03-S01 to B03-S15.
 - **Meaning:** Order and geometry. The world before life, exact and patient. The first hook: you are not only walking any more.
@@ -125,9 +125,9 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Set pieces (each used once in the whole game):** SP-0301 *The Giant's Causeway* (B03-S05); SP-0302 *The First Ring* (B03-S09); SP-0303 *The Colonnade Launch* (B03-S14).
 - **Blend into the next biome** (582 m to 608 m): Moss takes the seams between columns; edges soften; blue warms toward green.
 
-## 4. Moss (Mousse)
+## 4. Green Hollow (Le Creux Vert)
 
-*Title card:* **IV. Moss: where life came back** / **IV. Mousse : là où la vie est revenue**
+*Title card:* **IV. Green Hollow: where life came back** / **IV. Le Creux Vert : là où la vie est revenue**
 
 - **Height:** 595 m to 810 m (215 m). **Time target:** 47 min. **Obstacles:** 67. **Segments:** B04-S01 to B04-S15.
 - **Meaning:** Life returns, fed by the heat below. And the first sign of people: you are not the first to climb.
@@ -152,9 +152,9 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Set pieces (each used once in the whole game):** SP-0403 *The Warm Spring Wall* (B04-S04); SP-0402 *The Hanging Garden* (B04-S12); SP-0401 *The Moth Lantern* (B04-S13).
 - **Blend into the next biome** (797 m to 824 m): Moss gives way to pale fungus; green cools to teal; spores begin to drift.
 
-## 5. Mushrooms (Champignons)
+## 5. Glow Forest (La Forêt Lumineuse)
 
-*Title card:* **V. Mushrooms: where the dark grew its own stars** / **V. Champignons : là où l'obscurité fit pousser ses étoiles**
+*Title card:* **V. Glow Forest: where the dark grew its own stars** / **V. La Forêt Lumineuse : là où l'obscurité fit pousser ses étoiles**
 
 - **Height:** 810 m to 1040 m (230 m). **Time target:** 51 min. **Obstacles:** 68. **Segments:** B05-S01 to B05-S16.
 - **Meaning:** Wonder. Life that never needed the sun. Play.
@@ -179,9 +179,9 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Set pieces (each used once in the whole game):** SP-0503 *The Great Cap* (B05-S05); SP-0502 *The Light-Jelly* (B05-S12); SP-0501 *The Glow Maze* (B05-S14).
 - **Blend into the next biome** (1026 m to 1055 m): Caps shrink and pale; limestone shows through; the glow gives way to wet shine.
 
-## 6. The Drip (Les Gouttes)
+## 6. Endless Rain (Pluie sans Fin)
 
-*Title card:* **VI. The Drip: where time falls one drop at a time** / **VI. Les Gouttes : là où le temps tombe goutte à goutte**
+*Title card:* **VI. Endless Rain: where time falls one drop at a time** / **VI. Pluie sans Fin : là où le temps tombe goutte à goutte**
 
 - **Height:** 1040 m to 1280 m (240 m). **Time target:** 53 min. **Obstacles:** 69. **Segments:** B06-S01 to B06-S16.
 - **Meaning:** Slow time. Stone made by water over ages. Patience, and the first long way down.
@@ -206,9 +206,9 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Set pieces (each used once in the whole game):** SP-0603 *The Metronome Hall* (B06-S05); SP-0602 *The Stone Forest* (B06-S12); SP-0601 *The Lantern Line* (B06-S14).
 - **Blend into the next biome** (1265 m to 1296 m): Pools join into standing water; the floor floods; pale gold cools to sea green.
 
-## 7. The Flood (La Crue)
+## 7. Deep Water (Eaux Profondes)
 
-*Title card:* **VII. The Flood: where the old sea still sleeps** / **VII. La Crue : là où dort encore la mer ancienne**
+*Title card:* **VII. Deep Water: where the old sea still sleeps** / **VII. Eaux Profondes : là où dort encore la mer ancienne**
 
 - **Height:** 1280 m to 1535 m (255 m). **Time target:** 57 min. **Obstacles:** 70. **Segments:** B07-S01 to B07-S16.
 - **Meaning:** The old sea. Calm depth. Water as a friend: it catches you.
@@ -233,9 +233,9 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Set pieces (each used once in the whole game):** SP-0703 *The Still Lake* (B07-S05); SP-0702 *The Ferry* (B07-S12); SP-0701 *The Rising Column* (B07-S14).
 - **Blend into the next biome** (1519 m to 1551 m): Water drains through crystal-lined fissures; glints of colour multiply; blue shifts to violet.
 
-## 8. Crystal (Cristal)
+## 8. Singing Crystals (Cristaux Chantants)
 
-*Title card:* **VIII. Crystal: where the light is kept** / **VIII. Cristal : là où la lumière est gardée**
+*Title card:* **VIII. Singing Crystals: where the light is kept** / **VIII. Cristaux Chantants : là où la lumière est gardée**
 
 - **Height:** 1535 m to 1795 m (260 m). **Time target:** 60 min. **Obstacles:** 72. **Segments:** B08-S01 to B08-S17.
 - **Meaning:** Beauty and resonance. Light and sound become things you can stand on.
@@ -260,9 +260,9 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Set pieces (each used once in the whole game):** SP-0802 *The Hall of Reflections* (B08-S06); SP-0801 *The Crystal Organ* (B08-S13); SP-0803 *The Prism Lift* (B08-S15).
 - **Blend into the next biome** (1779 m to 1812 m): Crystal gives way to shored-up rock; timber and rail appear; violet warms to lantern amber.
 
-## 9. The Old Mine (La Vieille Mine)
+## 9. Ghost Mine (La Mine Fantôme)
 
-*Title card:* **IX. The Old Mine: where others stopped** / **IX. La Vieille Mine : là où d'autres se sont arrêtés**
+*Title card:* **IX. Ghost Mine: where others stopped** / **IX. La Mine Fantôme : là où d'autres se sont arrêtés**
 
 - **Height:** 1795 m to 2065 m (270 m). **Time target:** 63 min. **Obstacles:** 73. **Segments:** B09-S01 to B09-S17.
 - **Meaning:** Humans were here before. Ambition, labour, and leaving in a hurry. The heart of the story.
@@ -287,9 +287,9 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Set pieces (each used once in the whole game):** SP-0901 *The Plank Bridge* (B09-S05); SP-0902 *The Long Rail* (B09-S08); SP-0903 *The Counterweights* (B09-S13); SP-0904 *The Kestrel Elevator* (B09-S15).
 - **Blend into the next biome** (2048 m to 2083 m): Timber gives way to riveted iron; the knocking of a machine grows; amber burns to rust orange.
 
-## 10. Machines (Machines)
+## 10. Iron Heart (Cœur de Fer)
 
-*Title card:* **X. Machines: where the work never ended** / **X. Machines : là où le travail n'a jamais cessé**
+*Title card:* **X. Iron Heart: where the work never ended** / **X. Cœur de Fer : là où le travail n'a jamais cessé**
 
 - **Height:** 2065 m to 2350 m (285 m). **Time target:** 67 min. **Obstacles:** 74. **Segments:** B10-S01 to B10-S17.
 - **Meaning:** Machines and rhythm. What people build outlasts why they built it.
@@ -314,9 +314,9 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Set pieces (each used once in the whole game):** SP-1003 *The Gear Stair* (B10-S05); SP-1001 *The Steam Slalom* (B10-S13); SP-1002 *The Bells* (B10-S14); SP-1004 *The Drum* (B10-S16).
 - **Blend into the next biome** (2332 m to 2368 m): Machines thin out and fall silent; lights end; orange drains to black.
 
-## 11. The Dark (Le Noir)
+## 11. Pitch Black (Nuit Noire)
 
-*Title card:* **XI. The Dark: where you are alone** / **XI. Le Noir : là où tu es seul**
+*Title card:* **XI. Pitch Black: where you are alone** / **XI. Nuit Noire : là où tu es seul**
 
 - **Height:** 2350 m to 2645 m (295 m). **Time target:** 69 min. **Obstacles:** 75. **Segments:** B11-S01 to B11-S17.
 - **Meaning:** Solitude. Nothing built, nothing grown. Only you, the thread of light, and the next step.
@@ -341,9 +341,9 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Set pieces (each used once in the whole game):** SP-1101 *The Echo Corridor* (B11-S05); SP-1102 *The Thread* (B11-S13); SP-1103 *The Chime Rings* (B11-S15).
 - **Blend into the next biome** (2627 m to 2664 m): Air begins to move; dust shows in the lamp; black lifts to storm grey.
 
-## 12. Wind (Vent)
+## 12. Wild Wind (Vent Fou)
 
-*Title card:* **XII. Wind: where the cave breathes** / **XII. Vent : là où la grotte respire**
+*Title card:* **XII. Wild Wind: where the cave breathes** / **XII. Vent Fou : là où la grotte respire**
 
 - **Height:** 2645 m to 2945 m (300 m). **Time target:** 73 min. **Obstacles:** 77. **Segments:** B12-S01 to B12-S18.
 - **Meaning:** The cave breathes. The first air from the surface: there is a way out, and it is above.
@@ -368,9 +368,9 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Set pieces (each used once in the whole game):** SP-1203 *The Glide Chimney* (B12-S05); SP-1202 *The Ribcage* (B12-S13); SP-1201 *The Long Chain* (B12-S16).
 - **Blend into the next biome** (2926 m to 2965 m): Dust darkens to iron; sparks crawl on the rock; grey deepens to blue-violet.
 
-## 13. Magnet (Aimant)
+## 13. Strange Pull (Force Étrange)
 
-*Title card:* **XIII. Magnet: where the stone pulls** / **XIII. Aimant : là où la pierre attire**
+*Title card:* **XIII. Strange Pull: where the stone pulls** / **XIII. Force Étrange : là où la pierre attire**
 
 - **Height:** 2945 m to 3260 m (315 m). **Time target:** 77 min. **Obstacles:** 78. **Segments:** B13-S01 to B13-S18.
 - **Meaning:** Hidden forces. Things act on you that you cannot see, and can still learn.
@@ -395,9 +395,9 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Set pieces (each used once in the whole game):** SP-1301 *The Seesaw* (B13-S06); SP-1303 *The Iron Rain* (B13-S12); SP-1302 *The Lodestone Orbit* (B13-S15).
 - **Blend into the next biome** (3240 m to 3280 m): Iron pales under salt; sparks die; violet washes out to white-grey.
 
-## 14. The Pale (La Pâleur)
+## 14. Salt and Bone (Sel et Os)
 
-*Title card:* **XIV. The Pale: where everything holds its breath** / **XIV. La Pâleur : là où tout retient son souffle**
+*Title card:* **XIV. Salt and Bone: where everything holds its breath** / **XIV. Sel et Os : là où tout retient son souffle**
 
 - **Height:** 3260 m to 3585 m (325 m). **Time target:** 79 min. **Obstacles:** 79. **Segments:** B14-S01 to B14-S18.
 - **Meaning:** The air dries; the surface is near. Fragility. The truth, found in a white room.
@@ -422,9 +422,9 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Set pieces (each used once in the whole game):** SP-1401 *The Singing Bridges* (B14-S06); SP-1402 *The White Room* (B14-S12); SP-1403 *The Chandelier* (B14-S15).
 - **Blend into the next biome** (3565 m to 3606 m): Salt gives way to rime; breath shows; white takes on blue.
 
-## 15. Frost (Givre)
+## 15. Frostbite (Grand Froid)
 
-*Title card:* **XV. Frost: where the cold begins** / **XV. Givre : là où le froid commence**
+*Title card:* **XV. Frostbite: where the cold begins** / **XV. Grand Froid : là où le froid commence**
 
 - **Height:** 3585 m to 3925 m (340 m). **Time target:** 83 min. **Obstacles:** 80. **Segments:** B15-S01 to B15-S19.
 - **Meaning:** The cold creeps in. Time becomes the hazard: you cannot stand still any more.
@@ -449,9 +449,9 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Set pieces (each used once in the whole game):** SP-1503 *The Last Warm Pipe* (B15-S05); SP-1501 *The Frost Clock* (B15-S09); SP-1502 *The Breath Bridge* (B15-S14).
 - **Blend into the next biome** (3904 m to 3947 m): Rock disappears under ice; light comes through the ice itself; silver deepens to glacier blue.
 
-## 16. Glacier (Glacier)
+## 16. Blue Ice (Glace Bleue)
 
-*Title card:* **XVI. Glacier: where the old ice flows in** / **XVI. Glacier : là où s'écoule la vieille glace**
+*Title card:* **XVI. Blue Ice: where the old ice flows in** / **XVI. Glace Bleue : là où s'écoule la vieille glace**
 
 - **Height:** 3925 m to 4270 m (345 m). **Time target:** 86 min. **Obstacles:** 81. **Segments:** B16-S01 to B16-S19.
 - **Meaning:** Antarctica's old ice flowing into the cave. Grandeur. Speed you cannot take back.
@@ -476,9 +476,9 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Set pieces (each used once in the whole game):** SP-1601 *The Chute* (B16-S05); SP-1603 *The Frozen Fall* (B16-S14); SP-1602 *The Mirror Cliff* (B16-S16).
 - **Blend into the next biome** (4248 m to 4292 m): The ice begins to move; cracks open; blue breaks into white and shadow.
 
-## 17. Fractures (Failles)
+## 17. Breaking Point (Point de Rupture)
 
-*Title card:* **XVII. Fractures: where nothing stays** / **XVII. Failles : là où rien ne reste**
+*Title card:* **XVII. Breaking Point: where nothing stays** / **XVII. Point de Rupture : là où rien ne reste**
 
 - **Height:** 4270 m to 4630 m (360 m). **Time target:** 89 min. **Obstacles:** 84. **Segments:** B17-S01 to B17-S19.
 - **Meaning:** Instability. The ground itself is not a promise. Trust in your own hands.
@@ -503,9 +503,9 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Set pieces (each used once in the whole game):** SP-1702 *The Plate Dance* (B17-S05); SP-1701 *The Avalanche* (B17-S14); SP-1703 *The Long Relay* (B17-S16).
 - **Blend into the next biome** (4608 m to 4653 m): The roof opens; wind takes over; everything dissolves into white.
 
-## 18. Whiteout (Le Blanc)
+## 18. White Storm (Tempête Blanche)
 
-*Title card:* **XVIII. Whiteout: where the world ends, and begins** / **XVIII. Le Blanc : là où le monde finit, et commence**
+*Title card:* **XVIII. White Storm: where the world ends, and begins** / **XVIII. Tempête Blanche : là où le monde finit, et commence**
 
 - **Height:** 4630 m to 5000 m (370 m). **Time target:** 93 min. **Obstacles:** 86. **Segments:** B18-S01 to B18-S20.
 - **Meaning:** Survival, and the surface. Everything you learned, asked of you at once. Then dawn.

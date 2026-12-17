@@ -142,8 +142,9 @@ Before every push: `python3 tools/check_all.py && tools/ci/run_tests.sh`.
 - **Nothing floats (final brief §6).** Every platform is held by rock, beams,
   roots, crystals, ice or bolts; `tools/check_supports.py` fails the build on
   a floating block.
-- **Level names are short** (Ash, Moss, The Flood...) and the shaft is **the
-  Sigh / le Soupir** (D-059).
+- **Level names are two plain words that sound good** (Rock Bottom, Ashfall,
+  Deep Water, Pitch Black...; Ruben, D-060) and the shaft is **the Sigh / le
+  Soupir** (D-059).
 - **Every obstacle is unique** (mechanics + modifiers + layout hash) and has a
   recorded solution replay. The build fails on a duplicate.
 - **One path.** No branches, portals or skips. At most one risky, rejoining

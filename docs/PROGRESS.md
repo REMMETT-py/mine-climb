@@ -13,24 +13,24 @@ Legend: `[x]` built and tested, `[~]` partly there (what is missing is written b
 
 ## Levels (brief §4, §13). Each: layout proven by the recorded route, look, sound, set pieces, pylon at the start
 
-- [x] 1. The Hearth (0 to 185 m): 62+ obstacles, route recorded. Open: codex, music
-- [x] 2. Ash (185 to 385 m): vents, glass, ash ledges, slides. Open: codex, music
-- [x] 3. Columns (385 to 595 m): columns, movers, first rings, launch, falling catch. Open: codex, music
-- [~] 4. Moss (595 to 810 m): built in 0.6.0, wall kicks, wet rock, long chains. Waiting for Ruben's feel notes; pump-swing not in; codex, music
-- [ ] 5. Mushrooms (810 to 1040 m): bounce caps (hold Space for height), spore drift, momentum stacking, self-swinging rings
-- [ ] 6. Drip (1040 to 1280 m): slick rock, telegraphed drips that push, pick-drag braking, ring to ring with no floor
-- [ ] 7. Flood (1280 to 1535 m): swimming, buoyancy, dive and breach, currents, underwater rings, air pockets
-- [ ] 8. Crystal (1535 to 1795 m): lamp-revealed platforms, humming crystals, light beams turned with the pickaxe, shatter rings
-- [ ] 9. The Old Mine (1795 to 2065 m): collapsing timbers, winches and counterweights, mine carts, rope bridges
-- [ ] 10. Machines (2065 to 2350 m): rhythm machinery, conveyors, launching pistons, rings on gears, steam
-- [ ] 11. The Dark (2350 to 2645 m): glowing threads, sonar, rings found by chime
-- [ ] 12. Wind (2645 to 2945 m): gusts, updraft gliding, downdrafts, wind-pushed rings
-- [ ] 13. Magnet (2945 to 3260 m): polarity flip, curved jumps, magnetic rings and seesaws
-- [ ] 14. The Pale (3260 to 3585 m): brittle floors, soft landings, double release, rings that hold an instant
-- [ ] 15. Frost (3585 to 3925 m): frost steals grip, timing windows, shrinking rings, the frost clock
-- [ ] 16. Glacier (3925 to 4270 m): ice slides, icicles, pick-in-ice climb with a grip meter
-- [ ] 17. Fractures (4270 to 4630 m): moving ice plates, snow slides, the upward avalanche, ring relays
-- [ ] 18. Whiteout (4630 to 5000 m): blizzard, guide poles, gusts, the hardest chains, the Final Wall, the exit
+- [x] 1. Rock Bottom (0 to 185 m): 62+ obstacles, route recorded. Open: codex, music
+- [x] 2. Ashfall (185 to 385 m): vents, glass, ash ledges, slides. Open: codex, music
+- [x] 3. Gold Pillars (385 to 595 m): columns, movers, first rings, launch, falling catch. Open: codex, music
+- [~] 4. Green Hollow (595 to 810 m): built in 0.6.0, wall kicks, wet rock, long chains. Waiting for Ruben's feel notes; pump-swing not in; codex, music
+- [ ] 5. Glow Forest (810 to 1040 m): bounce caps (hold Space for height), spore drift, momentum stacking, self-swinging rings
+- [ ] 6. Endless Rain (1040 to 1280 m): slick rock, telegraphed drips that push, pick-drag braking, ring to ring with no floor
+- [ ] 7. Deep Water (1280 to 1535 m): swimming, buoyancy, dive and breach, currents, underwater rings, air pockets
+- [ ] 8. Singing Crystals (1535 to 1795 m): lamp-revealed platforms, humming crystals, light beams turned with the pickaxe, shatter rings
+- [ ] 9. Ghost Mine (1795 to 2065 m): collapsing timbers, winches and counterweights, mine carts, rope bridges
+- [ ] 10. Iron Heart (2065 to 2350 m): rhythm machinery, conveyors, launching pistons, rings on gears, steam
+- [ ] 11. Pitch Black (2350 to 2645 m): glowing threads, sonar, rings found by chime
+- [ ] 12. Wild Wind (2645 to 2945 m): gusts, updraft gliding, downdrafts, wind-pushed rings
+- [ ] 13. Strange Pull (2945 to 3260 m): polarity flip, curved jumps, magnetic rings and seesaws
+- [ ] 14. Salt and Bone (3260 to 3585 m): brittle floors, soft landings, double release, rings that hold an instant
+- [ ] 15. Frostbite (3585 to 3925 m): frost steals grip, timing windows, shrinking rings, the frost clock
+- [ ] 16. Blue Ice (3925 to 4270 m): ice slides, icicles, pick-in-ice climb with a grip meter
+- [ ] 17. Breaking Point (4270 to 4630 m): moving ice plates, snow slides, the upward avalanche, ring relays
+- [ ] 18. White Storm (4630 to 5000 m): blizzard, guide poles, gusts, the hardest chains, the Final Wall, the exit
 
 ## Cinematics (brief §7, §8)
 
@@ -101,6 +101,26 @@ Legend: `[x]` built and tested, `[~]` partly there (what is missing is written b
 - [ ] Invisible-wall check (drawn rock equals solid rock everywhere)
 - [ ] Stuck-spot sweep (a bot dropped along the route always gets back to the path)
 - [ ] Screenshot sheet of every level, blend and cinematic beat, looked at before each release
+
+## Online, accounts and banners (design bible §9; Ruben again on 17 Dec 2026; built after the 18 levels, D-040)
+
+- [ ] An account is needed to play: sign up or log in at the title screen; every username unique; account deletion exists
+- [ ] Banner maker right after sign-up: shape, pattern, colours, icon, border. No drawing or painting, so no bad symbols
+- [ ] Every banner unique: the server refuses one that is the same as, or too close to, an existing one; a banner is permanent
+- [ ] Other players' banners shown on the wall at the height they have reached, updated about once a minute
+- [ ] Logged off: the banner stands in a small pile of stones where the player stopped
+- [ ] Banners at the same spot stand side by side, never stacked; a crowded spot gathers into one pile with a count that opens when you stand by it (Ruben)
+- [ ] Walk past a pile and the player's name, height and play time show for a moment (Ruben liked idea 1)
+- [ ] Everyone who finishes has their banner planted at the Rim for later finishers to see (Ruben liked idea 3)
+- [ ] Security: RLS on every table, no secrets in the repo, admin is server-side only, banners cannot be changed or deleted by users
+- [ ] Admin Mode for Ruben: flight, writes nothing, restores the prior state exactly
+- [ ] Runs cheaply on the free plan
+- [ ] Needs from Ruben at that point: one free Supabase project slot
+
+## Pylon flyover (Ruben, 17 Dec 2026)
+
+- [ ] At a newly lit pylon: the miner stops, black bars close, the camera sweeps the level ahead from this pylon toward the next without spoiling it, dips into the dark, returns above the pylon and comes down to the miner; the level's name is on screen the whole time
+- [ ] Plays once per pylon; never shows unbuilt cave or hitches (the camera waits for the cave to be ready)
 
 ## Delivery (brief §14)
 
