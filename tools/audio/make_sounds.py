@@ -325,6 +325,33 @@ def title_drone():
     return loopable(make(21.0, f), 1.0)
 
 
+def kick():
+    """A boot pushing off a moss wall: a soft, cushioned thump and a leafy rustle."""
+    nz = Noise(80, 0.12, 0.01); leaf = Noise(81, 0.6, 0.3)
+    return make(0.32, lambda t: nz() * env(t, 0.004, 0.05) * 0.9 + tone(110 - 60 * t, t) * env(t, 0.003, 0.05) * 0.7
+                 + leaf() * env(t - 0.02, 0.01, 0.09) * 0.35)
+
+
+def rustle():
+    """The pick dragging through moss: a short, damp tearing hiss."""
+    nz = Noise(82, 0.45, 0.12); r = random.Random(82)
+    tears = [r.uniform(0.0, 0.16) for _ in range(6)]
+    def f(t):
+        s = nz() * env(t, 0.01, 0.08) * 0.6
+        for at in tears:
+            d = t - at
+            if 0 <= d < 0.03:
+                s += nz() * env(d, 0.001, 0.008)
+        return s
+    return make(0.22, f)
+
+
+def drip():
+    """A warm drop falling into a pool far off: a small round plink."""
+    return make(0.5, lambda t: tone(1180 + 900 * math.exp(-t * 40), t) * env(t, 0.001, 0.07) * 0.6
+                + tone(590, t) * env(t, 0.002, 0.12) * 0.2)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     save("step_a", step(1), 0.5); save("step_b", step(2), 0.5)
@@ -341,6 +368,7 @@ def main():
     save("loop_engine", engine(), 0.4); save("loop_winch", winch(), 0.35); save("loop_title", title_drone(), 0.5)
     save("loop_vent", vent(), 0.45); save("breath", breath(), 0.7); save("glass", glass(), 0.35)
     save("loop_grind", grind(), 0.45); save("ring_catch", ring_catch(), 0.6); save("chain", chain(), 0.3)
+    save("kick", kick(), 0.6); save("rustle", rustle(), 0.4); save("drip", drip(), 0.35)
     print("sounds written to", os.path.normpath(OUT))
 
 

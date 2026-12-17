@@ -178,6 +178,9 @@ func build_some(budget_usec: int) -> bool:
 			elif kind == "column":
 				_solid(_corners(_rects[i]))
 				_column(_rects[i], i)
+			elif kind == "wet_rock":
+				_solid(_corners(_rects[i]))
+				_wet_face(_rects[i], i)
 			else:
 				_solid(_corners(_rects[i]))
 			_holder = null
@@ -421,12 +424,36 @@ func _edges(index: int) -> void:
 	for foot in _ramp_feet:
 		if absf(foot.z - rect.position.y) <= eps:
 			top.append(Vector2(minf(foot.x, foot.y), maxf(foot.x, foot.y)))
-	var glass := SimWorld.material_name(_world.box_mat[index]) == "obsidian"
+	var kind := SimWorld.material_name(_world.box_mat[index])
+	var glass := kind == "obsidian"
 	for span in _open(rect.position.x, rect.end.x, top):
 		if glass:
 			_glass_rim(span.x, span.y, rect.position.y)
+		elif kind == "moss":
+			_moss_top(span.x, span.y, rect.position.y, minf(rect.size.y, 22.0), index)
+		elif kind == "wet_rock":
+			_wet_top(span.x, span.y, rect.position.y)
 		else:
 			_rim(span.x, span.y, rect.position.y, minf(_look.rim_width, rect.size.y))
+	if kind == "moss" or kind == "wet_rock":
+		# The open sides: a wall you kick off is furred green; a wet one shines.
+		for side in [-1, 1]:
+			var face_x := rect.position.x if side < 0 else rect.end.x
+			var covers: Array[Vector2] = []
+			for j in _world.near(y0 - 0.1, y1 + 0.1):
+				if j == index:
+					continue
+				var other := _box_rect(j)
+				if other.position.x - eps <= face_x + side * 1.0 and other.end.x + eps >= face_x + side * 1.0:
+					var y_from := maxf(rect.position.y, other.position.y)
+					var y_to := minf(rect.end.y, other.end.y)
+					if y_to > y_from:
+						covers.append(Vector2(y_from, y_to))
+			for span in _open(rect.position.y, rect.end.y, covers):
+				if kind == "moss":
+					_moss_side(face_x, side, span.x, span.y, minf(rect.size.x * 0.5, 16.0), index)
+				else:
+					_wet_side(face_x, side, span.x, span.y, minf(rect.size.x * 0.5, 12.0))
 
 
 ## The parts of [from, to] not covered by any of `covers`.
@@ -443,6 +470,102 @@ static func _open(from: float, to: float, covers: Array[Vector2]) -> Array[Vecto
 	if at < to - 0.5:
 		spans.append(Vector2(at, to))
 	return spans
+
+
+## Moss (Mossbed Hollows, D-058): a green cushion over the top of the rock,
+## its lower edge soft and uneven, all of it inside the shape. Fixed seeds.
+const MOSS_DEEP := Color(0.13, 0.25, 0.1)
+const MOSS_MID := Color(0.27, 0.47, 0.18)
+const MOSS_LIT := Color(0.62, 0.84, 0.36)
+const WET_FILM := Color(0.2, 0.32, 0.4)
+const WET_SHINE := Color(0.78, 0.92, 0.98)
+
+
+func _moss_top(x0: float, x1: float, y: float, depth: float, index: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7103 + index * 131 + int(x0)
+	var pts := PackedVector2Array([Vector2(x0, y), Vector2(x1, y)])
+	var x := x1
+	while x > x0:
+		pts.append(Vector2(x, y + depth * rng.randf_range(0.55, 1.0)))
+		x -= rng.randf_range(10.0, 22.0)
+	pts.append(Vector2(x0, y + depth * 0.7))
+	var body := Polygon2D.new()
+	body.polygon = pts
+	body.color = MOSS_MID
+	_put(body)
+	var lit := Polygon2D.new()
+	lit.polygon = PackedVector2Array([Vector2(x0, y), Vector2(x1, y), Vector2(x1, y + depth * 0.45), Vector2(x0, y + depth * 0.45)])
+	lit.vertex_colors = PackedColorArray([MOSS_LIT, MOSS_LIT, Color(MOSS_LIT, 0.0), Color(MOSS_LIT, 0.0)])
+	_put(lit)
+	# Little dark hollows between the cushions.
+	x = x0 + rng.randf_range(4.0, 14.0)
+	while x < x1 - 4.0:
+		var dot := Polygon2D.new()
+		var r := rng.randf_range(1.5, 3.0)
+		var cy := y + depth * rng.randf_range(0.35, 0.6)
+		dot.polygon = PackedVector2Array([Vector2(x - r, cy), Vector2(x, cy - r * 0.6), Vector2(x + r, cy), Vector2(x, cy + r * 0.6)])
+		dot.color = Color(MOSS_DEEP, 0.7)
+		_put(dot)
+		x += rng.randf_range(12.0, 30.0)
+
+
+func _moss_side(face_x: float, side: int, y0: float, y1: float, depth: float, index: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 9241 + index * 37 + side * 11
+	var pts := PackedVector2Array([Vector2(face_x, y0), Vector2(face_x, y1)])
+	var y := y1
+	while y > y0:
+		pts.append(Vector2(face_x - side * depth * rng.randf_range(0.45, 1.0), y))
+		y -= rng.randf_range(10.0, 24.0)
+	pts.append(Vector2(face_x - side * depth * 0.6, y0))
+	var body := Polygon2D.new()
+	body.polygon = pts
+	body.color = MOSS_MID
+	_put(body)
+	var lit := Polygon2D.new()
+	var mid := face_x - side * depth * 0.4
+	lit.polygon = PackedVector2Array([Vector2(face_x, y0), Vector2(face_x, y1), Vector2(mid, y1), Vector2(mid, y0)])
+	lit.vertex_colors = PackedColorArray([Color(MOSS_LIT, 0.55), Color(MOSS_LIT, 0.55), Color(MOSS_LIT, 0.0), Color(MOSS_LIT, 0.0)])
+	_put(lit)
+
+
+## Wet rock: a cold film over the face, a shine along the top and thin bright
+## runs of water down the open sides. Never past the shape.
+func _wet_face(rect: Rect2, index: int) -> void:
+	var film := Polygon2D.new()
+	film.polygon = _corners(rect)
+	film.color = Color(WET_FILM, 0.32)
+	_put(film)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5519 + index * 173
+	var x := rect.position.x + rng.randf_range(6.0, 20.0)
+	while x < rect.end.x - 3.0:
+		var run := Line2D.new()
+		var top := rect.position.y + rng.randf_range(2.0, 12.0)
+		var bottom := minf(rect.end.y - 2.0, top + rng.randf_range(0.5, 2.0) * Units.PX_PER_M)
+		run.points = PackedVector2Array([Vector2(x, top), Vector2(x + rng.randf_range(-2.0, 2.0), bottom)])
+		run.width = rng.randf_range(1.0, 2.0)
+		run.gradient = Gradient.new()
+		run.gradient.set_color(0, Color(WET_SHINE, 0.28))
+		run.gradient.set_color(1, Color(WET_SHINE, 0.0))
+		_put(run)
+		x += rng.randf_range(14.0, 40.0)
+
+
+func _wet_top(x0: float, x1: float, y: float) -> void:
+	var strip := Polygon2D.new()
+	strip.polygon = PackedVector2Array([Vector2(x0, y), Vector2(x1, y), Vector2(x1, y + 8.0), Vector2(x0, y + 8.0)])
+	strip.vertex_colors = PackedColorArray([Color(WET_SHINE, 0.75), Color(WET_SHINE, 0.75), Color(WET_SHINE, 0.0), Color(WET_SHINE, 0.0)])
+	_put(strip)
+
+
+func _wet_side(face_x: float, side: int, y0: float, y1: float, depth: float) -> void:
+	var strip := Polygon2D.new()
+	var inner := face_x - side * depth
+	strip.polygon = PackedVector2Array([Vector2(face_x, y0), Vector2(face_x, y1), Vector2(inner, y1), Vector2(inner, y0)])
+	strip.vertex_colors = PackedColorArray([Color(WET_SHINE, 0.4), Color(WET_SHINE, 0.4), Color(WET_SHINE, 0.0), Color(WET_SHINE, 0.0)])
+	_put(strip)
 
 
 ## The lit edge of a floor: a thin bright strip inside the rock's top, fading

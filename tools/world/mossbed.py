@@ -278,8 +278,8 @@ def build(world, t) -> list:
                 if b0 - 1.2 < y < b1 - 0.4:
                     raise ValueError(f"{oid}: kick {k + 1} at {y} m would be on wet rock")
         paved(width, f, ceil=None)
-        top = f + exit_h + 4.0
-        # Left wall: from above the doorway to well over the exit.
+        top = f + exit_h + 12.0
+        # Left wall: from above the doorway up into the roof, never a block hanging in the air.
         wall(x0 - 0.8, x0, f + 2.3, top, [(f + a, f + b) for a, b in wet_left])
         xr = t.x
         paved(4.0, f + exit_h, ceil=None if head is None else f + exit_h + head)

@@ -192,6 +192,42 @@
    "thread_strength": 0.1,
    "particles": "dust",
    "crust": "ash"
+  },
+  "mossbed": {
+   "sky_top": "#040805",
+   "sky_bottom": "#0F2212",
+   "glow": "#6CEB6C",
+   "glow_strength": 0.1,
+   "layers": [
+    "#0C140D",
+    "#111C12",
+    "#172618",
+    "#1E301F"
+   ],
+   "veil": "#1E3A22",
+   "veil_strength": 0.2,
+   "wall": "#152017",
+   "wall_edge": "#26382A",
+   "rock_top": "#7C9270",
+   "rock_deep": "#243024",
+   "cap": "#B4D6A4",
+   "rim": "#C1F2C1",
+   "rim_width": 4.0,
+   "rim_glow": 0.2,
+   "detail": "cracks",
+   "detail_color": "#6CEB6C",
+   "detail_strength": 0.18,
+   "ambient": "#6E8270",
+   "lamp": "#F2FFE6",
+   "lamp_energy": 1.2,
+   "lamp_scale": 2.9,
+   "shaft": "#A8F0A0",
+   "shaft_strength": 0.04,
+   "ember": "#CDEBB4",
+   "thread": "#9CD88A",
+   "thread_strength": 0.1,
+   "particles": "dust",
+   "crust": "ash"
   }
  }
 }

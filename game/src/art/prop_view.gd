@@ -37,7 +37,8 @@ var mirror := {}
 static func back_kinds() -> PackedStringArray:
 	## Drawn behind the rock (light falls through gaps, lava lies under the shelf).
 	return PackedStringArray(["speck", "thread", "crust_glow", "lava", "gloom", "mirror", "cooling_columns",
-		"colonnade_start", "organ", "causeway", "hall", "first_ring", "gallery", "launch_hall", "moss"])
+		"colonnade_start", "organ", "causeway", "hall", "first_ring", "gallery", "launch_hall", "moss",
+		"moss_start", "moss_bed", "warm_spring", "throat", "rope_camp", "hanging_garden", "moths", "root_cathedral", "spores"])
 
 
 func setup(entry: Dictionary, look: Look, glow_texture: Texture2D) -> void:
@@ -114,6 +115,24 @@ func setup(entry: Dictionary, look: Look, glow_texture: Texture2D) -> void:
 			ColonnadeProps.launch_hall(self, entry)
 		"moss":
 			ColonnadeProps.moss(self, width_m)
+		"moss_start":
+			MossProps.moss_start(self, width_m)
+		"moss_bed":
+			MossProps.moss_bed(self, width_m)
+		"warm_spring":
+			MossProps.warm_spring(self, entry)
+		"throat":
+			MossProps.throat(self, entry)
+		"rope_camp":
+			MossProps.rope_camp(self, width_m)
+		"hanging_garden":
+			MossProps.hanging_garden(self, entry)
+		"moths":
+			MossProps.moths(self, width_m)
+		"root_cathedral":
+			MossProps.root_cathedral(self, entry)
+		"spores":
+			MossProps.spores(self, entry)
 		_:
 			pass   # "vista" is a camera zone, read by the playground
 

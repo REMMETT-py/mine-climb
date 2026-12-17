@@ -716,11 +716,12 @@ func _process(delta: float) -> void:
 			if sim.swing_left > 0 and not _was_swinging:
 				Sfx.play("whoosh", 0.6)
 			_was_swinging = sim.swing_left > 0
+			var hemp := map != null and str(map.hook_kinds.get(sim.hook, "ring")) == "rope"
 			if sim.ev_hooked and _hooks.has(sim.hook):
 				_hooks[sim.hook].on_caught()
-				Sfx.play("ring_catch", 0.7)
+				Sfx.play("creak" if hemp else "ring_catch", 0.6 if hemp else 0.7)
 			if sim.ev_swing_turned:
-				Sfx.play("chain", 0.35)
+				Sfx.play("creak" if hemp else "chain", 0.3 if hemp else 0.35, 1.2 if hemp else 1.0)
 			if sim.ev_released:
 				Sfx.play("whoosh", 0.55, 1.15)
 			if sim.ev_strike == PlayerSim.STRIKE_VEIN:
@@ -750,14 +751,23 @@ func _process(delta: float) -> void:
 			if sim.ev_staggered:
 				_rig.kick(sim.ev_land_speed)
 			if sim.ev_ricochet or sim.ev_deflected:
+				_sparks.color = Color(1.0, 0.9, 0.6)
 				Sfx.play("thunk", 0.8, 0.8)
 				_rig.kick(sim.ev_impact_speed)
 				_miner.on_landed(sim.ev_impact_speed * 0.5)
 				_sparks.position = _to_screen(sim.x, sim.y + 0.8)
 				_sparks.restart()
 			if sim.ev_scrape and sim.step_count % 6 == 0:
+				# The pick dragging through moss throws green flecks, not sparks.
+				_sparks.color = Color(0.62, 0.84, 0.4)
 				_sparks.position = _to_screen(sim.x + sim.feel.half_width * sim.facing, sim.y + 1.3)
 				_sparks.restart()
+				if sim.step_count % 18 == 0:
+					Sfx.play("rustle", 0.55)
+			if sim.ev_wall_kick:
+				Sfx.play("kick", 0.75)
+				_dust.position = _to_screen(sim.x + sim.feel.half_width * float(sim.kick_side), sim.y + 0.8)
+				_dust.restart()
 			if sim.ev_crumbled >= 0:
 				_break_box(sim.ev_crumbled, false)
 				Sfx.play("crumble", 0.8)
@@ -1494,6 +1504,7 @@ func _update_props(delta: float) -> void:
 				var at: Vector2 = entry["at"]
 				nearest = minf(nearest, maxf(absf(sim.x - at.x) - float(entry.get("w", 20.0)) * 0.5, 0.0) + absf(sim.y - at.y) * 0.5)
 		Sfx.loop("lava", clampf(1.0 - nearest / 28.0, 0.0, 1.0) * 0.6)
+		_update_drips(delta)
 	if _toast_time > 0.0:
 		_toast_time -= delta
 		_toast.modulate.a = clampf(minf(_toast_time, 4.5 - _toast_time) * 1.5, 0.0, 1.0)
@@ -1508,6 +1519,29 @@ func _update_props(delta: float) -> void:
 
 
 ## The name of each new biome, the first time you climb into it this session.
+## Mossbed Hollows: warm water dripping somewhere in the dark, now and then
+## (sound only, a fixed rhythm so it never clusters).
+var _drip_time := 0.0
+var _drip_n := 0
+const DRIP_GAPS := [2.6, 4.1, 3.3, 5.2, 2.9, 3.8, 4.6]
+
+
+func _update_drips(delta: float) -> void:
+	if _biome_list.is_empty():
+		return
+	var inside := false
+	for b: Dictionary in _biome_list:
+		if str(b["key"]) == "mossbed" and sim.y >= float(b["y0_m"]) and sim.y < float(b["y1_m"]):
+			inside = true
+	if not inside:
+		return
+	_drip_time -= delta
+	if _drip_time <= 0.0:
+		_drip_n += 1
+		_drip_time = DRIP_GAPS[_drip_n % DRIP_GAPS.size()]
+		Sfx.play("drip", 0.35 + 0.1 * (_drip_n % 3), 0.85 + 0.08 * (_drip_n % 4))
+
+
 func _update_biome_card() -> void:
 	if not game_mode or _locked:
 		return
