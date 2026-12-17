@@ -15,7 +15,8 @@ static func _wobble(column: int, k: int, side: int) -> float:
 
 
 ## y range in metres (bottom, top), x range in metres, floating origin.
-func build(look: Look, y_range: Vector2, x_range: Vector2, origin: float, _chunk: int) -> void:
+## With a LookBlend the colours follow the height, so a biome blend has no seams.
+func build(look: Look, y_range: Vector2, x_range: Vector2, origin: float, _chunk: int, blend: LookBlend = null) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7001
 	var k0 := int(floor(y_range.x / STEP_M))
@@ -39,6 +40,29 @@ func build(look: Look, y_range: Vector2, x_range: Vector2, origin: float, _chunk
 		var body := Polygon2D.new()
 		body.polygon = outline
 		body.color = Color(look.wall.r + tone, look.wall.g + tone, look.wall.b + tone)
+		var edge_gradient: Gradient = null
+		if blend != null:
+			body.color = Color.WHITE
+			var colors := PackedColorArray()
+			var heights: Array[float] = []
+			for k in range(k1, k0 - 1, -1):
+				heights.append(k * STEP_M)
+			var all_heights: Array[float] = heights.duplicate()
+			var back_heights := heights.duplicate()
+			back_heights.reverse()
+			all_heights.append_array(back_heights)
+			for h in all_heights:
+				var wall := blend.at(h).wall
+				colors.append(Color(wall.r + tone, wall.g + tone, wall.b + tone))
+			body.vertex_colors = colors
+			edge_gradient = Gradient.new()
+			var offsets := PackedFloat32Array()
+			var edge_colors := PackedColorArray()
+			for i in heights.size():
+				offsets.append(float(i) / maxf(1.0, heights.size() - 1.0))
+				edge_colors.append(blend.at(heights[i]).wall_edge)
+			edge_gradient.offsets = offsets
+			edge_gradient.colors = edge_colors
 		body.material = shared_material
 		add_child(body)
 		for side: PackedVector2Array in [left, right]:
@@ -46,6 +70,8 @@ func build(look: Look, y_range: Vector2, x_range: Vector2, origin: float, _chunk
 			edge.points = side
 			edge.width = 3.0
 			edge.default_color = look.wall_edge
+			if edge_gradient != null:
+				edge.gradient = edge_gradient
 			edge.joint_mode = Line2D.LINE_JOINT_ROUND
 			add_child(edge)
 		x += w + rng.randf_range(420.0 * 0.6, 420.0 * 1.4)

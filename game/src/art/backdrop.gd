@@ -22,6 +22,11 @@ var _scrolls: Array[float] = []
 var _width := 0.0
 var _x_min := 0.0
 var _embers: CPUParticles2D
+var _faders: Array[CanvasItem] = []    # everything a crossfade dims, except the sky
+var _sky: Array[CanvasItem] = []
+var _fade := 1.0
+var _sky_fade := 1.0
+var ambient_node: CanvasModulate
 
 
 ## x_range: the world's horizontal extent in pixels (x = min, y = max).
@@ -59,11 +64,34 @@ func build(look: Look, x_range: Vector2) -> void:
 	var ambient := CanvasModulate.new()
 	ambient.color = look.ambient
 	add_child(ambient)
+	ambient_node = ambient
 	_build_embers()
 	var front := CanvasLayer.new()
 	front.layer = 1
 	add_child(front)
 	_motes(front)
+	for item in sky.get_children():
+		_sky.append(item as CanvasItem)
+	for layer: CanvasLayer in [far, front]:
+		for item in layer.get_children():
+			_faders.append(item as CanvasItem)
+	if _embers != null:
+		_faders.append(_embers)
+
+
+## Crossfade between two biomes' backdrops (LookBlend): `all` dims everything
+## drawn, `sky` the sky behind it. The biome below keeps its sky at full and
+## fades the rest; the biome above fades in over it.
+func set_fade(all: float, sky: float) -> void:
+	_fade = all
+	_sky_fade = sky
+	for item in _faders:
+		item.modulate.a = all
+	for item in _sky:
+		if not _breath.has(item):
+			item.modulate.a = sky
+	if _embers != null:
+		_embers.emitting = all > 0.05
 
 
 ## The colour a far layer would have under the scene's ambient light (screen
@@ -78,7 +106,7 @@ func follow(camera_px: Vector2, local_px: Vector2, zoom: float, delta: float) ->
 	_time += delta
 	var pulse := 0.86 + 0.14 * sin(_time * TAU / BREATH_SECONDS)
 	for item in _breath:
-		item.modulate.a = pulse
+		item.modulate.a = pulse * _sky_fade
 	for i in _layers.size():
 		var scroll := _scrolls[i]
 		var s := lerpf(1.0, zoom, scroll)
@@ -87,7 +115,8 @@ func follow(camera_px: Vector2, local_px: Vector2, zoom: float, delta: float) ->
 		var wrapped := fposmod(camera_px.y * scroll, TILE)
 		layer.position = VIEW * 0.5 - Vector2((camera_px.x - _x_min) * scroll, wrapped) * s
 	if _embers != null:
-		_embers.position = local_px + Vector2(0.0, VIEW.y * 0.6)
+		var below := VIEW.y * (-0.6 if _look.particles == "ash" else 0.6)
+		_embers.position = local_px + Vector2(0.0, below)
 
 
 # ------------------------------------------------------------------ pieces
@@ -280,6 +309,20 @@ func _build_embers() -> void:
 	_embers.color_ramp = _fade_in_out()
 	_embers.material = _flat
 	_embers.z_index = -1
+	if _look.particles == "ash":
+		# Ashfall: slow soft flakes drifting down, swaying. Purely visual.
+		_embers.amount = 120
+		_embers.direction = Vector2(0.15, 1.0)
+		_embers.spread = 22.0
+		_embers.initial_velocity_min = 14.0
+		_embers.initial_velocity_max = 40.0
+		_embers.angular_velocity_min = -40.0
+		_embers.angular_velocity_max = 40.0
+		_embers.scale_amount_min = 2.0
+		_embers.scale_amount_max = 4.5
+		_embers.color = Color(_look.ember, 0.55)
+		_embers.lifetime = 22.0
+		_embers.preprocess = 22.0
 	add_child(_embers)
 
 

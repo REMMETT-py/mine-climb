@@ -40,6 +40,9 @@ extends Resource
 @export var flat_slide_min_speed: float = 2.0
 @export var ground_snap: float = 0.3
 
+@export_group("Warm air")
+@export var vent_idle_share: float = 0.3      ## share of a vent's lift you get without holding jump
+
 @export_group("Pickaxe")
 @export var swing_time: float = 0.28
 @export var swing_impact: float = 0.5        ## share of the swing after which the pick lands

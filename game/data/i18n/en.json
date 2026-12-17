@@ -125,5 +125,14 @@
   "CTRL_PRESS_KEY": "Press a key…",
   "CTRL_PRESS_MOUSE": "Press a mouse button…",
   "CTRL_PRESS_PAD": "Press a button…",
-  "CTRL_NOTE": "Choose an action, then press the new key or button. PlayStation: A is Cross, B is Circle, X is Square, Y is Triangle."
+  "CTRL_NOTE": "Choose an action, then press the new key or button. PlayStation: A is Cross, B is Circle, X is Square, Y is Triangle.",
+  "B02_SIGN_ASH": "Ash breaks. Keep moving",
+  "B02_SIGN_GLASS": "Let go of [{right}] as you land",
+  "B02_SIGN_STAIR": "Small jumps, don't stop",
+  "B02_SIGN_SLIDE": "Hold [{down}] to slide",
+  "B02_SIGN_TERRACE": "Up the terraces",
+  "B02_SIGN_VENT": "Hold [{jump}] in hot air",
+  "B02_SIGN_BREATH": "Wait for the hot air",
+  "B02_SIGN_MIRROR": "Slide, then jump",
+  "B02_SIGN_LAST": "Last terrace"
 }

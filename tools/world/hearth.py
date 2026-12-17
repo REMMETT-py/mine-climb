@@ -702,12 +702,7 @@ def build(world) -> float:
     W.prop("cooling", t.x - 8.0, t.f, w=12.0)
     t.reach(PLAN["end"] - 1.5)
     t.col(6.0, mat="ash", roof=8.0)
-    W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
     t.run_to(t.x - 3.5)
-    t.go("", "steps", 60)
-    t.col(3.0, mat="ash", roof=8.0)
 
-    t.finish(keep=[(lake_start, lake_end)])
-    world.width = t.x
-    top = max(c.get("top", c["f"]) for c in t.cols) + 24.0
-    return top
+    # The tunnel goes on into Biome 2 (cinder.py); the world is finished there.
+    return t, [(lake_start, lake_end)]

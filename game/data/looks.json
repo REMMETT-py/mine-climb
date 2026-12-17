@@ -118,5 +118,44 @@
       "thread_strength": 0.25,
       "shadow": 0.4
     }
+  },
+  "note_biomes": "Per-biome colours laid over the chosen look (Look.load_biome_look). Built from the biome palettes in biomes.json; a biome not listed uses the look as it is.",
+  "biomes": {
+    "cinder": {
+      "sky_top": "#08070B",
+      "sky_bottom": "#261B20",
+      "glow": "#E8743A",
+      "glow_strength": 0.13,
+      "layers": [
+        "#141116",
+        "#1B171E",
+        "#221D26",
+        "#2B2531"
+      ],
+      "veil": "#3A3038",
+      "veil_strength": 0.16,
+      "wall": "#25212A",
+      "wall_edge": "#37313C",
+      "rock_top": "#8F8994",
+      "rock_deep": "#2C2832",
+      "cap": "#BDB3B8",
+      "rim": "#D9B48A",
+      "rim_width": 4.0,
+      "rim_glow": 0.18,
+      "detail": "cracks",
+      "detail_color": "#E8743A",
+      "detail_strength": 0.3,
+      "ambient": "#6C6872",
+      "lamp": "#FFE0B8",
+      "lamp_energy": 1.25,
+      "lamp_scale": 2.9,
+      "shaft": "#E8743A",
+      "shaft_strength": 0.035,
+      "ember": "#CFC4C0",
+      "thread": "#C9A27A",
+      "thread_strength": 0.16,
+      "particles": "ash",
+      "crust": "ash"
+    }
   }
 }

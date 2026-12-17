@@ -1,7 +1,8 @@
 extends GutTest
-## Biome 1, The Hearth, as built (tools/world/hearth.py): the recorded run
-## climbs from the ash bed to the top, passes through every obstacle, and
-## reproduces bit for bit. Every obstacle is proven beatable by this replay.
+## The built world (tools/world/hearth.py, cinder.py): the recorded run climbs
+## from the ash bed through The Hearth and the Cinder Terraces to the top,
+## passes through every obstacle, and reproduces bit for bit. Every obstacle is
+## proven beatable by this replay.
 
 const WORLD := "res://data/world/index.json"
 const ROUTE := "res://data/replays/world_route"
@@ -34,11 +35,19 @@ func _run() -> Dictionary:
 	return {"sim": sim, "areas": areas, "seen": seen, "trace": trace, "top": top}
 
 
-func test_the_hearth_is_150_metres_with_50_obstacles() -> void:
+func test_the_built_biomes_match_the_plan() -> void:
 	var index: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(WORLD))
-	assert_eq(index["obstacles"].size(), 50, "the plan asks for 50 obstacles in biome 1")
-	assert_between(float(map.finish[1]), 147.0, 152.0, "the climb ends near 150 m, where biome 2 begins")
-	assert_eq(map.beacons.size(), 1, "one checkpoint stone per biome")
+	var per := {}
+	for a: Array in index["obstacles"]:
+		var b := str(a[0]).substr(0, 3)
+		per[b] = int(per.get(b, 0)) + 1
+	assert_eq(int(per.get("B01", 0)), 50, "the plan asks for 50 obstacles in The Hearth")
+	assert_eq(int(per.get("B02", 0)), 52, "the plan asks for 52 obstacles in the Cinder Terraces")
+	assert_between(float(map.finish[1]), 306.0, 312.0, "the climb ends near 310 m, where biome 3 begins")
+	assert_eq(map.beacons.size(), 2, "one checkpoint pylon per biome")
+	assert_eq(str(map.beacons[0]["biome"]), "hearth", "the first pylon stands in The Hearth")
+	assert_eq(str(map.beacons[1]["biome"]), "cinder", "the second in the Cinder Terraces")
+	assert_between((map.beacons[1]["at"] as Vector2).y, 226.0, 232.0, "at the Cinder Stone rest, segment B02-S08")
 
 
 func test_recorded_run_climbs_the_whole_biome() -> void:

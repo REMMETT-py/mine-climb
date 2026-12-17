@@ -74,6 +74,9 @@ func _add_chunk(data: Dictionary) -> void:
 		w.add_hook(float(h["at"][0]), float(h["at"][1]), float(h.get("r", 0.4)), float(h.get("chain", 1.5)))
 	for v: Dictionary in data.get("veins", []):
 		w.add_vein(float(v["at"][0]), float(v["at"][1]), float(v.get("r", 0.35)), int(v.get("hits", 2)), int(v.get("value", 1)))
+	var vent0 := w.vent_count()
+	for v: Dictionary in data.get("vents", []):
+		w.add_vent_entry(v)
 	for entry: Dictionary in data.get("beacons", []):
 		beacons.append({"at": Vector2(float(entry["at"][0]), float(entry["at"][1])), "biome": str(entry.get("biome", data.get("biome", biome)))})
 	for entry: Dictionary in data.get("signs", []):
@@ -86,6 +89,7 @@ func _add_chunk(data: Dictionary) -> void:
 		"y0": float(data.get("y0", 0.0)), "y1": float(data.get("y1", 0.0)),
 		"boxes": _range(box0, w.box_count()), "ramps": _range(ramp0, w.ramp_count()),
 		"veins": _range(vein0, w.vein_count()), "hooks": _range(hook0, w.hook_count()),
+		"vents": _range(vent0, w.vent_count()),
 		"beacons": _range(beacon0, beacons.size()), "signs": _range(sign0, signs.size()),
 		"props": _range(prop0, props.size()),
 	})

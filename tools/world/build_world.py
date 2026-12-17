@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1].parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import hearth  # noqa: E402
+import cinder  # noqa: E402
 
 OUT = ROOT / "game" / "data" / "world"
 COMMANDS = ROOT / "tools" / "dev" / "world.commands.json"
@@ -40,6 +41,7 @@ class World:
         self.ramps = []
         self.veins = []
         self.hooks = []
+        self.vents = []
         self.beacons = []
         self.signs = []
         self.props = []          # visual dressing the game draws: {"type", "at", ...}
@@ -70,6 +72,18 @@ class World:
         self.veins.append({"at": [r(x), r(y)], "r": radius, "hits": hits, "value": value})
         if self._open is not None:
             self._open["boxes"].append(["vein", r(x), r(y), hits])
+
+    def vent(self, x, y, w=1.2, h=4.0, lift=46.0, cap=3.0, period=0, on=0, phase=0):
+        """Warm air rising from (x, y): a column w wide and h high (D-051).
+        period/on/phase in simulation steps (120 a second); period 0 = always."""
+        v = {"at": [r(x), r(y)], "w": r(w), "h": r(h), "lift": r(lift), "cap": r(cap),
+             "period": int(period), "on": int(on), "phase": int(phase)}
+        self.vents.append(v)
+        self.props.append({"type": "vent", "at": [r(x), r(y)], "w": r(w), "h": r(h),
+                           "period": int(period), "on": int(on), "phase": int(phase)})
+        if self._open is not None:
+            self._open["boxes"].append(["vent", r(x), r(y), r(w), r(h), int(period)])
+        return len(self.vents) - 1
 
     def sign(self, x, y, key):
         self.signs.append({"at": [r(x), r(y)], "key": key})
@@ -107,6 +121,7 @@ class World:
         rel = sorted(
             [("box", round(b[0] - ox, 2), round(b[1] - oy, 2), round(b[2] - ox, 2), round(b[3] - oy, 2), b[4]) for b in geo]
             + [("vein", round(b[1] - ox, 2), round(b[2] - oy, 2), b[3]) for b in o["boxes"] if b[0] == "vein"]
+            + [("vent", round(b[1] - ox, 2), round(b[2] - oy, 2), b[3], b[4], b[5]) for b in o["boxes"] if b[0] == "vent"]
             + [("ramp",) + tuple(round(v - (ox if i % 2 == 0 else oy), 2) for i, v in enumerate(b[1:])) for b in o["boxes"] if b[0] == "ramp"])
         layout = hashlib.sha256(json.dumps(rel).encode()).hexdigest()[:16]
         seg = o["id"][:7]
@@ -126,7 +141,7 @@ class World:
             c = min(max(int(y // CHUNK), 0), n - 1)
             if c not in chunks:
                 chunks[c] = {"y0": c * CHUNK, "y1": (c + 1) * CHUNK, "biome": biome_of(c * CHUNK),
-                             "boxes": [], "ramps": [], "hooks": [], "veins": [], "beacons": [], "signs": [], "props": []}
+                             "boxes": [], "ramps": [], "hooks": [], "veins": [], "vents": [], "beacons": [], "signs": [], "props": []}
             return chunks[c]
 
         for c in range(n):
@@ -144,7 +159,7 @@ class World:
                 chunk((b[1] + b[3]) * 0.5)["boxes"].append(b)
         for rp in self.ramps:
             chunk((rp[1] + rp[3]) * 0.5)["ramps"].append(rp)
-        for key, items in (("veins", self.veins), ("hooks", self.hooks), ("beacons", self.beacons),
+        for key, items in (("veins", self.veins), ("hooks", self.hooks), ("vents", self.vents), ("beacons", self.beacons),
                            ("signs", self.signs), ("props", self.props)):
             for it in items:
                 chunk(it["at"][1])[key].append(it)
@@ -205,9 +220,18 @@ def text(data) -> str:
     return json.dumps(data, indent=1, ensure_ascii=False) + "\n"
 
 
+def build_all(world: World) -> float:
+    """Every built biome, in climbing order, as one continuous tunnel."""
+    t, keep = hearth.build(world)
+    keep += cinder.build(world, t)
+    t.finish(keep=keep)
+    world.width = t.x
+    return max(c.get("top", c["f"]) for c in t.cols) + 24.0
+
+
 def main() -> int:
     world = World(hearth.WIDTH)
-    top = hearth.build(world)
+    top = build_all(world)
     files = render(world, top)
     targets = {"commands": COMMANDS, "registry": REGISTRY}
     stale = []

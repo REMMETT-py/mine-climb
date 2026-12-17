@@ -11,12 +11,10 @@ var _shapes: Array = []         # [points, colors]
 var _lines: Array = []          # [a, b, color, width]
 
 
-func build(world: SimWorld, look: Look, box_list: PackedInt32Array, origin: float, seed_value: int) -> void:
+func build(world: SimWorld, base_look: Look, box_list: PackedInt32Array, origin: float, seed_value: int, blend: LookBlend = null) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 9100 + seed_value * 7919
 	var plain := SimWorld.material_index("basalt")
-	var dark := look.rock_deep.darkened(0.25)
-	var mid := look.rock_top.lerp(look.rock_deep, 0.5)
 	for b in box_list:
 		if world.box_mat[b] != plain:
 			continue
@@ -24,6 +22,9 @@ func build(world: SimWorld, look: Look, box_list: PackedInt32Array, origin: floa
 		var y0 := world.boxes[b * 4 + 1]
 		var x1 := world.boxes[b * 4 + 2]
 		var y1 := world.boxes[b * 4 + 3]
+		var look := base_look if blend == null else blend.at(y1)
+		var dark := look.rock_deep.darkened(0.25)
+		var mid := look.rock_top.lerp(look.rock_deep, 0.5)
 		# The floor on top of the box.
 		var x := x0 + rng.randf_range(0.2, 0.7)
 		while x < x1 - 0.2:
@@ -37,6 +38,9 @@ func build(world: SimWorld, look: Look, box_list: PackedInt32Array, origin: floa
 					_drift(at, rng, look.rock_top.lerp(look.rim, 0.12), room)
 			x += rng.randf_range(0.5, 1.4)
 		# The ceiling under it.
+		if blend != null:
+			look = blend.at(y0)
+			dark = look.rock_deep.darkened(0.25)
 		x = x0 + rng.randf_range(0.2, 0.6)
 		while x < x1 - 0.2:
 			if rng.randf() < 0.7 and not world.rect_hits_box(x - 0.3, y0 - CLEAR_BELOW_M, x + 0.3, y0 - 0.05):

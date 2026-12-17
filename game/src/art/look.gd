@@ -36,6 +36,8 @@ var ember := Color.WHITE
 var thread := Color.WHITE
 var thread_strength := 0.0
 var shadow := 0.0
+var particles := "embers"    # what drifts in the air: "embers" rise, "ash" falls
+var crust := "lava"          # how crumbling ledges are drawn: "lava" crust or "ash" shelf
 
 
 static func _file() -> Dictionary:
@@ -55,12 +57,30 @@ static func default_id() -> String:
 	return str(_file().get("default", ""))
 
 
+## The look for one biome: the art direction `look_id`, with that biome's own
+## colours laid over it (looks.json "biomes"). A biome with none is the base.
+static func load_biome_look(look_id: String, biome_key: String) -> Look:
+	var base := load_look(look_id)
+	var over: Dictionary = (_file().get("biomes", {}) as Dictionary).get(biome_key, {})
+	if base == null or over.is_empty():
+		return base
+	var looks: Dictionary = _file().get("looks", {})
+	var merged: Dictionary = (looks[look_id] as Dictionary).duplicate()
+	merged.merge(over, true)
+	var look := _from_dict(look_id, merged)
+	look.id = look_id
+	return look
+
+
 static func load_look(look_id: String) -> Look:
 	var looks: Dictionary = _file().get("looks", {})
 	if not looks.has(look_id):
 		push_error("Look: no look called %s" % look_id)
 		return null
-	var d: Dictionary = looks[look_id]
+	return _from_dict(look_id, looks[look_id])
+
+
+static func _from_dict(look_id: String, d: Dictionary) -> Look:
 	var look := Look.new()
 	look.id = look_id
 	look.name_key = str(d["name_key"])
@@ -94,4 +114,31 @@ static func load_look(look_id: String) -> Look:
 	look.thread = Color(str(d["thread"]))
 	look.thread_strength = float(d["thread_strength"])
 	look.shadow = float(d["shadow"])
+	look.particles = str(d.get("particles", "embers"))
+	look.crust = str(d.get("crust", "lava"))
 	return look
+
+
+## A look part way from a to b (t = 0 is a, 1 is b): every colour and number
+## blended; words (detail, particles, crust) switch at the middle.
+static func mix(a: Look, b: Look, t: float) -> Look:
+	if t <= 0.0:
+		return a
+	if t >= 1.0:
+		return b
+	var m := Look.new()
+	m.id = a.id
+	m.name_key = a.name_key
+	for field: String in ["sky_top", "sky_bottom", "glow", "veil", "wall", "wall_edge", "rock_top", "rock_deep",
+			"cap", "rim", "under", "detail_color", "ambient", "lamp", "shaft", "ember", "thread"]:
+		m.set(field, (a.get(field) as Color).lerp(b.get(field) as Color, t))
+	for field: String in ["glow_strength", "veil_strength", "rim_width", "rim_glow", "detail_strength",
+			"lamp_energy", "lamp_scale", "shaft_strength", "thread_strength", "shadow"]:
+		m.set(field, lerpf(float(a.get(field)), float(b.get(field)), t))
+	for i in mini(a.layers.size(), b.layers.size()):
+		m.layers.append(a.layers[i].lerp(b.layers[i], t))
+	var near_b := t >= 0.5
+	m.detail = b.detail if near_b else a.detail
+	m.particles = b.particles if near_b else a.particles
+	m.crust = b.crust if near_b else a.crust
+	return m

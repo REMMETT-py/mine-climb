@@ -9,6 +9,11 @@ extends RefCounted
 ##          needed, minerals given. Never solid, never required for progress.
 ##   hooks: red rings the pickaxe can catch, 4 numbers each: x, y, ring radius,
 ##          length of the chain hanging below it (how far the miner can descend).
+##   vents: columns of rising warm air, 9 numbers each: x0, x1, y0, y1 (the
+##          column), lift (upward acceleration, m/s^2, while jump is held),
+##          cap (the fastest the lift alone can carry you up, m/s), and the
+##          breath: period, on and phase in steps (period 0 = always on).
+##          The breath is read from the step count only: no randomness.
 ##   box_mat: each box's material, an index into the material table (D-034).
 ##   off: per box, 1 while it has crumbled away. The simulation that owns the
 ##        crumble timers writes this before every step; every query skips it.
@@ -16,6 +21,7 @@ extends RefCounted
 const EPS: float = 1e-9
 const VEIN_STRIDE: int = 5
 const HOOK_STRIDE: int = 4
+const VENT_STRIDE: int = 9
 const MAT_STRIDE: int = 9
 # Offsets into a material record.
 const M_GRIP: int = 0
@@ -38,6 +44,7 @@ var ramps := PackedFloat64Array()
 var ramp_info := PackedFloat64Array()
 var veins := PackedFloat64Array()
 var hooks := PackedFloat64Array()
+var vents := PackedFloat64Array()
 var box_mat := PackedInt32Array()
 var off := PackedByteArray()
 var last_box: int = -1               # the box segment_hits_box struck first, or -1
@@ -107,6 +114,31 @@ func add_vein(x: float, y: float, radius: float, hits: int, value: int) -> void:
 
 func add_hook(x: float, y: float, radius: float, chain: float) -> void:
 	hooks.append_array(PackedFloat64Array([x, y, radius, chain]))
+
+
+func add_vent(x0: float, x1: float, y0: float, y1: float, lift: float, cap: float, period: int = 0, on: int = 0, phase: int = 0) -> void:
+	assert(x1 > x0 and y1 > y0, "vent needs positive size")
+	vents.append_array(PackedFloat64Array([x0, x1, y0, y1, lift, cap, period, on, phase]))
+
+
+func vent_count() -> int:
+	return vents.size() / VENT_STRIDE
+
+
+## Whether vent i is breathing out at this step.
+func vent_on(i: int, step: int) -> bool:
+	var period := int(vents[i * VENT_STRIDE + 6])
+	if period <= 0:
+		return true
+	return (step + int(vents[i * VENT_STRIDE + 8])) % period < int(vents[i * VENT_STRIDE + 7])
+
+
+## The vent dictionary format used by world chunks (docs/DATA-FORMATS.md).
+func add_vent_entry(v: Dictionary) -> void:
+	var at: Array = v["at"]
+	var w := float(v.get("w", 1.2))
+	add_vent(float(at[0]) - w * 0.5, float(at[0]) + w * 0.5, float(at[1]), float(at[1]) + float(v.get("h", 4.0)),
+		float(v.get("lift", 46.0)), float(v.get("cap", 3.0)), int(v.get("period", 0)), int(v.get("on", 0)), int(v.get("phase", 0)))
 
 
 func hook_count() -> int:
@@ -253,4 +285,6 @@ static func from_dict(data: Dictionary) -> SimWorld:
 		world.add_hook(float(h["at"][0]), float(h["at"][1]), float(h.get("r", 0.4)), float(h.get("chain", 1.5)))
 	for v: Dictionary in data.get("veins", []):
 		world.add_vein(float(v["at"][0]), float(v["at"][1]), float(v.get("r", 0.35)), int(v.get("hits", 2)), int(v.get("value", 1)))
+	for v: Dictionary in data.get("vents", []):
+		world.add_vent_entry(v)
 	return world

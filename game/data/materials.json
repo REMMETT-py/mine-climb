@@ -9,7 +9,8 @@
     "ice",
     "metal",
     "crumble_ash",
-    "rubble"
+    "rubble",
+    "obsidian"
   ],
   "materials": {
     "basalt": {
@@ -107,6 +108,18 @@
       "regrow": 0.0,
       "hits": 2,
       "tint": "#9A6A5088"
+    },
+    "obsidian": {
+      "grip": 1.0,
+      "slip": 1.2,
+      "speed": 1.0,
+      "soft": false,
+      "hard": true,
+      "scrape": false,
+      "crumble": 0.0,
+      "regrow": 0.0,
+      "tint": "#1E1A2699",
+      "hits": 0
     }
   }
 }

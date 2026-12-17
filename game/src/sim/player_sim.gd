@@ -81,6 +81,7 @@ var ev_soft_landed: bool = false
 var ev_staggered: bool = false
 var ev_crumbled: int = -1            # box that just fell away
 var ev_regrew: int = -1              # box that just came back
+var ev_vent: int = -1                # vent carrying the miner this step
 
 # --- derived from feel once ---
 var _hw: float
@@ -97,6 +98,7 @@ var _swing_steps: int
 var _impact_left: int
 var _regrab_steps: int
 var _hit_box: int = -1
+var _vent_cap: float = 0.0
 var _near := PackedInt32Array()        # boxes close enough to matter this step (ascending)
 
 
@@ -210,6 +212,7 @@ func step(input: int, aim_units: int = 0) -> void:
 	ev_staggered = false
 	ev_crumbled = -1
 	ev_regrew = -1
+	ev_vent = -1
 	step_count += 1
 	_near = world.near(y - 3.0, y + _h + 3.0)
 	_step_crumbles()
@@ -385,6 +388,26 @@ func _jump() -> void:
 	ev_jumped = true
 
 
+## The upward push of the vent the miner's body is in, if it is breathing:
+## full while jump is held, a little otherwise. Sets _vent_cap and ev_vent.
+func _vent_lift() -> float:
+	var stride := SimWorld.VENT_STRIDE
+	for i in world.vent_count():
+		var v := i * stride
+		if x < world.vents[v] or x > world.vents[v + 1]:
+			continue
+		var mid := y + _h * 0.5
+		if mid < world.vents[v + 2] or mid > world.vents[v + 3]:
+			continue
+		if not world.vent_on(i, step_count):
+			continue
+		ev_vent = i
+		_vent_cap = world.vents[v + 5]
+		var held := (prev_input & Sim.IN_JUMP) != 0
+		return world.vents[v + 4] * (1.0 if held else feel.vent_idle_share)
+	return 0.0
+
+
 # ---------------------------------------------------------------- movement
 
 func _move_grounded() -> void:
@@ -432,7 +455,14 @@ func _move_grounded() -> void:
 func _move_air() -> void:
 	_sweep_x(vx * Sim.DT, false)
 	var g := _g_up if vy > 0.0 else _g_down
-	var new_vy := maxf(vy - g * Sim.DT, -feel.terminal_speed)
+	var new_vy := vy - g * Sim.DT
+	var lift := _vent_lift()
+	if lift > 0.0:
+		# Warm air: it slows a fall and carries you up, but never faster than
+		# its cap, and it never takes speed away from a jump already rising.
+		# Inside it a fall feels the lighter rising gravity: the air holds you.
+		new_vy = minf(vy + (lift - _g_up) * Sim.DT, maxf(_vent_cap, new_vy))
+	new_vy = maxf(new_vy, -feel.terminal_speed)
 	var dy := (vy + new_vy) * 0.5 * Sim.DT
 	var impact := -new_vy
 	vy = new_vy

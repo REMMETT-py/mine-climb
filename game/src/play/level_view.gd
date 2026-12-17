@@ -66,8 +66,9 @@ func _box_rect(b: int) -> Rect2:
 ## Draws the given boxes and ramps (all of them when the lists are empty),
 ## in pixels relative to the floating origin `origin` (metres).
 func build(world: SimWorld, look: Look, box_list := PackedInt32Array(), ramp_list := PackedInt32Array(),
-		origin := 0.0, rock_material: Material = null) -> void:
+		origin := 0.0, rock_material: Material = null, blend: LookBlend = null) -> void:
 	_look = look
+	var base_look := look
 	_world = world
 	_origin = origin
 	_material = rock_material
@@ -92,6 +93,8 @@ func build(world: SimWorld, look: Look, box_list := PackedInt32Array(), ramp_lis
 		_ramp_feet.append(Vector3(a.x, b.x, maxf(a.y, b.y)))
 
 	for i in box_list:
+		if blend != null:
+			_look = blend.at((world.boxes[i * 4 + 1] + world.boxes[i * 4 + 3]) * 0.5)
 		var holder := Node2D.new()
 		add_child(holder)
 		_holders[i] = holder
@@ -119,11 +122,16 @@ func build(world: SimWorld, look: Look, box_list := PackedInt32Array(), ramp_lis
 		shape.color = Color(1.0, 0.0, 0.0)
 		mask.add_child(shape)
 	for i in box_list:
+		if blend != null:
+			_look = blend.at(world.boxes[i * 4 + 3])
 		_holder = _holders[i]
 		_edges(i)
 		_holder = null
 	for ramp in ramps:
+		if blend != null:
+			_look = blend.at(origin - Units.to_m((ramp[0].y + ramp[1].y) * 0.5))
 		_rim_slope(ramp[0], ramp[1])
+	_look = base_look
 
 
 static func _corners(rect: Rect2) -> PackedVector2Array:
@@ -178,9 +186,14 @@ func _rubble(rect: Rect2, index: int) -> void:
 
 
 ## A crust of cooled lava: a thin dark plate, cracked, with heat showing through.
+## Higher up (look.crust "ash"), a shelf of packed ash: pale, soft-edged, with
+## the last warmth in its cracks.
 func _crust(rect: Rect2, index: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 313 + index * 7919
+	if _look.crust == "ash":
+		_ash_shelf(rect, rng)
+		return
 	var plate := Polygon2D.new()
 	plate.polygon = _corners(rect)
 	plate.vertex_colors = PackedColorArray([Color(0.30, 0.22, 0.24), Color(0.30, 0.22, 0.24), Color(0.42, 0.18, 0.12), Color(0.42, 0.18, 0.12)])
@@ -198,6 +211,39 @@ func _crust(rect: Rect2, index: int) -> void:
 	glow.polygon = PackedVector2Array([Vector2(rect.position.x, rect.end.y - 5.0), Vector2(rect.end.x, rect.end.y - 5.0), rect.end, Vector2(rect.position.x, rect.end.y)])
 	glow.color = Color(1.0, 0.45, 0.15, 0.7)
 	_put(glow)
+
+
+func _ash_shelf(rect: Rect2, rng: RandomNumberGenerator) -> void:
+	var top := _look.cap.lerp(_look.rock_top, 0.35)
+	var deep := _look.rock_top.lerp(_look.rock_deep, 0.55)
+	var plate := Polygon2D.new()
+	plate.polygon = _corners(rect)
+	plate.vertex_colors = PackedColorArray([top, top, deep, deep])
+	_put(plate)
+	# Soft lumps along the top edge, inside the shape: packed, not cut.
+	var x := rect.position.x + 4.0
+	while x < rect.end.x - 10.0:
+		var w := minf(rng.randf_range(18.0, 34.0), rect.end.x - 4.0 - x)
+		var lump := Polygon2D.new()
+		var h := rng.randf_range(3.0, 6.0)
+		lump.polygon = PackedVector2Array([Vector2(x, rect.position.y + h + 2.0), Vector2(x + w * 0.3, rect.position.y + 2.0),
+			Vector2(x + w * 0.7, rect.position.y + 2.5), Vector2(x + w, rect.position.y + h + 2.0)])
+		lump.color = top.lightened(0.12)
+		_put(lump)
+		x += w + rng.randf_range(4.0, 12.0)
+	x = rect.position.x + rng.randf_range(24.0, 44.0)
+	while x < rect.end.x - 14.0:
+		var crack := Line2D.new()
+		var lean := rng.randf_range(-6.0, 6.0)
+		crack.points = PackedVector2Array([Vector2(x, rect.position.y + 6.0), Vector2(x + lean, rect.end.y - 2.0)])
+		crack.width = 2.0
+		crack.default_color = Color(_look.detail_color, 0.55)
+		_put(crack)
+		x += rng.randf_range(40.0, 76.0)
+	var under := Polygon2D.new()
+	under.polygon = PackedVector2Array([Vector2(rect.position.x, rect.end.y - 4.0), Vector2(rect.end.x, rect.end.y - 4.0), rect.end, Vector2(rect.position.x, rect.end.y)])
+	under.color = Color(0.0, 0.0, 0.0, 0.35)
+	_put(under)
 
 
 func _edges(index: int) -> void:

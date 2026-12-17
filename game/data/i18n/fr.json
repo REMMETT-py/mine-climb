@@ -125,5 +125,14 @@
   "CTRL_PRESS_KEY": "Appuie sur une touche…",
   "CTRL_PRESS_MOUSE": "Appuie sur un bouton de souris…",
   "CTRL_PRESS_PAD": "Appuie sur un bouton…",
-  "CTRL_NOTE": "Choisis une action, puis appuie sur la nouvelle touche ou le nouveau bouton. PlayStation : A est Croix, B Rond, X Carré, Y Triangle."
+  "CTRL_NOTE": "Choisis une action, puis appuie sur la nouvelle touche ou le nouveau bouton. PlayStation : A est Croix, B Rond, X Carré, Y Triangle.",
+  "B02_SIGN_ASH": "La cendre cède. Ne t'arrête pas",
+  "B02_SIGN_GLASS": "Lâche [{right}] en atterrissant",
+  "B02_SIGN_STAIR": "Petits sauts, sans t'arrêter",
+  "B02_SIGN_SLIDE": "Maintiens [{down}] pour glisser",
+  "B02_SIGN_TERRACE": "Monte les terrasses",
+  "B02_SIGN_VENT": "Maintiens [{jump}] dans l'air chaud",
+  "B02_SIGN_BREATH": "Attends l'air chaud",
+  "B02_SIGN_MIRROR": "Glisse, puis saute",
+  "B02_SIGN_LAST": "Dernière terrasse"
 }

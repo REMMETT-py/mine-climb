@@ -8,6 +8,8 @@ extends SceneTree
 ##     or "@2" to keep aiming at hook ring number 2 (the stored replay holds plain angles)
 ##     or "@12.5,7.0" to keep aiming at that point of the world
 ##   more conditions: "near" [x, y, d] (shoulder within d of the point) | "rope<=" v | "vx<=" v | "vx>=" v | "vy<=" v
+##     | "vent_on" i / "vent_off" i (vent number i will be breathing out / not, on the next step)
+##     | "land" y (touch down, and it must be at height y: a wrong landing fails the run at once)
 ##   keys: letters from L R U D J S (left, right, up, down, jump, swing)
 ##   condition: "steps" n | "x>=" v | "x<=" v | "y>=" v | "landed" | "mode" name
 
@@ -73,6 +75,7 @@ func _init() -> void:
 				"x<=": done = sim.x <= float(value)
 				"y>=": done = sim.y >= float(value)
 				"landed": done = sim.ev_landed
+				"land": done = sim.ev_landed
 				"vx<=": done = sim.vx <= float(value)
 				"vx>=": done = sim.vx >= float(value)
 				"vy<=": done = sim.vy <= float(value)
@@ -82,6 +85,8 @@ func _init() -> void:
 					done = sqrt(ddx * ddx + ddy * ddy) <= float(value[2])
 				"rope<=": done = sim.rope <= float(value)
 				"mode": done = PlayerSim.Mode.keys()[sim.mode] == str(value)
+				"vent_on": done = sim.world.vent_on(int(value), sim.step_count + 1)
+				"vent_off": done = not sim.world.vent_on(int(value), sim.step_count + 1)
 			if done:
 				break
 			if count > int(spec.get("limit", 1500)):
@@ -89,6 +94,10 @@ func _init() -> void:
 				break
 		print("%-5s %-7s %-8s %4d steps -> x %.3f y %.3f vx %.2f %s" % [
 			command[0], condition, str(value), count, sim.x, sim.y, sim.vx, PlayerSim.Mode.keys()[sim.mode]])
+		if ok and condition == "land" and absf(sim.y - float(value)) > 0.06:
+			print("WRONG LANDING: expected height %.3f, landed at x %.3f y %.3f" % [float(value), sim.x, sim.y])
+			ok = false
+			break
 		if not ok:
 			print("STUCK: condition never met")
 			break

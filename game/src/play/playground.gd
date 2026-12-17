@@ -60,7 +60,10 @@ var _hud_keys: Label
 var _stats_timer := 0.0
 var _forced_input := -1
 var _look: Look
-var _backdrop: Backdrop
+var _backdrop: Backdrop                   # the backdrop of the biome the camera is in (or below)
+var _backdrops := {}                      # biome key -> Backdrop, only near the camera
+var _blend: LookBlend                     # the one height-driven blend between biome looks
+var _blend_key := ""                      # what was last applied, to skip repeats
 var _lamp: PointLight2D
 var _hud_look: Label
 var _clean := false
@@ -98,6 +101,8 @@ var _step_dist := 0.0
 var _was_swinging := false
 var _regrow := {}                # box -> alpha, fading back in
 var _end_card: Label
+var _biome_list: Array = []
+var _biome_seen := -1   # the highest biome whose name has been shown this session
 var _end_shown := false
 var _toast: PanelContainer
 var _toast_time := 0.0
@@ -747,8 +752,10 @@ func _draw_frame(delta: float) -> void:
 		sim.mode == PlayerSim.Mode.HOOK, Input.is_action_pressed("scout") and not _frozen, scout_dir)
 	_stream(false)
 	_place_camera()
-	_backdrop.follow(Vector2(Units.m(_rig.position.x), -Units.m(_rig.position.y)),
-		_to_screen(_rig.position.x, _rig.position.y), _rig.zoom, delta)
+	_update_biome_look()
+	for backdrop: Backdrop in _backdrops.values():
+		backdrop.follow(Vector2(Units.m(_rig.position.x), -Units.m(_rig.position.y)),
+			_to_screen(_rig.position.x, _rig.position.y), _rig.zoom, delta)
 	var chest := _miner.position + Vector2(0, -Units.m(1.0))
 	for vein: VeinView in _veins.values():
 		var away := Units.to_m((vein.global_position - chest).length())
@@ -887,11 +894,11 @@ func _build_chunk(c: int) -> void:
 	var o := _origin
 	var wall := WallView.new()
 	wall.build(_look, Vector2(chunk["y0"], chunk["y1"]),
-		Vector2(map.bounds.position.x, map.bounds.end.x), o, c)
+		Vector2(map.bounds.position.x, map.bounds.end.x), o, c, _blend)
 	_walls.add_child(wall)
 	var rocks := LevelView.new()
 	_rock_layer.add_child(rocks)
-	rocks.build(world, _look, chunk["boxes"], chunk["ramps"], o, _rock_material)
+	rocks.build(world, _look, chunk["boxes"], chunk["ramps"], o, _rock_material, _blend)
 	_mask_root.add_child(rocks.mask)
 	for b in chunk["boxes"]:
 		if b < sim.gone.size() and sim.gone[b] != 0:
@@ -899,7 +906,7 @@ func _build_chunk(c: int) -> void:
 	var items := Node2D.new()
 	_items.add_child(items)
 	var decor := DecorView.new()
-	decor.build(world, _look, chunk["boxes"], o, c)
+	decor.build(world, _look, chunk["boxes"], o, c, _blend)
 	items.add_child(decor)
 	for i in chunk["veins"]:
 		_build_vein(items, i, o)
@@ -983,25 +990,79 @@ func _apply_look(look_id: String) -> void:
 	var look := Look.load_look(look_id)
 	if look == null:
 		return
+	_blend = LookBlend.new(look_id)
+	_look = _blend.at(_rig.position.y)
+	for backdrop: Backdrop in _backdrops.values():
+		remove_child(backdrop)
+		backdrop.queue_free()
+	_backdrops.clear()
+	_backdrop = null
+	_blend_key = ""
+	_update_biome_look()
+	_rebuild_all_chunks()
+	_refresh_text()
+
+
+## The biome look where the camera is: rock colours, the lamp, the ambient
+## light and the far backdrop, crossfading inside a blend zone (LookBlend).
+## Backdrops are built a little before they are needed and dropped after.
+func _update_biome_look() -> void:
+	if _blend == null:
+		return
+	var at := _rig.position.y
+	var k := _blend.keys_at(at)
+	var from: String = k[0]
+	var to: String = k[1]
+	var t: float = k[2]
+	var wanted := {from: true, to: true}
+	# Build the next biome's backdrop early, so crossing into a zone never stalls.
+	for ahead in [at + 24.0, at - 24.0]:
+		var k2 := _blend.keys_at(ahead)
+		wanted[k2[0]] = true
+		wanted[k2[1]] = true
+	for key: String in _backdrops.keys():
+		if not wanted.has(key):
+			remove_child(_backdrops[key])
+			(_backdrops[key] as Node).queue_free()
+			_backdrops.erase(key)
+	for key: String in wanted:
+		if not _backdrops.has(key):
+			var backdrop := Backdrop.new()
+			add_child(backdrop)
+			move_child(backdrop, 0)
+			backdrop.build(_blend.biome_look(key), Vector2(Units.m(map.bounds.position.x), Units.m(map.bounds.end.x)))
+			backdrop.follow(Vector2(Units.m(_rig.position.x), -Units.m(_rig.position.y)),
+				_to_screen(_rig.position.x, _rig.position.y), _rig.zoom, 0.0)
+			_backdrops[key] = backdrop
+			_blend_key = ""
+	var look := _blend.at(at)
+	var applied := "%s|%s|%.3f" % [from, to, t]
+	if applied == _blend_key:
+		return
+	_blend_key = applied
 	_look = look
-	if _backdrop != null:
-		remove_child(_backdrop)
-		_backdrop.queue_free()
-	_backdrop = Backdrop.new()
-	add_child(_backdrop)
-	move_child(_backdrop, 0)
-	_backdrop.build(look, Vector2(Units.m(map.bounds.position.x), Units.m(map.bounds.end.x)))
-	_backdrop.follow(Vector2(Units.m(_rig.position.x), -Units.m(_rig.position.y)),
-		_to_screen(_rig.position.x, _rig.position.y), _rig.zoom, 0.0)
+	_backdrop = _backdrops[from]
+	for key: String in _backdrops:
+		var backdrop: Backdrop = _backdrops[key]
+		if key == from and key == to:
+			backdrop.set_fade(1.0, 1.0)
+		elif key == from:
+			backdrop.set_fade(1.0 - t, 1.0)
+		elif key == to:
+			backdrop.set_fade(t, t)
+		else:
+			backdrop.set_fade(0.0, 0.0)
+		# One ambient light for the whole canvas: the lower biome's, blended.
+		backdrop.ambient_node.visible = key == from
+		backdrop.visible = key == from or key == to
+	_backdrop.ambient_node.color = look.ambient
 	_rock_material.set_shader_parameter("rock_top", look.rock_top)
 	_rock_material.set_shader_parameter("rock_deep", look.rock_deep)
 	_rock_material.set_shader_parameter("vein_color", look.detail_color)
 	_rock_material.set_shader_parameter("vein_strength", look.detail_strength)
-	_rebuild_all_chunks()
 	_lamp.color = look.lamp
 	_lamp.energy = look.lamp_energy
 	_lamp.texture_scale = look.lamp_scale
-	_refresh_text()
 
 
 ## The one material all rock shares, and the small off-screen picture of every
@@ -1096,12 +1157,34 @@ func _update_props(delta: float) -> void:
 		_toast_time -= delta
 		_toast.modulate.a = clampf(minf(_toast_time, 4.5 - _toast_time) * 1.5, 0.0, 1.0)
 		_toast.position = Vector2((Units.VIEW_W_PX - _toast.size.x) * 0.5, 150.0).round()
+	_update_biome_card()
 	var f := map.finish
 	if game_mode and not _end_shown and f.size() == 4 and sim.is_grounded() \
 			and sim.x >= float(f[0]) and sim.x <= float(f[2]) and sim.y >= float(f[1]) and sim.y <= float(f[3]):
 		_end_shown = true
 		show_card(tr("END_OF_BUILD"), "", 6.0)
 		Sfx.play("beacon", 0.8)
+
+
+## The name of each new biome, the first time you climb into it this session.
+func _update_biome_card() -> void:
+	if not game_mode or _locked:
+		return
+	if _biome_list.is_empty():
+		_biome_list = (JSON.parse_string(FileAccess.get_file_as_string("res://data/biomes.json")) as Dictionary)["biomes"]
+	var here := 0
+	for i in _biome_list.size():
+		if sim.y >= float((_biome_list[i] as Dictionary)["y0_m"]):
+			here = i
+	if _biome_seen < 0:
+		_biome_seen = here   # wherever the game starts or a save resumes: no card
+		return
+	if here > _biome_seen and sim.is_grounded():
+		_biome_seen = here
+		var lang := Loc.get_language()
+		var b: Dictionary = _biome_list[here]
+		show_card(str(b["name_" + lang]), str(b.get("title_card_" + lang, "")), 3.5)
+		Sfx.play("beacon", 0.5)
 
 
 ## Development only: mashes random inputs, recalls and jumps around the map.
