@@ -64,7 +64,7 @@
    "twists": [
     "B02-S04",
     "B02-S13",
-    "B09-S05"
+    "B08-S05"
    ],
    "exams": [],
    "other_uses": [],
@@ -72,7 +72,7 @@
     "B02-S04",
     "B02-S13",
     "B06-S02",
-    "B09-S05"
+    "B08-S05"
    ]
   },
   {
@@ -87,8 +87,8 @@
     "B01-S05",
     "B01-S06",
     "B03-S10",
-    "B07-S02",
-    "B16-S12"
+    "B06-S18",
+    "B13-S31"
    ],
    "twists": [
     "B01-S11",
@@ -103,8 +103,8 @@
    "callbacks": [
     "B02-S12",
     "B03-S10",
-    "B07-S02",
-    "B16-S12"
+    "B06-S18",
+    "B13-S31"
    ]
   },
   {
@@ -125,14 +125,14 @@
     "B04-S13",
     "B05-S04",
     "B06-S02",
-    "B08-S02",
-    "B10-S04",
-    "B11-S03",
-    "B12-S02",
+    "B07-S02",
+    "B08-S21",
+    "B09-S03",
+    "B10-S02",
+    "B11-S02",
     "B13-S02",
-    "B15-S02",
-    "B16-S02",
-    "B18-S03"
+    "B13-S21",
+    "B15-S03"
    ],
    "twists": [
     "B01-S11"
@@ -142,7 +142,7 @@
     "B02-S07",
     "B03-S07",
     "B04-S07",
-    "B07-S08"
+    "B06-S24"
    ],
    "other_uses": [
     "B01-S08"
@@ -156,15 +156,15 @@
     "B04-S13",
     "B05-S04",
     "B06-S02",
-    "B07-S08",
-    "B08-S02",
-    "B10-S04",
-    "B11-S03",
-    "B12-S02",
+    "B06-S24",
+    "B07-S02",
+    "B08-S21",
+    "B09-S03",
+    "B10-S02",
+    "B11-S02",
     "B13-S02",
-    "B15-S02",
-    "B16-S02",
-    "B18-S03"
+    "B13-S21",
+    "B15-S03"
    ]
   },
   {
@@ -199,31 +199,31 @@
    "taught_in": "B01-S07",
    "tests": [
     "B01-S10",
-    "B09-S07"
+    "B08-S07"
    ],
    "twists": [
     "B01-S11",
     "B04-S04",
-    "B13-S06",
-    "B16-S05"
+    "B11-S06",
+    "B13-S24"
    ],
    "exams": [
     "B01-S13",
     "B02-S07",
     "B05-S08",
-    "B08-S09",
-    "B11-S09"
+    "B07-S09",
+    "B09-S10"
    ],
    "other_uses": [],
    "callbacks": [
     "B02-S07",
     "B04-S04",
     "B05-S08",
-    "B08-S09",
-    "B09-S07",
-    "B11-S09",
-    "B13-S06",
-    "B16-S05"
+    "B07-S09",
+    "B08-S07",
+    "B09-S10",
+    "B11-S06",
+    "B13-S24"
    ]
   },
   {
@@ -259,20 +259,20 @@
     "B02-S04",
     "B02-S12",
     "B03-S13",
-    "B09-S05",
-    "B11-S08"
+    "B08-S05",
+    "B09-S09"
    ],
    "exams": [
     "B02-S07",
     "B02-S14",
-    "B12-S09"
+    "B10-S09"
    ],
    "other_uses": [],
    "callbacks": [
     "B03-S13",
-    "B09-S05",
-    "B11-S08",
-    "B12-S09"
+    "B08-S05",
+    "B09-S09",
+    "B10-S09"
    ]
   },
   {
@@ -292,25 +292,25 @@
     "B05-S02",
     "B05-S12",
     "B06-S14",
-    "B07-S04",
-    "B09-S02",
-    "B12-S04",
-    "B13-S05",
-    "B16-S04",
-    "B17-S02"
+    "B06-S20",
+    "B08-S02",
+    "B10-S04",
+    "B11-S05",
+    "B13-S23",
+    "B14-S02"
    ],
    "twists": [
     "B02-S13",
-    "B08-S05",
-    "B11-S05"
+    "B07-S05",
+    "B09-S06"
    ],
    "exams": [
     "B02-S07",
     "B02-S14",
     "B06-S08",
-    "B13-S10",
-    "B14-S10",
-    "B15-S09"
+    "B11-S10",
+    "B12-S10",
+    "B13-S09"
    ],
    "other_uses": [],
    "callbacks": [
@@ -321,17 +321,17 @@
     "B05-S12",
     "B06-S08",
     "B06-S14",
-    "B07-S04",
-    "B08-S05",
-    "B09-S02",
+    "B06-S20",
+    "B07-S05",
+    "B08-S02",
+    "B09-S06",
+    "B10-S04",
     "B11-S05",
-    "B12-S04",
-    "B13-S05",
-    "B13-S10",
-    "B14-S10",
-    "B15-S09",
-    "B16-S04",
-    "B17-S02"
+    "B11-S10",
+    "B12-S10",
+    "B13-S09",
+    "B13-S23",
+    "B14-S02"
    ]
   },
   {
@@ -345,20 +345,20 @@
    "tests": [
     "B02-S06",
     "B03-S06",
-    "B14-S04"
+    "B12-S04"
    ],
    "twists": [
     "B02-S13"
    ],
    "exams": [
     "B02-S14",
-    "B15-S10"
+    "B13-S10"
    ],
    "other_uses": [],
    "callbacks": [
     "B03-S06",
-    "B14-S04",
-    "B15-S10"
+    "B12-S04",
+    "B13-S10"
    ]
   },
   {
@@ -376,7 +376,7 @@
    "twists": [
     "B02-S12",
     "B05-S07",
-    "B12-S05"
+    "B10-S05"
    ],
    "exams": [
     "B02-S14"
@@ -384,7 +384,7 @@
    "other_uses": [],
    "callbacks": [
     "B05-S07",
-    "B12-S05"
+    "B10-S05"
    ]
   },
   {
@@ -400,13 +400,13 @@
     "B03-S12",
     "B04-S06",
     "B06-S04",
-    "B08-S04",
-    "B15-S04"
+    "B07-S04",
+    "B13-S04"
    ],
    "twists": [
     "B03-S05",
-    "B10-S05",
-    "B13-S12"
+    "B08-S22",
+    "B11-S14"
    ],
    "exams": [
     "B03-S07"
@@ -415,10 +415,10 @@
    "callbacks": [
     "B04-S06",
     "B06-S04",
-    "B08-S04",
-    "B10-S05",
-    "B13-S12",
-    "B15-S04"
+    "B07-S04",
+    "B08-S22",
+    "B11-S14",
+    "B13-S04"
    ]
   },
   {
@@ -431,13 +431,13 @@
    "taught_in": "B03-S02",
    "tests": [
     "B03-S06",
-    "B10-S02",
-    "B12-S07",
-    "B16-S07"
+    "B08-S19",
+    "B10-S07",
+    "B13-S26"
    ],
    "twists": [
     "B06-S05",
-    "B15-S05"
+    "B13-S05"
    ],
    "exams": [
     "B03-S07"
@@ -445,10 +445,10 @@
    "other_uses": [],
    "callbacks": [
     "B06-S05",
-    "B10-S02",
-    "B12-S07",
-    "B15-S05",
-    "B16-S07"
+    "B08-S19",
+    "B10-S07",
+    "B13-S05",
+    "B13-S26"
    ]
   },
   {
@@ -461,30 +461,30 @@
    "taught_in": "B03-S04",
    "tests": [
     "B03-S06",
-    "B11-S04"
+    "B09-S04"
    ],
    "twists": [
     "B03-S05",
-    "B08-S06",
-    "B10-S05",
-    "B13-S06"
+    "B07-S06",
+    "B08-S22",
+    "B11-S06"
    ],
    "exams": [
     "B03-S07",
     "B03-S14",
+    "B08-S33",
     "B10-S16",
-    "B12-S16",
-    "B13-S10"
+    "B11-S10"
    ],
    "other_uses": [],
    "callbacks": [
-    "B08-S06",
-    "B10-S05",
+    "B07-S06",
+    "B08-S22",
+    "B08-S33",
+    "B09-S04",
     "B10-S16",
-    "B11-S04",
-    "B12-S16",
-    "B13-S06",
-    "B13-S10"
+    "B11-S06",
+    "B11-S10"
    ]
   },
   {
@@ -500,9 +500,9 @@
    ],
    "twists": [
     "B03-S13",
-    "B07-S12",
-    "B08-S13",
-    "B09-S13"
+    "B06-S28",
+    "B07-S13",
+    "B08-S13"
    ],
    "exams": [
     "B03-S14",
@@ -511,9 +511,9 @@
    "other_uses": [],
    "callbacks": [
     "B04-S14",
-    "B07-S12",
-    "B08-S13",
-    "B09-S13"
+    "B06-S28",
+    "B07-S13",
+    "B08-S13"
    ]
   },
   {
@@ -527,30 +527,30 @@
    "tests": [
     "B03-S12",
     "B04-S11",
-    "B08-S12",
-    "B10-S12",
-    "B14-S07"
+    "B07-S12",
+    "B08-S29",
+    "B12-S07"
    ],
    "twists": [
     "B03-S13",
     "B05-S13",
-    "B09-S08",
-    "B13-S15"
+    "B08-S08",
+    "B11-S15"
    ],
    "exams": [
     "B03-S14",
-    "B11-S15"
+    "B09-S16"
    ],
    "other_uses": [],
    "callbacks": [
     "B04-S11",
     "B05-S13",
-    "B08-S12",
-    "B09-S08",
-    "B10-S12",
+    "B07-S12",
+    "B08-S08",
+    "B08-S29",
+    "B09-S16",
     "B11-S15",
-    "B13-S15",
-    "B14-S07"
+    "B12-S07"
    ]
   },
   {
@@ -615,7 +615,7 @@
    "description": "Lean into a soft wall while falling to shed speed.",
    "taught_in": "B04-S03",
    "tests": [
-    "B14-S09"
+    "B12-S09"
    ],
    "twists": [],
    "exams": [
@@ -625,7 +625,7 @@
    "other_uses": [],
    "callbacks": [
     "B06-S15",
-    "B14-S09"
+    "B12-S09"
    ]
   },
   {
@@ -639,8 +639,8 @@
    "tests": [
     "B04-S11",
     "B06-S14",
-    "B09-S04",
-    "B11-S13"
+    "B08-S04",
+    "B09-S14"
    ],
    "twists": [
     "B04-S12",
@@ -649,18 +649,18 @@
    "exams": [
     "B04-S14",
     "B05-S15",
-    "B08-S15",
-    "B12-S16"
+    "B07-S15",
+    "B10-S16"
    ],
    "other_uses": [],
    "callbacks": [
     "B05-S14",
     "B05-S15",
     "B06-S14",
-    "B08-S15",
-    "B09-S04",
-    "B11-S13",
-    "B12-S16"
+    "B07-S15",
+    "B08-S04",
+    "B09-S14",
+    "B10-S16"
    ]
   },
   {
@@ -675,31 +675,31 @@
     "B04-S11",
     "B05-S11",
     "B06-S11",
-    "B09-S12",
-    "B11-S12",
-    "B12-S12",
-    "B13-S07",
-    "B15-S13"
+    "B08-S12",
+    "B09-S13",
+    "B10-S12",
+    "B11-S07",
+    "B13-S13"
    ],
    "twists": [
     "B04-S12"
    ],
    "exams": [
     "B04-S14",
-    "B08-S16",
-    "B12-S16"
+    "B07-S16",
+    "B10-S16"
    ],
    "other_uses": [],
    "callbacks": [
     "B05-S11",
     "B06-S11",
-    "B08-S16",
-    "B09-S12",
-    "B11-S12",
-    "B12-S12",
-    "B12-S16",
-    "B13-S07",
-    "B15-S13"
+    "B07-S16",
+    "B08-S12",
+    "B09-S13",
+    "B10-S12",
+    "B10-S16",
+    "B11-S07",
+    "B13-S13"
    ]
   },
   {
@@ -718,8 +718,8 @@
     "B05-S07",
     "B05-S13",
     "B05-S14",
-    "B07-S13",
-    "B12-S08"
+    "B06-S29",
+    "B10-S08"
    ],
    "exams": [
     "B05-S08",
@@ -727,8 +727,8 @@
    ],
    "other_uses": [],
    "callbacks": [
-    "B07-S13",
-    "B12-S08"
+    "B06-S29",
+    "B10-S08"
    ]
   },
   {
@@ -745,7 +745,7 @@
    ],
    "twists": [
     "B05-S07",
-    "B12-S08"
+    "B10-S08"
    ],
    "exams": [
     "B05-S08",
@@ -753,7 +753,7 @@
    ],
    "other_uses": [],
    "callbacks": [
-    "B12-S08"
+    "B10-S08"
    ]
   },
   {
@@ -765,13 +765,13 @@
    "description": "Carry speed through consecutive jumps and bounces. Optional here.",
    "taught_in": "B05-S06",
    "tests": [
-    "B10-S04"
+    "B08-S21"
    ],
    "twists": [],
    "exams": [],
    "other_uses": [],
    "callbacks": [
-    "B10-S04"
+    "B08-S21"
    ]
   },
   {
@@ -784,31 +784,31 @@
    "taught_in": "B05-S10",
    "tests": [
     "B05-S11",
-    "B09-S15"
+    "B08-S15"
    ],
    "twists": [
     "B05-S13",
     "B06-S12",
-    "B08-S14",
-    "B10-S14",
-    "B14-S15"
+    "B07-S14",
+    "B08-S31",
+    "B12-S15"
    ],
    "exams": [
     "B05-S15",
     "B06-S15",
-    "B07-S14",
-    "B11-S15"
+    "B06-S30",
+    "B09-S16"
    ],
    "other_uses": [],
    "callbacks": [
     "B06-S12",
     "B06-S15",
+    "B06-S30",
     "B07-S14",
-    "B08-S14",
-    "B09-S15",
-    "B10-S14",
-    "B11-S15",
-    "B14-S15"
+    "B08-S15",
+    "B08-S31",
+    "B09-S16",
+    "B12-S15"
    ]
   },
   {
@@ -825,17 +825,16 @@
    "twists": [
     "B06-S05",
     "B06-S12",
-    "B07-S07"
+    "B06-S23"
    ],
    "exams": [
     "B06-S08",
     "B06-S15",
-    "B09-S09"
+    "B08-S09"
    ],
    "other_uses": [],
    "callbacks": [
-    "B07-S07",
-    "B09-S09"
+    "B08-S09"
    ]
   },
   {
@@ -852,16 +851,16 @@
    "twists": [
     "B06-S05",
     "B06-S13",
-    "B10-S13",
-    "B16-S08"
+    "B08-S30",
+    "B13-S27"
    ],
    "exams": [
     "B06-S08"
    ],
    "other_uses": [],
    "callbacks": [
-    "B10-S13",
-    "B16-S08"
+    "B08-S30",
+    "B13-S27"
    ]
   },
   {
@@ -874,16 +873,16 @@
    "taught_in": "B06-S06",
    "tests": [],
    "twists": [
-    "B16-S13"
+    "B13-S32"
    ],
    "exams": [
     "B06-S08",
-    "B11-S16"
+    "B09-S17"
    ],
    "other_uses": [],
    "callbacks": [
-    "B11-S16",
-    "B16-S13"
+    "B09-S17",
+    "B13-S32"
    ]
   },
   {
@@ -897,12 +896,10 @@
    "tests": [],
    "twists": [],
    "exams": [
-    "B07-S15"
+    "B06-S31"
    ],
    "other_uses": [],
-   "callbacks": [
-    "B07-S15"
-   ]
+   "callbacks": []
   },
   {
    "id": "swing_transfer",
@@ -914,63 +911,60 @@
    "taught_in": "B06-S10",
    "tests": [
     "B06-S11",
-    "B13-S14",
-    "B15-S16",
-    "B16-S15"
+    "B11-S13",
+    "B13-S16",
+    "B13-S34"
    ],
    "twists": [
     "B06-S12",
     "B06-S13",
-    "B07-S12",
+    "B06-S28",
+    "B06-S29",
     "B07-S13",
+    "B07-S14",
     "B08-S13",
     "B08-S14",
-    "B09-S13",
-    "B09-S14",
-    "B10-S14",
-    "B11-S14",
-    "B12-S13",
-    "B14-S14"
+    "B08-S31",
+    "B09-S15",
+    "B10-S13",
+    "B12-S14"
    ],
    "exams": [
     "B06-S15",
-    "B07-S15",
-    "B12-S17"
+    "B06-S31",
+    "B10-S17"
    ],
    "other_uses": [],
    "callbacks": [
-    "B07-S12",
     "B07-S13",
-    "B07-S15",
+    "B07-S14",
     "B08-S13",
     "B08-S14",
-    "B09-S13",
-    "B09-S14",
-    "B10-S14",
-    "B11-S14",
-    "B12-S13",
-    "B12-S17",
-    "B13-S14",
-    "B14-S14",
-    "B15-S16",
-    "B16-S15"
+    "B08-S31",
+    "B09-S15",
+    "B10-S13",
+    "B10-S17",
+    "B11-S13",
+    "B12-S14",
+    "B13-S16",
+    "B13-S34"
    ]
   },
   {
    "id": "swim",
    "kind": "move",
    "family": "water",
-   "biome": 7,
+   "biome": 6,
    "name": "Swimming and buoyancy",
    "description": "Water carries you; you always float up.",
-   "taught_in": "B07-S01",
+   "taught_in": "B06-S17",
    "tests": [
-    "B07-S02",
-    "B07-S05"
+    "B06-S18",
+    "B06-S21"
    ],
    "twists": [],
    "exams": [
-    "B07-S08"
+    "B06-S24"
    ],
    "other_uses": [],
    "callbacks": []
@@ -979,20 +973,20 @@
    "id": "dive_breach",
    "kind": "move",
    "family": "water",
-   "biome": 7,
+   "biome": 6,
    "name": "Dive and breach",
    "description": "Dive deep, rise fast, leap out higher than a jump.",
-   "taught_in": "B07-S03",
+   "taught_in": "B06-S19",
    "tests": [
-    "B07-S04",
-    "B07-S05"
+    "B06-S20",
+    "B06-S21"
    ],
    "twists": [
-    "B07-S07"
+    "B06-S23"
    ],
    "exams": [
-    "B07-S08",
-    "B07-S14"
+    "B06-S24",
+    "B06-S30"
    ],
    "other_uses": [],
    "callbacks": []
@@ -1001,311 +995,483 @@
    "id": "current_ride",
    "kind": "mechanic",
    "family": "water",
-   "biome": 7,
+   "biome": 6,
    "name": "Current riding",
    "description": "Currents carry you; leave them at the right moment.",
-   "taught_in": "B07-S06",
+   "taught_in": "B06-S22",
    "tests": [
-    "B07-S11",
-    "B17-S17"
+    "B06-S27",
+    "B14-S17"
    ],
    "twists": [
-    "B07-S07",
-    "B07-S12"
+    "B06-S23",
+    "B06-S28"
    ],
    "exams": [
-    "B07-S08",
-    "B07-S14",
-    "B07-S15"
+    "B06-S24",
+    "B06-S30",
+    "B06-S31"
    ],
    "other_uses": [],
    "callbacks": [
-    "B17-S17"
+    "B14-S17"
    ]
   },
   {
    "id": "hook_underwater",
    "kind": "hook",
    "family": "hook",
-   "biome": 7,
+   "biome": 6,
    "name": "Underwater hooks",
    "description": "A slow pendulum below the surface, a strong launch out of it.",
-   "taught_in": "B07-S10",
+   "taught_in": "B06-S26",
    "tests": [
-    "B07-S11"
+    "B06-S27"
    ],
    "twists": [
-    "B07-S13"
+    "B06-S29"
    ],
    "exams": [
-    "B07-S15",
-    "B09-S16"
+    "B06-S31",
+    "B08-S16"
    ],
    "other_uses": [],
    "callbacks": [
-    "B09-S16"
+    "B08-S16"
    ]
   },
   {
    "id": "lamp_platform",
    "kind": "mechanic",
    "family": "light",
-   "biome": 8,
+   "biome": 7,
    "name": "Lamp-triggered platforms",
    "description": "Crystal turns solid while your lamp light touches it.",
-   "taught_in": "B08-S01",
+   "taught_in": "B07-S01",
    "tests": [
-    "B08-S02",
-    "B08-S08",
-    "B11-S07"
+    "B07-S02",
+    "B07-S08",
+    "B09-S08"
    ],
    "twists": [
-    "B08-S05",
-    "B08-S06"
+    "B07-S05",
+    "B07-S06"
    ],
    "exams": [
-    "B08-S09",
-    "B08-S15"
+    "B07-S09",
+    "B07-S15"
    ],
    "other_uses": [],
    "callbacks": [
-    "B11-S07"
+    "B09-S08"
    ]
   },
   {
    "id": "resonance_note",
    "kind": "mechanic",
    "family": "timing",
-   "biome": 8,
+   "biome": 7,
    "name": "Resonance platforms",
    "description": "Strike a crystal: its platform holds while the note sustains.",
-   "taught_in": "B08-S03",
+   "taught_in": "B07-S03",
    "tests": [
-    "B08-S04"
+    "B07-S04"
    ],
    "twists": [
-    "B08-S05",
-    "B08-S13",
-    "B14-S06"
+    "B07-S05",
+    "B07-S13",
+    "B12-S06"
    ],
    "exams": [
-    "B08-S09",
-    "B08-S16"
+    "B07-S09",
+    "B07-S16"
    ],
    "other_uses": [],
    "callbacks": [
-    "B14-S06"
+    "B12-S06"
    ]
   },
   {
    "id": "beam_redirect",
    "kind": "mechanic",
    "family": "light",
-   "biome": 8,
+   "biome": 7,
    "name": "Redirecting light beams",
    "description": "Strike a prism to turn a beam onto a dormant platform.",
-   "taught_in": "B08-S07",
+   "taught_in": "B07-S07",
    "tests": [
-    "B08-S08"
+    "B07-S08"
    ],
    "twists": [
-    "B16-S16"
+    "B13-S35"
    ],
    "exams": [
-    "B08-S09",
-    "B08-S15",
-    "B08-S16"
+    "B07-S09",
+    "B07-S15",
+    "B07-S16"
    ],
    "other_uses": [],
    "callbacks": [
-    "B16-S16"
+    "B13-S35"
    ]
   },
   {
    "id": "hook_shatter",
    "kind": "hook",
    "family": "hook",
-   "biome": 8,
+   "biome": 7,
    "name": "Shatter hooks",
    "description": "Crystal rings that break after a single use.",
-   "taught_in": "B08-S11",
+   "taught_in": "B07-S11",
    "tests": [
-    "B08-S12"
+    "B07-S12"
    ],
    "twists": [
-    "B08-S14",
-    "B14-S14"
+    "B07-S14",
+    "B12-S14"
    ],
    "exams": [
-    "B08-S16"
+    "B07-S16"
    ],
    "other_uses": [],
    "callbacks": [
-    "B14-S14"
+    "B12-S14"
    ]
   },
   {
    "id": "timber_collapse",
    "kind": "mechanic",
    "family": "crumble",
-   "biome": 9,
+   "biome": 8,
    "name": "Collapsing timber",
    "description": "Old scaffold creaks, then falls: commit jumps.",
-   "taught_in": "B09-S01",
+   "taught_in": "B08-S01",
    "tests": [
-    "B09-S02"
+    "B08-S02",
+    "B09-S05"
    ],
    "twists": [
-    "B09-S05",
-    "B09-S14"
+    "B08-S05",
+    "B08-S14"
    ],
    "exams": [
-    "B09-S09",
-    "B09-S16",
-    "B10-S09"
+    "B08-S09",
+    "B08-S16",
+    "B08-S26"
    ],
    "other_uses": [],
    "callbacks": [
-    "B10-S09"
+    "B09-S05"
    ]
   },
   {
    "id": "winch_counterweight",
    "kind": "mechanic",
    "family": "machine",
-   "biome": 9,
+   "biome": 8,
    "name": "Winches and counterweights",
    "description": "Strike a lever; the platform rises as the weight falls.",
-   "taught_in": "B09-S03",
+   "taught_in": "B08-S03",
    "tests": [
-    "B09-S04",
-    "B09-S15"
+    "B08-S04",
+    "B08-S15"
    ],
    "twists": [
-    "B09-S08",
-    "B09-S13",
-    "B15-S08"
+    "B08-S08",
+    "B08-S13",
+    "B13-S08"
    ],
    "exams": [
-    "B09-S09"
+    "B08-S09"
    ],
    "other_uses": [],
    "callbacks": [
-    "B15-S08"
+    "B13-S08"
    ]
   },
   {
    "id": "cart_ride",
    "kind": "mechanic",
    "family": "machine",
-   "biome": 9,
+   "biome": 8,
    "name": "Cart riding",
    "description": "Ride rail carts; jump-switches change the track.",
-   "taught_in": "B09-S06",
+   "taught_in": "B08-S06",
    "tests": [
-    "B09-S07"
+    "B08-S07",
+    "B09-S05"
    ],
    "twists": [
-    "B09-S08",
-    "B10-S13"
+    "B08-S08",
+    "B08-S30"
    ],
    "exams": [
-    "B09-S09",
-    "B09-S16"
+    "B08-S09",
+    "B08-S16"
    ],
    "other_uses": [],
    "callbacks": [
-    "B10-S13"
+    "B09-S05"
    ]
   },
   {
    "id": "hook_crumbling",
    "kind": "hook",
    "family": "hook",
-   "biome": 9,
+   "biome": 8,
    "name": "Crumbling hooks",
    "description": "Ring bolts that pull out seconds after they take your weight.",
-   "taught_in": "B09-S11",
+   "taught_in": "B08-S11",
    "tests": [
-    "B09-S12"
+    "B08-S12"
    ],
    "twists": [
-    "B09-S14",
-    "B12-S15"
+    "B08-S14",
+    "B10-S15"
    ],
    "exams": [
-    "B09-S16"
+    "B08-S16"
    ],
    "other_uses": [],
    "callbacks": [
-    "B12-S15"
+    "B10-S15"
    ]
   },
   {
    "id": "rhythm_gate",
    "kind": "mechanic",
    "family": "timing",
-   "biome": 10,
+   "biome": 8,
    "name": "Rhythm timing",
    "description": "Stampers and shutters on a strict beat. They push, never crush.",
-   "taught_in": "B10-S01",
+   "taught_in": "B08-S18",
    "tests": [
-    "B10-S02",
-    "B15-S07"
+    "B08-S19",
+    "B13-S07"
    ],
    "twists": [
-    "B10-S05",
-    "B10-S13",
-    "B10-S14",
-    "B13-S12"
+    "B08-S22",
+    "B08-S30",
+    "B08-S31",
+    "B11-S14"
    ],
    "exams": [
-    "B10-S09"
+    "B08-S26"
    ],
    "other_uses": [],
    "callbacks": [
-    "B13-S12",
-    "B15-S07"
+    "B11-S14",
+    "B13-S07"
    ]
   },
   {
    "id": "conveyor",
    "kind": "mechanic",
    "family": "machine",
-   "biome": 10,
+   "biome": 8,
    "name": "Conveyor momentum",
    "description": "Belts add or steal speed; jump with them or against them.",
-   "taught_in": "B10-S03",
+   "taught_in": "B08-S20",
    "tests": [
-    "B10-S04",
-    "B10-S07",
-    "B13-S08"
+    "B08-S21",
+    "B08-S24",
+    "B11-S08"
    ],
    "twists": [
-    "B10-S15"
+    "B08-S32"
    ],
    "exams": [
-    "B10-S09"
+    "B08-S26"
    ],
    "other_uses": [],
    "callbacks": [
-    "B13-S08"
+    "B11-S08"
    ]
   },
   {
    "id": "piston_launch",
    "kind": "mechanic",
    "family": "bounce",
-   "biome": 10,
+   "biome": 8,
    "name": "Piston launches",
    "description": "Step on at the bottom of the stroke and be thrown.",
-   "taught_in": "B10-S06",
+   "taught_in": "B08-S23",
    "tests": [
-    "B10-S07"
+    "B08-S24"
    ],
    "twists": [
-    "B10-S15",
-    "B13-S09"
+    "B08-S32",
+    "B11-S09"
+   ],
+   "exams": [
+    "B08-S26",
+    "B08-S33"
+   ],
+   "other_uses": [],
+   "callbacks": [
+    "B11-S09"
+   ]
+  },
+  {
+   "id": "bounce_buffer",
+   "kind": "technique",
+   "family": "bounce",
+   "biome": 8,
+   "name": "Bounce buffering",
+   "description": "Press just before contact for the strongest launch. Optional here.",
+   "taught_in": "B08-S25",
+   "tests": [
+    "B15-S15"
+   ],
+   "twists": [],
+   "exams": [
+    "B14-S18"
+   ],
+   "other_uses": [],
+   "callbacks": [
+    "B14-S18",
+    "B15-S15"
+   ]
+  },
+  {
+   "id": "hook_gear",
+   "kind": "hook",
+   "family": "hook",
+   "biome": 8,
+   "name": "Hooks on gears",
+   "description": "Rings riding the rims of great slow wheels.",
+   "taught_in": "B08-S28",
+   "tests": [
+    "B08-S29"
+   ],
+   "twists": [
+    "B08-S32",
+    "B11-S16"
+   ],
+   "exams": [
+    "B08-S33"
+   ],
+   "other_uses": [],
+   "callbacks": [
+    "B11-S16"
+   ]
+  },
+  {
+   "id": "light_thread",
+   "kind": "mechanic",
+   "family": "guide",
+   "biome": 9,
+   "name": "Light threads",
+   "description": "Heartglass threads brighten near you and show where the climb goes.",
+   "taught_in": "B09-S01",
+   "tests": [
+    "B09-S04",
+    "B09-S05",
+    "B09-S14"
+   ],
+   "twists": [
+    "B09-S06",
+    "B15-S16"
+   ],
+   "exams": [
+    "B09-S10",
+    "B09-S17"
+   ],
+   "other_uses": [],
+   "callbacks": [
+    "B15-S16"
+   ]
+  },
+  {
+   "id": "sonar_ping",
+   "kind": "mechanic",
+   "family": "sound",
+   "biome": 9,
+   "name": "Sonar ping",
+   "description": "Right click sends a pulse; the terrain's outline glows for a moment.",
+   "taught_in": "B09-S02",
+   "tests": [
+    "B09-S03"
+   ],
+   "twists": [
+    "B09-S06",
+    "B09-S09",
+    "B09-S15",
+    "B15-S16"
+   ],
+   "exams": [
+    "B09-S10"
+   ],
+   "other_uses": [],
+   "callbacks": [
+    "B15-S16"
+   ]
+  },
+  {
+   "id": "lamp_dim",
+   "kind": "mechanic",
+   "family": "light",
+   "biome": 9,
+   "name": "Lamp-dim navigation",
+   "description": "In the thickest dark the lamp gutters to a small glow. It never goes out.",
+   "taught_in": "B09-S07",
+   "tests": [
+    "B09-S08",
+    "B09-S14",
+    "B15-S05"
+   ],
+   "twists": [
+    "B09-S09"
+   ],
+   "exams": [
+    "B09-S10",
+    "B09-S17"
+   ],
+   "other_uses": [],
+   "callbacks": [
+    "B15-S05"
+   ]
+  },
+  {
+   "id": "hook_chime",
+   "kind": "hook",
+   "family": "hook",
+   "biome": 9,
+   "name": "Chime-cued hooks",
+   "description": "Hidden rings chime as your aim sweeps past them.",
+   "taught_in": "B09-S12",
+   "tests": [
+    "B09-S13"
+   ],
+   "twists": [
+    "B09-S15",
+    "B15-S16"
+   ],
+   "exams": [
+    "B09-S16",
+    "B09-S17"
+   ],
+   "other_uses": [],
+   "callbacks": [
+    "B15-S16"
+   ]
+  },
+  {
+   "id": "gust_read",
+   "kind": "mechanic",
+   "family": "gust",
+   "biome": 10,
+   "name": "Gust reading",
+   "description": "Dust streaks announce a side gust a beat before it pushes.",
+   "taught_in": "B10-S01",
+   "tests": [
+    "B10-S02"
+   ],
+   "twists": [
+    "B10-S05",
+    "B10-S08",
+    "B10-S13",
+    "B15-S08"
    ],
    "exams": [
     "B10-S09",
@@ -1313,664 +1479,491 @@
    ],
    "other_uses": [],
    "callbacks": [
-    "B13-S09"
-   ]
-  },
-  {
-   "id": "bounce_buffer",
-   "kind": "technique",
-   "family": "bounce",
-   "biome": 10,
-   "name": "Bounce buffering",
-   "description": "Press just before contact for the strongest launch. Optional here.",
-   "taught_in": "B10-S08",
-   "tests": [
-    "B18-S15"
-   ],
-   "twists": [],
-   "exams": [
-    "B17-S18"
-   ],
-   "other_uses": [],
-   "callbacks": [
-    "B17-S18",
-    "B18-S15"
-   ]
-  },
-  {
-   "id": "hook_gear",
-   "kind": "hook",
-   "family": "hook",
-   "biome": 10,
-   "name": "Hooks on gears",
-   "description": "Rings riding the rims of great slow wheels.",
-   "taught_in": "B10-S11",
-   "tests": [
-    "B10-S12"
-   ],
-   "twists": [
-    "B10-S15",
-    "B13-S16"
-   ],
-   "exams": [
-    "B10-S16"
-   ],
-   "other_uses": [],
-   "callbacks": [
-    "B13-S16"
-   ]
-  },
-  {
-   "id": "light_thread",
-   "kind": "mechanic",
-   "family": "guide",
-   "biome": 11,
-   "name": "Light threads",
-   "description": "Heartglass threads brighten near you and show where the climb goes.",
-   "taught_in": "B11-S01",
-   "tests": [
-    "B11-S04",
-    "B11-S13"
-   ],
-   "twists": [
-    "B11-S05",
-    "B18-S16"
-   ],
-   "exams": [
-    "B11-S09",
-    "B11-S16"
-   ],
-   "other_uses": [],
-   "callbacks": [
-    "B18-S16"
-   ]
-  },
-  {
-   "id": "sonar_ping",
-   "kind": "mechanic",
-   "family": "sound",
-   "biome": 11,
-   "name": "Sonar ping",
-   "description": "Right click sends a pulse; the terrain's outline glows for a moment.",
-   "taught_in": "B11-S02",
-   "tests": [
-    "B11-S03"
-   ],
-   "twists": [
-    "B11-S05",
-    "B11-S08",
-    "B11-S14",
-    "B18-S16"
-   ],
-   "exams": [
-    "B11-S09"
-   ],
-   "other_uses": [],
-   "callbacks": [
-    "B18-S16"
-   ]
-  },
-  {
-   "id": "lamp_dim",
-   "kind": "mechanic",
-   "family": "light",
-   "biome": 11,
-   "name": "Lamp-dim navigation",
-   "description": "In the thickest dark the lamp gutters to a small glow. It never goes out.",
-   "taught_in": "B11-S06",
-   "tests": [
-    "B11-S07",
-    "B11-S13",
-    "B18-S05"
-   ],
-   "twists": [
-    "B11-S08"
-   ],
-   "exams": [
-    "B11-S09",
-    "B11-S16"
-   ],
-   "other_uses": [],
-   "callbacks": [
-    "B18-S05"
-   ]
-  },
-  {
-   "id": "hook_chime",
-   "kind": "hook",
-   "family": "hook",
-   "biome": 11,
-   "name": "Chime-cued hooks",
-   "description": "Hidden rings chime as your aim sweeps past them.",
-   "taught_in": "B11-S11",
-   "tests": [
-    "B11-S12"
-   ],
-   "twists": [
-    "B11-S14",
-    "B18-S16"
-   ],
-   "exams": [
-    "B11-S15",
-    "B11-S16"
-   ],
-   "other_uses": [],
-   "callbacks": [
-    "B18-S16"
-   ]
-  },
-  {
-   "id": "gust_read",
-   "kind": "mechanic",
-   "family": "gust",
-   "biome": 12,
-   "name": "Gust reading",
-   "description": "Dust streaks announce a side gust a beat before it pushes.",
-   "taught_in": "B12-S01",
-   "tests": [
-    "B12-S02"
-   ],
-   "twists": [
-    "B12-S05",
-    "B12-S08",
-    "B12-S13",
-    "B18-S08"
-   ],
-   "exams": [
-    "B12-S09",
-    "B12-S16"
-   ],
-   "other_uses": [],
-   "callbacks": [
-    "B18-S08"
+    "B15-S08"
    ]
   },
   {
    "id": "updraft_glide",
    "kind": "move",
    "family": "lift",
-   "biome": 12,
+   "biome": 10,
    "name": "Updraft gliding",
    "description": "Hold Space in a strong updraft to glide and rise.",
-   "taught_in": "B12-S03",
+   "taught_in": "B10-S03",
    "tests": [
-    "B12-S04"
+    "B10-S04"
    ],
    "twists": [
-    "B12-S05",
-    "B12-S15",
-    "B14-S08",
-    "B18-S08"
+    "B10-S05",
+    "B10-S15",
+    "B12-S08",
+    "B15-S08"
    ],
    "exams": [
-    "B12-S09",
-    "B12-S17"
+    "B10-S09",
+    "B10-S17"
    ],
    "other_uses": [],
    "callbacks": [
-    "B14-S08",
-    "B18-S08"
+    "B12-S08",
+    "B15-S08"
    ]
   },
   {
    "id": "downdraft",
    "kind": "mechanic",
    "family": "gust",
-   "biome": 12,
+   "biome": 10,
    "name": "Downdraft counters",
    "description": "Heavy air shortens jumps: jump early, stay near walls.",
-   "taught_in": "B12-S06",
+   "taught_in": "B10-S06",
    "tests": [
-    "B12-S07"
+    "B10-S07"
    ],
    "twists": [
-    "B12-S08"
+    "B10-S08"
    ],
    "exams": [
-    "B12-S09",
-    "B12-S17",
-    "B14-S10"
+    "B10-S09",
+    "B10-S17",
+    "B12-S10"
    ],
    "other_uses": [],
    "callbacks": [
-    "B14-S10"
+    "B12-S10"
    ]
   },
   {
    "id": "hook_wind",
    "kind": "hook",
    "family": "hook",
-   "biome": 12,
+   "biome": 10,
    "name": "Wind-pushed hooks",
    "description": "Rings that lean with the gusts.",
-   "taught_in": "B12-S11",
+   "taught_in": "B10-S11",
    "tests": [
-    "B12-S12",
-    "B18-S12"
+    "B10-S12",
+    "B15-S12"
    ],
    "twists": [
-    "B12-S13",
-    "B12-S15",
-    "B15-S17",
-    "B17-S15"
+    "B10-S13",
+    "B10-S15",
+    "B13-S17",
+    "B14-S15"
    ],
    "exams": [
-    "B12-S17"
+    "B10-S17"
    ],
    "other_uses": [],
    "callbacks": [
-    "B15-S17",
-    "B17-S15",
-    "B18-S12"
+    "B13-S17",
+    "B14-S15",
+    "B15-S12"
    ]
   },
   {
    "id": "hook_cancel",
    "kind": "technique",
    "family": "hook",
-   "biome": 12,
+   "biome": 10,
    "name": "Hook-cancel",
    "description": "Release and re-hook in one motion. Optional here, required near the top.",
-   "taught_in": "B12-S14",
+   "taught_in": "B10-S14",
    "tests": [
-    "B16-S15",
-    "B17-S12",
-    "B18-S15"
+    "B13-S34",
+    "B14-S12",
+    "B15-S15"
    ],
    "twists": [],
    "exams": [
-    "B16-S18"
+    "B13-S37"
    ],
    "other_uses": [],
    "callbacks": [
-    "B16-S15",
-    "B16-S18",
-    "B17-S12",
-    "B18-S15"
+    "B13-S34",
+    "B13-S37",
+    "B14-S12",
+    "B15-S15"
    ]
   },
   {
    "id": "polarity_flip",
    "kind": "mechanic",
    "family": "magnet",
-   "biome": 13,
+   "biome": 11,
    "name": "Polarity flip",
    "description": "Right click flips your pick's polarity: blue pulls, violet pushes.",
-   "taught_in": "B13-S01",
+   "taught_in": "B11-S01",
    "tests": [
-    "B13-S02",
-    "B13-S08",
-    "B14-S16"
+    "B11-S02",
+    "B11-S08",
+    "B12-S16"
    ],
    "twists": [
-    "B13-S06",
-    "B13-S09",
-    "B13-S12",
-    "B18-S14"
+    "B11-S06",
+    "B11-S09",
+    "B11-S14",
+    "B15-S14"
    ],
    "exams": [
-    "B13-S10",
-    "B13-S17"
+    "B11-S10",
+    "B11-S17"
    ],
    "other_uses": [],
    "callbacks": [
-    "B14-S16",
-    "B18-S14"
+    "B12-S16",
+    "B15-S14"
    ]
   },
   {
    "id": "curved_arc",
    "kind": "physics",
    "family": "magnet",
-   "biome": 13,
+   "biome": 11,
    "name": "Curved trajectories",
    "description": "Fields bend your jump. Aim wide and let it bring you in.",
-   "taught_in": "B13-S03",
+   "taught_in": "B11-S03",
    "tests": [
-    "B13-S05"
+    "B11-S05"
    ],
    "twists": [
-    "B13-S09",
-    "B13-S15",
-    "B18-S14"
+    "B11-S09",
+    "B11-S15",
+    "B15-S14"
    ],
    "exams": [
-    "B13-S10",
-    "B13-S17"
+    "B11-S10",
+    "B11-S17"
    ],
    "other_uses": [],
    "callbacks": [
-    "B18-S14"
+    "B15-S14"
    ]
   },
   {
    "id": "hook_magnetic",
    "kind": "hook",
    "family": "hook",
-   "biome": 13,
+   "biome": 11,
    "name": "Magnetic hooks",
    "description": "Matched polarity draws the pick in from farther; opposed, it refuses.",
-   "taught_in": "B13-S04",
+   "taught_in": "B11-S04",
    "tests": [
-    "B13-S07",
-    "B14-S16"
+    "B11-S07",
+    "B12-S16"
    ],
    "twists": [
-    "B13-S15",
-    "B13-S16",
-    "B18-S14"
+    "B11-S15",
+    "B11-S16",
+    "B15-S14"
    ],
    "exams": [
-    "B13-S17"
+    "B11-S17"
    ],
    "other_uses": [],
    "callbacks": [
-    "B14-S16",
-    "B18-S14"
+    "B12-S16",
+    "B15-S14"
    ]
   },
   {
    "id": "hook_aim_around",
    "kind": "hook",
    "family": "hook",
-   "biome": 13,
+   "biome": 11,
    "name": "Aiming around obstacles",
    "description": "Rings behind outcrops: find the angle, or bend the throw.",
-   "taught_in": "B13-S13",
+   "taught_in": "B11-S12",
    "tests": [
-    "B13-S14"
+    "B11-S13"
    ],
    "twists": [
-    "B13-S16"
+    "B11-S16"
    ],
    "exams": [
-    "B13-S17",
-    "B14-S17"
+    "B11-S17",
+    "B12-S17"
    ],
    "other_uses": [],
    "callbacks": [
-    "B14-S17"
+    "B12-S17"
    ]
   },
   {
    "id": "brittle_platform",
    "kind": "mechanic",
    "family": "crumble",
-   "biome": 14,
+   "biome": 12,
    "name": "Brittle platforms",
    "description": "Salt crust breaks under a hard landing and holds under a soft one.",
-   "taught_in": "B14-S01",
+   "taught_in": "B12-S01",
    "tests": [
-    "B14-S03",
-    "B14-S04"
+    "B12-S03",
+    "B12-S04"
    ],
    "twists": [
-    "B14-S06",
-    "B14-S08",
-    "B14-S15",
-    "B17-S08"
+    "B12-S06",
+    "B12-S08",
+    "B12-S15",
+    "B14-S08"
    ],
    "exams": [
-    "B14-S10",
-    "B14-S17"
+    "B12-S10",
+    "B12-S17"
    ],
    "other_uses": [],
    "callbacks": [
-    "B17-S08"
+    "B14-S08"
    ]
   },
   {
    "id": "soft_landing",
    "kind": "move",
    "family": "fall",
-   "biome": 14,
+   "biome": 12,
    "name": "Soft landing",
    "description": "Tap S just before impact to absorb it.",
-   "taught_in": "B14-S02",
+   "taught_in": "B12-S02",
    "tests": [
-    "B14-S03",
-    "B14-S09"
+    "B12-S03",
+    "B12-S09"
    ],
    "twists": [
-    "B14-S06",
-    "B15-S14"
+    "B12-S06",
+    "B13-S14"
    ],
    "exams": [
-    "B14-S10",
-    "B14-S17",
-    "B16-S09"
+    "B12-S10",
+    "B12-S17",
+    "B13-S28"
    ],
    "other_uses": [],
    "callbacks": [
-    "B15-S14",
-    "B16-S09"
+    "B13-S14",
+    "B13-S28"
    ]
   },
   {
    "id": "hook_weight",
    "kind": "hook",
    "family": "hook",
-   "biome": 14,
+   "biome": 12,
    "name": "Weight-limited hooks",
    "description": "Salt rings hold for a breath: one or two sways, then let go.",
-   "taught_in": "B14-S05",
+   "taught_in": "B12-S05",
    "tests": [
-    "B14-S07",
-    "B14-S16"
+    "B12-S07",
+    "B12-S16"
    ],
    "twists": [
-    "B14-S14",
-    "B14-S15"
+    "B12-S14",
+    "B12-S15"
    ],
    "exams": [
-    "B14-S17",
-    "B15-S18"
+    "B12-S17",
+    "B13-S18"
    ],
    "other_uses": [],
    "callbacks": [
-    "B15-S18"
+    "B13-S18"
    ]
   },
   {
    "id": "double_release",
    "kind": "technique",
    "family": "hook",
-   "biome": 14,
+   "biome": 12,
    "name": "Double-release",
    "description": "Let go and re-hook the same ring on the back-swing for extra height. Optional here.",
-   "taught_in": "B14-S13",
+   "taught_in": "B12-S12",
    "tests": [
-    "B18-S15"
+    "B15-S15"
    ],
    "twists": [
-    "B16-S17"
+    "B13-S36"
    ],
    "exams": [
-    "B17-S16"
+    "B14-S16"
    ],
    "other_uses": [],
    "callbacks": [
-    "B16-S17",
-    "B17-S16",
-    "B18-S15"
+    "B13-S36",
+    "B14-S16",
+    "B15-S15"
    ]
   },
   {
    "id": "grip_patch",
    "kind": "physics",
    "family": "slide",
-   "biome": 15,
+   "biome": 13,
    "name": "Grip loss and regain",
    "description": "Black ice takes your grip; bare rock gives it back.",
-   "taught_in": "B15-S01",
+   "taught_in": "B13-S01",
    "tests": [
-    "B15-S02"
+    "B13-S02"
    ],
    "twists": [
-    "B15-S05",
-    "B17-S05"
+    "B13-S05",
+    "B14-S05"
    ],
    "exams": [
-    "B15-S10",
-    "B15-S18"
+    "B13-S10",
+    "B13-S18"
    ],
    "other_uses": [],
    "callbacks": [
-    "B17-S05"
+    "B14-S05"
    ]
   },
   {
    "id": "frost_spread",
    "kind": "mechanic",
    "family": "timing",
-   "biome": 15,
+   "biome": 13,
    "name": "Keep-moving frost",
    "description": "Frost creeps over whatever you stand on. Once it is white, it is ice.",
-   "taught_in": "B15-S03",
+   "taught_in": "B13-S03",
    "tests": [
-    "B15-S04"
+    "B13-S04"
    ],
    "twists": [
-    "B15-S05",
-    "B15-S08"
+    "B13-S05",
+    "B13-S08"
    ],
    "exams": [
-    "B15-S09",
-    "B15-S10",
-    "B18-S09"
+    "B13-S09",
+    "B13-S10",
+    "B15-S09"
    ],
    "other_uses": [],
    "callbacks": [
-    "B18-S09"
+    "B15-S09"
    ]
   },
   {
    "id": "tight_window",
    "kind": "mechanic",
    "family": "timing",
-   "biome": 15,
+   "biome": 13,
    "name": "Tight timing windows",
    "description": "Warm vents open brief safe moments.",
-   "taught_in": "B15-S06",
+   "taught_in": "B13-S06",
    "tests": [
-    "B15-S07"
+    "B13-S07"
    ],
    "twists": [
-    "B15-S08",
-    "B15-S14",
-    "B17-S05"
+    "B13-S08",
+    "B13-S14",
+    "B14-S05"
    ],
    "exams": [
-    "B15-S09",
-    "B15-S10",
-    "B16-S14"
+    "B13-S09",
+    "B13-S10",
+    "B13-S33"
    ],
    "other_uses": [],
    "callbacks": [
-    "B16-S14",
-    "B17-S05"
+    "B14-S05"
    ]
   },
   {
    "id": "hook_shrinking",
    "kind": "hook",
    "family": "hook",
-   "biome": 15,
+   "biome": 13,
    "name": "Shrinking hooks",
    "description": "Rime closes the ring. Hit it early.",
-   "taught_in": "B15-S12",
+   "taught_in": "B13-S12",
    "tests": [
-    "B15-S13",
-    "B18-S12"
+    "B13-S13",
+    "B15-S12"
    ],
    "twists": [
-    "B15-S14",
-    "B15-S17",
-    "B16-S16",
-    "B16-S17",
-    "B17-S15"
+    "B13-S14",
+    "B13-S17",
+    "B13-S35",
+    "B13-S36",
+    "B14-S15"
    ],
    "exams": [
-    "B15-S18"
+    "B13-S18"
    ],
    "other_uses": [],
    "callbacks": [
-    "B16-S16",
-    "B16-S17",
-    "B17-S15",
-    "B18-S12"
+    "B14-S15",
+    "B15-S12"
    ]
   },
   {
    "id": "release_timing",
    "kind": "hook",
    "family": "hook",
-   "biome": 15,
+   "biome": 13,
    "name": "Release-timing launches",
    "description": "Only one moment of the swing clears the gap, and nothing draws the arc for you.",
-   "taught_in": "B15-S15",
+   "taught_in": "B13-S15",
    "tests": [
-    "B15-S16",
-    "B17-S07"
+    "B13-S16",
+    "B14-S07"
    ],
    "twists": [
-    "B15-S17"
+    "B13-S17"
    ],
    "exams": [
-    "B15-S18",
-    "B16-S18",
-    "B17-S16",
-    "B18-S17"
+    "B13-S18",
+    "B13-S37",
+    "B14-S16",
+    "B15-S17"
    ],
    "other_uses": [],
    "callbacks": [
-    "B16-S18",
-    "B17-S07",
-    "B17-S16",
-    "B18-S17"
+    "B14-S07",
+    "B14-S16",
+    "B15-S17"
    ]
   },
   {
    "id": "ice_slide",
    "kind": "physics",
    "family": "slide",
-   "biome": 16,
+   "biome": 13,
    "name": "Ice sliding",
    "description": "On blue ice you keep all your speed.",
-   "taught_in": "B16-S01",
+   "taught_in": "B13-S20",
    "tests": [
-    "B16-S02",
-    "B17-S04"
+    "B13-S21",
+    "B14-S04"
    ],
    "twists": [
-    "B16-S05",
-    "B16-S08"
+    "B13-S24",
+    "B13-S27"
    ],
    "exams": [
-    "B16-S09",
-    "B16-S18"
+    "B13-S28",
+    "B13-S37"
    ],
    "other_uses": [],
    "callbacks": [
-    "B17-S04"
+    "B14-S04"
    ]
   },
   {
    "id": "ice_bank",
    "kind": "physics",
    "family": "slide",
-   "biome": 16,
+   "biome": 13,
    "name": "Banked ice",
    "description": "Curved ice carries speed up and around.",
-   "taught_in": "B16-S03",
+   "taught_in": "B13-S22",
    "tests": [
-    "B16-S04"
+    "B13-S23"
    ],
    "twists": [
-    "B16-S05"
+    "B13-S24"
    ],
    "exams": [
-    "B16-S09"
+    "B13-S28"
    ],
    "other_uses": [],
    "callbacks": []
@@ -1979,20 +1972,20 @@
    "id": "icicle_fall",
    "kind": "mechanic",
    "family": "timing",
-   "biome": 16,
+   "biome": 13,
    "name": "Icicle timing",
    "description": "Icicles shiver, then drop, and knock you down a step.",
-   "taught_in": "B16-S06",
+   "taught_in": "B13-S25",
    "tests": [
-    "B16-S07"
+    "B13-S26"
    ],
    "twists": [
-    "B16-S08",
-    "B16-S13"
+    "B13-S27",
+    "B13-S32"
    ],
    "exams": [
-    "B16-S09",
-    "B16-S14"
+    "B13-S28",
+    "B13-S33"
    ],
    "other_uses": [],
    "callbacks": []
@@ -2001,98 +1994,98 @@
    "id": "pick_ice_wall",
    "kind": "mechanic",
    "family": "climb",
-   "biome": 16,
+   "biome": 13,
    "name": "Pick-in-ice climbing",
    "description": "Swing the pick into ice walls to climb while a grip meter drains.",
-   "taught_in": "B16-S11",
+   "taught_in": "B13-S30",
    "tests": [
-    "B16-S12",
-    "B18-S05"
+    "B13-S31",
+    "B15-S05"
    ],
    "twists": [
-    "B16-S13",
-    "B16-S16",
-    "B16-S17"
+    "B13-S32",
+    "B13-S35",
+    "B13-S36"
    ],
    "exams": [
-    "B16-S14",
-    "B16-S18",
-    "B17-S09",
-    "B18-S19"
+    "B13-S33",
+    "B13-S37",
+    "B14-S09",
+    "B15-S19"
    ],
    "other_uses": [],
    "callbacks": [
-    "B17-S09",
-    "B18-S05",
-    "B18-S19"
+    "B14-S09",
+    "B15-S05",
+    "B15-S19"
    ]
   },
   {
    "id": "moving_plate",
    "kind": "mechanic",
    "family": "machine",
-   "biome": 17,
+   "biome": 14,
    "name": "Moving ice plates",
    "description": "House-sized plates drift and grind. Ride them, step off in time.",
-   "taught_in": "B17-S01",
+   "taught_in": "B14-S01",
    "tests": [
-    "B17-S02",
-    "B17-S17"
+    "B14-S02",
+    "B14-S17"
    ],
    "twists": [
-    "B17-S05",
-    "B17-S08",
-    "B18-S07"
+    "B14-S05",
+    "B14-S08",
+    "B15-S07"
    ],
    "exams": [
-    "B17-S09"
+    "B14-S09"
    ],
    "other_uses": [],
    "callbacks": [
-    "B18-S07"
+    "B15-S07"
    ]
   },
   {
    "id": "snow_slide",
    "kind": "physics",
    "family": "slide",
-   "biome": 17,
+   "biome": 14,
    "name": "Snow slides",
    "description": "Loose snow carries you down unless you run and jump clear.",
-   "taught_in": "B17-S03",
+   "taught_in": "B14-S03",
    "tests": [
-    "B17-S04"
+    "B14-S04"
    ],
    "twists": [
-    "B17-S08",
-    "B17-S14",
-    "B18-S07"
+    "B14-S08",
+    "B14-S14",
+    "B15-S07"
    ],
    "exams": [
-    "B17-S09"
+    "B14-S09"
    ],
    "other_uses": [],
    "callbacks": [
-    "B18-S07"
+    "B15-S07"
    ]
   },
   {
    "id": "hook_plate",
    "kind": "hook",
    "family": "hook",
-   "biome": 17,
+   "biome": 14,
    "name": "Hooks on moving plates",
    "description": "Rings that travel with the ice.",
-   "taught_in": "B17-S06",
+   "taught_in": "B14-S06",
    "tests": [
-    "B17-S07"
+    "B14-S07"
    ],
    "twists": [
-    "B17-S14"
+    "B14-S14"
    ],
    "exams": [
-    "B17-S09",
-    "B17-S18"
+    "B14-S09",
+    "B14-S18"
    ],
    "other_uses": [],
    "callbacks": []
@@ -2101,42 +2094,42 @@
    "id": "hook_relay",
    "kind": "hook",
    "family": "hook",
-   "biome": 17,
+   "biome": 14,
    "name": "Multi-hook relays",
    "description": "Three, five, seven rings with no ground between.",
-   "taught_in": "B17-S11",
+   "taught_in": "B14-S11",
    "tests": [
-    "B17-S12"
+    "B14-S12"
    ],
    "twists": [
-    "B17-S15",
-    "B18-S06"
+    "B14-S15",
+    "B15-S06"
    ],
    "exams": [
-    "B17-S16",
-    "B17-S18"
+    "B14-S16",
+    "B14-S18"
    ],
    "other_uses": [],
    "callbacks": [
-    "B18-S06"
+    "B15-S06"
    ]
   },
   {
    "id": "avalanche_run",
    "kind": "mechanic",
    "family": "chase",
-   "biome": 17,
+   "biome": 14,
    "name": "Avalanche running",
    "description": "Snow pours past as you climb through it. It shoves you back, it never buries you.",
-   "taught_in": "B17-S13",
+   "taught_in": "B14-S13",
    "tests": [
-    "B17-S17"
+    "B14-S17"
    ],
    "twists": [
-    "B17-S14"
+    "B14-S14"
    ],
    "exams": [
-    "B17-S18"
+    "B14-S18"
    ],
    "other_uses": [],
    "callbacks": []
@@ -2145,19 +2138,19 @@
    "id": "whiteout_vis",
    "kind": "mechanic",
    "family": "guide",
-   "biome": 18,
+   "biome": 15,
    "name": "Whiteout visibility",
    "description": "The world shrinks to the lamp zone and silhouettes. Hooks and hazards stay self-lit.",
-   "taught_in": "B18-S01",
+   "taught_in": "B15-S01",
    "tests": [
-    "B18-S03"
+    "B15-S03"
    ],
    "twists": [
-    "B18-S06"
+    "B15-S06"
    ],
    "exams": [
-    "B18-S09",
-    "B18-S17"
+    "B15-S09",
+    "B15-S17"
    ],
    "other_uses": [],
    "callbacks": []
@@ -2166,18 +2159,18 @@
    "id": "guide_pole",
    "kind": "mechanic",
    "family": "guide",
-   "biome": 18,
+   "biome": 15,
    "name": "Guide poles",
    "description": "Poles that chime and glow mark the single way on.",
-   "taught_in": "B18-S02",
+   "taught_in": "B15-S02",
    "tests": [
-    "B18-S03"
+    "B15-S03"
    ],
    "twists": [
-    "B18-S06"
+    "B15-S06"
    ],
    "exams": [
-    "B18-S09"
+    "B15-S09"
    ],
    "other_uses": [],
    "callbacks": []
@@ -2186,21 +2179,21 @@
    "id": "storm_gust",
    "kind": "mechanic",
    "family": "gust",
-   "biome": 18,
+   "biome": 15,
    "name": "Storm gusts",
    "description": "The roar and the streaks come first, then the shove.",
-   "taught_in": "B18-S04",
+   "taught_in": "B15-S04",
    "tests": [
-    "B18-S05"
+    "B15-S05"
    ],
    "twists": [
-    "B18-S07",
-    "B18-S08"
+    "B15-S07",
+    "B15-S08"
    ],
    "exams": [
-    "B18-S09",
-    "B18-S17",
-    "B18-S19"
+    "B15-S09",
+    "B15-S17",
+    "B15-S19"
    ],
    "other_uses": [],
    "callbacks": []
@@ -2209,20 +2202,20 @@
    "id": "hook_gauntlet",
    "kind": "hook",
    "family": "hook",
-   "biome": 18,
+   "biome": 15,
    "name": "Hook gauntlets",
    "description": "Long mixed runs of every ring type under gusts.",
-   "taught_in": "B18-S11",
+   "taught_in": "B15-S11",
    "tests": [
-    "B18-S12"
+    "B15-S12"
    ],
    "twists": [
-    "B18-S14",
-    "B18-S16"
+    "B15-S14",
+    "B15-S16"
    ],
    "exams": [
-    "B18-S17",
-    "B18-S19"
+    "B15-S17",
+    "B15-S19"
    ],
    "other_uses": [],
    "callbacks": []
@@ -2231,16 +2224,16 @@
    "id": "frame_chain",
    "kind": "technique",
    "family": "jump",
-   "biome": 18,
+   "biome": 15,
    "name": "Expert chains",
    "description": "Cancel, double-release and buffer strung together without ground.",
-   "taught_in": "B18-S13",
+   "taught_in": "B15-S13",
    "tests": [
-    "B18-S15"
+    "B15-S15"
    ],
    "twists": [],
    "exams": [
-    "B18-S19"
+    "B15-S19"
    ],
    "other_uses": [],
    "callbacks": []

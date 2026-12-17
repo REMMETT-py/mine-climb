@@ -319,7 +319,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end()
 
-    t.begin("B04-S01-O04", ["slick_rock", "slope_slide", "run_gap", "run_momentum"], ["wide", "chain"], difficulty=12, fall_cost=3.8)
+    t.begin("B04-S01-O04", ["slope_slide", "slick_rock", "run_gap", "run_momentum"], ["wide", "chain"], difficulty=12, fall_cost=3.8)
     # Skipping Stones: a wet slide, then two wet slabs tilted the same way.
     # Stay sat (S) and every slab gives the speed back; stand up and it is gone.
     paved(2.5)
@@ -429,7 +429,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 2.0)
     t.end(area=(xw, f + top - 0.1, t.x, f + top + 3.0))
 
-    t.begin("B04-S02-O04", ["moss_wall", "slick_rock", "run_gap"], ["high"], difficulty=13, fall_cost=5.0)
+    t.begin("B04-S02-O04", ["slick_rock", "moss_wall", "run_gap"], ["high"], difficulty=13, fall_cost=5.0)
     # The Flue: the same two walls, with nothing under them. And the top is wet.
     x0, f = t.x, t.f
     out = 6.2
@@ -608,7 +608,7 @@ def build(world, t) -> list:
         t.go("RJ", "x>=", xe - 0.95)
         t.go("", "land", [f, xe - 1.2, xe])
 
-    t.begin("B04-S03-O04", ["moss_wall", "ember_updraft", "slick_rock"], ["timed"], difficulty=14, fall_cost=8.0)
+    t.begin("B04-S03-O04", ["moss_wall", "ember_updraft", "slick_rock"], ["rhythm"], difficulty=14, fall_cost=8.0)
     # The Breathing Chimney: moss below, a band of wet stone no kick can cross,
     # moss above. Warm air breathes up the chimney a second and a half at a
     # time: too short to ride from the floor, enough to carry you over the band
@@ -745,7 +745,7 @@ def build(world, t) -> list:
     x0, xr, f, h = chimney("B04-S04-O03", ["moss_wall", "slick_rock", "short_hop"], ["rhythm"], 17, 1.8, 6,
                            wet=("L0", "Rtop"))
 
-    t.begin("B04-S04-O04", ["ember_updraft", "slick_rock"], ["timed"], difficulty=17, fall_cost=1.0)
+    t.begin("B04-S04-O04", ["ember_updraft", "slick_rock"], ["rhythm"], difficulty=17, fall_cost=1.0)
     # The Steam Lift: at the top of the spring the water goes under the rock
     # and its steam comes up through a crack in fits, three and a half seconds
     # at a time. Both walls are streaming wet: no kick. Step in as it starts,
@@ -861,7 +861,7 @@ def build(world, t) -> list:
     climb_course("B04-S06-O01", ["column_steps", "edge_landing", "short_hop"], ["narrow"], 18,
                  [("full", 1.6, 1.0, "col"), ("full", 1.4, 0.9, "col"), ("full", 1.2, 1.0, "col"), ("full", 1.6, 3.0, "rock")], 4.0)
 
-    t.begin("B04-S06-O02", ["moving_platform", "moss_wall", "column_steps"], ["timed"], difficulty=19, fall_cost=1.0)
+    t.begin("B04-S06-O02", ["moving_platform", "moss_wall", "column_steps"], ["rhythm"], difficulty=19, fall_cost=1.0)
     # The Moss Lift: a column rises out of the moss in a chimney of green.
     # Ride it up, and from its top kick up the last of the chimney.
     paved(2.0)
@@ -921,7 +921,7 @@ def build(world, t) -> list:
     x0, xr, f, h = chimney("B04-S07-O01", ["moss_wall", "slick_rock", "crumble_ledge"], ["high"], 21, 2.6, 8,
                            wet=("R0", "L1", "R2"), band_mat="crumble_ash")
 
-    t.begin("B04-S07-O02", ["moss_wall", "ember_updraft"], ["gap"], difficulty=21, fall_cost=1.0)
+    t.begin("B04-S07-O02", ["moss_wall", "ember_updraft"], ["wide"], difficulty=21, fall_cost=1.0)
     # The Draught: a chimney with a hole in both walls halfway up, four
     # metres where nothing can be kicked. Warm air pours up through it all the
     # time: kick up into it, hold Space across the hole, kick on above.
@@ -1019,7 +1019,7 @@ def build(world, t) -> list:
     paved(2.0)
     swing("B04-S09-O02", ["chain_grip", "slick_rock"], ["high"], 15, 6.5, 0.0, 0.6, kind="chain", dx=2.6, pit=3.0, far_mat=WET)
     paved(2.0)
-    swing("B04-S09-O03", ["chain_grip", "column_steps"], ["narrow"], 15, 7.5, 0.3, 1.0, kind="rope", dx=2.8, pit=3.4,
+    swing("B04-S09-O03", ["column_steps", "chain_grip"], ["narrow"], 15, 7.5, 0.3, 1.0, kind="rope", dx=2.8, pit=3.4,
           far_mat="column", width=1.6)
     paved(2.0)
     swing("B04-S09-O04", ["chain_grip"], ["high"], 16, 5.4, 0.3, 0.6, kind="chain", dx=2.4, pit=4.0)
@@ -1048,7 +1048,7 @@ def build(world, t) -> list:
         W._open["fall_cost_m"] = cost if cost is not None else max(state["cost"], W._open["fall_cost_m"])
         t.end(area=state["area"])
 
-    def rope_pair(oid, mech, mods, diff, H1, frac1, H2, far_h, dx=2.4, gap=3.4, pit=3.0, kinds=("rope", "chain")):
+    def rope_pair(oid, mech, mods, diff, H1, frac1, H2, far_h, dx=2.4, gap=3.4, pit=3.0, kinds=("rope", "chain"), far_len=4.0, far_at=1.3):
         """Two ropes over one pit: swing on the first, let go, bite the second
         in the air, swing, and let go again onto a ledge far_h up."""
         E, f = t.x, t.f
@@ -1056,11 +1056,11 @@ def build(world, t) -> list:
         bx, by = ax + gap, f + H2
         d1 = bite(H1)
         rel1 = round(ax + frac1 * 0.866 * d1, 4)
-        a = bx + 1.3
+        a = bx + far_at
         t.begin(oid, mech, mods, difficulty=diff, fall_cost=pit)
         over(f - pit, f + far_h)
         floor(a, f - pit)
-        paved(4.0, f + far_h)
+        paved(far_len, f + far_h)
         rope(ax, ay, max(d1 + 1.0, 3.0), kinds[0])
         rope(bx, by, round(H2 - 0.8 + pit - 2.0, 2), kinds[1])
         t.go("R", "x>=", E - 0.3)
@@ -1076,8 +1076,8 @@ def build(world, t) -> list:
             with t.choose("r", spread(bx + 0.3, bx + 2.4, 22), need=2, what="when to let go of the second rope", unit="m") as rr:
                 t.go("S", "dir", 1, f"@{round(bx, 4)},{round(by, 4)}")
                 t.go("S", "x>=", rr, f"@{round(bx, 4)},{round(by, 4)}")
-                t.go("", "land", [f + far_h, a, a + 4.0])
-        t.run_to(t.x - 1.5)
+                t.go("", "land", [f + far_h, a, a + far_len])
+        t.run_to(t.x - min(1.5, far_len - 0.4))
         t.end(area=(a, f + far_h - 0.1, t.x, f + far_h + 3.0))
 
     def rope_steam(oid, mech, mods, diff, H, frac, up, dx=2.4, pit=3.0, kind="chain"):
@@ -1113,23 +1113,161 @@ def build(world, t) -> list:
     swing("B04-S10-O01", ["swing_timing"], [], 16, 6.5, 0.85, 1.6, kind="chain", dx=2.6, pit=2.4)
     swing("B04-S10-O02", ["swing_timing", "edge_landing"], ["narrow"], 16, 6.5, 0.3, 0.6, kind="chain", dx=2.6, pit=3.0,
           width=1.6, far_len=1.6)
-    swing("B04-S10-O03", ["swing_timing", "slick_rock"], ["high"], 17, 7.5, 0.6, 1.6, kind="rope", dx=2.8, pit=3.4, far_mat=WET)
+    swing("B04-S10-O03", ["slick_rock", "swing_timing"], ["high"], 17, 7.5, 0.6, 1.6, kind="rope", dx=2.8, pit=3.4, far_mat=WET)
     paved(2.0)
     swing("B04-S10-O04", ["swing_timing", "column_steps"], ["chain"], 17, 5.4, 0.85, 2.0, kind="chain", dx=2.4, pit=3.6,
           far_mat="column", sways=2)
 
     # ================================================================ S11 Grip, Swing, Land (test)
     seg("B04S11")
-    with merged("B04-S11-O01", ["moss_wall", "chain_grip", "swing_timing"], ["high"], 18):
+    with merged("B04-S11-O01", ["moss_wall", "chain_grip", "swing_timing"], ["high"], 21):
         chimney("", [], [], 0, 2.2, 4)
         swing("", [], [], 0, 7.0, 0.85, 2.2, kind="chain", dx=2.8, pit=4.0)
     paved(2.0)
-    rope_steam("B04-S11-O02", ["chain_grip", "ember_updraft", "slick_rock"], ["offset"], 18, 6.5, 0.85, 5.0, pit=3.4)
-    swing("B04-S11-O03", ["chain_grip", "release_launch"], ["wide", "high"], 19, 8.0, 0.85, 2.4, kind="chain", dx=3.0, pit=4.4)
+    rope_steam("B04-S11-O02", ["chain_grip", "ember_updraft", "slick_rock"], ["offset"], 21, 6.5, 0.85, 5.0, pit=3.4)
+    swing("B04-S11-O03", ["chain_grip", "release_launch"], ["wide", "high"], 22, 8.0, 0.85, 2.4, kind="chain", dx=3.0, pit=4.4)
     paved(2.0)
-    rope_pair("B04-S11-O04", ["chain_grip", "swing_timing", "release_launch"], ["chain"], 19, 6.5, 0.85, 7.5, 1.0)
-    swing("B04-S11-O05", ["swing_timing", "edge_landing", "column_steps"], ["narrow", "high"], 20, 6.0, 0.6, 1.4, kind="rope",
+    rope_pair("B04-S11-O04", ["chain_grip", "swing_timing", "release_launch"], ["chain"], 22, 6.5, 0.85, 7.5, 1.0)
+    swing("B04-S11-O05", ["swing_timing", "edge_landing", "column_steps"], ["narrow", "high"], 22, 6.0, 0.6, 1.4, kind="rope",
           dx=2.6, pit=4.4, width=1.4, far_mat="column")
+
+    def breath_stair(oid, mech, mods, diff, stages, period, on, sw=1.6, ledge=2.4, pit=2.0, step=3, need=3):
+        """Warm breaths up a wet stair (Ruben, D-063: rhythm and pauses). Each
+        stage: the ledge you wait on ends at a crack `sw` wide and `pit` deep
+        that breathes out for `on` steps of every `period`; beyond it a wet
+        riser H high, and the next ledge on top. stages: [(H, phase)]. Jump in
+        as the breath starts and hold Space. Too early and you drop into the
+        crack; too late and the breath dies under you: either way the next
+        breath only lifts you back out onto the ledge you left."""
+        t.begin(oid, mech, mods, difficulty=diff, fall_cost=max(h for h, _ in stages) + pit)
+        last = len(stages) - 1
+        for i, (H, ph) in enumerate(stages):
+            x0, f = t.x, t.f
+            low = f - pit
+            paved(sw, low, mat=WET)
+            xr = t.x
+            t.box(xr, low, xr + 0.6, f + H - 0.3, WET)                # the riser, streaming: no kick
+            paved(ledge if i < last else 4.0, f + H)
+            v = W.vent(x0 + sw / 2, low, w=sw, h=H + pit + 1.4, lift=VENT_LIFT, period=period, on=on, phase=ph)
+            with t.must_work("out of the crack: the next breath lifts you back onto the ledge", limit=2400):
+                t.go("R", "x>=", x0 + 0.6)
+                t.go("", "land", low)
+                t.go("", "vent_off", v)
+                t.go("", "vent_on", v)
+                t.go("J", "y>=", f + 0.6)
+                t.go("LJ", "x<=", x0 - 0.2)
+                t.go("", "land", [f, x0 - 2.0, x0])
+            t.go("R", "x>=", x0 - 0.7)
+            stop(6)
+            t.go("", "vent_on", v)
+            t.go("", "vent_off", v)
+            with t.choose(f"d{i}", list(range(0, 90, step)), need=need, what=f"when to jump into breath {i + 1}", limit=1800) as d:
+                t.go("", "vent_on", v)
+                t.go("", "steps", d)
+                t.go("R", "x>=", x0 + 0.4)
+                t.go("J", "y>=", f + H + 0.5)
+                t.go("RJ", "land", [f + H, xr, xr + ledge])
+            if i == last:
+                t.run_to(t.x - 1.5)
+                t.end(area=(xr, f + H - 0.1, t.x, f + H + 3.0))
+
+    # ================================================================ S12 The Hanging Garden (SP-0402)
+    # A green void hung with old ropes and roots, walls of moss between them,
+    # and warm breath coming up the wet stair in the middle on a slow beat.
+    seg("B04S12")
+    W.prop("hanging_garden", t.x, t.f - 4.0, w=70.0, top=t.f + 24.0)
+    paved(2.0)
+    with merged("B04-S12-O01", ["chain_grip", "moss_wall", "swing_timing"], ["chain", "high"], 22):
+        swing("", [], [], 0, 6.5, 0.6, 1.6, kind="rope", dx=2.6, pit=3.4, far_len=2.0)
+        chimney("", [], [], 0, 2.2, 4, wet=("L0",))
+    rope_pair("B04-S12-O02", ["swing_timing", "release_launch", "chain_grip"], ["offset"], 22, 6.5, 0.6, 7.0, 0.6,
+              gap=3.2, pit=3.4, kinds=("chain", "rope"), far_len=2.0, far_at=2.6)
+    breath_stair("B04-S12-O03", ["ember_updraft", "slick_rock", "edge_landing"], ["rhythm"], 23,
+                 [(4.3, 0), (4.3, 330)], 720, 176)
+    swing("B04-S12-O04", ["chain_grip", "column_steps", "edge_landing"], ["narrow", "chain"], 23, 6.0, 0.3, 0.4,
+          kind="chain", dx=2.4, pit=4.6, width=1.2, far_mat="column", sways=2)
+    paved(2.0)
+    rope_pair("B04-S12-O05", ["release_launch", "chain_grip", "swing_timing"], ["high"], 24, 7.0, 0.85, 8.0, 1.6,
+              gap=3.6, pit=4.0, kinds=("rope", "rope"), far_len=1.4, far_at=2.9)
+    swing("B04-S12-O06", ["slick_rock", "swing_timing", "chain_grip"], ["wide"], 24, 7.5, 0.85, 0.6, kind="chain",
+          dx=3.0, pit=4.6, far_mat=WET)
+
+    # ================================================================ S13 The Moth Lantern (SP-0401)
+    # A Calloway lantern still hangs in the dark, and the moths have found
+    # it. Courses by its light: crusts that will not wait for you, moss that
+    # lets you stop and breathe, and the beat between them.
+    seg("B04S13")
+    W.prop("moths", t.x + 10.0, t.f + 6.0, w=14.0)
+    climb_course("B04-S13-O01", ["edge_landing", "crumble_ledge", "run_gap"], ["rhythm", "narrow"], 24,
+                 [("full", 1.2, 1.0, "ash"), ("full", 1.2, 1.0, "ash"), ("full", 1.0, 1.3, "moss"),
+                  ("stand", 1.0, 1.0, "go"), ("full", 1.2, 3.0, "rock")], 5.0)
+    swing("B04-S13-O02", ["swing_timing", "edge_landing", "chain_grip"], ["narrow", "high"], 24, 7.0, 0.85, 2.2,
+          kind="rope", dx=2.8, pit=5.0, width=1.4, far_len=2.0)
+    paved(1.0)
+    flue("B04-S13-O03", ["run_gap", "moss_wall", "slick_rock"], ["narrow"], 25, 1.8, 4, wet=("R0",), depth=2.0)
+    climb_course("B04-S13-O04", ["column_steps", "crumble_ledge", "slick_rock"], ["chain", "rhythm"], 25,
+                 [("full", 1.2, 1.0, "ash"), ("full", 1.4, 0.9, "col"), ("full", 1.0, 1.0, "slide"), ("full", 1.4, 3.0, "rock")], 5.0)
+    swing("B04-S13-O05", ["run_gap", "swing_timing", "chain_grip"], ["wide", "high"], 25, 8.0, 0.85, 2.6, kind="chain",
+          dx=3.0, pit=5.0, width=1.8, far_len=2.2)
+    paved(1.0)
+    rope_pair("B04-S13-O06", ["edge_landing", "chain_grip", "release_launch"], ["narrow", "offset"], 26, 6.5, 0.6, 7.5, 1.0,
+              gap=3.4, pit=4.0, kinds=("rope", "chain"), far_len=2.0, far_at=2.9)
+
+    def ring_swing(oid, mech, mods, diff, dx=2.2, lift=0.0, far_h=1.0, far_at=2.4, far_len=2.0, pit=3.0,
+                   far_mat=MOSS, sways=1):
+        """A red ring over a gap (Hook Wave 1 come back among the roots): run,
+        jump, catch, sway, and let go on the forward sway so the fling lands on
+        a ledge far_h up that starts far_at past the ring."""
+        E, f = t.x, t.f
+        hx, hy = E + dx, f + 3.4 + lift
+        a = hx + far_at
+        t.begin(oid, mech, mods, difficulty=diff, fall_cost=pit)
+        over(f - pit, f + far_h)
+        floor(a, f - pit)
+        paved(far_len, f + far_h, mat=far_mat)
+        W.hook(hx, hy, 0.4, 1.5)
+        t.go("R", "x>=", E - 0.3)
+        t.go("RJ", "steps", 1)
+        t.go("RJS", "mode", "HOOK", f"@{round(hx, 4)},{round(hy, 4)}")
+        for _ in range(sways):
+            t.go("S", "dir", -1, f"@{round(hx, 4)},{round(hy, 4)}")
+            t.go("S", "dir", 1, f"@{round(hx, 4)},{round(hy, 4)}")
+        with t.choose("r", spread(hx - 0.4, hx + 1.6, 21), need=2, what="when to let go of the ring", unit="m") as rr:
+            t.go("S", "x>=", rr, f"@{round(hx, 4)},{round(hy, 4)}")
+            t.go("", "land", [f + far_h, a, a + far_len])
+        t.run_to(t.x - min(1.5, far_len - 0.4))
+        t.end(area=(a, f + far_h - 0.1, t.x, f + far_h + 3.0))
+
+    # ================================================================ S14 Root Cathedral (exam)
+    # Roots as thick as columns arch over a nave of moss. Everything the
+    # hollow taught, at once: a ring among the roots, a long swing down into
+    # the nave, the breathing stair out of it on a tighter beat, and the
+    # ropes and wet ledges between.
+    seg("B04S14")
+    W.prop("root_cathedral", t.x, t.f - 6.0, w=80.0, top=t.f + 22.0)
+    paved(1.0)
+    ring_swing("B04-S14-O01", ["hook_static", "slick_rock", "edge_landing"], ["narrow"], 27, far_h=0.6, far_at=2.6,
+               far_len=1.4, pit=4.0)
+    swing("B04-S14-O02", ["swing_timing", "chain_grip", "slick_rock"], ["low", "wide"], 27, 6.5, 0.6, -2.5, kind="rope",
+          dx=2.8, pit=5.0, width=2.0, far_len=2.4)
+    breath_stair("B04-S14-O03", ["ember_updraft", "edge_landing", "slick_rock"], ["rhythm", "chain"], 28,
+                 [(3.6, 0), (3.6, 300), (3.6, 600)], 900, 144, ledge=2.0)
+    rope_pair("B04-S14-O04", ["chain_grip", "release_launch", "swing_timing"], ["chain", "narrow"], 28, 6.5, 0.85, 7.5, 0.0,
+              gap=3.4, pit=4.6, kinds=("chain", "rope"), far_len=1.4, far_at=2.9)
+    ring_swing("B04-S14-O05", ["hook_static", "edge_landing", "release_launch"], ["high", "narrow"], 28, dx=2.4, lift=0.4,
+               far_h=1.0, far_at=2.8, far_len=1.0, pit=5.0)
+    rope_pair("B04-S14-O06", ["slick_rock", "chain_grip", "swing_timing"], ["wide", "chain"], 29, 7.0, 0.85, 8.0, 0.6,
+              gap=3.6, pit=5.0, kinds=("rope", "chain"), far_len=3.0, far_at=2.9)
+
+    # ================================================================ S15 Spores on the Air (rest)
+    # The roots thin out, the moss gives way to pale caps, and the first
+    # glowing spores drift past: the Glow Forest is near.
+    seg("B04S15")
+    paved(4.0)
+    W.prop("spores", t.x, t.f, w=24.0, top=t.f + 12.0)
+    rise_to(PLAN["end"] - 0.5) if t.f < PLAN["end"] - 0.5 else None
+    paved(6.0, roof=7.0)
+    W.prop("moss_bed", t.x - 5.0, t.f, w=6.0)
 
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)

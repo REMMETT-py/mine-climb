@@ -4,28 +4,25 @@
 
 Every built obstacle set-up, rendered from `tools/obstacles.json`. `tools/check_obstacles.py` **fails the build** if two obstacles share the same signature (mechanics + modifiers + layout hash), if one lacks a recorded solution replay, or if a biome marked as built has fewer obstacles than its target.
 
-**Registered: 239 of 1324 planned.** 
+**Registered: 269 of 1324 planned.** 
 
 | # | Biome | Target | Registered | Planned in segments |
 |---|---|---|---|---|
 | 1 | Rock Bottom | 62 | 64 | 62 |
 | 2 | Ashfall | 64 | 65 | 64 |
 | 3 | Gold Pillars | 65 | 66 | 65 |
-| 4 | Green Hollow | 67 | 12 | 67 |
+| 4 | Green Hollow | 67 | 42 | 67 |
 | 5 | Glow Forest | 68 | 32 | 68 |
-| 6 | Endless Rain | 69 | 0 | 69 |
-| 7 | Deep Water | 70 | 0 | 70 |
-| 8 | Singing Crystals | 72 | 0 | 72 |
-| 9 | Ghost Mine | 73 | 0 | 73 |
-| 10 | Iron Heart | 74 | 0 | 74 |
-| 11 | Pitch Black | 75 | 0 | 75 |
-| 12 | Wild Wind | 77 | 0 | 77 |
-| 13 | Strange Pull | 78 | 0 | 78 |
-| 14 | Salt and Bone | 79 | 0 | 79 |
-| 15 | Frostbite | 80 | 0 | 80 |
-| 16 | Blue Ice | 81 | 0 | 81 |
-| 17 | Breaking Point | 84 | 0 | 84 |
-| 18 | White Storm | 86 | 0 | 86 |
+| 6 | Deep Water | 92 | 0 | 92 |
+| 7 | Singing Crystals | 94 | 0 | 94 |
+| 8 | Ghost Mine | 96 | 0 | 96 |
+| 9 | Pitch Black | 98 | 0 | 98 |
+| 10 | Wild Wind | 100 | 0 | 100 |
+| 11 | Strange Pull | 101 | 0 | 101 |
+| 12 | Salt and Bone | 102 | 0 | 102 |
+| 13 | Blue Ice | 103 | 0 | 103 |
+| 14 | Breaking Point | 105 | 0 | 105 |
+| 15 | White Storm | 107 | 0 | 107 |
 
 ## All obstacles
 
@@ -238,6 +235,36 @@ Every built obstacle set-up, rendered from `tools/obstacles.json`. `tools/check_
 | B04-S03-O02 | B04-S03 | scrape, moss_wall | mirror | 12 | 11.3 | `2ee05fb518037553` | `game/data/replays/world_route.json` |
 | B04-S03-O03 | B04-S03 | scrape, crumble_ledge | chain | 13 | 14.8 | `df4d97e156032364` | `game/data/replays/world_route.json` |
 | B04-S03-O04 | B04-S03 | moss_wall, ember_updraft, slick_rock | timed | 14 | 8 | `ab2651927c4ed5e2` | `game/data/replays/world_route.json` |
+| B04-S04-O01 | B04-S04 | moss_wall, slick_rock | high | 15 | 12.83 | `818b3dcc7c051665` | `game/data/replays/world_route.json` |
+| B04-S04-O02 | B04-S04 | short_hop, slick_rock, moss_wall | chain | 16 | 7.6 | `4ed29aa0e87c67e1` | `game/data/replays/world_route.json` |
+| B04-S04-O03 | B04-S04 | moss_wall, slick_rock, short_hop | rhythm | 17 | 9.31 | `64d8e63633064019` | `game/data/replays/world_route.json` |
+| B04-S04-O04 | B04-S04 | ember_updraft, slick_rock | timed | 17 | 9.6 | `ced6e00cbce7dc26` | `game/data/replays/world_route.json` |
+| B04-S05-O01 | B04-S05 | moss_wall, slick_rock, run_gap | offset | 17 | 13.1 | `2548c9fc11632b47` | `game/data/replays/world_route.json` |
+| B04-S05-O02 | B04-S05 | crumble_ledge, slick_rock, short_hop | rhythm, high | 18 | 8.4 | `6087ba492529b026` | `game/data/replays/world_route.json` |
+| B04-S05-O03 | B04-S05 | moss_wall, ledge_hop, slick_rock | mirror, high | 18 | 4.8 | `96d6fbb293cde5a2` | `game/data/replays/world_route.json` |
+| B04-S05-O04 | B04-S05 | moss_wall, slick_rock, run_gap | high, narrow | 19 | 16.6 | `c69f19ee28e471c6` | `game/data/replays/world_route.json` |
+| B04-S06-O01 | B04-S06 | column_steps, edge_landing, short_hop | narrow | 18 | 8.2 | `0a5871dc3eb0a978` | `game/data/replays/world_route.json` |
+| B04-S06-O02 | B04-S06 | moving_platform, moss_wall, column_steps | timed | 19 | 8.74 | `d2121a34a92b471b` | `game/data/replays/world_route.json` |
+| B04-S06-O03 | B04-S06 | scrape, crumble_ledge, moss_wall | offset | 19 | 8.8 | `fc7bada20904acdc` | `game/data/replays/world_route.json` |
+| B04-S06-O04 | B04-S06 | moss_wall, crumble_ledge | high, narrow | 20 | 12.19 | `7a45885b3d535545` | `game/data/replays/world_route.json` |
+| B04-S06-O05 | B04-S06 | column_steps, slick_rock, edge_landing | chain, narrow | 20 | 9 | `e4a41553f14afe89` | `game/data/replays/world_route.json` |
+| B04-S07-O01 | B04-S07 | moss_wall, slick_rock, crumble_ledge | high | 21 | 12.29 | `fd1a2384d1bc83d0` | `game/data/replays/world_route.json` |
+| B04-S07-O02 | B04-S07 | moss_wall, ember_updraft | gap | 21 | 13 | `0138519eb0c4d429` | `game/data/replays/world_route.json` |
+| B04-S07-O03 | B04-S07 | slick_rock, crumble_ledge, column_steps, short_hop | rhythm, high | 22 | 10 | `c99ed18a3aa42f4b` | `game/data/replays/world_route.json` |
+| B04-S07-O04 | B04-S07 | moss_wall, crumble_ledge, run_gap | narrow, high | 23 | 14.6 | `56c714db80b430e6` | `game/data/replays/world_route.json` |
+| B04-S09-O01 | B04-S09 | chain_grip | none | 14 | 2.4 | `f561f2e010c84e82` | `game/data/replays/world_route.json` |
+| B04-S09-O02 | B04-S09 | chain_grip, slick_rock | high | 15 | 3 | `c70d93e7f659d7ec` | `game/data/replays/world_route.json` |
+| B04-S09-O03 | B04-S09 | chain_grip, column_steps | narrow | 15 | 3.4 | `6c208cf19f9a7e42` | `game/data/replays/world_route.json` |
+| B04-S09-O04 | B04-S09 | chain_grip | high | 16 | 4 | `aa7807d86bda9eb3` | `game/data/replays/world_route.json` |
+| B04-S10-O01 | B04-S10 | swing_timing | none | 16 | 2.4 | `4ec457ffede536d2` | `game/data/replays/world_route.json` |
+| B04-S10-O02 | B04-S10 | swing_timing, edge_landing | narrow | 16 | 3 | `1479255a76f15121` | `game/data/replays/world_route.json` |
+| B04-S10-O03 | B04-S10 | swing_timing, slick_rock | high | 17 | 3.4 | `2d637144654e2fbd` | `game/data/replays/world_route.json` |
+| B04-S10-O04 | B04-S10 | swing_timing, column_steps | chain | 17 | 3.6 | `a896b4fdcffd53ff` | `game/data/replays/world_route.json` |
+| B04-S11-O01 | B04-S11 | moss_wall, chain_grip, swing_timing | high | 18 | 6.64 | `0ae21197a15c3b32` | `game/data/replays/world_route.json` |
+| B04-S11-O02 | B04-S11 | chain_grip, ember_updraft, slick_rock | offset | 18 | 8.4 | `4971c9469626b8e8` | `game/data/replays/world_route.json` |
+| B04-S11-O03 | B04-S11 | chain_grip, release_launch | wide, high | 19 | 4.4 | `7d991b962c57c3d4` | `game/data/replays/world_route.json` |
+| B04-S11-O04 | B04-S11 | chain_grip, swing_timing, release_launch | chain | 19 | 3 | `8f1dd308008bdac1` | `game/data/replays/world_route.json` |
+| B04-S11-O05 | B04-S11 | swing_timing, edge_landing, column_steps | narrow, high | 20 | 4.4 | `1f1db09c5e8573ce` | `game/data/replays/world_route.json` |
 | B05-S01-O01 | B05-S01 | bounce_cap | none | 20 | 0.5 | `3c990801589c51f6` | `game/data/replays/world_route.json` |
 | B05-S01-O02 | B05-S01 | run_gap, bounce_cap | none | 21 | 3 | `cc383818ce79b871` | `game/data/replays/world_route.json` |
 | B05-S01-O03 | B05-S01 | bounce_cap | high | 22 | 2.9 | `cf75ab4972deb1ee` | `game/data/replays/world_route.json` |
@@ -250,7 +277,7 @@ Every built obstacle set-up, rendered from `tools/obstacles.json`. `tools/check_
 | B05-S03-O01 | B05-S03 | spore_drift, run_gap | none | 22 | 3 | `38628d791117b194` | `game/data/replays/world_route.json` |
 | B05-S03-O02 | B05-S03 | short_hop, spore_drift | none | 23 | 3 | `b85f1f90e78241c2` | `game/data/replays/world_route.json` |
 | B05-S03-O03 | B05-S03 | spore_drift, ledge_hop | high | 24 | 3 | `b134efbd4b05b7ce` | `game/data/replays/world_route.json` |
-| B05-S04-O01 | B05-S04 | spore_drift, run_gap, short_hop | fast | 27 | 3 | `37c54377a65bbdc0` | `game/data/replays/world_route.json` |
+| B05-S04-O01 | B05-S04 | spore_drift, run_gap, short_hop | fast | 27 | 3 | `ab4f92c1addc7127` | `game/data/replays/world_route.json` |
 | B05-S04-O02 | B05-S04 | run_gap, spore_drift | rhythm | 28 | 3 | `bae5d2cef43fcdb4` | `game/data/replays/world_route.json` |
 | B05-S04-O03 | B05-S04 | crumble_ledge, spore_drift, run_gap | chain, fast | 29 | 3.1 | `f7b0424c4bab6abb` | `game/data/replays/world_route.json` |
 | B05-S04-O04 | B05-S04 | spore_drift, hook_static, release_launch | wide | 30 | 3 | `b72ab331909bcf21` | `game/data/replays/world_route.json` |

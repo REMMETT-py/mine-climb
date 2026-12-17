@@ -39,77 +39,77 @@ ITEMS = [
     ("spore_drift", "mechanic", "gust", 5, "Spore drift", "Slow clouds push you sideways in the air; steer against them."),
     ("momentum_stack", "technique", "jump", 5, "Momentum stacking", "Carry speed through consecutive jumps and bounces. Optional here."),
     ("hook_moving", "hook", "hook", 5, "Moving hooks", "Rings that sway: throw where the ring will be."),
-    # B06 Drip Caverns
+    # B06 Deep Water: rain caverns
     ("wet_slick", "physics", "slide", 6, "Wet limestone", "Slick stone keeps your speed. Stop early or use it."),
     ("drip_timing", "mechanic", "timing", 6, "Telegraphed drips", "A heavy drop gathers, falls and shoves you down a step."),
     ("pick_catch", "move", "fall", 6, "Pick-catch", "Stick the pick into soft rock mid-fall to arrest it, at a cost."),
     ("ricochet_read", "concept", "fall", 6, "Reading ricochet walls", "Glossy hard ribs bounce a fast fall; matte soft banks absorb it."),
     ("swing_transfer", "hook", "hook", 6, "Swing-to-swing transfers", "Release from one ring into reach of the next."),
-    # B07 Flooded Galleries
-    ("swim", "move", "water", 7, "Swimming and buoyancy", "Water carries you; you always float up."),
-    ("dive_breach", "move", "water", 7, "Dive and breach", "Dive deep, rise fast, leap out higher than a jump."),
-    ("current_ride", "mechanic", "water", 7, "Current riding", "Currents carry you; leave them at the right moment."),
-    ("hook_underwater", "hook", "hook", 7, "Underwater hooks", "A slow pendulum below the surface, a strong launch out of it."),
-    # B08 Crystal Geodes
-    ("lamp_platform", "mechanic", "light", 8, "Lamp-triggered platforms", "Crystal turns solid while your lamp light touches it."),
-    ("resonance_note", "mechanic", "timing", 8, "Resonance platforms", "Strike a crystal: its platform holds while the note sustains."),
-    ("beam_redirect", "mechanic", "light", 8, "Redirecting light beams", "Strike a prism to turn a beam onto a dormant platform."),
-    ("hook_shatter", "hook", "hook", 8, "Shatter hooks", "Crystal rings that break after a single use."),
-    # B09 The Old Workings
-    ("timber_collapse", "mechanic", "crumble", 9, "Collapsing timber", "Old scaffold creaks, then falls: commit jumps."),
-    ("winch_counterweight", "mechanic", "machine", 9, "Winches and counterweights", "Strike a lever; the platform rises as the weight falls."),
-    ("cart_ride", "mechanic", "machine", 9, "Cart riding", "Ride rail carts; jump-switches change the track."),
-    ("hook_crumbling", "hook", "hook", 9, "Crumbling hooks", "Ring bolts that pull out seconds after they take your weight."),
-    # B10 Rust Engines
-    ("rhythm_gate", "mechanic", "timing", 10, "Rhythm timing", "Stampers and shutters on a strict beat. They push, never crush."),
-    ("conveyor", "mechanic", "machine", 10, "Conveyor momentum", "Belts add or steal speed; jump with them or against them."),
-    ("piston_launch", "mechanic", "bounce", 10, "Piston launches", "Step on at the bottom of the stroke and be thrown."),
-    ("bounce_buffer", "technique", "bounce", 10, "Bounce buffering", "Press just before contact for the strongest launch. Optional here."),
-    ("hook_gear", "hook", "hook", 10, "Hooks on gears", "Rings riding the rims of great slow wheels."),
-    # B11 The Quiet Dark
-    ("light_thread", "mechanic", "guide", 11, "Light threads", "Heartglass threads brighten near you and show where the climb goes."),
-    ("sonar_ping", "mechanic", "sound", 11, "Sonar ping", "Right click sends a pulse; the terrain's outline glows for a moment."),
-    ("lamp_dim", "mechanic", "light", 11, "Lamp-dim navigation", "In the thickest dark the lamp gutters to a small glow. It never goes out."),
-    ("hook_chime", "hook", "hook", 11, "Chime-cued hooks", "Hidden rings chime as your aim sweeps past them."),
-    # B12 Wind Chimneys
-    ("gust_read", "mechanic", "gust", 12, "Gust reading", "Dust streaks announce a side gust a beat before it pushes."),
-    ("updraft_glide", "move", "lift", 12, "Updraft gliding", "Hold Space in a strong updraft to glide and rise."),
-    ("downdraft", "mechanic", "gust", 12, "Downdraft counters", "Heavy air shortens jumps: jump early, stay near walls."),
-    ("hook_wind", "hook", "hook", 12, "Wind-pushed hooks", "Rings that lean with the gusts."),
-    ("hook_cancel", "technique", "hook", 12, "Hook-cancel", "Release and re-hook in one motion. Optional here, required near the top."),
-    # B13 Magnetite Veins
-    ("polarity_flip", "mechanic", "magnet", 13, "Polarity flip", "Right click flips your pick's polarity: blue pulls, violet pushes."),
-    ("curved_arc", "physics", "magnet", 13, "Curved trajectories", "Fields bend your jump. Aim wide and let it bring you in."),
-    ("hook_magnetic", "hook", "hook", 13, "Magnetic hooks", "Matched polarity draws the pick in from farther; opposed, it refuses."),
-    ("hook_aim_around", "hook", "hook", 13, "Aiming around obstacles", "Rings behind outcrops: find the angle, or bend the throw."),
-    # B14 Pale Hollows
-    ("brittle_platform", "mechanic", "crumble", 14, "Brittle platforms", "Salt crust breaks under a hard landing and holds under a soft one."),
-    ("soft_landing", "move", "fall", 14, "Soft landing", "Tap S just before impact to absorb it."),
-    ("hook_weight", "hook", "hook", 14, "Weight-limited hooks", "Salt rings hold for a breath: one or two sways, then let go."),
-    ("double_release", "technique", "hook", 14, "Double-release", "Let go and re-hook the same ring on the back-swing for extra height. Optional here."),
-    # B15 First Frost
-    ("grip_patch", "physics", "slide", 15, "Grip loss and regain", "Black ice takes your grip; bare rock gives it back."),
-    ("frost_spread", "mechanic", "timing", 15, "Keep-moving frost", "Frost creeps over whatever you stand on. Once it is white, it is ice."),
-    ("tight_window", "mechanic", "timing", 15, "Tight timing windows", "Warm vents open brief safe moments."),
-    ("hook_shrinking", "hook", "hook", 15, "Shrinking hooks", "Rime closes the ring. Hit it early."),
-    ("release_timing", "hook", "hook", 15, "Release-timing launches", "Only one moment of the swing clears the gap, and nothing draws the arc for you."),
-    # B16 Glacier Veins
-    ("ice_slide", "physics", "slide", 16, "Ice sliding", "On blue ice you keep all your speed."),
-    ("ice_bank", "physics", "slide", 16, "Banked ice", "Curved ice carries speed up and around."),
-    ("icicle_fall", "mechanic", "timing", 16, "Icicle timing", "Icicles shiver, then drop, and knock you down a step."),
-    ("pick_ice_wall", "mechanic", "climb", 16, "Pick-in-ice climbing", "Swing the pick into ice walls to climb while a grip meter drains."),
-    # B17 Fracture Fields
-    ("moving_plate", "mechanic", "machine", 17, "Moving ice plates", "House-sized plates drift and grind. Ride them, step off in time."),
-    ("snow_slide", "physics", "slide", 17, "Snow slides", "Loose snow carries you down unless you run and jump clear."),
-    ("hook_plate", "hook", "hook", 17, "Hooks on moving plates", "Rings that travel with the ice."),
-    ("hook_relay", "hook", "hook", 17, "Multi-hook relays", "Three, five, seven rings with no ground between."),
-    ("avalanche_run", "mechanic", "chase", 17, "Avalanche running", "Snow pours past as you climb through it. It shoves you back, it never buries you."),
-    # B18 The Whiteout
-    ("whiteout_vis", "mechanic", "guide", 18, "Whiteout visibility", "The world shrinks to the lamp zone and silhouettes. Hooks and hazards stay self-lit."),
-    ("guide_pole", "mechanic", "guide", 18, "Guide poles", "Poles that chime and glow mark the single way on."),
-    ("storm_gust", "mechanic", "gust", 18, "Storm gusts", "The roar and the streaks come first, then the shove."),
-    ("hook_gauntlet", "hook", "hook", 18, "Hook gauntlets", "Long mixed runs of every ring type under gusts."),
-    ("frame_chain", "technique", "jump", 18, "Expert chains", "Cancel, double-release and buffer strung together without ground."),
+    # B06 Deep Water: the drowned galleries
+    ("swim", "move", "water", 6, "Swimming and buoyancy", "Water carries you; you always float up."),
+    ("dive_breach", "move", "water", 6, "Dive and breach", "Dive deep, rise fast, leap out higher than a jump."),
+    ("current_ride", "mechanic", "water", 6, "Current riding", "Currents carry you; leave them at the right moment."),
+    ("hook_underwater", "hook", "hook", 6, "Underwater hooks", "A slow pendulum below the surface, a strong launch out of it."),
+    # B07 Singing Crystals
+    ("lamp_platform", "mechanic", "light", 7, "Lamp-triggered platforms", "Crystal turns solid while your lamp light touches it."),
+    ("resonance_note", "mechanic", "timing", 7, "Resonance platforms", "Strike a crystal: its platform holds while the note sustains."),
+    ("beam_redirect", "mechanic", "light", 7, "Redirecting light beams", "Strike a prism to turn a beam onto a dormant platform."),
+    ("hook_shatter", "hook", "hook", 7, "Shatter hooks", "Crystal rings that break after a single use."),
+    # B08 Ghost Mine: the old workings
+    ("timber_collapse", "mechanic", "crumble", 8, "Collapsing timber", "Old scaffold creaks, then falls: commit jumps."),
+    ("winch_counterweight", "mechanic", "machine", 8, "Winches and counterweights", "Strike a lever; the platform rises as the weight falls."),
+    ("cart_ride", "mechanic", "machine", 8, "Cart riding", "Ride rail carts; jump-switches change the track."),
+    ("hook_crumbling", "hook", "hook", 8, "Crumbling hooks", "Ring bolts that pull out seconds after they take your weight."),
+    # B08 Ghost Mine: the iron engines
+    ("rhythm_gate", "mechanic", "timing", 8, "Rhythm timing", "Stampers and shutters on a strict beat. They push, never crush."),
+    ("conveyor", "mechanic", "machine", 8, "Conveyor momentum", "Belts add or steal speed; jump with them or against them."),
+    ("piston_launch", "mechanic", "bounce", 8, "Piston launches", "Step on at the bottom of the stroke and be thrown."),
+    ("bounce_buffer", "technique", "bounce", 8, "Bounce buffering", "Press just before contact for the strongest launch. Optional here."),
+    ("hook_gear", "hook", "hook", 8, "Hooks on gears", "Rings riding the rims of great slow wheels."),
+    # B09 Pitch Black
+    ("light_thread", "mechanic", "guide", 9, "Light threads", "Heartglass threads brighten near you and show where the climb goes."),
+    ("sonar_ping", "mechanic", "sound", 9, "Sonar ping", "Right click sends a pulse; the terrain's outline glows for a moment."),
+    ("lamp_dim", "mechanic", "light", 9, "Lamp-dim navigation", "In the thickest dark the lamp gutters to a small glow. It never goes out."),
+    ("hook_chime", "hook", "hook", 9, "Chime-cued hooks", "Hidden rings chime as your aim sweeps past them."),
+    # B10 Wild Wind
+    ("gust_read", "mechanic", "gust", 10, "Gust reading", "Dust streaks announce a side gust a beat before it pushes."),
+    ("updraft_glide", "move", "lift", 10, "Updraft gliding", "Hold Space in a strong updraft to glide and rise."),
+    ("downdraft", "mechanic", "gust", 10, "Downdraft counters", "Heavy air shortens jumps: jump early, stay near walls."),
+    ("hook_wind", "hook", "hook", 10, "Wind-pushed hooks", "Rings that lean with the gusts."),
+    ("hook_cancel", "technique", "hook", 10, "Hook-cancel", "Release and re-hook in one motion. Optional here, required near the top."),
+    # B11 Strange Pull
+    ("polarity_flip", "mechanic", "magnet", 11, "Polarity flip", "Right click flips your pick's polarity: blue pulls, violet pushes."),
+    ("curved_arc", "physics", "magnet", 11, "Curved trajectories", "Fields bend your jump. Aim wide and let it bring you in."),
+    ("hook_magnetic", "hook", "hook", 11, "Magnetic hooks", "Matched polarity draws the pick in from farther; opposed, it refuses."),
+    ("hook_aim_around", "hook", "hook", 11, "Aiming around obstacles", "Rings behind outcrops: find the angle, or bend the throw."),
+    # B12 Salt and Bone
+    ("brittle_platform", "mechanic", "crumble", 12, "Brittle platforms", "Salt crust breaks under a hard landing and holds under a soft one."),
+    ("soft_landing", "move", "fall", 12, "Soft landing", "Tap S just before impact to absorb it."),
+    ("hook_weight", "hook", "hook", 12, "Weight-limited hooks", "Salt rings hold for a breath: one or two sways, then let go."),
+    ("double_release", "technique", "hook", 12, "Double-release", "Let go and re-hook the same ring on the back-swing for extra height. Optional here."),
+    # B13 Blue Ice: first frost
+    ("grip_patch", "physics", "slide", 13, "Grip loss and regain", "Black ice takes your grip; bare rock gives it back."),
+    ("frost_spread", "mechanic", "timing", 13, "Keep-moving frost", "Frost creeps over whatever you stand on. Once it is white, it is ice."),
+    ("tight_window", "mechanic", "timing", 13, "Tight timing windows", "Warm vents open brief safe moments."),
+    ("hook_shrinking", "hook", "hook", 13, "Shrinking hooks", "Rime closes the ring. Hit it early."),
+    ("release_timing", "hook", "hook", 13, "Release-timing launches", "Only one moment of the swing clears the gap, and nothing draws the arc for you."),
+    # B13 Blue Ice: the glacier
+    ("ice_slide", "physics", "slide", 13, "Ice sliding", "On blue ice you keep all your speed."),
+    ("ice_bank", "physics", "slide", 13, "Banked ice", "Curved ice carries speed up and around."),
+    ("icicle_fall", "mechanic", "timing", 13, "Icicle timing", "Icicles shiver, then drop, and knock you down a step."),
+    ("pick_ice_wall", "mechanic", "climb", 13, "Pick-in-ice climbing", "Swing the pick into ice walls to climb while a grip meter drains."),
+    # B14 Breaking Point
+    ("moving_plate", "mechanic", "machine", 14, "Moving ice plates", "House-sized plates drift and grind. Ride them, step off in time."),
+    ("snow_slide", "physics", "slide", 14, "Snow slides", "Loose snow carries you down unless you run and jump clear."),
+    ("hook_plate", "hook", "hook", 14, "Hooks on moving plates", "Rings that travel with the ice."),
+    ("hook_relay", "hook", "hook", 14, "Multi-hook relays", "Three, five, seven rings with no ground between."),
+    ("avalanche_run", "mechanic", "chase", 14, "Avalanche running", "Snow pours past as you climb through it. It shoves you back, it never buries you."),
+    # B15 White Storm
+    ("whiteout_vis", "mechanic", "guide", 15, "Whiteout visibility", "The world shrinks to the lamp zone and silhouettes. Hooks and hazards stay self-lit."),
+    ("guide_pole", "mechanic", "guide", 15, "Guide poles", "Poles that chime and glow mark the single way on."),
+    ("storm_gust", "mechanic", "gust", 15, "Storm gusts", "The roar and the streaks come first, then the shove."),
+    ("hook_gauntlet", "hook", "hook", 15, "Hook gauntlets", "Long mixed runs of every ring type under gusts."),
+    ("frame_chain", "technique", "jump", 15, "Expert chains", "Cancel, double-release and buffer strung together without ground."),
 ]
 
 FULL_CHAIN_KINDS = {"mechanic", "hook", "physics"}

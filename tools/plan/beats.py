@@ -1,4 +1,4 @@
-"""Authored segment plan: the one idea each of the ~306 planning segments holds.
+"""Authored segment plan: the one idea each of the planning segments holds.
 
 One list per biome, bottom to top. Each beat is
     (purpose, uses, name, idea, options)
@@ -105,7 +105,7 @@ BEATS = {
         ("exam", "hook_moving+bounce_cap+spore_drift+chain_grip", "Canopy", "The roof of the garden: swaying rings above caps above cloud.", {"secret": "Calloway pressed-specimen book in a hollow stalk, a dead-end alcove.", "landmark": "the canopy opening on the dark above"}),
         ("rest", "", "First Drips", "The glow thins. Water ticks somewhere in pale stone.", {"landmark": "the first stalactites"}),
     ],
-    6: [  # Drip Caverns
+    6: [  # Deep Water (rain caverns, then the drowned galleries)
         ("teach", "wet_slick", "Shine", "Wet limestone, bright in the lamp. You keep your speed on it. A long flat with a wall at the end to prove it. At the entrance stands the biome's pylon. The Drip stone is pale gold.", {"cp": True}),
         ("test", "wet_slick+run_gap+run_momentum", "Long Slide Jump", "Use the slick run-up: the fastest jump yet, repeatable because the stone never changes.", {}),
         ("teach", "drip_timing", "Slow Rain", "A heavy drop gathers on a stalactite, trembles, falls, and shoves you down one step. You can always see it coming.", {}),
@@ -122,9 +122,8 @@ BEATS = {
         ("set", "chain_grip+edge_landing", "The Lantern Line", "A line of brass lanterns strung across a gulf by the 1913 party, rope and plank beneath them, still hanging. They light one by one as you cross.", {"sp": "SP-0601", "seed": 26, "role": "test", "secret": "Calloway journal page under the last lantern, in a dead-end niche."}),
         ("exam", "swing_transfer+hook_moving+wet_slick+scrape", "Cathedral of Slow Time", "The great chamber. Rings over slick ledges, and the first long fall you could really take.", {"shortcut": "A long release from the third ring reaches the upper gallery directly. Saves about 45 seconds; a miss falls to the chamber floor."}),
         ("rest", "", "Still Water", "The drips gather into a pool so still it holds the lamp like a second one.", {"landmark": "the first standing water"}),
-    ],
-    7: [  # Flooded Galleries
-        ("teach", "swim", "Buoyant", "Step in and the water holds you. You float up by yourself. There is no air meter and nothing down there to fear. At the entrance stands the biome's pylon. A beach of pale sand in the dark, and the Tide stone, sea green.", {"cp": True}),
+        # ---- Flooded Galleries ----
+        ("teach", "swim", "Buoyant", "Step in and the water holds you. You float up by yourself. There is no air meter and nothing down there to fear.", {}),
         ("test", "ledge_hop+swim", "Pools and Shelves", "Swim to a shelf, jump out from the shallows, cross, slip into the next pool.", {}),
         ("teach", "dive_breach", "Breach", "Dive deep, turn, and let the water throw you out higher than any jump.", {}),
         ("test", "edge_landing+dive_breach", "Breach to Lip", "Breach onto a narrow ledge. The deeper the dive, the higher the leap, exactly.", {}),
@@ -141,11 +140,11 @@ BEATS = {
         ("exam", "hook_underwater+current_ride+swing_transfer+ricochet_read", "The Old Sea", "The last flooded hall. Above the water the walls fall away, and for the first time the drop is marked: a long one, visible from the top.", {"big": True}),
         ("rest", "", "First Glints", "Points of colour in the rock, catching the lamp.", {"landmark": "the first crystals"}),
     ],
-    8: [  # Crystal Geodes
+    7: [  # Singing Crystals
         ("teach", "lamp_platform", "Wake the Glass", "Clouded crystal turns clear and solid where your lamp light touches it, and fades a moment after the light leaves. At the entrance stands the biome's pylon. The Prism stone is rose and violet.", {"cp": True}),
         ("test", "lamp_platform+run_gap", "Light Bridge", "Walk your light forward and the bridge follows. Jump, and the landing wakes as the lamp arrives.", {}),
         ("teach", "resonance_note", "Ring It", "Strike a crystal with the pick. Its platform holds while the note sustains, and you can hear it fading.", {}),
-        ("test", "resonance_note+column_steps", "Sustain", "Strike, cross, strike the next before the first note dies.", {}),
+        ("test", "resonance_note+column_steps", "Sustain", "Strike, cross, strike the next before the first note dies.", {"landmark": "a crystal that hums your footsteps back to you"}),
         ("twist", "resonance_note+lamp_platform+edge_landing", "Light and Note", "One platform needs your light, the next needs its note. Alternate.", {}),
         ("set", "lamp_platform+moving_platform", "The Hall of Reflections", "A hall of mirror-crystal. Each platform has a twin across the room; only the one your lamp faces is real.", {"sp": "SP-0802", "seed": 19, "role": "twist"}),
         ("teach", "beam_redirect", "Turn the Beam", "A shaft of light from a crack above. Strike the prism in its path and the beam swings onto a sleeping platform.", {}),
@@ -160,7 +159,7 @@ BEATS = {
         ("exam", "hook_shatter+beam_redirect+resonance_note+swing_timing", "Refraction", "Rings that break, platforms that fade, a beam to set before you start.", {}),
         ("rest", "", "Timber in the Dark", "A sawn beam wedged across the tunnel, and a length of rusted rail.", {"landmark": "the first Kestrel rail, 1974"}),
     ],
-    9: [  # The Old Workings
+    8: [  # Ghost Mine (the old workings, then the iron engines)
         ("teach", "timber_collapse", "Old Timber", "Scaffold planks that creak when you land and fall a second later. They do not come back. At the entrance stands the biome's pylon. The stone is lantern amber.", {"cp": True}),
         ("test", "timber_collapse+edge_landing", "Scaffold", "Up a scaffold tower that is coming apart, plank by plank, behind you.", {}),
         ("teach", "winch_counterweight", "The Winch", "Strike a lever with the pick. A counterweight drops, and the platform you stand on rises.", {}),
@@ -178,9 +177,8 @@ BEATS = {
         ("set", "hook_moving+winch_counterweight", "The Kestrel Elevator", "The station's main lift, dead for fifty years. Hook the swinging breaker handle and it wakes, and carries you up past three levels of other people's lives.", {"sp": "SP-0904", "seed": 25, "role": "test"}),
         ("exam", "hook_crumbling+cart_ride+timber_collapse+hook_underwater", "The Deep Level", "The level Kestrel sealed, half flooded now. Rings under black water, bolts that will not hold, and one clean line through.", {"big": True}),
         ("rest", "", "Iron Breath", "Warm oil on the air, and from above a slow, patient knocking.", {"landmark": "a machine still running"}),
-    ],
-    10: [  # Rust Engines
-        ("teach", "rhythm_gate", "The Beat", "Stampers rise and fall on a strict beat you can hear before you see. They shove you back. They never crush. At the entrance stands the biome's pylon. The Rust stone is oxide orange.", {"cp": True}),
+        # ---- Rust Engines ----
+        ("teach", "rhythm_gate", "The Beat", "Stampers rise and fall on a strict beat you can hear before you see. They shove you back. They never crush.", {}),
         ("test", "rhythm_gate+stair_rhythm", "In Time", "A stair of stampers. Walk it on the beat and none of them touch you.", {}),
         ("teach", "conveyor", "Belts", "A belt adds its speed to yours, or takes it away. Jump with it and you fly.", {}),
         ("test", "conveyor+run_gap+momentum_stack", "Long Belt Leap", "The longest jump in the game so far, given to you by a belt.", {}),
@@ -198,15 +196,16 @@ BEATS = {
         ("set", "moving_platform+hook_gear+piston_launch", "The Drum", "A drum the size of a house turns around you. Floor becomes wall becomes roof. Keep climbing what is, for now, the floor.", {"sp": "SP-1004", "seed": 8, "role": "exam"}),
         ("rest", "", "The Machines Stop", "Behind you the knocking slows, and stops. Ahead there is no light at all.", {"landmark": "silence"}),
     ],
-    11: [  # The Quiet Dark
+    9: [  # Pitch Black
         ("teach", "light_thread", "Follow the Warmth", "Threads of heartglass in the rock brighten as you come near and point along the climb. Where they are warm, the ground is close. At the entrance stands the biome's pylon. A stone that glows alone in the dark, the colour of deep water.", {"cp": True}),
         ("teach", "sonar_ping", "Ping", "Right click. A pulse goes out, and for a moment every edge around you is drawn in light.", {}),
         ("test", "sonar_ping+run_gap", "Outline, Then Jump", "Ping, look, jump before the outline fades. It lasts long enough.", {}),
         ("test", "light_thread+moving_platform", "Warm Stones Move", "Slow lifts you can only see by the thread that runs through them.", {}),
+        ("test", "cart_ride+light_thread+timber_collapse", "The Last Cart", "A Kestrel ore cart left on a rail that runs on into the dark. Ride it by the warm threads; the old timber trestle gives way a beat behind you.", {"landmark": "a rail running on into nothing"}),
         ("set", "sonar_ping+light_thread+edge_landing", "The Echo Corridor", "A long corridor with no light. Each ping returns a different chord from the walls, and the shape of the next step.", {"sp": "SP-1101", "seed": 11, "role": "twist"}),
         ("teach", "lamp_dim", "Ember Light", "The air is thick here and the lamp sinks to a small glow. The zone is smaller. It never goes out.", {}),
         ("test", "lamp_dim+lamp_platform", "Close Walls", "Crystal steps like those in the geodes, but the lamp is an ember now: each step wakes only when you are almost on it.", {}),
-        ("twist", "lamp_dim+sonar_ping+crumble_ledge", "Sounding the Shelf", "Ash shelves in the dark. The ping shows which will hold a moment longer.", {}),
+        ("twist", "lamp_dim+sonar_ping+crumble_ledge", "Sounding the Shelf", "Ash shelves in the dark. The ping shows which will hold a moment longer.", {"landmark": "a shelf that answers the ping in a lower voice"}),
         ("exam", "sonar_ping+light_thread+lamp_dim+short_hop", "The Long Night", "Thirty-five metres of climbing by thread, ping and ember light.", {"landmark": "a colony of glow-worms like a far constellation"}),
         ("rest", "", "Quiet Rest", "The first light you did not carry.", {"landmark": "a Meridian survey marker, last year's"}),
         ("teach", "hook_chime", "Listen", "Hidden rings. Sweep your aim and they chime, louder as you near them. Throw at the sound.", {}),
@@ -217,7 +216,7 @@ BEATS = {
         ("exam", "light_thread+lamp_dim+hook_chime+pick_catch", "Out of the Dark", "The last of it. Above, something moves the air.", {}),
         ("rest", "", "A Breath of Air", "Cool air on your face, the first from the surface. The radio hisses, once.", {"landmark": "Halden's radio crackles for the first time since the fall"}),
     ],
-    12: [  # Wind Chimneys
+    10: [  # Wild Wind
         ("teach", "gust_read", "Dust Tells", "Streaks of dust run across the shaft a beat before each gust pushes. Read the streaks. At the entrance stands the biome's pylon. The Wind stone is pale sky blue.", {"cp": True}),
         ("test", "gust_read+run_gap", "Jump with the Gust", "Gaps that a gust makes easy one moment and impossible the next.", {}),
         ("teach", "updraft_glide", "Open Coat", "A strong updraft. Hold Space and the miner's coat spreads: you glide, and rise.", {}),
@@ -237,7 +236,7 @@ BEATS = {
         ("exam", "hook_wind+downdraft+updraft_glide+swing_transfer", "The Throat of the World", "The widest shaft. All the winds at once, and you can see every metre you might lose.", {"big": True}),
         ("rest", "", "Iron Taste", "The dust turns dark. The pickaxe tugs faintly toward the wall.", {"landmark": "the pick pulled by the rock"}),
     ],
-    13: [  # Magnetite Veins
+    11: [  # Strange Pull
         ("teach", "polarity_flip", "Flip", "Right click flips the pick's polarity. Blue veins pull you, violet veins push. The glow on the pick shows which you are. At the entrance stands the biome's pylon. The Lode stone is blue-violet, with slow sparks.", {"cp": True}),
         ("test", "polarity_flip+run_gap", "Pulled Across", "A gap too wide, with a blue vein on the far side.", {}),
         ("teach", "curved_arc", "Bent Jumps", "A field bends your jump into a curve. Aim wide and it brings you in.", {}),
@@ -249,18 +248,18 @@ BEATS = {
         ("twist", "polarity_flip+curved_arc+piston_launch", "Thrown and Bent", "A slab kicks you into a field. Flip mid-air to choose which way it bends.", {"landmark": "iron filings standing up in lines"}),
         ("exam", "polarity_flip+curved_arc+moving_platform+edge_landing", "The Lodestone Gallery", "Fifty metres of fields. Every jump curves and every curve is known.", {}),
         ("rest", "", "Lode Rest", "A calm pocket where the fields cancel.", {"landmark": "iron filings standing up in slow ridges, like a field of grass"}),
-        ("set", "polarity_flip+rhythm_gate+column_steps", "The Iron Rain", "Iron plates hang in the air like held breath. Flip and they snap together into steps; flip back and they drift apart behind you.", {"sp": "SP-1303", "role": "twist"}),
         ("teach", "hook_aim_around", "Around the Corner", "A ring behind an outcrop. Step to the one place with a clean line, or bend the throw around.", {}),
         ("test", "hook_aim_around+swing_transfer", "Threading", "Two rings with rock between them. Release, turn, throw past the edge.", {}),
+        ("set", "polarity_flip+rhythm_gate+column_steps", "The Iron Rain", "Iron plates hang in the air like held breath. Flip and they snap together into steps; flip back and they drift apart behind you.", {"sp": "SP-1303", "role": "twist"}),
         ("set", "curved_arc+hook_magnetic+release_launch", "The Lodestone Orbit", "A lodestone the size of a house hangs in a round chamber. Release into its field and you swing around it like a moon, then let go toward the top.", {"sp": "SP-1302", "role": "twist"}),
         ("twist", "hook_magnetic+hook_aim_around+hook_gear", "Iron Wheels", "A Kestrel flywheel, dragged up here by the field and still turning. Its rings are magnetic now.", {"shortcut": "Flipping at the top of the orbit slings you past the wheel chamber. Saves about 30 seconds; a miss drops to the lode stone pocket.", "landmark": "a lodestone boulder with a pickaxe stuck to it"}),
         ("exam", "hook_magnetic+hook_aim_around+curved_arc+polarity_flip", "The Violet Vein", "The last and strongest field. Hooks you must flip for, around corners, on arcs that bend.", {}),
         ("rest", "", "White Dust", "The dark rock pales. A fine white dust lies on everything, undisturbed.", {"landmark": "the first salt"}),
     ],
-    14: [  # Pale Hollows
+    12: [  # Salt and Bone
         ("teach", "brittle_platform", "Salt Crust", "A white crust over nothing. Land hard and it breaks. Step on from level and it holds. At the entrance stands the biome's pylon. The Salt stone is the white of paper, and warm.", {"cp": True}),
         ("teach", "soft_landing", "Bend the Knees", "Tap S just before you land. The miner folds into it, and the crust does not break.", {}),
-        ("test", "brittle_platform+soft_landing", "Light Feet", "A staircase of crusts, each a drop below the last.", {}),
+        ("test", "brittle_platform+soft_landing", "Light Feet", "A staircase of crusts, each a drop below the last.", {"landmark": "your footprints in the crust, the only ones"}),
         ("test", "slope_slide+brittle_platform", "Fast Is Heavy", "Slide in too fast and the crust goes. Brake on the slope first.", {}),
         ("teach", "hook_weight", "It Holds for a Breath", "Rings of salt. They take your weight for one breath, and you can see them greying.", {}),
         ("set", "brittle_platform+resonance_note+soft_landing", "The Singing Bridges", "Bridges of salt-glass that ring under your feet. Each note is how close it is to cracking. Cross at the speed of the song.", {"sp": "SP-1401", "seed": 14, "role": "twist"}),
@@ -269,15 +268,15 @@ BEATS = {
         ("test", "soft_landing+scrape", "The Salt Shaft", "A fifteen-metre drop you choose to take. Scrape the soft wall, tap S, walk away.", {"fall": 15, "landmark": "salt chandeliers hanging in a row"}),
         ("exam", "brittle_platform+soft_landing+downdraft+edge_landing", "The Dry Gallery", "A white gallery with cold air pouring down through it. Heavy air makes heavy landings. Light feet, sixty metres up.", {}),
         ("rest", "", "Salt Rest", "A room of white crystal. A wide, safe place to catch your breath before the climb goes on.", {"landmark": "the lamp splitting into a hundred small rainbows on the crystal"}),
-        ("set", "", "The White Room", "No mechanics. A long walk through a silent white cavern where nothing has been touched except one small camp: three places set, a notebook weighted with a stone.", {"sp": "SP-1402", "seed": 29, "role": "rest"}),
         ("teach", "double_release", "Twice in One Arc", "A steel ring among the salt. Release at the front of the swing and catch the same ring on the way back, higher.", {"shortcut": "A double-release on the steel ring reaches the upper crust shelf. Saves about 25 seconds; a miss lands on the brittle floor below."}),
+        ("set", "", "The White Room", "No mechanics. A long walk through a silent white cavern where nothing has been touched except one small camp: three places set, a notebook weighted with a stone.", {"sp": "SP-1402", "seed": 29, "role": "rest"}),
         ("twist", "hook_weight+swing_transfer+hook_shatter", "Brittle Chain", "Salt rings and one crystal ring, in a line. None will hold twice.", {}),
         ("set", "hook_weight+hook_moving+brittle_platform", "The Chandelier", "A chandelier of salt as large as a church roof, shedding crystals as it sways. Swing through it while it comes apart around you, slowly, beautifully.", {"sp": "SP-1403", "role": "twist"}),
         ("test", "polarity_flip+hook_magnetic+hook_weight", "Salt and Iron", "The last magnetite seam, rimed in salt. The ring will reach for you, but it will not hold long.", {"landmark": "an old survey tripod, rusted to the salt"}),
         ("exam", "hook_weight+brittle_platform+soft_landing+hook_aim_around", "The Last Dry Step", "Rings that do not last above floors that do not forgive.", {"big": True}),
         ("rest", "", "Breath Fog", "Your breath shows in the lamp light. The salt gives way to frost.", {"landmark": "your own breath"}),
     ],
-    15: [  # First Frost
+    13: [  # Blue Ice (first frost, then the glacier)
         ("teach", "grip_patch", "Black Ice", "Dark glassy patches where your feet find nothing. Bare rock beside them, where they do. At the entrance stands the biome's pylon. The Frost stone is silver-white with a blue core.", {"cp": True}),
         ("test", "grip_patch+run_gap", "Plan the Stop", "Jump to where the rock is bare, not to where the ledge begins.", {}),
         ("teach", "frost_spread", "Don't Linger", "Frost creeps in from the edges of whatever you stand on. When it is all white, it is ice.", {}),
@@ -294,12 +293,11 @@ BEATS = {
         ("set", "tight_window+hook_shrinking+soft_landing", "The Breath Bridge", "Warm air puffs from a line of vents and for a moment each puff freezes into a step of rime. Cross on the breath of the cave.", {"sp": "SP-1502", "role": "twist"}),
         ("teach", "release_timing", "The Exact Moment", "A gap only one moment of the swing will clear. No line is drawn for you now. You already know the arc.", {}),
         ("test", "release_timing+swing_transfer", "Timed Transfer", "Ring to ring, where early and late both fall short.", {}),
-        ("twist", "hook_shrinking+release_timing+hook_wind", "Rime and Wind", "A closing ring that leans in the gusts.", {"shortcut": "An early release from the first ring carries over the vent line. Saves about 30 seconds; a miss slides down the rime wall.", "landmark": "rime feathers streaming sideways in the gusts"}),
+        ("twist", "hook_shrinking+release_timing+hook_wind", "Rime and Wind", "A closing ring that leans in the gusts.", {"landmark": "rime feathers streaming sideways in the gusts"}),
         ("exam", "grip_patch+hook_shrinking+release_timing+hook_weight", "The Cold Door", "The way narrows to a door of ice. Everything about time, at once.", {"big": True}),
         ("rest", "", "Blue Light", "Light comes through the ice itself now, blue and old.", {"landmark": "daylight through glacier ice"}),
-    ],
-    16: [  # Glacier Veins
-        ("teach", "ice_slide", "No Brakes", "Blue ice. You keep every bit of your speed. A long gentle run with a snowbank at the end. At the entrance stands the biome's pylon. The Glacier stone is the blue of the deep ice.", {"cp": True}),
+        # ---- Glacier Veins ----
+        ("teach", "ice_slide", "No Brakes", "Blue ice. You keep every bit of your speed. A long gentle run with a snowbank at the end.", {}),
         ("test", "run_gap+ice_slide", "Slide Leap", "The ice sets your speed; the jump at the lip is the same each time.", {}),
         ("teach", "ice_bank", "Banked", "A curve of ice carries you up and round and gives your speed back at the top.", {}),
         ("test", "edge_landing+ice_bank", "Bank to Lip", "Leave the bank at the right height for a narrow ledge.", {}),
@@ -319,7 +317,7 @@ BEATS = {
         ("exam", "pick_ice_wall+ice_slide+hook_cancel+release_timing", "The Cathedral Roof", "The vault of the glacier, climbed on a draining grip, with one slide you cannot take back.", {"big": True}),
         ("rest", "", "The Ground Moves", "A crack runs through the floor. Far off, the ice groans and settles.", {"landmark": "the ice itself moving"}),
     ],
-    17: [  # Fracture Fields
+    14: [  # Breaking Point
         ("teach", "moving_plate", "Drift", "Plates of ice the size of houses slide slowly past each other. Step on. Step off before it leaves. At the entrance stands the biome's pylon. The stone is white with a dark crack of blue.", {"cp": True}),
         ("test", "moving_plate+edge_landing", "Plate to Plate", "Two plates passing in opposite directions.", {}),
         ("teach", "snow_slide", "Loose Snow", "A snow slope carries you down with it unless you run across and jump clear.", {}),
@@ -329,7 +327,7 @@ BEATS = {
         ("test", "hook_plate+release_timing", "Moving Launch", "The ring moves, so the moment to release moves too.", {}),
         ("twist", "moving_plate+snow_slide+brittle_platform", "Thin Bridges", "Snow bridges between plates. They hold a soft step.", {"landmark": "snow bridges"}),
         ("exam", "moving_plate+snow_slide+hook_plate+pick_ice_wall", "The Crevasse Stair", "Up through a crevasse whose walls are moving, a hundred metres of blue below.", {}),
-        ("rest", "", "Fracture Rest", "A pinnacle of ice that somehow stands still.", {}),
+        ("rest", "", "Fracture Rest", "A pinnacle of ice that somehow stands still.", {"landmark": "a crack of real sky overhead, the first"}),
         ("teach", "hook_relay", "Hand to Hand", "Three rings, then five, with no ground between. Each release is the next throw.", {}),
         ("test", "hook_relay+hook_cancel", "No Floor", "A relay where one ring is a decoy: cancel off it to the true line.", {}),
         ("teach", "avalanche_run", "It Starts Small", "A slough of snow pours down the slope you are climbing. It pushes. Keep your feet moving and angle across it.", {}),
@@ -340,7 +338,7 @@ BEATS = {
         ("exam", "hook_relay+hook_plate+avalanche_run+bounce_buffer", "The Shear", "The last of the ice field, and the least stable.", {"big": True}),
         ("rest", "", "The Wind Finds You", "The roof is gone. Above is only white, and the wind in it.", {"landmark": "open storm"}),
     ],
-    18: [  # The Whiteout
+    15: [  # White Storm
         ("teach", "whiteout_vis", "White", "The world shrinks to your lamp's circle and grey shapes beyond it. Rings stay red. Hazards stay lit. At the entrance stands the biome's pylon. The last stone, the grey-gold of a storm before dawn.", {"cp": True}),
         ("teach", "guide_pole", "Poles", "Guide poles left by the survey team. Each chimes and glows when you reach it, and the next one answers.", {}),
         ("test", "guide_pole+whiteout_vis+run_gap", "Pole to Pole", "Follow the answering light across gaps you can only half see.", {}),
@@ -356,7 +354,7 @@ BEATS = {
         ("teach", "frame_chain", "Everything at Once", "A sheltered wall with a snowbank under it, built for practice: cancel, double-release, buffer, in a row.", {}),
         ("twist", "hook_gauntlet+polarity_flip+hook_magnetic+curved_arc", "Iron in the Ice", "A seam of magnetite surfaces here. Flip in the storm.", {"landmark": "a magnetite seam surfacing in the ice"}),
         ("test", "frame_chain+hook_cancel+double_release+bounce_buffer", "The Drill Wall", "The same chain, without the snowbank.", {}),
-        ("twist", "hook_gauntlet+sonar_ping+hook_chime+light_thread", "Blind Rings", "The white is as blind as the dark was. Ping, listen, throw, and follow the thread of heartglass that has climbed all this way inside the ice.", {}),
+        ("twist", "hook_gauntlet+sonar_ping+hook_chime+light_thread", "Blind Rings", "The white is as blind as the dark was. Ping, listen, throw, and follow the thread of heartglass that has climbed all this way inside the ice.", {"landmark": "Meridian survey flags, torn to threads"}),
         ("exam", "hook_gauntlet+storm_gust+whiteout_vis+release_timing", "The Cornice", "The overhanging lip of the Sigh, from underneath.", {"big": True, "landmark": "the lip of the Sigh, seen from underneath"}),
         ("set", "", "The Eye of the Storm", "The wind stops. Snow hangs in the air. Above, for the first time, stars, and a line of grey in the east. On the radio, Halden, clear as a hand on your shoulder.", {"sp": "SP-1802", "role": "rest"}),
         ("set", "hook_gauntlet+frame_chain+pick_ice_wall+storm_gust", "The Last Wall", "Twenty minutes. Every mechanic you were taught, in the order you learned them, on the final wall of the Sigh.", {"sp": "SP-1803", "seed": 30, "role": "exam"}),

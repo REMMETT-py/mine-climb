@@ -18,8 +18,8 @@ ROOT = Path(__file__).resolve().parent.parent
 MIN_TOTAL_HEIGHT_M = 5000
 MIN_TOTAL_MINUTES = 15 * 60      # expected climb before falls; hard floor of the bible is 12 h
 MIN_OBSTACLES_TOTAL = 1000
-OBSTACLES_PER_BIOME = (50, 90)
-SEGMENTS_RANGE = (280, 330)
+OBSTACLES_PER_BIOME = (50, 120)
+SEGMENTS_RANGE = (280, 400)
 MAX_SAME_FAMILY_RUN = 3
 MAX_NOVELTY_GAP_MIN = 10.0
 # Final brief §4: something never seen before at least every 5 minutes. Held
@@ -33,7 +33,7 @@ MIN_SET_PIECES_TOTAL = 54
 BIBLE_SEEDS = set(range(1, 31))
 BLEND_SHARE_RANGE = (0.10, 0.15)
 NO_SHORTCUT_BIOMES = {1, 2, 3}
-LAST_CALLBACK_BIOME = 15
+LAST_CALLBACK_BIOME = 12
 
 
 def load(rel):
@@ -49,7 +49,7 @@ def check(world, plan, curriculum, built=()):
 
     # --- world scale and totals
     if not 12 <= len(biomes) <= 20:
-        err(f"world: {len(biomes)} biomes (must be 12 to 20; design is 18)")
+        err(f"world: {len(biomes)} biomes (must be 12 to 20; design is 15)")
     if world["total_height_m"] < MIN_TOTAL_HEIGHT_M:
         err(f"world: total height {world['total_height_m']} m is under {MIN_TOTAL_HEIGHT_M} m")
     total_min = sum(s["expected_min"] for s in segs)
