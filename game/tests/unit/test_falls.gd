@@ -173,6 +173,20 @@ func test_the_pickaxe_scrapes_soft_walls_but_never_climbs() -> void:
 	for _i in 120:
 		rock.step(Sim.IN_RIGHT | Sim.IN_SWING)
 	assert_lt(rock.vy, -10.0, "hard basalt cannot be scraped")
+	# A strip of moss on the side of a ledge is not a wall: it slows nothing (D-061).
+	var lip := SimWorld.new()
+	lip.add_box(-20.0, -2.0, 20.0, 0.0)
+	lip.add_box(1.2 + feel.half_width, 0.0, 4.0, 19.5)
+	lip.add_box(1.2 + feel.half_width, 19.5, 4.0, 20.0, SimWorld.material_index("moss"))
+	var past := PlayerSim.new(feel, lip)
+	past.place(1.2, 40.0)
+	var slowed := false
+	for _i in 400:
+		past.step(Sim.IN_RIGHT | Sim.IN_SWING)
+		slowed = slowed or past.ev_scrape
+		if past.is_grounded():
+			break
+	assert_false(slowed, "the pickaxe does not catch on the lip of a mossy ledge")
 
 
 func test_crumbling_ledges_fall_and_grow_back() -> void:
@@ -263,3 +277,50 @@ func test_a_fallen_crust_never_seals_the_pit_under_it() -> void:
 	for i in 600:
 		s.step(0, 0)
 	assert_eq(s.gone[3], 0, "the crust is back once the miner has left")
+
+
+## D-061: packed ash holds a careful step, never a hard landing. A fall that
+## would stagger you on rock goes straight through the crust, with no jump out
+## of it; the same fall slowed on a wall of moss lands and holds.
+func _ash_under_a_moss_wall() -> SimWorld:
+	var w := SimWorld.new()
+	w.add_box(-20.0, -2.0, 20.0, 0.0)                              # the floor far below
+	w.add_box(0.3, 6.0, 2.0, 40.0, _mat("moss"))                  # a wall of moss on the right
+	w.add_box(-1.0, 5.65, 0.3, 6.0, _mat("crumble_ash"))          # the crust at its foot
+	return w
+
+
+func test_a_hard_landing_goes_straight_through_ash() -> void:
+	var s := PlayerSim.new(feel, _ash_under_a_moss_wall())
+	s.place(-0.4, 18.0)                                 # clear of the wall: nothing to kick off, nothing slows the fall
+	var touched := false
+	var jumped_out := false
+	for i in 400:
+		s.step(Sim.IN_JUMP if (i % 2 == 0) else 0)      # hammering jump all the way down
+		touched = touched or s.ev_broke_through
+		if touched and s.vy > 0.0:
+			jumped_out = true
+		if s.is_grounded() and s.y < 1.0:
+			break
+	assert_true(touched, "a 12 m fall breaks the crust at once")
+	assert_false(jumped_out, "and there is no jump out of a broken crust")
+	assert_almost_eq(s.y, 0.0, 0.01, "the miner ends on the floor under it")
+
+
+func test_a_gentle_landing_holds_the_ash() -> void:
+	var s := PlayerSim.new(feel, _ash_under_a_moss_wall())
+	s.place(0.0, 18.0)
+	var landed_at := -1
+	for i in 900:
+		s.step(Sim.IN_RIGHT | Sim.IN_SWING)             # the pickaxe on the moss all the way down
+		if s.ev_landed:
+			landed_at = i
+			break
+	assert_gt(landed_at, 0, "slowed on the wall, the miner lands")
+	assert_almost_eq(s.y, 6.0, 0.01, "on the crust")
+	assert_false(s.ev_broke_through, "which holds")
+	var held := 0
+	while s.is_grounded() and held < 400:
+		s.step(0)
+		held += 1
+	assert_between(held, Sim.steps(0.6) - 2, Sim.steps(0.6) + 2, "for its usual beat, then lets go")

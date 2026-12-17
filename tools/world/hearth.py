@@ -95,6 +95,18 @@ class Tunnel:
     def go(self, keys, cond, value=0, aim=None):
         self.w.go(keys, cond, value, aim)
 
+    def choose(self, name, values, need=1, what="", unit="steps", limit=None):
+        """A search for one input, and the measure of its window: see World.choose."""
+        return self.w.choose(name, values, need, what, unit, limit)
+
+    def must_fail(self, why, limit=None):
+        """Play the room the wrong way inside this block: it must not work (World.must_fail)."""
+        return self.w.must_fail(why, limit)
+
+    def must_work(self, why, limit=None):
+        """Play something inside this block that must work (a way back): World.must_work."""
+        return self.w.must_work(why, limit)
+
     def run_to(self, x):
         self.go("R", "x>=", x)
 

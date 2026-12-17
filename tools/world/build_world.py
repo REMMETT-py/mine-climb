@@ -10,6 +10,7 @@ Run:   python3 tools/world/build_world.py          (writes)
        python3 tools/world/build_world.py --check  (fails if anything is stale)
 Then record the run:  tools/world/record_route.sh
 """
+import contextlib
 import hashlib
 import json
 import sys
@@ -28,6 +29,7 @@ COMMANDS = ROOT / "tools" / "dev" / "world.commands.json"
 REGISTRY = ROOT / "tools" / "obstacles.json"
 REPLAY = "game/data/replays/world_route.json"
 CHUNK = 32.0
+MAX_CAVE_M = 26.0      # the tallest open space allowed between rock at one x (see _mountain)
 
 
 def r(v: float) -> float:
@@ -50,9 +52,12 @@ class World:
         self.signs = []
         self.props = []          # visual dressing the game draws: {"type", "at", ...}
         self.commands = []
+        self._stack = [self.commands]   # the list route commands go to: the route, or the search being written
+        self.marks = {}          # name -> {"index", "at"}: places the recorder can start from while a level is being built
         self.obstacles = []
         self.spawn = (0.0, 0.0)
         self.carves = []         # (x0, y0, x1, y1) hollowed out of the rock after everything is built
+        self.fills = []          # [x, y, x, y, ...] rock that is only drawn: it turns a stepped roof into a slope
         self.side_gaps = []      # (y0, y1) heights where the left outer wall is left out (built by hand)
         self.finish = None
         self._open = None        # the obstacle currently being recorded
@@ -73,6 +78,13 @@ class World:
         self.ramps.append(rp)
         if self._open is not None:
             self._open["boxes"].append(["ramp"] + rp)
+
+    def fill(self, *points):
+        """Rock that is drawn but not solid: a thin wedge that turns a stepped
+        roof into a slope. Keep each one thinner than 0.2 m, so what you see is
+        still what you bump into."""
+        flat = [r(v) for p in points for v in p]
+        self.fills.append(flat)
 
     def carve(self, x0, y0, x1, y1):
         """Hollows a rectangle out of every box that overlaps it (a tunnel
@@ -164,14 +176,77 @@ class World:
 
     # ---------------------------------------------------------------- route
     def go(self, keys, cond, value=0, aim=None):
-        c = [keys, cond, r(value) if isinstance(value, float) else value]
+        if isinstance(value, float):
+            value = r(value)
+        elif isinstance(value, (list, tuple)):
+            value = [r(v) if isinstance(v, float) else v for v in value]
+        c = [keys, cond, value]
         if aim is not None:
             c.append(aim)
-        self.commands.append(c)
+        self._stack[-1].append(c)
+
+    @contextlib.contextmanager
+    def choose(self, name, values, need=1, what="", unit="steps", limit=None):
+        """A search (D-061): the commands written inside may use "$name" as a
+        value; the recorder tries every value, keeps those for which all of
+        them work, and plays the middle of the longest run of working values.
+        `need`: the fewest working values in a row that will do. That run is the
+        window a player has for this input, and it is written down per obstacle."""
+        block = []
+        self._stack.append(block)
+        try:
+            yield "$" + name
+        finally:
+            self._stack.pop()
+        if not block:
+            raise SystemExit(f"search {name}: nothing to try")
+        c = {"choose": name, "values": [r(v) if isinstance(v, float) else v for v in values],
+             "do": block, "need": int(need), "what": what, "unit": unit}
+        if limit is not None:
+            c["limit"] = int(limit)
+        self._stack[-1].append(c)
+
+    @contextlib.contextmanager
+    def must_fail(self, why, limit=None):
+        """The commands written inside play a room the wrong way (no brake, no
+        kick, the wrong release) and must NOT get through: the recorder fails
+        the build if they do. This is how a room proves it needs its skill."""
+        block = []
+        self._stack.append(block)
+        try:
+            yield
+        finally:
+            self._stack.pop()
+        c = {"must_fail": block, "why": why}
+        if limit is not None:
+            c["limit"] = int(limit)
+        self._stack[-1].append(c)
+
+    @contextlib.contextmanager
+    def must_work(self, why, limit=None):
+        """Like must_fail, but the commands inside must work: a way back out of
+        a pit, a second solution. Proven by the recorder, then thrown away."""
+        block = []
+        self._stack.append(block)
+        try:
+            yield
+        finally:
+            self._stack.pop()
+        c = {"must_work": block, "why": why}
+        if limit is not None:
+            c["limit"] = int(limit)
+        self._stack[-1].append(c)
+
+    def mark(self, name, x, y):
+        """A place where the miner stands still: the recorder can start here
+        while a level is being written (tools/world/record_route.sh --from name)."""
+        assert len(self._stack) == 1
+        self.marks[name] = {"index": len(self.commands), "at": [r(x), r(y)]}
 
     # ---------------------------------------------------------------- obstacles
     def begin(self, oid, mechanics, modifiers=(), difficulty=5, fall_cost=1.0):
         assert self._open is None, f"obstacle {self._open['id']} still open"
+        assert len(self._stack) == 1, "an obstacle cannot begin inside a search"
         self.labels[str(len(self.commands))] = oid
         self._open = {"id": oid, "mechanics": list(mechanics), "modifiers": list(modifiers),
                       "difficulty": difficulty, "fall_cost_m": fall_cost, "boxes": []}
@@ -205,6 +280,65 @@ class World:
             "area": [r(a) for a in area],
         })
 
+    # ---------------------------------------------------------------- the mountain
+    def _mountain(self, boxes, n) -> dict:
+        """Solid rock everywhere outside the cave, per chunk: [x0, y0, x1, y1].
+        Drawn only, never collides. At every x it fills all that lies above the
+        highest rock and below the lowest rock, so a camera that leaves the
+        tunnel (free flight, a wide scene) never sees behind the set.
+        The build fails if rock at one x leaves a gap taller than any cave:
+        that would be a hole in the mountain that nothing fills."""
+        xs = sorted({b[0] for b in boxes} | {b[2] for b in boxes} | {-60.0, self.width + 60.0})
+        by_start = sorted(boxes, key=lambda b: b[0])
+        active, k, profile = [], 0, []
+        for xa, xb in zip(xs, xs[1:]):
+            while k < len(by_start) and by_start[k][0] <= xa + 1e-9:
+                active.append(by_start[k])
+                k += 1
+            active = [b for b in active if b[2] > xa + 1e-9]
+            if not active:
+                profile.append((xa, xb, None, None))
+                continue
+            spans = sorted((b[1], b[3]) for b in active)
+            reach = spans[0][1]
+            for a, b in spans[1:]:
+                if a - reach > MAX_CAVE_M:
+                    raise SystemExit(f"a hole in the mountain at x {xa:.1f} m: no rock between {reach:.1f} m and {a:.1f} m "
+                                     f"(more than {MAX_CAVE_M:.0f} m). Fill it or make the cave lower.")
+                reach = max(reach, b)
+            profile.append((xa, xb, spans[0][0], reach))
+        out = {}
+        for c in range(n):
+            y0 = c * CHUNK if c > 0 else -60.0
+            y1 = (c + 1) * CHUNK if c < n - 1 else (c + 1) * CHUNK + 60.0
+            above, below = [], []
+
+            def add(rects, xa, xb, a, b):
+                if b - a < 0.01:
+                    return
+                if rects and rects[-1][1] == a and rects[-1][3] == b and abs(rects[-1][2] - xa) < 1e-6:
+                    rects[-1][2] = xb
+                else:
+                    rects.append([xa, a, xb, b])
+
+            for xa, xb, lo, hi in profile:
+                if lo is None:
+                    add(above, xa, xb, y0, y1)
+                    continue
+                add(above, xa, xb, max(hi, y0), y1)
+                add(below, xa, xb, y0, min(lo, y1))
+            out[c] = [[r(v) for v in rect] for rect in above + below]
+        # The outline of all rock, for the game: [x, lowest rock, highest rock]
+        # from each x to the next entry's. Nothing is decorated or rim-lit
+        # where rock only meets more mountain.
+        outline = []
+        for xa, _xb, lo, hi in profile:
+            row = [r(xa), 1e6, -1e6] if lo is None else [r(xa), r(lo), r(hi)]
+            if not outline or outline[-1][1:] != row[1:]:
+                outline.append(row)
+        self.outline = outline
+        return out
+
     # ---------------------------------------------------------------- output
     def files(self, top: float, biome_of) -> dict:
         chunks = {}
@@ -214,12 +348,16 @@ class World:
             c = min(max(int(y // CHUNK), 0), n - 1)
             if c not in chunks:
                 chunks[c] = {"y0": c * CHUNK, "y1": (c + 1) * CHUNK, "biome": biome_of(c * CHUNK),
-                             "boxes": [], "movers": [], "ramps": [], "hooks": [], "veins": [], "vents": [], "beacons": [], "signs": [], "props": [], "waters": []}
+                             "boxes": [], "movers": [], "ramps": [], "hooks": [], "veins": [], "vents": [], "beacons": [], "signs": [], "props": [], "waters": [], "fills": []}
             return chunks[c]
 
         for c in range(n):
             chunk(c * CHUNK)
-        for b in self._carved():
+        carved = self._carved()
+        mountain = self._mountain(carved, n)
+        for c in range(n):
+            chunk(c * CHUNK)["mountain"] = mountain[c]
+        for b in carved:
             # Tall rock is cut at chunk lines so each chunk draws its own part;
             # small boxes (rubble, crusts, ledges) stay whole and go by their middle.
             if b[3] - b[1] > 4.0 and int(b[1] // CHUNK) != int((b[3] - 1e-6) // CHUNK):
@@ -232,6 +370,8 @@ class World:
                 chunk((b[1] + b[3]) * 0.5)["boxes"].append(b)
         for rp in self.ramps:
             chunk((rp[1] + rp[3]) * 0.5)["ramps"].append(rp)
+        for fl in self.fills:
+            chunk(sum(fl[1::2]) / (len(fl) // 2))["fills"].append(fl)
         for m in self.movers:
             chunk(m["box"][3])["movers"].append(m)     # drawn with the chunk its top is in
         for key, items in (("veins", self.veins), ("hooks", self.hooks), ("vents", self.vents), ("beacons", self.beacons),
@@ -262,6 +402,7 @@ class World:
             "finish": [r(v) for v in self.finish],
             "chunks": [f"chunk_{c:03d}.json" for c in range(n)],
             "obstacles": [[o["id"]] + o["area"] for o in self.obstacles],
+            "outline": self.outline,
         }}
         for c in range(n):
             out[f"chunk_{c:03d}.json"] = chunks[c]
@@ -280,7 +421,7 @@ def render(world: World, top: float) -> dict:
     files = {f"world/{k}": v for k, v in world.files(top, biome_of).items()}
     spec = {"level": "res://data/world/index.json", "limit": 3000,
             "areas": [[o["id"]] + o["area"] for o in world.obstacles],
-            "labels": world.labels, "commands": world.commands}
+            "labels": world.labels, "marks": world.marks, "commands": world.commands}
     files["commands"] = spec
     registry = json.loads(REGISTRY.read_text(encoding="utf-8")) if REGISTRY.exists() else {"version": 1, "obstacles": []}
     built = sorted({o["biome"] for o in world.obstacles})

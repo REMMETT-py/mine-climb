@@ -94,6 +94,7 @@ var ev_stroke: bool = false          # a stroke under water
 var ev_soft_landed: bool = false
 var ev_staggered: bool = false
 var ev_crumbled: int = -1            # box that just fell away
+var ev_broke_through: bool = false   # a hard landing went straight through an ash crust
 var ev_regrew: int = -1              # box that just came back
 var ev_vent: int = -1                # vent carrying the miner this step
 
@@ -113,6 +114,7 @@ var _impact_left: int
 var _regrab_steps: int
 var _kick_v: float
 var _kick_lock_steps: int
+var _break_steps: int
 var _kick_grace_steps: int
 var _hit_box: int = -1
 var _vent_cap: float = 0.0
@@ -138,6 +140,7 @@ func _init(p_feel: Feel, p_world: SimWorld) -> void:
 	_regrab_steps = Sim.steps(feel.hook_regrab_time)
 	_kick_v = feel.wall_kick_speed_up()
 	_kick_lock_steps = Sim.steps(feel.wall_kick_lock)
+	_break_steps = Sim.steps(feel.coyote_time) + 6    # longer than coyote time: no jump out of a broken crust
 	_kick_grace_steps = Sim.steps(feel.wall_kick_grace)
 	reset_progress()
 	reset_world()
@@ -261,6 +264,7 @@ func step(input: int, aim_units: int = 0) -> void:
 	ev_soft_landed = false
 	ev_staggered = false
 	ev_crumbled = -1
+	ev_broke_through = false
 	ev_regrew = -1
 	ev_vent = -1
 	step_count += 1
@@ -349,7 +353,7 @@ func step(input: int, aim_units: int = 0) -> void:
 		if dir != 0:
 			facing = dir
 		if coyote > 0:
-			if buffer > 0:
+			if buffer > 0 and stagger == 0:
 				_jump()
 			else:
 				coyote -= 1
@@ -672,7 +676,18 @@ func _land(kind: int, speed: float) -> void:
 		else:
 			stagger = Sim.steps(feel.stagger_time)
 			ev_staggered = true
-	_touch_crumble(ground_box)
+	if ground_box >= 0 and speed >= feel.stagger_speed and world.mat(ground_box, SimWorld.M_CRUMBLE) > 0.0 \
+			and crumble_left[ground_box] == 0 and regrow_left[ground_box] == 0:
+		# A hard landing goes straight through packed ash (D-061): the crust is
+		# gone on the next step and there is nothing to jump from. Come down
+		# gently (the pickaxe on a soft wall) and it holds as long as ever.
+		crumble_left[ground_box] = 1
+		crumbling.append(ground_box)
+		stagger = maxi(stagger, _break_steps)
+		buffer = 0
+		ev_broke_through = true
+	else:
+		_touch_crumble(ground_box)
 
 
 ## A crumbling ledge starts its countdown the first time it is stood on.
@@ -774,32 +789,51 @@ func _wall_kick() -> void:
 	ev_wall_kick = true
 
 
-## Which side a kickable wall touches the miner's body on, at the middle of
-## the body: -1 left, 1 right, 0 none.
+## A wall you can kick off, or drag the pickaxe down, is a real wall: soft rock
+## against the body from the knee to the shoulder. The lip of a mossy ledge or
+## the corner of a wall is never one, so a ledge is not climbed by its corner
+## and a pit is not left by one (Ruben, D-061).
+const WALL_BAND_LOW := 0.2       # shares of the body's height, from the feet
+const WALL_BAND_HIGH := 0.85
+const WALL_TOUCH := 0.04         # metres between the body's side and the face
+
+
+## Which side a kickable wall stands against the miner on: -1 left, 1 right, 0 none.
 func _kick_wall_side() -> int:
-	var mid0 := y + _h * 0.3
-	var mid1 := y + _h * 0.7
-	for b in _near:
-		var i := b << 2
-		if world.off[b] != 0 or world.mat(b, SimWorld.M_KICK) <= 0.0:
-			continue
-		if world.boxes[i + 1] >= mid1 or world.boxes[i + 3] <= mid0:
-			continue
-		if absf(world.boxes[i] - (x + _hw)) < 0.04:
-			return 1
-		if absf(world.boxes[i + 2] - (x - _hw)) < 0.04:
-			return -1
+	var low := y + _h * WALL_BAND_LOW
+	var high := y + _h * WALL_BAND_HIGH
+	if _wall_covers(1, SimWorld.M_KICK, low, high):
+		return 1
+	if _wall_covers(-1, SimWorld.M_KICK, low, high):
+		return -1
 	return 0
 
 
 func _touching_scrape_wall() -> bool:
-	for b in _near:
-		var i := b << 2
-		if world.off[i >> 2] == 0 and y < world.boxes[i + 3] and y + _h > world.boxes[i + 1] \
-				and world.mat(i >> 2, SimWorld.M_SCRAPE) > 0.0 \
-				and (absf(world.boxes[i] - (x + _hw)) < 0.03 or absf(world.boxes[i + 2] - (x - _hw)) < 0.03):
-			return true
-	return false
+	var low := y + _h * WALL_BAND_LOW
+	var high := y + _h * WALL_BAND_HIGH
+	return _wall_covers(1, SimWorld.M_SCRAPE, low, high) or _wall_covers(-1, SimWorld.M_SCRAPE, low, high)
+
+
+## True when boxes with the material property `prop`, standing against that
+## side of the body, cover every height from low to high without a break
+## (a wall is often several boxes stacked).
+func _wall_covers(side: int, prop: int, low: float, high: float) -> bool:
+	var face := x + _hw if side > 0 else x - _hw
+	var reach := low
+	var grew := true
+	while grew and reach < high:
+		grew = false
+		for b in _near:
+			if world.off[b] != 0 or world.mat(b, prop) <= 0.0:
+				continue
+			var i := b << 2
+			if absf((world.boxes[i] if side > 0 else world.boxes[i + 2]) - face) >= WALL_TOUCH:
+				continue
+			if world.boxes[i + 1] <= reach + 0.001 and world.boxes[i + 3] > reach + 0.001:
+				reach = world.boxes[i + 3]
+				grew = true
+	return reach >= high
 
 
 ## Horizontal move with a swept test, so thin walls are never skipped.
