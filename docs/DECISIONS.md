@@ -323,3 +323,21 @@ Ruben: the work site was "dead and boring" and the cable should break "for a rea
 ## D-054 The difficulty promise (17 Dec 2026, Ruben's direction)
 
 Ruben: every level brings its own gimmicks, they come back in later levels and build up, difficulty rises steadily, and the last levels, the last above all, are among the hardest in 2D games, by pure skill, never luck or bugs. How this is held: teach, test, twist, exam for every new idea (check_plan.py); later biomes reuse earlier ideas in combination (the curriculum's callbacks); difficulty never drops between biomes; no randomness in gameplay; every obstacle has a recorded solution replay and the build fails without one.
+
+## D-055 Ruben's notes on 0.5.0: speed, pylons at the entrance, hold R, hold S (17 Dec 2026, Ruben's direction)
+
+- **Speed, no visual change.** The freezes on older PCs came from building the next stretch of cave in one frame (up to 475 ms), rebuilding the far background at level borders, and the release-dots preview. Chunks are now built in stages, at most 3 ms per frame, finished at once only when the miner is within 10 m; nearby box lookups use a cached index; backgrounds are built a layer per frame ahead of time, with a margin so they are not dropped and rebuilt at a border; the dots are worked out over two frames. Measured over the recorded climb: worst frame 475 ms to 14.5 ms, 99th percentile 10.6 ms to 5.5 ms. Nothing drawn changed.
+- **One pylon at the entrance of each level**, not in the middle (check_plan.py requires the checkpoint in the first segment). The old middle stones are now plain rests.
+- **Hold R to recall.** A ring fills around the miner in 0.9 s; letting go early cancels. Taught by a short hint when the first pylon lights, and repeated (at most every 150 s) when the miner has been 5 m below their best height for 90 s.
+- **Sliding only while S is held.** Flat ground: a crawl. Ordinary slope: a short slide that slows. Glass: a real slide, and the slide jump. A chute too steep to stand on still always slides, and glass still slips you back if you stand still on it (that is the glass, not a slide). The playground slope became glass so its slide-jump lesson still holds.
+- **Early ring misses are cheap.** In ring courses before the exam, a step pillar stands beside each landing pad, so a missed throw is one short climb back. The biome 3 exam keeps its full cost. Ruben: it gets much harsher later.
+- **A new kind of ring catch, the drop-in:** run off a high edge without jumping and catch the ring on the way down (B03-S12-O01, catalogue modifier `drop_in`). More kinds follow in later levels.
+- **Fewer tips.** 15 signs that repeated something already taught were removed.
+
+## D-056 A colour per level (17 Dec 2026, Ruben's direction)
+
+Every level has its own colour grade, through the spectrum from red at the bottom to white at the Rim: red, orange, gold, green, turquoise, cyan, deep blue, indigo, violet, magenta, almost black, pink, lavender, pearl grey, glacier blue, very pale blue, bluish white, white. The plan palettes are generated from this order (`tools/plan/biomes.py`, shown in BIOMES.md). In game the Cinder Terraces became orange and the Basalt Colonnades gold, since they read as snow. The gold is kept cream and muted at the rims so the yellow hazard accent stays the only strong yellow.
+
+## D-057 Stretching the climb to 5 km (17 Dec 2026, Ruben's direction, in progress)
+
+Ruben asked for 5,000 m instead of 4,050 m, with the empty space filled with content, not stretched. Plan: every level grows by about 23 % (heights, time, obstacles scale together, about 20 hours and about 1,320 obstacles). Levels 1 to 3 get new obstacles to reach their new heights. This lands with build 0.6.0, together with level 4, because the plan and the built world must change together or the validators fail.

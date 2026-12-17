@@ -2,6 +2,19 @@
 
 What exists, newest first. Written for a reader who was not here.
 
+## Build 0.5.1: speed, pylons at the entrance, hold R, colours (17 Dec 2026)
+
+Decisions D-055, D-056.
+
+- **Faster on older PCs:** no more freezes when the next stretch of cave appears (worst frame from about 0.5 s to 0.015 s). Nothing looks different.
+- **Pylons at the start of each level** (0 m, 152 m, 310 m).
+- **Hold R:** a ring fills up, then you go back to the last pylon. A short hint teaches it at the first pylon and comes back if you look stuck.
+- **Sliding only while holding S:** a crawl on the flat, a slow short slide on normal slopes, a real slide on glass.
+- **Early ring misses are cheap:** a step beside each pad, so a miss is a short climb back.
+- **New ring catch:** run off a high edge and catch the ring on the way down.
+- **Fewer tips:** 15 repeated signs removed.
+- **Colours:** the Cinder Terraces are now orange and the Basalt Colonnades gold. Every later level has its own colour, up to white at the top.
+
 ## Build 0.5.0: Biome 3, the Basalt Colonnades (17 Dec 2026)
 
 Decisions D-053, D-054.

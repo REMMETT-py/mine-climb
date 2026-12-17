@@ -4,15 +4,15 @@ Only things that need you. Everything else I do myself. Newest needs first. When
 
 ## Right now
 
-### 1. Play build 0.5.0 (30 to 40 minutes)
-1. Download the zip from the thread. Open it and double-click `MineClimb-0.5.0.exe`. If a blue box says **Windows protected your PC**, click **More info**, then **Run anyway**.
-2. Click **Continue** to carry on from your save. Biome 3 starts at 310 m; hold **Right Shift** to fly there.
+### 1. Play build 0.5.1 (20 minutes)
+1. Download the zip from the thread. Open it and double-click `MineClimb-0.5.1.exe`. If a blue box says **Windows protected your PC**, click **More info**, then **Run anyway**.
+2. Click **Continue** to carry on from your save. Hold **Right Shift** to fly anywhere.
 3. Tell me in your own words:
-   - **The rings:** does catching, swinging and letting go feel good with the mouse? Does the dotted line help?
-   - **Moving columns:** too slow, too fast, fair?
-   - **The Colonnade Launch** at the end: does it feel big?
-   - **The hall where you swing leftward:** easy to understand where to go?
-   - Anything that looks broken. A screenshot helps a lot.
+   - **Speed:** on the old PC, any stutter left while running and jumping?
+   - **Hold R:** does the ring feel right, too slow, too fast?
+   - **Hold S:** crawl, slow slide on rock, fast slide on glass. Does it feel right?
+   - **Colours:** orange for level 2 and gold for level 3, do you like them?
+   - **The drop-in ring** near the end of level 3 (run off the high edge, catch the ring falling).
 
 ### 2. Read the story and tell me what to change (15 minutes)
 Open `docs/LORE.md` (attached in the thread). The first section lists five choices I made that I most want your opinion on. Say "approved", or tell me what to change in your own words.
