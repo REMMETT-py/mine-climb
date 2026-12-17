@@ -1,0 +1,251 @@
+"""Biome 7, Singing Crystals: the authored layout.
+
+Continues the tunnel from wherever level 6 ends, into the inside of vast
+geodes, violet and dark. What is new here, one idea at a time (D-065):
+clouded crystal that turns solid where the miner's lamp light falls (the
+lamp follows the aim: a triangle LAMP_RANGE long from the shoulder) and
+clouds over a moment after the light leaves; humming crystal that holds
+while its note sounds after the pickaxe strikes it; beams of light from
+cracks above, turned by striking a prism, which wake the clouded crystal they
+fall on; and crystal rings, the same red ring, that break after one swing.
+
+Same rules as mossbed.py, fungal.py and drip.py (read their headers): ROOMS,
+each with its own layout and idea; from the second room on every new thing is
+mixed with what came before; searches for every timed input (windows
+measured); must_fail blocks proving each room needs its skill; must_work
+blocks proving every pit has a way back. Pits are at least 2.8 m below
+anything ahead of them. Rooms that wait on timed things wait with route
+conditions, never on arrival time.
+
+Heights: the plan (tools/segments.json, B07-S01 to B07-S17) is followed as
+height DIFFERENCES from wherever level 6 ends, never as absolute heights.
+"""
+import math
+import os
+import sys
+
+QUARTZ = "quartz"        # the geode's floor: high grip, hard
+GLASS = "lamp_crystal"   # clouded crystal: solid only while light falls on it
+NOTE = "note_crystal"    # humming crystal: solid while its note sounds (2.5 s after a strike)
+LIME = "limestone"       # wet limestone from level 6: slick and fast
+CLAY = "clay"
+MOSS = "moss"
+ASH = "crumble_ash"
+CAP = "cap"
+
+# The simulation's crystal rules (game/src/sim/player_sim.gd), to place rock.
+LAMP_RANGE = 6.0
+LAMP_SPREAD = 0.36
+LAMP_LINGER = 60
+NOTE_STEPS = 300
+SHOULDER = 1.3
+PICK_REACH = 1.3
+
+
+def build(world, t) -> list:
+    """Continues tunnel t from the top of level 6. Returns the spans whose deep
+    rock must be left alone (open views), like hearth.build."""
+    import json
+    from pathlib import Path
+    plan = json.loads((Path(__file__).resolve().parents[1] / "segments.json").read_text(encoding="utf-8"))
+    PLAN = {seg["id"]: seg["y0_m"] for seg in plan["segments"] if seg["biome"] == "B07"}
+    PLAN["end"] = max(seg["y1_m"] for seg in plan["segments"] if seg["biome"] == "B07")
+    W = world
+    keep = []
+    DEEP = 3.0
+    cmd0 = len(W.commands)
+
+    # ------------------------------------------------------------ route
+    def stop(steps=40):
+        t.go("", "steps", steps)
+
+    def over(floor_y, *tops):
+        """Every surface ahead of a pit stands too high to jump onto from its floor."""
+        for top in tops:
+            if top - floor_y < 2.8 - 1e-6:
+                raise ValueError(f"{W._open['id'] if W._open else '?'}: a pit floor at {floor_y:.2f} is only {top - floor_y:.2f} m under what is ahead")
+
+    def spread(a, b, n):
+        return [round(a + (b - a) * i / (n - 1), 3) for i in range(n)]
+
+    def ring_aim(h):
+        """Aim at hook h (a W.hooks entry) wherever it is: patched to its game index at the end."""
+        return f"@H{W.hooks.index(h)}"
+
+    def pt(x, y):
+        """Aim the lamp (and the pick) at the point (x, y)."""
+        return f"@{round(x, 3)},{round(y, 3)}"
+
+    # ------------------------------------------------------------ pieces
+    def paved(length, f=None, mat=QUARTZ, ceil=None, roof=None):
+        t.col(length, f, mat, ceil=ceil, roof=roof)
+
+    def slope(length, rise, mat=None, ceil=None):
+        x0, f0 = t.x, t.f
+        t.col(length, min(f0, f0 + rise), QUARTZ, ceil=ceil)
+        t.cols[-1]["top"] = max(f0, f0 + rise)
+        W.ramp(x0, f0, x0 + length, f0 + rise, mat) if mat else W.ramp(x0, f0, x0 + length, f0 + rise)
+        t.f = f0 + rise
+
+    def rise_to(y):
+        """Climbs to height y between rooms: slopes and shelves. Never a test."""
+        if os.environ.get("CRYSTAL_HEIGHTS") and t.f < y - 0.25:
+            print(f"rise_to: {y - t.f:+.2f} m of plain climb at x {t.x:.1f}", file=sys.stderr)
+        i = 0
+        while t.f < y - 0.25:
+            need = y - t.f
+            if i % 2 == 0 and need >= 0.9:
+                t.jump_from(t.x - 0.45)
+                paved(3.0, t.f + min(1.3, need))
+            else:
+                rise = min(2.0, need)
+                slope(rise / 0.8, rise)
+                paved(1.6)
+            i += 1
+
+    def floor(x_end, f, ceil=None, roof=None, mat=QUARTZ):
+        """Open low ground at height f from t.x to x_end, with steps on its near
+        side out of anything deeper than 2.5 m: the way back is behind you."""
+        base = t.f
+        depth = base - f
+        steps = math.ceil(depth / 1.7) - 1 if depth > 2.5 else 0
+        for k in range(steps):
+            paved(1.4, base - depth * (k + 1) / (steps + 1), ceil=ceil, roof=roof, mat=mat)
+        if x_end - t.x < 0.6:
+            raise ValueError(f"open ground too short at x {t.x:.2f}")
+        paved(x_end - t.x, f, ceil=ceil, roof=roof, mat=mat)
+
+    def pit_back(e, f, low, keys_in="R", limit=1800, below=0.0, far=None, aim=None):
+        """must_work: off the edge at e into the pit at low, and back up its steps to f."""
+        depth = f - low
+        steps = math.ceil(depth / 1.7) - 1 if depth > 2.5 else 0
+        into = e + 1.4 * steps + 0.5 if far is None else min(e + 1.4 * steps + 0.5, far - 0.3)
+        with t.must_work("from the pit, the steps lead back up", limit=limit):
+            t.go(keys_in, "x>=", into, aim)
+            t.go("", "steps", 60, aim)
+            t.go("", "check", {"y": [low - 0.05, low + 0.05]})
+            for k in range(steps, 0, -1):
+                t.go("L", "x<=", e + 1.4 * k + 0.5, aim)
+                t.go("LJ", "land", [f - depth * k / (steps + 1), e + 1.4 * (k - 1) - 0.3, e + 1.4 * k + 0.3], aim)
+            t.go("L", "x<=", e + 0.5, aim)
+            if below:
+                t.go("LJ", "landed", 0, aim)
+                t.go("", "check", {"x": [e - 8.0, e + 0.3], "y": [f - below - 0.05, f + below + 0.05]})
+            else:
+                t.go("LJ", "land", [f, e - 8.0, e + 0.3], aim)
+
+    def glass(x0, x1, top, thick=0.5):
+        """A slab of clouded crystal: solid only while light falls on it."""
+        t.box(x0, top - thick, x1, top, GLASS)
+        return (x0, x1, top)
+
+    def note(x0, x1, top, thick=0.5):
+        """A slab of humming crystal: solid while its note sounds."""
+        t.box(x0, top - thick, x1, top, NOTE)
+        return (x0, x1, top)
+
+    def mid(g, dy=-0.25):
+        """The middle of a slab, a little under its top: where the lamp is aimed."""
+        return pt((g[0] + g[1]) * 0.5, g[2] + dy)
+
+    def seg_mark(name):
+        """A place where the miner stands still: record_route.sh --from=name starts here."""
+        if os.environ.get("CRYSTAL_HEIGHTS"):
+            print(f"{name}: x {t.x:.1f}, {t.f - START:+.2f} m over the level's start", file=sys.stderr)
+        paved(3.0)
+        t.run_to(t.x - 1.6)
+        stop(50)
+        W.mark(name, t.x - 1.05, t.f)
+
+    # ================================================================ the level
+    START = t.f
+
+    def at(sid):
+        """Where segment sid starts, relative to where this level starts."""
+        return START + PLAN[sid] - PLAN["B07-S01"]
+
+    # Out of the rain: the stone dries, glints of colour multiply in it, and
+    # the tunnel opens into the first geode.
+    paved(6.0, roof=8.0)
+    W.prop("crystal_start", t.x - 6.0, t.f, w=14.0)
+    paved(4.0)
+    paved(12.0, roof=8.5)
+    # The Prism pylon at the entrance (D-055), on a floor of clear quartz.
+    W.beacon(t.x - 6.0, t.f, "crystal")
+    W.prop("geode_vault", t.x - 12.0, t.f, w=12.0)
+    t.run_to(t.x - 6.0)
+    stop(40)
+    W.mark("B07", t.x - 5.6, t.f)
+    paved(3.0)
+
+    # ================================================================ S01 Wake the Glass (teach: lamp_platform)
+    t.sign(0.0, "B07_SIGN_LAMP")
+    paved(2.5)
+
+    t.begin("B07-S01-O01", ["lamp_platform"], difficulty=40, fall_cost=3.0)
+    # Wake the Glass: a pit, and over it three slabs of clouded crystal
+    # rising to the far ledge. Point the lamp at a slab and it turns clear and
+    # solid; jump on, light the next. With the lamp turned away they stay
+    # ghosts and you drop into the pit.
+    f = t.f
+    x0 = t.x
+    paved(4.0)
+    e = t.x
+    G = [glass(e + 2.4, e + 4.6, f + 0.6), glass(e + 6.6, e + 8.8, f + 1.5), glass(e + 10.6, e + 12.8, f + 2.4)]
+    a = e + 14.6
+    out = f + 3.4
+    low = f - DEEP
+    over(low, G[0][2], out)
+    floor(a, low)
+    paved(5.0, out)
+    with t.must_fail("the lamp pointed up: the glass stays clouded and you drop through it"):
+        t.go("R", "x>=", e - 0.4, pt(e, f + 9.0))
+        t.go("RJ", "land", [G[0][2], G[0][0], G[0][1]], pt(e, f + 9.0))
+    pit_back(e, f, low, aim=pt(e, f + 9.0))
+    t.go("R", "x>=", x0 - 1.0, mid(G[0]))
+    with t.choose("tk", spread(e - 1.6, e + 0.27, 24), need=4, what="the jump onto the first glass", unit="m") as tk:
+        t.go("R", "x>=", tk, mid(G[0]))
+        t.go("RJ", "land", [G[0][2], G[0][0], G[0][1]], mid(G[0]))
+    for k in (1, 2):
+        t.go("R", "x>=", G[k - 1][1] - 0.3, pt(G[k][0] - 0.5, G[k][2] - 0.6))
+        t.go("RJ", "land", [G[k][2], G[k][0], G[k][1]], pt(G[k][0] + 0.5, G[k][2] - 0.6))
+    t.go("R", "x>=", G[2][1] - 0.3, pt(a + 1.0, out))
+    t.go("RJ", "land", [out, a, a + 5.0], pt(a + 3.0, out))
+    t.run_to(t.x - 1.5)
+    t.end(area=(a, out - 0.1, t.x, out + 3.0))
+
+    # ================================================================ the end of what is built
+    paved(6.0, roof=8.0)
+    W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
+    t.run_to(t.x - 3.5)
+    t.go("", "steps", 60)
+    paved(3.0, roof=8.0)
+
+    _patch(W, cmd0)
+    return keep
+
+
+def _patch(W, cmd0):
+    """Names in this level's route ("@H<k>" hooks) become the game's numbers:
+    the game numbers them chunk by chunk."""
+    chunk = 32.0
+    ks = sorted(range(len(W.hooks)), key=lambda k: (int(W.hooks[k]["at"][1] // chunk), k))
+    hooks = {k: i for i, k in enumerate(ks)}
+
+    def name(v):
+        if isinstance(v, str) and v.startswith("@H"):
+            return "@" + str(hooks[int(v[2:])])
+        return v
+
+    def walk(items):
+        for c in items:
+            if isinstance(c, dict):
+                for field in ("do", "must_fail", "must_work"):
+                    if field in c:
+                        walk(c[field])
+            else:
+                if len(c) > 2:
+                    c[2] = name(c[2])
+                if len(c) > 3:
+                    c[3] = name(c[3])
+    walk(W.commands[cmd0:])

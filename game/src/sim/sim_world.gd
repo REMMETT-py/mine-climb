@@ -37,6 +37,12 @@ extends RefCounted
 ##          for `swell` steps (the warning), then falls under DRIP_GRAVITY to
 ##          the floor, then the tip is dry until the period ends. Read from the
 ##          step count only: no randomness.
+##   beams: shafts of light from cracks above (Singing Crystals, D-065), 4
+##          numbers each: x, y where the light enters, its direction (aim
+##          units, 1/1024 of a turn) and the longest it reaches (m).
+##   prisms: crystals in a beam's path that turn it (D-065), 6 numbers each:
+##          x, y, radius, the first of its directions in prism_dirs, how many
+##          it has, and the one it starts on. A strike turns it to the next.
 ##   box_mat: each box's material, an index into the material table (D-034).
 ##   off: per box, 1 while it has crumbled away. The simulation that owns the
 ##        crumble timers writes this before every step; every query skips it.
@@ -52,7 +58,7 @@ const SWAY_STRIDE: int = 7
 const DRIP_STRIDE: int = 8
 const DRIP_GRAVITY: float = 30.0       # m/s^2: how a drop falls (it bursts on whatever it meets)
 const DRIP_RADIUS: float = 0.2         # the drop's size, for hitting the miner
-const MAT_STRIDE: int = 13
+const MAT_STRIDE: int = 15
 # Offsets into a material record.
 const M_GRIP: int = 0
 const M_SLIP: int = 1
@@ -67,6 +73,12 @@ const M_KICK: int = 9
 const M_BOUNCE: int = 10
 const M_BITE: int = 11
 const M_THROW: int = 12   # seconds of no steering after a ricochet off it (Endless Rain flowstone ribs)
+const M_LAMP: int = 13    # clouded crystal: solid only while light falls on it (Singing Crystals, D-065)
+const M_NOTE: int = 14    # humming crystal: seconds it holds after the pick strikes it (Singing Crystals, D-065)
+const BEAM_STRIDE: int = 4
+const PRISM_STRIDE: int = 6
+const BEAM_MAX: float = 40.0          # m: no beam reaches further than this, whatever it says
+const BEAM_PIECES: int = 8            # a beam turns at most this many times
 const MATERIALS_PATH := "res://data/materials.json"
 
 static var _table := PackedFloat64Array()
@@ -87,6 +99,12 @@ var drifts := PackedFloat64Array()    # spore clouds (see the header)
 var sways := PackedFloat64Array()     # rings that sway on their own (see the header)
 var hook_sway := PackedInt32Array()   # per hook: its sway, or -1
 var drips := PackedFloat64Array()     # heavy drops on stalactites (see the header)
+var beams := PackedFloat64Array()     # shafts of light (see the header)
+var prisms := PackedFloat64Array()    # crystals that turn a beam (see the header)
+var prism_dirs := PackedInt32Array()  # every prism's directions, in aim units, one after another
+var crystal_of := PackedByteArray()   # per box: 0 rock, 1 clouded crystal (lamp), 2 humming crystal (note)
+var crystal_boxes := PackedInt32Array()   # the boxes of crystal, ascending
+var hook_shatter := PackedByteArray() # per hook: 1 for a crystal ring that breaks after one swing (D-065)
 var movers_step: int = 0              # the step the movers were last placed for
 var box_mat := PackedInt32Array()
 var off := PackedByteArray()
@@ -98,6 +116,7 @@ var _bands: Array[PackedInt32Array] = []
 var _band_base: int = 0
 var _all := PackedInt32Array()
 var _joined := {}                     # (first band, last band) -> the boxes in them, sorted
+var _crystal_joined := {}             # the same, crystal boxes only
 var _indexed := false
 
 
@@ -119,6 +138,8 @@ static func materials() -> PackedFloat64Array:
 				float(m.get("bounce", 0.0)),
 				1.0 if m.get("bite", false) else 0.0,
 				float(m.get("throw", 0.0)),
+				1.0 if m.get("lamp", false) else 0.0,
+				float(m.get("note", 0.0)),
 			]))
 	return _table
 
@@ -152,6 +173,10 @@ func add_box(x0: float, y0: float, x1: float, y1: float, material: int = 0) -> v
 	box_mat.append(material)
 	off.append(0)
 	mover_of.append(-1)
+	var kind := 1 if mat(box_count() - 1, M_LAMP) > 0.0 else (2 if mat(box_count() - 1, M_NOTE) > 0.0 else 0)
+	crystal_of.append(kind)
+	if kind != 0:
+		crystal_boxes.append(box_count() - 1)
 
 
 func add_ramp(x0: float, y0: float, x1: float, y1: float, material: int = 0) -> void:
@@ -170,6 +195,7 @@ func add_vein(x: float, y: float, radius: float, hits: int, value: int) -> void:
 func add_hook(x: float, y: float, radius: float, chain: float) -> void:
 	hooks.append_array(PackedFloat64Array([x, y, radius, chain]))
 	hook_sway.append(-1)
+	hook_shatter.append(0)
 
 
 ## The hook format of world chunks: {"at", "r", "chain", "kind", "sway"}.
@@ -177,6 +203,8 @@ func add_hook(x: float, y: float, radius: float, chain: float) -> void:
 ## makes it a ring that sways on its own; "at" is where it hangs at rest.
 func add_hook_entry(h: Dictionary) -> void:
 	add_hook(float(h["at"][0]), float(h["at"][1]), float(h.get("r", 0.4)), float(h.get("chain", 1.5)))
+	if str(h.get("kind", "ring")) == "shatter":
+		hook_shatter[hook_count() - 1] = 1
 	if h.has("sway"):
 		var sw: Dictionary = h["sway"]
 		var pivot: Array = sw["pivot"]
@@ -308,6 +336,171 @@ func drip_y(i: int, step: int) -> float:
 	if below < 0.0:
 		return INF
 	return maxf(drips[o + 1] - below, drips[o + 2])
+
+
+## A shaft of light entering at (x, y), going `dir` (aim units), at most `length` m (D-065).
+func add_beam(x: float, y: float, dir: int, length: float) -> void:
+	beams.append_array(PackedFloat64Array([x, y, dir & (Sim.AIM_UNITS - 1), minf(length, BEAM_MAX)]))
+
+
+## The beam format of world chunks: {"at": [x, y], "dir": aim units, "len": m}.
+func add_beam_entry(v: Dictionary) -> void:
+	add_beam(float(v["at"][0]), float(v["at"][1]), int(v["dir"]), float(v.get("len", BEAM_MAX)))
+
+
+func beam_count() -> int:
+	return beams.size() / BEAM_STRIDE
+
+
+## A prism at (x, y) that sends a beam reaching it on in one of `dirs` (aim
+## units), starting with dirs[start]; each strike of the pick turns it to the next.
+func add_prism(x: float, y: float, radius: float, dirs: PackedInt32Array, start: int = 0) -> void:
+	assert(dirs.size() >= 2 and radius > 0.0, "a prism needs a size and two ways to turn")
+	prisms.append_array(PackedFloat64Array([x, y, radius, prism_dirs.size(), dirs.size(), posmod(start, dirs.size())]))
+	for d in dirs:
+		prism_dirs.append(d & (Sim.AIM_UNITS - 1))
+
+
+## The prism format of world chunks: {"at": [x, y], "r": m, "dirs": [aim units...], "k": first}.
+func add_prism_entry(v: Dictionary) -> void:
+	var dirs := PackedInt32Array()
+	for d: Variant in v["dirs"]:
+		dirs.append(int(d))
+	add_prism(float(v["at"][0]), float(v["at"][1]), float(v.get("r", 0.35)), dirs, int(v.get("k", 0)))
+
+
+func prism_count() -> int:
+	return prisms.size() / PRISM_STRIDE
+
+
+## The direction prism p sends light while turned to its k-th way.
+func prism_dir(p: int, k: int) -> int:
+	var o := p * PRISM_STRIDE
+	return prism_dirs[int(prisms[o + 3]) + posmod(k, int(prisms[o + 4]))]
+
+
+## Where the light goes this step: every beam from where it enters, straight
+## on until rock stops it or a prism turns it (crystal lets it through). The
+## pieces are appended to `out` as x0, y0, x1, y1. `turned`: per prism, the
+## way it is turned. Arithmetic only, read from the state: no randomness.
+func trace_beams(turned: PackedInt32Array, out: PackedFloat64Array, at_y := 0.0, span := INF) -> PackedFloat64Array:
+	out.resize(0)
+	for k in beam_count():
+		var o := k * BEAM_STRIDE
+		if absf(beams[o + 1] - at_y) > span:
+			continue   # only light that can reach where the miner is
+		var ax := beams[o]
+		var ay := beams[o + 1]
+		var dir := int(beams[o + 2])
+		var left := beams[o + 3]
+		var came := -1
+		var seen := PackedInt32Array()
+		for _piece in BEAM_PIECES:
+			var dx := AimTable.cos_of(dir)
+			var dy := AimTable.sin_of(dir)
+			var reach := _rock_along(ax, ay, dx, dy, left)
+			var hit_prism := -1
+			for p in prism_count():
+				if p == came or seen.has(p):
+					continue
+				var q := p * PRISM_STRIDE
+				var rx := prisms[q] - ax
+				var ry := prisms[q + 1] - ay
+				var along := rx * dx + ry * dy
+				var across := absf(rx * dy - ry * dx)
+				if along > 0.01 and along < reach and across <= prisms[q + 2]:
+					reach = along
+					hit_prism = p
+			out.append_array(PackedFloat64Array([ax, ay, ax + dx * reach, ay + dy * reach]))
+			if hit_prism < 0:
+				break
+			left -= reach
+			ax = prisms[hit_prism * PRISM_STRIDE]
+			ay = prisms[hit_prism * PRISM_STRIDE + 1]
+			dir = prism_dir(hit_prism, turned[hit_prism] if hit_prism < turned.size() else 0)
+			came = hit_prism
+			seen.append(hit_prism)
+			if left <= 0.01:
+				break
+	return out
+
+
+## How far a ray from (ax, ay) along the unit (dx, dy) goes before fixed rock
+## stops it, at most `length`. Crystal and moving columns let light through.
+func _rock_along(ax: float, ay: float, dx: float, dy: float, length: float) -> float:
+	var best := length
+	var lo := minf(ay, ay + dy * length) - 0.5
+	var hi := maxf(ay, ay + dy * length) + 0.5
+	for b in near(lo, hi):
+		if off[b] != 0 or crystal_of[b] != 0 or mover_of[b] >= 0:
+			continue
+		var i := b << 2
+		var t := ray_box(ax, ay, dx * best, dy * best, boxes[i], boxes[i + 1], boxes[i + 2], boxes[i + 3])
+		if t <= 1.0:
+			best *= t
+	return best
+
+
+## Where the segment from (ax, ay) to (ax + dx, ay + dy) first meets the box,
+## 0 to 1, or 2.0 if it does not (a start inside the box counts as 0).
+static func ray_box(ax: float, ay: float, dx: float, dy: float, x0: float, y0: float, x1: float, y1: float) -> float:
+	var t0 := 0.0
+	var t1 := 1.0
+	if dx == 0.0:
+		if ax <= x0 or ax >= x1:
+			return 2.0
+	else:
+		var ta := (x0 - ax) / dx
+		var tb := (x1 - ax) / dx
+		t0 = maxf(t0, minf(ta, tb))
+		t1 = minf(t1, maxf(ta, tb))
+	if dy == 0.0:
+		if ay <= y0 or ay >= y1:
+			return 2.0
+	else:
+		var tc := (y0 - ay) / dy
+		var td := (y1 - ay) / dy
+		t0 = maxf(t0, minf(tc, td))
+		t1 = minf(t1, maxf(tc, td))
+	return t0 if t0 <= t1 else 2.0
+
+
+## True when the triangle (ax, ay), (bx, by), (cx, cy) overlaps the box: the
+## lamp's light (D-065). Separating axes: the box's two and the triangle's three.
+static func tri_hits_box(ax: float, ay: float, bx: float, by: float, cx: float, cy: float,
+		x0: float, y0: float, x1: float, y1: float) -> bool:
+	if maxf(ax, maxf(bx, cx)) <= x0 or minf(ax, minf(bx, cx)) >= x1:
+		return false
+	if maxf(ay, maxf(by, cy)) <= y0 or minf(ay, minf(by, cy)) >= y1:
+		return false
+	var px := PackedFloat64Array([ax, ay, bx, by, cx, cy])
+	for e in 3:
+		var ex := px[(e * 2 + 2) % 6] - px[e * 2]
+		var ey := px[(e * 2 + 3) % 6] - px[e * 2 + 1]
+		var nx := -ey
+		var ny := ex
+		var tri_lo := INF
+		var tri_hi := -INF
+		for v in 3:
+			var d := px[v * 2] * nx + px[v * 2 + 1] * ny
+			tri_lo = minf(tri_lo, d)
+			tri_hi = maxf(tri_hi, d)
+		var box_lo := INF
+		var box_hi := -INF
+		for corner in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
+			var d := (x1 if corner.x == 1 else x0) * nx + (y1 if corner.y == 1 else y0) * ny
+			box_lo = minf(box_lo, d)
+			box_hi = maxf(box_hi, d)
+		if tri_hi <= box_lo or box_hi <= tri_lo:
+			return false
+	return true
+
+
+## True when the segment (ax, ay) - (bx, by), thickened by `half` each side,
+## overlaps the box: a beam's light (D-065).
+static func beam_hits_box(ax: float, ay: float, bx: float, by: float, half: float,
+		x0: float, y0: float, x1: float, y1: float) -> bool:
+	return ray_box(ax, ay, bx - ax, by - ay, x0 - half, y0 - half, x1 + half, y1 + half) <= 1.0
 
 
 func add_vent(x0: float, x1: float, y0: float, y1: float, lift: float, cap: float, period: int = 0, on: int = 0, phase: int = 0) -> void:
@@ -459,6 +652,7 @@ func vein_count() -> int:
 func _build_index() -> void:
 	_bands.clear()
 	_joined.clear()
+	_crystal_joined.clear()
 	_all.resize(box_count())
 	for b in box_count():
 		_all[b] = b
@@ -519,6 +713,27 @@ func near(y_lo: float, y_hi: float) -> PackedInt32Array:
 			prev = b
 	_joined[key] = unique
 	return unique
+
+
+## The crystal boxes among near(y_lo, y_hi), ascending (kept: asked every step).
+func crystals_near(y_lo: float, y_hi: float) -> PackedInt32Array:
+	if crystal_boxes.is_empty():
+		return crystal_boxes
+	if not _indexed:
+		_build_index()
+	if _bands.is_empty():
+		return PackedInt32Array()
+	var first := clampi(int(floor(y_lo / BAND)) - _band_base, 0, _bands.size() - 1)
+	var last := clampi(int(floor(y_hi / BAND)) - _band_base, 0, _bands.size() - 1)
+	var key := first * 65536 + last
+	if _crystal_joined.has(key):
+		return _crystal_joined[key]
+	var found := PackedInt32Array()
+	for b in near(y_lo, y_hi):
+		if crystal_of[b] != 0:
+			found.append(b)
+	_crystal_joined[key] = found
+	return found
 
 
 func _candidates(near_list: PackedInt32Array) -> PackedInt32Array:
@@ -615,4 +830,8 @@ static func from_dict(data: Dictionary) -> SimWorld:
 		world.add_mover_entry(m)
 	for d: Dictionary in data.get("drips", []):
 		world.add_drip_entry(d)
+	for v: Dictionary in data.get("beams", []):
+		world.add_beam_entry(v)
+	for v: Dictionary in data.get("prisms", []):
+		world.add_prism_entry(v)
 	return world

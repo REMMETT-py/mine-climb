@@ -26,6 +26,7 @@ import colonnade  # noqa: E402
 import mossbed  # noqa: E402
 import fungal  # noqa: E402
 import drip  # noqa: E402
+import crystal  # noqa: E402
 
 OUT = ROOT / "game" / "data" / "world"
 COMMANDS = ROOT / "tools" / "dev" / "world.commands.json"
@@ -472,7 +473,7 @@ class World:
 # chain or a rope: those mean "grab me". Drawn behind the miner in the back
 # wall's colours (game/src/art/support_view.gd).
 SUPPORT_STYLE = {"crumble_ash": "timber", "ash": "timber", "moss": "root", "column": "stone",
-                 "column_tilt": "stone", "obsidian": "glass"}
+                 "column_tilt": "stone", "obsidian": "glass", "lamp_crystal": "glass", "note_crystal": "glass"}
 
 
 def _noise(x, y, k) -> float:
@@ -906,6 +907,7 @@ def build_all(world: World) -> float:
     keep += mossbed.build(world, t)
     keep += fungal.build(world, t)
     keep += drip.build(world, t)
+    keep += crystal.build(world, t)
     t.finish(keep=keep)
     world.width = t.x
     return max(c.get("top", c["f"]) for c in t.cols) + 24.0
