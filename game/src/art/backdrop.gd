@@ -50,11 +50,19 @@ func build(look: Look, x_range: Vector2) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1101
 	var pillars := _layer(far, 0.12)
-	_pillars(pillars, 0.12, rng, _dim(look.layers[0]), 380.0, Vector2(140.0, 360.0))
+	var colonnade := look.particles == "dust"
+	if colonnade:
+		_colonnade(pillars, 0.12, rng, _dim(look.layers[0]), Vector2(70.0, 130.0), 0.35)
+	else:
+		_pillars(pillars, 0.12, rng, _dim(look.layers[0]), 380.0, Vector2(140.0, 360.0))
 	_veil(far, 1.0)
 	var columns := _layer(far, 0.25)
-	_pillars(columns, 0.25, rng, _dim(look.layers[1]), 560.0, Vector2(180.0, 420.0))
-	_shafts(columns, 0.25, rng)
+	if colonnade:
+		_colonnade(columns, 0.25, rng, _dim(look.layers[1]), Vector2(110.0, 190.0), 0.6)
+		_great_shaft(columns, 0.25)
+	else:
+		_pillars(columns, 0.25, rng, _dim(look.layers[1]), 560.0, Vector2(180.0, 420.0))
+		_shafts(columns, 0.25, rng)
 	_veil(far, 0.8)
 	var strata := _layer(far, 0.42)
 	_strata(strata, 0.42, rng)
@@ -115,7 +123,7 @@ func follow(camera_px: Vector2, local_px: Vector2, zoom: float, delta: float) ->
 		var wrapped := fposmod(camera_px.y * scroll, TILE)
 		layer.position = VIEW * 0.5 - Vector2((camera_px.x - _x_min) * scroll, wrapped) * s
 	if _embers != null:
-		var below := VIEW.y * (-0.6 if _look.particles == "ash" else 0.6)
+		var below := VIEW.y * (-0.6 if _look.particles == "ash" else (0.0 if _look.particles == "dust" else 0.6))
 		_embers.position = local_px + Vector2(0.0, below)
 
 
@@ -194,6 +202,65 @@ func _pillars(parent: Node, scroll: float, rng: RandomNumberGenerator, color: Co
 		outline.append_array(back)
 		_poly(parent, outline, Color(color.r + tone, color.g + tone, color.b + tone))
 		x += w + rng.randf_range(spacing * 0.6, spacing * 1.4)
+
+
+## The Basalt Colonnades: ranks of hexagonal columns standing shoulder to
+## shoulder, each with a lit middle face and a dark side face, cross joints,
+## and here and there a broken top. `fill`: share of the width that is columns.
+func _colonnade(parent: Node, scroll: float, rng: RandomNumberGenerator, color: Color, widths: Vector2, fill: float) -> void:
+	var span := _span(scroll)
+	var x := span.x
+	var lit := Color(color.lightened(0.18), 1.0)
+	var dark := Color(color.darkened(0.35), 1.0)
+	while x < span.y:
+		if rng.randf() > fill:
+			x += rng.randf_range(widths.x * 1.5, widths.y * 4.0)   # an open bay in the hall
+			continue
+		var group := rng.randi_range(3, 9)
+		var base_break := rng.randf_range(0.0, TILE)
+		for g in group:
+			var w := rng.randf_range(widths.x, widths.y)
+			var tone := rng.randf_range(-0.015, 0.015)
+			var body := Color(color.r + tone, color.g + tone, color.b + tone)
+			# Each column is broken once per tile: a gap, then it carries on (stepped tops).
+			var gap_at := fposmod(base_break + g * rng.randf_range(40.0, 140.0), TILE)
+			var gap := rng.randf_range(120.0, 420.0)
+			for part in [[gap_at + gap, gap_at + TILE]]:
+				var y0: float = part[0]
+				var y1: float = part[1]
+				_poly(parent, PackedVector2Array([Vector2(x, y0), Vector2(x + w, y0), Vector2(x + w, y1), Vector2(x, y1)]), body)
+				var face := PackedVector2Array([Vector2(x + w * 0.25, y0 + 6.0), Vector2(x + w * 0.72, y0 + 6.0), Vector2(x + w * 0.72, y1), Vector2(x + w * 0.25, y1)])
+				_poly(parent, face, Color(lit, 0.16))
+				_poly(parent, PackedVector2Array([Vector2(x + w * 0.72, y0 + 6.0), Vector2(x + w, y0 + 6.0), Vector2(x + w, y1), Vector2(x + w * 0.72, y1)]), Color(dark, 0.4))
+				# The broken top: a flat hexagon face seen a little from above.
+				_poly(parent, PackedVector2Array([Vector2(x, y0 + 4.0), Vector2(x + w * 0.2, y0 - 7.0), Vector2(x + w * 0.8, y0 - 7.0), Vector2(x + w, y0 + 4.0), Vector2(x + w * 0.8, y0 + 12.0), Vector2(x + w * 0.2, y0 + 12.0)]), Color(lit, 0.55))
+				var jy := y0 + rng.randf_range(80.0, 200.0)
+				while jy < y1 - 40.0:
+					_poly(parent, PackedVector2Array([Vector2(x, jy), Vector2(x + w, jy + rng.randf_range(-5.0, 5.0)), Vector2(x + w, jy + 4.0), Vector2(x, jy + 4.0)]), Color(dark, 0.5))
+					jy += rng.randf_range(120.0, 260.0)
+			x += w + rng.randf_range(1.0, 5.0)
+		x += rng.randf_range(widths.y * 0.5, widths.y * 2.5)
+
+
+## The one far shaft of light that crosses the great hall from above.
+func _great_shaft(parent: Node, scroll: float) -> void:
+	if _look.shaft_strength <= 0.0:
+		return
+	var span := _span(scroll)
+	var x := span.x + (span.y - span.x) * 0.37
+	for copy in 3:
+		var y0 := (copy - 1) * TILE
+		var beam := Polygon2D.new()
+		beam.polygon = PackedVector2Array([
+			Vector2(x - 120.0, y0), Vector2(x + 120.0, y0),
+			Vector2(x - 380.0, y0 + TILE), Vector2(x - 900.0, y0 + TILE),
+		])
+		var strong := Color(_look.shaft, _look.shaft_strength * 1.6)
+		var clear := Color(_look.shaft, _look.shaft_strength * 0.2)
+		beam.vertex_colors = PackedColorArray([strong, strong, clear, clear])
+		beam.material = _additive
+		parent.add_child(beam)
+		_breath.append(beam)
 
 
 ## Light from the lava far below, rising in soft fans.
@@ -309,7 +376,39 @@ func _build_embers() -> void:
 	_embers.color_ramp = _fade_in_out()
 	_embers.material = _flat
 	_embers.z_index = -1
-	if _look.particles == "ash":
+	if _look.particles == "dust":
+		# The Colonnades: fine dust hanging in the lamp light, barely moving,
+		# and now and then a single drop of water falling from far above.
+		_embers.amount = 90
+		_embers.direction = Vector2(1.0, -0.15)
+		_embers.spread = 40.0
+		_embers.initial_velocity_min = 4.0
+		_embers.initial_velocity_max = 14.0
+		_embers.scale_amount_min = 1.5
+		_embers.scale_amount_max = 3.0
+		_embers.color = Color(_look.ember, 0.55)
+		_embers.lifetime = 20.0
+		_embers.preprocess = 20.0
+		_embers.emission_rect_extents = Vector2(VIEW.x * 0.8, VIEW.y * 0.7)
+		var drops := CPUParticles2D.new()
+		drops.amount = 3
+		drops.lifetime = 2.2
+		drops.preprocess = 2.2
+		drops.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+		drops.emission_rect_extents = Vector2(VIEW.x * 0.6, 4.0)
+		drops.position = Vector2(0.0, -VIEW.y * 1.3)
+		drops.direction = Vector2.DOWN
+		drops.spread = 0.0
+		drops.gravity = Vector2(0.0, 900.0)
+		drops.initial_velocity_min = 200.0
+		drops.initial_velocity_max = 260.0
+		drops.scale_amount_min = 1.6
+		drops.scale_amount_max = 2.2
+		drops.color = Color(_look.shaft, 0.5)
+		drops.material = _flat
+		drops.z_index = -1
+		_embers.add_child(drops)
+	elif _look.particles == "ash":
 		# Ashfall: slow soft flakes drifting down, swaying. Purely visual.
 		_embers.amount = 220
 		_embers.direction = Vector2(0.15, 1.0)

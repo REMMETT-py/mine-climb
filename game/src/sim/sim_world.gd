@@ -14,6 +14,12 @@ extends RefCounted
 ##          cap (the fastest the lift alone can carry you up, m/s), and the
 ##          breath: period, on and phase in steps (period 0 = always on).
 ##          The breath is read from the step count only: no randomness.
+##   movers: columns that rise and sink on a fixed schedule (D-053), 7 numbers
+##          each: the box, how far it rises (m), period, phase and hold (steps),
+##          and the box's lowest y0 and y1. The schedule: wait at the bottom for
+##          `hold` steps, rise, wait at the top for `hold`, sink. Rising and
+##          sinking ease in and out with a smoothstep: plain arithmetic, read
+##          from the step count only, so replays are exact.
 ##   box_mat: each box's material, an index into the material table (D-034).
 ##   off: per box, 1 while it has crumbled away. The simulation that owns the
 ##        crumble timers writes this before every step; every query skips it.
@@ -22,6 +28,7 @@ const EPS: float = 1e-9
 const VEIN_STRIDE: int = 5
 const HOOK_STRIDE: int = 4
 const VENT_STRIDE: int = 9
+const MOVER_STRIDE: int = 7
 const MAT_STRIDE: int = 9
 # Offsets into a material record.
 const M_GRIP: int = 0
@@ -46,6 +53,9 @@ var ramp_mat := PackedInt32Array()     # per ramp: material index (glass slopes 
 var veins := PackedFloat64Array()
 var hooks := PackedFloat64Array()
 var vents := PackedFloat64Array()
+var movers := PackedFloat64Array()
+var mover_of := PackedInt32Array()    # per box: its mover, or -1
+var movers_step: int = 0              # the step the movers were last placed for
 var box_mat := PackedInt32Array()
 var off := PackedByteArray()
 var last_box: int = -1               # the box segment_hits_box struck first, or -1
@@ -104,6 +114,7 @@ func add_box(x0: float, y0: float, x1: float, y1: float, material: int = 0) -> v
 	boxes.append_array(PackedFloat64Array([x0, y0, x1, y1]))
 	box_mat.append(material)
 	off.append(0)
+	mover_of.append(-1)
 
 
 func add_ramp(x0: float, y0: float, x1: float, y1: float, material: int = 0) -> void:
@@ -128,6 +139,50 @@ func add_vent(x0: float, x1: float, y0: float, y1: float, lift: float, cap: floa
 	vents.append_array(PackedFloat64Array([x0, x1, y0, y1, lift, cap, period, on, phase]))
 
 
+## Makes box b a column that rises `rise` metres above where it was built and
+## sinks back, on a schedule of steps (see the header).
+func add_mover(b: int, rise: float, period: int, phase: int, hold: int) -> void:
+	assert(rise > 0.0 and period > 2 * hold + 2, "a mover needs room to move")
+	_indexed = false
+	mover_of[b] = mover_count()
+	movers.append_array(PackedFloat64Array([b, rise, period, phase, hold, boxes[b * 4 + 1], boxes[b * 4 + 3]]))
+
+
+func mover_count() -> int:
+	return movers.size() / MOVER_STRIDE
+
+
+## How high mover m is above its lowest at this step: 0 to its rise.
+func mover_lift(m: int, step: int) -> float:
+	var o := m * MOVER_STRIDE
+	var period := int(movers[o + 2])
+	var hold := int(movers[o + 4])
+	var at := (step + int(movers[o + 3])) % period
+	var travel := (period - 2 * hold) / 2
+	var t := 0.0
+	if at < hold:
+		t = 0.0
+	elif at < hold + travel:
+		t = float(at - hold) / float(travel)
+	elif at < 2 * hold + travel:
+		t = 1.0
+	else:
+		t = maxf(1.0 - float(at - 2 * hold - travel) / float(period - 2 * hold - travel), 0.0)
+	return movers[o + 1] * t * t * (3.0 - 2.0 * t)
+
+
+## Puts every moving column where it is at this step. The simulation calls
+## this before each step; anything else reading box positions sees that step.
+func place_movers(step: int) -> void:
+	movers_step = step
+	for m in mover_count():
+		var o := m * MOVER_STRIDE
+		var i := int(movers[o]) << 2
+		var lift := mover_lift(m, step)
+		boxes[i + 1] = movers[o + 5] + lift
+		boxes[i + 3] = movers[o + 6] + lift
+
+
 func vent_count() -> int:
 	return vents.size() / VENT_STRIDE
 
@@ -138,6 +193,14 @@ func vent_on(i: int, step: int) -> bool:
 	if period <= 0:
 		return true
 	return (step + int(vents[i * VENT_STRIDE + 8])) % period < int(vents[i * VENT_STRIDE + 7])
+
+
+## The mover dictionary format used by world chunks (docs/DATA-FORMATS.md):
+## {"box": [x0, y0, x1, y1, material], "rise", "period", "phase", "hold"}.
+func add_mover_entry(m: Dictionary) -> void:
+	var b: Array = m["box"]
+	add_box(float(b[0]), float(b[1]), float(b[2]), float(b[3]), material_index(str(b[4])) if b.size() > 4 else 0)
+	add_mover(box_count() - 1, float(m["rise"]), int(m["period"]), int(m.get("phase", 0)), int(m.get("hold", 0)))
 
 
 ## The vent dictionary format used by world chunks (docs/DATA-FORMATS.md).
@@ -167,19 +230,28 @@ func _build_index() -> void:
 	var lo := INF
 	var hi := -INF
 	for b in box_count():
-		lo = minf(lo, boxes[b * 4 + 1])
-		hi = maxf(hi, boxes[b * 4 + 3])
+		lo = minf(lo, _span_lo(b))
+		hi = maxf(hi, _span_hi(b))
 	_band_base = int(floor(lo / BAND))
 	var count := int(floor(hi / BAND)) - _band_base + 1
 	_bands.resize(count)
 	for k in count:
 		_bands[k] = PackedInt32Array()
 	for b in box_count():
-		var first := int(floor(boxes[b * 4 + 1] / BAND)) - _band_base
-		var last := int(floor(boxes[b * 4 + 3] / BAND)) - _band_base
+		var first := int(floor(_span_lo(b) / BAND)) - _band_base
+		var last := int(floor(_span_hi(b) / BAND)) - _band_base
 		for k in range(first, last + 1):
 			_bands[k].append(b)
 	_indexed = true
+
+
+## The lowest and highest a box ever reaches (a moving column: its whole travel).
+func _span_lo(b: int) -> float:
+	return boxes[b * 4 + 1] if mover_of[b] < 0 else movers[mover_of[b] * MOVER_STRIDE + 5]
+
+
+func _span_hi(b: int) -> float:
+	return boxes[b * 4 + 3] if mover_of[b] < 0 else movers[mover_of[b] * MOVER_STRIDE + 6] + movers[mover_of[b] * MOVER_STRIDE + 1]
 
 
 ## Every box that reaches into the height range [y_lo, y_hi], each once, in
@@ -294,4 +366,6 @@ static func from_dict(data: Dictionary) -> SimWorld:
 		world.add_vein(float(v["at"][0]), float(v["at"][1]), float(v.get("r", 0.35)), int(v.get("hits", 2)), int(v.get("value", 1)))
 	for v: Dictionary in data.get("vents", []):
 		world.add_vent_entry(v)
+	for m: Dictionary in data.get("movers", []):
+		world.add_mover_entry(m)
 	return world

@@ -44,6 +44,31 @@ func set_box_alpha(i: int, alpha: float) -> void:
 		_holders[i].modulate.a = alpha
 
 
+## Moves a rising and sinking column to its drawn height (render only): dy in
+## pixels from where it was built, y down.
+func move_box(i: int, dy: float) -> void:
+	if _holders.has(i):
+		_holders[i].position.y = dy
+		_mask_holders[i].position.y = dy
+
+
+## Rising and sinking columns stand apart from the fixed rock: both their
+## edges catch the light down to below the floor they rise from.
+func outline_moving(rim: Color) -> void:
+	for i: int in _holders:
+		var rect: Rect2 = _rects[i]
+		var reach := minf(rect.size.y, Units.m(4.0))
+		for side in [rect.position.x + 1.5, rect.end.x - 1.5]:
+			var edge := Line2D.new()
+			edge.points = PackedVector2Array([Vector2(side, rect.position.y + 2.0), Vector2(side, rect.position.y + reach)])
+			edge.width = 3.0
+			var g := Gradient.new()
+			g.set_color(0, Color(rim, 0.75))
+			g.set_color(1, Color(rim, 0.0))
+			edge.gradient = g
+			_holders[i].add_child(edge)
+
+
 ## Shakes a ledge that is about to give way (render only).
 func shake_box(i: int, amount: float) -> void:
 	if _holders.has(i):
@@ -114,6 +139,9 @@ func build(world: SimWorld, look: Look, box_list := PackedInt32Array(), ramp_lis
 			_crust(_rects[i], i)
 		elif kind == "obsidian":
 			_glass(_rects[i], i)
+		elif kind == "column":
+			_solid(_corners(_rects[i]))
+			_column(_rects[i], i)
 		else:
 			_solid(_corners(_rects[i]))
 		_holder = null
@@ -270,6 +298,49 @@ func _glass(rect: Rect2, index: int) -> void:
 	under.polygon = PackedVector2Array([Vector2(rect.position.x, rect.end.y - 3.0), Vector2(rect.end.x, rect.end.y - 3.0), rect.end, Vector2(rect.position.x, rect.end.y)])
 	under.color = Color(0.0, 0.0, 0.0, 0.5)
 	_put(under)
+
+
+## Columnar basalt (Biome 3): a hexagonal column seen from the side shows
+## three faces, the middle one lit by the lamp, the side ones turning away,
+## with a cross joint every metre or two. Everything stays inside the box.
+func _column(rect: Rect2, index: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 733 + index * 6007
+	var x0 := rect.position.x
+	var x1 := rect.end.x
+	var w := rect.size.x
+	var a := x0 + w * 0.24
+	var b := x1 - w * 0.24
+	var top := rect.position.y + 6.0
+	var low := rect.end.y
+	var face := Polygon2D.new()
+	face.polygon = PackedVector2Array([Vector2(a, top), Vector2(b, top), Vector2(b, low), Vector2(a, low)])
+	face.color = Color(_look.rim, 0.07)
+	_put(face)
+	var side := Polygon2D.new()
+	side.polygon = PackedVector2Array([Vector2(b, top), Vector2(x1, top), Vector2(x1, low), Vector2(b, low)])
+	side.color = Color(0.0, 0.0, 0.0, 0.22)
+	_put(side)
+	for fx in [a, b]:
+		var crease := Line2D.new()
+		crease.points = PackedVector2Array([Vector2(fx, top), Vector2(fx, low)])
+		crease.width = 2.0
+		crease.default_color = Color(0.0, 0.0, 0.0, 0.32)
+		_put(crease)
+	var y := top + rng.randf_range(70.0, 150.0)
+	while y < low - 20.0:
+		var joint := Line2D.new()
+		var tilt := rng.randf_range(-6.0, 6.0)
+		joint.points = PackedVector2Array([Vector2(x0 + 2.0, y - tilt), Vector2(a, y), Vector2(b, y + tilt * 0.5), Vector2(x1 - 2.0, y + tilt)])
+		joint.width = 2.0
+		joint.default_color = Color(0.0, 0.0, 0.0, 0.28)
+		_put(joint)
+		var lit := Line2D.new()
+		lit.points = PackedVector2Array([Vector2(a, y + 2.0), Vector2(b, y + 2.0 + tilt * 0.5)])
+		lit.width = 1.5
+		lit.default_color = Color(_look.rim, 0.12)
+		_put(lit)
+		y += rng.randf_range(90.0, 190.0)
 
 
 ## The edge of black glass catches light as one crisp, cool line.

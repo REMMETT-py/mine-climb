@@ -133,5 +133,14 @@
   "B02_SIGN_VENT": "Maintiens [{jump}] dans l'air chaud",
   "B02_SIGN_BREATH": "Attends l'air chaud",
   "B02_SIGN_MIRROR": "Glisse, puis saute",
-  "B02_SIGN_LAST": "Dernière terrasse"
+  "B02_SIGN_LAST": "Dernière terrasse",
+  "B03_SIGN_HEX": "Atterris sur les sommets",
+  "B03_SIGN_STAIR": "Saut, saut, petit saut",
+  "B03_SIGN_MOVE": "Monte dessus et attends",
+  "B03_SIGN_WAVE": "Reste en haut de la vague",
+  "B03_SIGN_SLIDE": "Glisse, puis monte les marches",
+  "B03_SIGN_HALL": "La colonnade",
+  "B03_SIGN_RING": "Vise l'anneau, tiens [{pick}]",
+  "B03_SIGN_LETGO": "Lâche [{pick}] pour t'envoler",
+  "B03_SIGN_LAUNCH": "Lâche en avant"
 }

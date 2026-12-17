@@ -10,6 +10,7 @@ extends SceneTree
 ##   more conditions: "near" [x, y, d] (shoulder within d of the point) | "rope<=" v | "vx<=" v | "vx>=" v | "vy<=" v
 ##     | "vent_on" i / "vent_off" i (vent number i will be breathing out / not, on the next step)
 ##     | "land" y (touch down, and it must be at height y: a wrong landing fails the run at once)
+##     | "top>=" [x, y] / "top<=" [x, y] (the moving column over x will have its top at or above / below y, on the next step)
 ##   keys: letters from L R U D J S (left, right, up, down, jump, swing)
 ##   condition: "steps" n | "x>=" v | "x<=" v | "y>=" v | "landed" | "mode" name
 
@@ -87,6 +88,8 @@ func _init() -> void:
 				"mode": done = PlayerSim.Mode.keys()[sim.mode] == str(value)
 				"vent_on": done = sim.world.vent_on(int(value), sim.step_count + 1)
 				"vent_off": done = not sim.world.vent_on(int(value), sim.step_count + 1)
+				"top>=": done = _mover_top(sim.world, float(value[0]), sim.step_count + 1) >= float(value[1])
+				"top<=": done = _mover_top(sim.world, float(value[0]), sim.step_count + 1) <= float(value[1])
 			if done:
 				break
 			if count > int(spec.get("limit", 1500)):
@@ -117,3 +120,13 @@ func _init() -> void:
 		file.close()
 		print("wrote ", args[1])
 	quit(0 if (ok and reached) else 1)
+
+
+## The top of the moving column that spans x, at this step (-INF if none).
+static func _mover_top(world: SimWorld, x: float, step: int) -> float:
+	for m in world.mover_count():
+		var o := m * SimWorld.MOVER_STRIDE
+		var i := int(world.movers[o]) << 2
+		if x >= world.boxes[i] and x <= world.boxes[i + 2]:
+			return world.movers[o + 6] + world.mover_lift(m, step)
+	return -INF

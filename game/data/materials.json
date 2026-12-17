@@ -10,7 +10,9 @@
     "metal",
     "crumble_ash",
     "rubble",
-    "obsidian"
+    "obsidian",
+    "column",
+    "column_tilt"
   ],
   "materials": {
     "basalt": {
@@ -119,6 +121,30 @@
       "crumble": 0.0,
       "regrow": 0.0,
       "tint": "#1E1A2699",
+      "hits": 0
+    },
+    "column": {
+      "grip": 1.1,
+      "slip": 1.1,
+      "speed": 1.0,
+      "soft": false,
+      "hard": true,
+      "scrape": false,
+      "crumble": 0.0,
+      "regrow": 0.0,
+      "tint": "#00000000",
+      "hits": 0
+    },
+    "column_tilt": {
+      "grip": 0.6,
+      "slip": 0.35,
+      "speed": 1.0,
+      "soft": false,
+      "hard": true,
+      "scrape": false,
+      "crumble": 0.0,
+      "regrow": 0.0,
+      "tint": "#00000000",
       "hits": 0
     }
   }

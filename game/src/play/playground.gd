@@ -42,6 +42,7 @@ var _camera: Camera2D
 var _rig := CameraRig.new()
 var _dust: CPUParticles2D
 var _hooks := {}                # hook index -> HookView (loaded chunks only)
+var _grinding := false          # a moving column is grinding within earshot
 var _rope_line: Line2D
 var _hint: Node2D
 var _ghost: PlayerSim
@@ -642,7 +643,11 @@ func _process(delta: float) -> void:
 			_was_swinging = sim.swing_left > 0
 			if sim.ev_hooked and _hooks.has(sim.hook):
 				_hooks[sim.hook].on_caught()
-				Sfx.play("clink", 0.5, 0.8)
+				Sfx.play("ring_catch", 0.7)
+			if sim.ev_swing_turned:
+				Sfx.play("chain", 0.35)
+			if sim.ev_released:
+				Sfx.play("whoosh", 0.55, 1.15)
 			if sim.ev_strike == PlayerSim.STRIKE_VEIN:
 				if _veins.has(sim.ev_vein):
 					_veins[sim.ev_vein].on_struck(sim.veins_left[sim.ev_vein])
@@ -721,6 +726,7 @@ func _draw_frame(delta: float) -> void:
 		_rope_line.points = PackedVector2Array([ring, grip])
 		_update_hint()
 	_touch_stones()
+	_draw_movers(a)
 	# Struck rubble shivers for a moment (render only).
 	if _rubble_box >= 0:
 		_rubble_shake = maxf(_rubble_shake - delta, 0.0)
@@ -894,6 +900,9 @@ func _place_chunk(c: int) -> void:
 	for key: String in ["wall", "back", "rocks", "items"]:
 		(_chunks[c][key] as Node2D).position = offset
 	(_chunks[c]["rocks"] as LevelView).mask.position = offset
+	if _chunks[c].has("moving"):
+		(_chunks[c]["moving"] as LevelView).position = offset
+		(_chunks[c]["moving"] as LevelView).mask.position = offset
 
 
 func _build_chunk(c: int) -> void:
@@ -910,6 +919,22 @@ func _build_chunk(c: int) -> void:
 	for b in chunk["boxes"]:
 		if b < sim.gone.size() and sim.gone[b] != 0:
 			rocks.set_box_visible(b, false)
+	var entry := {}
+	var movers: PackedInt32Array = chunk.get("movers", PackedInt32Array())
+	if not movers.is_empty():
+		# Rising and sinking columns: drawn like the rest of the rock, moved every frame.
+		var list := PackedInt32Array()
+		var lifts := PackedFloat64Array()
+		for m in movers:
+			var b := int(world.movers[m * SimWorld.MOVER_STRIDE])
+			list.append(b)
+			lifts.append(world.boxes[b * 4 + 3] - world.movers[m * SimWorld.MOVER_STRIDE + 6])
+		var moving := LevelView.new()
+		_rock_layer.add_child(moving)
+		moving.build(world, _look, list, PackedInt32Array(), o, _rock_material, _blend)
+		moving.outline_moving((_blend.at(world.boxes[list[0] * 4 + 3]) if _blend != null else _look).rim)
+		_mask_root.add_child(moving.mask)
+		entry = {"moving": moving, "movers": movers, "lifts": lifts}
 	var items := Node2D.new()
 	_items.add_child(items)
 	var decor := DecorView.new()
@@ -928,7 +953,36 @@ func _build_chunk(c: int) -> void:
 	for i in chunk.get("props", PackedInt32Array()):
 		_build_prop(back, items, i, o)
 	_chunks[c] = {"origin": o, "wall": wall, "back": back, "rocks": rocks, "items": items}
+	_chunks[c].merge(entry)
 	_refresh_signs()
+
+
+## Rising and sinking columns, drawn between the last two steps like the miner.
+## The nearest one that is moving grinds in its socket.
+func _draw_movers(a: float) -> void:
+	var grind := 0.0
+	for c: int in _chunks:
+		var entry: Dictionary = _chunks[c]
+		if not entry.has("moving"):
+			continue
+		var moving: LevelView = entry["moving"]
+		var movers: PackedInt32Array = entry["movers"]
+		var lifts: PackedFloat64Array = entry["lifts"]
+		for k in movers.size():
+			var m := movers[k]
+			var was := world.mover_lift(m, sim.step_count - 1)
+			var now := world.mover_lift(m, sim.step_count)
+			var lift := lerpf(was, now, a)
+			var b := int(world.movers[m * SimWorld.MOVER_STRIDE])
+			moving.move_box(b, -Units.m(lift - lifts[k]))
+			var speed := absf(now - was) * Sim.HZ
+			if speed > 0.01:
+				var cx := (world.boxes[b * 4] + world.boxes[b * 4 + 2]) * 0.5
+				var gap := Vector2(cx - sim.x, world.boxes[b * 4 + 3] - sim.y).length()
+				grind = maxf(grind, clampf(speed / 1.2, 0.25, 1.0) * clampf(1.0 - gap / 14.0, 0.0, 1.0))
+	if grind > 0.0 or _grinding:
+		Sfx.loop("grind", grind * 0.55)
+		_grinding = grind > 0.0
 
 
 func _free_chunk(c: int) -> void:
@@ -947,6 +1001,9 @@ func _free_chunk(c: int) -> void:
 			(_signs[i] as Node).queue_free()
 		_signs.erase(i)
 	(_chunks[c]["rocks"] as LevelView).mask.queue_free()
+	if _chunks[c].has("moving"):
+		(_chunks[c]["moving"] as LevelView).mask.queue_free()
+		(_chunks[c]["moving"] as LevelView).queue_free()
 	for key: String in ["wall", "back", "rocks", "items"]:
 		(_chunks[c][key] as Node).queue_free()
 	_chunks.erase(c)

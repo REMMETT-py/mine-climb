@@ -133,5 +133,14 @@
   "B02_SIGN_VENT": "Hold [{jump}] in hot air",
   "B02_SIGN_BREATH": "Wait for the hot air",
   "B02_SIGN_MIRROR": "Slide, then jump",
-  "B02_SIGN_LAST": "Last terrace"
+  "B02_SIGN_LAST": "Last terrace",
+  "B03_SIGN_HEX": "Land on the tops",
+  "B03_SIGN_STAIR": "Jump, jump, hop",
+  "B03_SIGN_MOVE": "Stand on it and wait",
+  "B03_SIGN_WAVE": "Stay on the top of the wave",
+  "B03_SIGN_SLIDE": "Slide, then up the steps",
+  "B03_SIGN_HALL": "The colonnade",
+  "B03_SIGN_RING": "Aim at the ring, hold [{pick}]",
+  "B03_SIGN_LETGO": "Let go of [{pick}] to fly",
+  "B03_SIGN_LAUNCH": "Let go at the front"
 }

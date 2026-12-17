@@ -273,6 +273,49 @@ def glass():
     return make(0.35, lambda t: (tone(3150, t) * 0.5 + tone(4720, t) * 0.3 + tone(1890, t) * 0.4) * env(t, 0.001, 0.05))
 
 
+def grind():
+    """A column of stone rising in its socket: a deep slow rumble with grit in it."""
+    nz = Noise(60, 0.05, 0.004); grit = Noise(61, 0.5, 0.15); r = random.Random(60)
+    pops = [r.uniform(0.1, 4.9) for _ in range(40)]
+    def f(t):
+        s = nz() * 1.6 + grit() * 0.22 * (0.6 + 0.4 * math.sin(TAU * t * 0.7)) + tone(33, t) * 0.35
+        for at in pops:
+            d = t - at
+            if 0 <= d < 0.02:
+                s += tone(900 + 400 * math.sin(at * 11), d) * env(d, 0.001, 0.005) * 0.3
+        return s
+    return loopable(make(5.5, f))
+
+
+def ring_catch():
+    """The pick biting a steel ring: a hard clank, the ring humming, the chain shaking."""
+    r = random.Random(70)
+    links = [0.02 + i * 0.045 + r.uniform(-0.01, 0.01) for i in range(7)]
+    def f(t):
+        s = (tone(1240, t) * 0.5 + tone(1863, t) * 0.35 + tone(2790, t) * 0.2) * env(t, 0.001, 0.25)
+        s += tone(310, t) * env(t, 0.001, 0.06) * 0.8
+        for i, at in enumerate(links):
+            d = t - at
+            if 0 <= d < 0.05:
+                s += tone(2100 + 300 * i, d) * env(d, 0.001, 0.012) * (0.35 - i * 0.04)
+        return s
+    return make(0.9, f)
+
+
+def chain():
+    """A chain swinging round at the end of a sway: a few soft links."""
+    r = random.Random(71)
+    links = [i * 0.05 + r.uniform(0.0, 0.015) for i in range(4)]
+    def f(t):
+        s = 0.0
+        for i, at in enumerate(links):
+            d = t - at
+            if 0 <= d < 0.05:
+                s += tone(1700 + 250 * i, d) * env(d, 0.001, 0.01) * (0.3 - i * 0.05)
+        return s
+    return make(0.3, f)
+
+
 def title_drone():
     def f(t):
         s = 0.0
@@ -297,6 +340,7 @@ def main():
     save("loop_cave", cave(), 0.4); save("loop_lava", lava(), 0.45)
     save("loop_engine", engine(), 0.4); save("loop_winch", winch(), 0.35); save("loop_title", title_drone(), 0.5)
     save("loop_vent", vent(), 0.45); save("breath", breath(), 0.7); save("glass", glass(), 0.35)
+    save("loop_grind", grind(), 0.45); save("ring_catch", ring_catch(), 0.6); save("chain", chain(), 0.3)
     print("sounds written to", os.path.normpath(OUT))
 
 

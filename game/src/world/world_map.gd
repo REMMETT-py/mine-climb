@@ -11,7 +11,7 @@ var bounds := Rect2()                 # metres, x0/y0 = bottom left
 var spawn := Vector2.ZERO
 var finish: Array = []
 var biome := "hearth"
-var chunks: Array[Dictionary] = []    # {y0, y1, boxes, ramps, veins, hooks, beacons, signs}
+var chunks: Array[Dictionary] = []    # {y0, y1, boxes, movers, ramps, veins, hooks, beacons, signs} (index ranges)
 var beacons: Array[Dictionary] = []   # {at: Vector2, biome: String}
 var signs: Array[Dictionary] = []     # {at: Vector2, key: String}
 var props: Array[Dictionary] = []     # {type, at: Vector2, ...}: visual dressing (PropView)
@@ -68,6 +68,10 @@ func _add_chunk(data: Dictionary) -> void:
 	for b in data.get("boxes", []):
 		var material := SimWorld.material_index(str(b[4])) if b.size() > 4 else 0
 		w.add_box(float(b[0]), float(b[1]), float(b[2]), float(b[3]), material)
+	var box1 := w.box_count()
+	var mover0 := w.mover_count()
+	for m: Dictionary in data.get("movers", []):
+		w.add_mover_entry(m)
 	for r in data.get("ramps", []):
 		w.add_ramp(float(r[0]), float(r[1]), float(r[2]), float(r[3]), SimWorld.material_index(str(r[4])) if r.size() > 4 else 0)
 	for h: Dictionary in data.get("hooks", []):
@@ -87,7 +91,7 @@ func _add_chunk(data: Dictionary) -> void:
 		props.append(prop)
 	chunks.append({
 		"y0": float(data.get("y0", 0.0)), "y1": float(data.get("y1", 0.0)),
-		"boxes": _range(box0, w.box_count()), "ramps": _range(ramp0, w.ramp_count()),
+		"boxes": _range(box0, box1), "movers": _range(mover0, w.mover_count()), "ramps": _range(ramp0, w.ramp_count()),
 		"veins": _range(vein0, w.vein_count()), "hooks": _range(hook0, w.hook_count()),
 		"vents": _range(vent0, w.vent_count()),
 		"beacons": _range(beacon0, beacons.size()), "signs": _range(sign0, signs.size()),

@@ -232,6 +232,7 @@ func step(input: int, aim_units: int = 0) -> void:
 	ev_regrew = -1
 	ev_vent = -1
 	step_count += 1
+	_step_movers()
 	_near = world.near(y - 3.0, y + _h + 3.0)
 	_step_crumbles()
 	aim = aim_units & (Sim.AIM_UNITS - 1)
@@ -543,6 +544,28 @@ func _touch_crumble(b: int) -> void:
 	if seconds > 0.0:
 		crumble_left[b] = maxi(1, Sim.steps(seconds))
 		crumbling.append(b)
+
+
+## Moves every rising and sinking column to this step (D-053). Standing on one,
+## the miner rides it up and down; one rising from below lifts the miner onto
+## its top instead of passing through the feet.
+func _step_movers() -> void:
+	if world.movers.is_empty():
+		return
+	var riding := -1
+	if is_grounded() and ground == GROUND_BOX and ground_box >= 0:
+		riding = world.mover_of[ground_box]
+	world.place_movers(step_count)
+	for m in world.mover_count():
+		var o := m * SimWorld.MOVER_STRIDE
+		var b := int(world.movers[o])
+		var was := world.movers[o + 6] + world.mover_lift(m, step_count - 1)
+		var now := world.boxes[(b << 2) + 3]
+		if m == riding:
+			y += now - was
+		elif now > was and world.off[b] == 0 and y < now - SimWorld.EPS and y >= was - SimWorld.EPS \
+				and x - _hw < world.boxes[(b << 2) + 2] - SimWorld.EPS and x + _hw > world.boxes[b << 2] + SimWorld.EPS:
+			y = now
 
 
 func _step_crumbles() -> void:

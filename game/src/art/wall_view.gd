@@ -29,10 +29,14 @@ func build(look: Look, y_range: Vector2, x_range: Vector2, origin: float, _chunk
 		var tone := rng.randf_range(-0.012, 0.012)
 		var left := PackedVector2Array()
 		var right := PackedVector2Array()
+		var faces := PackedFloat32Array()     # per height: 1 where the columns are hexagonal basalt
 		for k in range(k1, k0 - 1, -1):
 			var y := -Units.m(k * STEP_M - origin)
-			left.append(Vector2(x - w * 0.5 + _wobble(column, k, 0) * w * 0.1, y))
-			right.append(Vector2(x + w * 0.5 + _wobble(column, k, 1) * w * 0.1, y))
+			var hex := 1.0 if (blend.at(k * STEP_M) if blend != null else look).particles == "dust" else 0.0
+			faces.append(hex)
+			var wob := 0.1 * (1.0 - hex)
+			left.append(Vector2(x - w * 0.5 + _wobble(column, k, 0) * w * wob, y))
+			right.append(Vector2(x + w * 0.5 + _wobble(column, k, 1) * w * wob, y))
 		var outline := left.duplicate()
 		var back := right.duplicate()
 		back.reverse()
@@ -65,6 +69,22 @@ func build(look: Look, y_range: Vector2, x_range: Vector2, origin: float, _chunk
 			edge_gradient.colors = edge_colors
 		body.material = shared_material
 		add_child(body)
+		if faces.has(1.0):
+			# The Colonnades: each back column shows a lit middle face and a dark side face.
+			for part in [[0.22, 0.62, Color(1, 1, 1, 0.05)], [0.62, 1.0, Color(0, 0, 0, 0.16)]]:
+				var face_poly := PackedVector2Array()
+				var face_colors := PackedColorArray()
+				var c: Color = part[2]
+				for i in left.size():
+					face_poly.append(left[i].lerp(right[i], float(part[0])))
+					face_colors.append(Color(c, c.a * faces[i]))
+				for i in range(left.size() - 1, -1, -1):
+					face_poly.append(left[i].lerp(right[i], float(part[1])))
+					face_colors.append(Color(c, c.a * faces[i]))
+				var face := Polygon2D.new()
+				face.polygon = face_poly
+				face.vertex_colors = face_colors
+				add_child(face)
 		for side: PackedVector2Array in [left, right]:
 			var edge := Line2D.new()
 			edge.points = side
