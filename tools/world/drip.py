@@ -1,0 +1,2759 @@
+"""Biome 6, Endless Rain: the authored layout.
+
+Continues the tunnel from the top of level 5 into pale limestone that is wet
+everywhere and bright in the lamp. What is new here, one idea at a time:
+wet limestone (it lets you run faster and does not let you stop: use its
+speed, or let go early); heavy drops that gather on a stalactite, tremble and
+fall on a fixed clock you can watch, and shove you the way the stalactite
+leans; the pick-catch (swing the pickaxe into a bank of clay while you fall
+and it bites: the fall stops dead, then you drop on from rest); reading the
+walls of a fall (glossy flowstone ribs throw a fast fall back, matte clay
+swallows it); and ring to ring with nothing under you.
+
+Same rules as mossbed.py and fungal.py (read their headers): ROOMS, each with
+its own layout and idea; from the second room on every new thing is mixed
+with what came before (crumbling ash and warm air from level 2, rising
+columns and red rings from level 3, moss walls, wet rock, the pickaxe brake,
+ropes and chains from level 4, caps, spores and swaying rings from level 5);
+searches for every timed input (windows measured); must_fail blocks proving
+each room needs its skill; must_work blocks proving every pit has a way
+back. Pits are at least 2.8 m below anything ahead of them.
+
+Heights: the plan (tools/segments.json, B06-S01 to B06-S16) is followed as
+height DIFFERENCES from wherever level 5 ends, never as absolute heights.
+"""
+import math
+import os
+import sys
+
+from cinder import reach, HOLD, VENT_LIFT  # noqa: F401
+
+LIME = "limestone"       # wet limestone: slick (slip 0.15) and fast (top speed x1.25)
+FLOW = "flowstone"       # glossy flowstone: the same underfoot; as a wall it is hard and throws a fast fall back
+CLAY = "clay"            # a bank of wet clay: soft (swallows a fall), the pickaxe bites it
+MOSS = "moss"
+WET = "wet_rock"
+ASH = "crumble_ash"
+CAP = "cap"
+STALK = "stalk"
+
+# ------------------------------------------------------------------ flight
+# The miner's flight, the same arithmetic as PlayerSim (see fungal.py), to
+# place rock where a jump comes down. The recorder then proves it.
+DT = 1 / 120
+RUN = 6.5
+FAST = RUN * 1.25        # top speed on wet limestone
+ACC = RUN / 0.22
+DEC = RUN / 0.16
+JV = 2 * 2.3 / 0.36
+GUP = JV / 0.36
+GDN = GUP * 1.6
+HW = 0.28                # half the miner's width
+
+# Wall kicks in a moss chimney 2.2 m wide (measured for level 4, mossbed.py):
+# the height of the feet at each kick, from the floor; and how far a kick
+# off the left wall carries the feet over the right wall.
+KICK_Y22 = (0.85, 2.39, 3.94, 5.49, 7.04, 8.58, 10.13, 11.68)
+KICK_CLEAR = 1.15
+
+
+def _approach(v, t, a):
+    return min(v + a, t) if v < t else max(v - a, t)
+
+
+def _air_vx(vx, d):
+    if d == 0:
+        return _approach(vx, 0.0, 6.0 * DT)
+    if vx * d > RUN:
+        return _approach(vx, RUN * d, 1.5 * DT)
+    if vx * d < 0:
+        return _approach(vx, RUN * d, DEC * 0.65 * DT)
+    return _approach(vx, RUN * d, ACC * 0.65 * DT)
+
+
+def arc(x, y, vx, vy, d=1, steps=400):
+    """The path of the feet from (x, y) at (vx, vy), steering d: [(x, y, vy)]."""
+    out = []
+    for _ in range(steps):
+        vx = _air_vx(vx, d)
+        x += vx * DT
+        nvy = max(vy - (GUP if vy > 0 else GDN) * DT, -26.0)
+        y += (vy + nvy) * 0.5 * DT
+        vy = nvy
+        out.append((x, y, vy))
+    return out
+
+
+def down_at(path, h):
+    """x where the path comes down through height h, or None."""
+    for (x0, y0, v0), (x1, y1, _) in zip(path, path[1:]):
+        if y0 >= h > y1 and v0 <= 0:
+            return x0 + (x1 - x0) * (y0 - h) / (y0 - y1)
+    return None
+
+
+def leap(x0, dh, vx=RUN, vy=JV, d=1):
+    """Where a jump from x0 at speed vx comes down dh higher (feet), or None."""
+    return down_at(arc(x0, 0.0, vx, vy, d), dh)
+
+
+def build(world, t) -> list:
+    """Continues tunnel t from the top of Biome 5. Returns the spans whose deep
+    rock must be left alone (open views), like hearth.build."""
+    import json
+    from pathlib import Path
+    plan = json.loads((Path(__file__).resolve().parents[1] / "segments.json").read_text(encoding="utf-8"))
+    PLAN = {seg["id"]: seg["y0_m"] for seg in plan["segments"] if seg["biome"] == "B06"}
+    PLAN["end"] = max(seg["y1_m"] for seg in plan["segments"] if seg["biome"] == "B06")
+    W = world
+    keep = []
+    DEEP = 3.0
+    cmd0 = len(W.commands)
+
+    # ------------------------------------------------------------ route
+    def stop(steps=40):
+        t.go("", "steps", steps)
+
+    def check(cost):
+        declared = W._open["fall_cost_m"]
+        if cost > declared + 1e-6:
+            raise ValueError(f"COST {W._open['id']}: a slip costs {cost} m, declared {declared} m")
+
+    def over(floor_y, *tops):
+        """Every surface ahead of a pit stands too high to jump onto from its floor."""
+        for top in tops:
+            if top - floor_y < 2.8 - 1e-6:
+                raise ValueError(f"{W._open['id'] if W._open else '?'}: a pit floor at {floor_y:.2f} is only {top - floor_y:.2f} m under what is ahead")
+
+    def spread(a, b, n):
+        return [round(a + (b - a) * i / (n - 1), 3) for i in range(n)]
+
+    def sway(px, py, arm, angle, period, phase=0, chain=1.5):
+        """A red ring on a long stalk from the roof at (px, py), swaying angle
+        radians each side once every `period` steps (at its +x end at phase 0),
+        as in level 5."""
+        h = W.hook(px, py - arm, 0.4, chain)
+        h["sway"] = {"pivot": [round(px, 4), round(py, 4)], "angle": float(angle), "period": int(period), "phase": int(phase)}
+        return h
+
+    def ring_aim(h):
+        """Aim at hook h (a W.hooks entry) wherever it is: patched to its game index at the end."""
+        return f"@H{W.hooks.index(h)}"
+
+    # ------------------------------------------------------------ pieces
+    def paved(length, f=None, mat="basalt", ceil=None, roof=None):
+        t.col(length, f, mat, ceil=ceil, roof=roof)
+
+    def slope(length, rise, mat=None, ceil=None):
+        x0, f0 = t.x, t.f
+        t.col(length, min(f0, f0 + rise), "basalt", ceil=ceil)
+        t.cols[-1]["top"] = max(f0, f0 + rise)
+        W.ramp(x0, f0, x0 + length, f0 + rise, mat) if mat else W.ramp(x0, f0, x0 + length, f0 + rise)
+        t.f = f0 + rise
+
+    def rise_to(y):
+        """Climbs to height y between rooms: slopes and shelves. Never a test."""
+        if os.environ.get("DRIP_HEIGHTS") and t.f < y - 0.25:
+            print(f"rise_to: {y - t.f:+.2f} m of plain climb at x {t.x:.1f}", file=sys.stderr)
+        i = 0
+        while t.f < y - 0.25:
+            need = y - t.f
+            if i % 2 == 0 and need >= 0.9:
+                t.jump_from(t.x - 0.45)
+                paved(3.0, t.f + min(1.3, need))
+            else:
+                rise = min(2.0, need)
+                slope(rise / 0.8, rise)
+                paved(1.6)
+            i += 1
+
+    def floor(x_end, f, ceil=None, roof=None, mat=CLAY):
+        """Open low ground at height f from t.x to x_end (clay: it swallows the
+        fall), with steps on its near side out of anything deeper than 2.5 m:
+        the way back is behind you."""
+        base = t.f
+        depth = base - f
+        steps = math.ceil(depth / 1.7) - 1 if depth > 2.5 else 0
+        for k in range(steps):
+            paved(1.4, base - depth * (k + 1) / (steps + 1), ceil=ceil, roof=roof, mat=mat)
+        if x_end - t.x < 0.6:
+            raise ValueError(f"open ground too short at x {t.x:.2f}")
+        paved(x_end - t.x, f, ceil=ceil, roof=roof, mat=mat)
+
+    def pit_back(e, f, low, keys_in="R", limit=1800, then=None, below=0.0, far=None, after=None):
+        """must_work: off the edge at e into the pit at low, and back up its steps to f.
+        `then`: more commands for the same proof, once back at the edge.
+        `below`: the ground behind the edge is a slope, up or down this far.
+        `after`: a drip whose fall starts the proof, where one falls into the pit."""
+        depth = f - low
+        steps = math.ceil(depth / 1.7) - 1 if depth > 2.5 else 0
+        into = e + 1.4 * steps + 0.5 if far is None else min(e + 1.4 * steps + 0.5, far - 0.3)
+        with t.must_work("from the pit, the steps lead back up", limit=limit):
+            if after is not None:
+                t.go("", "drip_falls", after)     # a drip falls into this pit: the proof starts on its clock
+            t.go(keys_in, "x>=", into)
+            t.go("", "steps", 60)
+            t.go("", "check", {"y": [low - 0.05, low + 0.05]})
+            for k in range(steps, 0, -1):
+                t.go("L", "x<=", e + 1.4 * k + 0.5)
+                t.go("LJ", "land", [f - depth * k / (steps + 1), e + 1.4 * (k - 1) - 0.3, e + 1.4 * k + 0.3])
+            t.go("L", "x<=", e + 0.5)
+            if below:
+                t.go("LJ", "landed")
+                t.go("", "check", {"x": [e - 8.0, e + 0.3], "y": [f - below - 0.05, f + below + 0.05]})
+            else:
+                t.go("LJ", "land", [f, e - 8.0, e + 0.3])
+            if then is not None:
+                then()
+
+    def drip(x, tip, floor_y, period, phase=0, swell=96, push=-1, roof=None):
+        """A heavy drop on a stalactite at (x, tip), falling to floor_y. Returns
+        its name for the route ("D<k>", patched to the game's number at the end).
+        `roof`: where the stalactite grows from (drawn only)."""
+        fall = math.ceil(math.sqrt(2.0 * (tip - floor_y) / 30.0) * 120)
+        if period <= swell + fall:
+            raise ValueError(f"a drip at x {x:.2f}: period {period} too short for a swell of {swell} and a fall of {fall} steps")
+        k = W.drip(x, tip, floor_y, period, phase, swell, push)
+        W.props[-1]["len"] = round((roof if roof is not None else tip + 1.0) - tip, 3)
+        return f"D{k}"
+
+    def seg_mark(name):
+        """A place where the miner stands still: record_route.sh --from=name starts here."""
+        if os.environ.get("DRIP_HEIGHTS"):
+            print(f"{name}: x {t.x:.1f}, {t.f - START:+.2f} m over the level's start", file=sys.stderr)
+        paved(3.0)
+        t.run_to(t.x - 1.6)
+        stop(50)
+        W.mark(name, t.x - 1.05, t.f)
+
+    # ================================================================ the level
+    START = t.f
+
+    def at(sid):
+        """Where segment sid starts, relative to where this level starts."""
+        return START + PLAN[sid] - PLAN["B06-S01"]
+
+    # Out of the glow: the caps thin out, the stone turns pale and starts to shine.
+    paved(6.0, roof=8.0)
+    W.prop("drip_start", t.x - 6.0, t.f, w=12.0)
+    paved(4.0)
+    paved(12.0, roof=8.0)
+    # The Rain pylon at the entrance (D-055), on a boss of flowstone under a dripping roof.
+    W.beacon(t.x - 6.0, t.f, "drip")
+    W.prop("drip_pool", t.x - 6.0, t.f, w=8.0)
+    t.run_to(t.x - 6.0)
+    stop(40)
+    W.mark("B06", t.x - 5.6, t.f)
+    paved(3.0)
+
+    # ================================================================ S01 Shine (teach: wet_slick)
+    t.sign(0.0, "B06_SIGN_SHINE")
+    paved(2.5)
+
+    t.begin("B06-S01-O01", ["wet_slick"], difficulty=25, fall_cost=3.0)
+    # Shine: a runway of wet limestone to the edge of a pit, the far ledge a
+    # step higher and further than any jump from dry rock. The wet stone lets
+    # you run faster: take the whole runway.
+    f = t.f
+    x0 = t.x
+    paved(5.0, f, mat=LIME)
+    e = t.x
+    up = 1.2
+    a = round(e + 3.95, 2)
+    low = f - DEEP
+    over(low, f + up)
+    floor(a, low)
+    paved(5.0, f + up)
+    with t.must_fail("from a standstill a metre from the edge: the wet stone has not given its speed"):
+        t.go("R", "x>=", e - 1.3)
+        stop(60)
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJ", "land", [f + up, a, a + 5.0])
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 2.0)
+    with t.choose("tk", spread(e - 1.6, e + 0.27, 32), need=5, what="the jump off the wet runway", unit="m") as tk:
+        t.go("R", "x>=", tk)
+        t.go("RJ", "land", [f + up, a, a + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(a, f + up - 0.1, t.x, f + up + 3.0))
+
+    t.begin("B06-S01-O02", ["wet_slick", "edge_landing"], difficulty=26, fall_cost=4.0)
+    # The Stepping Stone: a low passage floored with wet stone ends at a pit.
+    # Just across stands a stone; past it, the way on is a step too high to
+    # jump from the passage. The roof lets you jump only at the brink, and a
+    # jump at any speed flies past the stone: let go early and drift to the edge.
+    paved(2.0)
+    f = t.f
+    x0 = t.x
+    head = 1.85                       # the passage's roof, over the floor
+    paved(6.0, f, mat=LIME)
+    e = t.x
+    t.box(x0, f + head, e - 0.6, f + 9.0)                 # the roof, to just short of the brink
+    st = (e + 1.0, e + 3.2, f + 1.0)                      # the stepping stone
+    ex = st[1] + 1.6
+    out = f + 2.9
+    low = f - DEEP
+    over(low, st[2], out)
+    floor(ex, low)
+    t.box(st[0], st[2] - 0.6, st[1], st[2])               # the stone: a boss of the back wall, clear of the pit floor
+    paved(5.0, out)
+    with t.must_fail("running to the brink: the jump flies past the stone"):
+        t.go("R", "x>=", e - 0.1)
+        t.go("RJ", "land", [st[2], st[0], st[1]])
+    with t.must_fail("jumping from the stepping stone's height is the only way up: not from the passage"):
+        t.go("R", "x>=", e - 0.1)
+        t.go("RJ", "land", [out, ex, ex + 5.0])
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 1.0)
+    stop(30)
+    t.go("R", "steps", 34)
+    t.go("", "vx<=", 0.0)
+    t.go("", "check", {"x": [e - 2.0, e - 0.6]})
+    with t.choose("n", list(range(1, 40)), need=4, what="how long to push to the brink") as n:
+        t.go("R", "steps", n)
+        t.go("", "x>=", e - 0.45)
+        t.go("RJ", "land", [st[2], st[0], st[1]])
+    t.go("R", "x>=", st[1] - 0.5)
+    stop(20)
+    t.go("R", "x>=", st[1] - 0.3)
+    t.go("RJ", "land", [out, ex, ex + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(ex, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B06-S01-O03", ["moving_platform", "wet_slick"], ["moving"], difficulty=27, fall_cost=3.3)
+    # The Rising Shelf: a column topped with wet stone rises out of a pit to
+    # the next ledge and sinks back. Step on while it is down and stand still
+    # on it: run on, and it slides you off its far side.
+    paved(2.0)
+    paved(1.0, mat=LIME)
+    f = t.f
+    a = t.x
+    wd = 3.0
+    rise = 3.0
+    b = a + wd
+    W.mover(a, f - 12.0 - rise - 2.0, b, f, rise, 720, phase=0, hold=180, material=LIME)
+    t.cols.append({"x0": a, "x1": b, "f": f, "ceil": None, "roof": 9.0, "fill": 12.0})
+    t.x = b
+    gap = 2.2
+    ex = b + gap
+    out = f + rise + 0.3
+    low = f - DEEP
+    over(low, f, out)
+    floor(ex, low)
+    paved(5.0, out)
+    t.go("R", "x>=", a - 1.7)
+    stop(20)
+    t.go("", "top>=", [a + 1.0, f + 0.3])
+    t.go("", "top<=", [a + 1.0, f + 0.0005])
+    with t.must_fail("running onto the wet top: you slide off its far side"):
+        t.go("R", "x>=", b + 0.5)
+        stop(40)
+        t.go("", "check", {"y": [f - 0.05, f + 3.5], "grounded": True})
+    with t.choose("n", list(range(1, 40)), need=4, what="how long to push onto the column") as n:
+        t.go("R", "steps", n)
+        t.go("", "vx<=", 0.0)
+        t.go("", "check", {"x": [a + 0.3, b - 0.3], "grounded": True})
+        t.go("", "top>=", [a + 1.0, f + rise - 0.0005])
+        t.go("R", "x>=", b - 0.5)
+        t.go("RJ", "land", [out, ex, ex + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(ex, out - 0.1, t.x, out + 3.0))
+    with t.must_work("from the pit, back up the steps and onto the column", limit=2600):
+        t.go("L", "x<=", ex + 0.6)
+        stop(20)
+        t.go("", "top>=", [a + 1.0, f + rise - 0.0005])
+        t.go("L", "x<=", ex - 0.35)
+        t.go("", "landed")
+        t.go("", "check", {"y": [f - DEEP / 2 - 0.05, f - DEEP / 2 + 0.05]})
+        t.go("L", "x<=", b + 0.5)
+        stop(20)
+        t.go("", "top>=", [a + 1.0, f + 0.3])
+        t.go("", "top<=", [a + 1.0, f + 0.0005])
+        t.go("LJ", "steps", 20)
+        t.go("", "land", [f, a - 0.3, b + 0.3])
+
+    t.begin("B06-S01-O04", ["wet_slick", "run_gap", "slope_slide"], ["high"], difficulty=28, fall_cost=3.0)
+    # The Shine Slope: wet stone runs up a slope to the edge of a pit. Up a
+    # wet slope your legs are no use; what carries you up is the speed you
+    # bring from the wet flat below. Stop at its foot and you crawl.
+    paved(2.0)
+    f = t.f
+    x0 = t.x
+    paved(4.0, f, mat=LIME)
+    s0 = t.x
+    sl = 3.0
+    sr = 1.5
+    slope(sl, sr, LIME)
+    e = t.x
+    paved(0.6, f + sr, mat=LIME)
+    e = t.x
+    up = 0.9
+    a = round(e + 3.95, 2)
+    low = f + sr - DEEP
+    over(low, f + sr + up)
+    floor(a, low)
+    paved(5.0, f + sr + up)
+    pit_back(e, f + sr, low, below=sr)
+    with t.must_fail("from the foot of the slope: you crawl up it and the jump falls short"):
+        t.go("R", "x>=", x0 - 0.6)
+        t.go("", "vx<=", 0.0)
+        t.go("", "check", {"x": [x0 - 0.6, s0]})
+        t.go("R", "x>=", x0 + 0.6)
+        t.go("", "vx<=", 0.0)
+        t.go("", "check", {"x": [s0 - 1.6, s0 - 0.05]})
+        t.go("R", "x>=", e - 0.2)
+        t.go("RJ", "land", [f + sr + up, a, a + 5.0])
+    with t.choose("tk", spread(e - 1.4, e + 0.27, 24), need=4, what="the jump off the top of the slope", unit="m") as tk:
+        t.go("R", "x>=", tk)
+        t.go("RJ", "land", [f + sr + up, a, a + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(a, f + sr + up - 0.1, t.x, f + sr + up + 3.0))
+
+    # ================================================================ S02 Long Slide Jump (test: wet_slick + run_gap + run_momentum)
+    seg_mark("B06S02")
+    paved(2.0)
+
+    t.begin("B06-S02-O01", ["run_momentum", "wet_slick", "slope_slide", "run_gap"], ["wide"], difficulty=29, fall_cost=3.0)
+    # The Half-Pipe: up onto a shelf of wet stone that tips into a chute, a
+    # wet hollow, and a wet slope up the far side to the edge of a pit. Sit
+    # into the chute (S) and the speed carries you up the far side and over
+    # the pit; run down it on your feet and the far ledge is out of reach.
+    x0, f0 = t.x, t.f
+    t.jump_from(x0 - 0.45)
+    top = f0 + 2.0
+    paved(3.0, top, mat=LIME)
+    s0 = t.x
+    slope(5.5, -2.4, LIME)
+    b0 = t.x
+    paved(1.0, mat=LIME)
+    u0 = t.x
+    slope(6.0, 3.0, LIME)
+    paved(0.8, mat=LIME)
+    e, fe = t.x, t.f
+    up = 0.6
+    a = round(e + 5.0, 2)
+    low = fe - DEEP
+    over(low, fe + up)
+    floor(a, low)
+    paved(5.0, fe + up)
+
+    def back_over_the_pipe():
+        # back over the hollow: the speed of the way down slides you off the
+        # top shelf onto the floor you jumped from, and you are where you began
+        t.go("L", "x<=", s0 - 0.3)
+        t.go("", "steps", 120)
+        t.go("", "check", {"y": [f0 - 0.05, top + 0.05], "x": [x0 - 6.0, s0], "grounded": True})
+    pit_back(e, fe, low, limit=2400, then=back_over_the_pipe, below=3.0)
+    with t.must_fail("running down the chute on your feet: the jump falls short"):
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJ", "land", [fe + up, a, a + 5.0])
+    t.go("R", "x>=", s0 + 0.3)
+    t.go("RD", "x>=", b0 + 0.3)
+    with t.choose("tk", spread(e - 1.6, e + 0.27, 30), need=5, what="the jump off the far lip", unit="m") as tk:
+        t.go("R", "x>=", tk)
+        t.go("RJ", "land", [fe + up, a, a + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(a, fe + up - 0.1, t.x, fe + up + 3.0))
+
+    t.begin("B06-S02-O02", ["wet_slick", "run_gap", "edge_landing"], ["chain"], difficulty=30, fall_cost=4.7)
+    # Stepping Up Fast: three wet stones over a pit, each a step higher than
+    # the last. Wet stone will not let you stop: land and go, land and go.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(4.0, f, mat=LIME)
+    e = t.x
+    step, wd, gap = 0.9, 1.8, 2.9
+    stones = []
+    sx = e + gap
+    for k in range(3):
+        stones.append((sx, sx + wd, f + step * (k + 1)))
+        sx += wd + gap
+    ex, out = sx, f + step * 4
+    low = f - 2.0
+    over(low, *[st[2] for st in stones], out)
+    floor(ex, low)
+    for sa, sb, top in stones:
+        t.box(sa, top - 0.6, sb, top, LIME)
+    paved(5.0, out)
+    with t.must_fail("landing on the first stone and letting go: it slides you off"):
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJ", "land", [stones[0][2], stones[0][0], stones[0][1]])
+        t.go("", "steps", 60)
+        t.go("", "check", {"y": [stones[0][2] - 0.05, stones[0][2] + 0.05], "grounded": True})
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 1.0)
+    with t.choose("tk", spread(e - 1.4, e + 0.27, 24), need=5, what="the jump onto the first stone", unit="m") as tk:
+        t.go("R", "x>=", tk)
+        t.go("RJ", "land", [stones[0][2], stones[0][0], stones[0][1]])
+    for k in (1, 2):
+        sa, sb, top = stones[k]
+        with t.choose(f"n{k}", list(range(0, 36)), need=4, what=f"the jump off stone {k}") as n:
+            t.go("R", "steps", n)
+            t.go("RJ", "land", [top, sa, sb])
+    with t.choose("n3", list(range(0, 36)), need=4, what="the jump off stone 3") as n:
+        t.go("R", "steps", n)
+        t.go("RJ", "land", [out, ex, ex + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(ex, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B06-S02-O03", ["run_momentum", "wet_slick", "ledge_hop", "hook_static", "release_launch"], ["mirror"], difficulty=30, fall_cost=7.0)
+    # The Turn: a wet floor runs into a wall; nothing stops you but the wall.
+    # From its foot, up and back over your own head onto a wet shelf; run its
+    # length, back the way you came, and leap to a ledge over the way in;
+    # from there a red ring swings you up and over the wall.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(12.0, f, mat=LIME)
+    xw = t.x
+    out = f + 5.5
+    A = (xw - 4.6, xw - 1.0, f + 2.12)              # the wet shelf over the floor
+    B = (xw - 11.0, A[0] - 3.3, f + 4.0)            # the ledge over the way in
+    t.box(A[0], A[2] - 0.5, A[1], A[2], LIME)
+    t.box(B[0], B[2] - 0.5, B[1], B[2])
+    hx, hy = xw - 3.6, f + 8.0                      # over the shelf, too high to catch from it
+    h = W.hook(hx, hy, 0.4, 1.5)
+    paved(6.0, out)
+    with t.must_fail("from a standstill at the end of the wet shelf: the ledge is out of reach"):
+        t.go("R", "x>=", xw - 0.4)
+        t.go("", "steps", 30)
+        t.go("LJ", "land", [A[2], A[0], A[1]])
+        t.go("L", "x<=", A[0] + 0.5)
+        t.go("", "steps", 90)
+        t.go("L", "x<=", A[0] - 0.2)
+        t.go("LJ", "land", [B[2], B[0], B[1]])
+    with t.must_fail("the ring cannot be caught from the wet shelf"):
+        t.go("R", "x>=", xw - 0.4)
+        t.go("", "steps", 30)
+        t.go("LJ", "land", [A[2], A[0], A[1]])
+        t.go("L", "x<=", A[0] - 0.2)
+        t.go("LJS", "mode", "HOOK", ring_aim(h))
+    t.go("R", "x>=", xw - 0.4)
+    t.go("", "steps", 30)
+    t.go("", "check", {"x": [xw - 0.3, xw - 0.27]})
+    t.go("LJ", "land", [A[2], A[0], A[1]])
+    with t.choose("tk", spread(A[0] - 0.27, A[0] + 1.2, 24), need=4, what="the leap off the wet shelf", unit="m") as tk:
+        t.go("L", "x<=", tk)
+        t.go("LJ", "land", [B[2], B[0], B[1]])
+    t.go("", "steps", 40)
+    t.go("R", "x>=", B[1] - 0.4)
+    t.go("RJS", "mode", "HOOK", ring_aim(h))
+    with t.choose("k", spread(hx - 0.3, hx + 1.6, 20), need=4, what="where to let go of the ring", unit="m") as k:
+        t.go("S", "x>=", k, ring_aim(h))
+        t.go("R", "land", [out, xw, xw + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B06-S02-O04", ["momentum_stack", "wet_slick", "bounce_cap"], ["high"], difficulty=30, fall_cost=3.2)
+    # The Cap at the End of the Shine: a cap grows out of the end of a wet
+    # runway, the way on high across a pit. Come onto it at the speed only
+    # wet stone gives, pushing on, Space held: it adds to your speed, and
+    # throws you far enough.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(6.0, f, mat=LIME)
+    c0 = t.x
+    t.col(1.4, f, CAP)
+    W.prop("cap_patch", c0, f, w=1.4)
+    paved(0.8, f)
+    e = t.x
+    out = f + 3.2
+    a = round(c0 + 5.6, 2)
+    low = f - DEEP
+    over(low, out)
+    floor(a, low)
+    paved(5.0, out)
+    with t.must_fail("Space let go before the cap: the low bounce"):
+        t.go("R", "x>=", c0 - 4.6)
+        t.go("RJ", "vy<=", -0.5)
+        t.go("R", "land", [out, a, a + 5.0])
+    with t.must_fail("onto the cap from a standstill: too slow for it to add speed"):
+        t.go("R", "x>=", x0 - 0.5)
+        t.go("", "vx<=", 0.0)
+        t.go("", "check", {"x": [x0, c0 - 1.6]})
+        t.go("R", "x>=", c0 - 1.6)
+        t.go("RJ", "vy<=", -0.5)
+        t.go("RJ", "land", [out, a, a + 5.0])
+    with t.must_work("from the pit, the steps lead back up to the ledge past the cap", limit=1800):
+        t.go("R", "x>=", e + 1.4 + 0.5)
+        t.go("RJ", "vy<=", -0.5)
+        t.go("", "landed")
+        t.go("", "check", {"y": [low - 0.05, low + 0.05]})
+        t.go("L", "x<=", e + 1.9)
+        t.go("LJ", "land", [f - DEEP / 2, e, e + 1.4])
+        t.go("L", "x<=", e + 0.6)
+        t.go("LJ", "steps", 24)
+        t.go("J", "land", [f, e - 0.8, e + 0.3])
+    t.go("R", "x>=", x0 - 1.0)
+    with t.choose("tk", spread(c0 - 7.0, c0 - 2.0, 26), need=4, what="the jump toward the cap, Space held from then on", unit="m") as tk:
+        t.go("R", "x>=", tk)
+        t.go("RJ", "vy<=", -0.5)
+        t.go("RJ", "vy>=", 1.0)
+        t.go("", "check", {"y": [f - 0.05, f + 0.05]})
+        t.go("RJ", "land", [out, a, a + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(a, out - 0.1, t.x, out + 3.0))
+
+    def face(xa, xb, y0, y1):
+        t.box(xa, y0, xb, y1, MOSS)
+
+    def kicks_up(n, first=1):
+        """Wall to wall: n kicks, the first off the wall on side `first`."""
+        side = first
+        for _ in range(n):
+            t.go("R" if side > 0 else "L", "wall", side)
+            t.go(("L" if side > 0 else "R") + "J", "steps", 1)
+            side = -side
+
+    t.begin("B06-S02-O05", ["slope_slide", "run_momentum", "wet_slick", "moss_wall"], ["drop_in", "wide"], difficulty=31, fall_cost=5.3)
+    # The Long Slide Jump: off the shelf and down onto a wet chute, sitting
+    # (S) as you land: the fall itself turns into speed, the fastest yet. It
+    # carries you over a pit to a door in the far wall, too far for anything
+    # else; inside, a well of moss to kick up out of.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    drop = 2.0
+    s0, st = t.x, f - drop
+    t.f = st
+    slope(5.4, -2.0, LIME)
+    paved(1.0, mat=LIME)
+    e, fl = t.x, t.f
+    c = fl + 1.2                                      # the floor of the well, through the door
+    gap = 5.4
+    d0 = e + gap
+    low = fl - DEEP
+    over(low, c)
+    floor(d0, low)
+    wd = 2.2
+    out = round(KICK_Y22[1] + KICK_CLEAR, 2)
+    paved(wd, c)
+    xr = t.x
+    face(d0 - 0.8, d0, c + 2.8, c + out + 12.0)       # over the door, up into the roof
+    face(xr, xr + 0.6, c, c + out)
+    paved(5.0, c + out)
+    with t.must_fail("landing on the chute on your feet: the fall is lost, the door out of reach"):
+        t.go("R", "x>=", x0 - 0.3)
+        t.go("R", "landed")
+        t.go("R", "x>=", e - 0.4)
+        t.go("RJ", "landed")
+        t.go("", "check", {"y": [c - 0.05, c + 0.05], "x": [d0, xr]})
+    def up_the_chute():
+        t.go("L", "x<=", s0 + 0.5)
+        t.go("LJ", "land", [f, x0 - 6.0, s0 + 0.3])
+    pit_back(e, fl, low, limit=2400, then=up_the_chute, below=2.0)
+    t.go("R", "x>=", x0 - 0.3)
+    t.go("RD", "landed")
+    with t.choose("tk", spread(e - 2.4, e + 0.27, 36), need=5, what="the jump off the end of the chute", unit="m") as tk:
+        t.go("RD", "x>=", tk)
+        t.go("RJ", "landed")
+        t.go("", "check", {"y": [c - 0.05, c + 0.05], "x": [d0 - 0.3, xr]})
+    t.go("", "steps", 40)
+    t.go("L", "x<=", d0 + 0.35)
+    t.go("", "steps", 30)
+    t.go("R", "x>=", d0 + 0.5)
+    t.go("RJ", "steps", 2)
+    kicks_up(2)
+    t.go("R", "land", c + out)
+    t.run_to(t.x - 1.5)
+    t.end(area=(d0, c - 0.1, t.x, c + out + 3.0))
+
+    # ================================================================ S03 Slow Rain (teach: drip_timing)
+    # A heavy drop gathers on a stalactite, swells, trembles and falls, on a
+    # clock that never changes: the same wait, every time. It shoves you back
+    # the way the stone leans. Four rooms, four places it catches you: standing
+    # in a slot, flying over a gap, riding a column, kicking up a chimney.
+    seg_mark("B06S03")
+    t.sign(0.0, "B06_SIGN_DRIP")
+    paved(3.0)
+
+    t.begin("B06-S03-O01", ["drip_timing", "wet_slick"], difficulty=26, fall_cost=3.0)
+    # The Ledge in the Rain: a wet ledge in the middle of a pit, a drip
+    # falling on it. Land on it and go, as you must on wet stone; a drop that
+    # meets you there shoves you off. Run when one has just fallen.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    L = (e + 2.8, e + 4.4)
+    ex = L[1] + 2.0
+    out = f + 1.6
+    low = f - DEEP
+    over(low, f, out)
+    floor(ex, low)
+    t.box(L[0], f - 0.6, L[1], f, LIME)
+    paved(5.0, out)
+    D = drip((L[0] + L[1]) / 2, f + 5.0, f, 300, phase=0, roof=f + 8.6)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("", "drip_falls", D)
+    with t.must_fail("running as the next bead swells: the drop meets you on the ledge"):
+        t.go("", "steps", 222)
+        t.go("R", "x>=", e - 0.6)
+        t.go("RJ", "land", [f, L[0] - 0.25, L[1] + 0.25])
+        t.go("R", "steps", 2)
+        t.go("RJ", "land", [out, ex, ex + 5.0])
+    with t.choose("n", list(range(0, 300, 6)), need=4, what="when to run, after a drop falls") as n:
+        t.go("", "steps", n)
+        t.go("R", "x>=", e - 0.6)
+        t.go("RJ", "land", [f, L[0] - 0.25, L[1] + 0.25])
+        t.go("R", "steps", 2)
+        t.go("RJ", "land", [out, ex, ex + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(ex, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B06-S03-O02", ["drip_timing", "run_gap"], ["high"], difficulty=27, fall_cost=3.0)
+    # Rain on the Gap: a drip falls through the middle of a gap, down into the
+    # pit. A drop that meets you in the air throws you down into it: run when
+    # the last one has gone by.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(4.0, f)
+    e = t.x
+    up = 2.0
+    a = round(e + 2.6, 2)
+    low = f - DEEP
+    over(low, f + up)
+    floor(a, low)
+    paved(5.0, f + up)
+    D = drip(e + 1.3, f + 6.2, low, 280, phase=100, roof=f + 9.0)
+    pit_back(e, f, low, after=D)
+    t.go("R", "x>=", x0 - 1.0)
+    stop(20)
+    t.go("", "drip_falls", D)
+    with t.must_fail("running as the next bead swells: the drop meets you over the gap"):
+        t.go("", "steps", 216)
+        t.go("R", "x>=", e - 0.35)
+        t.go("RJ", "land", [f + up, a, a + 5.0])
+    with t.choose("n", list(range(0, 280, 6)), need=4, what="when to run, after a drop falls") as n:
+        t.go("", "steps", n)
+        t.go("R", "x>=", e - 0.35)
+        t.go("RJ", "land", [f + up, a, a + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(a, f + up - 0.1, t.x, f + up + 3.0))
+
+    t.begin("B06-S03-O03", ["moving_platform", "drip_timing"], ["moving"], difficulty=28, fall_cost=3.3)
+    # Up through the Rain: a column rises out of a pit to the height of the
+    # next ledge, and a drip falls past its far end into the pit, right where
+    # you must jump. Ride it up, watch the drop go by, then go.
+    paved(2.0)
+    f = t.f
+    a = t.x
+    wd, rise = 2.6, 3.0
+    b = a + wd
+    W.mover(a, f - 12.0 - rise - 2.0, b, f, rise, 720, phase=0, hold=240)
+    t.cols.append({"x0": a, "x1": b, "f": f, "ceil": None, "roof": 9.0, "fill": 12.0})
+    t.x = b
+    gap = 2.1
+    ex = b + gap
+    out = f + rise + 0.3
+    low = f - DEEP
+    over(low, f, out)
+    floor(ex, low)
+    paved(5.0, out)
+    # 720 = 3 x 240: the drops keep the same place in the column's cycle. One
+    # falls just after the column comes to rest at the top.
+    D = drip(b + 0.3, out + 4.0, f - DEEP / 2, 240, phase=196, roof=out + 7.0)
+    t.go("R", "x>=", a - 1.0)
+    stop(20)
+    t.go("", "top>=", [a + 1.0, f + 0.3])
+    t.go("", "top<=", [a + 1.0, f + 0.0005])
+    t.go("R", "x>=", a + 0.5)
+    t.go("", "vx<=", 0.0)
+    t.go("", "top>=", [a + 1.0, f + rise - 0.0005])
+    with t.must_fail("jumping off as the drop goes by: it throws you down into the pit"):
+        t.go("", "steps", 24)
+        t.go("R", "x>=", b - 0.4)
+        t.go("RJ", "land", [out, ex, ex + 5.0])
+    with t.choose("n", list(range(0, 240, 6)), need=4, what="when to jump off, once the column is up") as n:
+        t.go("", "steps", n)
+        t.go("R", "x>=", b - 0.4)
+        t.go("RJ", "land", [out, ex, ex + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(ex, out - 0.1, t.x, out + 3.0))
+    with t.must_work("from the pit, back up the steps and onto the column", limit=2600):
+        t.go("L", "x<=", ex + 0.6)
+        stop(20)
+        t.go("", "top>=", [a + 1.0, f + rise - 0.0005])
+        t.go("L", "x<=", ex - 0.35)
+        t.go("", "landed")
+        t.go("", "check", {"y": [f - DEEP / 2 - 0.05, f - DEEP / 2 + 0.05]})
+        t.go("R", "x>=", b + 0.9)
+        stop(20)
+        t.go("", "check", {"x": [b + 0.8, b + 1.35]})
+        t.go("", "top>=", [a + 1.0, f + 0.3])
+        t.go("", "top<=", [a + 1.0, f + 0.0005])
+        t.go("LJ", "steps", 20)
+        t.go("", "land", [f, a - 0.3, b + 0.3])
+
+    t.begin("B06-S03-O04", ["drip_timing", "moss_wall"], difficulty=28, fall_cost=3.6)
+    # The Dripping Well: a well of moss to kick up out of, and a drip falling
+    # down the middle of it. A drop on you mid-kick knocks you back down to
+    # the floor: start kicking when one has just gone by.
+    paved(2.0)
+    x0, f = t.x, t.f
+    out = round(KICK_Y22[1] + KICK_CLEAR, 2)
+    paved(2.2, f)
+    face(x0 - 0.8, x0, f + 2.3, f + out + 12.0)
+    xr = t.x
+    paved(5.0, f + out)
+    face(xr, xr + 0.6, f, f + out)
+    D = drip(x0 + 1.1, f + out + 3.6, f, 260, phase=60, roof=f + out + 7.0)
+    t.go("R", "x>=", x0 - 2.0)
+    stop(20)
+    t.go("", "drip_falls", D)
+    with t.must_fail("kicking up as the drop falls: it knocks you back to the floor"):
+        t.go("", "steps", 2)
+        t.go("R", "x>=", x0 + 0.5)
+        t.go("RJ", "steps", 2)
+        kicks_up(2)
+        t.go("R", "land", f + out)
+    with t.choose("n", list(range(0, 260, 6)), need=4, what="when to start kicking, after a drop falls") as n:
+        t.go("", "steps", n)
+        t.go("R", "x>=", x0 + 0.5)
+        t.go("RJ", "steps", 2)
+        kicks_up(2)
+        t.go("R", "land", f + out)
+    t.run_to(t.x - 2.0)
+    t.end(area=(x0, f + out - 0.1, t.x, f + out + 3.0))
+
+    # ================================================================ S04 Between Drops (test: drip_timing + column_steps)
+    rise_to(at("B06-S04") - 3.0)
+    seg_mark("B06S04")
+    paved(2.0)
+
+    def fall_back(e, f, low, far, limit=1800, narrow=None, after=None):
+        """must_work: from the ground right of the pit whose near edge is at e
+        (its far side at `far`), down into it and back up its steps to f."""
+        depth = f - low
+        steps = math.ceil(depth / 1.7) - 1 if depth > 2.5 else 0
+        with t.must_work("from the pit, the steps lead back up", limit=limit):
+            if after is not None:
+                t.go("", "drip_falls", after)     # the proof starts on the clock of the drip it lands under
+            t.go("L", "x<=", far - 0.35)
+            t.go("", "landed")
+            t.go("R", "x>=", min(e + 1.4 * steps + 0.3, far - 0.3))
+            t.go("", "steps", 60)
+            t.go("", "check", {"y": [low - 0.05, low + 0.05]})
+            for k in range(steps, 0, -1):
+                t.go("L", "x<=", e + 1.4 * k + 0.5)
+                t.go("LJ", "land", [f - depth * k / (steps + 1), e + 1.4 * (k - 1) - 0.3, e + 1.4 * k + 0.3])
+            t.go("L", "x<=", e + 0.5)
+            if narrow:
+                t.go("LJ", "steps", 22)
+                t.go("J", "land", [f, e - narrow - 0.3, e + 0.3])
+            else:
+                t.go("LJ", "land", [f, e - 8.0, e + 0.3])
+
+    def row(spec):
+        """Stalagmites over pits, from the edge at t.x: spec is (gap, width,
+        top, material) per stalagmite. Each pit is 3 m under the top before
+        it, with a step on its near side. Returns [(x0, x1, top, pit_low, edge)]."""
+        out = []
+        for gap, wd, top, mat in spec:
+            e, f = t.x, t.f
+            low = f - DEEP
+            floor(e + gap, low)
+            x_a = t.x
+            t.col(wd, top, mat)
+            out.append((x_a, t.x, top, low, e))
+        return out
+
+    t.begin("B06-S04-O01", ["column_steps", "drip_timing"], ["fast"], difficulty=31, fall_cost=3.0)
+    # Three Clocks: three stalagmites, a drip over each, each on its own
+    # clock. The middle one is broad, its drip at the far end: the one dry
+    # place to stand. Go in two runs, each between drops.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e0 = t.x
+    P = row([(2.0, 1.2, f + 0.8, "basalt"), (2.0, 3.6, f + 1.6, "basalt"), (2.0, 1.2, f + 2.4, "basalt")])
+    e3 = t.x
+    out = f + 3.2
+    low = P[2][2] - DEEP
+    floor(e3 + 2.0, low)
+    ex = t.x
+    paved(5.0, out)
+    for k, p in enumerate(P):
+        over(p[3], *[q[2] for q in P[k:]], out)
+    over(low, out)
+    D1 = drip((P[0][0] + P[0][1]) / 2, P[0][2] + 3.8, P[0][2], 160, phase=40, swell=70, roof=P[0][2] + 7.0)
+    D2 = drip(P[1][1] - 0.45, P[1][2] + 4.4, P[1][2], 480, phase=0, roof=P[1][2] + 7.0)
+    D3 = drip((P[2][0] + P[2][1]) / 2, P[2][2] + 3.6, P[2][2], 120, phase=100, swell=50, roof=P[2][2] + 7.0)
+    pit_back(e0, f, P[0][3], far=P[0][0])
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("", "drip_falls", D2)
+    with t.must_fail("running as the first drip falls: it meets you on its stalagmite"):
+        t.go("", "steps", 24)
+        t.go("R", "x>=", e0 - 0.9)
+        t.go("RJ", "land", [P[0][2], P[0][0] - 0.25, P[0][1] + 0.25])
+        t.go("R", "x>=", P[0][1] - 0.3)
+        t.go("RJ", "land", [P[1][2], P[1][0] - 0.25, P[1][1] - 1.3])
+    with t.choose("n1", list(range(0, 480, 8)), need=4, what="when to run for the broad stalagmite, by the slow drip") as n:
+        t.go("", "steps", n)
+        t.go("R", "x>=", e0 - 0.9)
+        t.go("RJ", "land", [P[0][2], P[0][0] - 0.25, P[0][1] + 0.25])
+        t.go("R", "x>=", P[0][1] - 0.3)
+        t.go("RJ", "land", [P[1][2], P[1][0] - 0.25, P[1][1] - 1.3])
+    t.go("", "vx<=", 0.0)
+    t.go("L", "x<=", P[1][0] + 0.4)
+    stop(10)
+    fall_back(P[1][4], P[0][2], P[1][3], P[1][0], narrow=P[0][1] - P[0][0], after=D1)
+    t.go("", "drip_falls", D2)
+    with t.must_fail("running on as the slow drip falls: it meets you at the end of the broad stalagmite"):
+        t.go("", "steps", 8)
+        t.go("R", "x>=", P[1][1] - 0.9)
+        t.go("RJ", "land", [P[2][2], P[2][0] - 0.25, P[2][1] + 0.25])
+        t.go("R", "x>=", P[2][1] - 0.3)
+        t.go("RJ", "land", [out, ex, ex + 5.0])
+    with t.choose("n2", list(range(0, 480, 8)), need=4, what="when to run on, from the dry end") as n:
+        t.go("", "steps", n)
+        t.go("R", "x>=", P[1][1] - 0.9)
+        t.go("RJ", "land", [P[2][2], P[2][0] - 0.25, P[2][1] + 0.25])
+        t.go("R", "x>=", P[2][1] - 0.3)
+        t.go("RJ", "land", [out, ex, ex + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(ex, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B06-S04-O02", ["crumble_ledge", "drip_timing", "column_steps"], ["fast"], difficulty=32, fall_cost=3.0)
+    # Crumbs in the Rain: stalagmites of firm rock and of crumbling ash, by
+    # turns; the ash ones stand under drips. Wait on the rock, never on the
+    # ash: it will not hold you, and the rain will not wait for you.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e0 = t.x
+    P = row([(2.0, 2.0, f + 0.7, "basalt"), (2.0, 1.4, f + 1.4, ASH), (2.0, 2.2, f + 2.1, "basalt"), (2.0, 1.4, f + 2.8, ASH)])
+    e4 = t.x
+    out = f + 3.5
+    low = P[3][2] - DEEP
+    floor(e4 + 2.0, low)
+    ex = t.x
+    paved(5.0, out)
+    for k, p in enumerate(P):
+        over(p[3], *[q[2] for q in P[k:]], out)
+    over(low, out)
+    D2 = drip((P[1][0] + P[1][1]) / 2, P[1][2] + 3.6, P[1][2], 120, phase=0, swell=50, roof=P[1][2] + 7.0)
+    D4 = drip((P[3][0] + P[3][1]) / 2, P[3][2] + 3.6, P[3][2], 120, phase=60, swell=50, roof=P[3][2] + 7.0)
+    pit_back(e0, f, P[0][3], far=P[0][0])
+    t.go("R", "x>=", e0 - 0.9)
+    t.go("RJ", "land", [P[0][2], P[0][0] - 0.25, P[0][1] + 0.25])
+    t.go("", "vx<=", 0.0)
+    t.go("L", "x<=", P[0][0] + 0.45)
+    stop(10)
+    t.go("", "drip_falls", D4)
+    with t.must_fail("over the first ash just as its drop falls: it knocks you off"):
+        t.go("", "steps", 8)
+        t.go("R", "x>=", P[0][0] + 0.85)
+        t.go("RJ", "land", [P[1][2], P[1][0] - 0.25, P[1][1] + 0.25])
+        t.go("R", "steps", 1)
+        t.go("RJ", "land", [P[2][2], P[2][0] - 0.25, P[2][1] + 0.25])
+    with t.choose("n1", list(range(0, 120, 4)), need=4, what="when to go over the first ash") as n:
+        t.go("", "steps", n)
+        t.go("R", "x>=", P[0][0] + 0.85)
+        t.go("RJ", "land", [P[1][2], P[1][0] - 0.25, P[1][1] + 0.25])
+        t.go("R", "steps", 1)
+        t.go("RJ", "land", [P[2][2], P[2][0] - 0.25, P[2][1] + 0.25])
+    t.go("", "vx<=", 0.0)
+    t.go("L", "x<=", P[2][0] + 0.45)
+    stop(10)
+    t.go("", "drip_falls", D4)
+    with t.must_fail("over the second ash as its drop falls: it knocks you off"):
+        t.go("", "steps", 56)
+        t.go("R", "x>=", P[2][0] + 0.85)
+        t.go("RJ", "land", [P[3][2], P[3][0] - 0.25, P[3][1] + 0.25])
+        t.go("R", "steps", 1)
+        t.go("RJ", "land", [out, ex, ex + 5.0])
+    with t.choose("n2", list(range(0, 120, 4)), need=4, what="when to go over the second ash") as n:
+        t.go("", "steps", n)
+        t.go("R", "x>=", P[2][0] + 0.85)
+        t.go("RJ", "land", [P[3][2], P[3][0] - 0.25, P[3][1] + 0.25])
+        t.go("R", "steps", 1)
+        t.go("RJ", "land", [out, ex, ex + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(ex, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B06-S04-O03", ["drip_timing", "column_steps", "ledge_hop"], ["fast", "high"], difficulty=32, fall_cost=3.6)
+    # Quick Drops: two tall steps up over a pit, each a thin stalagmite under
+    # a quick drip that hardly swells before it falls. No place to wait: one
+    # run, started right.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e0 = t.x
+    P = row([(2.0, 1.4, f + 1.2, "basalt"), (2.0, 1.4, f + 2.4, "basalt")])
+    e2 = t.x
+    out = f + 3.6
+    low = P[1][2] - DEEP
+    floor(e2 + 2.0, low)
+    ex = t.x
+    paved(5.0, out)
+    for k, p in enumerate(P):
+        over(p[3], *[q[2] for q in P[k:]], out)
+    over(low, out)
+    D1 = drip((P[0][0] + P[0][1]) / 2, P[0][2] + 4.0, P[0][2], 120, phase=0, swell=50, roof=P[0][2] + 7.0)
+    D2 = drip((P[1][0] + P[1][1]) / 2, P[1][2] + 4.0, P[1][2], 120, phase=60, swell=50, roof=P[1][2] + 7.0)
+    pit_back(e0, f, P[0][3], far=P[0][0])
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("", "drip_falls", D1)
+    with t.must_fail("running as the second drip swells: it falls on you on its stalagmite"):
+        t.go("", "steps", 48)
+        t.go("R", "x>=", e0 - 0.9)
+        t.go("RJ", "land", [P[0][2], P[0][0] - 0.25, P[0][1] + 0.25])
+        t.go("R", "steps", 1)
+        t.go("RJ", "land", [P[1][2], P[1][0] - 0.25, P[1][1] + 0.25])
+        t.go("R", "steps", 1)
+        t.go("RJ", "land", [out, ex, ex + 5.0])
+    with t.choose("n", list(range(0, 120, 4)), need=4, what="when to run, by the first drip") as n:
+        t.go("", "steps", n)
+        t.go("R", "x>=", e0 - 0.9)
+        t.go("RJ", "land", [P[0][2], P[0][0] - 0.25, P[0][1] + 0.25])
+        t.go("R", "steps", 1)
+        t.go("RJ", "land", [P[1][2], P[1][0] - 0.25, P[1][1] + 0.25])
+        t.go("R", "steps", 1)
+        t.go("RJ", "land", [out, ex, ex + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(ex, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B06-S04-O04", ["hook_static", "drip_timing", "release_launch", "column_steps"], ["combo"], difficulty=33, fall_cost=3.0)
+    # The Ring in the Rain: a red ring over a pit, and two drips falling by
+    # turns between the edge and the ring, right through the jump that catches it. Once you
+    # hang from it the rain cannot touch you: the jump is the hard part. Let
+    # go forward onto the stalagmite, and on.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    hx, hy = e + 1.9, f + 5.0
+    Pt = f + 1.8
+    P0, P1 = hx + 4.0, hx + 5.6
+    low = f - DEEP
+    over(low, Pt)
+    floor(P0, low)
+    t.col(P1 - P0, Pt)
+    low2 = Pt - DEEP
+    out = f + 3.0
+    over(low2, out)
+    floor(P1 + 2.0, low2)
+    ex = t.x
+    paved(5.0, out)
+    h = W.hook(hx, hy, 0.4, 1.5)
+    D = drip(e + 0.6, f + 4.6, low, 200, phase=0, swell=60, roof=f + 9.0)
+    drip(e + 1.4, f + 4.6, low, 200, phase=100, swell=60, roof=f + 9.0)
+    pit_back(e, f, low, far=P0, after=D)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("", "drip_falls", D)
+
+    def jump_for_the_ring(n):
+        t.go("", "steps", n)
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(h))
+        t.go("S", "x<=", hx - 0.5, ring_aim(h))
+        t.go("S", "x>=", hx + 0.95, ring_aim(h))
+        t.go("R", "land", [Pt, P0 - 0.25, P1 + 0.25])
+    with t.must_fail("running for the ring as the second drop falls: it throws you down into the pit"):
+        jump_for_the_ring(164)
+    with t.choose("n", list(range(0, 200, 4)), need=4, what="when to run for the ring, after a drop falls") as n:
+        jump_for_the_ring(n)
+    t.go("", "steps", 20)
+    t.go("R", "x>=", P1 - 0.3)
+    t.go("RJ", "land", [out, ex, ex + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(ex, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B06-S04-O05", ["ember_updraft", "drip_timing", "column_steps"], ["high"], difficulty=33, fall_cost=3.0)
+    # Warm Air in the Rain: warm air rises from a pit beside a tall
+    # stalagmite, and a drip falls down the same column of air. Ride the air
+    # up (Space held) between two drops, and step across at the top.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    low = f - DEEP
+    out = f + 4.0
+    a = e + 2.6
+    over(low, out)
+    floor(a, low)
+    paved(5.0, out)
+    v = W.vent(e + 1.95, low, w=1.3, h=out + 1.3 - low, lift=VENT_LIFT)
+    D = drip(e + 1.95, out + 4.2, low, 240, phase=0, swell=80, roof=out + 7.0)
+    pit_back(e, f, low, far=a, after=D)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("", "drip_falls", D)
+    with t.must_fail("into the warm air as the next bead swells: the drop knocks you out of it"):
+        t.go("", "steps", 172)
+        t.go("R", "x>=", e - 0.4)
+        t.go("RJ", "x>=", e + 1.6)
+        t.go("J", "y>=", out + 0.15)
+        t.go("RJ", "land", [out, a, a + 5.0])
+    with t.choose("n", list(range(0, 240, 8)), need=4, what="when to go into the warm air, after a drop falls") as n:
+        t.go("", "steps", n)
+        t.go("R", "x>=", e - 0.4)
+        t.go("RJ", "x>=", e + 1.6)
+        t.go("J", "y>=", out + 0.15)
+        t.go("RJ", "land", [out, a, a + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(a, out - 0.1, t.x, out + 3.0))
+
+    # ================================================================ S05 The Metronome Hall (set piece SP-0603, twist)
+    # A tall hall of pale stairs. Every drip in it keeps one slow clock, a
+    # beat every 160 steps (the music keeps time with them): the drops fall
+    # in patterns, and the way up is to climb on the beat.
+    rise_to(at("B06-S05") - 3.0)
+    seg_mark("B06S05")
+    BEAT = 160
+    HALL = 11.0
+    paved(3.0, roof=HALL)
+    W.prop("metronome_hall", t.x - 3.0, t.f, w=96.0, h=26.0)
+
+    def stairs(spec, roof=HALL):
+        """Steps up from t.x: spec is (rise, tread, material) per step, each
+        with its face straight up from the tread below. Returns [(x0, x1, top)]."""
+        out = []
+        for rise, tread, mat in spec:
+            x_a = t.x
+            t.col(tread, t.f + rise, mat, roof=roof)
+            out.append((x_a, t.x, t.f))
+        return out
+
+    def tick(x, top, beat, swell=70, height=4.4):
+        """A drip of the hall: on the shared clock, falling `beat` steps into it."""
+        return drip(x, top + height, top, BEAT, phase=(swell - beat) % BEAT, swell=swell, roof=top + HALL - 1.0)
+
+    t.begin("B06-S05-O01", ["drip_timing", "stair_rhythm"], difficulty=33, fall_cost=1.2)
+    # The Downbeat: three tall steps, a drop landing where each jump comes
+    # down, one after the other up the stairs. Start on the beat and keep it.
+    paved(1.0, roof=HALL)
+    f = t.f
+    x0 = t.x
+    paved(2.0, roof=HALL)
+    S = stairs([(1.2, 4.0, "basalt"), (1.2, 4.0, "basalt"), (1.2, 4.0, "basalt")])
+    D = [tick(a + 3.3, top, 40 * k) for k, (a, b, top) in enumerate(S)]
+    paved(2.0, roof=HALL)
+
+    def flight(n):
+        t.go("", "steps", n)
+        prev = x0 + 2.0
+        for a, b, top in S:
+            t.go("R", "x>=", prev - 0.3)
+            t.go("RJ", "land", [top, a, b])
+            prev = b
+    t.go("R", "x>=", x0 + 0.4)
+    stop(20)
+    t.go("", "drip_falls", D[0])
+    with t.must_fail("starting off the beat: a drop comes down on you on the stairs"):
+        flight(64)
+    with t.choose("n", list(range(0, BEAT, 4)), need=4, what="when to start up the stairs, by the first drop") as n:
+        flight(n)
+    t.run_to(t.x - 1.0)
+    t.end(area=(S[-1][0], S[-1][2] - 0.1, t.x, S[-1][2] + 3.0))
+
+    t.begin("B06-S05-O02", ["wet_slick", "drip_timing", "stair_rhythm"], ["chain"], difficulty=34, fall_cost=3.0)
+    # Wet Treads: three wet treads over a pit, each a step higher, a drop
+    # on each, off the beat in turn. Wet stone will not let you wait: the
+    # whole run is one phrase.
+    paved(1.0, roof=HALL)
+    f = t.f
+    x0 = t.x
+    paved(3.0, roof=HALL)
+    e0 = t.x
+    P = []
+    for k in range(3):
+        e, fk = t.x, t.f
+        floor(e + 2.0, fk - DEEP, roof=HALL)
+        x_a = t.x
+        t.col(1.6, fk + 1.0, LIME, roof=HALL)
+        P.append((x_a, t.x, t.f, fk - DEEP, e))
+    e3 = t.x
+    out = t.f + 1.0
+    low = t.f - DEEP
+    floor(e3 + 2.0, low, roof=HALL)
+    ex = t.x
+    paved(5.0, out, roof=HALL)
+    for k, p in enumerate(P):
+        over(p[3], *[q[2] for q in P[k:]], out)
+    over(low, out)
+    D = [tick((a + b) / 2, top, beat, swell=60, height=3.8) for (a, b, top, _l, _e), beat in zip(P, (0, 80, 40))]
+    pit_back(e0, f, P[0][3], far=P[0][0])
+
+    def phrase(n):
+        t.go("", "steps", n)
+        t.go("R", "x>=", e0 - 0.9)
+        t.go("RJ", "land", [P[0][2], P[0][0] - 0.25, P[0][1] + 0.25])
+        for k in (1, 2):
+            t.go("R", "steps", 1)
+            t.go("RJ", "land", [P[k][2], P[k][0] - 0.25, P[k][1] + 0.25])
+        t.go("R", "steps", 1)
+        t.go("RJ", "land", [out, ex, ex + 5.0])
+    t.go("R", "x>=", x0 + 0.4)
+    stop(20)
+    t.go("", "drip_falls", D[0])
+    with t.must_fail("setting off off the beat: a drop meets you on a wet tread"):
+        phrase(100)
+    with t.choose("n", list(range(0, BEAT, 4)), need=4, what="when to set off over the wet treads") as n:
+        phrase(n)
+    t.run_to(t.x - 1.5)
+    t.end(area=(ex, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B06-S05-O03", ["stair_rhythm", "drip_timing", "edge_landing"], ["rhythm"], difficulty=34, fall_cost=2.4)
+    # The Rest Bar: a step up onto a narrow dry ledge between two drops; hold
+    # still there for a beat (wet stone in front and behind); then two quick
+    # steps up while the next pair is still swelling.
+    paved(1.0, roof=HALL)
+    f = t.f
+    x0 = t.x
+    paved(2.0, roof=HALL)
+    S = stairs([(1.2, 3.4, LIME), (0.0, 1.0, "basalt"), (0.0, 2.0, LIME), (1.2, 2.6, "basalt"), (1.2, 4.0, "basalt")])
+    # drops: on the first tread's landing, past the dry ledge, and on the two last steps
+    Da = tick(S[0][0] + 2.6, S[0][2], 0)
+    Db = tick(S[2][0] + 0.8, S[2][2], 80)
+    Dc = tick(S[3][0] + 1.0, S[3][2], 100)
+    Dd = tick(S[4][0] + 2.2, S[4][2], 130)
+    paved(2.0, roof=HALL)
+    rest = S[1]
+    t.go("R", "x>=", x0 + 0.4)
+    stop(20)
+    t.go("", "drip_falls", Da)
+
+    def onto_the_ledge(n):
+        t.go("", "steps", n)
+        t.go("R", "x>=", x0 + 2.0 - 0.3)
+        t.go("RJ", "land", [S[0][2], S[0][0], S[0][1]])
+        t.go("R", "x>=", rest[0] + 0.1)
+        t.go("L", "vx<=", 0.0)
+        t.go("", "steps", 10)
+        t.go("", "check", {"x": [rest[0] - 0.2, rest[1] + 0.2], "grounded": True})
+    with t.must_fail("stepping up as the bead swells: the drop knocks you back down"):
+        onto_the_ledge(100)
+    with t.choose("n1", list(range(0, BEAT, 4)), need=4, what="when to step up to the dry ledge") as n:
+        onto_the_ledge(n)
+    t.go("", "drip_falls", Db)
+
+    def up_and_on(n):
+        t.go("", "steps", n)
+        t.go("R", "x>=", S[2][1] - 0.3)
+        t.go("RJ", "land", [S[3][2], S[3][0], S[3][1]])
+        t.go("R", "x>=", S[3][1] - 0.3)
+        t.go("RJ", "land", [S[4][2], S[4][0], S[4][1]])
+    with t.must_fail("going on too soon: the drop past the ledge knocks you back"):
+        up_and_on(40)
+    with t.choose("n2", list(range(0, BEAT, 4)), need=4, what="when to go on from the dry ledge") as n:
+        up_and_on(n)
+    t.run_to(t.x - 1.0)
+    t.end(area=(S[-1][0], S[-1][2] - 0.1, t.x, S[-1][2] + 3.0))
+
+    t.begin("B06-S05-O04", ["crumble_ledge", "drip_timing", "stair_rhythm"], ["crumble"], difficulty=35, fall_cost=2.8)
+    # Ash on the Beat: three crusts of ash hung over a pit, each a step
+    # higher, a drop on each in the hall's rhythm. Ash will not wait for you
+    # and the drops will not wait for the ash: go on the beat, without a stop.
+    paved(1.0, roof=HALL)
+    f = t.f
+    x0 = t.x
+    paved(3.0, roof=HALL)
+    e = t.x
+    L = [(e + 1.4 + 3.4 * k, e + 3.4 + 3.4 * k, f + 1.0 * (k + 1)) for k in range(3)]
+    ex = L[-1][1] + 1.4
+    out = f + 4.0
+    low = f - 1.8
+    over(low, *[l[2] for l in L], out)
+    floor(ex, low, roof=HALL)
+    for a, b, top in L:
+        t.box(a, top - 0.35, b, top, ASH)
+    paved(5.0, out, roof=HALL)
+    D = [tick((a + b) / 2, top, beat, swell=60, height=3.8) for (a, b, top), beat in zip(L, (0, 50, 100))]
+    pit_back(e, f, low, far=L[0][0] - 0.1)
+
+    def crusts(n):
+        t.go("", "steps", n)
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJ", "land", [L[0][2], L[0][0] - 0.25, L[0][1] + 0.25])
+        for k in (1, 2):
+            t.go("R", "steps", 1)
+            t.go("RJ", "land", [L[k][2], L[k][0] - 0.25, L[k][1] + 0.25])
+        t.go("R", "steps", 1)
+        t.go("RJ", "land", [out, ex, ex + 5.0])
+    t.go("R", "x>=", e - 0.7)
+    stop(20)
+    t.go("", "drip_falls", D[0])
+    with t.must_fail("setting off off the beat: a drop knocks you off the ash"):
+        crusts(120)
+    with t.choose("n", list(range(0, BEAT, 4)), need=4, what="when to set off over the ash") as n:
+        crusts(n)
+    t.run_to(t.x - 1.5)
+    t.end(area=(ex, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B06-S05-O05", ["hook_moving", "drip_timing", "release_launch"], ["slow"], difficulty=35, fall_cost=3.0)
+    # The Swinging Weight: a ring on a long stalk swings across the hall
+    # once every three beats, like the weight of a clock. The great drop by
+    # the door falls once a bar, as it sets off. Catch it as it passes your
+    # step, ride it over the pit, and let go onto the high step between drops.
+    paved(1.0, roof=HALL)
+    f = t.f
+    x0 = t.x
+    paved(4.0, roof=HALL)
+    e = t.x
+    bar = drip(x0 + 0.6, f + 5.0, f, 3 * BEAT, phase=0, swell=96, roof=f + HALL - 1.0)
+    h = sway(e + 3.4, f + 10.2, 6.0, 0.5, 3 * BEAT, phase=0)
+    X = (e + 6.6, f + 3.2)
+    low = f - DEEP
+    over(low, X[1])
+    floor(X[0], low, roof=HALL)
+    paved(6.0, X[1], roof=HALL)
+    Dx = tick(X[0] + 1.2, X[1], 60, swell=60, height=4.2)
+    pit_back(e, f, low, far=X[0])
+    t.go("R", "x>=", e - 3.0)
+    stop(20)
+    t.go("", "drip_falls", bar)
+
+    with t.must_fail("running for the ring on the wrong beat of the bar: it is away across the hall"):
+        t.go("", "steps", 264)
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(h))
+    with t.choose("d", list(range(0, 3 * BEAT, 8)), need=3, what="when to run for the swinging ring", limit=1500) as d:
+        t.go("", "steps", d)
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(h))
+    with t.must_fail("letting go late, on the way back: you fall short"):
+        t.go("S", "steps", 80, ring_aim(h))
+        t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+    with t.choose("k", list(range(0, 240, 4)), need=3, what="when to let go", limit=1500) as k:
+        t.go("S", "steps", k, ring_aim(h))
+        t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    t.begin("B06-S05-O06", ["run_momentum", "drip_timing", "wet_slick", "stair_rhythm"], ["fast"], difficulty=36, fall_cost=3.0)
+    # Coda: the top of the hall. A wet slope up to the last gap, and three
+    # drops falling down it in a quick run of notes. On wet stone you only
+    # get up a slope at speed, so it is one run: start it on the right note.
+    paved(1.0, roof=HALL)
+    f = t.f
+    x0 = t.x
+    paved(5.0, mat=LIME, roof=HALL)
+    s0 = t.x
+    slope(6.0, 2.4, LIME)
+    paved(1.0, mat=LIME, roof=HALL)
+    e, fe = t.x, t.f
+    up = 0.6
+    a = round(e + 3.6, 2)
+    low = fe - DEEP
+    over(low, fe + up)
+    floor(a, low, roof=HALL)
+    paved(5.0, fe + up, roof=HALL)
+    D = [tick(s0 + 1.5 * (k + 1), f + 0.6 * (k + 1), beat, swell=40, height=3.6) for k, beat in enumerate((0, 14, 28))]
+    pit_back(e, fe, low, below=2.4, far=a)
+
+    def run_of_notes(n):
+        t.go("", "steps", n)
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJ", "land", [fe + up, a, a + 5.0])
+    t.go("R", "x>=", x0 + 0.3)
+    t.go("", "vx<=", 0.0)
+    t.go("L", "x<=", x0 + 0.3)
+    stop(20)
+    t.go("", "drip_falls", D[0])
+    with t.must_fail("setting off on the wrong note: a drop meets you on the slope"):
+        run_of_notes(88)
+    with t.choose("n", list(range(0, BEAT, 4)), need=4, what="when to set off up the wet slope") as n:
+        run_of_notes(n)
+    t.run_to(t.x - 1.5)
+    t.end(area=(a, fe + up - 0.1, t.x, fe + up + 3.0))
+    W.prop("hall_top", t.x, t.f, w=4.0)
+
+    # ================================================================ S06 Bite the Clay (teach: pick_catch)
+    # Banks of wet clay. Swing the pickaxe into one as you fall (click, aimed
+    # at it) and it bites: you stop dead, hang a moment while you pry it free,
+    # then drop on from rest. Never a climb: only a pause in a fall.
+    rise_to(at("B06-S06") - 3.0)
+    seg_mark("B06S06")
+    t.sign(0.0, "B06_SIGN_BITE")
+    paved(3.0)
+    AIM_L, AIM_R = 512, 0
+
+    t.begin("B06-S06-O01", ["pick_catch", "ember_updraft", "crumble_ledge"], difficulty=28, fall_cost=4.0)
+    # Soft Landing: warm air carries you up a tall block. Past it, a deep shaft
+    # drops onto a floor of crumbling ash, and the way on is a low door at its
+    # foot. Dropped from the top, you land hard and the ash gives at once. Bite
+    # the clay on the far wall on the way down, hang, and drop the rest from rest:
+    # a soft landing, and the ash holds just long enough to run into the door.
+    paved(1.0)
+    f = t.f
+    paved(1.0, roof=14.0)
+    v0 = t.x
+    paved(1.4, roof=14.0)                              # the warm air's floor
+    e0 = t.x
+    ya = f + 2.9                                       # the ash floor and the door: the way on
+    H = ya + 7.0                                       # the top of the block: far too high to land from
+    s0 = e0 + 2.0
+    sw = s0 + 2.2                                      # the far wall of the shaft
+    xa = sw + 1.6                                      # the ash runs on under it to here
+    band = (ya + 3.0, ya + 5.5)                        # the clay on the far wall
+    # the tall block, with a low passage under it (the way back from the pit)
+    t.box(e0, f + 2.0, s0, H)
+    t.box(e0, f - 12.0, s0, f)
+    t.cols.append({"x0": e0, "x1": s0, "f": H, "ceil": None, "roof": 4.0, "fill": 12.0})
+    t.x = s0
+    t.f = f
+    paved(xa - s0, f, mat=CLAY, roof=H - f + 6.0)        # the pit under the ash
+    t.box(s0, ya - 0.35, xa, ya, ASH)
+    over(f, ya)
+    t.box(sw, ya + 1.8, sw + 1.2, band[0])                # the far wall, down to the door's lintel
+    t.box(sw, band[0], sw + 0.6, band[1], CLAY)
+    t.box(sw + 0.6, band[0], sw + 1.2, band[1])
+    t.box(sw, band[1], sw + 1.2, H + 6.0)
+    paved(4.0, ya, roof=4.0)                             # through the door
+    W.vent((v0 + e0) / 2, f, w=e0 - v0, h=H + 1.0 - f, lift=VENT_LIFT)
+    W.prop("clay_bank", sw + 0.3, band[0], w=0.6, h=band[1] - band[0])
+    t.go("R", "x>=", v0 - 0.6)
+    stop(20)
+    t.go("RJ", "x>=", v0 + 0.5)
+    t.go("LJ", "vx<=", 0.3)
+    t.go("J", "y>=", H + 0.2)
+    t.go("RJ", "land", [H, e0 - 0.3, s0])
+    stop(20)
+    with t.must_fail("dropped down the shaft without a bite: the ash gives under a hard landing"):
+        t.go("R", "x>=", s0 + 0.3)
+        t.go("R", "landed")
+        t.go("R", "steps", 80)
+        t.go("", "check", {"y": [ya - 0.05, ya + 0.05]})
+    with t.must_work("from the pit, under the block and back up in the warm air", limit=2400):
+        t.go("R", "x>=", s0 + 0.3)
+        t.go("R", "y<=", f + 0.5)
+        t.go("R", "landed")
+        t.go("", "check", {"y": [f - 0.05, f + 0.05]})
+        t.go("L", "x<=", e0 - 0.2)
+        t.go("LJ", "steps", 2)
+        t.go("RJ", "vx>=", -0.3)
+        t.go("J", "y>=", H + 0.2)
+        t.go("RJ", "land", [H, e0 - 0.3, s0])
+    t.go("R", "x>=", s0 + 0.3)
+    with t.choose("hy", spread(H - 0.3, ya + 1.5, 27), need=3, what="when to swing at the clay, by how far you have fallen", unit="m") as hy:
+        t.go("R", "y<=", hy)
+        t.go("RS", "steps", 2, AIM_R)
+        t.go("R", "bitten", 0, AIM_R)
+        t.go("R", "land", [ya, s0, xa])
+        t.go("R", "x>=", xa + 0.8)
+        t.go("", "check", {"y": [ya - 0.05, ya + 0.05]})
+    t.run_to(t.x - 1.0)
+    t.end(area=(xa, ya - 0.1, t.x, ya + 3.0))
+
+    t.begin("B06-S06-O02", ["pick_catch", "moving_platform"], ["moving"], difficulty=29, fall_cost=3.0)
+    # The Set-Back Sill: a column lifts you to a high ledge; past it a narrow
+    # shaft, and low in its far side a door whose sill is set back out of
+    # reach of a fall. Dropping free you flash past it. Bite the clay on the
+    # near wall just as the far wall ends, hang, and drift into the door from
+    # rest. Miss, and the pit leads back under the ledge to the column.
+    paved(1.0)
+    f = t.f
+    a = t.x
+    b = a + 1.6
+    yl = f + 2.9                                       # the door's sill: the way on
+    fin_y = yl + 4.1                                   # the far wall of the shaft ends here
+    H = fin_y + 2.0                                    # the high ledge
+    up = H - f
+    W.mover(a, f - up - 2.0, b, f, up, 840, phase=0, hold=240)
+    t.box(a, f - up - 6.0, b, f - up - 2.0)            # under the column's shaft
+    t.box(a, f + up + 3.0, b, f + up + 8.0)            # over it
+    t.cols.append({"x0": a, "x1": b, "f": f, "ceil": None, "roof": up + 4.0, "fill": 12.0})
+    s0 = b + 2.4
+    xl = s0 + 1.55                                     # the sill, 0.35 back from the far wall's line
+    band = (yl + 2.4, yl + 5.0)
+    t.box(b, f + 2.0, s0 - 0.6, H)                     # the high ledge, a passage under it
+    t.box(s0 - 0.6, f + 2.0, s0, band[0])
+    t.box(s0 - 0.6, band[0], s0, band[1], CLAY)
+    t.box(s0 - 0.6, band[1], s0, H)
+    t.cols.append({"x0": b, "x1": s0, "f": H, "ceil": None, "roof": 4.0, "fill": H - f - 2.0})
+    t.x = b
+    t.f = f
+    paved(xl - b, f, mat=CLAY, roof=up + 6.0)          # the passage and the pit
+    over(f, yl)
+    t.box(s0 + 1.2, fin_y, s0 + 2.4, H + 6.0)          # the far wall of the shaft
+    paved(4.0, yl, roof=4.0)
+    W.prop("clay_bank", s0 - 0.3, band[0], w=0.6, h=band[1] - band[0])
+    m = a + 0.8
+    t.go("R", "x>=", a - 1.0)
+    stop(20)
+    t.go("", "top>=", [m, f + 0.3])
+    t.go("", "top<=", [m, f + 0.0005])
+    t.go("R", "x>=", a + 0.6)
+    t.go("", "vx<=", 0.0)
+    t.go("", "top>=", [m, H - 0.0005])
+    t.go("R", "x>=", b + 0.8)
+    stop(20)
+    with t.must_fail("dropping down the shaft without a bite: you flash past the door"):
+        t.go("R", "x>=", s0 + 0.3)
+        t.go("R", "landed")
+        t.go("", "check", {"y": [yl - 0.05, yl + 0.05]})
+    with t.must_work("from the pit, under the ledge and back up on the column", limit=2600):
+        t.go("R", "x>=", s0 + 0.3)
+        t.go("R", "landed")
+        t.go("", "check", {"y": [f - 0.05, f + 0.05]})
+        t.go("L", "x<=", b + 0.6)
+        t.go("", "top>=", [m, f + 0.3])
+        t.go("", "top<=", [m, f + 0.0005])
+        t.go("L", "x<=", a + 0.8)
+        t.go("", "vx>=", 0.0)
+        t.go("", "top>=", [m, H - 0.0005])
+        t.go("R", "x>=", b + 0.8)
+        t.go("", "check", {"y": [H - 0.05, H + 0.05]})
+    t.go("R", "x>=", s0 + 0.3)
+    with t.choose("hy", spread(H - 0.4, yl + 1.2, 27), need=3, what="when to swing at the clay, by how far you have fallen", unit="m") as hy:
+        t.go("R", "y<=", hy)
+        t.go("RS", "steps", 2, AIM_L)
+        t.go("R", "bitten", 0, AIM_L)
+        t.go("R", "land", [yl, xl - 0.3, xl + 4.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xl, yl - 0.1, t.x, yl + 3.0))
+
+    t.begin("B06-S06-O03", ["bounce_cap", "pick_catch", "crumble_ledge"], ["high"], difficulty=29, fall_cost=3.0)
+    # Caps Up, Bite Down: a cap, met at a run with Space held, throws you onto
+    # a second cap up on a ledge, and that one onto the lip of a shaft. At its foot a crust of ash, and a ledge set back
+    # up out of the far wall: the way on. Drop in free and the ash gives; bite
+    # the clay on the far wall and come down soft, then jump up off the crust
+    # before it goes.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(1.6)
+    c1 = t.x
+    t.col(1.4, f, CAP)
+    W.prop("cap_patch", c1, f, w=1.4)
+    low = f - 1.8                                      # the pit, and the way back under the ledges
+    L1 = f + 3.4                                       # a second cap, up on a ledge
+    H = L1 + 3.4
+    ya = H - 5.8                                       # the ash: too far down to land on hard
+    yx = ya + 0.6                                      # the ledge out
+    w1 = t.x + 1.2
+    s1 = w1 + 1.0
+    h0 = s1 + 2.2                                      # the high ledge
+    s0 = h0 + 2.0                                      # the shaft
+    sw = s0 + 1.6
+    xe = sw + 0.35
+    lint = yx + 2.4
+    band = (lint, lint + 3.0)
+    over(low, ya, yx)
+    t.box(w1, low + 2.0, s1, L1)
+    t.box(s1, L1 - 0.6, s1 + 1.4, L1, CAP)
+    t.box(s1, low + 2.0, s1 + 1.4, L1 - 0.6)
+    t.box(s1 + 1.4, low + 2.0, h0, L1)
+    t.box(h0, low + 2.0, s0, H)
+    W.prop("cap_patch", s1, L1, w=1.4)
+    t.cols.append({"x0": w1, "x1": h0, "f": L1, "ceil": None, "roof": 6.0, "fill": L1 - low - 2.0})
+    t.cols.append({"x0": h0, "x1": s0, "f": H, "ceil": None, "roof": 5.0, "fill": H - low - 2.0})
+    paved(xe - t.x, low, mat=CLAY, roof=H - low + 5.0)   # the well, the passage, the pit
+    t.box(s0, ya - 0.35, sw, ya, ASH)
+    t.box(sw, lint, sw + 1.2, band[0])
+    t.box(sw, band[0], sw + 0.6, band[1], CLAY)
+    t.box(sw + 0.6, band[0], sw + 1.2, band[1])
+    t.box(sw, band[1], sw + 1.2, H + 6.0)
+    paved(4.0, yx, roof=3.5)
+    W.prop("clay_bank", sw + 0.3, band[0], w=0.6, h=band[1] - band[0])
+    t.go("R", "x>=", x0 - 0.5)
+    stop(20)
+    def cap_up(c, top, xa, xb):
+        """A hop onto the cap at c, Space held: the high bounce."""
+        t.go("R", "x>=", c - 1.1)
+        t.go("", "vx<=", 0.0)
+        t.go("RJ", "steps", 2)
+        t.go("R", "x>=", c + 0.3)
+        t.go("J", "vy>=", 1.0)
+        t.go("RJ", "land", [top, xa, xb])
+    cap_up(c1, H, h0, s0)
+    stop(20)
+    with t.must_fail("dropped down the shaft without a bite: the ash gives under a hard landing"):
+        t.go("R", "x>=", s0 + 0.3)
+        t.go("R", "landed")
+        t.go("RJ", "steps", 40)
+        t.go("R", "landed")
+        t.go("", "check", {"y": [yx - 0.05, yx + 0.05]})
+    with t.must_work("from the pit, under the ledges, up the step and over the cap again", limit=2400):
+        t.go("R", "x>=", s0 + 0.3)
+        t.go("R", "y<=", low + 0.5)
+        t.go("R", "landed")
+        t.go("", "check", {"y": [low - 0.05, low + 0.05]})
+        t.go("L", "x<=", c1 + 2.0)
+        t.go("LJ", "land", [f, c1 - 2.0, c1 + 1.0])
+        t.go("L", "x<=", x0)
+        cap_up(c1, H, h0, s0)
+    t.go("R", "x>=", s0 + 0.3)
+    with t.choose("hy", spread(H - 0.3, ya + 1.5, 27), need=3, what="when to swing at the clay, by how far you have fallen", unit="m") as hy:
+        t.go("R", "y<=", hy)
+        t.go("RS", "steps", 2, AIM_R)
+        t.go("R", "bitten", 0, AIM_R)
+        t.go("R", "land", [ya, s0, sw])
+        t.go("RJ", "land", [yx, xe, xe + 4.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xe, yx - 0.1, t.x, yx + 3.0))
+
+    t.begin("B06-S06-O04", ["pick_catch", "ember_updraft", "hook_static", "release_launch"], ["combo"], difficulty=30, fall_cost=4.0)
+    # The Warm Catch: a ring flings you onto a pillar over a pit. Past it a
+    # shaft, warm air rising in its lower part, and a door in the far wall at
+    # the top of the warm air. Falling free you go straight through the warm
+    # air: it cannot stop you in time. Bite the clay above the door, let go,
+    # and from rest the warm air takes you (Space held) and holds you level
+    # with the door: drift in.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    hx, hy = e + 1.9, f + 5.8
+    H = f + 4.4                                        # the pillar
+    p0 = hx + 2.6
+    s0 = p0 + 2.0                                      # the shaft
+    sw = s0 + 1.6
+    xe = sw + 0.35                                     # the door's sill, set back
+    yv1 = H - 4.0                                      # the top of the warm air
+    yv0 = yv1 - 2.2
+    yd = yv1 - 1.0                                     # the door
+    low = yv1 - 5.45                                   # a jump from the pit cannot reach the warm air
+    lint = yd + 2.0
+    band = (lint, lint + 2.0)
+    over(low, yd)
+    floor(p0, low)
+    t.col(s0 - p0, H, fill=H - low + 1.0)
+    paved(xe - s0, low, mat=CLAY, roof=H - low + 6.0)
+    t.box(sw, lint, sw + 1.2, band[0])
+    t.box(sw, band[0], sw + 0.6, band[1], CLAY)
+    t.box(sw + 0.6, band[0], sw + 1.2, band[1])
+    t.box(sw, band[1], sw + 1.2, H + 6.0)
+    paved(4.0, yd, roof=3.5)
+    h = W.hook(hx, hy, 0.4, 1.5)
+    W.vent((s0 + xe + 0.4) / 2, yv0, w=xe + 0.4 - s0, h=yv1 - yv0, lift=VENT_LIFT)
+    W.prop("clay_bank", sw + 0.3, band[0], w=0.6, h=band[1] - band[0])
+    pit_back(e, f, low, far=p0)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("R", "x>=", e - 0.3)
+    t.go("RJS", "mode", "HOOK", ring_aim(h))
+    t.go("S", "x<=", hx - 0.5, ring_aim(h))
+    with t.choose("rx", spread(hx + 0.2, hx + 1.4, 13), need=2, what="when to let go of the ring", unit="m") as rx:
+        t.go("S", "x>=", rx, ring_aim(h))
+        t.go("R", "land", [H, p0, s0])
+    stop(20)
+    with t.must_fail("dropping down the shaft without a bite, Space held: the warm air cannot stop you"):
+        t.go("R", "x>=", s0 + 0.3)
+        t.go("RJ", "landed")
+        t.go("", "check", {"y": [yd - 0.05, yd + 0.05]})
+    t.go("R", "x>=", s0 + 0.3)
+    with t.choose("hy", spread(H - 0.3, yd + 1.2, 25), need=3, what="when to swing at the clay, by how far you have fallen", unit="m") as hy:
+        t.go("R", "y<=", hy)
+        t.go("RS", "steps", 2, AIM_R)
+        t.go("R", "bitten", 0, AIM_R)
+        t.go("RJ", "land", [yd, xe, xe + 4.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xe, yd - 0.1, t.x, yd + 3.0))
+
+    # ================================================================ S07 Hard Rib, Soft Bank (teach: ricochet_read)
+    # Two kinds of wall. Glossy flowstone ribs, wet and shining: a fast fall
+    # into one is thrown back off it. Matte clay banks: a fall into one stops
+    # dead and slides down its face. Read the wall before you jump at it.
+    seg_mark("B06S07")
+    t.sign(0.0, "B06_SIGN_RIB")
+    paved(3.0)
+
+    t.begin("B06-S07-O01", ["ricochet_read", "ember_updraft"], difficulty=30, fall_cost=4.0)
+    # Soft Bank: warm air up to a high ledge. Across a gap, a wall: glossy
+    # rib up high, a bank of clay lower down, and at its foot a narrow lip and
+    # a low door. Run off at full speed and you meet the rib: it throws you off
+    # the lip into the pit. Come off slower and meet the clay: it holds you to
+    # the wall and you slide down onto the lip.
+    paved(1.0)
+    f = t.f
+    paved(1.0, roof=3.5)
+    v0 = t.x
+    paved(1.4, roof=3.5)
+    e0 = t.x
+    H = f + 12.5
+    k = e0 + 3.0                                       # the edge
+    B = k + 2.6                                        # the wall
+    L = f + 2.9                                        # the lip at its foot, and the door
+    clay = (L + 2.2, H - 4.6)                          # the bank, down to the door; the rib above it
+    t.box(e0, f + 2.0, k, H)
+    t.box(e0, f - 12.0, k, f)
+    t.cols.append({"x0": e0, "x1": k, "f": H, "ceil": None, "roof": 5.0, "fill": H - f - 2.0})
+    t.x = k
+    t.f = f
+    paved(B - 0.25 - k, f, mat=CLAY, roof=3.5)          # the pit
+    over(f, L)
+    t.col(0.25, L)                                     # the lip
+    t.col(4.0, L, roof=2.2)                            # the door, under the wall
+    t.box(B, clay[0], B + 1.2, clay[1], CLAY)
+    t.box(B, clay[1], B + 1.2, H + 4.0, FLOW)
+    W.vent((v0 + e0) / 2, f, w=e0 - v0, h=H + 1.0 - f, lift=VENT_LIFT)
+    W.prop("clay_bank", B + 0.3, clay[0], w=0.6, h=clay[1] - clay[0])
+    t.go("R", "x>=", v0 - 0.6)
+    stop(20)
+    t.go("RJ", "x>=", v0 + 0.5)
+    t.go("LJ", "vx<=", 0.3)
+    t.go("J", "y>=", H + 0.2)
+    t.go("RJ", "land", [H, e0 - 0.3, k])
+    t.go("L", "x<=", e0 + 0.4)
+    stop(30)
+    with t.must_fail("off the edge at full speed: the glossy rib throws you back off the lip"):
+        t.go("R", "x>=", k + 0.3)
+        t.go("R", "landed")
+        t.go("", "check", {"y": [L - 0.05, L + 0.05]})
+    with t.must_fail("off the edge at full speed, then letting go: thrown off all the same"):
+        t.go("R", "x>=", k + 0.3)
+        t.go("", "landed")
+        t.go("", "check", {"y": [L - 0.05, L + 0.05]})
+    with t.must_work("from the pit, under the ledge and back up in the warm air", limit=2400):
+        t.go("R", "x>=", k + 0.3)
+        t.go("L", "y<=", f + 0.5)
+        t.go("", "landed")
+        t.go("", "check", {"y": [f - 0.05, f + 0.05]})
+        t.go("L", "x<=", e0 - 0.2)
+        t.go("LJ", "steps", 2)
+        t.go("RJ", "vx>=", -0.3)
+        t.go("J", "y>=", H + 0.2)
+        t.go("RJ", "land", [H, e0 - 0.3, k])
+    with t.choose("m", list(range(0, 36)), need=3, what="how long to hold back in the air, off the edge at a run (steps)") as m:
+        t.go("R", "x>=", k + 0.3)
+        t.go("L", "steps", m)
+        t.go("", "landed")
+        t.go("", "check", {"y": [L - 0.05, L + 0.05]})
+    t.go("R", "x>=", B + 1.5)
+    t.run_to(t.x - 1.0)
+    t.end(area=(B - 0.5, L - 0.1, t.x, L + 2.2))
+
+    t.begin("B06-S07-O02", ["ricochet_read", "hook_static", "swing_timing", "bounce_cap"], ["wide"], difficulty=31, fall_cost=9.0)
+    # The Early Wall: two caps throw you up to a high ledge. Off its end a
+    # ring, then a gulf, and across it a wall that is glossy rib from top to
+    # bottom, a narrow lip and a low door at its foot. Let go at the front of
+    # the swing, high and fast, and you meet the rib before the fall has any
+    # speed: it does nothing, and you slide down it to the lip. Let go low and
+    # you meet it late and falling fast: thrown.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(1.6)
+    c1 = t.x
+    t.col(1.4, f, CAP)
+    W.prop("cap_patch", c1, f, w=1.4)
+    low = f - 1.8                                      # the pit, and the way back under the ledges
+    L1 = f + 3.4                                       # the second cap, up on a ledge
+    T = L1 + 3.4                                       # the high ledge
+    w1 = t.x + 1.2
+    s1 = w1 + 1.0
+    h0 = s1 + 2.2
+    e = h0 + 3.0                                       # its edge
+    hx, hy = e + 1.9, T + 5.8
+    B = round(hx + 4.9, 2)                             # the wall of rib
+    L = T - 2.0                                        # the lip at its foot, and the door
+    over(low, L)
+    t.box(w1, low + 2.0, s1, L1)
+    t.box(s1, L1 - 0.6, s1 + 1.4, L1, CAP)
+    t.box(s1, low + 2.0, s1 + 1.4, L1 - 0.6)
+    t.box(s1 + 1.4, low + 2.0, h0, L1)
+    t.box(h0, low + 2.0, e, T)
+    W.prop("cap_patch", s1, L1, w=1.4)
+    t.cols.append({"x0": w1, "x1": h0, "f": L1, "ceil": None, "roof": 6.0, "fill": L1 - low - 2.0})
+    t.cols.append({"x0": h0, "x1": e, "f": T, "ceil": None, "roof": 9.0, "fill": T - low - 2.0})
+    paved(B - 0.25 - t.x, low, mat=CLAY, roof=11.0)    # the well, the passage, the pit
+    t.col(0.25, L, roof=11.0)                          # a lip at the wall's foot
+    t.col(4.0, L, roof=2.2)                            # the door, through the wall
+    t.box(B, L + 2.2, B + 1.2, T + 12.0, FLOW)
+    h = W.hook(hx, hy, 0.4, 1.5)
+    t.go("R", "x>=", x0 - 0.5)
+    stop(20)
+    cap_up(c1, T, h0, e)
+    stop(20)
+    with t.must_work("from the pit, under the ledges, up the step and over the caps again", limit=2400):
+        t.go("R", "x>=", e + 0.3)
+        t.go("", "landed")
+        t.go("", "check", {"y": [low - 0.05, low + 0.05]})
+        t.go("L", "x<=", c1 + 2.0)
+        t.go("LJ", "land", [f, c1 - 2.0, c1 + 1.0])
+        t.go("L", "x<=", x0)
+        cap_up(c1, T, h0, e)
+    t.go("R", "x>=", e - 0.3)
+    t.go("RJS", "mode", "HOOK", ring_aim(h))
+    t.go("S", "x<=", hx - 0.5, ring_aim(h))
+    with t.must_fail("letting go low, as the swing passes under the ring: you meet the rib late and fast"):
+        t.go("S", "x>=", hx + 0.35, ring_aim(h))
+        t.go("R", "landed")
+        t.go("", "check", {"y": [L - 0.05, L + 0.05]})
+    with t.choose("rx", spread(hx - 0.2, hx + 1.7, 20), need=3, what="when to let go of the ring", unit="m") as rx:
+        t.go("S", "x>=", rx, ring_aim(h))
+        t.go("R", "landed")
+        t.go("", "check", {"y": [L - 0.05, L + 0.05]})
+    t.go("R", "x>=", B + 1.5)
+    t.run_to(t.x - 1.0)
+    t.end(area=(B - 0.5, L - 0.1, t.x, L + 2.2))
+
+    t.begin("B06-S07-O03", ["moving_platform", "ricochet_read", "run_gap"], ["moving"], difficulty=32, fall_cost=10.0)
+    # Not the Top: a column rises past a wall across a gap too wide to reach
+    # before a jump turns into a fall. Low in the wall a door, a bank of clay
+    # over it; from there up, glossy rib. Ride to the top and jump, and you
+    # meet the rib: thrown, all the way down. Jump off the column as it
+    # passes the door.
+    paved(1.0)
+    f = t.f
+    a = t.x
+    b = a + 2.4
+    up = 10.0
+    H = f + up
+    W.mover(a, f - up - 2.0, b, f, up, 840, phase=0, hold=240)
+    t.box(a, f - up - 6.0, b, f - up - 2.0)            # under the column's shaft
+    t.box(a, f + up + 3.0, b, f + up + 8.0)            # over it
+    t.cols.append({"x0": a, "x1": b, "f": f, "ceil": None, "roof": up + 4.0, "fill": 12.0})
+    t.x = b
+    B = b + 4.6                                        # the wall
+    L = f + 5.0                                        # the door's sill
+    clay = (L + 2.2, L + 3.0)
+    over(f, L)
+    paved(B - 0.25 - b, f, roof=13.0)                  # the floor under the gap: the way back to the column
+    t.col(0.25, L, roof=13.0)                          # the sill, a lip out of the wall
+    t.col(4.0, L, roof=2.2)                            # the door
+    t.box(B, clay[0], B + 1.2, clay[1], CLAY)
+    t.box(B, clay[1], B + 1.2, H + 8.0, FLOW)
+    W.prop("clay_bank", B + 0.3, clay[0], w=0.6, h=clay[1] - clay[0])
+    m = a + 1.2
+    def aboard():
+        t.go("", "top>=", [m, f + 0.3])
+        t.go("", "top<=", [m, f + 0.0005])
+    t.go("R", "x>=", a - 1.0)
+    stop(20)
+    aboard()
+    t.go("R", "x>=", a + 0.2)
+    t.go("", "vx<=", 0.0)
+    with t.must_fail("riding to the top and jumping from there: the rib throws you back"):
+        t.go("", "top>=", [m, H - 0.0005])
+        t.go("R", "x>=", b - 0.35)
+        t.go("RJ", "landed")
+        t.go("", "check", {"y": [L - 0.05, L + 0.05]})
+    with t.must_work("thrown to the floor: walk back to the column", limit=3000):
+        t.go("", "top>=", [m, H - 0.0005])
+        t.go("R", "x>=", b - 0.35)
+        t.go("RJ", "landed")
+        t.go("", "check", {"y": [f - 0.05, f + 0.05]})
+        t.go("L", "x<=", b + 1.6)
+        t.go("", "vx>=", 0.0)
+        aboard()
+        t.go("L", "x<=", b - 0.6)
+        t.go("", "vx>=", 0.0)
+        t.go("", "top>=", [m, H - 0.0005])
+        t.go("", "check", {"y": [H - 0.05, H + 0.05]})
+    t.go("", "top>=", [m, f + 0.02])
+    with t.choose("n", list(range(0, 180, 4)), need=4, what="when to run for the jump, after the column starts up") as n:
+        t.go("", "steps", n)
+        t.go("R", "x>=", b - 0.35)
+        t.go("RJ", "landed")
+        t.go("", "check", {"y": [L - 0.05, L + 0.05]})
+    t.go("R", "x>=", B + 1.5)
+    t.run_to(t.x - 1.0)
+    t.end(area=(B - 0.5, L - 0.1, t.x, L + 2.2))
+
+    t.begin("B06-S07-O04", ["slope_slide", "ricochet_read", "wet_slick", "ember_updraft"], ["fast"], difficulty=33, fall_cost=10.5)
+    # Slide, Don't Run: warm air up to a high shelf; from it a wet slope runs
+    # down to an edge, and across the gap stands a wall of glossy rib, a lip
+    # and a low door far down at its foot. Run down the slope and you meet the
+    # rib well into the fall: thrown. Sit down (S) and the slope gives you its
+    # whole speed: you are across before the fall has begun, the rib does
+    # nothing, and you slide down it to the lip.
+    paved(1.0)
+    f = t.f
+    paved(1.0, roof=3.5)
+    v0 = t.x
+    paved(1.4, roof=3.5)
+    e0 = t.x
+    H = f + 12.0
+    s0 = e0 + 2.4                                      # the slope
+    s1 = s0 + 3.0
+    k = s1 + 0.5                                       # the edge
+    S = H - 1.5
+    B = k + 3.0                                        # the wall of rib
+    L = S - 7.7                                        # the lip at its foot, and the door
+    t.box(e0, f + 2.0, s0, H)
+    t.box(s0, f + 2.0, s1, S)
+    t.box(s1, f + 2.0, k, S - 0.4)
+    t.box(s1, S - 0.4, k, S, LIME)
+    W.ramp(s0, H, s1, S, LIME)
+    t.box(e0, f - 12.0, k, f)
+    t.cols.append({"x0": e0, "x1": k, "f": H, "ceil": None, "roof": 5.0, "fill": H - f - 2.0})
+    t.x = k
+    t.f = f
+    paved(B - 0.25 - k, f, mat=CLAY, roof=3.5)          # the pit
+    over(f, L)
+    t.col(0.25, L, roof=3.5)                           # the lip
+    t.col(4.0, L, roof=2.2)                            # the door, under the wall
+    t.box(B, L + 2.2, B + 1.2, H + 4.0, FLOW)
+    W.vent((v0 + e0) / 2, f, w=e0 - v0, h=H + 1.0 - f, lift=VENT_LIFT)
+    def warm_up():
+        t.go("J", "y>=", H + 0.2)
+        t.go("RJ", "land", [H, e0 - 0.3, s0])
+        t.go("L", "x<=", e0 + 0.5)
+        stop(30)
+    t.go("R", "x>=", v0 - 0.6)
+    stop(20)
+    t.go("RJ", "x>=", v0 + 0.5)
+    t.go("LJ", "vx<=", 0.3)
+    warm_up()
+    with t.must_fail("running down the slope: you meet the rib well into the fall, and it throws you"):
+        t.go("R", "y<=", S - 0.5)
+        t.go("R", "landed")
+        t.go("", "check", {"y": [L - 0.05, L + 0.05]})
+    with t.must_work("from the pit, under the shelf and back up in the warm air", limit=2400):
+        t.go("R", "x>=", k + 0.3)
+        t.go("L", "y<=", f + 0.5)
+        t.go("", "landed")
+        t.go("", "check", {"y": [f - 0.05, f + 0.05]})
+        t.go("L", "x<=", e0 - 0.2)
+        t.go("LJ", "steps", 2)
+        t.go("RJ", "vx>=", -0.3)
+        warm_up()
+    with t.choose("sx", spread(e0 + 0.7, s1 + 0.3, 30), need=4, what="where to sit down", unit="m") as sx:
+        t.go("R", "x>=", sx)
+        t.go("RD", "y<=", S - 0.5)
+        t.go("R", "landed")
+        t.go("", "check", {"y": [L - 0.05, L + 0.05]})
+    t.go("R", "x>=", B + 1.5)
+    t.run_to(t.x - 1.0)
+    t.end(area=(B - 0.5, L - 0.1, t.x, L + 2.2))
+
+    # ================================================================ S08 The Flowstone (exam)
+    # A frozen cascade of stone, slick and dripping, climbed tier by tier:
+    # everything the rain has taught, two and three things at a time.
+    seg_mark("B06S08")
+    paved(2.0)
+
+    t.begin("B06-S08-O01", ["wet_slick", "edge_landing", "drip_timing"], ["chain"], difficulty=34, fall_cost=4.6)
+    # Two Wet Stones: two bosses of wet stone climb across a pit to a ledge, a drip
+    # over each, out of step. Nothing stops you on them: each landing is the next
+    # jump. There is no waiting out the drop on the way; read its clock from
+    # the ledge, and go.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    x1 = leap(e - 0.3, 0.8)
+    s1 = (round(x1 - 0.7, 2), round(x1 + 0.9, 2), f + 0.8)
+    x2 = leap(x1 + 0.15, 0.8, vx=6.6)
+    s2 = (round(x2 - 0.7, 2), round(x2 + 0.9, 2), f + 1.6)
+    x3 = leap(x2 + 0.15, 1.3, vx=6.6)
+    ex = round(x3 - 0.9, 2)
+    out = f + 2.9
+    low = f - DEEP
+    over(low, f, out)
+    floor(ex, low)
+    t.box(s1[0], s1[2] - 0.6, s1[1], s1[2], LIME)
+    t.box(s2[0], s2[2] - 0.6, s2[1], s2[2], LIME)
+    paved(5.0, out)
+    D = drip((s1[0] + s1[1]) / 2, s1[2] + 3.0, s1[2], 130, phase=0, swell=60, roof=f + 9.5)
+    drip((s2[0] + s2[1]) / 2, s2[2] + 3.0, s2[2], 130, phase=65, swell=60, roof=f + 9.5)
+    pit_back(e, f, low, after=D)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    def hops():
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJ", "land", [s1[2], s1[0] - 0.25, s1[1] + 0.25])
+        t.go("R", "steps", 2)
+        t.go("RJ", "land", [s2[2], s2[0] - 0.25, s2[1] + 0.25])
+        t.go("R", "steps", 2)
+        t.go("RJ", "land", [out, ex, ex + 5.0])
+    with t.must_fail("stopping on the first stone to wait for the drop: wet stone does not let you"):
+        t.go("", "drip_falls", D)
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJ", "land", [s1[2], s1[0] - 0.25, s1[1] + 0.25])
+        t.go("", "steps", 80)
+        t.go("", "check", {"y": [s1[2] - 0.05, s1[2] + 0.05], "grounded": True})
+    with t.must_fail("running too soon after the drop: the next one meets you on the stones"):
+        t.go("", "drip_falls", D)
+        t.go("", "steps", 24)
+        hops()
+    t.go("", "drip_falls", D)
+    with t.choose("n", list(range(0, 130, 3)), need=4, what="when to run, after a drop falls on the first stone") as n:
+        t.go("", "steps", n)
+        hops()
+    t.run_to(t.x - 1.5)
+    t.end(area=(ex, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B06-S08-O02", ["hook_static", "release_launch", "wet_slick", "edge_landing"], ["combo"], difficulty=35, fall_cost=7.0)
+    # Wet Landing: a ring flings you onto the top of a pillar, and the top is
+    # wet: you land sliding, with the far edge a moment away. The landing is
+    # the next jump, up to the ledge beyond. Under the pillar a passage: both
+    # pits lead back to the steps.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    hx, hy = e + 1.9, f + 5.8
+    H = f + 4.0                                        # the pillar's wet top
+    p0 = round(hx + 2.8, 2)
+    p1 = p0 + 2.0
+    ex = p1 + 2.2
+    out = H + 1.7
+    low = f - DEEP
+    over(low, H, out)
+    floor(ex, low, roof=10.0)
+    t.box(p0, low + 2.0, p1, H - 0.4)
+    t.box(p0, H - 0.4, p1, H, LIME)
+    paved(5.0, out)
+    h = W.hook(hx, hy, 0.4, 1.5)
+    def ring_on():
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(h))
+        t.go("S", "x<=", hx - 0.5, ring_aim(h))
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    ring_on()
+    with t.choose("rx", spread(hx + 0.1, hx + 1.6, 16), need=3, what="when to let go of the ring", unit="m") as rx:
+        t.go("S", "x>=", rx, ring_aim(h))
+        t.go("R", "land", [H, p0 - 0.25, p1 + 0.25])
+        t.go("R", "steps", 2)
+        t.go("RJ", "land", [out, ex, ex + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(ex, out - 0.1, t.x, out + 3.0))
+    with t.must_fail("landing on the pillar and letting go of everything: you slide off its far side", limit=1500):
+        t.go("L", "x<=", ex + 0.4)
+        t.go("L", "land", [low, p1, ex])
+        t.go("L", "x<=", e + 1.9)
+        t.go("LJ", "land", [f - DEEP / 2, e, e + 1.4])
+        t.go("L", "x<=", e + 0.5)
+        t.go("LJ", "land", [f, e - 8.0, e + 0.3])
+        t.go("L", "x<=", e - 1.5)
+        stop(20)
+        ring_on()
+        t.go("S", "x>=", hx + 1.0, ring_aim(h))
+        t.go("R", "land", [H, p0 - 0.25, p1 + 0.25])
+        t.go("", "steps", 90)
+        t.go("", "check", {"y": [H - 0.05, H + 0.05], "grounded": True})
+
+    t.begin("B06-S08-O03", ["slope_slide", "pick_catch", "crumble_ledge", "ember_updraft"], ["drop_in"], difficulty=36, fall_cost=12.0)
+    # Chute Catch: warm air lifts you to a shelf, and a wet chute throws you
+    # off it across a gap at a wall of bare limestone with one patch of clay,
+    # just where you meet it. Under the patch a crust of ash, too far down to
+    # land on hard. Swing as you fly in: the pick bites the patch before you
+    # reach it, you hang, and come down soft; then off the crust before it goes.
+    paved(1.0)
+    f = t.f
+    paved(1.0, roof=3.5)
+    v0 = t.x
+    paved(1.4, roof=3.5)
+    b = t.x
+    H = f + 13.6
+    s0 = b + 2.4                                       # the chute
+    s1 = s0 + 4.0
+    k = s1 + 0.5                                       # its end
+    S = H - 2.0
+    B = k + 4.0                                        # the wall
+    yx = S - 7.4                                       # the door out, under the patch
+    ya = yx - 1.2                                      # the crust of ash
+    xe = B + 0.35
+    patch = (S - 4.6, S - 1.6)
+    t.box(b, f + 2.0, s0, H)                           # the shelf, a passage under it
+    t.box(b, f - 12.0, k, f)
+    t.box(s0, f + 2.0, s1, S)
+    t.box(s1, f + 2.0, k, S - 0.4)
+    t.box(s1, S - 0.4, k, S, LIME)
+    W.ramp(s0, H, s1, S, LIME)
+    t.cols.append({"x0": b, "x1": k, "f": H, "ceil": None, "roof": 5.0, "fill": H - f - 2.0})
+    t.x = b
+    t.f = f
+    paved(xe - b, f, mat=CLAY, roof=5.0)               # the passage under, and the pit
+    over(f, ya, yx)
+    t.box(B - 1.5, ya - 0.35, B, ya, ASH)
+    t.box(B, patch[0], B + 0.6, patch[1], CLAY)
+    t.box(B + 0.6, patch[0], B + 1.2, patch[1])
+    t.box(B, patch[1], B + 1.2, H + 5.0, LIME)
+    paved(4.0, yx, roof=3.5)
+    W.prop("clay_bank", B + 0.3, patch[0], w=0.6, h=patch[1] - patch[0])
+    W.vent((v0 + b) / 2, f, w=b - v0, h=H + 1.0 - f, lift=VENT_LIFT)
+    def warm_up():
+        t.go("J", "y>=", H + 0.2)
+        t.go("RJ", "land", [H, b - 0.3, s0])
+        t.go("L", "x<=", b + 0.5)
+        stop(30)
+    t.go("R", "x>=", v0 - 0.6)
+    stop(20)
+    t.go("RJ", "x>=", v0 + 0.5)
+    t.go("LJ", "vx<=", 0.3)
+    warm_up()
+    with t.must_fail("down the chute and no swing: the clay stops you, the fall goes on, the ash gives"):
+        t.go("R", "x>=", s0 + 0.3)
+        t.go("RD", "x>=", k + 0.3)
+        t.go("R", "landed")
+        t.go("RJ", "steps", 40)
+        t.go("R", "landed")
+        t.go("", "check", {"y": [yx - 0.05, yx + 0.05]})
+    with t.must_work("from the pit, under the shelf and back up in the warm air", limit=3000):
+        t.go("RD", "x>=", k + 0.3)
+        t.go("L", "y<=", f + 0.5)
+        t.go("", "landed")
+        t.go("", "check", {"y": [f - 0.05, f + 0.05]})
+        t.go("L", "x<=", b - 0.2)
+        t.go("LJ", "steps", 2)
+        t.go("RJ", "vx>=", -0.3)
+        warm_up()
+    with t.choose("hx", spread(B - 2.9, B - 0.6, 24), need=3, what="where to swing, flying at the wall", unit="m") as hx_:
+        t.go("R", "x>=", s0 + 0.3)
+        t.go("RD", "x>=", hx_)
+        t.go("RS", "steps", 2, AIM_R)
+        t.go("R", "bitten", 0, AIM_R)
+        t.go("R", "land", [ya, B - 1.5, B])
+        t.go("RJ", "land", [yx, xe, xe + 4.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xe, yx - 0.1, t.x, yx + 3.0))
+
+    t.begin("B06-S08-O04", ["wet_slick", "hook_static", "edge_landing", "release_launch"], ["chain"], difficulty=36, fall_cost=8.2)
+    # Stone, Ring, Ledge: the ring hangs out over the pit, out of reach of
+    # the ledge. Between them one boss of wet stone: land on it and it is
+    # already sliding you off, so the landing is the jump for the ring. Swing,
+    # let go at the front, and the fling carries you up to the high ledge.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    x1 = leap(e - 0.3, 0.8)
+    s1 = (round(x1 - 0.7, 2), round(x1 + 0.9, 2), f + 0.8)
+    hx, hy = round(x1 + 2.5, 2), s1[2] + 5.8
+    p0 = round(hx + 2.7, 2)
+    out = s1[2] + 4.4
+    low = f - DEEP
+    over(low, f, out)
+    floor(p0, low, roof=11.0)
+    t.box(s1[0], s1[2] - 0.6, s1[1], s1[2], LIME)
+    paved(5.0, out)
+    h = W.hook(hx, hy, 0.4, 1.5)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    with t.must_fail("jumping for the ring from the ledge: it hangs out of reach", limit=500):
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(h))
+    with t.must_fail("stopping on the stone to line up the ring: wet stone does not let you", limit=900):
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJ", "land", [s1[2], s1[0] - 0.25, s1[1] + 0.25])
+        t.go("", "steps", 80)
+        t.go("", "check", {"y": [s1[2] - 0.05, s1[2] + 0.05], "grounded": True})
+    t.go("R", "x>=", e - 0.3)
+    t.go("RJ", "land", [s1[2], s1[0] - 0.25, s1[1] + 0.25])
+    t.go("R", "steps", 2)
+    t.go("RJS", "mode", "HOOK", ring_aim(h))
+    t.go("S", "x<=", hx - 0.5, ring_aim(h))
+    with t.choose("rx", spread(hx + 0.1, hx + 1.6, 16), need=3, what="when to let go of the ring", unit="m") as rx:
+        t.go("S", "x>=", rx, ring_aim(h))
+        t.go("R", "land", [out, p0, p0 + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(p0, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B06-S08-O05", ["bounce_cap", "drip_timing", "edge_landing"], ["high", "rhythm"], difficulty=37, fall_cost=8.6)
+    # Rain on the Caps: a cap on the floor throws you up to a second cap on a
+    # ledge, and that one to the top. A drip falls on each cap, out of step: a
+    # drop that meets you over one knocks the bounce out of you. There is no
+    # waiting between the caps: read the drop from the floor, and go.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(1.6)
+    c1 = t.x
+    t.col(1.4, f, CAP)
+    W.prop("cap_patch", c1, f, w=1.4)
+    low = f - 1.8                                      # the pit past the top, and the way back under the ledges
+    L1 = f + 3.4
+    T = L1 + 3.4
+    w1 = t.x + 1.2
+    s1_ = w1 + 1.0
+    h0 = s1_ + 2.2
+    e = h0 + 2.6                                       # the top ledge ends: a gap, then the way on
+    ex = e + 2.4
+    out = T + 0.6
+    over(low, out)
+    t.box(w1, low + 2.0, s1_, L1)
+    t.box(s1_, L1 - 0.6, s1_ + 1.4, L1, CAP)
+    t.box(s1_, low + 2.0, s1_ + 1.4, L1 - 0.6)
+    t.box(s1_ + 1.4, low + 2.0, h0, L1)
+    t.box(h0, low + 2.0, e, T)
+    W.prop("cap_patch", s1_, L1, w=1.4)
+    t.cols.append({"x0": w1, "x1": h0, "f": L1, "ceil": None, "roof": 9.5, "fill": L1 - low - 2.0})
+    t.cols.append({"x0": h0, "x1": e, "f": T, "ceil": None, "roof": 6.0, "fill": T - low - 2.0})
+    paved(ex - t.x, low, mat=CLAY, roof=6.0)           # the well, the passage, the pit
+    paved(5.0, out)
+    D = drip(s1_ + 0.7, L1 + 5.6, L1, 200, phase=0, swell=80, roof=L1 + 9.5)
+    drip(c1 + 0.7, f + 5.2, f, 200, phase=190, swell=80, roof=f + 9.0)
+    t.go("R", "x>=", x0 - 0.5)
+    stop(20)
+    t.go("", "drip_falls", D)
+    with t.must_work("from the pit past the top, under the ledges, up the step and over the caps again", limit=2600):
+        t.go("", "steps", 20)
+        cap_up(c1, T, h0, e)
+        t.go("R", "x>=", e + 0.3)
+        t.go("", "landed")
+        t.go("", "check", {"y": [low - 0.05, low + 0.05]})
+        t.go("L", "x<=", c1 + 2.0)
+        t.go("LJ", "land", [f, c1 - 2.0, c1 + 1.0])
+        t.go("L", "x<=", x0 - 0.5)
+        stop(20)
+        t.go("", "drip_falls", D)
+        t.go("", "steps", 20)
+        cap_up(c1, T, h0, e)
+    with t.must_fail("going as the bead over the second cap swells: the drop knocks the bounce out of you"):
+        t.go("", "steps", 85)
+        cap_up(c1, T, h0, e)
+    with t.choose("n", list(range(0, 200, 5)), need=4, what="when to go, after a drop falls") as n:
+        t.go("", "steps", n)
+        cap_up(c1, T, h0, e)
+    t.go("R", "x>=", e - 0.35)
+    t.go("RJ", "land", [out, ex, ex + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(ex, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B06-S08-O06", ["moss_wall", "wet_slick", "drip_timing", "edge_landing"], ["chain", "high"], difficulty=38, fall_cost=11.4)
+    # The Flowstone: a well of moss to kick up, and at its top a sill of wet
+    # stone. You land on the sill sliding: no stopping, the landing is the
+    # leap over the gulf beyond. A drip falls down the well and another down
+    # the gulf, out of step: read both from the bottom of the well. A fall goes all the way down; a passage under everything leads
+    # back to the way in.
+    paved(2.0)
+    f = t.f
+    x0 = t.x
+    low = f - 2.4
+    hole = (x0, x0 + 2.6)                              # the way back comes up here
+    xa = hole[1] + 1.6                                 # the first well
+    xr = xa + 2.2
+    xb = xr + 1.8                                      # the second, past the sill
+    xq = xb + 2.6
+    TA = f + round(KICK_Y22[3] + KICK_CLEAR, 2)
+    TB = TA + 1.6
+    paved(xq - x0, low, mat=CLAY, roof=6.0)            # under everything: the passage, and the gulf
+    t.box(hole[0], low, hole[0] + 1.3, low + 1.2)      # a step up out of the passage
+    t.box(hole[1], f - 0.4, xr, f)                     # the first well's floor
+    face(xa - 0.8, xa, f + 2.3, TB + 6.0)
+    face(xr, xr + 0.6, f - 0.4, TA - 0.4)
+    t.box(xr + 0.6, f - 0.4, xb, TA - 0.4)
+    t.box(xr, TA - 0.4, xb, TA, LIME)                  # the wet sill
+    paved(5.0, TB)
+    D = drip(xb + 1.3, TB + 4.4, low, 260, phase=0, roof=TB + 6.0)
+    drip(xa + 1.75, TA + 3.0, f, 260, phase=130, roof=TB + 6.0)
+    def into_first():
+        t.go("R", "x>=", hole[0] - 0.35)
+        t.go("RJ", "land", [f, hole[1] - 0.3, xr])
+        stop(30)
+        t.go("L", "x<=", xa + 0.35)
+        stop(30)
+        t.go("R", "x>=", xa + 0.35)
+        stop(30)
+    def first_well():
+        t.go("R", "x>=", xa + 0.5)
+        t.go("RJ", "steps", 2)
+        kicks_up(4)
+        t.go("R", "land", [TA, xr, xb + 0.3])
+    t.go("R", "x>=", x0 - 1.5)
+    stop(20)
+    into_first()
+    GO = 132                                           # a good moment to start, after a drop falls down the gulf
+    with t.must_fail("stopping on the sill: wet stone slides you into the gulf"):
+        t.go("", "drip_falls", D)
+        t.go("", "steps", GO)
+        first_well()
+        t.go("", "steps", 90)
+        t.go("", "check", {"y": [TA - 0.05, TA + 0.05], "grounded": True})
+    with t.must_work("from the bottom of the gulf, the passage leads back under everything", limit=4200):
+        t.go("", "drip_falls", D)
+        t.go("", "steps", GO)
+        first_well()
+        t.go("", "steps", 90)
+        t.go("", "landed")
+        t.go("", "check", {"y": [low - 0.05, low + 0.05]})
+        t.go("L", "x<=", hole[0] + 1.9)
+        t.go("LJ", "land", [f, hole[0] - 8.0, hole[0] + 0.3])
+        t.go("L", "x<=", x0 - 1.5)
+        stop(20)
+        into_first()
+    t.go("", "drip_falls", D)
+    with t.must_fail("kicking up as the bead over the gulf swells: the drop meets your leap"):
+        t.go("", "steps", 72)
+        first_well()
+        t.go("R", "steps", 2)
+        t.go("RJ", "land", [TB, xq - 0.3, xq + 5.0])
+    with t.choose("n", list(range(0, 260, 6)), need=4, what="when to start kicking, after a drop falls down the gulf") as n:
+        t.go("", "steps", n)
+        first_well()
+        t.go("R", "steps", 2)
+        t.go("RJ", "land", [TB, xq - 0.3, xq + 5.0])
+    t.run_to(t.x - 2.0)
+    t.end(area=(xq, TB - 0.1, t.x, TB + 3.0))
+
+    # ================================================================ S09 Drip Rest
+    # A dry alcove behind a curtain of drops: the one dry floor in the Rain.
+    paved(4.0)
+    W.prop("drip_curtain", t.x, t.f, w=2.0, h=4.6)
+    paved(2.0, roof=4.6)
+    paved(12.0, roof=4.0)
+
+    # ================================================================ S10 Ring to Ring (teach: swing_transfer)
+    # From here on the rings come in lines with nothing under them. Let go of
+    # one, and while you fly hold the button on the next: the pickaxe finds it.
+    # Three rooms, three ways to pass: up, far, and back over your own head.
+    seg_mark("B06S10")
+    t.sign(0.0, "B06_SIGN_RINGS")
+    paved(3.0)
+
+    def catch(h, keys="RS"):
+        """In the air, the button held on ring h: until the pickaxe has it."""
+        t.go("", "steps", 2)
+        t.go(keys, "mode", "HOOK", ring_aim(h))
+        t.go("", "check", {"x": [h["at"][0] - 2.1, h["at"][0] + 2.1], "y": [h["at"][1] - 4.6, h["at"][1] - 0.4]})   # that ring, not another
+
+    t.begin("B06-S10-O01", ["swing_transfer", "hook_static", "release_launch"], difficulty=33, fall_cost=9.0)
+    # Two Rings: the second hangs higher than the first and a little further
+    # on. Let go of the first at the front of its swing, high, and hold the
+    # button on the second as you rise to it. From the second, the fling
+    # carries you up to a ledge no single ring could reach.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    h1x, h1y = e + 1.9, f + 5.8
+    h2x, h2y = round(h1x + 3.6, 2), f + 7.9
+    X = (round(h2x + 2.6, 2), f + 6.5)
+    low = f - DEEP
+    over(low, X[1])
+    floor(X[0], low, roof=9.0)
+    paved(6.0, X[1])
+    h1 = W.hook(h1x, h1y, 0.4, 1.5)
+    h2 = W.hook(h2x, h2y, 0.4, 1.5)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("R", "x>=", e - 0.3)
+    t.go("RJS", "mode", "HOOK", ring_aim(h1))
+    t.go("S", "x<=", h1x - 0.5, ring_aim(h1))
+    with t.must_fail("letting go of the first ring low: the second stays out of reach", limit=700):
+        t.go("S", "x>=", h1x, ring_aim(h1))
+        catch(h2)
+    with t.choose("r1", spread(h1x + 0.2, h1x + 1.65, 16), need=3, what="when to let go of the first ring", unit="m", limit=700) as r1:
+        t.go("S", "x>=", r1, ring_aim(h1))
+        catch(h2)
+    t.go("S", "x<=", h2x - 0.4, ring_aim(h2))
+    with t.choose("r2", spread(h2x + 0.1, h2x + 1.5, 15), need=3, what="when to let go of the second ring", unit="m", limit=900) as r2:
+        t.go("S", "x>=", r2, ring_aim(h2))
+        t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    t.begin("B06-S10-O02", ["swing_transfer", "bounce_cap", "hook_static"], ["wide"], difficulty=34, fall_cost=9.0)
+    # The Long Pass: the first ring hangs too high for a jump; a cap under it
+    # throws you up to it. The second hangs level with it, a long way on: let
+    # go at the very front, and hold the button on the second all the way.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(1.6)
+    c = t.x
+    t.col(1.4, f, CAP)
+    W.prop("cap_patch", c, f, w=1.4)
+    paved(0.8)
+    e = t.x
+    h1x, h1y = round(c + 3.2, 2), f + 6.6
+    h2x, h2y = round(h1x + 5.6, 2), f + 6.6
+    X = (round(h2x + 2.6, 2), f + 5.2)
+    low = f - DEEP
+    over(low, X[1])
+    floor(X[0], low, roof=9.0)
+    paved(6.0, X[1])
+    h1 = W.hook(h1x, h1y, 0.4, 1.5)
+    h2 = W.hook(h2x, h2y, 0.4, 1.5)
+    def cap_ring():
+        t.go("R", "x>=", c - 1.1)
+        t.go("", "vx<=", 0.0)
+        t.go("RJ", "steps", 2)
+        t.go("R", "x>=", c + 0.3)
+        t.go("J", "vy>=", 1.0)
+        t.go("RJS", "mode", "HOOK", ring_aim(h1))
+    with t.must_work("from the pit, the steps lead back up", limit=1800):
+        t.go("R", "x>=", e + 1.9)
+        t.go("", "landed")
+        t.go("", "steps", 40)
+        t.go("", "check", {"y": [low - 0.05, low + 0.05]})
+        t.go("L", "x<=", e + 1.9)
+        t.go("LJ", "land", [f - DEEP / 2, e, e + 1.4])
+        t.go("L", "x<=", e + 0.5)
+        t.go("LJ", "landed")
+        t.go("L", "x<=", x0 - 0.5)
+        t.go("", "steps", 60)
+        t.go("", "check", {"y": [f - 0.05, f + 0.05], "x": [x0 - 6.0, x0 + 0.5]})
+    t.go("R", "x>=", x0 - 0.5)
+    stop(20)
+    with t.must_fail("a jump for the first ring without the cap: out of reach", limit=500):
+        t.go("R", "x>=", c - 0.9)
+        t.go("RJS", "mode", "HOOK", ring_aim(h1))
+    cap_ring()
+    t.go("S", "x<=", h1x - 0.5, ring_aim(h1))
+    with t.must_fail("letting go of the first ring halfway up its swing: the second is too far", limit=700):
+        t.go("S", "x>=", h1x + 0.4, ring_aim(h1))
+        catch(h2)
+    with t.choose("r1", spread(h1x + 0.2, h1x + 1.7, 31), need=3, what="when to let go of the first ring", unit="m", limit=700) as r1:
+        t.go("S", "x>=", r1, ring_aim(h1))
+        catch(h2)
+    t.go("S", "x<=", h2x - 0.4, ring_aim(h2))
+    with t.choose("r2", spread(h2x + 0.1, h2x + 1.5, 15), need=3, what="when to let go of the second ring", unit="m", limit=900) as r2:
+        t.go("S", "x>=", r2, ring_aim(h2))
+        t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    t.begin("B06-S10-O03", ["swing_transfer", "swing_timing", "hook_static", "release_launch"], ["mirror"], difficulty=35, fall_cost=13.0)
+    # Back Over Your Head: two rings lead out over the floor to nothing. The
+    # way on is behind you: let go of the second ring on its swing BACK, at
+    # the end of it, and the fling carries you up and back onto a gallery
+    # over the way in. From its end a third ring throws you to the top.
+    # A fall is to the floor you started from.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    e = x0 + 6.0                                       # where the jump for the first ring starts
+    h1x, h1y = e + 1.9, f + 5.8
+    h2x, h2y = round(h1x + 3.2, 2), f + 7.9
+    G = (x0 + 0.5, e + 2.4, f + 6.9)                   # the gallery
+    h3x, h3y = round(G[1] + 1.9, 2), G[2] + 5.8
+    X = (round(h3x + 3.1, 2), G[2] + 4.4)
+    over(f, G[2], X[1])
+    paved(X[0] - x0, f, roof=5.4)                      # one floor under all of it
+    t.box(G[0], G[2] - 0.5, G[1], G[2])
+    paved(6.0, X[1])
+    h1 = W.hook(h1x, h1y, 0.4, 1.5)
+    h2 = W.hook(h2x, h2y, 0.4, 1.5)
+    h3 = W.hook(h3x, h3y, 0.4, 1.5)
+    t.go("R", "x>=", x0 + 1.0)
+    stop(20)
+    t.go("R", "x>=", e - 0.3)
+    t.go("RJS", "mode", "HOOK", ring_aim(h1))
+    t.go("S", "x<=", h1x - 0.5, ring_aim(h1))
+    with t.choose("r1", spread(h1x + 0.2, h1x + 1.65, 16), need=3, what="when to let go of the first ring", unit="m", limit=700) as r1:
+        t.go("S", "x>=", r1, ring_aim(h1))
+        catch(h2)
+    with t.must_work("letting go of the second ring on its way forward: down to the floor, and a walk back", limit=1500):
+        t.go("S", "dir", -1, ring_aim(h2))
+        t.go("S", "dir", 1, ring_aim(h2))
+        t.go("S", "x>=", h2x + 0.8, ring_aim(h2))
+        t.go("R", "landed")
+        t.go("", "check", {"y": [f - 0.05, f + 0.05]})
+        t.go("L", "x<=", x0 + 1.5)
+        t.go("", "steps", 40)
+        t.go("", "check", {"y": [f - 0.05, f + 0.05]})
+    t.go("S", "dir", -1, ring_aim(h2))
+    with t.must_fail("letting go as the swing back passes under the ring: the fling falls short of the gallery", limit=900):
+        t.go("S", "x<=", h2x, ring_aim(h2))
+        t.go("L", "land", [G[2], G[0], G[1] + 0.3])
+    with t.choose("r2", spread(h2x + 0.4, h2x - 1.6, 21), need=3, what="when to let go of the second ring, on its swing back", unit="m", limit=900) as r2:
+        t.go("S", "x<=", r2, ring_aim(h2))
+        t.go("L", "land", [G[2], G[0], G[1] + 0.3])
+    t.go("L", "x<=", G[1] - 1.5)
+    stop(30)
+    t.go("R", "x>=", G[1] - 0.3)
+    t.go("RJS", "mode", "HOOK", ring_aim(h3))
+    t.go("S", "x<=", h3x - 0.5, ring_aim(h3))
+    with t.choose("r3", spread(h3x + 0.1, h3x + 1.6, 16), need=3, what="when to let go of the third ring", unit="m", limit=900) as r3:
+        t.go("S", "x>=", r3, ring_aim(h3))
+        t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    # ================================================================ S11 Three in a Row (test: swing_transfer + swing_timing)
+    # Lines of rings, and every line asks for a different let-go: at the front
+    # for the far ring, on the swing back for the one behind, at the bottom
+    # for the one under the curtain.
+    seg_mark("B06S11")
+    paved(2.0)
+
+    def ring_from_floor(h, edge):
+        """A running jump from `edge` onto ring h, and its first swing back."""
+        t.go("R", "x>=", edge - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(h))
+        t.go("S", "x<=", h["at"][0] - 0.5, ring_aim(h))
+
+    t.begin("B06-S11-O01", ["swing_timing", "swing_transfer", "hook_static"], ["chain"], difficulty=36, fall_cost=8.6)
+    # Three in a Row: three rings level over a pit, each further from the
+    # last. The same let-go three times, later each time: the third pass
+    # only goes from the very front of the swing.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    A = W.hook(e + 1.9, f + 5.8, 0.4, 1.5)
+    Bh = W.hook(round(e + 1.9 + 5.2, 2), f + 5.8, 0.4, 1.5)
+    C = W.hook(round(e + 1.9 + 5.2 + 6.0, 2), f + 5.8, 0.4, 1.5)
+    ax, bx, cx = A["at"][0], Bh["at"][0], C["at"][0]
+    X = (round(cx + 2.6, 2), f + 4.4)
+    low = f - DEEP
+    over(low, X[1])
+    floor(X[0], low, roof=9.0)
+    paved(6.0, X[1])
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    ring_from_floor(A, e)
+    with t.choose("r1", spread(ax + 0.2, ax + 1.7, 31), need=3, what="when to let go of the first ring", unit="m", limit=700) as r1:
+        t.go("S", "x>=", r1, ring_aim(A))
+        catch(Bh)
+    t.go("S", "x<=", bx - 0.4, ring_aim(Bh))
+    with t.must_fail("the same let-go as before, off the second ring: the third is further, and stays out of reach", limit=700):
+        t.go("S", "x>=", bx + 0.75, ring_aim(Bh))
+        catch(C)
+    with t.choose("r2", spread(bx + 0.2, bx + 1.7, 31), need=3, what="when to let go of the second ring", unit="m", limit=700) as r2:
+        t.go("S", "x>=", r2, ring_aim(Bh))
+        catch(C)
+    t.go("S", "x<=", cx - 0.4, ring_aim(C))
+    with t.choose("r3", spread(cx + 0.1, cx + 1.5, 15), need=3, what="when to let go of the third ring", unit="m", limit=900) as r3:
+        t.go("S", "x>=", r3, ring_aim(C))
+        t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    t.begin("B06-S11-O02", ["swing_transfer", "swing_timing", "hook_static"], ["mirror", "high"], difficulty=37, fall_cost=14.0)
+    # The Zigzag: four rings up a shaft, right, left, right. Each pass goes
+    # the way the swing is going when you let go: off the front for the ring
+    # up and ahead, off the swing back for the ring up and behind. A fall is
+    # to the floor you started from.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    e = x0 + 5.0
+    A = W.hook(e + 1.9, f + 5.8, 0.4, 1.5)
+    Bh = W.hook(round(e + 1.9 + 3.2, 2), f + 7.9, 0.4, 1.5)
+    C = W.hook(round(e + 1.9 + 3.2 - 3.6, 2), f + 10.0, 0.4, 1.5)
+    Dh = W.hook(round(e + 1.9 + 3.2, 2), f + 12.1, 0.4, 1.5)
+    ax, bx, cx, dx = A["at"][0], Bh["at"][0], C["at"][0], Dh["at"][0]
+    X = (round(dx + 2.6, 2), f + 10.7)
+    over(f, X[1])
+    paved(X[0] - x0, f, roof=5.6)                      # one floor under all of it
+    paved(6.0, X[1])
+    t.go("R", "x>=", x0 + 1.0)
+    stop(20)
+    ring_from_floor(A, e)
+    with t.choose("r1", spread(ax + 0.2, ax + 1.65, 16), need=3, what="when to let go of the first ring", unit="m", limit=700) as r1:
+        t.go("S", "x>=", r1, ring_aim(A))
+        catch(Bh)
+    with t.must_work("off the front of the second ring there is nothing: down to the floor, and a walk back", limit=1500):
+        t.go("S", "dir", -1, ring_aim(Bh))
+        t.go("S", "dir", 1, ring_aim(Bh))
+        t.go("S", "x>=", bx + 0.8, ring_aim(Bh))
+        t.go("R", "landed")
+        t.go("", "check", {"y": [f - 0.05, f + 0.05]})
+        t.go("L", "x<=", x0 + 1.5)
+        t.go("", "steps", 40)
+        t.go("", "check", {"y": [f - 0.05, f + 0.05]})
+    t.go("S", "dir", -1, ring_aim(Bh))
+    with t.must_fail("letting go as the swing back begins: the fling is low, and the third ring is out of reach", limit=700):
+        t.go("S", "x<=", bx + 1.0, ring_aim(Bh))
+        catch(C, "LS")
+    with t.choose("r2", spread(bx + 1.0, bx - 1.65, 28), need=3, what="when to let go of the second ring, on its swing back", unit="m", limit=700) as r2:
+        t.go("S", "x<=", r2, ring_aim(Bh))
+        catch(C, "LS")
+    t.go("S", "dir", 1, ring_aim(C))
+    with t.choose("r3", spread(cx + 0.2, cx + 1.65, 16), need=3, what="when to let go of the third ring", unit="m", limit=700) as r3:
+        t.go("S", "x>=", r3, ring_aim(C))
+        catch(Dh)
+    t.go("S", "x<=", dx - 0.4, ring_aim(Dh))
+    with t.choose("r4", spread(dx + 0.1, dx + 1.5, 15), need=3, what="when to let go of the fourth ring", unit="m", limit=900) as r4:
+        t.go("S", "x>=", r4, ring_aim(Dh))
+        t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    t.begin("B06-S11-O03", ["swing_timing", "swing_transfer", "hook_static"], ["low"], difficulty=37, fall_cost=7.0)
+    # Under the Curtain: a curtain of stone hangs across the line between two
+    # rings, and the second ring hangs low behind it. The let-go that has
+    # served so far, high off the front, flies into the curtain. Let go at the
+    # bottom of the swing: low, flat and fast, under the stone, and the
+    # second ring is there.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    A = W.hook(e + 1.9, f + 5.8, 0.4, 1.5)
+    ax = A["at"][0]
+    Bh = W.hook(round(ax + 5.6, 2), f + 3.2, 0.4, 1.5)
+    bx = Bh["at"][0]
+    X = (round(bx + 2.6, 2), f + 1.8)
+    low = f - DEEP
+    over(low, X[1])
+    floor(X[0], low, roof=7.0)
+    paved(6.0, X[1])
+    t.box(ax + 3.0, f + 5.9, ax + 3.8, X[1] + 7.0)       # the curtain, from the roof
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    ring_from_floor(A, e)
+    t.go("S", "dir", 1, ring_aim(A))
+    with t.must_fail("letting go high off the front, as before: into the curtain", limit=700):
+        t.go("S", "x>=", ax + 1.4, ring_aim(A))
+        catch(Bh)
+    with t.choose("r1", spread(ax - 1.3, ax + 1.0, 24), need=3, what="when to let go of the first ring", unit="m", limit=700) as r1:
+        t.go("S", "x>=", r1, ring_aim(A))
+        catch(Bh)
+    t.go("S", "dir", -1, ring_aim(Bh))
+    t.go("S", "dir", 1, ring_aim(Bh))
+    with t.choose("r2", spread(bx + 0.1, bx + 1.5, 15), need=3, what="when to let go of the second ring", unit="m", limit=900) as r2:
+        t.go("S", "x>=", r2, ring_aim(Bh))
+        t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    t.begin("B06-S11-O04", ["chain_grip", "swing_transfer", "swing_timing"], ["wide"], difficulty=38, fall_cost=11.0)
+    # The Long Chain: past the ring, a chain hangs from high in the roof down
+    # the middle of a gulf far too wide for a ring. Fly into it and the pick
+    # grips it where you meet it: the lower you meet it, the longer the swing,
+    # and only a long swing reaches the far side.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    A = W.hook(e + 1.9, f + 5.8, 0.4, 1.5)
+    ax = A["at"][0]
+    cx_, cy_ = round(ax + 4.6, 2), f + 12.0
+    Ch = W.hook(cx_, cy_, 0.4, 7.2, kind="chain")
+    X = (round(cx_ + 8.8, 2), f + 7.5)
+    low = f - DEEP
+    over(low, X[1])
+    floor(X[0], low, roof=9.0)
+    paved(6.0, X[1])
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    ring_from_floor(A, e)
+    t.go("S", "dir", 1, ring_aim(A))
+    with t.must_fail("letting go of the ring at the very front, to meet the chain high: the swing is too short for the far side", limit=1500):
+        t.go("S", "x>=", ax + 1.5, ring_aim(A))
+        t.go("", "steps", 2)
+        t.go("RS", "mode", "HOOK", ring_aim(Ch))
+        t.go("S", "x>=", cx_ + 4.3, ring_aim(Ch))
+        t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+    with t.choose("r1", spread(ax + 0.4, ax + 1.1, 15), need=3, what="when to let go of the ring", unit="m", limit=700) as r1:
+        t.go("S", "x>=", r1, ring_aim(A))
+        t.go("", "steps", 2)
+        t.go("RS", "mode", "HOOK", ring_aim(Ch))
+        t.go("", "check", {"x": [cx_ - 1.0, cx_ + 1.0]})
+    with t.choose("r2", spread(cx_ + 3.0, cx_ + 6.5, 36), need=3, what="when to let go of the chain", unit="m", limit=1200) as r2:
+        t.go("S", "x>=", r2, ring_aim(Ch))
+        t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    t.begin("B06-S11-O05", ["moving_platform", "swing_transfer", "swing_timing"], ["moving", "slow"], difficulty=38, fall_cost=11.0)
+    # Hang and Wait: two rings, and past the second a column that rises and
+    # sinks. Only when it is down is its top below your fling; when it is up
+    # its side is a wall. A ring is a place to wait: hang, watch the column go
+    # down, and let go on the next swing. It carries you up the rest.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    A = W.hook(e + 1.9, f + 5.8, 0.4, 1.5)
+    ax = A["at"][0]
+    Bh = W.hook(round(ax + 3.6, 2), f + 7.9, 0.4, 1.5)
+    bx = Bh["at"][0]
+    a = round(bx + 2.6, 2)
+    b = a + 2.4
+    down = f + 6.5                                     # the column's top when it is down
+    up = 3.5
+    low = f - DEEP
+    over(low, down)
+    floor(a, low, roof=7.0)
+    W.mover(a, down - up - 2.0, b, down, up, 960, phase=0, hold=300)
+    t.box(a, low, b, down - up - 2.0)                  # the column's sleeve, up from the pit floor
+    t.box(a, down + up + 3.0, b, down + up + 8.0)      # over it
+    t.cols.append({"x0": a, "x1": b, "f": down, "ceil": None, "roof": up + 4.0, "fill": 12.0})
+    t.x = b
+    t.f = down + up
+    paved(6.0, down + up)
+    m = a + 1.2
+    pit_back(e, f, low, far=a)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    ring_from_floor(A, e)
+    t.go("S", "dir", 1, ring_aim(A))
+    with t.choose("r1", spread(ax + 0.2, ax + 1.65, 16), need=3, what="when to let go of the first ring", unit="m", limit=700) as r1:
+        t.go("S", "x>=", r1, ring_aim(A))
+        catch(Bh)
+    with t.must_fail("letting go while the column is up: its side is a wall", limit=2400):
+        t.go("S", "top>=", [m, down + up - 0.0005], ring_aim(Bh))
+        t.go("S", "dir", -1, ring_aim(Bh))
+        t.go("S", "dir", 1, ring_aim(Bh))
+        t.go("S", "x>=", bx + 1.1, ring_aim(Bh))
+        t.go("R", "landed")
+        t.go("", "check", {"y": [down - 0.05, down + up + 0.05], "x": [a - 0.3, b + 6.0]})
+    t.go("S", "top>=", [m, down + 0.3], ring_aim(Bh))
+    t.go("S", "top<=", [m, down + 0.0005], ring_aim(Bh))
+    t.go("S", "dir", -1, ring_aim(Bh))
+    t.go("S", "dir", 1, ring_aim(Bh))
+    with t.choose("r2", spread(bx + 0.1, bx + 1.5, 15), need=3, what="when to let go of the second ring", unit="m", limit=900) as r2:
+        t.go("S", "x>=", r2, ring_aim(Bh))
+        t.go("R", "land", [down, a - 0.25, b + 0.25])
+    t.go("", "vx<=", 0.0)
+    t.go("", "top>=", [m, down + up - 0.0005])
+    t.go("R", "x>=", b + 1.5)
+    t.run_to(t.x - 1.5)
+    t.end(area=(b, down + up - 0.1, t.x, down + up + 3.0))
+
+    # ================================================================ the end of what is built
+    paved(6.0, roof=8.0)
+    W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
+    t.run_to(t.x - 3.5)
+    t.go("", "steps", 60)
+    paved(3.0, roof=8.0)
+
+    _patch(W, cmd0)
+    return keep
+
+
+def _patch(W, cmd0):
+    """Names in this level's route ("@H<k>" hooks, "V<k>" vents, "D<k>" drips)
+    become the game's numbers: the game numbers them chunk by chunk."""
+    chunk = 32.0
+
+    def order(items, y_of):
+        ks = sorted(range(len(items)), key=lambda k: (int(y_of(items[k]) // chunk), k))
+        return {k: i for i, k in enumerate(ks)}
+
+    hooks = order(W.hooks, lambda h: h["at"][1])
+    vents = order(W.vents, lambda v: v["at"][1])
+    drips = order(W.drips, lambda d: d["at"][1])
+
+    def name(v):
+        if isinstance(v, str):
+            if v.startswith("@H"):
+                return "@" + str(hooks[int(v[2:])])
+            if v.startswith("V") and v[1:].isdigit():
+                return vents[int(v[1:])]
+            if v.startswith("D") and v[1:].isdigit():
+                return drips[int(v[1:])]
+        return v
+
+    def walk(items):
+        for c in items:
+            if isinstance(c, dict):
+                for field in ("do", "must_fail", "must_work"):
+                    if field in c:
+                        walk(c[field])
+            else:
+                if len(c) > 2:
+                    c[2] = name(c[2])
+                if len(c) > 3:
+                    c[3] = name(c[3])
+    walk(W.commands[cmd0:])

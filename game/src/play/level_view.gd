@@ -49,16 +49,40 @@ func set_box_alpha(i: int, alpha: float) -> void:
 
 ## Moves a rising and sinking column to its drawn height (render only): dy in
 ## pixels from where it was built, y down.
+## A light-jelly also drifts sideways on the same schedule: it follows.
 func move_box(i: int, dy: float) -> void:
 	if _holders.has(i):
-		_holders[i].position.y = dy
-		_mask_holders[i].position.y = dy
+		var dx := _drift_px(i, dy)
+		_holders[i].position = Vector2(dx, dy)
+		_mask_holders[i].position = Vector2(dx, dy)
+
+
+## How far a light-jelly is drawn from where it was built, in pixels (render
+## only). Its drawn lift (smooth between steps) says how far along it is; one
+## that does not rise is read from the step itself. 0 for anything else.
+func _drift_px(i: int, dy: float) -> float:
+	var m := _world.mover_of[i] if i < _world.mover_of.size() else -1
+	if m < 0:
+		return 0.0
+	var o := m * SimWorld.MOVER_STRIDE
+	var drift := _world.movers[o + 7]
+	if drift == 0.0:
+		return 0.0
+	var rect: Rect2 = _rects[i]
+	var x := _world.boxes[i * 4]
+	var rise := _world.movers[o + 1]
+	if rise > 0.0:
+		var bottom := _origin - Units.to_m(rect.end.y + dy)
+		x = _world.movers[o + 8] + drift * clampf((bottom - _world.movers[o + 5]) / rise, 0.0, 1.0)
+	return Units.m(x) - rect.position.x
 
 
 ## Rising and sinking columns stand apart from the fixed rock: both their
 ## edges catch the light down to below the floor they rise from.
 func outline_moving(rim: Color) -> void:
 	for i: int in _holders:
+		if SimWorld.material_name(_world.box_mat[i]) == "jelly":
+			continue
 		var rect: Rect2 = _rects[i]
 		var reach := minf(rect.size.y, Units.m(4.0))
 		for side in [rect.position.x + 1.5, rect.end.x - 1.5]:
@@ -186,6 +210,8 @@ func build_some(budget_usec: int) -> bool:
 			elif kind == "wet_rock":
 				_solid(_corners(_rects[i]))
 				_wet_face(_rects[i], i)
+			elif kind == "jelly":
+				_jelly(_rects[i], i)
 			else:
 				_solid(_corners(_rects[i]))
 			_holder = null
@@ -383,6 +409,68 @@ func _glass(rect: Rect2, index: int) -> void:
 	_put(under)
 
 
+## A light-jelly (Glow Forest): a soft bell of cold light you can stand on,
+## its flat top lit, its skirt and threads trailing below. It hangs from the
+## roof on one fine thread, so nothing floats. Everything solid stays in the box.
+func _jelly(rect: Rect2, index: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 577 + index * 3253
+	var glow := Color(0.55, 0.95, 1.0)
+	var x0 := rect.position.x
+	var x1 := rect.end.x
+	var w := rect.size.x
+	var top := rect.position.y
+	var low := rect.end.y
+	var halo := Polygon2D.new()
+	var ring := PackedVector2Array()
+	for k in 24:
+		var a := TAU * float(k) / 24.0
+		ring.append(Vector2((x0 + x1) * 0.5 + cos(a) * w * 0.75, (top + low) * 0.5 + sin(a) * (low - top + 40.0) * 0.9))
+	halo.polygon = ring
+	halo.color = Color(glow, 0.06)
+	_put(halo)
+	var bell := PackedVector2Array()
+	for k in 13:
+		var u := float(k) / 12.0
+		bell.append(Vector2(lerpf(x0, x1, u), top + 2.0))
+	for k in 13:
+		var u := 1.0 - float(k) / 12.0
+		bell.append(Vector2(lerpf(x0 + 6.0, x1 - 6.0, u), low + sin(u * PI * 5.0) * 3.0))
+	var body := Polygon2D.new()
+	body.polygon = bell
+	var colours := PackedColorArray()
+	for k in bell.size():
+		colours.append(Color(glow, 0.55) if k < 13 else Color(0.25, 0.55, 0.75, 0.35))
+	body.vertex_colors = colours
+	_put(body)
+	var lit := Line2D.new()
+	lit.points = PackedVector2Array([Vector2(x0 + 2.0, top + 2.0), Vector2(x1 - 2.0, top + 2.0)])
+	lit.width = 3.0
+	lit.default_color = Color(0.85, 1.0, 1.0, 0.95)
+	_put(lit)
+	var tether := Line2D.new()
+	tether.points = PackedVector2Array([Vector2((x0 + x1) * 0.5, top), Vector2((x0 + x1) * 0.5 + 6.0, top - Units.m(12.0))])
+	tether.width = 1.5
+	var fade := Gradient.new()
+	fade.set_color(0, Color(glow, 0.5))
+	fade.set_color(1, Color(glow, 0.0))
+	tether.gradient = fade
+	_put(tether)
+	var n := maxi(int(w / 22.0), 3)
+	for k in n:
+		var fx := lerpf(x0 + 10.0, x1 - 10.0, float(k) / float(n - 1))
+		var length := rng.randf_range(30.0, 70.0)
+		var thread := Line2D.new()
+		thread.points = PackedVector2Array([Vector2(fx, low), Vector2(fx + rng.randf_range(-6.0, 6.0), low + length * 0.5),
+			Vector2(fx + rng.randf_range(-10.0, 10.0), low + length)])
+		thread.width = 1.5
+		var g := Gradient.new()
+		g.set_color(0, Color(glow, 0.45))
+		g.set_color(1, Color(glow, 0.0))
+		thread.gradient = g
+		_put(thread)
+
+
 ## Columnar basalt (Biome 3): a hexagonal column seen from the side shows
 ## three faces, the middle one lit by the lamp, the side ones turning away,
 ## with a cross joint every metre or two. Everything stays inside the box.
@@ -463,6 +551,8 @@ func _edges(index: int) -> void:
 	for span in _open(rect.position.x, rect.end.x, top):
 		# A top that only meets more mountain is not a floor: no rim.
 		if map != null and map.outside(Units.to_m((span.x + span.y) * 0.5), y1 + 0.05):
+			continue
+		if kind == "jelly":
 			continue
 		if glass:
 			_glass_rim(span.x, span.y, rect.position.y)

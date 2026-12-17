@@ -1605,7 +1605,7 @@
    "expected_min": 2.6,
    "t0_min": 121.0,
    "difficulty": 17,
-   "fall_cost_m": 2.5,
+   "fall_cost_m": 4.0,
    "big_drop": false,
    "obstacles": 4,
    "checkpoint": true,
@@ -1660,24 +1660,61 @@
    "id": "B04-S03",
    "biome": "B04",
    "index": 3,
+   "name": "Lean In",
+   "purpose": "teach",
+   "role": "teach",
+   "family": "fall",
+   "uses": [
+    "scrape"
+   ],
+   "teaches": [
+    "scrape"
+   ],
+   "modifiers": [],
+   "signature": "scrape|||",
+   "y0_m": 620.0,
+   "y1_m": 632.5,
+   "height_m": 12.5,
+   "expected_min": 2.5,
+   "t0_min": 126.2,
+   "difficulty": 18,
+   "fall_cost_m": 15.0,
+   "big_drop": false,
+   "obstacles": 4,
+   "checkpoint": false,
+   "set_piece": null,
+   "bible_seed": null,
+   "shortcut": null,
+   "secret": null,
+   "landmark": null,
+   "novelty": [
+    "teaches Wall scrape"
+   ],
+   "idea": "Drops onto ash crusts beside walls of moss. Lean into the moss on the way down and the crust holds; fall free and it breaks. Warm air always carries you back up."
+  },
+  {
+   "id": "B04-S04",
+   "biome": "B04",
+   "index": 4,
    "name": "Patchwork",
    "purpose": "test",
    "role": "test",
-   "family": "slide",
+   "family": "climb",
    "uses": [
+    "moss_wall",
     "slick_rock",
-    "moss_wall"
+    "scrape"
    ],
    "teaches": [],
    "modifiers": [
     "crumble"
    ],
-   "signature": "slick_rock|moss_wall|crumble|",
-   "y0_m": 620.0,
-   "y1_m": 634.5,
+   "signature": "moss_wall|scrape+slick_rock|crumble|",
+   "y0_m": 632.5,
+   "y1_m": 647.0,
    "height_m": 14.5,
    "expected_min": 3.2,
-   "t0_min": 126.2,
+   "t0_min": 128.7,
    "difficulty": 22,
    "fall_cost_m": 7.0,
    "big_drop": false,
@@ -1689,12 +1726,12 @@
    "secret": null,
    "landmark": null,
    "novelty": [],
-   "idea": "Bands of moss and slick rock up a wall. Kick off only where it is green."
+   "idea": "Bands of moss and slick rock up a wall. Kick off only where it is green, and brake only where it is green."
   },
   {
-   "id": "B04-S04",
+   "id": "B04-S05",
    "biome": "B04",
-   "index": 4,
+   "index": 5,
    "name": "The Warm Spring Wall",
    "purpose": "set",
    "role": "twist",
@@ -1707,11 +1744,11 @@
    "teaches": [],
    "modifiers": [],
    "signature": "moss_wall|short_hop+slick_rock||SP-0403",
-   "y0_m": 634.5,
-   "y1_m": 653.0,
+   "y0_m": 647.0,
+   "y1_m": 665.5,
    "height_m": 18.5,
    "expected_min": 4.1,
-   "t0_min": 129.4,
+   "t0_min": 131.9,
    "difficulty": 24,
    "fall_cost_m": 8.0,
    "big_drop": false,
@@ -1726,42 +1763,6 @@
     "set piece"
    ],
    "idea": "A steaming waterfall runs down one side of a chimney. Climb the dry mossy side, crossing the wet bands fast."
-  },
-  {
-   "id": "B04-S05",
-   "biome": "B04",
-   "index": 5,
-   "name": "Lean In",
-   "purpose": "teach",
-   "role": "teach",
-   "family": "fall",
-   "uses": [
-    "scrape"
-   ],
-   "teaches": [
-    "scrape"
-   ],
-   "modifiers": [],
-   "signature": "scrape|||",
-   "y0_m": 653.0,
-   "y1_m": 665.5,
-   "height_m": 12.5,
-   "expected_min": 2.5,
-   "t0_min": 133.5,
-   "difficulty": 18,
-   "fall_cost_m": 8.0,
-   "big_drop": false,
-   "obstacles": 4,
-   "checkpoint": false,
-   "set_piece": null,
-   "bible_seed": null,
-   "shortcut": null,
-   "secret": null,
-   "landmark": null,
-   "novelty": [
-    "teaches Wall scrape"
-   ],
-   "idea": "A six-metre drop beside a wall of moss. Lean into it on the way down and feel the fall slow."
   },
   {
    "id": "B04-S06",
@@ -1894,7 +1895,7 @@
    "expected_min": 2.5,
    "t0_min": 145.4,
    "difficulty": 19,
-   "fall_cost_m": 2.5,
+   "fall_cost_m": 4.0,
    "big_drop": false,
    "obstacles": 4,
    "checkpoint": false,
@@ -1930,7 +1931,7 @@
    "expected_min": 2.5,
    "t0_min": 147.9,
    "difficulty": 20,
-   "fall_cost_m": 2.5,
+   "fall_cost_m": 4.0,
    "big_drop": false,
    "obstacles": 4,
    "checkpoint": false,
@@ -1968,7 +1969,7 @@
    "expected_min": 3.2,
    "t0_min": 150.4,
    "difficulty": 24,
-   "fall_cost_m": 5.0,
+   "fall_cost_m": 7.5,
    "big_drop": false,
    "obstacles": 5,
    "checkpoint": false,
@@ -2037,7 +2038,7 @@
    "expected_min": 4.1,
    "t0_min": 157.7,
    "difficulty": 26,
-   "fall_cost_m": 6.0,
+   "fall_cost_m": 9.0,
    "big_drop": false,
    "obstacles": 6,
    "checkpoint": false,
@@ -2078,7 +2079,7 @@
    "expected_min": 4.8,
    "t0_min": 161.8,
    "difficulty": 32,
-   "fall_cost_m": 10.0,
+   "fall_cost_m": 15.0,
    "big_drop": false,
    "obstacles": 6,
    "checkpoint": false,
@@ -2146,7 +2147,7 @@
    "expected_min": 2.5,
    "t0_min": 168.0,
    "difficulty": 22,
-   "fall_cost_m": 3.0,
+   "fall_cost_m": 4.0,
    "big_drop": false,
    "obstacles": 4,
    "checkpoint": true,
@@ -2184,7 +2185,7 @@
    "expected_min": 3.1,
    "t0_min": 170.5,
    "difficulty": 26,
-   "fall_cost_m": 6.0,
+   "fall_cost_m": 7.5,
    "big_drop": false,
    "obstacles": 5,
    "checkpoint": false,
@@ -2220,7 +2221,7 @@
    "expected_min": 2.5,
    "t0_min": 173.6,
    "difficulty": 23,
-   "fall_cost_m": 3.0,
+   "fall_cost_m": 4.0,
    "big_drop": false,
    "obstacles": 3,
    "checkpoint": false,
@@ -2257,7 +2258,7 @@
    "expected_min": 3.1,
    "t0_min": 176.1,
    "difficulty": 27,
-   "fall_cost_m": 6.0,
+   "fall_cost_m": 7.5,
    "big_drop": false,
    "obstacles": 5,
    "checkpoint": false,
@@ -2367,7 +2368,7 @@
    "expected_min": 3.6,
    "t0_min": 185.8,
    "difficulty": 31,
-   "fall_cost_m": 8.5,
+   "fall_cost_m": 10.5,
    "big_drop": false,
    "obstacles": 5,
    "checkpoint": false,
@@ -2408,7 +2409,7 @@
    "expected_min": 4.7,
    "t0_min": 189.4,
    "difficulty": 35,
-   "fall_cost_m": 12.0,
+   "fall_cost_m": 15.0,
    "big_drop": false,
    "obstacles": 6,
    "checkpoint": false,
@@ -2474,7 +2475,7 @@
    "expected_min": 2.5,
    "t0_min": 195.5,
    "difficulty": 24,
-   "fall_cost_m": 3.0,
+   "fall_cost_m": 4.0,
    "big_drop": false,
    "obstacles": 3,
    "checkpoint": false,
@@ -2511,7 +2512,7 @@
    "expected_min": 3.1,
    "t0_min": 198.0,
    "difficulty": 29,
-   "fall_cost_m": 6.0,
+   "fall_cost_m": 7.5,
    "big_drop": false,
    "obstacles": 5,
    "checkpoint": false,
@@ -2546,7 +2547,7 @@
    "expected_min": 4.1,
    "t0_min": 201.1,
    "difficulty": 31,
-   "fall_cost_m": 7.0,
+   "fall_cost_m": 9.0,
    "big_drop": false,
    "obstacles": 6,
    "checkpoint": false,
@@ -2585,7 +2586,7 @@
    "expected_min": 3.6,
    "t0_min": 205.2,
    "difficulty": 32,
-   "fall_cost_m": 8.5,
+   "fall_cost_m": 10.5,
    "big_drop": false,
    "obstacles": 5,
    "checkpoint": false,
@@ -2621,7 +2622,7 @@
    "expected_min": 4.1,
    "t0_min": 208.8,
    "difficulty": 31,
-   "fall_cost_m": 7.0,
+   "fall_cost_m": 9.0,
    "big_drop": false,
    "obstacles": 6,
    "checkpoint": false,
@@ -2662,7 +2663,7 @@
    "expected_min": 4.7,
    "t0_min": 212.9,
    "difficulty": 37,
-   "fall_cost_m": 12.0,
+   "fall_cost_m": 15.0,
    "big_drop": false,
    "obstacles": 6,
    "checkpoint": false,
@@ -2777,8 +2778,10 @@
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
-   "landmark": null,
-   "novelty": [],
+   "landmark": "a half-pipe worn into the wet stone",
+   "novelty": [
+    "landmark: a half-pipe worn into the wet stone"
+   ],
    "idea": "Use the slick run-up: the fastest jump yet, repeatable because the stone never changes."
   },
   {
@@ -2848,8 +2851,10 @@
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
-   "landmark": null,
-   "novelty": [],
+   "landmark": "the first stalagmites, each under its own drip",
+   "novelty": [
+    "landmark: the first stalagmites, each under its own drip"
+   ],
    "idea": "Stalagmite tops under a row of drips, each on its own slow clock."
   },
   {
@@ -2922,7 +2927,7 @@
    "novelty": [
     "teaches Pick-catch"
    ],
-   "idea": "A drop beside a bank of clay. Click as you fall and the pick bites: you stop, and lose a moment prying it free."
+   "idea": "Banks of matte clay in the shining stone. Click at one as you fall and the pick bites: you stop dead, hang a moment, and drop on from rest. Four falls it saves: onto a crust of ash that a hard landing breaks, into a door set back out of reach of a fall, off two caps onto another crust, and into warm air that can only catch you from rest."
   },
   {
    "id": "B06-S07",
@@ -2946,7 +2951,7 @@
    "expected_min": 2.7,
    "t0_min": 238.0,
    "difficulty": 29,
-   "fall_cost_m": 10.0,
+   "fall_cost_m": 11.0,
    "big_drop": false,
    "obstacles": 4,
    "checkpoint": false,
@@ -2959,7 +2964,7 @@
     "teaches Reading ricochet walls",
     "landmark: the first ricochet ribs"
    ],
-   "idea": "A safe ten-metre shaft built to show it: glossy edge-lit ribs bounce a fast fall, matte clay swallows it."
+   "idea": "Glossy edge-lit flowstone ribs throw a fast fall back off them, and for a moment you cannot steer; matte clay stops it dead against the wall and lets you slide down. Four walls to read: hold back to meet the clay; reach a rib early, off a ring, before the fall has speed; leave a rising column as it passes the door, not at the top; sit down on a wet slope to be across before the fall begins."
   },
   {
    "id": "B06-S08",
@@ -2988,7 +2993,7 @@
    "expected_min": 5.0,
    "t0_min": 240.7,
    "difficulty": 40,
-   "fall_cost_m": 15.0,
+   "fall_cost_m": 14.0,
    "big_drop": false,
    "obstacles": 6,
    "checkpoint": false,
@@ -2998,7 +3003,7 @@
    "secret": null,
    "landmark": null,
    "novelty": [],
-   "idea": "A frozen cascade of stone, slick and dripping. Fifteen metres at worst, with clay to catch on."
+   "idea": "A frozen cascade of stone, slick and dripping, climbed tier by tier: wet stones under two drips, a ring onto a wet pillar, a chute that throws you at a patch of clay, a wet stone into a ring, two caps in the rain, and at the top a well of moss, a wet sill and a leap through the drops. Fourteen metres at worst."
   },
   {
    "id": "B06-S09",
@@ -3026,8 +3031,10 @@
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
-   "landmark": null,
-   "novelty": [],
+   "landmark": "a curtain of drops across a dry alcove",
+   "novelty": [
+    "landmark: a curtain of drops across a dry alcove"
+   ],
    "idea": "A dry alcove behind a curtain of drops."
   },
   {
@@ -3052,7 +3059,7 @@
    "expected_min": 2.6,
    "t0_min": 247.2,
    "difficulty": 29,
-   "fall_cost_m": 4.0,
+   "fall_cost_m": 13.0,
    "big_drop": false,
    "obstacles": 3,
    "checkpoint": false,
@@ -3064,7 +3071,7 @@
    "novelty": [
     "teaches Swing-to-swing transfers"
    ],
-   "idea": "Two rings close together. Release from the first at the top of its swing and the second is in reach."
+   "idea": "Rings in lines with nothing under them. Let go of one at the front of its swing and hold the button on the next: up to a higher ring, far to a level one off a cap, and back over your own head off the swing back."
   },
   {
    "id": "B06-S11",
@@ -3089,7 +3096,7 @@
    "expected_min": 3.3,
    "t0_min": 249.8,
    "difficulty": 34,
-   "fall_cost_m": 7.5,
+   "fall_cost_m": 14.0,
    "big_drop": false,
    "obstacles": 5,
    "checkpoint": false,
@@ -3099,7 +3106,7 @@
    "secret": null,
    "landmark": null,
    "novelty": [],
-   "idea": "Three rings, a little farther apart each time."
+   "idea": "Lines of rings, each asking for a different let-go: three level rings further apart each time; a zigzag of four up a shaft, off the front and off the swing back; a low ring under a curtain of stone, reached from the bottom of the swing; a long chain that swings wider the lower you meet it; and a ring to hang on while a column sinks."
   },
   {
    "id": "B06-S12",

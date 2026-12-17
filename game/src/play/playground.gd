@@ -1550,6 +1550,13 @@ func _update_props(delta: float) -> void:
 			view.warmth = maxf(near, view.warmth - delta * 0.15)
 		elif view.kind == "spore_cloud":
 			view.step = sim.step_count   # a breathing spore cloud shows when it blows (Glow Forest)
+		elif view.kind == "drip":
+			view.step = sim.step_count   # the bead swells and the drop falls on the simulation's clock (Endless Rain)
+			var near := clampf(1.0 - (absf(sim.x - at.x) + absf(sim.y - at.y) * 0.5) / 12.0, 0.0, 1.0)
+			if view.drip_ticked and near > 0.05:
+				Sfx.play("drip", 0.12 + 0.2 * near, 1.8)    # a faint tick: a bead starts to gather
+			if view.drip_burst and near > 0.05:
+				Sfx.play("drip", 0.3 + 0.5 * near, 0.8)     # the drop bursts
 		elif view.kind == "vent":
 			view.step = sim.step_count
 			var top := at.y + float(entry.get("h", 4.0))

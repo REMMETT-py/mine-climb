@@ -32,7 +32,7 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 | **Shelf jumping** | move | Rock is never climbed: a shelf is reached by jumping, so it must be lower than the jump. | B01-S02 | B01-S05, B01-S06 (+3) | B01-S11, B02-S12 | B01-S13 | B02, B03, B07, B16 |
 | **Running jump** | move | Space at speed: the learnable, repeatable arc the whole game is built on. | B01-S03 | B01-S05, B01-S06 (+15) | B01-S11 | B01-S13, B02-S07 (+3) | B02, B03, B04, B05, B06, B07, B08, B10, B11, B12, B13, B15, B16, B18 |
 | **Mouse-aimed pickaxe** | move | Hands and pickaxe always point at the cursor; left click swings. | B01-S04 | B01-S05, B03-S10 | - | - | B03 |
-| **Short hop** | move | Tap Space for a low hop, hold for full height. | B01-S07 | B01-S10, B09-S07 | B01-S11, B04-S04 (+2) | B01-S13, B02-S07 (+3) | B02, B04, B05, B08, B09, B11, B13, B16 |
+| **Short hop** | move | Tap Space for a low hop, hold for full height. | B01-S07 | B01-S10, B09-S07 | B01-S11, B04-S05 (+2) | B01-S13, B02-S07 (+3) | B02, B04, B05, B08, B09, B11, B13, B16 |
 | **Falling is not dying** | concept | A fall costs height and time, nothing else. Catch ledges keep early mistakes to seconds. | B01-S08 | B01-S12 | - | B01-S13 | - |
 
 ### 2. Ashfall
@@ -58,9 +58,9 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 
 | Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
 |---|---|---|---|---|---|---|---|
-| **Grip versus slick** | physics | Moss grips, bare wet rock slides. Same jump, different stop. | B04-S01 | B04-S03 | B04-S04, B06-S13 | B04-S07, B04-S14 | B06 |
-| **Wall-jump** | move | Jump into a soft wall and kick off it at once. There is no clinging. | B04-S02 | B04-S03, B04-S06 | B04-S04, B04-S12 (+2) | B04-S07, B05-S08 | B05 |
-| **Wall scrape** | move | Lean into a soft wall while falling to shed speed. | B04-S05 | B14-S09 | - | B04-S07, B06-S15 | B06, B14 |
+| **Grip versus slick** | physics | Moss grips, bare wet rock slides. Same jump, different stop. | B04-S01 | B04-S04 | B04-S05, B06-S13 | B04-S07, B04-S14 | B06 |
+| **Wall-jump** | move | Jump into a soft wall and kick off it at once. There is no clinging. | B04-S02 | B04-S04, B04-S06 | B04-S05, B04-S12 (+2) | B04-S07, B05-S08 | B05 |
+| **Wall scrape** | move | Lean into a soft wall while falling to shed speed. | B04-S03 | B04-S04, B14-S09 | - | B04-S07, B06-S15 | B06, B14 |
 | **Chain and rope grip** | hook | Catch a hanging chain or rope at any height with the pickaxe: where it bites sets how long and wide the swing is. Never with bare hands. | B04-S09 | B04-S11, B06-S14 (+2) | B04-S12, B05-S14 | B04-S14, B05-S15 (+2) | B05, B06, B08, B09, B11, B12 |
 | **Swing timing** | hook | The swing runs by itself; let go at the front for a high fling, at the back for a low, long one. | B04-S10 | B04-S11, B05-S11 (+6) | B04-S12 | B04-S14, B08-S16 (+1) | B05, B06, B08, B09, B11, B12, B13, B15 |
 
@@ -241,7 +241,7 @@ Aim-assist radius shrinks slowly from 2.2 ring radii in biome 3 to 0.3 in biome 
 | SP-0301 | **The Giant's Causeway** | 3 | B03-S05 | new | twist | A hall of columns rising and falling in a slow travelling wave. Walk the crest of it across. |
 | SP-0302 | **The First Ring** | 3 | B03-S09 | new | teach | One huge red ring on a short chain, above a soft ledge. Aim, click, and you are hanging. The first hook, impossible to miss. |
 | SP-0303 | **The Colonnade Launch** | 3 | B03-S14 | new | exam | From a ring at the top of the great hall, one long release carries you over the whole colonnade to a far ledge. |
-| SP-0403 | **The Warm Spring Wall** | 4 | B04-S04 | new | twist | A steaming waterfall runs down one side of a chimney. Climb the dry mossy side, crossing the wet bands fast. |
+| SP-0403 | **The Warm Spring Wall** | 4 | B04-S05 | new | twist | A steaming waterfall runs down one side of a chimney. Climb the dry mossy side, crossing the wet bands fast. |
 | SP-0402 | **The Hanging Garden** | 4 | B04-S12 | new | twist | Chains draped in moss and flowers hang through a tall green shaft. Swing from chain to chain and wall-kick up through it. |
 | SP-0401 | **The Moth Lantern** | 4 | B04-S13 | 4 | test | Glow-moths gather to your lamp and settle on ledges you could not see. Walk slowly: the path appears where they land. |
 | SP-0503 | **The Great Cap** | 5 | B05-S05 | new | twist | A mushroom the size of a tower, in tiers. Bounce from tier to tier, kicking off its stalk. |

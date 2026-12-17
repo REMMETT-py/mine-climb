@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Surface materials. grip scales running acceleration, slip scales stopping (low = slippery), speed scales top running speed. soft absorbs any fall and never ricochets; hard ricochets on fast falls (D-034). scrape: the pickaxe can drag along it to slow a fall. crumble: seconds after first touch before it falls away; regrow: seconds before it returns. tint: how the renderer colours it (visual only). hits: pickaxe strikes that break it away for good (0 = cannot be broken). kick: a wall of it can be kicked off in the air (moss, D-058). bounce: a cap you cannot stand on; touching its top throws you up (Feel.cap_bounce_low/high) times this (Glow Forest).",
+  "note": "Surface materials. grip scales running acceleration, slip scales stopping (low = slippery), speed scales top running speed. soft absorbs any fall and never ricochets; hard ricochets on fast falls (D-034). scrape: the pickaxe can drag along it to slow a fall. crumble: seconds after first touch before it falls away; regrow: seconds before it returns. tint: how the renderer colours it (visual only). hits: pickaxe strikes that break it away for good (0 = cannot be broken). kick: a wall of it can be kicked off in the air (moss, D-058). bounce: a cap you cannot stand on; touching its top throws you up (Feel.cap_bounce_low/high) times this (Glow Forest). bite: the pickaxe swung into it while falling sticks: the fall stops dead for Feel.bite_time (Endless Rain clay). throw: seconds of no steering after a ricochet off it: a glossy rib throws you (Endless Rain flowstone).",
   "order": [
     "basalt",
     "ash",
@@ -16,7 +16,10 @@
     "cap",
     "cap_great",
     "stalk",
-    "jelly"
+    "jelly",
+    "limestone",
+    "flowstone",
+    "clay"
   ],
   "materials": {
     "basalt": {
@@ -215,6 +218,47 @@
       "hits": 0,
       "kick": false,
       "tint": "#80F0FF44"
+    },
+    "limestone": {
+      "grip": 0.45,
+      "slip": 0.15,
+      "speed": 1.25,
+      "soft": false,
+      "hard": true,
+      "scrape": false,
+      "crumble": 0.0,
+      "regrow": 0.0,
+      "hits": 0,
+      "kick": false,
+      "tint": "#9EE6F255"
+    },
+    "flowstone": {
+      "grip": 0.45,
+      "slip": 0.15,
+      "speed": 1.25,
+      "soft": false,
+      "hard": true,
+      "scrape": false,
+      "crumble": 0.0,
+      "regrow": 0.0,
+      "hits": 0,
+      "kick": false,
+      "tint": "#D8F6FF66",
+      "throw": 0.4
+    },
+    "clay": {
+      "grip": 1.0,
+      "slip": 1.3,
+      "speed": 0.9,
+      "soft": true,
+      "hard": false,
+      "scrape": false,
+      "crumble": 0.0,
+      "regrow": 0.0,
+      "hits": 0,
+      "kick": false,
+      "bite": true,
+      "tint": "#A0745099"
     }
   }
 }

@@ -22,7 +22,7 @@ TIME_MIN = [37, 41, 43, 47, 51, 53, 57, 60, 63, 67, 69, 73, 77, 79, 83, 86, 89, 
 OBSTACLES = [62, 64, 65, 67, 68, 69, 70, 72, 73, 74, 75, 77, 78, 79, 80, 81, 84, 86]
 # Largest height a normal mistake may cost in the biome (metres), and the cap
 # for a deliberately marked, visible-in-advance "big drop".
-FALL_MAX_M = [4, 6, 8, 10, 12, 15, 20, 25, 30, 30, 35, 40, 50, 60, 70, 80, 100, 100]
+FALL_MAX_M = [4, 6, 8, 15, 15, 15, 20, 25, 30, 30, 35, 40, 50, 60, 70, 80, 100, 100]
 BIG_DROP_M = [0, 0, 0, 0, 0, 0, 35, 0, 50, 0, 0, 70, 0, 90, 100, 120, 140, 150]
 # Minimum set-dressing items per screen-sized area at (far, mid, near) depth.
 DETAIL_MIN = [(4, 6, 5), (4, 6, 5), (4, 6, 5), (5, 8, 7), (6, 9, 8), (5, 8, 6), (5, 8, 6), (6, 9, 7), (6, 10, 8),

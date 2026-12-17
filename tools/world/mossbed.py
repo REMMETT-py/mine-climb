@@ -606,7 +606,7 @@ def build(world, t) -> list:
         t.go("RJ", "x>=", xe - 0.95)
         t.go("", "land", [f, xe - 1.2, xe])
 
-    t.begin("B04-S03-O04", ["moss_wall", "ember_updraft", "slick_rock"], ["timed"], difficulty=14, fall_cost=8.0)
+    t.begin("B04-S03-O04", ["moss_wall", "ember_updraft", "slick_rock"], ["rhythm"], difficulty=14, fall_cost=8.0)
     # The Breathing Chimney: moss below, a band of wet stone no kick can cross,
     # moss above. Warm air breathes up the chimney a second and a half at a
     # time: too short to ride from the floor, enough to carry you over the band

@@ -22,8 +22,8 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 | 1 | **Rock Bottom** / Le Fond du Trou | 185 | 0-185 | 37 | 62 | 14 | 5 | 4 | none | 2 | no hooks yet |
 | 2 | **Ashfall** / Sous la Cendre | 200 | 185-385 | 41 | 64 | 15 | 10 | 6 | none | 187 | no hooks yet |
 | 3 | **Gold Pillars** / Piliers d'Or | 210 | 385-595 | 43 | 65 | 15 | 16 | 8 | none | 387 | 2.2 |
-| 4 | **Green Hollow** / Le Creux Vert | 215 | 595-810 | 47 | 67 | 15 | 21 | 10 | none | 597 | 2.0 |
-| 5 | **Glow Forest** / La Forêt Lumineuse | 230 | 810-1040 | 51 | 68 | 16 | 26 | 12 | none | 812 | 1.8 |
+| 4 | **Green Hollow** / Le Creux Vert | 215 | 595-810 | 47 | 67 | 15 | 21 | 15 | none | 597 | 2.0 |
+| 5 | **Glow Forest** / La Forêt Lumineuse | 230 | 810-1040 | 51 | 68 | 16 | 26 | 15 | none | 812 | 1.8 |
 | 6 | **Endless Rain** / Pluie sans Fin | 240 | 1040-1280 | 53 | 69 | 16 | 31 | 15 | none | 1042 | 1.65 |
 | 7 | **Deep Water** / Eaux Profondes | 255 | 1280-1535 | 57 | 70 | 16 | 37 | 20 | 35 | 1282 | 1.5 |
 | 8 | **Singing Crystals** / Cristaux Chantants | 260 | 1535-1795 | 60 | 72 | 17 | 42 | 25 | none | 1537 | 1.4 |
@@ -137,7 +137,7 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Story layer:** The Calloway party, 1913: a rope camp, a tin box. Their words: 'light that rises'.
 - **Signature mechanics:** Grip versus slick, the wall-jump, the wall scrape. Hook Wave 2: chains gripped anywhere, swing timing.
 - **New materials:** *moss* (very high grip, absorbs falls, walls you can kick off); *wet rock* (slick: long stopping distance); *hemp rope* (climbable only when gripped with the pickaxe).
-- **Fall cost:** at most 10 m from a normal mistake; no big drops.
+- **Fall cost:** at most 15 m from a normal mistake; no big drops.
 - **Checkpoint stone:** at about 597 m, colour `#6DD96D`.
 - **Palette:** far `#131A13`, mid `#1F291F`, near `#2C3B2C`, solid `#3F523F`, rim-light `#C1F2C1`, glow `#6CEB6C`, fog `#253325`.
 - **Lighting:** Green-gold ambient, soft glow from moss, steam catching the lamp.
@@ -149,7 +149,7 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Post-processing:** soft bloom, humid haze, gentle green grade
 - **Ambience and SFX:** dripping, soft steam, moth wings, a hush like a greenhouse
 - **Music:** Warm cello and soft woodwinds, breathing pads.
-- **Set pieces (each used once in the whole game):** SP-0403 *The Warm Spring Wall* (B04-S04); SP-0402 *The Hanging Garden* (B04-S12); SP-0401 *The Moth Lantern* (B04-S13).
+- **Set pieces (each used once in the whole game):** SP-0403 *The Warm Spring Wall* (B04-S05); SP-0402 *The Hanging Garden* (B04-S12); SP-0401 *The Moth Lantern* (B04-S13).
 - **Blend into the next biome** (797 m to 824 m): Moss gives way to pale fungus; green cools to teal; spores begin to drift.
 
 ## 5. Glow Forest (La Forêt Lumineuse)
@@ -164,7 +164,7 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Story layer:** Calloway's botanist pressed specimens here and wrote that she did not want to leave.
 - **Signature mechanics:** Bounce caps, spore drift, momentum stacking. Hook Wave 3: rings that sway.
 - **New materials:** *fungal cap* (bounces: fixed height, higher with Space held); *stalk* (soft wall you can kick off); *spore cloud* (gentle sideways push in air).
-- **Fall cost:** at most 12 m from a normal mistake; no big drops.
+- **Fall cost:** at most 15 m from a normal mistake; no big drops.
 - **Checkpoint stone:** at about 812 m, colour `#56D9BF`.
 - **Palette:** far `#121A18`, mid `#1C2926`, near `#293B37`, solid `#3B524D`, rim-light `#B6F2E6`, glow `#50EBCC`, fog `#223330`.
 - **Lighting:** Dark ambient lit almost entirely by the fungi themselves; the lamp warms what is near.
