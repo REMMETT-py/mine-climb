@@ -2,7 +2,7 @@
 
 Phases come from the design bible, section 13. Each milestone has acceptance tests; "auto" means a test or validator proves it on every change, "Ruben" means only he can judge it. A milestone is done when every line is true and the changelog says so.
 
-**Current position (17 Dec 2026): Phase 4. Biomes 1 and 2 are playable with the full opening (build 0.4.0: the Cinder Terraces, 52 obstacles, warm air vents, black glass, the blend between biomes). Next: Ruben's verdict on biome 2, then biome 3 (Basalt Colonnades). Online and accounts stay at the very end (D-040).**
+**Current position (17 Dec 2026): Phase 4. Biomes 1 and 2 are playable with the full opening (build 0.4.1: slippery black glass, clearer vents, a tunnel back at 274 m, Ruben's fixes). Next: biome 3 (Basalt Colonnades). Online and accounts stay at the very end (D-040).**
 
 **Order change (Ruben, 16 Dec 2026, D-040):** Phase 2 (online and accounts) moves to the very end, after all content. Until then the game saves the last checkpoint on the player's computer. Build 0.3.0 is a quality rebuild of the opening and Biome 1 (look, motion, sound, interface); no new content is added until Ruben says that standard is right.
 

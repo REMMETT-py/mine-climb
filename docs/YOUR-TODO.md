@@ -4,16 +4,16 @@ Only things that need you. Everything else I do myself. Newest needs first. When
 
 ## Right now
 
-### 1. Play build 0.4.0: the Cinder Terraces (30 to 45 minutes)
-1. Download the zip from the thread. Open it and double-click `MineClimb-0.4.0.exe`. If a blue box says **Windows protected your PC**, click **More info**, then **Run anyway**.
-2. Click **Continue** to carry on from your save (or **New climb** to see the opening again). Biome 2 starts at 150 m. If you would rather go straight there, hold **Right Shift** and fly up.
+### 1. Play build 0.4.1 (20 to 30 minutes)
+1. Download the zip from the thread. Open it and double-click `MineClimb-0.4.1.exe`. If a blue box says **Windows protected your PC**, click **More info**, then **Run anyway**.
+2. Click **Continue** to carry on from your save. Biome 2 starts at 150 m; hold **Right Shift** to fly there.
 3. Tell me in your own words:
-   - **Ash shelves:** do you understand that they fall if you stand on them? Fair or annoying?
-   - **Black glass ledges:** is it clear where to land and that you must stop on them?
-   - **Glass slopes:** does holding **S** (or down) to slide feel fast and good?
-   - **Warm air:** does holding **Space** in the hot air to rise feel good? Can you tell when a breathing vent is about to start?
-   - **The fumarole and the mirror wall:** impressive, or not yet?
-   - **Too hard, too easy, or about right?** Where did you fall most?
+   - **Black glass:** slippery enough now? Too slippery? Is walking up a glass slope hard in a good way?
+   - **Slides and jumps:** do they land where you expect now?
+   - **Warm air:** can you tell on, about to start and off apart?
+   - **The tunnel at 274 m:** easy to find and use?
+   - **The pickaxe arm:** does it still look broken?
+   - **The work site:** better with the new lines and the workers?
    - Anything that looks broken. A screenshot helps a lot.
 
 ### 2. Read the story and tell me what to change (15 minutes)
@@ -30,7 +30,7 @@ I am not allowed to publish Release pages from my workspace, but you can start o
 
 1. Open https://github.com/REMMETT-py/mine-climb/actions/workflows/release.yml
 2. Click **Run workflow** (grey button on the right).
-3. In the box **Version number, like 0.1.0**, type the version I last announced (now `0.3.2`).
+3. In the box **Version number, like 0.1.0**, type the version I last announced (now `0.4.1`).
 4. Click the green **Run workflow** button. About three minutes later the build is at https://github.com/REMMETT-py/mine-climb/releases/latest under **Assets**.
 
 ## Done

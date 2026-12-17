@@ -2,6 +2,20 @@
 
 What exists, newest first. Written for a reader who was not here.
 
+## Build 0.4.1: Ruben's notes on 0.4.0 (17 Dec 2026)
+
+Decision D-052.
+
+- **Black glass is slippery:** you slide on flat glass, standing on a glass slope slides you down, and walking up one is slow. Glass ledges are longer to leave room to stop.
+- **Slides go less far** (top speed 12 m/s instead of 15).
+- **Vents:** on is a tall bright column with sparks; one second before starting, the mouth flickers and hisses; off is a dark mouth with no column.
+- **A tunnel back at 274 m:** from the ditch under the mirror wall, walk back up to the vent before it.
+- **Fixed:** the invisible block next to the pylon after pressing R.
+- **Arms:** elbows bend the natural way.
+- **Opening:** the cable wires come out of the broken ends; new lines at the work site, no talk of pay, three workers in the background.
+- **Proof:** the recorded run still climbs both biomes with every landing checked; 136 tests pass.
+- **Not tested by a person:** the new glass feel, the vent warning in real time, a controller.
+
 ## Build 0.4.0: Biome 2, the Cinder Terraces (17 Dec 2026)
 
 Decision D-051.

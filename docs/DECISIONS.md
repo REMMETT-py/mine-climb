@@ -302,3 +302,13 @@ Ruben: the work site was "dead and boring" and the cable should break "for a rea
 - **A name card** shows the first time you climb into a new biome in a session ("Cinder Terraces / where the fire forgot itself").
 - **Back props have their own layer** above every chunk's wall, so a tall prop (the mirror) is never cut where two chunks meet.
 - **Sounds:** a vent roar near warm air, a breath when a vent starts, a glassy tick when landing on black glass (all synthesized, D-043).
+
+## D-052 Ruben's notes on 0.4.0: slippery glass, clear vents, a way back (17 Dec 2026, Ruben's direction)
+
+- **Black glass is slippery now** (grip 0.7, slip 0.3), replacing the gripping glass of D-051. Ruben: "flat slippy blocks arent slippy enough". On flat glass you slide more than three times as far as on basalt before stopping; glass ledges are laid 1.8 m longer to leave room for that (`GLASS_REST` in `tools/world/cinder.py`).
+- **Ramps carry a material.** A glass slope is slippery itself: standing on it slides you down, and walking up it runs at 35% to 100% of normal speed depending on how slippery it is ("climbing up slippy blocks should be a bit harder"). A rock slope still holds you. Tests: `test_glass.gd`.
+- **Slides go less far** ("some of the slide and jumps you go a bit further than you think"): the top slide speed is 12 m/s instead of 15. The slide jump still flies further than a running jump, as taught.
+- **Vents have three states that read at a glance:** on is a tall bright column rising out of the mouth with sparks; about to start (the last second of a pause) flickers, spits sparks and gives a short hiss; off is no column and a dark mouth. The simulation decides; the picture only follows it.
+- **A tunnel back at 274 m.** The ditch below the Obsidian Mirror now has a low tunnel walking back up to the vent before it, so a fall there costs a walk, not a pylon return. The world builder gained `carve()` to cut a passage through rock.
+- **The invisible wall after pressing R** was a 32-bit rounding: pylon heights were stored in single precision and the miner was placed a hair under the floor, inside the top slab. A return to a pylon now settles the miner exactly on the floor (`PlayerSim.settle`, 3 tests).
+- **Arms:** elbows always fold down and back, never the wrong way. **Cable close-up:** the loose wires come out of the broken strand ends. **Work site:** new lines ("No one has the courage to bring up those crystals." / "Haha. I do."), no talk of pay, and three workers in the background (one digging, one carrying, one watching from the gangway).
