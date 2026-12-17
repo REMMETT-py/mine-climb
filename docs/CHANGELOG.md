@@ -2,6 +2,14 @@
 
 What exists, newest first. Written for a reader who was not here.
 
+## Build 0.5.2: the climb is 5 km (17 Dec 2026)
+
+Decision D-057.
+
+- **5,000 m instead of 4,050 m.** Every level is about a quarter taller and longer, about 20 hours in all.
+- **40 new obstacles in levels 1 to 3**, so the extra height is climbed, not walked: dune runs, shelf stairs, gaps with islands, rubble across a gap, veins up a stair, stepping stones that fall away, the kiln's mouth, one more stack over the lava lake, see-saw ash shelves, glass ledges, a slow vent over glass, a second lift in the rising ash, a longer mirror slide, a longer song of organ pipes, a lift from a landing, rings at new lengths, and a longer finale chain before the Colonnade Launch.
+- The pylons moved up with their levels (185 m and 385 m).
+
 ## Build 0.5.1: speed, pylons at the entrance, hold R, colours (17 Dec 2026)
 
 Decisions D-055, D-056.
