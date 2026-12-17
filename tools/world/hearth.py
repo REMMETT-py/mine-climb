@@ -385,63 +385,61 @@ def build(world) -> float:
     t.col(4.5)
     t.end()
 
-    # ---------------------------------------------------------- S05 Warm Veins (mining)
+    # ---------------------------------------------------------- S05 Loose Stone (test: aim_pick, run_gap, ledge_hop)
+    # Rubble has slid into the tunnel: on the lip of a gap, on the shelves. The
+    # pickaxe first, then the jump, one after the other.
     t.reach(PLAN["B01-S05"], steps=True)
-    t.sign(1.0, "B01_SIGN_VEIN")
-    t.begin("B01-S05-O01", ["mining"], difficulty=2, fall_cost=0.0)
-    t.col(6.0)
-    vx = t.x - 3.0
-    W.vein(vx, t.f + 1.4)
-    W.vein(vx + 1.4, t.f + 2.0)
-    t.run_to(vx - 0.4)
-    t.strike(vx, t.f + 1.4)
-    t.strike(vx + 1.4, t.f + 2.0)
-    t.ramp(4.0, 1.4)
+    t.begin("B01-S05-O01", ["run_gap", "aim_pick"], difficulty=4, fall_cost=1.0)
+    # A plug of rubble in front of a gap: break it, then take the run-up and jump.
+    t.col(1.5)
+    rx = t.x
     t.col(3.0)
+    t.box(rx, t.f, rx + 1.0, t.f + 2.6, "rubble")
+    t.lintel(rx, rx + 1.0, t.f + 2.6)
+    t.run_to(rx - 0.75)
+    t.strike(rx + 0.3, t.f + 1.3)
+    t.gap(2.0, 4.5, catch=1.0)
     t.end()
 
-    t.begin("B01-S05-O02", ["mining", "ledge_hop"], difficulty=3, fall_cost=0.0)
-    # Veins over a shelf lip: mine them standing below, or ignore them and jump on.
-    t.col(2.0)
-    lx = t.x
-    t.run_to(lx - 0.6)
-    W.vein(lx + 0.6, t.f + 1.9)
-    W.vein(lx - 0.3, t.f + 2.6, hits=3, value=2)
-    t.strike(lx + 0.6, t.f + 1.9)
-    t.strike(lx - 0.3, t.f + 2.6, times=3)
-    t.jump_from(lx - 0.6)
-    t.col(5.0, t.f + 1.1)
+    t.begin("B01-S05-O02", ["ledge_hop", "aim_pick"], difficulty=4, fall_cost=0.0)
+    # Two shelves, a stone on the lip of each: strike it from below, then jump up.
+    for rise, length in ((1.0, 3.4), (1.2, 4.5)):
+        t.col(1.6)
+        sx = t.x
+        t.run_to(sx - 0.8)
+        t.col(length, t.f + rise)
+        t.box(sx, t.f, sx + 1.1, t.f + 1.3, "rubble")
+        t.strike(sx + 0.2, t.f + 0.6)
+        t.jump_from(sx - 0.6)
     t.end()
 
-    t.begin("B01-S05-O03", ["mining", "run_gap"], difficulty=4, fall_cost=1.0)
-    # A vein in the wall of a pit: mine it from the catch floor, then climb out.
-    edge = t.x
-    f = t.f
-    t.col(2.2, f - 1.0, "ash")
-    t.col(5.0, f + 0.4)
-    W.vein(edge + 1.1, f - 0.5 + 0.0 + 1.6)
-    t.run_to(edge + 0.4)
-    t.go("R", "landed")
-    t.go("R", "x>=", edge + 0.8)
-    t.strike(edge + 1.1, f + 1.1)
-    t.go("R", "x>=", edge + 1.3)
+    t.begin("B01-S05-O03", ["aim_pick", "run_gap", "ledge_hop"], difficulty=5, fall_cost=1.0)
+    # Across a gap onto a ledge, and the shelf behind it carries a stone on its lip.
+    t.gap(1.8, 3.4, catch=1.0)
+    sx = t.x
+    t.run_to(sx - 0.8)
+    t.col(4.5, t.f + 1.2)
+    t.box(sx, t.f, sx + 1.0, t.f + 1.2, "rubble")
+    t.strike(sx + 0.2, t.f + 0.6)
+    t.jump_from(sx - 0.6)
+    t.end()
+
+    t.begin("B01-S05-O04", ["run_gap", "aim_pick"], difficulty=5, fall_cost=1.0)
+    # A standing jump onto an island, and a plug in the middle of it: strike,
+    # then the whole island is the run-up for the wider gap after it.
+    t.col(1.0)
+    e, f = t.x, t.f
+    t.col(1.8, f - 1.0, "ash")
+    t.col(4.6, f)
+    px = e + 3.6
+    t.box(px, f, px + 1.0, f + 2.6, "rubble")
+    t.lintel(px, px + 1.0, f + 2.6)
+    t.run_to(e - 0.3)
+    t.go("", "steps", 40)
     t.go("RJ", "landed")
-    t.end()
-
-    t.begin("B01-S05-O04", ["mining", "ledge_hop"], difficulty=4, fall_cost=0.0)
-    # A vein on each step of a stair: mine as you climb.
-    t.col(2.0)
-    t.up(1.2, 3.2)
-    va = t.x - 1.2
-    W.vein(va, t.f + 1.7)
-    t.run_to(va - 0.5)
-    t.strike(va, t.f + 1.7)
-    t.up(1.3, 4.0)
-    vb = t.x - 2.0
-    W.vein(vb, t.f + 1.5, hits=3, value=2)
-    t.run_to(vb - 0.5)
-    t.strike(vb, t.f + 1.5, times=3)
-    t.col(2.0)
+    t.run_to(px - 0.75)
+    t.strike(px + 0.3, f + 1.3)
+    t.gap(2.0, 5.0, rise=0.3, catch=1.0)
     t.end()
 
     # ---------------------------------------------------------- S06 Basalt Shelves (wide)

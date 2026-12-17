@@ -130,9 +130,9 @@
    "modifiers": [],
    "signature": "aim_pick|ledge_hop||SP-0101",
    "y0_m": 34.5,
-   "y1_m": 52.0,
-   "height_m": 17.5,
-   "expected_min": 3.6,
+   "y1_m": 51.5,
+   "height_m": 17.0,
+   "expected_min": 3.5,
    "t0_min": 6.6,
    "difficulty": 8,
    "fall_cost_m": 1.0,
@@ -154,37 +154,37 @@
    "id": "B01-S05",
    "biome": "B01",
    "index": 5,
-   "name": "Warm Veins",
-   "purpose": "teach",
-   "role": "teach",
+   "name": "Loose Stone",
+   "purpose": "test",
+   "role": "test",
    "family": "tool",
    "uses": [
-    "mining"
+    "aim_pick",
+    "run_gap",
+    "ledge_hop"
    ],
-   "teaches": [
-    "mining"
+   "teaches": [],
+   "modifiers": [
+    "wide"
    ],
-   "modifiers": [],
-   "signature": "mining|||",
-   "y0_m": 52.0,
-   "y1_m": 63.5,
-   "height_m": 11.5,
-   "expected_min": 2.2,
-   "t0_min": 10.2,
-   "difficulty": 2,
-   "fall_cost_m": 1.0,
+   "signature": "aim_pick|ledge_hop+run_gap|wide|",
+   "y0_m": 51.5,
+   "y1_m": 65.0,
+   "height_m": 13.5,
+   "expected_min": 2.7,
+   "t0_min": 10.1,
+   "difficulty": 6,
+   "fall_cost_m": 2.0,
    "big_drop": false,
-   "obstacles": 4,
+   "obstacles": 5,
    "checkpoint": false,
    "set_piece": null,
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
    "landmark": null,
-   "novelty": [
-    "teaches Mining"
-   ],
-   "idea": "Veins of ember-quartz beside the path. Strike them for the bucket and the first specimen, or walk on. Nothing depends on it."
+   "novelty": [],
+   "idea": "Rubble has slid into the tunnel, on the lips of gaps and on the shelves. Strike it from where you stand, then jump on: the pickaxe and the jump, one after the other."
   },
   {
    "id": "B01-S06",
@@ -201,14 +201,14 @@
    ],
    "teaches": [],
    "modifiers": [
-    "wide"
+    "high"
    ],
-   "signature": "run_gap|ledge_hop+run_momentum|wide|",
-   "y0_m": 63.5,
-   "y1_m": 77.5,
-   "height_m": 14.0,
-   "expected_min": 2.8,
-   "t0_min": 12.4,
+   "signature": "run_gap|ledge_hop+run_momentum|high|",
+   "y0_m": 65.0,
+   "y1_m": 78.5,
+   "height_m": 13.5,
+   "expected_min": 2.7,
+   "t0_min": 12.8,
    "difficulty": 7,
    "fall_cost_m": 2.0,
    "big_drop": false,
@@ -238,11 +238,11 @@
    ],
    "modifiers": [],
    "signature": "short_hop|||",
-   "y0_m": 77.5,
-   "y1_m": 89.0,
+   "y0_m": 78.5,
+   "y1_m": 90.0,
    "height_m": 11.5,
    "expected_min": 2.2,
-   "t0_min": 15.2,
+   "t0_min": 15.5,
    "difficulty": 3,
    "fall_cost_m": 1.0,
    "big_drop": false,
@@ -275,11 +275,11 @@
    ],
    "modifiers": [],
    "signature": "safe_fall|run_gap||SP-0102",
-   "y0_m": 89.0,
-   "y1_m": 106.5,
-   "height_m": 17.5,
-   "expected_min": 3.6,
-   "t0_min": 17.4,
+   "y0_m": 90.0,
+   "y1_m": 107.0,
+   "height_m": 17.0,
+   "expected_min": 3.5,
+   "t0_min": 17.7,
    "difficulty": 9,
    "fall_cost_m": 3.0,
    "big_drop": false,
@@ -308,11 +308,11 @@
    "teaches": [],
    "modifiers": [],
    "signature": "-|||rest:B01-S09",
-   "y0_m": 106.5,
-   "y1_m": 114.0,
+   "y0_m": 107.0,
+   "y1_m": 114.5,
    "height_m": 7.5,
    "expected_min": 1.2,
-   "t0_min": 21.0,
+   "t0_min": 21.2,
    "difficulty": 1,
    "fall_cost_m": 0.0,
    "big_drop": false,
@@ -341,14 +341,14 @@
    ],
    "teaches": [],
    "modifiers": [
-    "high"
+    "mirror"
    ],
-   "signature": "short_hop|run_gap+run_momentum|high|",
-   "y0_m": 114.0,
+   "signature": "short_hop|run_gap+run_momentum|mirror|",
+   "y0_m": 114.5,
    "y1_m": 128.0,
-   "height_m": 14.0,
+   "height_m": 13.5,
    "expected_min": 2.7,
-   "t0_min": 22.2,
+   "t0_min": 22.4,
    "difficulty": 8,
    "fall_cost_m": 2.0,
    "big_drop": false,
@@ -380,14 +380,14 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "mirror"
+    "low"
    ],
-   "signature": "ledge_hop|run_gap+short_hop|combo+mirror|",
+   "signature": "ledge_hop|run_gap+short_hop|combo+low|",
    "y0_m": 128.0,
    "y1_m": 142.5,
    "height_m": 14.5,
-   "expected_min": 3.2,
-   "t0_min": 24.9,
+   "expected_min": 3.1,
+   "t0_min": 25.1,
    "difficulty": 11,
    "fall_cost_m": 3.0,
    "big_drop": false,
@@ -420,12 +420,12 @@
    "y0_m": 142.5,
    "y1_m": 159.5,
    "height_m": 17.0,
-   "expected_min": 3.6,
-   "t0_min": 28.1,
+   "expected_min": 3.5,
+   "t0_min": 28.2,
    "difficulty": 10,
    "fall_cost_m": 2.5,
    "big_drop": false,
-   "obstacles": 7,
+   "obstacles": 6,
    "checkpoint": false,
    "set_piece": "SP-0103",
    "bible_seed": null,
@@ -454,10 +454,10 @@
    "teaches": [],
    "modifiers": [
     "chain",
-    "low",
-    "slow"
+    "slow",
+    "wide"
    ],
-   "signature": "run_gap|ledge_hop+safe_fall+short_hop|chain+low+slow|",
+   "signature": "run_gap|ledge_hop+safe_fall+short_hop|chain+slow+wide|",
    "y0_m": 159.5,
    "y1_m": 177.5,
    "height_m": 18.0,
@@ -559,9 +559,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "crumble"
+    "narrow"
    ],
-   "signature": "crumble_ledge|run_gap|crumble|",
+   "signature": "crumble_ledge|run_gap|narrow|",
    "y0_m": 196.5,
    "y1_m": 210.0,
    "height_m": 13.5,
@@ -702,9 +702,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "wide"
+    "high"
    ],
-   "signature": "slope_slide|edge_landing|wide|",
+   "signature": "slope_slide|edge_landing|high|",
    "y0_m": 249.5,
    "y1_m": 263.0,
    "height_m": 13.5,
@@ -740,10 +740,10 @@
    "teaches": [],
    "modifiers": [
     "chain",
-    "high",
-    "narrow"
+    "fast",
+    "mirror"
    ],
-   "signature": "crumble_ledge|edge_landing+run_gap+short_hop|chain+high+narrow|",
+   "signature": "crumble_ledge|edge_landing+run_gap+short_hop|chain+fast+mirror|",
    "y0_m": 263.0,
    "y1_m": 280.5,
    "height_m": 17.5,
@@ -844,9 +844,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "mirror"
+    "low"
    ],
-   "signature": "ember_updraft|run_gap|mirror|",
+   "signature": "ember_updraft|run_gap|low|",
    "y0_m": 299.5,
    "y1_m": 313.0,
    "height_m": 13.5,
@@ -916,9 +916,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "fast"
+    "slow"
    ],
-   "signature": "crumble_ledge|ember_updraft+ledge_hop|combo+fast|",
+   "signature": "crumble_ledge|ember_updraft+ledge_hop|combo+slow|",
    "y0_m": 329.5,
    "y1_m": 343.5,
    "height_m": 14.0,
@@ -990,10 +990,10 @@
    "teaches": [],
    "modifiers": [
     "chain",
-    "low",
-    "slow"
+    "crumble",
+    "wide"
    ],
-   "signature": "ember_updraft|crumble_ledge+edge_landing+slope_slide|chain+low+slow|",
+   "signature": "ember_updraft|crumble_ledge+edge_landing+slope_slide|chain+crumble+wide|",
    "y0_m": 360.0,
    "y1_m": 377.5,
    "height_m": 17.5,
@@ -1131,9 +1131,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "crumble"
+    "narrow"
    ],
-   "signature": "column_steps|edge_landing|crumble|",
+   "signature": "column_steps|edge_landing|narrow|",
    "y0_m": 409.5,
    "y1_m": 424.0,
    "height_m": 14.5,
@@ -1239,9 +1239,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "wide"
+    "high"
    ],
-   "signature": "stair_rhythm|moving_platform+slope_slide|wide|",
+   "signature": "stair_rhythm|moving_platform+slope_slide|high|",
    "y0_m": 454.0,
    "y1_m": 468.5,
    "height_m": 14.5,
@@ -1277,10 +1277,10 @@
    "teaches": [],
    "modifiers": [
     "chain",
-    "high",
-    "narrow"
+    "fast",
+    "mirror"
    ],
-   "signature": "column_steps|moving_platform+run_gap+stair_rhythm|chain+high+narrow|",
+   "signature": "column_steps|moving_platform+run_gap+stair_rhythm|chain+fast+mirror|",
    "y0_m": 468.5,
    "y1_m": 487.0,
    "height_m": 18.5,
@@ -1384,9 +1384,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "mirror"
+    "moving"
    ],
-   "signature": "hook_static|aim_pick+ledge_hop|mirror|",
+   "signature": "hook_static|aim_pick+ledge_hop|moving|",
    "y0_m": 513.0,
    "y1_m": 527.5,
    "height_m": 14.5,
@@ -1457,9 +1457,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "fast"
+    "low"
    ],
-   "signature": "column_steps|release_launch|fast|",
+   "signature": "column_steps|release_launch|low|",
    "y0_m": 539.5,
    "y1_m": 554.0,
    "height_m": 14.5,
@@ -1494,9 +1494,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "moving"
+    "slow"
    ],
-   "signature": "crumble_ledge|hook_static+release_launch|combo+moving|",
+   "signature": "crumble_ledge|hook_static+release_launch|combo+slow|",
    "y0_m": 554.0,
    "y1_m": 569.0,
    "height_m": 15.0,
@@ -1670,9 +1670,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "low"
+    "crumble"
    ],
-   "signature": "slick_rock|moss_wall|low|",
+   "signature": "slick_rock|moss_wall|crumble|",
    "y0_m": 620.0,
    "y1_m": 634.5,
    "height_m": 14.5,
@@ -1778,9 +1778,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "slow"
+    "blind_start"
    ],
-   "signature": "moss_wall|column_steps+edge_landing|slow|",
+   "signature": "moss_wall|column_steps+edge_landing|blind_start|",
    "y0_m": 665.5,
    "y1_m": 680.0,
    "height_m": 14.5,
@@ -1815,11 +1815,11 @@
    ],
    "teaches": [],
    "modifiers": [
-    "blind_start",
     "chain",
-    "crumble"
+    "narrow",
+    "wide"
    ],
-   "signature": "slick_rock|moss_wall+run_gap+scrape|blind_start+chain+crumble|",
+   "signature": "slick_rock|moss_wall+run_gap+scrape|chain+narrow+wide|",
    "y0_m": 680.0,
    "y1_m": 699.0,
    "height_m": 19.0,
@@ -1959,9 +1959,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "wide"
+    "high"
    ],
-   "signature": "chain_grip|release_launch+swing_timing|wide|",
+   "signature": "chain_grip|release_launch+swing_timing|high|",
    "y0_m": 732.0,
    "y1_m": 746.5,
    "height_m": 14.5,
@@ -2068,10 +2068,10 @@
    "teaches": [],
    "modifiers": [
     "chain",
-    "high",
-    "narrow"
+    "fast",
+    "mirror"
    ],
-   "signature": "chain_grip|hook_static+slick_rock+swing_timing|chain+high+narrow|",
+   "signature": "chain_grip|hook_static+slick_rock+swing_timing|chain+fast+mirror|",
    "y0_m": 783.0,
    "y1_m": 802.0,
    "height_m": 19.0,
@@ -2175,9 +2175,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "mirror"
+    "moving"
    ],
-   "signature": "bounce_cap|edge_landing|mirror|",
+   "signature": "bounce_cap|edge_landing|moving|",
    "y0_m": 822.5,
    "y1_m": 837.0,
    "height_m": 14.5,
@@ -2192,8 +2192,10 @@
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
-   "landmark": null,
-   "novelty": [],
+   "landmark": "an old lamp grown over with tiny caps",
+   "novelty": [
+    "landmark: an old lamp grown over with tiny caps"
+   ],
    "idea": "Bounce and land on a narrow shelf. The cap always gives the same height."
   },
   {
@@ -2246,9 +2248,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "fast"
+    "low"
    ],
-   "signature": "spore_drift|run_gap|fast|",
+   "signature": "spore_drift|run_gap|low|",
    "y0_m": 849.5,
    "y1_m": 864.0,
    "height_m": 14.5,
@@ -2263,8 +2265,10 @@
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
-   "landmark": null,
-   "novelty": [],
+   "landmark": "a slow curtain of falling teal spores",
+   "novelty": [
+    "landmark: a slow curtain of falling teal spores"
+   ],
    "idea": "Gaps where the cloud helps one way and hinders the other."
   },
   {
@@ -2288,7 +2292,7 @@
    "expected_min": 4.1,
    "t0_min": 179.2,
    "difficulty": 29,
-   "fall_cost_m": 7.0,
+   "fall_cost_m": 9.0,
    "big_drop": false,
    "obstacles": 6,
    "checkpoint": false,
@@ -2324,7 +2328,7 @@
    "expected_min": 2.5,
    "t0_min": 183.3,
    "difficulty": 23,
-   "fall_cost_m": 3.0,
+   "fall_cost_m": 5.0,
    "big_drop": false,
    "obstacles": 3,
    "checkpoint": false,
@@ -2354,9 +2358,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "moving"
+    "offset"
    ],
-   "signature": "bounce_cap|ember_updraft+spore_drift|combo+moving|",
+   "signature": "bounce_cap|ember_updraft+spore_drift|combo+offset|",
    "y0_m": 894.5,
    "y1_m": 909.5,
    "height_m": 15.0,
@@ -2371,8 +2375,10 @@
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
-   "landmark": null,
-   "novelty": [],
+   "landmark": "steam rising through a forest of caps",
+   "novelty": [
+    "landmark: steam rising through a forest of caps"
+   ],
    "idea": "A warm vent under a cap, a drifting cloud above it. Bounce, float, steer."
   },
   {
@@ -2392,10 +2398,10 @@
    "teaches": [],
    "modifiers": [
     "chain",
-    "low",
-    "offset"
+    "crumble",
+    "slow"
    ],
-   "signature": "bounce_cap|moss_wall+short_hop+spore_drift|chain+low+offset|",
+   "signature": "bounce_cap|moss_wall+short_hop+spore_drift|chain+crumble+slow|",
    "y0_m": 909.5,
    "y1_m": 928.0,
    "height_m": 18.5,
@@ -2410,8 +2416,10 @@
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
-   "landmark": null,
-   "novelty": [],
+   "landmark": "ribbed roofs of gills overhead",
+   "novelty": [
+    "landmark: ribbed roofs of gills overhead"
+   ],
    "idea": "Caps, clouds, soft walls and low roofs of gills. Twelve metres to lose, all of it in view."
   },
   {
@@ -2494,9 +2502,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "slow"
+    "blind_start"
    ],
-   "signature": "hook_moving|swing_timing|slow|",
+   "signature": "hook_moving|swing_timing|blind_start|",
    "y0_m": 948.0,
    "y1_m": 962.5,
    "height_m": 14.5,
@@ -2511,8 +2519,10 @@
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
-   "landmark": null,
-   "novelty": [],
+   "landmark": "a bridge of hanging roots",
+   "novelty": [
+    "landmark: a bridge of hanging roots"
+   ],
    "idea": "Catch the moving ring and let its sway carry yours."
   },
   {
@@ -2566,9 +2576,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "crumble"
+    "wide"
    ],
-   "signature": "hook_moving|bounce_cap+release_launch|combo+crumble|",
+   "signature": "hook_moving|bounce_cap+release_launch|combo+wide|",
    "y0_m": 980.5,
    "y1_m": 995.5,
    "height_m": 15.0,
@@ -2583,8 +2593,10 @@
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
-   "landmark": null,
-   "novelty": [],
+   "landmark": "a glowing cap as big as a house, far off",
+   "novelty": [
+    "landmark: a glowing cap as big as a house, far off"
+   ],
    "idea": "A cap throws you into reach of a ring that is passing. Catch it at the top."
   },
   {
@@ -2639,11 +2651,11 @@
    ],
    "teaches": [],
    "modifiers": [
-    "blind_start",
     "chain",
-    "wide"
+    "high",
+    "narrow"
    ],
-   "signature": "hook_moving|bounce_cap+chain_grip+spore_drift|blind_start+chain+wide|",
+   "signature": "hook_moving|bounce_cap+chain_grip+spore_drift|chain+high+narrow|",
    "y0_m": 1013.5,
    "y1_m": 1032.0,
    "height_m": 18.5,
@@ -2658,8 +2670,10 @@
    "bible_seed": null,
    "shortcut": null,
    "secret": "Calloway pressed-specimen book in a hollow stalk, a dead-end alcove.",
-   "landmark": null,
-   "novelty": [],
+   "landmark": "the canopy opening on the dark above",
+   "novelty": [
+    "landmark: the canopy opening on the dark above"
+   ],
    "idea": "The roof of the garden: swaying rings above caps above cloud."
   },
   {
@@ -2746,9 +2760,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "narrow"
+    "mirror"
    ],
-   "signature": "wet_slick|run_gap+run_momentum|narrow|",
+   "signature": "wet_slick|run_gap+run_momentum|mirror|",
    "y0_m": 1053.0,
    "y1_m": 1068.0,
    "height_m": 15.0,
@@ -2817,9 +2831,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "high"
+    "fast"
    ],
-   "signature": "drip_timing|column_steps|high|",
+   "signature": "drip_timing|column_steps|fast|",
    "y0_m": 1081.0,
    "y1_m": 1096.0,
    "height_m": 15.0,
@@ -2964,10 +2978,10 @@
    "teaches": [],
    "modifiers": [
     "chain",
-    "fast",
-    "mirror"
+    "low",
+    "moving"
    ],
-   "signature": "wet_slick|drip_timing+edge_landing+pick_catch|chain+fast+mirror|",
+   "signature": "wet_slick|drip_timing+edge_landing+pick_catch|chain+low+moving|",
    "y0_m": 1141.0,
    "y1_m": 1161.0,
    "height_m": 20.0,
@@ -3066,9 +3080,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "moving"
+    "offset"
    ],
-   "signature": "swing_transfer|swing_timing|moving|",
+   "signature": "swing_transfer|swing_timing|offset|",
    "y0_m": 1182.5,
    "y1_m": 1197.5,
    "height_m": 15.0,
@@ -3139,9 +3153,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "low"
+    "slow"
    ],
-   "signature": "drip_timing|slick_rock+swing_transfer|combo+low|",
+   "signature": "drip_timing|slick_rock+swing_transfer|combo+slow|",
    "y0_m": 1216.5,
    "y1_m": 1232.5,
    "height_m": 16.0,
@@ -3211,11 +3225,11 @@
    ],
    "teaches": [],
    "modifiers": [
+    "blind_start",
     "chain",
-    "offset",
-    "slow"
+    "crumble"
    ],
-   "signature": "swing_transfer|hook_moving+scrape+wet_slick|chain+offset+slow|",
+   "signature": "swing_transfer|hook_moving+scrape+wet_slick|blind_start+chain+crumble|",
    "y0_m": 1251.5,
    "y1_m": 1271.5,
    "height_m": 20.0,
@@ -3317,9 +3331,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "crumble"
+    "wide"
    ],
-   "signature": "ledge_hop|swim|crumble|",
+   "signature": "ledge_hop|swim|wide|",
    "y0_m": 1293.5,
    "y1_m": 1309.5,
    "height_m": 16.0,
@@ -3388,9 +3402,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "blind_start"
+    "narrow"
    ],
-   "signature": "edge_landing|dive_breach|blind_start|",
+   "signature": "edge_landing|dive_breach|narrow|",
    "y0_m": 1323.0,
    "y1_m": 1339.0,
    "height_m": 16.0,
@@ -3496,9 +3510,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "wide"
+    "high"
    ],
-   "signature": "wet_slick|current_ride+dive_breach|combo+wide|",
+   "signature": "wet_slick|current_ride+dive_breach|combo+high|",
    "y0_m": 1372.5,
    "y1_m": 1389.5,
    "height_m": 17.0,
@@ -3534,10 +3548,10 @@
    "teaches": [],
    "modifiers": [
     "chain",
-    "high",
-    "narrow"
+    "fast",
+    "mirror"
    ],
-   "signature": "current_ride|dive_breach+run_gap+swim|chain+high+narrow|",
+   "signature": "current_ride|dive_breach+run_gap+swim|chain+fast+mirror|",
    "y0_m": 1389.5,
    "y1_m": 1410.0,
    "height_m": 20.5,
@@ -3638,9 +3652,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "mirror"
+    "moving"
    ],
-   "signature": "hook_underwater|current_ride|mirror|",
+   "signature": "hook_underwater|current_ride|moving|",
    "y0_m": 1432.5,
    "y1_m": 1448.5,
    "height_m": 16.0,
@@ -3711,9 +3725,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "fast"
+    "low"
    ],
-   "signature": "hook_underwater|bounce_cap+swing_transfer|combo+fast|",
+   "signature": "hook_underwater|bounce_cap+swing_transfer|combo+low|",
    "y0_m": 1468.5,
    "y1_m": 1485.5,
    "height_m": 17.0,
@@ -3785,10 +3799,10 @@
    "teaches": [],
    "modifiers": [
     "chain",
-    "low",
-    "moving"
+    "offset",
+    "slow"
    ],
-   "signature": "hook_underwater|current_ride+ricochet_read+swing_transfer|chain+low+moving|",
+   "signature": "hook_underwater|current_ride+ricochet_read+swing_transfer|chain+offset+slow|",
    "y0_m": 1505.5,
    "y1_m": 1526.0,
    "height_m": 20.5,
@@ -3890,9 +3904,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "offset"
+    "crumble"
    ],
-   "signature": "lamp_platform|run_gap|offset|",
+   "signature": "lamp_platform|run_gap|crumble|",
    "y0_m": 1548.0,
    "y1_m": 1563.5,
    "height_m": 15.5,
@@ -3961,9 +3975,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "slow"
+    "blind_start"
    ],
-   "signature": "resonance_note|column_steps|slow|",
+   "signature": "resonance_note|column_steps|blind_start|",
    "y0_m": 1576.5,
    "y1_m": 1592.0,
    "height_m": 15.5,
@@ -3998,9 +4012,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "crumble"
+    "wide"
    ],
-   "signature": "resonance_note|edge_landing+lamp_platform|combo+crumble|",
+   "signature": "resonance_note|edge_landing+lamp_platform|combo+wide|",
    "y0_m": 1592.0,
    "y1_m": 1608.0,
    "height_m": 16.0,
@@ -4104,9 +4118,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "blind_start"
+    "narrow"
    ],
-   "signature": "beam_redirect|lamp_platform|blind_start|",
+   "signature": "beam_redirect|lamp_platform|narrow|",
    "y0_m": 1640.0,
    "y1_m": 1655.5,
    "height_m": 15.5,
@@ -4142,10 +4156,10 @@
    "teaches": [],
    "modifiers": [
     "chain",
-    "narrow",
-    "wide"
+    "high",
+    "mirror"
    ],
-   "signature": "resonance_note|beam_redirect+lamp_platform+short_hop|chain+narrow+wide|",
+   "signature": "resonance_note|beam_redirect+lamp_platform+short_hop|chain+high+mirror|",
    "y0_m": 1655.5,
    "y1_m": 1675.5,
    "height_m": 20.0,
@@ -4246,9 +4260,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "high"
+    "fast"
    ],
-   "signature": "hook_shatter|release_launch|high|",
+   "signature": "hook_shatter|release_launch|fast|",
    "y0_m": 1697.0,
    "y1_m": 1712.5,
    "height_m": 15.5,
@@ -4319,9 +4333,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "mirror"
+    "moving"
    ],
-   "signature": "hook_shatter|hook_moving+swing_transfer|combo+mirror|",
+   "signature": "hook_shatter|hook_moving+swing_transfer|combo+moving|",
    "y0_m": 1731.5,
    "y1_m": 1747.5,
    "height_m": 16.0,
@@ -4393,10 +4407,10 @@
    "teaches": [],
    "modifiers": [
     "chain",
-    "fast",
-    "moving"
+    "low",
+    "offset"
    ],
-   "signature": "hook_shatter|beam_redirect+resonance_note+swing_timing|chain+fast+moving|",
+   "signature": "hook_shatter|beam_redirect+resonance_note+swing_timing|chain+low+offset|",
    "y0_m": 1766.5,
    "y1_m": 1786.5,
    "height_m": 20.0,
@@ -4498,9 +4512,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "low"
+    "slow"
    ],
-   "signature": "timber_collapse|edge_landing|low|",
+   "signature": "timber_collapse|edge_landing|slow|",
    "y0_m": 1808.5,
    "y1_m": 1824.5,
    "height_m": 16.0,
@@ -4569,9 +4583,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "offset"
+    "crumble"
    ],
-   "signature": "winch_counterweight|chain_grip|offset|",
+   "signature": "winch_counterweight|chain_grip|crumble|",
    "y0_m": 1838.0,
    "y1_m": 1854.0,
    "height_m": 16.0,
@@ -4676,9 +4690,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "slow"
+    "blind_start"
    ],
-   "signature": "cart_ride|short_hop|slow|",
+   "signature": "cart_ride|short_hop|blind_start|",
    "y0_m": 1887.0,
    "y1_m": 1903.0,
    "height_m": 16.0,
@@ -4749,11 +4763,11 @@
    ],
    "teaches": [],
    "modifiers": [
-    "blind_start",
     "chain",
-    "crumble"
+    "narrow",
+    "wide"
    ],
-   "signature": "timber_collapse|cart_ride+wet_slick+winch_counterweight|blind_start+chain+crumble|",
+   "signature": "timber_collapse|cart_ride+wet_slick+winch_counterweight|chain+narrow+wide|",
    "y0_m": 1922.5,
    "y1_m": 1943.0,
    "height_m": 20.5,
@@ -4854,9 +4868,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "wide"
+    "high"
    ],
-   "signature": "hook_crumbling|swing_timing|wide|",
+   "signature": "hook_crumbling|swing_timing|high|",
    "y0_m": 1965.0,
    "y1_m": 1980.5,
    "height_m": 15.5,
@@ -4927,9 +4941,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "narrow"
+    "mirror"
    ],
-   "signature": "hook_crumbling|swing_transfer+timber_collapse|combo+narrow|",
+   "signature": "hook_crumbling|swing_transfer+timber_collapse|combo+mirror|",
    "y0_m": 2000.0,
    "y1_m": 2016.5,
    "height_m": 16.5,
@@ -5000,10 +5014,10 @@
    "teaches": [],
    "modifiers": [
     "chain",
-    "high",
-    "mirror"
+    "fast",
+    "moving"
    ],
-   "signature": "hook_crumbling|cart_ride+hook_underwater+timber_collapse|chain+high+mirror|",
+   "signature": "hook_crumbling|cart_ride+hook_underwater+timber_collapse|chain+fast+moving|",
    "y0_m": 2036.0,
    "y1_m": 2056.5,
    "height_m": 20.5,
@@ -5105,9 +5119,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "fast"
+    "low"
    ],
-   "signature": "rhythm_gate|stair_rhythm|fast|",
+   "signature": "rhythm_gate|stair_rhythm|low|",
    "y0_m": 2079.5,
    "y1_m": 2096.5,
    "height_m": 17.0,
@@ -5177,9 +5191,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "moving"
+    "offset"
    ],
-   "signature": "conveyor|momentum_stack+run_gap|moving|",
+   "signature": "conveyor|momentum_stack+run_gap|offset|",
    "y0_m": 2111.0,
    "y1_m": 2128.0,
    "height_m": 17.0,
@@ -5284,9 +5298,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "low"
+    "slow"
    ],
-   "signature": "piston_launch|conveyor|low|",
+   "signature": "piston_launch|conveyor|slow|",
    "y0_m": 2164.0,
    "y1_m": 2181.0,
    "height_m": 17.0,
@@ -5357,11 +5371,11 @@
    ],
    "teaches": [],
    "modifiers": [
+    "blind_start",
     "chain",
-    "offset",
-    "slow"
+    "crumble"
    ],
-   "signature": "rhythm_gate|conveyor+piston_launch+timber_collapse|chain+offset+slow|",
+   "signature": "rhythm_gate|conveyor+piston_launch+timber_collapse|blind_start+chain+crumble|",
    "y0_m": 2195.5,
    "y1_m": 2217.5,
    "height_m": 22.0,
@@ -5460,9 +5474,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "crumble"
+    "rhythm"
    ],
-   "signature": "hook_gear|release_launch|crumble|",
+   "signature": "hook_gear|release_launch|rhythm|",
    "y0_m": 2241.5,
    "y1_m": 2258.5,
    "height_m": 17.0,
@@ -5568,10 +5582,10 @@
    ],
    "teaches": [],
    "modifiers": [
-    "blind_start",
-    "combo"
+    "combo",
+    "wide"
    ],
-   "signature": "hook_gear|conveyor+piston_launch|blind_start+combo|",
+   "signature": "hook_gear|conveyor+piston_launch|combo+wide|",
    "y0_m": 2301.5,
    "y1_m": 2319.5,
    "height_m": 18.0,
@@ -5745,9 +5759,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "rhythm"
+    "narrow"
    ],
-   "signature": "sonar_ping|run_gap|rhythm|",
+   "signature": "sonar_ping|run_gap|narrow|",
    "y0_m": 2380.0,
    "y1_m": 2397.5,
    "height_m": 17.5,
@@ -5780,9 +5794,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "dark"
+    "high"
    ],
-   "signature": "light_thread|moving_platform|dark|",
+   "signature": "light_thread|moving_platform|high|",
    "y0_m": 2397.5,
    "y1_m": 2415.0,
    "height_m": 17.5,
@@ -5887,9 +5901,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "wide"
+    "mirror"
    ],
-   "signature": "lamp_dim|lamp_platform|wide|",
+   "signature": "lamp_dim|lamp_platform|mirror|",
    "y0_m": 2451.5,
    "y1_m": 2469.0,
    "height_m": 17.5,
@@ -5924,9 +5938,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "narrow"
+    "fast"
    ],
-   "signature": "lamp_dim|crumble_ledge+sonar_ping|combo+narrow|",
+   "signature": "lamp_dim|crumble_ledge+sonar_ping|combo+fast|",
    "y0_m": 2469.0,
    "y1_m": 2487.5,
    "height_m": 18.5,
@@ -5962,10 +5976,10 @@
    "teaches": [],
    "modifiers": [
     "chain",
-    "high",
-    "mirror"
+    "low",
+    "moving"
    ],
-   "signature": "sonar_ping|lamp_dim+light_thread+short_hop|chain+high+mirror|",
+   "signature": "sonar_ping|lamp_dim+light_thread+short_hop|chain+low+moving|",
    "y0_m": 2487.5,
    "y1_m": 2510.0,
    "height_m": 22.5,
@@ -6068,9 +6082,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "fast"
+    "offset"
    ],
-   "signature": "hook_chime|swing_timing|fast|",
+   "signature": "hook_chime|swing_timing|offset|",
    "y0_m": 2534.5,
    "y1_m": 2552.0,
    "height_m": 17.5,
@@ -6141,9 +6155,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "moving"
+    "slow"
    ],
-   "signature": "hook_chime|sonar_ping+swing_transfer|combo+moving|",
+   "signature": "hook_chime|sonar_ping+swing_transfer|combo+slow|",
    "y0_m": 2573.5,
    "y1_m": 2591.5,
    "height_m": 18.0,
@@ -6214,11 +6228,11 @@
    ],
    "teaches": [],
    "modifiers": [
+    "blind_start",
     "chain",
-    "low",
-    "offset"
+    "crumble"
    ],
-   "signature": "light_thread|hook_chime+lamp_dim+pick_catch|chain+low+offset|",
+   "signature": "light_thread|hook_chime+lamp_dim+pick_catch|blind_start+chain+crumble|",
    "y0_m": 2613.0,
    "y1_m": 2635.5,
    "height_m": 22.5,
@@ -6320,9 +6334,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "slow"
+    "rhythm"
    ],
-   "signature": "gust_read|run_gap|slow|",
+   "signature": "gust_read|run_gap|rhythm|",
    "y0_m": 2659.5,
    "y1_m": 2676.5,
    "height_m": 17.0,
@@ -6391,9 +6405,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "crumble"
+    "dark"
    ],
-   "signature": "updraft_glide|edge_landing|crumble|",
+   "signature": "updraft_glide|edge_landing|dark|",
    "y0_m": 2691.0,
    "y1_m": 2708.0,
    "height_m": 17.0,
@@ -6498,9 +6512,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "blind_start"
+    "wind"
    ],
-   "signature": "downdraft|stair_rhythm|blind_start|",
+   "signature": "downdraft|stair_rhythm|wind|",
    "y0_m": 2743.5,
    "y1_m": 2760.5,
    "height_m": 17.0,
@@ -6536,9 +6550,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "rhythm"
+    "wide"
    ],
-   "signature": "bounce_cap|downdraft+gust_read+spore_drift|combo+rhythm|",
+   "signature": "bounce_cap|downdraft+gust_read+spore_drift|combo+wide|",
    "y0_m": 2760.5,
    "y1_m": 2778.0,
    "height_m": 17.5,
@@ -6576,10 +6590,10 @@
    "teaches": [],
    "modifiers": [
     "chain",
-    "dark",
-    "wind"
+    "high",
+    "narrow"
    ],
-   "signature": "gust_read|crumble_ledge+downdraft+updraft_glide|chain+dark+wind|",
+   "signature": "gust_read|crumble_ledge+downdraft+updraft_glide|chain+high+narrow|",
    "y0_m": 2778.0,
    "y1_m": 2800.0,
    "height_m": 22.0,
@@ -6680,9 +6694,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "wide"
+    "mirror"
    ],
-   "signature": "hook_wind|swing_timing|wide|",
+   "signature": "hook_wind|swing_timing|mirror|",
    "y0_m": 2823.5,
    "y1_m": 2840.5,
    "height_m": 17.0,
@@ -6789,9 +6803,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "narrow"
+    "fast"
    ],
-   "signature": "hook_wind|hook_crumbling+updraft_glide|combo+narrow|",
+   "signature": "hook_wind|hook_crumbling+updraft_glide|combo+fast|",
    "y0_m": 2875.5,
    "y1_m": 2893.0,
    "height_m": 17.5,
@@ -6864,10 +6878,10 @@
    "teaches": [],
    "modifiers": [
     "chain",
-    "high",
-    "mirror"
+    "low",
+    "moving"
    ],
-   "signature": "hook_wind|downdraft+swing_transfer+updraft_glide|chain+high+mirror|",
+   "signature": "hook_wind|downdraft+swing_transfer+updraft_glide|chain+low+moving|",
    "y0_m": 2914.0,
    "y1_m": 2936.0,
    "height_m": 22.0,
@@ -6969,9 +6983,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "fast"
+    "offset"
    ],
-   "signature": "polarity_flip|run_gap|fast|",
+   "signature": "polarity_flip|run_gap|offset|",
    "y0_m": 2960.0,
    "y1_m": 2977.5,
    "height_m": 17.5,
@@ -7076,9 +7090,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "moving"
+    "slow"
    ],
-   "signature": "curved_arc|edge_landing|moving|",
+   "signature": "curved_arc|edge_landing|slow|",
    "y0_m": 3007.5,
    "y1_m": 3025.0,
    "height_m": 17.5,
@@ -7147,9 +7161,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "low"
+    "crumble"
    ],
-   "signature": "hook_magnetic|swing_timing|low|",
+   "signature": "hook_magnetic|swing_timing|crumble|",
    "y0_m": 3047.0,
    "y1_m": 3064.5,
    "height_m": 17.5,
@@ -7182,9 +7196,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "offset"
+    "blind_start"
    ],
-   "signature": "conveyor|polarity_flip|offset|",
+   "signature": "conveyor|polarity_flip|blind_start|",
    "y0_m": 3064.5,
    "y1_m": 3082.0,
    "height_m": 17.5,
@@ -7221,9 +7235,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "slow"
+    "rhythm"
    ],
-   "signature": "polarity_flip|curved_arc+piston_launch|combo+slow|",
+   "signature": "polarity_flip|curved_arc+piston_launch|combo+rhythm|",
    "y0_m": 3082.0,
    "y1_m": 3100.5,
    "height_m": 18.5,
@@ -7260,11 +7274,11 @@
    ],
    "teaches": [],
    "modifiers": [
-    "blind_start",
     "chain",
-    "crumble"
+    "dark",
+    "wind"
    ],
-   "signature": "polarity_flip|curved_arc+edge_landing+moving_platform|blind_start+chain+crumble|",
+   "signature": "polarity_flip|curved_arc+edge_landing+moving_platform|chain+dark+wind|",
    "y0_m": 3100.5,
    "y1_m": 3123.5,
    "height_m": 23.0,
@@ -7401,9 +7415,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "rhythm"
+    "wide"
    ],
-   "signature": "hook_aim_around|swing_transfer|rhythm|",
+   "signature": "hook_aim_around|swing_transfer|wide|",
    "y0_m": 3170.0,
    "y1_m": 3187.5,
    "height_m": 17.5,
@@ -7474,9 +7488,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "dark"
+    "narrow"
    ],
-   "signature": "hook_magnetic|hook_aim_around+hook_gear|combo+dark|",
+   "signature": "hook_magnetic|hook_aim_around+hook_gear|combo+narrow|",
    "y0_m": 3209.5,
    "y1_m": 3228.0,
    "height_m": 18.5,
@@ -7514,10 +7528,10 @@
    "teaches": [],
    "modifiers": [
     "chain",
-    "wide",
-    "wind"
+    "high",
+    "mirror"
    ],
-   "signature": "hook_magnetic|curved_arc+hook_aim_around+polarity_flip|chain+wide+wind|",
+   "signature": "hook_magnetic|curved_arc+hook_aim_around+polarity_flip|chain+high+mirror|",
    "y0_m": 3228.0,
    "y1_m": 3250.5,
    "height_m": 22.5,
@@ -7655,9 +7669,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "narrow"
+    "fast"
    ],
-   "signature": "brittle_platform|soft_landing|narrow|",
+   "signature": "brittle_platform|soft_landing|fast|",
    "y0_m": 3291.0,
    "y1_m": 3309.0,
    "height_m": 18.0,
@@ -7690,9 +7704,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "high"
+    "moving"
    ],
-   "signature": "slope_slide|brittle_platform|high|",
+   "signature": "slope_slide|brittle_platform|moving|",
    "y0_m": 3309.0,
    "y1_m": 3327.0,
    "height_m": 18.0,
@@ -7797,9 +7811,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "mirror"
+    "low"
    ],
-   "signature": "hook_weight|release_launch|mirror|",
+   "signature": "hook_weight|release_launch|low|",
    "y0_m": 3365.5,
    "y1_m": 3383.5,
    "height_m": 18.0,
@@ -7833,9 +7847,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "fast"
+    "offset"
    ],
-   "signature": "brittle_platform|updraft_glide|combo+fast|",
+   "signature": "brittle_platform|updraft_glide|combo+offset|",
    "y0_m": 3383.5,
    "y1_m": 3402.5,
    "height_m": 19.0,
@@ -7870,9 +7884,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "moving"
+    "slow"
    ],
-   "signature": "soft_landing|scrape|moving|",
+   "signature": "soft_landing|scrape|slow|",
    "y0_m": 3402.5,
    "y1_m": 3420.5,
    "height_m": 18.0,
@@ -7909,11 +7923,11 @@
    ],
    "teaches": [],
    "modifiers": [
+    "blind_start",
     "chain",
-    "low",
-    "offset"
+    "crumble"
    ],
-   "signature": "brittle_platform|downdraft+edge_landing+soft_landing|chain+low+offset|",
+   "signature": "brittle_platform|downdraft+edge_landing+soft_landing|blind_start+chain+crumble|",
    "y0_m": 3420.5,
    "y1_m": 3444.0,
    "height_m": 23.5,
@@ -8048,9 +8062,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "slow"
+    "rhythm"
    ],
-   "signature": "hook_weight|hook_shatter+swing_transfer|combo+slow|",
+   "signature": "hook_weight|hook_shatter+swing_transfer|combo+rhythm|",
    "y0_m": 3492.0,
    "y1_m": 3511.0,
    "height_m": 19.0,
@@ -8120,9 +8134,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "crumble"
+    "dark"
    ],
-   "signature": "polarity_flip|hook_magnetic+hook_weight|crumble|",
+   "signature": "polarity_flip|hook_magnetic+hook_weight|dark|",
    "y0_m": 3533.5,
    "y1_m": 3551.5,
    "height_m": 18.0,
@@ -8159,11 +8173,11 @@
    ],
    "teaches": [],
    "modifiers": [
-    "blind_start",
     "chain",
-    "rhythm"
+    "wide",
+    "wind"
    ],
-   "signature": "hook_weight|brittle_platform+hook_aim_around+soft_landing|blind_start+chain+rhythm|",
+   "signature": "hook_weight|brittle_platform+hook_aim_around+soft_landing|chain+wide+wind|",
    "y0_m": 3551.5,
    "y1_m": 3575.0,
    "height_m": 23.5,
@@ -8265,9 +8279,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "dark"
+    "narrow"
    ],
-   "signature": "grip_patch|run_gap|dark|",
+   "signature": "grip_patch|run_gap|narrow|",
    "y0_m": 3600.5,
    "y1_m": 3618.5,
    "height_m": 18.0,
@@ -8336,9 +8350,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "wind"
+    "high"
    ],
-   "signature": "frost_spread|column_steps|wind|",
+   "signature": "frost_spread|column_steps|high|",
    "y0_m": 3634.0,
    "y1_m": 3652.0,
    "height_m": 18.0,
@@ -8443,9 +8457,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "wide"
+    "mirror"
    ],
-   "signature": "tight_window|rhythm_gate|wide|",
+   "signature": "tight_window|rhythm_gate|mirror|",
    "y0_m": 3690.0,
    "y1_m": 3708.0,
    "height_m": 18.0,
@@ -8480,9 +8494,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "narrow"
+    "fast"
    ],
-   "signature": "winch_counterweight|frost_spread+tight_window|combo+narrow|",
+   "signature": "winch_counterweight|frost_spread+tight_window|combo+fast|",
    "y0_m": 3708.0,
    "y1_m": 3727.0,
    "height_m": 19.0,
@@ -8554,10 +8568,10 @@
    "teaches": [],
    "modifiers": [
     "chain",
-    "high",
-    "mirror"
+    "low",
+    "moving"
    ],
-   "signature": "grip_patch|frost_spread+slope_slide+tight_window|chain+high+mirror|",
+   "signature": "grip_patch|frost_spread+slope_slide+tight_window|chain+low+moving|",
    "y0_m": 3749.5,
    "y1_m": 3773.0,
    "height_m": 23.5,
@@ -8656,9 +8670,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "fast"
+    "offset"
    ],
-   "signature": "hook_shrinking|swing_timing|fast|",
+   "signature": "hook_shrinking|swing_timing|offset|",
    "y0_m": 3798.5,
    "y1_m": 3816.5,
    "height_m": 18.0,
@@ -8763,9 +8777,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "moving"
+    "slow"
    ],
-   "signature": "release_timing|swing_transfer|moving|",
+   "signature": "release_timing|swing_transfer|slow|",
    "y0_m": 3854.5,
    "y1_m": 3872.5,
    "height_m": 18.0,
@@ -8800,9 +8814,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "low"
+    "crumble"
    ],
-   "signature": "hook_shrinking|hook_wind+release_timing|combo+low|",
+   "signature": "hook_shrinking|hook_wind+release_timing|combo+crumble|",
    "y0_m": 3872.5,
    "y1_m": 3891.5,
    "height_m": 19.0,
@@ -8839,11 +8853,11 @@
    ],
    "teaches": [],
    "modifiers": [
+    "blind_start",
     "chain",
-    "offset",
-    "slow"
+    "rhythm"
    ],
-   "signature": "grip_patch|hook_shrinking+hook_weight+release_timing|chain+offset+slow|",
+   "signature": "grip_patch|hook_shrinking+hook_weight+release_timing|blind_start+chain+rhythm|",
    "y0_m": 3891.5,
    "y1_m": 3915.0,
    "height_m": 23.5,
@@ -8945,9 +8959,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "crumble"
+    "dark"
    ],
-   "signature": "run_gap|ice_slide|crumble|",
+   "signature": "run_gap|ice_slide|dark|",
    "y0_m": 3940.5,
    "y1_m": 3958.5,
    "height_m": 18.0,
@@ -9016,9 +9030,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "blind_start"
+    "wind"
    ],
-   "signature": "edge_landing|ice_bank|blind_start|",
+   "signature": "edge_landing|ice_bank|wind|",
    "y0_m": 3974.0,
    "y1_m": 3992.0,
    "height_m": 18.0,
@@ -9123,9 +9137,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "rhythm"
+    "wide"
    ],
-   "signature": "icicle_fall|stair_rhythm|rhythm|",
+   "signature": "icicle_fall|stair_rhythm|wide|",
    "y0_m": 4030.5,
    "y1_m": 4048.5,
    "height_m": 18.0,
@@ -9160,9 +9174,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "dark"
+    "narrow"
    ],
-   "signature": "ice_slide|drip_timing+icicle_fall|combo+dark|",
+   "signature": "ice_slide|drip_timing+icicle_fall|combo+narrow|",
    "y0_m": 4048.5,
    "y1_m": 4067.5,
    "height_m": 19.0,
@@ -9200,10 +9214,10 @@
    "teaches": [],
    "modifiers": [
     "chain",
-    "wide",
-    "wind"
+    "high",
+    "mirror"
    ],
-   "signature": "ice_slide|ice_bank+icicle_fall+soft_landing|chain+wide+wind|",
+   "signature": "ice_slide|ice_bank+icicle_fall+soft_landing|chain+high+mirror|",
    "y0_m": 4067.5,
    "y1_m": 4091.0,
    "height_m": 23.5,
@@ -9302,9 +9316,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "narrow"
+    "fast"
    ],
-   "signature": "pick_ice_wall|ledge_hop|narrow|",
+   "signature": "pick_ice_wall|ledge_hop|fast|",
    "y0_m": 4116.5,
    "y1_m": 4134.5,
    "height_m": 18.0,
@@ -9339,9 +9353,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "high"
+    "moving"
    ],
-   "signature": "pick_catch|icicle_fall+pick_ice_wall|combo+high|",
+   "signature": "pick_catch|icicle_fall+pick_ice_wall|combo+moving|",
    "y0_m": 4134.5,
    "y1_m": 4153.5,
    "height_m": 19.0,
@@ -9410,9 +9424,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "mirror"
+    "low"
    ],
-   "signature": "hook_cancel|swing_transfer|mirror|",
+   "signature": "hook_cancel|swing_transfer|low|",
    "y0_m": 4176.5,
    "y1_m": 4194.5,
    "height_m": 18.0,
@@ -9483,9 +9497,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "fast"
+    "offset"
    ],
-   "signature": "pick_ice_wall|double_release+hook_shrinking|combo+fast|",
+   "signature": "pick_ice_wall|double_release+hook_shrinking|combo+offset|",
    "y0_m": 4217.5,
    "y1_m": 4236.5,
    "height_m": 19.0,
@@ -9523,10 +9537,10 @@
    "teaches": [],
    "modifiers": [
     "chain",
-    "low",
-    "moving"
+    "crumble",
+    "slow"
    ],
-   "signature": "pick_ice_wall|hook_cancel+ice_slide+release_timing|chain+low+moving|",
+   "signature": "pick_ice_wall|hook_cancel+ice_slide+release_timing|chain+crumble+slow|",
    "y0_m": 4236.5,
    "y1_m": 4260.0,
    "height_m": 23.5,
@@ -9628,9 +9642,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "offset"
+    "blind_start"
    ],
-   "signature": "moving_plate|edge_landing|offset|",
+   "signature": "moving_plate|edge_landing|blind_start|",
    "y0_m": 4286.5,
    "y1_m": 4305.5,
    "height_m": 19.0,
@@ -9699,9 +9713,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "slow"
+    "rhythm"
    ],
-   "signature": "snow_slide|ice_slide|slow|",
+   "signature": "snow_slide|ice_slide|rhythm|",
    "y0_m": 4322.0,
    "y1_m": 4341.0,
    "height_m": 19.0,
@@ -9806,9 +9820,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "crumble"
+    "dark"
    ],
-   "signature": "hook_plate|release_timing|crumble|",
+   "signature": "hook_plate|release_timing|dark|",
    "y0_m": 4381.5,
    "y1_m": 4400.5,
    "height_m": 19.0,
@@ -9842,10 +9856,10 @@
    ],
    "teaches": [],
    "modifiers": [
-    "blind_start",
-    "combo"
+    "combo",
+    "wind"
    ],
-   "signature": "moving_plate|brittle_platform+snow_slide|blind_start+combo|",
+   "signature": "moving_plate|brittle_platform+snow_slide|combo+wind|",
    "y0_m": 4400.5,
    "y1_m": 4420.5,
    "height_m": 20.0,
@@ -9883,10 +9897,10 @@
    "teaches": [],
    "modifiers": [
     "chain",
-    "dark",
-    "rhythm"
+    "narrow",
+    "wide"
    ],
-   "signature": "moving_plate|hook_plate+pick_ice_wall+snow_slide|chain+dark+rhythm|",
+   "signature": "moving_plate|hook_plate+pick_ice_wall+snow_slide|chain+narrow+wide|",
    "y0_m": 4420.5,
    "y1_m": 4445.5,
    "height_m": 25.0,
@@ -9985,9 +9999,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "wind"
+    "high"
    ],
-   "signature": "hook_relay|hook_cancel|wind|",
+   "signature": "hook_relay|hook_cancel|high|",
    "y0_m": 4472.5,
    "y1_m": 4491.5,
    "height_m": 19.0,
@@ -10094,9 +10108,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "wide"
+    "mirror"
    ],
-   "signature": "hook_relay|hook_shrinking+hook_wind|combo+wide|",
+   "signature": "hook_relay|hook_shrinking+hook_wind|combo+mirror|",
    "y0_m": 4531.5,
    "y1_m": 4551.5,
    "height_m": 20.0,
@@ -10166,9 +10180,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "narrow"
+    "fast"
    ],
-   "signature": "avalanche_run|current_ride+moving_plate|narrow|",
+   "signature": "avalanche_run|current_ride+moving_plate|fast|",
    "y0_m": 4575.5,
    "y1_m": 4594.5,
    "height_m": 19.0,
@@ -10206,10 +10220,10 @@
    "teaches": [],
    "modifiers": [
     "chain",
-    "high",
-    "mirror"
+    "low",
+    "moving"
    ],
-   "signature": "hook_relay|avalanche_run+bounce_buffer+hook_plate|chain+high+mirror|",
+   "signature": "hook_relay|avalanche_run+bounce_buffer+hook_plate|chain+low+moving|",
    "y0_m": 4594.5,
    "y1_m": 4619.5,
    "height_m": 25.0,
@@ -10348,9 +10362,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "fast"
+    "offset"
    ],
-   "signature": "guide_pole|run_gap+whiteout_vis|fast|",
+   "signature": "guide_pole|run_gap+whiteout_vis|offset|",
    "y0_m": 4662.0,
    "y1_m": 4680.5,
    "height_m": 18.5,
@@ -10420,9 +10434,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "moving"
+    "slow"
    ],
-   "signature": "storm_gust|lamp_dim+pick_ice_wall|moving|",
+   "signature": "storm_gust|lamp_dim+pick_ice_wall|slow|",
    "y0_m": 4696.5,
    "y1_m": 4715.0,
    "height_m": 18.5,
@@ -10493,9 +10507,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "low"
+    "crumble"
    ],
-   "signature": "storm_gust|moving_plate+snow_slide|combo+low|",
+   "signature": "storm_gust|moving_plate+snow_slide|combo+crumble|",
    "y0_m": 4738.5,
    "y1_m": 4758.0,
    "height_m": 19.5,
@@ -10529,10 +10543,10 @@
    ],
    "teaches": [],
    "modifiers": [
-    "combo",
-    "offset"
+    "blind_start",
+    "combo"
    ],
-   "signature": "storm_gust|gust_read+updraft_glide|combo+offset|",
+   "signature": "storm_gust|gust_read+updraft_glide|blind_start+combo|",
    "y0_m": 4758.0,
    "y1_m": 4777.5,
    "height_m": 19.5,
@@ -10570,10 +10584,10 @@
    "teaches": [],
    "modifiers": [
     "chain",
-    "crumble",
-    "slow"
+    "dark",
+    "rhythm"
    ],
-   "signature": "whiteout_vis|frost_spread+guide_pole+storm_gust|chain+crumble+slow|",
+   "signature": "whiteout_vis|frost_spread+guide_pole+storm_gust|chain+dark+rhythm|",
    "y0_m": 4777.5,
    "y1_m": 4801.5,
    "height_m": 24.0,
@@ -10675,9 +10689,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "blind_start"
+    "wind"
    ],
-   "signature": "hook_gauntlet|hook_shrinking+hook_wind|blind_start|",
+   "signature": "hook_gauntlet|hook_shrinking+hook_wind|wind|",
    "y0_m": 4827.5,
    "y1_m": 4846.0,
    "height_m": 18.5,
@@ -10749,9 +10763,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "rhythm"
+    "wide"
    ],
-   "signature": "hook_gauntlet|curved_arc+hook_magnetic+polarity_flip|combo+rhythm|",
+   "signature": "hook_gauntlet|curved_arc+hook_magnetic+polarity_flip|combo+wide|",
    "y0_m": 4862.0,
    "y1_m": 4881.5,
    "height_m": 19.5,
@@ -10788,9 +10802,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "dark"
+    "narrow"
    ],
-   "signature": "frame_chain|bounce_buffer+double_release+hook_cancel|dark|",
+   "signature": "frame_chain|bounce_buffer+double_release+hook_cancel|narrow|",
    "y0_m": 4881.5,
    "y1_m": 4900.0,
    "height_m": 18.5,
@@ -10826,9 +10840,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "wind"
+    "high"
    ],
-   "signature": "hook_gauntlet|hook_chime+light_thread+sonar_ping|combo+wind|",
+   "signature": "hook_gauntlet|hook_chime+light_thread+sonar_ping|combo+high|",
    "y0_m": 4900.0,
    "y1_m": 4919.5,
    "height_m": 19.5,
@@ -10864,10 +10878,10 @@
    "teaches": [],
    "modifiers": [
     "chain",
-    "narrow",
-    "wide"
+    "fast",
+    "mirror"
    ],
-   "signature": "hook_gauntlet|release_timing+storm_gust+whiteout_vis|chain+narrow+wide|",
+   "signature": "hook_gauntlet|release_timing+storm_gust+whiteout_vis|chain+fast+mirror|",
    "y0_m": 4919.5,
    "y1_m": 4943.5,
    "height_m": 24.0,

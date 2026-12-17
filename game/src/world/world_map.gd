@@ -102,7 +102,7 @@ func _add_chunk(data: Dictionary) -> void:
 		w.add_ramp(float(r[0]), float(r[1]), float(r[2]), float(r[3]), SimWorld.material_index(str(r[4])) if r.size() > 4 else 0)
 	for h: Dictionary in data.get("hooks", []):
 		hook_kinds[w.hook_count()] = str(h.get("kind", "ring"))
-		w.add_hook(float(h["at"][0]), float(h["at"][1]), float(h.get("r", 0.4)), float(h.get("chain", 1.5)))
+		w.add_hook_entry(h)   # a ring that sways on its own carries "sway" (Glow Forest)
 	for v: Dictionary in data.get("veins", []):
 		w.add_vein(float(v["at"][0]), float(v["at"][1]), float(v.get("r", 0.35)), int(v.get("hits", 2)), int(v.get("value", 1)))
 	var vent0 := w.vent_count()
@@ -122,6 +122,7 @@ func _add_chunk(data: Dictionary) -> void:
 		"y0": float(data.get("y0", 0.0)), "y1": float(data.get("y1", 0.0)),
 		"mountain": data.get("mountain", []),
 		"fills": data.get("fills", []),
+		"supports": data.get("supports", []),     # drawn-only props under free-standing rock (SupportView)
 		"boxes": _range(box0, box1), "movers": _range(mover0, w.mover_count()), "ramps": _range(ramp0, w.ramp_count()),
 		"veins": _range(vein0, w.vein_count()), "hooks": _range(hook0, w.hook_count()),
 		"vents": _range(vent0, w.vent_count()),

@@ -147,6 +147,7 @@ Before every push: `python3 tools/check_all.py && tools/ci/run_tests.sh`.
   Soupir** (D-059).
 - **Every obstacle is unique** (mechanics + modifiers + layout hash) and has a
   recorded solution replay. The build fails on a duplicate.
+- **No templates with new numbers (Ruben, level 4).** `tools/check_variety.py`: a route-and-shape structure at most twice per level, never twice in a row; most obstacles mix 2+ mechanics; max 3 in a row led by one mechanic; difficulty climbs; 4+ layout moves per level.
 - **One path.** No branches, portals or skips. At most one risky, rejoining
   shortcut per biome, none in biomes 1 to 3.
 - **One continuous world, one camera.** No loading, rooms, screens or cuts.

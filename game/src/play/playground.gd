@@ -58,8 +58,6 @@ var _lit := {}                  # beacon index -> true once reached (kept while 
 var _recall_index := -1        # beacon index to return to; -1 = the world's spawn
 var _veins := {}                # vein index -> VeinView (loaded chunks only)
 var _sparks: CPUParticles2D
-var _hud_bucket: Label
-var _bucket_pulse := 0.0
 var _signs := {}                # sign index -> prompt panel (loaded chunks only)
 var _hud_version: Label
 var _hud_stats: Label
@@ -104,7 +102,6 @@ var _menu: Menu
 var _fx: Node2D
 var _overlay: ColorRect
 var _hud_height: Label
-var _hud_chip: PanelContainer
 var _card_title: Label
 var _card_sub: Label
 var _toast_row: HBoxContainer
@@ -775,9 +772,6 @@ func _process(delta: float) -> void:
 				if _veins.has(sim.ev_vein):
 					_veins[sim.ev_vein].on_struck(sim.veins_left[sim.ev_vein])
 				Sfx.play("chime_c" if sim.ev_vein_broken else "chime_a", 0.8)
-				if sim.ev_vein_broken:
-					_bucket_pulse = 1.0
-					_refresh_stats()
 			elif sim.ev_strike == PlayerSim.STRIKE_ROCK:
 				_sparks.position = _to_screen(sim.ev_strike_x, sim.ev_strike_y)
 				_sparks.restart()
@@ -872,6 +866,8 @@ func _draw_frame(delta: float) -> void:
 	var hooked := sim.mode == PlayerSim.Mode.HOOK
 	for i: int in _hooks:
 		_hooks[i].held = hooked and sim.hook == i
+		if world.hook_sway[i] >= 0:
+			_sway_hook(i)
 	if hooked and _hooks.has(sim.hook):
 		var hv: HookView = _hooks[sim.hook]
 		hv.grip = Vector2(Units.m(x - sim.hook_x()), -Units.m(y + sim.feel.hook_grip_height - sim.hook_y()))
@@ -937,9 +933,6 @@ func _draw_frame(delta: float) -> void:
 	for vein: VeinView in _veins.values():
 		var away := Units.to_m((vein.global_position - chest).length())
 		vein.nearness = clampf(1.0 - (away - 1.0) / 5.0, 0.0, 1.0)
-	_bucket_pulse = maxf(0.0, _bucket_pulse - delta * 2.5)
-	_hud_chip.pivot_offset = _hud_chip.size * 0.5
-	_hud_chip.scale = Vector2.ONE * (1.0 + 0.18 * _bucket_pulse)
 	# Hints live on the screen, anchored to their place in the world.
 	var centre := _camera.get_screen_center_position()
 	for i: int in _signs:
@@ -1132,6 +1125,12 @@ func _build_chunk_some(c: int, budget_usec: int) -> bool:
 			if (job["wall"] as WallView).build_some(_slice(start, budget_usec)):
 				job["stage"] = 11
 		elif stage == 11:
+			# What holds up the free-standing rock: drawn on the back wall, behind everything else.
+			var supports: Array = chunk.get("supports", [])
+			if not supports.is_empty():
+				var held := SupportView.new()
+				held.build(supports, _look, o, _blend)
+				(job["wall"] as WallView).add_child(held)
 			var rocks := LevelView.new()
 			rocks.visible = false
 			_rock_layer.add_child(rocks)
@@ -1549,6 +1548,8 @@ func _update_props(delta: float) -> void:
 		if view.kind == "thread":
 			var near := clampf(1.0 - (absf(sim.x - at.x) - float(entry.get("len", 4.0)) * 0.5) / 4.0, 0.0, 1.0)
 			view.warmth = maxf(near, view.warmth - delta * 0.15)
+		elif view.kind == "spore_cloud":
+			view.step = sim.step_count   # a breathing spore cloud shows when it blows (Glow Forest)
 		elif view.kind == "vent":
 			view.step = sim.step_count
 			var top := at.y + float(entry.get("h", 4.0))
@@ -1767,6 +1768,16 @@ func _build_hook(parent: Node, i: int, origin: float) -> void:
 	_hooks[i] = view
 
 
+## A ring that sways on its own (Glow Forest): its view follows the simulation,
+## hung from its stalk's root.
+func _sway_hook(i: int) -> void:
+	var hv: HookView = _hooks[i]
+	var o := i * SimWorld.HOOK_STRIDE
+	var s := world.hook_sway[i] * SimWorld.SWAY_STRIDE
+	hv.position = _to_screen(world.hooks[o], world.hooks[o + 1]) - (hv.get_parent() as Node2D).position
+	hv.pivot = Vector2(Units.m(world.sways[s + 1] - world.hooks[o]), -Units.m(world.sways[s + 2] - world.hooks[o + 1]))
+
+
 func _build_rope() -> void:
 	_rope_line = Line2D.new()
 	_rope_line.width = 5.0
@@ -1952,24 +1963,6 @@ func _build_hud() -> void:
 	_hud_keys = _hud_label(layer, Vector2(28, Units.VIEW_H_PX - 56), HORIZONTAL_ALIGNMENT_CENTER, 22)
 	_hud_look = _hud_label(layer, Vector2(28, 58), HORIZONTAL_ALIGNMENT_RIGHT, 24)
 	_hud_look.add_theme_color_override("font_color", Color(1.0, 0.8, 0.5))
-	# Ore: a chip in the corner with a small crystal.
-	_hud_chip = Ui.panel(Ui.INK, Ui.EDGE, 12, 18)
-	_hud_chip.position = Vector2(32, 30)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	_hud_chip.add_child(row)
-	var gem := OpeningSets.Paint.new()
-	gem.fn = func(c: CanvasItem) -> void:
-		c.draw_colored_polygon(PackedVector2Array([Vector2(16, 2), Vector2(30, 16), Vector2(16, 34), Vector2(2, 16)]), Color(1.0, 0.62, 0.25))
-		c.draw_colored_polygon(PackedVector2Array([Vector2(16, 2), Vector2(30, 16), Vector2(16, 16)]), Color(1.0, 0.86, 0.6))
-	var gem_box := Control.new()
-	gem_box.custom_minimum_size = Vector2(32, 36)
-	gem_box.add_child(gem)
-	row.add_child(gem_box)
-	_hud_bucket = Ui.heading("", 34)
-	_hud_bucket.add_theme_constant_override("outline_size", 0)
-	row.add_child(_hud_bucket)
-	layer.add_child(_hud_chip)
 	_hud_height = Ui.heading("", 40)
 	_hud_height.position = Vector2(Units.VIEW_W_PX - 360, 30)
 	_hud_height.size = Vector2(328, 48)
@@ -2003,7 +1996,6 @@ func _build_hud() -> void:
 		_hud_keys.position.y = Units.VIEW_H_PX - 44
 		_hud_keys.modulate.a = 0.5
 	else:
-		_hud_chip.position = Vector2(32, 64)
 		_hud_height.visible = false
 
 
@@ -2062,10 +2054,8 @@ func _refresh_signs() -> void:
 
 
 func _refresh_stats() -> void:
-	if _hud_bucket == null:
+	if _hud_height == null:
 		return
-	_hud_bucket.text = tr("HUD_QUARTZ").format({"n": sim.bucket})
-	_hud_chip.visible = has_bucket and not _clean
 	var recall_text := ""
 	if game_mode and _recall_index >= 0 and not _clean:
 		var label := Controls.key_label("recall")
@@ -2079,7 +2069,6 @@ func _refresh_stats() -> void:
 			_hud_recall.reset_size()
 	_hud_recall.self_modulate.a = 1.0 if _recall_wait <= 0.0 else 0.6
 	_hud_recall.position = Vector2(Units.VIEW_W_PX - 32.0 - _hud_recall.size.x, 92.0).round()
-	_hud_chip.reset_size()
 	_hud_height.text = tr("HUD_HEIGHT").format({"n": int(maxf(sim.y, 0.0))})
 	if _hud_stats == null:
 		return
@@ -2123,7 +2112,6 @@ func _read_dev_args() -> void:
 			_clean = true
 			for panel: Control in _signs.values():
 				panel.visible = false
-			_hud_chip.visible = false
 			_hud_height.visible = false
 			for label: Label in [_hud_version, _hud_stats, _hud_keys, _hud_look]:
 				label.visible = false

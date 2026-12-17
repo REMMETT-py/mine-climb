@@ -55,6 +55,16 @@ static func _cos_poly(a: float) -> float:
 	return total
 
 
+## sin and cos of a small angle (|a| under about 1.2 rad), by the same
+## polynomials: a swaying ring's arc (Glow Forest), identical everywhere.
+static func sin_small(a: float) -> float:
+	return _sin_poly(a)
+
+
+static func cos_small(a: float) -> float:
+	return _cos_poly(a)
+
+
 static func cos_of(aim: int) -> float:
 	if _cos.is_empty():
 		_build()

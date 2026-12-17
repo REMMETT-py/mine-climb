@@ -43,7 +43,15 @@ Every data file, what it holds, and who writes it. Heights are metres above the 
                  difficulty, fall_cost_m, layout_hash (12+ hex, from the obstacle's layout data),
                  replay "game/data/replays/B07-S14-O02.json" } ] }
 ```
-Signature = sorted mechanics + sorted modifiers + layout hash. `tools/check_obstacles.py` fails the build on a duplicate signature, a duplicate layout hash, a missing replay, an untaught mechanic, or a fall cost above the segment's budget.
+Signature = sorted mechanics + sorted modifiers + layout hash. `tools/check_obstacles.py` fails the build on a duplicate signature, a duplicate layout hash, a missing replay, an untaught mechanic, or a fall cost above the segment's budget. The first listed mechanic is the obstacle's primary one, and `area` [x0, y0, x1, y1] is where it sits.
+
+### Variety check and its fixtures (`tools/check_variety.py`, `tools/tests/fixtures/*.json`)
+`tools/check_variety.py` reads the registry, the route (`tools/dev/world.commands.json`: each obstacle's commands run from its `labels` index to the next), the chunks, `tools/windows.json` and `tools/segments.json`, and gives each obstacle a structural signature that ignores numbers: `route verbs | rings n | vents n | movers n | kicks n | shape | materials`, for example `R RJ R@wall LJ L@wall RJ R@land R | rings 0 | vents 0 | movers 0 | kicks 2+ | shaft | moss`. Route verbs are keys + condition kind, waits dropped, repeated blocks collapsed; proofs (`must_fail`, `must_work`) are skipped and searches (`choose`) read as their `do`. Its rules and thresholds are the constants at the top of the script. A fixture is one level frozen with `python3 tools/check_variety.py --root <checkout> --bundle B04 <file>`:
+```
+{ registry {built_biomes, obstacles [...]}, commands {labels, commands}, geometry {boxes, ramps, hooks, vents, movers},
+  windows {obstacle id: [{n, ...}]}, segments [...], biomes [{id, obstacles_target, ...}] }
+```
+`old_level4_50b892b.json` is the repetitive level 4 from commit 50b892b; its test must keep failing.
 
 ### `game/data/i18n/en.json`, `fr.json`
 Flat objects: `"UPPER_SNAKE_KEY": "text with {placeholders}"`. Same keys and placeholders in both.
@@ -166,3 +174,16 @@ Development runs (any `--start=`, `--shot` or `--pg-` argument) never read or wr
 ## Water (chunk files, `"waters"`, since 0.6.1, D-059)
 
 Each entry: `{at [x0, surface], w, depth, flow [x, y]}` in metres. The simulation reads it as a rectangle from `x0` to `x0 + w` and from `surface - depth` up to `surface`; `flow` is a current in m/s pushed onto a swimmer. Loaded by `world_map.gd` through `SimWorld.add_water_entry`. The picture of it is a `"water"` prop at the same place with the same `w` and `depth`, plus `shape` (the basin's outline, a list of [x, y]) and, where a stream lands in it, `fall` (x). The builder writes both with one call: `World.water(...)` in `tools/world/build_world.py`.
+
+## Supports (chunk files, `"supports"`, final brief §6: nothing floats)
+
+Drawn only: the simulation never reads them and collision never changes (the build's support pass adds this list and nothing else). Written by the support pass at the end of `World.files()` in `tools/world/build_world.py`, after carving: every group of rock (boxes and ramps; touching counts as connected) that does not reach the main mass (the outer walls, the deep rock, the drawn mountain) gets one. Moving columns are left out. `tools/check_supports.py` fails the build on a free group with no support, or a support that reaches no rock.
+
+Each entry, in metres (y up), lives in the chunk that holds the middle of the rock it carries:
+`{kind, style, holds: [x0, y0, x1, y1], parts: [...]}`
+- `holds`: the bounding box of the rock it carries.
+- `style` (what it is made of, chosen from that rock's main material): `rock` (basalt and the rest), `glass` (obsidian), `stone` (colonnade `column`), `timber` (`ash`, `crumble_ash`), `iron`, `root` (`moss`). Never a chain or a rope: those mean "grab me".
+- `kind`: `pillar` (a stem that narrows and flares onto the floor below), `corbel` (a wedge growing out of the wall beside), `boss` (a lump of the back wall the ledge grows from, fading downward), `stem` (a straight stone stem with a cap and a foot), `strut` (timber posts to the floor with a cap beam and a brace), `bracket` (a timber beam and knee brace bolted into the wall beside), `plate` (an iron bracket bolted into the back wall), `roots` (a tangle of roots to the floor), `tangle` (roots spreading into the back wall).
+- `parts`, drawn in order: `{"poly": [x, y, ...]}` a filled shape; `{"line": [x, y, ...], "w": width}` a beam, brace or root; `{"bolt": [x, y]}` a bolt head. Any part may carry `"shade"` (-1 darker .. +1 lighter) and `"fade": [y_full, y_gone]` (fades out downward, into the back wall).
+
+Drawn by `game/src/art/support_view.gd` (one per chunk, a child of the chunk's back wall, so behind the rock, the props, the hooks and the miner) in the back wall's colours from the biome look: darker and flatter than anything you can stand on, never rim-lit. `world_map.gd` passes the list through as `chunk["supports"]`.

@@ -32,13 +32,15 @@ const WARN_STEPS := 120          # the last second before a breathing vent start
 # The obsidian mirror: where the miner is, in this prop's pixels (INF: away).
 var watch := Vector2.INF
 var mirror := {}
+var cloud := {}                # a spore cloud's entry (Glow Forest): its breathing schedule
 
 
 static func back_kinds() -> PackedStringArray:
 	## Drawn behind the rock (light falls through gaps, lava lies under the shelf).
 	return PackedStringArray(["speck", "thread", "crust_glow", "lava", "gloom", "mirror", "cooling_columns",
 		"colonnade_start", "organ", "causeway", "hall", "first_ring", "gallery", "launch_hall", "moss",
-		"moss_start", "moss_bed", "warm_spring", "throat", "rope_camp", "hanging_garden", "moths", "root_cathedral", "spores"])
+		"moss_start", "moss_bed", "warm_spring", "throat", "rope_camp", "hanging_garden", "moths", "root_cathedral", "spores",
+		"hanger"])
 
 
 func setup(entry: Dictionary, look: Look, glow_texture: Texture2D) -> void:
@@ -135,6 +137,25 @@ func setup(entry: Dictionary, look: Look, glow_texture: Texture2D) -> void:
 			MossProps.root_cathedral(self, entry)
 		"spores":
 			MossProps.spores(self, entry)
+		"fungal_start":
+			FungalProps.fungal_start(self, width_m)
+		"cap_ring":
+			FungalProps.cap_ring(self)
+		"cap_patch":
+			FungalProps.cap_patch(self, width_m)
+		"cap":
+			FungalProps.cap(self, entry)
+		"hanger":
+			FungalProps.hanger(self, entry)
+		"spore_cloud":
+			FungalProps.spore_cloud(self, entry)
+			cloud = entry
+		"great_cap":
+			FungalProps.great_cap(self, entry)
+		"gold_spore":
+			FungalProps.gold_spore(self)
+		"gills":
+			FungalProps.gills(self, width_m)
 		_:
 			pass   # "vista" is a camera zone, read by the playground
 
@@ -151,6 +172,8 @@ func _process(delta: float) -> void:
 				g.modulate.a = pulse
 		"vent":
 			_update_vent(delta)
+		"spore_cloud":
+			FungalProps.cloud_breath(self, cloud)
 
 
 ## A breathing vent follows the simulation's schedule exactly. Half a second

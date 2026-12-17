@@ -14,12 +14,22 @@ extends RefCounted
 ##          cap (the fastest the lift alone can carry you up, m/s), and the
 ##          breath: period, on and phase in steps (period 0 = always on).
 ##          The breath is read from the step count only: no randomness.
-##   movers: columns that rise and sink on a fixed schedule (D-053), 7 numbers
+##   movers: columns that rise and sink on a fixed schedule (D-053), 10 numbers
 ##          each: the box, how far it rises (m), period, phase and hold (steps),
-##          and the box's lowest y0 and y1. The schedule: wait at the bottom for
-##          `hold` steps, rise, wait at the top for `hold`, sink. Rising and
-##          sinking ease in and out with a smoothstep: plain arithmetic, read
-##          from the step count only, so replays are exact.
+##          the box's lowest y0 and y1, then how far it drifts sideways (m, 0 for
+##          a column) and the box's starting x0 and x1. The schedule: wait at the
+##          start for `hold` steps, travel, wait at the far end for `hold`, come
+##          back. Travel eases in and out with a smoothstep: plain arithmetic,
+##          read from the step count only, so replays are exact. A mover that
+##          drifts sideways is a light-jelly (Glow Forest): it carries a rider.
+##   drifts: spore clouds (Glow Forest), sideways air currents, 9 numbers each:
+##          x0, x1, y0, y1 (the cloud), flow (m/s, + right), pull (how fast the
+##          cloud takes a body with no key held to its flow, m/s^2), and the
+##          breath like a vent's: period, on, phase (period 0 = always).
+##   sways: rings that sway on their own (Glow Forest, Hook Wave 3), 7 numbers
+##          each: the hook, the pivot x and y it hangs from, the arm's length,
+##          the widest angle (radians), period and phase (steps). The ring moves
+##          on its arc with an eased back-and-forth from the step count only.
 ##   box_mat: each box's material, an index into the material table (D-034).
 ##   off: per box, 1 while it has crumbled away. The simulation that owns the
 ##        crumble timers writes this before every step; every query skips it.
@@ -29,8 +39,10 @@ const VEIN_STRIDE: int = 5
 const HOOK_STRIDE: int = 4
 const VENT_STRIDE: int = 9
 const WATER_STRIDE: int = 6   # x0, bottom, x1, surface, flow x, flow y
-const MOVER_STRIDE: int = 7
-const MAT_STRIDE: int = 10
+const MOVER_STRIDE: int = 10
+const DRIFT_STRIDE: int = 9
+const SWAY_STRIDE: int = 7
+const MAT_STRIDE: int = 11
 # Offsets into a material record.
 const M_GRIP: int = 0
 const M_SLIP: int = 1
@@ -42,6 +54,7 @@ const M_CRUMBLE: int = 6
 const M_REGROW: int = 7
 const M_HITS: int = 8
 const M_KICK: int = 9
+const M_BOUNCE: int = 10
 const MATERIALS_PATH := "res://data/materials.json"
 
 static var _table := PackedFloat64Array()
@@ -58,6 +71,9 @@ var vents := PackedFloat64Array()
 var waters := PackedFloat64Array()   # real water (final brief §6.2): bodies you fall into and swim in
 var movers := PackedFloat64Array()
 var mover_of := PackedInt32Array()    # per box: its mover, or -1
+var drifts := PackedFloat64Array()    # spore clouds (see the header)
+var sways := PackedFloat64Array()     # rings that sway on their own (see the header)
+var hook_sway := PackedInt32Array()   # per hook: its sway, or -1
 var movers_step: int = 0              # the step the movers were last placed for
 var box_mat := PackedInt32Array()
 var off := PackedByteArray()
@@ -87,6 +103,7 @@ static func materials() -> PackedFloat64Array:
 				float(m.get("crumble", 0.0)), float(m.get("regrow", 0.0)),
 				float(m.get("hits", 0)),
 				1.0 if m.get("kick", false) else 0.0,
+				float(m.get("bounce", 0.0)),
 			]))
 	return _table
 
@@ -137,6 +154,92 @@ func add_vein(x: float, y: float, radius: float, hits: int, value: int) -> void:
 
 func add_hook(x: float, y: float, radius: float, chain: float) -> void:
 	hooks.append_array(PackedFloat64Array([x, y, radius, chain]))
+	hook_sway.append(-1)
+
+
+## The hook format of world chunks: {"at", "r", "chain", "kind", "sway"}.
+## "sway": {"pivot": [x, y], "angle": radians, "period": steps, "phase": steps}
+## makes it a ring that sways on its own; "at" is where it hangs at rest.
+func add_hook_entry(h: Dictionary) -> void:
+	add_hook(float(h["at"][0]), float(h["at"][1]), float(h.get("r", 0.4)), float(h.get("chain", 1.5)))
+	if h.has("sway"):
+		var sw: Dictionary = h["sway"]
+		var pivot: Array = sw["pivot"]
+		add_sway(hook_count() - 1, float(pivot[0]), float(pivot[1]), float(sw["angle"]), int(sw["period"]), int(sw.get("phase", 0)))
+
+
+## Hook i hangs from (px, py) on an arm down to where it is now, and sways
+## `angle` radians each side of straight down, once every `period` steps.
+func add_sway(i: int, px: float, py: float, angle: float, period: int, phase: int = 0) -> void:
+	assert(period >= 2 and angle > 0.0 and angle < 1.2, "a sway needs a period and an angle under 1.2 rad")
+	var o := i * HOOK_STRIDE
+	var dx := hooks[o] - px
+	var dy := hooks[o + 1] - py
+	hook_sway[i] = sways.size() / SWAY_STRIDE
+	sways.append_array(PackedFloat64Array([i, px, py, sqrt(dx * dx + dy * dy), angle, period, posmod(phase, period)]))
+
+
+func sway_count() -> int:
+	return sways.size() / SWAY_STRIDE
+
+
+## The angle of sway s from straight down at this step (radians, + toward +x).
+## One period: from the +x end across to the -x end and back, eased like a
+## pendulum (a smoothstep of a triangle wave): no trigonometry.
+func sway_angle(s: int, step: int) -> float:
+	var o := s * SWAY_STRIDE
+	var period := int(sways[o + 5])
+	var at := posmod(step + int(sways[o + 6]), period)
+	var u := 2.0 * float(at) / float(period)
+	if u > 1.0:
+		u = 2.0 - u
+	var e := u * u * (3.0 - 2.0 * u)
+	return sways[o + 4] * (1.0 - 2.0 * e)
+
+
+## Where the ring of sway s is at this step: x and y.
+func sway_x(s: int, step: int) -> float:
+	var o := s * SWAY_STRIDE
+	return sways[o + 1] + sways[o + 3] * AimTable.sin_small(sway_angle(s, step))
+
+
+func sway_y(s: int, step: int) -> float:
+	var o := s * SWAY_STRIDE
+	return sways[o + 2] - sways[o + 3] * AimTable.cos_small(sway_angle(s, step))
+
+
+## Where hook i is at this step (it moves only if it sways), for drawing.
+func hook_at(i: int, step: int) -> Vector2:
+	var s := hook_sway[i] if i < hook_sway.size() else -1
+	if s < 0:
+		return Vector2(hooks[i * HOOK_STRIDE], hooks[i * HOOK_STRIDE + 1])
+	return Vector2(sway_x(s, step), sway_y(s, step))
+
+
+## How fast hook i moves sideways at this step (m/s; 0 unless it sways).
+func hook_speed_x(i: int, step: int) -> float:
+	var s := hook_sway[i]
+	if s < 0:
+		return 0.0
+	return (sway_x(s, step) - sway_x(s, step - 1)) * Sim.HZ
+
+
+## A spore cloud from x0 to x1 and y0 to y1 (see the header).
+func add_drift(x0: float, x1: float, y0: float, y1: float, flow: float, pull: float, period: int = 0, on: int = 0, phase: int = 0) -> void:
+	assert(x1 > x0 and y1 > y0 and pull > 0.0, "a drift needs a size and a pull")
+	drifts.append_array(PackedFloat64Array([x0, x1, y0, y1, flow, pull, period, on, phase]))
+
+
+func drift_count() -> int:
+	return drifts.size() / DRIFT_STRIDE
+
+
+## Whether drift i is blowing at this step.
+func drift_on(i: int, step: int) -> bool:
+	var period := int(drifts[i * DRIFT_STRIDE + 6])
+	if period <= 0:
+		return true
+	return (step + int(drifts[i * DRIFT_STRIDE + 8])) % period < int(drifts[i * DRIFT_STRIDE + 7])
 
 
 func add_vent(x0: float, x1: float, y0: float, y1: float, lift: float, cap: float, period: int = 0, on: int = 0, phase: int = 0) -> void:
@@ -145,12 +248,14 @@ func add_vent(x0: float, x1: float, y0: float, y1: float, lift: float, cap: floa
 
 
 ## Makes box b a column that rises `rise` metres above where it was built and
-## sinks back, on a schedule of steps (see the header).
-func add_mover(b: int, rise: float, period: int, phase: int, hold: int) -> void:
-	assert(rise > 0.0 and period > 2 * hold + 2, "a mover needs room to move")
+## sinks back, on a schedule of steps (see the header). `drift`: metres it also
+## travels sideways on the same schedule (a light-jelly), 0 for a column.
+func add_mover(b: int, rise: float, period: int, phase: int, hold: int, drift: float = 0.0) -> void:
+	assert(rise >= 0.0 and (rise > 0.0 or drift != 0.0) and period > 2 * hold + 2, "a mover needs room to move")
 	_indexed = false
 	mover_of[b] = mover_count()
-	movers.append_array(PackedFloat64Array([b, rise, period, phase, hold, boxes[b * 4 + 1], boxes[b * 4 + 3]]))
+	movers.append_array(PackedFloat64Array([b, rise, period, phase, hold, boxes[b * 4 + 1], boxes[b * 4 + 3],
+		drift, boxes[b * 4], boxes[b * 4 + 2]]))
 
 
 func mover_count() -> int:
@@ -159,6 +264,16 @@ func mover_count() -> int:
 
 ## How high mover m is above its lowest at this step: 0 to its rise.
 func mover_lift(m: int, step: int) -> float:
+	return movers[m * MOVER_STRIDE + 1] * mover_travel(m, step)
+
+
+## How far mover m has drifted sideways from where it was built at this step.
+func mover_shift(m: int, step: int) -> float:
+	return movers[m * MOVER_STRIDE + 7] * mover_travel(m, step)
+
+
+## How far along its travel mover m is at this step: 0 at the start, 1 at the far end.
+func mover_travel(m: int, step: int) -> float:
 	var o := m * MOVER_STRIDE
 	var period := int(movers[o + 2])
 	var hold := int(movers[o + 4])
@@ -173,7 +288,7 @@ func mover_lift(m: int, step: int) -> float:
 		t = 1.0
 	else:
 		t = maxf(1.0 - float(at - 2 * hold - travel) / float(period - 2 * hold - travel), 0.0)
-	return movers[o + 1] * t * t * (3.0 - 2.0 * t)
+	return t * t * (3.0 - 2.0 * t)
 
 
 ## Puts every moving column where it is at this step. The simulation calls
@@ -183,9 +298,18 @@ func place_movers(step: int) -> void:
 	for m in mover_count():
 		var o := m * MOVER_STRIDE
 		var i := int(movers[o]) << 2
-		var lift := mover_lift(m, step)
+		var travel := mover_travel(m, step)
+		var lift := movers[o + 1] * travel
 		boxes[i + 1] = movers[o + 5] + lift
 		boxes[i + 3] = movers[o + 6] + lift
+		if movers[o + 7] != 0.0:
+			var shift := movers[o + 7] * travel
+			boxes[i] = movers[o + 8] + shift
+			boxes[i + 2] = movers[o + 9] + shift
+	for s in sway_count():
+		var h := int(sways[s * SWAY_STRIDE]) * HOOK_STRIDE
+		hooks[h] = sway_x(s, step)
+		hooks[h + 1] = sway_y(s, step)
 
 
 func vent_count() -> int:
@@ -205,13 +329,24 @@ func vent_on(i: int, step: int) -> bool:
 func add_mover_entry(m: Dictionary) -> void:
 	var b: Array = m["box"]
 	add_box(float(b[0]), float(b[1]), float(b[2]), float(b[3]), material_index(str(b[4])) if b.size() > 4 else 0)
-	add_mover(box_count() - 1, float(m["rise"]), int(m["period"]), int(m.get("phase", 0)), int(m.get("hold", 0)))
+	add_mover(box_count() - 1, float(m["rise"]), int(m["period"]), int(m.get("phase", 0)), int(m.get("hold", 0)), float(m.get("dx", 0.0)))
 
 
 ## The vent dictionary format used by world chunks (docs/DATA-FORMATS.md).
+## An entry with "drift" is a spore cloud, a sideways current, not warm air:
+## it is kept as a vent that lifts nothing (so vent numbers and "vent_on" in
+## routes still count it, with the cloud's breath) and as a drift.
 func add_vent_entry(v: Dictionary) -> void:
 	var at: Array = v["at"]
 	var w := float(v.get("w", 1.2))
+	if v.has("drift"):
+		var x0 := float(at[0]) - w * 0.5
+		var y0 := float(at[1])
+		var y1 := y0 + float(v.get("h", 4.0))
+		var period := int(v.get("period", 0))
+		add_vent(x0, x0 + w, y0, y1, 0.0, 0.0, period, int(v.get("on", 0)), int(v.get("phase", 0)))
+		add_drift(x0, x0 + w, y0, y1, float(v["drift"]), float(v.get("pull", 8.0)), period, int(v.get("on", 0)), int(v.get("phase", 0)))
+		return
 	add_vent(float(at[0]) - w * 0.5, float(at[0]) + w * 0.5, float(at[1]), float(at[1]) + float(v.get("h", 4.0)),
 		float(v.get("lift", 46.0)), float(v.get("cap", 3.0)), int(v.get("period", 0)), int(v.get("on", 0)), int(v.get("phase", 0)))
 
@@ -401,7 +536,7 @@ static func from_dict(data: Dictionary) -> SimWorld:
 	for r in data.get("ramps", []):
 		world.add_ramp(float(r[0]), float(r[1]), float(r[2]), float(r[3]), material_index(str(r[4])) if r.size() > 4 else 0)
 	for h: Dictionary in data.get("hooks", []):
-		world.add_hook(float(h["at"][0]), float(h["at"][1]), float(h.get("r", 0.4)), float(h.get("chain", 1.5)))
+		world.add_hook_entry(h)
 	for v: Dictionary in data.get("veins", []):
 		world.add_vein(float(v["at"][0]), float(v["at"][1]), float(v.get("r", 0.35)), int(v.get("hits", 2)), int(v.get("value", 1)))
 	for v: Dictionary in data.get("vents", []):

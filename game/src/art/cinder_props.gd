@@ -244,25 +244,40 @@ static func mirror(view: PropView, entry: Dictionary) -> Dictionary:
 	rng.seed = 2603
 	# A sheet of black glass standing in the wall. Its outline is two chains,
 	# a top and a bottom, that both run left to right and never cross, so the
-	# shape can always be filled: a domed top, broken corners, a bottom of
-	# long teeth.
-	var across := int(maxf(10.0, w / (1.6 * M)))
+	# shape can always be filled: a domed top, a bottom of long teeth, and
+	# both ends broken off on a long ragged slant that closes to a point, so
+	# no edge of it is ever a straight upright cut.
+	var across := int(maxf(14.0, w / (1.1 * M)))
 	var step := w / across
 	var top := PackedVector2Array()
 	var bottom := PackedVector2Array()
+	var taper := 0.3                                                  # share of the width each broken end takes
+	var close_l := -h * rng.randf_range(0.36, 0.48)                   # where each end comes to its point
+	var close_r := -h * rng.randf_range(0.3, 0.42)
 	for i in across + 1:
 		var u := float(i) / across
-		var corner := 1.0 - minf(minf(u, 1.0 - u) * 5.0, 1.0)      # 1 at the ends, 0 inside
+		var corner := 1.0 - minf(minf(u, 1.0 - u) / taper, 1.0)      # 1 at the ends, 0 inside
+		var bend := corner * corner
 		var x := u * w
 		if i > 0 and i < across:
 			x += rng.randf_range(-0.3, 0.3) * step
-		var up := -h + corner * corner * 4.2 * M - sin(u * PI) * 0.9 * M + rng.randf_range(-0.45, 0.45) * M
+		var close := close_l if u < 0.5 else close_r
+		var up := -h - sin(u * PI) * 0.9 * M + rng.randf_range(-0.45, 0.45) * M
 		var tooth := rng.randf_range(-0.5, 0.3) * M
 		if corner <= 0.0 and rng.randf() < 0.3:
 			tooth -= rng.randf_range(0.9, 2.2) * M                   # a bite out of the lower edge
-		var low := tooth - corner * corner * 3.4 * M
+		# Towards an end, both edges slant in to the end's point, each with
+		# its own jagged breaks.
+		var jag := sqrt(corner)                                          # the broken slants are the most jagged
+		up = lerpf(up, close, bend) + jag * rng.randf_range(-1.1, 0.6) * M
+		var low := lerpf(tooth, close, bend) + jag * rng.randf_range(-0.6, 1.1) * M
+		var gap := lerpf(3.0 * M, 0.25 * M, bend)
+		if i == 0 or i == across:
+			up = close
+			low = close + 0.2 * M
+			gap = 0.2 * M
 		top.append(Vector2(x, up))
-		bottom.append(Vector2(x, maxf(low, up + 3.0 * M)))
+		bottom.append(Vector2(x, maxf(low, up + gap)))
 	var outline := top.duplicate()
 	for i in range(across, -1, -1):
 		outline.append(bottom[i])
@@ -299,6 +314,7 @@ static func mirror(view: PropView, entry: Dictionary) -> Dictionary:
 	# The lamp in the glass: a wide soft warmth and a small bright point.
 	var lamp := Sprite2D.new()
 	lamp.visible = false
+	lamp.self_modulate = Color(1.0, 1.0, 1.0, 0.75)                 # a softer warmth: about 0.15 under the playground's 0.2
 	lamp.material = PropView._unshaded(true)
 	plane.add_child(lamp)
 	var glint := Sprite2D.new()

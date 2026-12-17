@@ -18,9 +18,15 @@ var mount_px := 70.0          # how far above the ring the rock it hangs from is
 var held := false             # the miner's pick is in it
 var grip := Vector2.ZERO      # while held: where the pick bites, from the ring, in pixels
 var kind := "ring"            # "ring", "chain" (long) or "rope" (hemp)
+var pivot := Vector2.INF      # a ring that sways on its own (Glow Forest): its stalk's root, from the ring, in pixels
 
 var _time := 0.0
 var _pulse := 0.0
+var _mounted := false         # the chain's top has been found in the rock (once, on the first frame)
+var _roof := false            # no rock within REACH_M above: the chain runs up into the dark
+
+const REACH_M := 12.0         # how far up the chain looks for rock to hang from
+const ROOF_PX := 9.0 * Units.PX_PER_M   # with none, how far it climbs before it is lost in the dark
 
 
 func setup(radius_m: float, chain_m: float, mount_m: float, p_kind: String = "ring") -> void:
@@ -38,16 +44,71 @@ func on_caught() -> void:
 
 
 func _process(delta: float) -> void:
+	if not _mounted:
+		_mounted = true
+		_find_mount()
 	_time += delta
 	_pulse = maxf(0.0, _pulse - delta * 3.0)
 	queue_redraw()
 
 
+## Render only: follows the chain up from the ring through the world's solid
+## boxes to the nearest underside of rock above it, so the chain always ends
+## in a plate bolted to real rock. With no rock within REACH_M the chain runs
+## on up into the dark of the roof instead of stopping in mid-air. Reads the
+## world, never changes it; done once.
+func _find_mount() -> void:
+	var host: Node = get_parent()
+	while host != null and not (host.get("world") is SimWorld):
+		host = host.get_parent()
+	if host == null:
+		return
+	var world: SimWorld = host.get("world")
+	var hx := Units.to_m(position.x)
+	var hy := NAN
+	var origin: Variant = host.get("_origin")
+	var guess := NAN
+	if origin is float and host is Node2D:
+		guess = float(origin) - Units.to_m((host as Node2D).to_local(global_position).y)
+	for i in world.hook_count():
+		var o := i * SimWorld.HOOK_STRIDE
+		if absf(world.hooks[o] - hx) > 0.002:
+			continue
+		if is_nan(hy) or (not is_nan(guess) and absf(world.hooks[o + 1] - guess) < absf(hy - guess)):
+			hy = world.hooks[o + 1]
+	if is_nan(hy):
+		return
+	var best := INF
+	for b in world.near(hy, hy + REACH_M):
+		if world.off[b] != 0 or world.mover_of[b] >= 0:
+			continue
+		var k := b * 4
+		if world.boxes[k] < hx and world.boxes[k + 2] > hx and world.boxes[k + 1] >= hy and world.boxes[k + 1] - hy < best:
+			best = world.boxes[k + 1] - hy
+	if best <= REACH_M:
+		mount_px = maxf(Units.m(best), radius_px + 14.0)
+		_roof = false
+	else:
+		_roof = true
+
+
 func _draw() -> void:
-	# The mount: a short chain up to the rock, with a bolt plate.
-	var top := Vector2(0, -mount_px)
-	draw_colored_polygon(PackedVector2Array([top + Vector2(-22, -6), top + Vector2(22, -6), top + Vector2(9, 12), top + Vector2(-9, 12)]), COL_SPUR)
-	_links(top + Vector2(0, 10), Vector2(0, -radius_px), 0.0)
+	if pivot != Vector2.INF:
+		# A swaying ring hangs from a pale fungal stalk rooted in the roof.
+		draw_line(pivot, Vector2(0, -radius_px), Color(0.74, 0.8, 0.74), 7.0)
+		draw_line(pivot, Vector2(0, -radius_px), Color(0.36, 0.95, 0.86, 0.5), 2.0)
+		draw_circle(pivot, 10.0, Color(0.42, 0.5, 0.48))
+	elif _roof:
+		# No rock near: the chain climbs on and is lost in the dark of the roof.
+		_links(Vector2(0, -ROOF_PX), Vector2(0, -radius_px), 0.0, true)
+	else:
+		# The mount: the chain runs up to the rock and ends in a bolted plate.
+		var top := Vector2(0, -mount_px)
+		draw_colored_polygon(PackedVector2Array([top + Vector2(-22, 0), top + Vector2(22, 0), top + Vector2(9, 12), top + Vector2(-9, 12)]), COL_SPUR)
+		draw_line(top + Vector2(-22, 1), top + Vector2(22, 1), COL_CHAIN.darkened(0.3), 2.0)
+		for bx in [-14.0, 14.0]:
+			draw_circle(top + Vector2(bx, 4.0), 2.6, COL_CHAIN)
+		_links(top + Vector2(0, 10), Vector2(0, -radius_px), 0.0)
 	# What hangs from the ring: what the pickaxe bites.
 	if not held:
 		var sway := sin(_time * (1.1 if kind == "ring" else 0.6)) * (0.05 if kind == "ring" else 0.025)
@@ -70,13 +131,17 @@ func _draw() -> void:
 	draw_arc(Vector2.ZERO, radius_px * (1.0 + 0.12 * _pulse) + radius_px * 0.1, -2.4, -0.9, 12, Color(1, 0.75, 0.65, 0.7), 2.0, true)
 
 
-func _links(from: Vector2, to: Vector2, fade_end: float) -> void:
+## Chain links from `from` to `to`, fading by `fade_end` towards `to`; with
+## `fade_start` the first metres at `from` fade out instead (lost in the dark).
+func _links(from: Vector2, to: Vector2, fade_end: float, fade_start := false) -> void:
 	var span := to - from
 	var count := maxi(2, int(span.length() / 14.0))
 	for i in count:
 		var a := from + span * (float(i) / count)
 		var b := from + span * ((float(i) + 0.62) / count)
 		var alpha := 1.0 - fade_end * 0.5 * float(i) / count
+		if fade_start:
+			alpha *= clampf(float(i) / (count * 0.6), 0.0, 1.0)
 		draw_line(a, b, Color(COL_CHAIN.r, COL_CHAIN.g, COL_CHAIN.b, alpha), 5.0 if i % 2 == 0 else 3.0)
 
 

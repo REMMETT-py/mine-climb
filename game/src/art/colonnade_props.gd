@@ -97,9 +97,29 @@ static func colonnade_start(view: PropView, width_m: float) -> void:
 		var ch := lerpf(2.0, 9.0, u) * M * rng.randf_range(0.8, 1.15)
 		_column(view, x, cw, ch, rng, 0.35)
 		x += cw + rng.randf_range(0.0, 0.1) * M
-	# Ash drifted against the first of them.
-	var drift := PackedVector2Array([Vector2(-1.0 * M, 0), Vector2(-1.0 * M, -1.6 * M), Vector2(w * 0.15, -1.1 * M), Vector2(w * 0.4, -0.3 * M), Vector2(w * 0.55, 0)])
-	_poly(view, drift, PackedColorArray([Color(0.22, 0.19, 0.15), Color(0.27, 0.23, 0.18), Color(0.22, 0.19, 0.15), Color(0.17, 0.14, 0.1), Color(0.14, 0.12, 0.08)]))
+	# Ash drifted against the first of them: a soft heap that rises out of
+	# the floor and dies away into it again, never a cut edge. Its top is a
+	# chain of low lumps; it is lighter where the light falls on it and sinks
+	# into the floor's own shade at its foot.
+	var crest := PackedVector2Array()
+	var span := w * 0.55 + 2.6 * M
+	var n := 16
+	for k in n + 1:
+		var u := float(k) / n
+		var x0 := -2.6 * M + span * u
+		var rise := smoothstep(0.0, 0.32, u) * (1.0 - smoothstep(0.38, 1.0, u))
+		var lump := 1.0 + rng.randf_range(-0.12, 0.12) if k > 0 and k < n else 1.0
+		crest.append(Vector2(x0, -1.5 * M * rise * lump))
+	var drift := crest.duplicate()
+	drift.append(Vector2(crest[n].x, 2.0))
+	drift.append(Vector2(crest[0].x, 2.0))
+	var shade := PackedColorArray()
+	for p in drift:
+		var lift := clampf(-p.y / (1.5 * M), 0.0, 1.0)
+		shade.append(Color(0.15, 0.125, 0.09).lerp(Color(0.29, 0.25, 0.19), lift))
+	_poly(view, drift, shade)
+	var lit := _line(view, crest, Color(EDGE, 0.16), 2.0)
+	lit.joint_mode = Line2D.LINE_JOINT_ROUND
 	_motes(view, w, 6.0 * M, 3103, 26, Color(EDGE, 0.35))
 
 

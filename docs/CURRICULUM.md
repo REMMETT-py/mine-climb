@@ -18,7 +18,7 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 
 ## The numbers
 
-- **83 items** taught across 18 biomes: one new skill or mechanic every 14.1 expected minutes on average; the longest gap is 42.7 minutes.
+- **82 items** taught across 18 biomes: one new skill or mechanic every 14.2 expected minutes on average; the longest gap is 42.7 minutes.
 - **56 set pieces**, 11 optional shortcuts, 5 secret alcoves.
 - **60 base mechanics** (mechanic, hook and physics items) x 17 modifiers feed the obstacle registry.
 
@@ -29,10 +29,9 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 | Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
 |---|---|---|---|---|---|---|---|
 | **Run and momentum** | move | A/D with acceleration and deceleration curves; a running start carries you farther, the same way every time. | B01-S01 | B01-S06, B01-S10 (+2) | B02-S04, B02-S13 (+1) | - | B02, B06, B09 |
-| **Shelf jumping** | move | Rock is never climbed: a shelf is reached by jumping, so it must be lower than the jump. | B01-S02 | B01-S06, B03-S10 (+2) | B01-S11, B02-S12 | B01-S13 | B02, B03, B07, B16 |
-| **Running jump** | move | Space at speed: the learnable, repeatable arc the whole game is built on. | B01-S03 | B01-S06, B01-S10 (+14) | B01-S11 | B01-S13, B02-S07 (+3) | B02, B03, B04, B05, B06, B07, B08, B10, B11, B12, B13, B15, B16, B18 |
-| **Mouse-aimed pickaxe** | move | Hands and pickaxe always point at the cursor; left click swings. | B01-S04 | B03-S10 | - | - | B03 |
-| **Mining** | optional | Strike a vein to fill the bucket. Quick, satisfying, never required. | B01-S05 | - | - | - | - |
+| **Shelf jumping** | move | Rock is never climbed: a shelf is reached by jumping, so it must be lower than the jump. | B01-S02 | B01-S05, B01-S06 (+3) | B01-S11, B02-S12 | B01-S13 | B02, B03, B07, B16 |
+| **Running jump** | move | Space at speed: the learnable, repeatable arc the whole game is built on. | B01-S03 | B01-S05, B01-S06 (+15) | B01-S11 | B01-S13, B02-S07 (+3) | B02, B03, B04, B05, B06, B07, B08, B10, B11, B12, B13, B15, B16, B18 |
+| **Mouse-aimed pickaxe** | move | Hands and pickaxe always point at the cursor; left click swings. | B01-S04 | B01-S05, B03-S10 | - | - | B03 |
 | **Short hop** | move | Tap Space for a low hop, hold for full height. | B01-S07 | B01-S10, B09-S07 | B01-S11, B04-S04 (+2) | B01-S13, B02-S07 (+3) | B02, B04, B05, B08, B09, B11, B13, B16 |
 | **Falling is not dying** | concept | A fall costs height and time, nothing else. Catch ledges keep early mistakes to seconds. | B01-S08 | B01-S12 | - | B01-S13 | - |
 
@@ -322,7 +321,7 @@ Aim-assist radius shrinks slowly from 2.2 ring radii in biome 3 to 0.3 in biome 
 |---|---|---|
 | jump | Jumps and footwork | Run and momentum, Running jump, Short hop, Edge-landing precision, Precise stepping, Slope and stair rhythm, Momentum stacking, Expert chains |
 | ledge | Ledges and shelves | Shelf jumping |
-| tool | Pickaxe and mining | Mouse-aimed pickaxe, Mining |
+| tool | The pickaxe | Mouse-aimed pickaxe |
 | fall | Falling well | Falling is not dying, Wall scrape, Pick-catch, Reading ricochet walls, Soft landing |
 | crumble | Things that give way | Crumbling ledges, Collapsing timber, Brittle platforms |
 | gust | Winds that push | Spore drift, Gust reading, Downdraft counters, Storm gusts |

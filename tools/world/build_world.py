@@ -18,6 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1].parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(1, str(Path(__file__).resolve().parent.parent))   # tools/: check_supports
 
 import hearth  # noqa: E402
 import cinder  # noqa: E402
@@ -396,6 +397,7 @@ class World:
             for s0, s1 in spans:
                 ch["boxes"].append([-8.0, r(s0), 0.0, r(s1), "basalt"])
             ch["boxes"].append([self.width, ch["y0"], self.width + 8.0, ch["y1"], "basalt"])
+        add_supports(chunks)      # nothing floats: drawn supports, after carving (see below)
         out = {"index.json": {
             "version": 1, "name": "the_climb", "biome": biome_of(0.0),
             "bounds": [0.0, 0.0, self.width, r(top)],
@@ -408,6 +410,413 @@ class World:
         for c in range(n):
             out[f"chunk_{c:03d}.json"] = chunks[c]
         return out
+
+
+# ---------------------------------------------------------------- supports
+# Nothing floats (final brief §6). After carving, every group of rock that does
+# not touch the main mass (tools/check_supports.py finds them) gets a support
+# that is drawn only, never solid: collision is unchanged. Rigid and true to
+# the material: rock and glass sit on a pillar or a corbel or grow out of the
+# back wall, ash shelves rest on timber struts or brackets bolted into the
+# rock, moss is held by roots, colonnade slabs stand on stone stems. Never a
+# chain or a rope: those mean "grab me". Drawn behind the miner in the back
+# wall's colours (game/src/art/support_view.gd).
+SUPPORT_STYLE = {"crumble_ash": "timber", "ash": "timber", "moss": "root", "column": "stone",
+                 "column_tilt": "stone", "obsidian": "glass"}
+
+
+def _noise(x, y, k) -> float:
+    """A fixed number in [0, 1) for a place: shapes vary but never change between builds."""
+    h = hashlib.md5(f"{x:.3f},{y:.3f},{k}".encode()).digest()
+    return int.from_bytes(h[:4], "little") / 2**32
+
+
+def _flat(points):
+    return [r(v) for p in points for v in p]
+
+
+class _Supports:
+    """Finds what floats in the finished chunks and designs a support for each."""
+
+    def __init__(self, chunk_list):
+        import check_supports as cs
+        self.cs = cs
+        self.pieces = cs.gather(chunk_list)
+        anchored, self.groups = cs.floating(self.pieces)
+        self.anchored = [self.pieces[i] for i in anchored if self.pieces[i][0] in ("box", "ramp", "mountain")]
+        self.ramp_line = {}
+        self.blockers = []       # rectangles a support must stay clear of: hooks, vents, water, moving columns
+        for ch in chunk_list:
+            for rp in ch.get("ramps", []):
+                self.ramp_line[cs._rect_of_ramp(rp)] = rp
+            for h in ch.get("hooks", []):
+                x, y, rad, chain = h["at"][0], h["at"][1], h.get("r", 0.4), h.get("chain", 1.5)
+                self.blockers.append((x - rad - 0.3, y - rad - chain - 0.3, x + rad + 0.3, y + 3.0))
+            for v in ch.get("vents", []):
+                self.blockers.append((v["at"][0] - v["w"] * 0.5, v["at"][1], v["at"][0] + v["w"] * 0.5, v["at"][1] + v["h"]))
+            for w in ch.get("waters", []):
+                self.blockers.append((w["at"][0], w["at"][1] - w["depth"], w["at"][0] + w["w"], w["at"][1] + 0.2))
+            for m in ch.get("movers", []):
+                b = m["box"]
+                self.blockers.append((b[0] - 0.1, b[1], b[2] + 0.1, b[3] + m["rise"] + 0.1))
+
+    # ---- where the rock is
+    def _top_at(self, piece, x):
+        kind, rect, _m = piece
+        if kind == "ramp":
+            rp = self.ramp_line[rect]
+            t = (x - rp[0]) / (rp[2] - rp[0]) if rp[2] != rp[0] else 1.0
+            return rp[1] + (rp[3] - rp[1]) * min(max(t, 0.0), 1.0)
+        return rect[3]
+
+    def floor(self, x, y):
+        """The highest top of the main rock at x, at or below y (None: none)."""
+        best = None
+        for p in self.anchored:
+            rect = p[1]
+            if rect[0] - 1e-6 <= x <= rect[2] + 1e-6 and rect[1] <= y + 0.05:
+                top = self._top_at(p, x)
+                if top <= y + 0.05 and (best is None or top > best):
+                    best = top
+        return best
+
+    def floor_under(self, a, b, y):
+        """The lowest of the floors under a, the middle and b: a support standing there reaches rock everywhere."""
+        tops = [self.floor(x, y) for x in (a, (a + b) * 0.5, b)]
+        return None if any(t is None for t in tops) else min(tops)
+
+    def ceiling(self, x, y):
+        best = None
+        for _k, rect, _m in self.anchored:
+            if rect[0] <= x <= rect[2] and rect[1] >= y - 0.05 and (best is None or rect[1] < best):
+                best = rect[1]
+        return best
+
+    def wall(self, edge, side, y_lo, y_hi, reach):
+        """The face of the main rock beside `edge` (side -1: to the left, +1: to the right)
+        that covers every height from y_lo to y_hi, within `reach` metres; None if there is none."""
+        faces = []
+        for y in (y_lo, (y_lo + y_hi) * 0.5, y_hi):
+            best = None
+            for _k, rect, _m in self.anchored:
+                if not rect[1] <= y <= rect[3]:
+                    continue
+                face = rect[2] if side < 0 else rect[0]
+                gap = (edge - face) * -side
+                if -0.05 <= gap <= reach and (best is None or gap < best[0]):
+                    best = (gap, face)
+            if best is None:
+                return None
+            faces.append(best)
+        return max(faces)[1]
+
+    def clear(self, rect, own):
+        """True when a support filling `rect` hides no hook, vent, water or moving column,
+        and crosses no other free-standing rock."""
+        cs = self.cs
+        if any(cs.touch(rect, b, 0.0) for b in self.blockers):
+            return False
+        for g in self.groups:
+            if g is own:
+                continue
+            for i in g:
+                if cs.touch(rect, self.pieces[i][1], -0.02):
+                    return False
+        return True
+
+    # ---- the supports
+    def all(self):
+        out = []
+        for g in self.groups:
+            out.append(self.design(g))
+        return out
+
+    def design(self, g):
+        cs = self.cs
+        solid = [self.pieces[i] for i in g if self.pieces[i][0] in ("box", "ramp")]
+        rects = [p[1] for p in solid]
+        box = cs.bbox(rects)
+        area = {}
+        for kind, rect, m in solid:
+            a = (rect[2] - rect[0]) * (rect[3] - rect[1]) * (0.5 if kind == "ramp" else 1.0)
+            area[m] = area.get(m, 0.0) + a
+        material = max(sorted(area), key=lambda m: area[m])
+        style = SUPPORT_STYLE.get(material, "rock")
+        x0, y0, x1, y1 = box
+        w, h = x1 - x0, y1 - y0
+        yb = y0                                   # the underside of the lowest piece
+        seat = [rc for rc in rects if rc[1] <= yb + 0.05]
+        sx0, sx1 = min(rc[0] for rc in seat), max(rc[2] for rc in seat)
+        floor = self.floor_under(sx0 + 0.15, sx1 - 0.15, yb) if sx1 - sx0 > 0.3 else self.floor((sx0 + sx1) * 0.5, yb)
+        gap_f = None if floor is None else yb - floor
+        if style == "timber":
+            order = ["bracket", "strut", "plate"]
+            if gap_f is not None and gap_f <= 1.2:
+                order = ["strut", "bracket", "plate"]
+        elif style == "root":
+            order = ["roots", "tangle"]
+        elif style == "stone":
+            order = ["stem", "boss"]
+        else:
+            tall = h > 1.5 * w
+            order = ["pillar", "corbel", "boss"] if tall or (gap_f is not None and gap_f <= 1.5) else ["corbel", "pillar", "boss"]
+        for kind in order:
+            made = getattr(self, "_" + kind)(g, box, seat, (sx0, sx1), floor)
+            if made is not None:
+                return {"kind": kind, "style": "iron" if kind == "plate" else style,
+                        "holds": _flat([(x0, y0), (x1, y1)]), "parts": made}
+        raise SystemExit(f"no support fits the free-standing {material} at x {x0:.1f}, y {y0:.1f} m")
+
+    def _solid_rects(self, g):
+        return [self.pieces[i][1] for i in g if self.pieces[i][0] in ("box", "ramp")]
+
+    # rock and glass: a stem that narrows, then flares onto the floor
+    def _pillar(self, g, box, seat, span, floor, straight=False):
+        x0, y0, x1, y1 = box
+        sx0, sx1 = span
+        if floor is None or y0 - floor > 7.5:
+            return None
+        stands = []                    # (middle, width of rock it holds, underside there)
+        if x1 - x0 > 4.0 and len(seat) < len(self._solid_rects(g)):
+            # A wide block of many pieces: a stem every few metres under its own underside.
+            n = max(2, round((x1 - x0) / 5.0))
+            for k in range(n):
+                cx = x0 + (x1 - x0) * (k + 0.5) / n
+                over = [rc for rc in self._solid_rects(g) if rc[0] <= cx <= rc[2]]
+                if over:
+                    stands.append((cx, min((x1 - x0) / n, 2.6), min(rc[1] for rc in over)))
+        else:
+            n = max(1, round((sx1 - sx0) / 6.0))
+            for k in range(n):
+                a = sx0 + (sx1 - sx0) * k / n
+                b = sx0 + (sx1 - sx0) * (k + 1) / n
+                cx = (a + b) * 0.5
+                stands.append((cx, b - a, min((rc[1] for rc in seat if rc[0] <= cx <= rc[2]), default=y0)))
+        parts = []
+        for cx, seat_w, under in stands:
+            tw = min(max(seat_w * (0.42 if straight else 0.55), 0.3), 1.8)
+            bottom = self.floor_under(cx - tw * 0.6, cx + tw * 0.6, under)
+            if bottom is None or under - bottom > 7.5:
+                return None
+            hgt = under - bottom
+            if not self.clear((cx - tw * 0.6, bottom + 0.05, cx + tw * 0.6, under - 0.05), g):
+                return None
+            top = under + min(0.12, (box[3] - under) * 0.5)
+            foot = bottom - 0.25
+            if straight:
+                cap = min(seat_w * 0.8, tw + 0.5)
+                parts.append({"poly": _flat([(cx - tw / 2, foot), (cx + tw / 2, foot), (cx + tw / 2, top), (cx - tw / 2, top)])})
+                if hgt > 0.6:
+                    parts.append({"poly": _flat([(cx - cap / 2, under - 0.16), (cx + cap / 2, under - 0.16), (cx + cap / 2, top),
+                                                 (cx - cap / 2, top)]), "shade": 0.12})
+                    parts.append({"poly": _flat([(cx - cap / 2, foot), (cx + cap / 2, foot), (cx + cap / 2, bottom + 0.14),
+                                                 (cx - cap / 2, bottom + 0.14)]), "shade": -0.1})
+                continue
+            if hgt < 0.6:
+                parts.append({"poly": _flat([(cx - tw / 2, foot), (cx + tw / 2, foot), (cx + tw / 2, top), (cx - tw / 2, top)])})
+                continue
+            j = [(_noise(cx, under, i) - 0.5) for i in range(4)]
+            waist = tw * (0.7 + 0.08 * j[0])
+            base = tw * (1.2 + 0.1 * j[1])
+            mid = under - hgt * (0.55 + 0.1 * j[2])
+            lean = 0.08 * j[3] * tw
+            parts.append({"poly": _flat([
+                (cx - tw / 2, top), (cx - tw / 2 - 0.02, under - 0.18), (cx - waist / 2 + lean, mid), (cx - base / 2, bottom + 0.15),
+                (cx - base / 2 - 0.08, foot), (cx + base / 2 + 0.08, foot), (cx + base / 2, bottom + 0.15),
+                (cx + waist / 2 + lean, mid), (cx + tw / 2 + 0.02, under - 0.18), (cx + tw / 2, top)])})
+            # the shaded side, so it reads as a round stem and not a cut-out
+            parts.append({"poly": _flat([(cx + tw * 0.18, under - 0.18), (cx + waist * 0.2 + lean, mid), (cx + base * 0.22, bottom + 0.15),
+                                         (cx + base / 2, bottom + 0.15), (cx + waist / 2 + lean, mid), (cx + tw / 2 + 0.02, under - 0.18)]),
+                          "shade": -0.22})
+        return parts
+
+    # rock and glass: a wedge growing out of the wall beside it
+    def _corbel(self, g, box, seat, span, floor):
+        x0, y0, x1, y1 = box
+        yb = y0
+        best = None
+        for side, edge in ((-1, span[0]), (1, span[1])):
+            for depth in (2.0, 1.4, 0.9):
+                if floor is not None and yb - floor < depth + 0.2:
+                    continue
+                face = self.wall(edge, side, yb - depth, yb, 2.0)
+                if face is None:
+                    continue
+                gap = (edge - face) * -side
+                reach = min((span[1] - span[0]) * 0.55, 1.4)
+                inner = edge - side * reach
+                lo, hi = sorted((face, inner))
+                if not self.clear((lo, yb - depth, hi, yb - 0.05), g):
+                    continue
+                if best is None or gap < best[0]:
+                    best = (gap, side, edge, face, depth, inner)
+                break
+        if best is None:
+            return None
+        gap, side, edge, face, depth, inner = best
+        into = face + side * 0.3            # into the wall rock, which hides the joint
+        top = yb + 0.08
+        j = _noise(edge, yb, 7) - 0.5
+        body = [(into, top), (inner, top), (inner + side * 0.15, yb - 0.25),
+                (edge - side * 0.1, yb - 0.45 - 0.1 * j), (face - side * 0.1 * gap, yb - depth * (0.7 + 0.1 * j)), (into, yb - depth)]
+        under = [(edge - side * 0.1, yb - 0.45 - 0.1 * j), (face - side * 0.1 * gap, yb - depth * (0.7 + 0.1 * j)), (into, yb - depth),
+                 (into, yb - depth * 0.6), (face, yb - depth * 0.5)]
+        return [{"poly": _flat(body)}, {"poly": _flat(under), "shade": -0.2}]
+
+    # rock: a boss of the back wall that the ledge grows out of, fading into the wall
+    def _boss(self, g, box, seat, span, floor):
+        x0, y0, x1, y1 = box
+        w = span[1] - span[0]
+        cx = (span[0] + span[1]) * 0.5
+        drop = min(1.0 + 0.4 * w, 2.4)
+        if floor is not None:
+            drop = min(drop, max(y0 - floor - 0.1, 0.3))
+        top = y0 + min(0.15, (y1 - y0) * 0.5)
+        return [{"poly": _flat([(span[0] - 0.25, top), (span[1] + 0.25, top), (span[1] - 0.1 * w, y0 - drop * 0.55),
+                                (cx + 0.1, y0 - drop), (cx - 0.15, y0 - drop * 0.92), (span[0] + 0.12 * w, y0 - drop * 0.5)]),
+                 "fade": [r(y0), r(y0 - drop)]}]
+
+    # colonnade slabs: a straight stone stem with a cap and a foot
+    def _stem(self, g, box, seat, span, floor):
+        return self._pillar(g, box, seat, span, floor, straight=True)
+
+    # ash shelves: a timber beam and a knee brace, bolted into the rock beside
+    def _bracket(self, g, box, seat, span, floor):
+        x0, y0, x1, y1 = box
+        yb = y0
+        best = None
+        for side, edge in ((-1, span[0]), (1, span[1])):
+            for knee in (1.2, 0.8):
+                if floor is not None and yb - floor < knee + 0.15:
+                    continue
+                face = self.wall(edge, side, yb - knee - 0.15, yb, 2.5)
+                if face is None:
+                    continue
+                gap = (edge - face) * -side
+                far = edge - side * (span[1] - span[0] - 0.12)
+                lo, hi = sorted((face, far))
+                if not self.clear((lo, yb - knee - 0.1, hi, yb - 0.05), g):
+                    continue
+                if best is None or gap < best[0]:
+                    best = (gap, side, edge, face, knee, far)
+                break
+        if best is None:
+            return None
+        gap, side, edge, face, knee, far = best
+        mid = edge - side * (span[1] - span[0]) * 0.55
+        beam_y = yb - 0.07
+        foot = face - side * 0.12
+        return [
+            {"line": _flat([(face + side * 0.15, beam_y), (far, beam_y)]), "w": 0.15},
+            {"line": _flat([(foot, yb - knee), (mid, beam_y - 0.05)]), "w": 0.11},
+            {"line": _flat([(foot, yb - knee - 0.12), (foot, yb + 0.02)]), "w": 0.13, "shade": -0.15},
+            {"bolt": _flat([(foot, beam_y)])},
+            {"bolt": _flat([(foot, yb - knee + 0.02)])},
+            {"bolt": _flat([(mid, beam_y)])},
+        ]
+
+    # ash shelves: timber posts down to the floor, a cap beam and a brace
+    def _strut(self, g, box, seat, span, floor):
+        x0, y0, x1, y1 = box
+        yb = y0
+        sx0, sx1 = span
+        w = sx1 - sx0
+        posts = [sx0 + 0.22, sx1 - 0.22] if w >= 1.0 else [(sx0 + sx1) * 0.5]
+        bottoms = []
+        for px in posts:
+            bottom = self.floor_under(px - 0.08, px + 0.08, yb)
+            if bottom is None or yb - bottom > 6.0:
+                return None
+            bottoms.append(bottom)
+        if not self.clear((sx0, min(bottoms) + 0.05, sx1, yb - 0.05), g):
+            return None
+        parts = [{"line": _flat([(sx0 + 0.06, yb - 0.07), (sx1 - 0.06, yb - 0.07)]), "w": 0.13}]
+        for px, bottom in zip(posts, bottoms):
+            parts.append({"line": _flat([(px, bottom - 0.2), (px, yb - 0.02)]), "w": 0.14})
+            parts.append({"bolt": _flat([(px, yb - 0.08)])})
+        if len(posts) == 2 and yb - max(bottoms) > 0.9:
+            lo = max(bottoms) + 0.25
+            parts.append({"line": _flat([(posts[0], lo), (posts[1], yb - 0.25)]), "w": 0.08, "shade": -0.12})
+            parts.append({"bolt": _flat([(posts[0], lo)])})
+        return parts
+
+    # ash shelves far from any rock: an iron bracket bolted into the back wall
+    def _plate(self, g, box, seat, span, floor):
+        x0, y0, x1, y1 = box
+        yb = y0
+        cx = (span[0] + span[1]) * 0.5
+        drop = 0.9 if floor is None else min(0.9, max(yb - floor - 0.1, 0.3))
+        return [
+            {"line": _flat([(cx, yb - drop), (cx, yb - 0.02)]), "w": 0.12},
+            {"line": _flat([(cx, yb - drop + 0.1), (span[0] + 0.15, yb - 0.06)]), "w": 0.07},
+            {"line": _flat([(cx, yb - drop + 0.1), (span[1] - 0.15, yb - 0.06)]), "w": 0.07},
+            {"bolt": _flat([(cx, yb - drop + 0.12)])},
+            {"bolt": _flat([(cx, yb - 0.25)])},
+        ]
+
+    # moss: a tangle of roots down to the floor, or into the rock beside
+    def _roots(self, g, box, seat, span, floor):
+        x0, y0, x1, y1 = box
+        yb = y0
+        sx0, sx1 = span
+        w = sx1 - sx0
+        n = 3 if w < 1.2 else 4 if w < 2.5 else 5
+        starts = [sx0 + w * (k + 0.5) / n for k in range(n)]
+        ends = []
+        for k, sx in enumerate(starts):
+            ex = sx + (_noise(sx, yb, k) - 0.5) * 0.8
+            bottom = self.floor(ex, yb)
+            if bottom is None or yb - bottom > 8.0:
+                return None
+            ends.append((ex, bottom - 0.15))
+        lo = min(e[1] for e in ends)
+        if not self.clear((min(starts + [e[0] for e in ends]) - 0.1, lo + 0.2, max(starts + [e[0] for e in ends]) + 0.1, yb - 0.05), g):
+            return None
+        parts = []
+        for k, (sx, (ex, ey)) in enumerate(zip(starts, ends)):
+            pts = []
+            steps = 7
+            for i in range(steps + 1):
+                t = i / steps
+                wob = (_noise(sx, yb, 10 + k * 8 + i) - 0.5) * 0.22 * (1.0 - abs(2 * t - 1))
+                pts.append((sx + (ex - sx) * t + wob, yb + 0.05 + (ey - yb - 0.05) * t))
+            parts.append({"line": _flat(pts), "w": r(0.07 + 0.05 * _noise(sx, yb, 99 + k))})
+        # a few thin roots that cross between them: a tangle, not a ladder
+        for k in range(len(starts) - 1):
+            t0 = 0.25 + 0.4 * _noise(starts[k], yb, 50 + k)
+            t1 = 0.25 + 0.4 * _noise(starts[k], yb, 60 + k)
+            a = (starts[k] + (ends[k][0] - starts[k]) * t0, yb + (ends[k][1] - yb) * t0)
+            b = (starts[k + 1] + (ends[k + 1][0] - starts[k + 1]) * t1, yb + (ends[k + 1][1] - yb) * t1)
+            m = ((a[0] + b[0]) * 0.5, (a[1] + b[1]) * 0.5 - 0.12)
+            parts.append({"line": _flat([a, m, b]), "w": 0.04, "shade": -0.15})
+        return parts
+
+    # moss far from any rock: roots that spread into the back wall and fade
+    def _tangle(self, g, box, seat, span, floor):
+        x0, y0, x1, y1 = box
+        sx0, sx1 = span
+        w = sx1 - sx0
+        parts = []
+        for k in range(5):
+            sx = sx0 + w * (k + 0.5) / 5
+            ang = -0.9 + 1.8 * k / 4
+            ln = 0.8 + 0.6 * _noise(sx, y0, k)
+            pts = [(sx, y0 + 0.05), (sx + ang * ln * 0.3, y0 - ln * 0.5), (sx + ang * ln * 0.7, y0 - ln)]
+            parts.append({"line": _flat(pts), "w": 0.06, "fade": [r(y0), r(y0 - ln)]})
+        return parts
+
+
+def add_supports(chunks: dict) -> int:
+    """Adds a "supports" list to every chunk (dict: index -> chunk); returns how many were made."""
+    order = [chunks[c] for c in sorted(chunks)]
+    made = _Supports(order).all()
+    for ch in order:
+        ch["supports"] = []
+    for s in made:
+        mid = (s["holds"][1] + s["holds"][3]) * 0.5
+        c = min(max(int(mid // CHUNK), 0), len(order) - 1)
+        order[c]["supports"].append(s)
+    return len(made)
 
 
 def render(world: World, top: float) -> dict:

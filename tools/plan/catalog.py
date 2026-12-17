@@ -15,7 +15,6 @@ ITEMS = [
     ("ledge_hop", "move", "ledge", 1, "Shelf jumping", "Rock is never climbed: a shelf is reached by jumping, so it must be lower than the jump."),
     ("run_gap", "move", "jump", 1, "Running jump", "Space at speed: the learnable, repeatable arc the whole game is built on."),
     ("aim_pick", "move", "tool", 1, "Mouse-aimed pickaxe", "Hands and pickaxe always point at the cursor; left click swings."),
-    ("mining", "optional", "tool", 1, "Mining", "Strike a vein to fill the bucket. Quick, satisfying, never required."),
     ("short_hop", "move", "jump", 1, "Short hop", "Tap Space for a low hop, hold for full height."),
     ("safe_fall", "concept", "fall", 1, "Falling is not dying", "A fall costs height and time, nothing else. Catch ledges keep early mistakes to seconds."),
     # B02 Cinder Terraces
@@ -119,7 +118,7 @@ FULL_CHAIN_KINDS = {"mechanic", "hook", "physics"}
 FAMILIES = {
     "jump": "Jumps and footwork",
     "ledge": "Ledges and shelves",
-    "tool": "Pickaxe and mining",
+    "tool": "The pickaxe",
     "fall": "Falling well",
     "crumble": "Things that give way",
     "gust": "Winds that push",

@@ -68,7 +68,7 @@ func test_recorded_run_climbs_the_whole_biome() -> void:
 	assert_true(sim.x >= f[0] and sim.x <= f[2] and sim.y >= f[1] and sim.y <= f[3], "the run ends in the finish area at the top")
 	for a: Array in r["areas"]:
 		assert_true(r["seen"].has(a[0]), "the run passes through obstacle %s" % a[0])
-	assert_gt(sim.bucket, 0, "the run mines the warm veins")
+	assert_eq(map.sim_world.vein_count(), 0, "no ore veins in the climb (Ruben: they were useless)")
 
 
 func test_route_fingerprint() -> void:

@@ -10,7 +10,7 @@ extends Node2D
 
 var _look: Look
 var _rects := {}                       # box index -> Rect2 in pixels (y down, origin-relative)
-var _ramp_feet: Array[Vector3] = []    # x0, x1, y of each nearby ramp's flat base
+var _ramp_feet: Array[Vector4] = []    # every ramp's slope, a and b (x, y): a box top it covers gets no band
 var _origin := 0.0                     # metres: the floating origin this was built at
 var _holders := {}                     # box index -> Node2D, so a ledge can shake and vanish
 var _mask_holders := {}                # box index -> its twin in the shading mask
@@ -107,6 +107,7 @@ var _base_look: Look
 var _blend: LookBlend
 var _boxes := PackedInt32Array()
 var _ramp_polys: Array[PackedVector2Array] = []
+var _ramp_kinds: Array[String] = []    # each drawn ramp's material name ("" when plain rock)
 var _phase := 0
 var _next := 0
 
@@ -134,10 +135,11 @@ func begin(world: SimWorld, look: Look, box_list := PackedInt32Array(), ramp_lis
 		var base_y := maxf(a.y, b.y)
 		var corner := Vector2(b.x, base_y) if b.y < a.y else Vector2(a.x, base_y)
 		_ramp_polys.append(PackedVector2Array([a, b, corner]))
+		_ramp_kinds.append(SimWorld.material_name(world.ramp_mat[i]) if world.ramp_mat[i] > 0 else "")
 	for i in world.ramp_count():
 		var a := Vector2(Units.m(world.ramps[i * 4]), -Units.m(world.ramps[i * 4 + 1] - origin))
 		var b := Vector2(Units.m(world.ramps[i * 4 + 2]), -Units.m(world.ramps[i * 4 + 3] - origin))
-		_ramp_feet.append(Vector3(a.x, b.x, maxf(a.y, b.y)))
+		_ramp_feet.append(Vector4(a.x, a.y, b.x, b.y))
 	_phase = 0
 	_next = 0
 
@@ -229,10 +231,17 @@ func build_some(budget_usec: int) -> bool:
 			_edges(i)
 			_holder = null
 		else:
-			for ramp in _ramp_polys:
+			for k in _ramp_polys.size():
+				var ramp := _ramp_polys[k]
 				if _blend != null:
 					_look = _blend.at(_origin - Units.to_m((ramp[0].y + ramp[1].y) * 0.5))
-				_rim_slope(ramp[0], ramp[1])
+				match _ramp_kinds[k]:
+					"wet_rock":
+						_wet_slope(ramp[0], ramp[1])
+					"moss":
+						_moss_slope(ramp[0], ramp[1], k)
+					_:
+						_rim_slope(ramp[0], ramp[1])
 			_look = _base_look
 			_phase = 4
 	return true
@@ -446,8 +455,9 @@ func _edges(index: int) -> void:
 		if x_to > x_from and other.end.y >= rect.position.y - eps and other.position.y < rect.position.y - eps:
 			top.append(Vector2(x_from, x_to))
 	for foot in _ramp_feet:
-		if absf(foot.z - rect.position.y) <= eps:
-			top.append(Vector2(minf(foot.x, foot.y), maxf(foot.x, foot.y)))
+		var covered := _under_ramp(foot, rect.position.x, rect.end.x, rect.position.y)
+		if covered.y > covered.x:
+			top.append(covered)
 	var kind := SimWorld.material_name(_world.box_mat[index])
 	var glass := kind == "obsidian"
 	for span in _open(rect.position.x, rect.end.x, top):
@@ -481,6 +491,31 @@ func _edges(index: int) -> void:
 					_moss_side(face_x, side, span.x, span.y, minf(rect.size.x * 0.5, 16.0), index)
 				else:
 					_wet_side(face_x, side, span.x, span.y, minf(rect.size.x * 0.5, 12.0))
+
+
+## The part of a box top [x0, x1] at height y (pixels, y down) that a ramp
+## (a.x, a.y, b.x, b.y) lies on or over, as (from, to); empty (to <= from)
+## when it covers none. A slope can rest on its base box or on a step part
+## way up: wherever the slope is at or above the top, the top is inside the
+## ramp and must not show a band of its own.
+static func _under_ramp(ramp: Vector4, x0: float, x1: float, y: float) -> Vector2:
+	var eps := 0.5
+	var ax := ramp.x
+	var ay := ramp.y
+	var bx := ramp.z
+	var by := ramp.w
+	var from := maxf(x0, ax)
+	var to := minf(x1, bx)
+	if to <= from or y > maxf(ay, by) + eps or y < minf(ay, by) - eps:
+		return Vector2.ZERO
+	if absf(by - ay) > 0.01:
+		# Where along the slope it passes the top's height.
+		var cross := ax + (bx - ax) * clampf((y + eps - ay) / (by - ay), 0.0, 1.0)
+		if by > ay:
+			to = minf(to, cross)      # slope falls to the right: covered left of the crossing
+		else:
+			from = maxf(from, cross)  # slope rises to the right: covered right of it
+	return Vector2(from, to)
 
 
 ## The parts of [from, to] not covered by any of `covers`.
@@ -603,6 +638,45 @@ func _rim(x0: float, x1: float, y: float, depth: float) -> void:
 	var clear := Color(_look.rim, 0.0)
 	strip.vertex_colors = PackedColorArray([_look.rim, _look.rim, clear, clear])
 	_put(strip)
+
+
+## A wet slope: the cold film along the slope and a bright shine on its
+## edge, the same as a wet top but following the slope. Inside the rock.
+func _wet_slope(from: Vector2, to: Vector2) -> void:
+	var film := Polygon2D.new()
+	var deep := Vector2(0.0, 22.0)
+	film.polygon = PackedVector2Array([from, to, to + deep, from + deep])
+	film.vertex_colors = PackedColorArray([Color(WET_FILM, 0.45), Color(WET_FILM, 0.45), Color(WET_FILM, 0.0), Color(WET_FILM, 0.0)])
+	add_child(film)
+	var down := Vector2(0.0, 8.0)
+	var strip := Polygon2D.new()
+	strip.polygon = PackedVector2Array([from, to, to + down, from + down])
+	strip.vertex_colors = PackedColorArray([Color(WET_SHINE, 0.75), Color(WET_SHINE, 0.75), Color(WET_SHINE, 0.0), Color(WET_SHINE, 0.0)])
+	add_child(strip)
+
+
+## A mossy slope: the same green cushion as a mossy top, laid along the slope,
+## its lower edge soft and uneven. Fixed seed, inside the rock.
+func _moss_slope(from: Vector2, to: Vector2, index: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 8807 + index * 211 + int(from.x)
+	var depth := 18.0
+	var run := to - from
+	var pts := PackedVector2Array([from, to])
+	var t := 1.0
+	while t > 0.0:
+		pts.append(from + run * t + Vector2(0.0, depth * rng.randf_range(0.55, 1.0)))
+		t -= rng.randf_range(10.0, 22.0) / maxf(run.length(), 1.0)
+	pts.append(from + Vector2(0.0, depth * 0.7))
+	var body := Polygon2D.new()
+	body.polygon = pts
+	body.color = MOSS_MID
+	add_child(body)
+	var lit := Polygon2D.new()
+	var half := Vector2(0.0, depth * 0.45)
+	lit.polygon = PackedVector2Array([from, to, to + half, from + half])
+	lit.vertex_colors = PackedColorArray([MOSS_LIT, MOSS_LIT, Color(MOSS_LIT, 0.0), Color(MOSS_LIT, 0.0)])
+	add_child(lit)
 
 
 func _rim_slope(from: Vector2, to: Vector2) -> void:

@@ -145,5 +145,23 @@ func jump_cut_speed() -> float:
 @export var hook_regrab_time: float = 0.2     ## after letting go, another hook can be caught this soon; the same one only after landing
 
 
+@export_group("Bounce caps")
+## Glow Forest (biome 5): a fungal cap never lets you stand on it. Touch its top
+## and it throws you up a fixed height: the same every time, higher with Space
+## held as you touch it (the material's "bounce" scales both).
+@export var cap_bounce_low: float = 1.4       ## metres a cap throws you without Space
+@export var cap_bounce_high: float = 4.0      ## ... and with Space held
+## Momentum stacking: a bounce taken while pushing the way you are already
+## going adds speed; chained bounces build it up to a cap. Nothing else adds speed.
+@export var stack_min: float = 6.0            ## you must already be going about running speed (m/s) for a bounce to add speed
+@export var stack_gain: float = 2.0           ## m/s each such bounce adds
+@export var stack_max: float = 11.0           ## the most speed bounces build up to
+
+@export_group("Swaying rings")
+## A ring that sways on its own (Hook Wave 3): letting go, its own sideways
+## speed is added to the fling, this share of it, never turning the fling back.
+@export var sway_carry: float = 1.0
+
+
 func wall_kick_speed_up() -> float:
 	return sqrt(2.0 * rise_gravity() * wall_kick_height)

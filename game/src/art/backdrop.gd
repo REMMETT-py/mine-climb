@@ -252,8 +252,12 @@ func _pillars(parent: Node, scroll: float, rng: RandomNumberGenerator, color: Co
 
 
 ## The Basalt Colonnades: ranks of hexagonal columns standing shoulder to
-## shoulder, each with a lit middle face and a dark side face, cross joints,
-## and here and there a broken top. `fill`: share of the width that is columns.
+## shoulder, each with a lit middle face and a dark side face and cross joints.
+## Every column runs the whole height of the tile, so it carries on above and
+## below the screen: nothing in the far hall ever hangs in the air. Where a
+## column once cracked, the joint is wider and its lower lip catches the
+## light, but the stone still meets stone. `fill`: share of the width that is
+## columns.
 func _colonnade(parent: Node, scroll: float, rng: RandomNumberGenerator, color: Color, widths: Vector2, fill: float) -> void:
 	var span := _span(scroll)
 	var x := span.x
@@ -269,22 +273,22 @@ func _colonnade(parent: Node, scroll: float, rng: RandomNumberGenerator, color: 
 			var w := rng.randf_range(widths.x, widths.y)
 			var tone := rng.randf_range(-0.015, 0.015)
 			var body := Color(color.r + tone, color.g + tone, color.b + tone)
-			# Each column is broken once per tile: a gap, then it carries on (stepped tops).
-			var gap_at := fposmod(base_break + g * rng.randf_range(40.0, 140.0), TILE)
-			var gap := rng.randf_range(120.0, 420.0)
-			for part in [[gap_at + gap, gap_at + TILE]]:
-				var y0: float = part[0]
-				var y1: float = part[1]
-				_poly(parent, PackedVector2Array([Vector2(x, y0), Vector2(x + w, y0), Vector2(x + w, y1), Vector2(x, y1)]), body)
-				var face := PackedVector2Array([Vector2(x + w * 0.25, y0 + 6.0), Vector2(x + w * 0.72, y0 + 6.0), Vector2(x + w * 0.72, y1), Vector2(x + w * 0.25, y1)])
-				_poly(parent, face, Color(lit, 0.16))
-				_poly(parent, PackedVector2Array([Vector2(x + w * 0.72, y0 + 6.0), Vector2(x + w, y0 + 6.0), Vector2(x + w, y1), Vector2(x + w * 0.72, y1)]), Color(dark, 0.4))
-				# The broken top: a flat hexagon face seen a little from above.
-				_poly(parent, PackedVector2Array([Vector2(x, y0 + 4.0), Vector2(x + w * 0.2, y0 - 7.0), Vector2(x + w * 0.8, y0 - 7.0), Vector2(x + w, y0 + 4.0), Vector2(x + w * 0.8, y0 + 12.0), Vector2(x + w * 0.2, y0 + 12.0)]), Color(lit, 0.55))
-				var jy := y0 + rng.randf_range(80.0, 200.0)
-				while jy < y1 - 40.0:
+			var crack_at := fposmod(base_break + g * rng.randf_range(40.0, 140.0), TILE)
+			var y0 := 0.0
+			var y1 := TILE
+			_poly(parent, PackedVector2Array([Vector2(x, y0), Vector2(x + w, y0), Vector2(x + w, y1), Vector2(x, y1)]), body)
+			var face := PackedVector2Array([Vector2(x + w * 0.25, y0), Vector2(x + w * 0.72, y0), Vector2(x + w * 0.72, y1), Vector2(x + w * 0.25, y1)])
+			_poly(parent, face, Color(lit, 0.16))
+			_poly(parent, PackedVector2Array([Vector2(x + w * 0.72, y0), Vector2(x + w, y0), Vector2(x + w, y1), Vector2(x + w * 0.72, y1)]), Color(dark, 0.4))
+			# The old crack: a dark seam that leans across, its lower lip lit.
+			var lean := rng.randf_range(-8.0, 8.0)
+			_poly(parent, PackedVector2Array([Vector2(x, crack_at - lean), Vector2(x + w, crack_at + lean), Vector2(x + w, crack_at + lean + 6.0), Vector2(x, crack_at - lean + 6.0)]), Color(dark, 0.6))
+			_poly(parent, PackedVector2Array([Vector2(x + w * 0.25, crack_at - lean * 0.5 + 6.0), Vector2(x + w * 0.72, crack_at + lean * 0.44 + 6.0), Vector2(x + w * 0.72, crack_at + lean * 0.44 + 9.0), Vector2(x + w * 0.25, crack_at - lean * 0.5 + 9.0)]), Color(lit, 0.22))
+			var jy := fposmod(crack_at + rng.randf_range(80.0, 200.0), TILE)
+			for _k in int(TILE / 190.0):
+				if absf(jy - crack_at) > 40.0 and jy > 4.0 and jy < TILE - 8.0:
 					_poly(parent, PackedVector2Array([Vector2(x, jy), Vector2(x + w, jy + rng.randf_range(-5.0, 5.0)), Vector2(x + w, jy + 4.0), Vector2(x, jy + 4.0)]), Color(dark, 0.5))
-					jy += rng.randf_range(120.0, 260.0)
+				jy = fposmod(jy + rng.randf_range(120.0, 260.0), TILE)
 			x += w + rng.randf_range(1.0, 5.0)
 		x += rng.randf_range(widths.y * 0.5, widths.y * 2.5)
 

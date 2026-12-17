@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Surface materials. grip scales running acceleration, slip scales stopping (low = slippery), speed scales top running speed. soft absorbs any fall and never ricochets; hard ricochets on fast falls (D-034). scrape: the pickaxe can drag along it to slow a fall. crumble: seconds after first touch before it falls away; regrow: seconds before it returns. tint: how the renderer colours it (visual only). hits: pickaxe strikes that break it away for good (0 = cannot be broken). kick: a wall of it can be kicked off in the air (moss, D-058).",
+  "note": "Surface materials. grip scales running acceleration, slip scales stopping (low = slippery), speed scales top running speed. soft absorbs any fall and never ricochets; hard ricochets on fast falls (D-034). scrape: the pickaxe can drag along it to slow a fall. crumble: seconds after first touch before it falls away; regrow: seconds before it returns. tint: how the renderer colours it (visual only). hits: pickaxe strikes that break it away for good (0 = cannot be broken). kick: a wall of it can be kicked off in the air (moss, D-058). bounce: a cap you cannot stand on; touching its top throws you up (Feel.cap_bounce_low/high) times this (Glow Forest).",
   "order": [
     "basalt",
     "ash",
@@ -12,7 +12,11 @@
     "rubble",
     "obsidian",
     "column",
-    "column_tilt"
+    "column_tilt",
+    "cap",
+    "cap_great",
+    "stalk",
+    "jelly"
   ],
   "materials": {
     "basalt": {
@@ -157,6 +161,60 @@
       "tint": "#00000000",
       "hits": 0,
       "kick": false
+    },
+    "cap": {
+      "grip": 1.0,
+      "slip": 1.0,
+      "speed": 1.0,
+      "soft": true,
+      "hard": false,
+      "scrape": false,
+      "crumble": 0.0,
+      "regrow": 0.0,
+      "hits": 0,
+      "kick": false,
+      "tint": "#3FD8C066",
+      "bounce": 1.0
+    },
+    "cap_great": {
+      "grip": 1.0,
+      "slip": 1.0,
+      "speed": 1.0,
+      "soft": true,
+      "hard": false,
+      "scrape": false,
+      "crumble": 0.0,
+      "regrow": 0.0,
+      "hits": 0,
+      "kick": false,
+      "tint": "#5FE8D066",
+      "bounce": 1.3
+    },
+    "stalk": {
+      "grip": 1.1,
+      "slip": 1.3,
+      "speed": 0.95,
+      "soft": true,
+      "hard": false,
+      "scrape": true,
+      "crumble": 0.0,
+      "regrow": 0.0,
+      "hits": 0,
+      "kick": true,
+      "tint": "#B8D8C455"
+    },
+    "jelly": {
+      "grip": 1.1,
+      "slip": 1.2,
+      "speed": 1.0,
+      "soft": true,
+      "hard": false,
+      "scrape": false,
+      "crumble": 0.0,
+      "regrow": 0.0,
+      "hits": 0,
+      "kick": false,
+      "tint": "#80F0FF44"
     }
   }
 }

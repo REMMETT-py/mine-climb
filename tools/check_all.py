@@ -13,8 +13,10 @@ CHECKS = [
     ["build_plan.py", "--check"],   # generated data and docs are up to date
     ["build_test_shaft.py", "--check"],  # the 5,000 m streaming test world is up to date
     ["world/build_world.py", "--check"],  # the playable world, its route and its obstacles are up to date
+    ["check_supports.py"],          # nothing floats: every free-standing rock has a drawn support
     ["check_plan.py"],              # world, curriculum, variety, novelty, budgets
     ["check_obstacles.py"],         # uniqueness registry
+    ["check_variety.py"],           # no near-clone obstacles, mixed mechanics, rising difficulty, varied layouts
     ["check_docs.py"],              # required docs exist, rulebook is short, bible unchanged
 ]
 

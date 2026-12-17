@@ -3,7 +3,7 @@
  "families": {
   "jump": "Jumps and footwork",
   "ledge": "Ledges and shelves",
-  "tool": "Pickaxe and mining",
+  "tool": "The pickaxe",
   "fall": "Falling well",
   "crumble": "Things that give way",
   "gust": "Winds that push",
@@ -84,6 +84,7 @@
    "description": "Rock is never climbed: a shelf is reached by jumping, so it must be lower than the jump.",
    "taught_in": "B01-S02",
    "tests": [
+    "B01-S05",
     "B01-S06",
     "B03-S10",
     "B07-S02",
@@ -115,6 +116,7 @@
    "description": "Space at speed: the learnable, repeatable arc the whole game is built on.",
    "taught_in": "B01-S03",
    "tests": [
+    "B01-S05",
     "B01-S06",
     "B01-S10",
     "B01-S12",
@@ -174,6 +176,7 @@
    "description": "Hands and pickaxe always point at the cursor; left click swings.",
    "taught_in": "B01-S04",
    "tests": [
+    "B01-S05",
     "B03-S10"
    ],
    "twists": [],
@@ -185,20 +188,6 @@
     "B03-S09",
     "B03-S10"
    ]
-  },
-  {
-   "id": "mining",
-   "kind": "optional",
-   "family": "tool",
-   "biome": 1,
-   "name": "Mining",
-   "description": "Strike a vein to fill the bucket. Quick, satisfying, never required.",
-   "taught_in": "B01-S05",
-   "tests": [],
-   "twists": [],
-   "exams": [],
-   "other_uses": [],
-   "callbacks": []
   },
   {
    "id": "short_hop",

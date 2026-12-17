@@ -97,6 +97,10 @@ var ev_crumbled: int = -1            # box that just fell away
 var ev_broke_through: bool = false   # a hard landing went straight through an ash crust
 var ev_regrew: int = -1              # box that just came back
 var ev_vent: int = -1                # vent carrying the miner this step
+var ev_bounced: bool = false         # a fungal cap threw the miner up this step
+var ev_bounce_high: bool = false     # ... with Space held: the high bounce
+var ev_stacked: bool = false         # ... and the bounce added speed (momentum stacking)
+var ev_drift: int = -1               # spore cloud pushing the miner this step
 
 # --- derived from feel once ---
 var _hw: float
@@ -267,6 +271,10 @@ func step(input: int, aim_units: int = 0) -> void:
 	ev_broke_through = false
 	ev_regrew = -1
 	ev_vent = -1
+	ev_bounced = false
+	ev_bounce_high = false
+	ev_stacked = false
+	ev_drift = -1
 	step_count += 1
 	_step_movers()
 	_near = world.near(y - 3.0, y + _h + 3.0)
@@ -345,7 +353,7 @@ func step(input: int, aim_units: int = 0) -> void:
 		if kick_lock > 0:
 			kick_lock -= 1
 		else:
-			_air_velocity(dir)
+			_air_velocity(dir, _drift())
 		if (input & Sim.IN_SWING) != 0 and vy < -feel.scrape_speed and _touching_scrape_wall():
 			# The pick drags along soft rock: it sheds speed, it never holds you up.
 			vy = Sim.approach(vy, -feel.scrape_speed, feel.scrape_decel * Sim.DT)
@@ -425,7 +433,10 @@ func _run_velocity(dir: int) -> void:
 		vx = Sim.approach(vx, target, _accel * grip * Sim.DT)
 
 
-func _air_velocity(dir: int) -> void:
+func _air_velocity(dir: int, drift: int = -1) -> void:
+	if drift >= 0:
+		_drift_velocity(dir, drift)
+		return
 	var top := feel.run_speed
 	if dir == 0:
 		vx = Sim.approach(vx, 0.0, feel.air_idle_decel * Sim.DT)
@@ -437,6 +448,39 @@ func _air_velocity(dir: int) -> void:
 		vx = Sim.approach(vx, target, _decel * feel.air_control * Sim.DT)
 	else:
 		vx = Sim.approach(vx, target, _accel * feel.air_control * Sim.DT)
+
+
+## The spore cloud the body is in, if it is blowing, or -1 (Glow Forest).
+func _drift() -> int:
+	var stride := SimWorld.DRIFT_STRIDE
+	var mid := y + _h * 0.5
+	for i in world.drift_count():
+		var d := i * stride
+		if x < world.drifts[d] or x > world.drifts[d + 1] or mid < world.drifts[d + 2] or mid > world.drifts[d + 3]:
+			continue
+		if world.drift_on(i, step_count):
+			ev_drift = i
+			return i
+	return -1
+
+
+## In a spore cloud the air itself moves: steering aims for your own air speed
+## plus the cloud's flow, so it carries you one way and holds you back the
+## other; with no key held it takes you to its flow. Speed beyond what the
+## cloud and your legs give together, going the cloud's way (stacked
+## bounces), fades only slowly, as in still air; against it, it is taken.
+func _drift_velocity(dir: int, drift: int) -> void:
+	var flow := world.drifts[drift * SimWorld.DRIFT_STRIDE + 4]
+	var pull := world.drifts[drift * SimWorld.DRIFT_STRIDE + 5]
+	if dir == 0:
+		var beyond := (vx - flow) * signf(flow) > 0.0
+		vx = Sim.approach(vx, flow, (feel.air_idle_decel if beyond else pull) * Sim.DT)
+		return
+	var target := feel.run_speed * dir + flow
+	if (vx - target) * dir > 0.0 and (vx - target) * flow > 0.0:
+		vx = Sim.approach(vx, target, feel.air_overspeed_decel * Sim.DT)
+	else:
+		vx = Sim.approach(vx, target, maxf(_accel * feel.air_control, pull) * Sim.DT)
 
 
 ## Ruben: sliding only happens while S is held, anywhere. On the flat it is a
@@ -544,7 +588,7 @@ func _vent_lift() -> float:
 	var stride := SimWorld.VENT_STRIDE
 	for i in world.vent_count():
 		var v := i * stride
-		if x < world.vents[v] or x > world.vents[v + 1]:
+		if x < world.vents[v] or x > world.vents[v + 1] or world.vents[v + 4] <= 0.0:
 			continue
 		var mid := y + _h * 0.5
 		if mid < world.vents[v + 2] or mid > world.vents[v + 3]:
@@ -599,6 +643,9 @@ func _move_grounded() -> void:
 	vy = 0.0
 	ground = best_kind
 	ground_box = best_box if best_kind == GROUND_BOX else -1
+	if ground_box >= 0 and world.mat(ground_box, SimWorld.M_BOUNCE) > 0.0:
+		_bounce(ground_box)   # walked onto a cap: nothing to stand on
+		return
 	_touch_crumble(ground_box)
 
 
@@ -636,6 +683,9 @@ func _move_air() -> void:
 		if _fall(dy):
 			if swimming and wet >= feel.float_line + 0.04:
 				vy = 0.0   # the bottom of deep water: you rest on it, you do not stand
+			elif world.mat(_hit_box, SimWorld.M_BOUNCE) > 0.0:
+				_bounce(_hit_box)
+				return
 			else:
 				ground_box = _hit_box
 				_land(GROUND_BOX, impact)
@@ -690,6 +740,37 @@ func _land(kind: int, speed: float) -> void:
 		_touch_crumble(ground_box)
 
 
+## A fungal cap (Glow Forest): it never lets you stand. It throws you up a
+## fixed height, the same every time, higher with Space held as you touch it.
+## Pushing the way you are already going, the bounce adds speed: chained
+## bounces stack it up to a cap (momentum stacking). Deterministic: the height
+## and the gain depend only on the keys and the speed, never on the fall.
+func _bounce(b: int) -> void:
+	var held := (prev_input & Sim.IN_JUMP) != 0
+	var h := (feel.cap_bounce_high if held else feel.cap_bounce_low) * world.mat(b, SimWorld.M_BOUNCE)
+	var dir := 0
+	if (prev_input & Sim.IN_RIGHT) != 0:
+		dir += 1
+	if (prev_input & Sim.IN_LEFT) != 0:
+		dir -= 1
+	if dir != 0 and vx * dir >= feel.stack_min:
+		var was := vx * dir
+		vx = dir * maxf(was, minf(was + feel.stack_gain, feel.stack_max))
+		ev_stacked = vx * dir > was
+	vy = sqrt(2.0 * _g_up * h)
+	mode = Mode.AIR
+	ground = GROUND_NONE
+	ground_box = -1
+	coyote = 0
+	buffer = 0
+	can_cut_jump = false
+	bounces = 0
+	fall_top = y
+	kick_side = 0
+	ev_bounced = true
+	ev_bounce_high = held
+
+
 ## A crumbling ledge starts its countdown the first time it is stood on.
 func _touch_crumble(b: int) -> void:
 	if b < 0 or crumble_left[b] > 0 or regrow_left[b] > 0:
@@ -704,17 +785,33 @@ func _touch_crumble(b: int) -> void:
 ## the miner rides it up and down; one rising from below lifts the miner onto
 ## its top instead of passing through the feet.
 func _step_movers() -> void:
-	if world.movers.is_empty():
+	if world.movers.is_empty() and world.sways.is_empty():
 		return
 	var riding := -1
 	if is_grounded() and ground == GROUND_BOX and ground_box >= 0:
 		riding = world.mover_of[ground_box]
 	world.place_movers(step_count)
+	if mode == Mode.HOOK and hook >= 0 and world.hook_sway[hook] >= 0:
+		# Hanging from a ring that sways: it carries you with it, and your own
+		# swing goes on around it.
+		var sw := world.hook_sway[hook]
+		_hook_move(world.sway_x(sw, step_count) - world.sway_x(sw, step_count - 1),
+			world.sway_y(sw, step_count) - world.sway_y(sw, step_count - 1))
 	for m in world.mover_count():
 		var o := m * SimWorld.MOVER_STRIDE
 		var b := int(world.movers[o])
 		var was := world.movers[o + 6] + world.mover_lift(m, step_count - 1)
 		var now := world.boxes[(b << 2) + 3]
+		if world.movers[o + 7] != 0.0:
+			# A light-jelly drifting sideways: a rider goes with it; one it
+			# drifts into from the side is pushed along.
+			var shift := world.mover_shift(m, step_count) - world.mover_shift(m, step_count - 1)
+			var i := b << 2
+			if m == riding:
+				_sweep_x(shift, true)
+			elif world.off[b] == 0 and y < now - SimWorld.EPS and y + _h > world.boxes[i + 1] + SimWorld.EPS \
+					and x - _hw < world.boxes[i + 2] - SimWorld.EPS and x + _hw > world.boxes[i] + SimWorld.EPS:
+				x = world.boxes[i + 2] + _hw if shift > 0.0 else world.boxes[i] - _hw
 		if m == riding:
 			y += now - was
 		elif now > was and world.off[b] == 0 and y < now - SimWorld.EPS and y >= was - SimWorld.EPS \
@@ -1043,6 +1140,11 @@ func _release() -> void:
 	ground = GROUND_NONE
 	facing = swing_dir
 	vx = swing_dir * feel.hook_fling_speed
+	if world.hook_sway[hook] >= 0:
+		# A ring that sways adds its own speed: let go as it swings your way
+		# and you fly further. It never turns the fling back.
+		var carried := vx + feel.sway_carry * world.hook_speed_x(hook, step_count)
+		vx = swing_dir * maxf(swing_dir * carried, feel.hook_fling_speed * 0.5)
 	vy = lerpf(feel.hook_fling_up_min, feel.hook_fling_up_max, (forward + 1.0) * 0.5)
 	last_hook = hook
 	regrab = _regrab_steps
