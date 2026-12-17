@@ -163,5 +163,20 @@ func jump_cut_speed() -> float:
 @export var sway_carry: float = 1.0
 
 
+@export_group("Drips and clay")
+## Endless Rain (biome 6). A heavy drop falls from a stalactite on a fixed,
+## visible schedule (SimWorld drips). One that hits the miner shoves him the
+## way its stalactite leans, once per drop: off his feet if he stands, down
+## and aside if he is in the air. A ring holds him: drops never shake a grip.
+@export var drip_shove: float = 4.0           ## m/s sideways a drop gives
+@export var drip_down: float = 5.0            ## m/s downward at least, in the air
+@export var drip_knock: float = 4.5           ## m/s up, standing: knocked off your feet (a stumble, about 0.3 m)
+@export var drip_lock: float = 0.22           ## no steering for this long after a hit (as long as the stumble)
+## Pick-catch: the pickaxe swung into clay while falling bites. The fall stops
+## dead, the miner hangs while he prises it free, then drops from rest. Never
+## a climb: there is no jump from a bite.
+@export var bite_time: float = 0.45
+
+
 func wall_kick_speed_up() -> float:
 	return sqrt(2.0 * rise_gravity() * wall_kick_height)

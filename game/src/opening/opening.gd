@@ -5,6 +5,9 @@ extends Node2D
 ## the hut, the cab of the snow truck, the ice, the rim of the Sigh, the descent
 ## to the ore, the fall.
 ## Waking at the bottom happens in the real world (Playground.play_intro).
+## Holding jump (Space, or the controller's jump button) for five seconds
+## skips it (Ruben, 18 Dec 2026, D-064): a small ring fills in the corner while
+## it is held, and nothing shows until then.
 ## Development: `-- --opening-at=N` starts at scene N, `--speed=X` runs faster.
 
 signal finished
@@ -39,6 +42,11 @@ var _shake := 0.0
 var _biomes: Array = []
 var _steps := 0.0
 var _preview_insert := -1
+const SKIP_HOLD := 5.0              # seconds of jump held to skip the opening
+var _skip_held := 0.0
+var _done := false
+var _skip_box: HBoxContainer
+var _skip_ring: Control
 
 
 func _ready() -> void:
@@ -99,6 +107,14 @@ func _run() -> void:
 	for i in range(start_shot, shots.size()):
 		_enter(i)
 		await shots[i].call()
+	_finish()
+
+
+## The end of the opening, played out or skipped: once only.
+func _finish() -> void:
+	if _done:
+		return
+	_done = true
 	Sfx.stop_all_loops()
 	Engine.time_scale = 1.0
 	finished.emit()
@@ -124,6 +140,7 @@ func _show_layers(stage: Node, shown: bool) -> void:
 
 
 func _process(delta: float) -> void:
+	_hold_to_skip(delta)
 	_shake = maxf(0.0, _shake - delta * 14.0)
 	_camera.offset = Vector2(sin(Time.get_ticks_msec() * 0.09), cos(Time.get_ticks_msec() * 0.13)) * _shake
 
@@ -944,6 +961,50 @@ func _biome_at(height_m: float) -> Dictionary:
 	return _biomes[0]
 
 
+# ------------------------------------------------------------------ hold to skip
+
+## Counts real seconds (not the scene's speed) while jump is held; letting go
+## empties the ring again. Five seconds full: the opening ends.
+func _hold_to_skip(delta: float) -> void:
+	if _done or _skip_box == null:
+		return
+	var real := delta / maxf(Engine.time_scale, 0.001)
+	if Input.is_action_pressed("jump"):
+		_skip_held += real
+	else:
+		_skip_held = maxf(0.0, _skip_held - real * 3.0)
+	_skip_box.modulate.a = clampf(_skip_held * 4.0, 0.0, 1.0)
+	_skip_ring.queue_redraw()
+	if _skip_held >= SKIP_HOLD:
+		_finish()
+
+
+func _draw_skip_ring() -> void:
+	var c := Vector2(22, 22)
+	_skip_ring.draw_arc(c, 18.0, 0.0, TAU, 48, Color(1, 1, 1, 0.18), 4.0, true)
+	var share := clampf(_skip_held / SKIP_HOLD, 0.0, 1.0)
+	if share > 0.0:
+		_skip_ring.draw_arc(c, 18.0, -PI * 0.5, -PI * 0.5 + TAU * share, 48, Ui.EMBER, 4.0, true)
+
+
+func _build_skip(ui: CanvasLayer) -> void:
+	_skip_box = HBoxContainer.new()
+	_skip_box.add_theme_constant_override("separation", 14)
+	_skip_box.position = Vector2(VIEW.x - 420, VIEW.y - BAR + 50)
+	_skip_box.size = Vector2(380, 48)
+	_skip_box.alignment = BoxContainer.ALIGNMENT_END
+	_skip_box.modulate.a = 0.0
+	_skip_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.add_child(_skip_box)
+	_skip_box.add_child(Ui.key_cap(Controls.key_label("jump"), 22))
+	var words := Ui.label(tr("OPENING_HOLD_SKIP"), 26, Ui.DIM)
+	_skip_box.add_child(words)
+	_skip_ring = Control.new()
+	_skip_ring.custom_minimum_size = Vector2(44, 44)
+	_skip_ring.draw.connect(_draw_skip_ring)
+	_skip_box.add_child(_skip_ring)
+
+
 # ------------------------------------------------------------------ words on screen
 
 func _build_ui() -> void:
@@ -990,6 +1051,7 @@ func _build_ui() -> void:
 	_depth.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_depth.visible = false
 	ui.add_child(_depth)
+	_build_skip(ui)
 
 
 ## A place name: slides a rule out under it, holds, and fades.

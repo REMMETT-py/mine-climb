@@ -110,6 +110,8 @@ func _add_chunk(data: Dictionary) -> void:
 		w.add_vent_entry(v)
 	for v: Dictionary in data.get("waters", []):
 		w.add_water_entry(v)
+	for d: Dictionary in data.get("drips", []):
+		w.add_drip_entry(d)   # heavy drops on stalactites (Endless Rain)
 	for entry: Dictionary in data.get("beacons", []):
 		beacons.append({"at": Vector2(float(entry["at"][0]), float(entry["at"][1])), "biome": str(entry.get("biome", data.get("biome", biome)))})
 	for entry: Dictionary in data.get("signs", []):

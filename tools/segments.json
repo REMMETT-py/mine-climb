@@ -2779,8 +2779,10 @@
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
-   "landmark": null,
-   "novelty": [],
+   "landmark": "a half-pipe worn into the wet stone",
+   "novelty": [
+    "landmark: a half-pipe worn into the wet stone"
+   ],
    "idea": "Use the slick run-up: the fastest jump yet, repeatable because the stone never changes."
   },
   {
@@ -2850,8 +2852,10 @@
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
-   "landmark": null,
-   "novelty": [],
+   "landmark": "the first stalagmites, each under its own drip",
+   "novelty": [
+    "landmark: the first stalagmites, each under its own drip"
+   ],
    "idea": "Stalagmite tops under a row of drips, each on its own slow clock."
   },
   {
@@ -2924,7 +2928,7 @@
    "novelty": [
     "teaches Pick-catch"
    ],
-   "idea": "A drop beside a bank of clay. Click as you fall and the pick bites: you stop, and lose a moment prying it free."
+   "idea": "Banks of matte clay in the shining stone. Click at one as you fall and the pick bites: you stop dead, hang a moment, and drop on from rest. Four falls it saves: onto a crust of ash that a hard landing breaks, into a door set back out of reach of a fall, off two caps onto another crust, and into warm air that can only catch you from rest."
   },
   {
    "id": "B06-S07",
@@ -2948,7 +2952,7 @@
    "expected_min": 2.0,
    "t0_min": 233.2,
    "difficulty": 34,
-   "fall_cost_m": 10.0,
+   "fall_cost_m": 11.0,
    "big_drop": false,
    "obstacles": 3,
    "checkpoint": false,
@@ -2961,7 +2965,7 @@
     "teaches Reading ricochet walls",
     "landmark: the first ricochet ribs"
    ],
-   "idea": "A safe ten-metre shaft built to show it: glossy edge-lit ribs bounce a fast fall, matte clay swallows it."
+   "idea": "Glossy edge-lit flowstone ribs throw a fast fall back off them, and for a moment you cannot steer; matte clay stops it dead against the wall and lets you slide down. Four walls to read: hold back to meet the clay; reach a rib early, off a ring, before the fall has speed; leave a rising column as it passes the door, not at the top; sit down on a wet slope to be across before the fall begins."
   },
   {
    "id": "B06-S08",
@@ -2990,7 +2994,7 @@
    "expected_min": 3.7,
    "t0_min": 235.2,
    "difficulty": 45,
-   "fall_cost_m": 20.0,
+   "fall_cost_m": 14.0,
    "big_drop": false,
    "obstacles": 4,
    "checkpoint": false,
@@ -3000,7 +3004,7 @@
    "secret": null,
    "landmark": null,
    "novelty": [],
-   "idea": "A frozen cascade of stone, slick and dripping. Fifteen metres at worst, with clay to catch on."
+   "idea": "A frozen cascade of stone, slick and dripping, climbed tier by tier: wet stones under two drips, a ring onto a wet pillar, a chute that throws you at a patch of clay, a wet stone into a ring, two caps in the rain, and at the top a well of moss, a wet sill and a leap through the drops. Fourteen metres at worst."
   },
   {
    "id": "B06-S09",
@@ -3028,8 +3032,10 @@
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
-   "landmark": null,
-   "novelty": [],
+   "landmark": "a curtain of drops across a dry alcove",
+   "novelty": [
+    "landmark: a curtain of drops across a dry alcove"
+   ],
    "idea": "A dry alcove behind a curtain of drops."
   },
   {
@@ -3054,7 +3060,7 @@
    "expected_min": 2.0,
    "t0_min": 240.0,
    "difficulty": 34,
-   "fall_cost_m": 5.0,
+   "fall_cost_m": 13.0,
    "big_drop": false,
    "obstacles": 3,
    "checkpoint": false,
@@ -3066,7 +3072,7 @@
    "novelty": [
     "teaches Swing-to-swing transfers"
    ],
-   "idea": "Two rings close together. Release from the first at the top of its swing and the second is in reach."
+   "idea": "Rings in lines with nothing under them. Let go of one at the front of its swing and hold the button on the next: up to a higher ring, far to a level one off a cap, and back over your own head off the swing back."
   },
   {
    "id": "B06-S11",
@@ -3091,7 +3097,7 @@
    "expected_min": 2.5,
    "t0_min": 242.0,
    "difficulty": 38,
-   "fall_cost_m": 10.0,
+   "fall_cost_m": 14.0,
    "big_drop": false,
    "obstacles": 3,
    "checkpoint": false,
@@ -3101,7 +3107,7 @@
    "secret": null,
    "landmark": null,
    "novelty": [],
-   "idea": "Three rings, a little farther apart each time."
+   "idea": "Lines of rings, each asking for a different let-go: three level rings further apart each time; a zigzag of four up a shaft, off the front and off the swing back; a low ring under a curtain of stone, reached from the bottom of the swing; a long chain that swings wider the lower you meet it; and a ring to hang on while a column sinks."
   },
   {
    "id": "B06-S12",

@@ -25,6 +25,7 @@ import cinder  # noqa: E402
 import colonnade  # noqa: E402
 import mossbed  # noqa: E402
 import fungal  # noqa: E402
+import drip  # noqa: E402
 
 OUT = ROOT / "game" / "data" / "world"
 COMMANDS = ROOT / "tools" / "dev" / "world.commands.json"
@@ -51,6 +52,7 @@ class World:
         self.vents = []
         self.movers = []         # rising and sinking columns (D-053)
         self.waters = []         # real water: {"at": [x0, surface], "w", "depth", "flow"} (D-059)
+        self.drips = []          # heavy drops on stalactites (Endless Rain): see drip()
         self.beacons = []
         self.signs = []
         self.props = []          # visual dressing the game draws: {"type", "at", ...}
@@ -142,6 +144,19 @@ class World:
         if self._open is not None:
             self._open["boxes"].append(["mover", r(x0), r(y0), r(x1), r(y1), r(rise), int(period), int(hold)])
         return len(self.movers) - 1
+
+    def drip(self, x, tip, floor, period, phase=0, swell=90, push=-1):
+        """A heavy drop on a stalactite tip at (x, tip), falling to `floor` on a
+        fixed schedule of steps (120 a second): the bead swells `swell` steps
+        (the warning), then falls; once a `period`. A drop that hits the miner
+        shoves him the way `push` says (-1 left, 1 right). See SimWorld drips."""
+        d = {"at": [r(x), r(tip)], "floor": r(floor), "period": int(period), "phase": int(phase) % int(period),
+             "swell": int(swell), "push": int(push)}
+        self.drips.append(d)
+        self.props.append({"type": "drip", **d})
+        if self._open is not None:
+            self._open["boxes"].append(["drip", r(x), r(tip), r(floor), int(period), int(swell), int(push)])
+        return len(self.drips) - 1
 
     def hook(self, x, y, radius=0.4, chain=1.5, kind="ring"):
         """A red ring at (x, y) on a chain hanging `chain` below it. kind "chain"
@@ -273,7 +288,9 @@ class World:
                for b in o["boxes"] if b[0] == "ramp"]
             + [("mover", round(b[1] - ox, 2), round(b[2] - oy, 2), round(b[3] - ox, 2), round(b[4] - oy, 2), b[5], b[6], b[7])
                for b in o["boxes"] if b[0] == "mover"]
-            + [("hook", round(b[1] - ox, 2), round(b[2] - oy, 2), b[3], b[4]) for b in o["boxes"] if b[0] == "hook"])
+            + [("hook", round(b[1] - ox, 2), round(b[2] - oy, 2), b[3], b[4]) for b in o["boxes"] if b[0] == "hook"]
+            + [("drip", round(b[1] - ox, 2), round(b[2] - oy, 2), round(b[3] - oy, 2), b[4], b[5], b[6])
+               for b in o["boxes"] if b[0] == "drip"])
         layout = hashlib.sha256(json.dumps(rel).encode()).hexdigest()[:16]
         seg = o["id"][:7]
         self.obstacles.append({
@@ -411,6 +428,8 @@ class World:
                            ("signs", self.signs), ("props", self.props), ("waters", self.waters)):
             for it in items:
                 chunk(it["at"][1])[key].append(it)
+        for it in self.drips:
+            chunk(it["at"][1]).setdefault("drips", []).append(it)   # only chunks with drips carry the key
         for c in range(n):
             ch = chunks[c]
             spans = [(ch["y0"], ch["y1"])]
@@ -490,6 +509,8 @@ class _Supports:
             for m in ch.get("movers", []):
                 b = m["box"]
                 self.blockers.append((b[0] - 0.1, b[1], b[2] + 0.1, b[3] + m["rise"] + 0.1))
+            for d in ch.get("drips", []):
+                self.blockers.append((d["at"][0] - 0.3, d["floor"], d["at"][0] + 0.3, d["at"][1]))
 
     # ---- where the rock is
     def _top_at(self, piece, x):
@@ -884,6 +905,7 @@ def build_all(world: World) -> float:
     keep += colonnade.build(world, t)
     keep += mossbed.build(world, t)
     keep += fungal.build(world, t)
+    keep += drip.build(world, t)
     t.finish(keep=keep)
     world.width = t.x
     return max(c.get("top", c["f"]) for c in t.cols) + 24.0

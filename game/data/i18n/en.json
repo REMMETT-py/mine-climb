@@ -132,7 +132,16 @@
   "B04_SIGN_ROPE": "[{pick}] anywhere on the rope",
   "B05_SIGN_BOUNCE": "Hold [{jump}] on a cap: higher",
   "B05_SIGN_DRIFT": "Spores push you in the air",
+  "B05_SIGN_SWAY": "Swaying rings: watch, then catch",
+  "B05_SIGN_JELLY": "Ride the jelly across",
+  "B05_SIGN_MAZE": "Wrong turns lead back down",
   "B04_SIGN_TIME": "Let go at the front: high",
+  "B06_SIGN_SHINE": "Wet stone: you slide",
+  "B06_SIGN_DRIP": "The drop swells, then falls",
+  "B06_SIGN_BITE": "[{pick}] at clay as you fall: stop",
+  "B06_SIGN_RIB": "Shining rock throws you back",
+  "B06_SIGN_RINGS": "Let go, then [{pick}] the next ring",
   "FLY_LEVEL": "Level {n}",
-  "MENU_FLY": "Flying speed"
+  "MENU_FLY": "Flying speed",
+  "OPENING_HOLD_SKIP": "Hold to skip"
 }

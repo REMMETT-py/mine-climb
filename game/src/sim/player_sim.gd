@@ -64,6 +64,8 @@ var gone := PackedByteArray()          # per box: 1 while crumbled away
 var crumble_left := PackedInt32Array() # per box: steps until it falls, 0 = not crumbling
 var regrow_left := PackedInt32Array()  # per box: steps until it returns
 var crumbling := PackedInt32Array()    # boxes with a crumble or regrow timer running
+var bite_left: int = 0        # steps left hanging on the pickaxe in clay (Endless Rain), 0 = not
+var drip_hit := PackedInt32Array()     # per drip: the period whose drop last hit the miner (one hit per drop)
 
 # --- things that happened during the last step (for sound, dust, tests) ---
 var ev_jumped: bool = false
@@ -101,6 +103,8 @@ var ev_bounced: bool = false         # a fungal cap threw the miner up this step
 var ev_bounce_high: bool = false     # ... with Space held: the high bounce
 var ev_stacked: bool = false         # ... and the bounce added speed (momentum stacking)
 var ev_drift: int = -1               # spore cloud pushing the miner this step
+var ev_drip: int = -1                # drip whose drop hit the miner this step (Endless Rain)
+var ev_bite: bool = false            # the pickaxe bit into clay this step: the fall stopped
 
 # --- derived from feel once ---
 var _hw: float
@@ -122,6 +126,9 @@ var _break_steps: int
 var _kick_grace_steps: int
 var _hit_box: int = -1
 var _vent_cap: float = 0.0
+var _drip_lock_steps: int
+var _bite_steps: int
+var _rain := false                     # the world has drips or clay: their state joins the snapshot
 const SETTLE_M := 0.01                 # settle(): how far a floor may be off
 var _near := PackedInt32Array()        # boxes close enough to matter this step (ascending)
 
@@ -146,6 +153,13 @@ func _init(p_feel: Feel, p_world: SimWorld) -> void:
 	_kick_lock_steps = Sim.steps(feel.wall_kick_lock)
 	_break_steps = Sim.steps(feel.coyote_time) + 6    # longer than coyote time: no jump out of a broken crust
 	_kick_grace_steps = Sim.steps(feel.wall_kick_grace)
+	_drip_lock_steps = Sim.steps(feel.drip_lock)
+	_bite_steps = maxi(1, Sim.steps(feel.bite_time))
+	drip_hit.resize(world.drip_count())
+	drip_hit.fill(-1000000000)
+	_rain = world.drip_count() > 0
+	for b in world.box_count():
+		_rain = _rain or world.mat(b, SimWorld.M_BITE) > 0.0
 	reset_progress()
 	reset_world()
 
@@ -211,6 +225,7 @@ func place(px: float, py: float) -> void:
 	wall_side = 0
 	wall_ago = 10000
 	kick_lock = 0
+	bite_left = 0
 
 
 ## Places the miner like place(), then sets it exactly on the floor under its
@@ -275,11 +290,15 @@ func step(input: int, aim_units: int = 0) -> void:
 	ev_bounce_high = false
 	ev_stacked = false
 	ev_drift = -1
+	ev_drip = -1
+	ev_bite = false
 	step_count += 1
 	_step_movers()
 	_near = world.near(y - 3.0, y + _h + 3.0)
 	_step_crumbles()
 	_update_water()
+	if not world.drips.is_empty() and mode != Mode.HOOK and bite_left == 0:
+		_step_drips()
 	aim = aim_units & (Sim.AIM_UNITS - 1)
 
 	var pressed := input & ~prev_input
@@ -306,6 +325,18 @@ func step(input: int, aim_units: int = 0) -> void:
 		buffer = _buffer_steps
 	elif buffer > 0:
 		buffer -= 1
+
+	if bite_left > 0:
+		# Hanging on the pickaxe in the clay: nothing moves until it comes free,
+		# then the fall starts again from rest. No jump from here: never a climb.
+		bite_left -= 1
+		vx = 0.0
+		vy = 0.0
+		fall_top = y
+		bounces = 0
+		coyote = 0
+		buffer = 0
+		return
 
 	if mode == Mode.HOOK:
 		# Mouse only (D-037): the swing runs by itself while the button holds the
@@ -868,6 +899,11 @@ func _wall_hit(b: int) -> void:
 	vx = -vx * e
 	bounces += 1
 	ev_ricochet = true
+	var thrown := world.mat(b, SimWorld.M_THROW)
+	if thrown > 0.0:
+		# A glossy flowstone rib (Endless Rain) throws you: no steering for a
+		# moment, so the bounce carries you where it carries you.
+		kick_lock = maxi(kick_lock, Sim.steps(thrown))
 
 
 ## Kicking off a moss wall: away from it and up. Never the same wall twice in
@@ -1282,6 +1318,51 @@ func copy_from(other: PlayerSim) -> void:
 	bucket = other.bucket
 	veins_left = other.veins_left.duplicate()
 	rubble_left = other.rubble_left.duplicate()
+	bite_left = other.bite_left
+	drip_hit = other.drip_hit.duplicate()
+
+
+# ---------------------------------------------------------------- drips
+
+## Heavy drops (Endless Rain): a drop falling through the body shoves the miner
+## once, the way its stalactite leans. Standing, it knocks him off his feet;
+## in the air, it pushes him down and aside. Either way he cannot steer for a
+## moment. Read from the step count: the same every time.
+func _step_drips() -> void:
+	var stride := SimWorld.DRIP_STRIDE
+	var reach := _hw + SimWorld.DRIP_RADIUS
+	for i in world.drip_count():
+		var o := i * stride
+		if absf(world.drips[o] - x) > reach or y > world.drips[o + 1] or y + _h < world.drips[o + 2] - SimWorld.DRIP_RADIUS:
+			continue
+		var now := world.drip_y(i, step_count)
+		if now == INF:
+			continue
+		var before := world.drip_y(i, step_count - 1)
+		if before == INF:
+			before = world.drips[o + 1]
+		if now - SimWorld.DRIP_RADIUS > y + _h or before + SimWorld.DRIP_RADIUS < y:
+			continue
+		var cycle := world.drip_cycle(i, step_count)
+		if drip_hit[i] == cycle:
+			continue
+		drip_hit[i] = cycle
+		ev_drip = i
+		var push := world.drips[o + 7]
+		if is_grounded():
+			mode = Mode.AIR
+			ground = GROUND_NONE
+			ground_box = -1
+			vy = feel.drip_knock
+		else:
+			vy = minf(vy, -feel.drip_down)
+		vx = push * feel.drip_shove
+		facing = int(-push)
+		kick_lock = _drip_lock_steps
+		coyote = 0
+		buffer = 0
+		can_cut_jump = false
+		return
 
 
 # ---------------------------------------------------------------- pickaxe
@@ -1336,6 +1417,17 @@ func _strike() -> void:
 			world.off = gone
 			ev_rubble_broken = true
 		return
+	if t_rock <= 1.0 and world.last_box >= 0 and mode == Mode.AIR and vy < 0.0 and not _swimming() \
+			and world.mat(world.last_box, SimWorld.M_BITE) > 0.0:
+		# Pick-catch (Endless Rain): swung into clay while falling, the pick bites
+		# and the fall stops dead. The miner hangs while he prises it free.
+		bite_left = _bite_steps
+		vx = 0.0
+		vy = 0.0
+		coyote = 0
+		can_cut_jump = false
+		kick_lock = 0
+		ev_bite = true
 	ev_strike = STRIKE_ROCK if t_rock <= 1.0 else STRIKE_AIR
 	var tip := t_rock * reach if t_rock <= 1.0 else reach
 	ev_strike_x = sx + dx * tip
@@ -1360,4 +1452,8 @@ func snapshot() -> PackedFloat64Array:
 		state.append(left)
 	for left in rubble_left:
 		state.append(left)
+	if _rain:
+		state.append(bite_left)
+		for hit in drip_hit:
+			state.append(hit)
 	return state

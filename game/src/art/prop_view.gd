@@ -33,6 +33,9 @@ const WARN_STEPS := 120          # the last second before a breathing vent start
 var watch := Vector2.INF
 var mirror := {}
 var cloud := {}                # a spore cloud's entry (Glow Forest): its breathing schedule
+var drip_entry := {}           # a drip's entry (Endless Rain): its schedule
+var drip_ticked := false       # true for the frame a drip's bead starts to swell
+var drip_burst := false        # true for the frame its drop bursts on the floor
 
 
 static func back_kinds() -> PackedStringArray:
@@ -40,7 +43,8 @@ static func back_kinds() -> PackedStringArray:
 	return PackedStringArray(["speck", "thread", "crust_glow", "lava", "gloom", "mirror", "cooling_columns",
 		"colonnade_start", "organ", "causeway", "hall", "first_ring", "gallery", "launch_hall", "moss",
 		"moss_start", "moss_bed", "warm_spring", "throat", "rope_camp", "hanging_garden", "moths", "root_cathedral", "spores",
-		"hanger"])
+		"hanger", "drip_start", "metronome_hall", "spore_curtain", "cap_forest", "glade", "far_cap", "threads",
+		"hollow_stalk", "canopy_opening", "first_stalactites", "old_lamp", "specimen_book"])
 
 
 func setup(entry: Dictionary, look: Look, glow_texture: Texture2D) -> void:
@@ -79,7 +83,10 @@ func setup(entry: Dictionary, look: Look, glow_texture: Texture2D) -> void:
 		"cooling":
 			_ash_fall()
 		"vent":
-			_vent = CinderProps.vent(self, entry, glow_texture)
+			if str(entry.get("look", "")) == "spore":
+				_vent = FungalProps.spore_breath(self, entry, glow_texture)    # the Glow Forest's warm air
+			else:
+				_vent = CinderProps.vent(self, entry, glow_texture)
 			_period = int(entry.get("period", 0))
 			_on = int(entry.get("on", 0))
 			_phase = int(entry.get("phase", 0))
@@ -156,6 +163,42 @@ func setup(entry: Dictionary, look: Look, glow_texture: Texture2D) -> void:
 			FungalProps.gold_spore(self)
 		"gills":
 			FungalProps.gills(self, width_m)
+		"old_lamp":
+			FungalProps.old_lamp(self)
+		"spore_curtain":
+			FungalProps.spore_curtain(self, width_m)
+		"cap_forest":
+			FungalProps.cap_forest(self, width_m)
+		"glade":
+			FungalProps.glade(self, width_m)
+		"root_bridge":
+			FungalProps.root_bridge(self, width_m)
+		"far_cap":
+			FungalProps.far_cap(self, width_m)
+		"threads":
+			FungalProps.threads(self, entry)
+		"hollow_stalk":
+			FungalProps.hollow_stalk(self, entry)
+		"specimen_book":
+			FungalProps.specimen_book(self)
+		"canopy_opening":
+			FungalProps.canopy_opening(self, width_m)
+		"first_stalactites":
+			FungalProps.first_stalactites(self, entry)
+		"drip":
+			DripProps.drip(self, entry)
+		"drip_start":
+			DripProps.drip_start(self, width_m)
+		"drip_pool":
+			DripProps.drip_pool(self, width_m)
+		"drip_curtain":
+			DripProps.drip_curtain(self, entry)
+		"metronome_hall":
+			DripProps.metronome_hall(self, entry)
+		"hall_top":
+			DripProps.hall_top(self, width_m)
+		"clay_bank":
+			DripProps.clay_bank(self, entry)
 		_:
 			pass   # "vista" is a camera zone, read by the playground
 
@@ -174,6 +217,8 @@ func _process(delta: float) -> void:
 			_update_vent(delta)
 		"spore_cloud":
 			FungalProps.cloud_breath(self, cloud)
+		"drip":
+			DripProps.animate(self)
 
 
 ## A breathing vent follows the simulation's schedule exactly. Half a second

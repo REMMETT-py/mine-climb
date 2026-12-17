@@ -30,6 +30,13 @@ extends RefCounted
 ##          each: the hook, the pivot x and y it hangs from, the arm's length,
 ##          the widest angle (radians), period and phase (steps). The ring moves
 ##          on its arc with an eased back-and-forth from the step count only.
+##   drips: heavy drops on stalactites (Endless Rain), 8 numbers each: x, the
+##          tip's y, the floor's y where the drop bursts, period, phase and
+##          swell (steps), the steps the drop takes to fall, and the way it
+##          shoves (-1 left, 1 right). Each period: the bead swells on the tip
+##          for `swell` steps (the warning), then falls under DRIP_GRAVITY to
+##          the floor, then the tip is dry until the period ends. Read from the
+##          step count only: no randomness.
 ##   box_mat: each box's material, an index into the material table (D-034).
 ##   off: per box, 1 while it has crumbled away. The simulation that owns the
 ##        crumble timers writes this before every step; every query skips it.
@@ -42,7 +49,10 @@ const WATER_STRIDE: int = 6   # x0, bottom, x1, surface, flow x, flow y
 const MOVER_STRIDE: int = 10
 const DRIFT_STRIDE: int = 9
 const SWAY_STRIDE: int = 7
-const MAT_STRIDE: int = 11
+const DRIP_STRIDE: int = 8
+const DRIP_GRAVITY: float = 30.0       # m/s^2: how a drop falls (it bursts on whatever it meets)
+const DRIP_RADIUS: float = 0.2         # the drop's size, for hitting the miner
+const MAT_STRIDE: int = 13
 # Offsets into a material record.
 const M_GRIP: int = 0
 const M_SLIP: int = 1
@@ -55,6 +65,8 @@ const M_REGROW: int = 7
 const M_HITS: int = 8
 const M_KICK: int = 9
 const M_BOUNCE: int = 10
+const M_BITE: int = 11
+const M_THROW: int = 12   # seconds of no steering after a ricochet off it (Endless Rain flowstone ribs)
 const MATERIALS_PATH := "res://data/materials.json"
 
 static var _table := PackedFloat64Array()
@@ -74,6 +86,7 @@ var mover_of := PackedInt32Array()    # per box: its mover, or -1
 var drifts := PackedFloat64Array()    # spore clouds (see the header)
 var sways := PackedFloat64Array()     # rings that sway on their own (see the header)
 var hook_sway := PackedInt32Array()   # per hook: its sway, or -1
+var drips := PackedFloat64Array()     # heavy drops on stalactites (see the header)
 var movers_step: int = 0              # the step the movers were last placed for
 var box_mat := PackedInt32Array()
 var off := PackedByteArray()
@@ -104,6 +117,8 @@ static func materials() -> PackedFloat64Array:
 				float(m.get("hits", 0)),
 				1.0 if m.get("kick", false) else 0.0,
 				float(m.get("bounce", 0.0)),
+				1.0 if m.get("bite", false) else 0.0,
+				float(m.get("throw", 0.0)),
 			]))
 	return _table
 
@@ -240,6 +255,59 @@ func drift_on(i: int, step: int) -> bool:
 	if period <= 0:
 		return true
 	return (step + int(drifts[i * DRIFT_STRIDE + 8])) % period < int(drifts[i * DRIFT_STRIDE + 7])
+
+
+## A drop that gathers on a stalactite tip at (x, tip) and falls to `floor`
+## (see the header). `push`: the way a drop that hits the miner shoves (-1, 1).
+func add_drip(x: float, tip: float, floor_y: float, period: int, phase: int, swell: int, push: int) -> void:
+	var fall := drip_fall_steps(tip, floor_y)
+	assert(tip > floor_y and swell >= 1 and period > swell + fall and push != 0, "a drip needs a fall and time to swell")
+	drips.append_array(PackedFloat64Array([x, tip, floor_y, period, posmod(phase, period), swell, fall, signf(push)]))
+
+
+## The drip format of world chunks: {"at": [x, tip], "floor", "period", "phase", "swell", "push"}.
+func add_drip_entry(d: Dictionary) -> void:
+	add_drip(float(d["at"][0]), float(d["at"][1]), float(d["floor"]), int(d["period"]), int(d.get("phase", 0)),
+		int(d.get("swell", 90)), int(d.get("push", -1)))
+
+
+func drip_count() -> int:
+	return drips.size() / DRIP_STRIDE
+
+
+## Steps a drop takes from the tip to the floor (load time only).
+static func drip_fall_steps(tip: float, floor_y: float) -> int:
+	return int(ceil(sqrt(2.0 * maxf(tip - floor_y, 0.01) / DRIP_GRAVITY) * Sim.HZ))
+
+
+## Where drip i is in its period at this step: 0 .. period - 1.
+func drip_phase(i: int, step: int) -> int:
+	var o := i * DRIP_STRIDE
+	return posmod(step + int(drips[o + 4]), int(drips[o + 3]))
+
+
+## Which period of drip i this step falls in (a drop hits the miner once per period).
+func drip_cycle(i: int, step: int) -> int:
+	var o := i * DRIP_STRIDE
+	return int(floor(float(step + int(drips[o + 4])) / drips[o + 3]))
+
+
+## How far below the tip drip i's falling drop is at this step, or -1 while
+## the bead swells or the tip is dry. Shared by the simulation and the view.
+static func drip_drop(at: int, swell: int, fall: int) -> float:
+	if at < swell or at >= swell + fall:
+		return -1.0
+	var t := float(at - swell + 1) / float(Sim.HZ)
+	return 0.5 * DRIP_GRAVITY * t * t
+
+
+## The height of drip i's falling drop at this step, or INF while there is none.
+func drip_y(i: int, step: int) -> float:
+	var o := i * DRIP_STRIDE
+	var below := drip_drop(drip_phase(i, step), int(drips[o + 5]), int(drips[o + 6]))
+	if below < 0.0:
+		return INF
+	return maxf(drips[o + 1] - below, drips[o + 2])
 
 
 func add_vent(x0: float, x1: float, y0: float, y1: float, lift: float, cap: float, period: int = 0, on: int = 0, phase: int = 0) -> void:
@@ -545,4 +613,6 @@ static func from_dict(data: Dictionary) -> SimWorld:
 		world.add_water_entry(v)
 	for m: Dictionary in data.get("movers", []):
 		world.add_mover_entry(m)
+	for d: Dictionary in data.get("drips", []):
+		world.add_drip_entry(d)
 	return world

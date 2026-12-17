@@ -293,6 +293,28 @@ func test_the_light_jelly_carries_its_rider_sideways() -> void:
 	assert_almost_eq(w.mover_lift(0, 960), 0.0, 1e-9, "the schedule repeats")
 
 
+func test_a_jelly_that_only_drifts_carries_its_rider_level() -> void:
+	# "Off the Jelly" (B05-S12-O02): a jelly that drifts across and never rises.
+	var w := SimWorld.new()
+	w.add_box(-20.0, -6.0, 0.0, 0.0)
+	w.add_box(12.0, -6.0, 30.0, 0.0)
+	w.add_box(0.5, -0.4, 2.7, 0.0, JELLY)
+	w.add_mover(2, 0.0, 900, 0, 150, 6.0)
+	var s := PlayerSim.new(feel, w)
+	s.place(1.6, 0.0)
+	s.step(0)
+	assert_true(s.is_grounded(), "standing on the jelly")
+	for i in 450:
+		s.step(0)
+		assert_true(s.is_grounded(), "never dropped (step %d)" % i)
+		assert_almost_eq(s.y, 0.0, 1e-6, "level all the way (step %d)" % i)
+	assert_almost_eq(w.mover_shift(0, s.step_count), 6.0, 1e-9, "the jelly is at the far end")
+	assert_almost_eq(s.x, 1.6 + 6.0, 0.02, "and the rider with it")
+	for i in 450:
+		s.step(0)
+	assert_almost_eq(s.x, 1.6, 0.02, "and back again")
+
+
 func test_a_jelly_pushes_what_it_drifts_into() -> void:
 	var w := SimWorld.new()
 	w.add_box(-20.0, -6.0, 30.0, -3.0)

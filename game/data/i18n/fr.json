@@ -132,7 +132,16 @@
   "B04_SIGN_ROPE": "[{pick}] n'importe où sur la corde",
   "B05_SIGN_BOUNCE": "Tiens [{jump}] sur un chapeau : plus haut",
   "B05_SIGN_DRIFT": "Les spores te poussent en l'air",
+  "B05_SIGN_SWAY": "Les anneaux balancent : regarde, puis attrape",
+  "B05_SIGN_JELLY": "Monte sur la méduse pour traverser",
+  "B05_SIGN_MAZE": "Les fausses routes te ramènent en bas",
   "B04_SIGN_TIME": "Lâche à l'avant : haut",
+  "B06_SIGN_SHINE": "Pierre mouillée : tu glisses",
+  "B06_SIGN_DRIP": "La goutte gonfle, puis tombe",
+  "B06_SIGN_BITE": "[{pick}] dans l'argile en tombant : stop",
+  "B06_SIGN_RIB": "La roche qui brille te renvoie",
+  "B06_SIGN_RINGS": "Lâche, puis [{pick}] l'anneau suivant",
   "FLY_LEVEL": "Niveau {n}",
-  "MENU_FLY": "Vitesse de vol"
+  "MENU_FLY": "Vitesse de vol",
+  "OPENING_HOLD_SKIP": "Maintenir pour passer"
 }

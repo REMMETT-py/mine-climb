@@ -20,7 +20,7 @@ GLOBAL_LANGUAGE = {
 # (Ruben, 17 Dec 2026, D-063): from level 6 on each level is longer and packed.
 HEIGHT_M = [185, 200, 210, 215, 230, 340, 355, 370, 385, 395, 405, 415, 425, 430, 440]
 TIME_MIN = [37, 41, 43, 47, 51, 80, 85, 89, 92, 94, 96, 98, 101, 105, 109]
-OBSTACLES = [62, 64, 65, 67, 68, 92, 94, 96, 98, 100, 101, 102, 103, 105, 107]
+OBSTACLES = [62, 64, 65, 60, 68, 99, 94, 96, 98, 100, 101, 102, 103, 105, 107]
 # Largest height a normal mistake may cost in the biome (metres), and the cap
 # for a deliberately marked, visible-in-advance "big drop".
 FALL_MAX_M = [4, 6, 8, 16, 18, 20, 25, 30, 35, 40, 50, 60, 70, 85, 100]
