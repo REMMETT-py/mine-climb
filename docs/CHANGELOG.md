@@ -2,6 +2,16 @@
 
 What exists, newest first. Written for a reader who was not here.
 
+## 0.7.1 (17 Dec 2026): fixes from Ruben's screenshots
+
+- **Texts:** level 1 in French is now "Le Fond". The sign at 87 m says "Watch your step" / "Attention où tu mets les pieds" (it used to say you can't die).
+- **437 m:** the background columns no longer stop at the floor line; they go on down into the pits and fade into the dark.
+- **The flat band behind the miner** in the ring gallery (Gold Pillars) is now a beam of cut stone under the upper floor.
+- **Hanging roots** at the start of Green Hollow hang from the real roof (the build measures it), each from a knot in the rock.
+- **Warm-air mouths with no floor under them** are fed by an old iron steam pipe bolted to the nearest wall, never floating.
+- **Spore wind** now reads at a glance: a soft edge where the air moves, streaks racing the way it pushes, and arrows on its edges.
+- **Mushrooms:** every cap, stalk and jelly is drawn exactly on its hitbox, as a cap with gills (not a mossy slab with a dome on it). The Great Cap's stalk is a fibrous trunk, no longer a glowing beam.
+
 ## After 0.6.1, on the way to 0.7.0 (17 Dec 2026)
 
 Decision D-060. Not in a build yet.

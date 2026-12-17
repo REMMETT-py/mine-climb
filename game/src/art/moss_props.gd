@@ -80,7 +80,7 @@ static func _motes(view: PropView, width: float, height: float, seed_value: int,
 
 ## Where the basalt ends: moss creeping over the wet floor, thin at first,
 ## thick by the end, and the first hanging roots high on the back wall.
-static func moss_start(view: PropView, width_m: float) -> void:
+static func moss_start(view: PropView, width_m: float, entry: Dictionary = {}) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4401
 	var w := width_m * M
@@ -90,9 +90,18 @@ static func moss_start(view: PropView, width_m: float) -> void:
 		_blob(view, Vector2(x, 0), rng.randf_range(0.2, 0.5) * M * (0.4 + u), rng.randf_range(0.12, 0.3) * M * (0.4 + u),
 			MOSS[rng.randi_range(0, 1)].darkened(0.35), rng)
 		x += rng.randf_range(0.5, 1.2) * M * (1.4 - u)
+	# Roots hanging from the real roof (the build measures it every half
+	# metre), each from a little knot where it comes out of the rock.
+	var roofs: Array = entry.get("roof", [])
 	for i in 9:
-		var at := Vector2(rng.randf_range(0.2, 1.0) * w, -rng.randf_range(5.0, 6.5) * M)
-		_strand(view, at, rng.randf_range(0.8, 2.2) * M, rng, ROOT_LIT.darkened(0.3))
+		var rx := rng.randf_range(0.2, 1.0) * w
+		var length := rng.randf_range(0.8, 2.2) * M
+		var k := int(roundf(rx / (0.5 * M)))
+		if k < 0 or k >= roofs.size() or roofs[k] == null:
+			continue
+		var top := Vector2(rx, -float(roofs[k]) * M)
+		_strand(view, top, length + rng.randf_range(0.6, 1.8) * M, rng, ROOT_LIT.darkened(0.3))
+		_blob(view, top, rng.randf_range(0.12, 0.22) * M, rng.randf_range(0.06, 0.1) * M, MOSS[0].darkened(0.4), rng)
 	CinderProps._sprite_glow(view, view._glow_tex, Vector2(w * 0.7, -1.5 * M), Vector2(w * 0.8, 4.0 * M), Color(GLOW, 0.05))
 
 

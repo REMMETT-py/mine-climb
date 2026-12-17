@@ -27,7 +27,10 @@ static func _line(parent: Node, points: PackedVector2Array, color: Color, w: flo
 ## cw wide and ch tall: a lit face, a shaded side, a flat hexagonal cap with a
 ## bright rim, and the cross joints basalt cracks into. `dim` darkens it for
 ## distance (0 near .. 1 lost in the dark).
-static func _column(parent: Node, x: float, cw: float, ch: float, rng: RandomNumberGenerator, dim := 0.0, cap := true) -> void:
+const SINK := 8.0 * M       # how far a background column reaches down below its foot (pixels)
+
+
+static func _column(parent: Node, x: float, cw: float, ch: float, rng: RandomNumberGenerator, dim := 0.0, cap := true, sink := SINK) -> void:
 	var face := FACE.lerp(SIDE * 0.6, dim)
 	var side := SIDE.lerp(SIDE * 0.5, dim)
 	var split := x + cw * rng.randf_range(0.55, 0.68)
@@ -35,6 +38,18 @@ static func _column(parent: Node, x: float, cw: float, ch: float, rng: RandomNum
 		PackedColorArray([face.darkened(0.35), face.darkened(0.35), face, face]))
 	_poly(parent, PackedVector2Array([Vector2(split, 0), Vector2(x + cw, 0), Vector2(x + cw, -ch), Vector2(split, -ch)]),
 		PackedColorArray([side.darkened(0.3), side.darkened(0.3), side, side]))
+	# The column does not stop where the path's floor is: it goes on down
+	# into the dark, so a pit in the floor shows its shaft, never a cut edge.
+	if sink > 0.0:
+		_poly(parent, PackedVector2Array([Vector2(x, sink), Vector2(split, sink), Vector2(split, 0), Vector2(x, 0)]),
+			PackedColorArray([face * 0.12, face * 0.12, face.darkened(0.35), face.darkened(0.35)]))
+		_poly(parent, PackedVector2Array([Vector2(split, sink), Vector2(x + cw, sink), Vector2(x + cw, 0), Vector2(split, 0)]),
+			PackedColorArray([side * 0.12, side * 0.12, side.darkened(0.3), side.darkened(0.3)]))
+		var jy := rng.randf_range(0.7, 1.5) * M
+		while jy < sink - 0.5 * M:
+			_line(parent, PackedVector2Array([Vector2(x + 1, jy), Vector2(x + cw - 1, jy + rng.randf_range(-3.0, 3.0))]),
+				Color(0.0, 0.0, 0.0, 0.4 * (1.0 - jy / sink)), 2.0)
+			jy += rng.randf_range(1.0, 2.2) * M
 	# Cross joints, each a thin dark line with a faint lit lip under it.
 	var y := -rng.randf_range(0.6, 1.4) * M
 	while y > -ch + 0.4 * M:
@@ -271,10 +286,22 @@ static func gallery(view: PropView, entry: Dictionary) -> void:
 	var x := 0.0
 	while x < w:
 		var cw := rng.randf_range(0.8, 1.2) * M
-		_column(view, x, cw, h + 0.6 * M, rng, 0.45, false)
+		_column(view, x, cw, h - 0.85 * M, rng, 0.45, false)
 		x += cw + rng.randf_range(3.0, 4.5) * M
-	_poly(view, PackedVector2Array([Vector2(-M, -h), Vector2(w + M, -h), Vector2(w + M, -h - 1.2 * M), Vector2(-M, -h - 1.2 * M)]), SIDE)
-	_line(view, PackedVector2Array([Vector2(-M, -h), Vector2(w + M, -h)]), Color(EDGE, 0.25), 1.6)
+	# The lintel: a beam of cut basalt blocks UNDER the upper floor, resting
+	# on the column heads, never a flat band across the hall behind the miner.
+	var lo := -h + 0.85 * M
+	var bx := -M
+	while bx < w + M:
+		var bw := minf(rng.randf_range(2.2, 3.4) * M, w + M - bx)
+		var shade := rng.randf_range(0.85, 1.1)
+		_poly(view, PackedVector2Array([Vector2(bx, -h), Vector2(bx + bw, -h), Vector2(bx + bw, lo), Vector2(bx, lo)]),
+			PackedColorArray([FACE * 0.7 * shade, FACE * 0.7 * shade, FACE * shade, FACE * shade]))
+		_line(view, PackedVector2Array([Vector2(bx + bw, -h + 2), Vector2(bx + bw + rng.randf_range(-3.0, 3.0), lo - 1)]), Color(0, 0, 0, 0.55), 2.0)
+		bx += bw
+	_line(view, PackedVector2Array([Vector2(-M, lo), Vector2(w + M, lo)]), Color(EDGE, 0.22), 1.6)
+	_poly(view, PackedVector2Array([Vector2(-M, lo), Vector2(w + M, lo), Vector2(w + M, lo + 0.35 * M), Vector2(-M, lo + 0.35 * M)]),
+		PackedColorArray([Color(0, 0, 0, 0.35), Color(0, 0, 0, 0.35), Color(0, 0, 0, 0.0), Color(0, 0, 0, 0.0)]))
 	_light(view, w * 0.62, -h, 0.0, 0.4 * M, 1.4 * M, 0.035)
 	_motes(view, w, h, 4003, 40, Color(EDGE, 0.3))
 

@@ -987,7 +987,8 @@
    "h": 5.8,
    "period": 0,
    "on": 0,
-   "phase": 0
+   "phase": 0,
+   "pipe": 1.2
   },
   {
    "type": "cap_patch",
@@ -1007,7 +1008,8 @@
    "h": 8.4,
    "period": 0,
    "on": 0,
-   "phase": 0
+   "phase": 0,
+   "pipe": -2.8
   },
   {
    "type": "spore_cloud",
@@ -1040,7 +1042,8 @@
    "h": 3.2,
    "period": 960,
    "on": 480,
-   "phase": 0
+   "phase": 0,
+   "pipe": 4.3
   },
   {
    "type": "hanger",
@@ -1069,7 +1072,8 @@
    "h": 3.8,
    "period": 0,
    "on": 0,
-   "phase": 0
+   "phase": 0,
+   "pipe": -1.0
   },
   {
    "type": "cap",

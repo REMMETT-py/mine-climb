@@ -120,7 +120,7 @@ func setup(entry: Dictionary, look: Look, glow_texture: Texture2D) -> void:
 		"moss":
 			ColonnadeProps.moss(self, width_m)
 		"moss_start":
-			MossProps.moss_start(self, width_m)
+			MossProps.moss_start(self, width_m, entry)
 		"moss_bed":
 			MossProps.moss_bed(self, width_m)
 		"warm_spring":

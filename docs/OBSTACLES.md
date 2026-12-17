@@ -203,8 +203,8 @@ Every built obstacle set-up, rendered from `tools/obstacles.json`. `tools/check_
 | B03-S09-O07 | B03-S09 | stair_rhythm | none | 9 | 1.2 | `72d3ac94779e3f76` | `game/data/replays/world_route.json` |
 | B03-S10-O01 | B03-S10 | ledge_hop | mirror | 10 | 3.6 | `fa53a9e39f757f39` | `game/data/replays/world_route.json` |
 | B03-S10-O02 | B03-S10 | hook_static, aim_pick | mirror | 13 | 3.6 | `838c5a840f9ce816` | `game/data/replays/world_route.json` |
-| B03-S10-O03 | B03-S10 | hook_static, aim_pick | mirror | 14 | 4 | `3affc6cc7beff537` | `game/data/replays/world_route.json` |
-| B03-S10-O04 | B03-S10 | hook_static, aim_pick, ledge_hop | mirror | 15 | 4 | `5404d3df9eb22fee` | `game/data/replays/world_route.json` |
+| B03-S10-O03 | B03-S10 | hook_static, aim_pick | mirror | 14 | 4 | `10acdc46a20d7396` | `game/data/replays/world_route.json` |
+| B03-S10-O04 | B03-S10 | hook_static, aim_pick, ledge_hop | mirror | 15 | 4 | `423c0a9b1c9e086c` | `game/data/replays/world_route.json` |
 | B03-S10-O05 | B03-S10 | hook_static, aim_pick, ledge_hop | none | 15 | 1.6 | `962499b7814a1024` | `game/data/replays/world_route.json` |
 | B03-S11-O01 | B03-S11 | release_launch, hook_static | none | 12 | 2 | `3fec9cbd88f672db` | `game/data/replays/world_route.json` |
 | B03-S11-O02 | B03-S11 | release_launch, hook_static | none | 13 | 1.2 | `4fd0b3b909ec356a` | `game/data/replays/world_route.json` |

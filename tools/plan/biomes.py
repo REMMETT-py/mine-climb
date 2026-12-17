@@ -32,7 +32,7 @@ AIM_ASSIST = [0, 0, 2.2, 2.0, 1.8, 1.65, 1.5, 1.4, 1.3, 1.2, 1.15, 1.1, 1.0, 0.9
 
 BIOMES = [
     dict(
-        key="hearth", name_en="Rock Bottom", name_fr="Le Fond du Trou",
+        key="hearth", name_en="Rock Bottom", name_fr="Le Fond",
         card_en="where the world keeps its warmth", card_fr="là où le monde garde sa chaleur",
         meaning="The world's warm heart. You should have died here and did not. The cave is not hostile; it is very old and very large.",
         mood="Safe, awed, hushed. Dark and lava-lit but calm and welcoming, never a final-boss look.",

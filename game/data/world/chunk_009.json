@@ -1776,7 +1776,8 @@
    "h": 12.5,
    "period": 600,
    "on": 300,
-   "phase": 0
+   "phase": 0,
+   "pipe": -3.6
   },
   {
    "type": "fumarole",

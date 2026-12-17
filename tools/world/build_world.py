@@ -31,6 +31,7 @@ COMMANDS = ROOT / "tools" / "dev" / "world.commands.json"
 REGISTRY = ROOT / "tools" / "obstacles.json"
 REPLAY = "game/data/replays/world_route.json"
 CHUNK = 32.0
+ROOF_HUNG = {"moss_start"}   # props whose hanging roots must reach the real roof
 MAX_CAVE_M = 26.0      # the tallest open space allowed between rock at one x (see _mountain)
 
 
@@ -356,6 +357,36 @@ class World:
         for c in range(n):
             chunk(c * CHUNK)
         carved = self._carved()
+        # Props that hang things from the roof (roots, strands) are told where
+        # the roof really is, every half metre across them, so nothing hangs in mid-air.
+        for pr in self.props:
+            if pr["type"] in ROOF_HUNG:
+                x0, y0 = pr["at"]
+                roofs = []
+                for k in range(int(pr.get("w", 4.0) / 0.5) + 1):
+                    x = x0 + k * 0.5
+                    tops = [b[1] for b in carved if b[0] <= x <= b[2] and b[1] > y0 + 2.0]
+                    roofs.append(r(min(tops) - y0) if tops else None)
+                pr["roof"] = roofs
+        # A warm-air mouth with no floor under it is fed by an iron pipe from
+        # the nearest wall (drawn only): it never hangs in the air.
+        for pr in self.props:
+            if pr["type"] != "vent":
+                continue
+            vx, vy = pr["at"]
+            half = pr.get("w", 1.2) * 0.5
+            if any(b[0] <= vx - half + 0.05 and b[2] >= vx + half - 0.05 and abs(b[3] - vy) < 0.15 for b in carved):
+                continue
+            best = None
+            for b in carved:
+                if not (b[1] <= vy - 0.3 and b[3] >= vy - 0.1):
+                    continue
+                for face, side in ((b[2], -1), (b[0], 1)):
+                    gap = (face - vx) * side
+                    if gap >= half - 0.05 and (best is None or gap < abs(best)):
+                        best = gap * side
+            if best is not None and abs(best) < 12.0:
+                pr["pipe"] = r(best)
         mountain = self._mountain(carved, n)
         for c in range(n):
             chunk(c * CHUNK)["mountain"] = mountain[c]

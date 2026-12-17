@@ -33,7 +33,7 @@
   "B01_SIGN_JUMP": "[{jump}] Sauter",
   "B01_SIGN_PICK": "[{pick}] Casse les rochers",
   "B01_SIGN_HOP": "Tape [{jump}] pour un petit saut",
-  "B01_SIGN_FALL": "Tu ne peux pas mourir",
+  "B01_SIGN_FALL": "Attention où tu mets les pieds",
   "HUD_PICKED_UP": "Tu as retrouvé ton seau",
   "END_OF_BUILD": "Fin de cette version. La suite arrive.",
   "VERSION_LINE": "Mine Climb {version}",

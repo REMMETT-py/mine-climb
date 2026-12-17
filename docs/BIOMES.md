@@ -19,7 +19,7 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 
 | # | Biome | Height (m) | From-to (m) | Time (min) | Obstacles | Segments | Base difficulty | Max fall cost (m) | Marked big drop (m) | Checkpoint at (m) | Aim assist (ring radii) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | **Rock Bottom** / Le Fond du Trou | 185 | 0-185 | 37 | 62 | 14 | 5 | 4 | none | 2 | no hooks yet |
+| 1 | **Rock Bottom** / Le Fond | 185 | 0-185 | 37 | 62 | 14 | 5 | 4 | none | 2 | no hooks yet |
 | 2 | **Ashfall** / Sous la Cendre | 200 | 185-385 | 41 | 64 | 15 | 10 | 6 | none | 187 | no hooks yet |
 | 3 | **Gold Pillars** / Piliers d'Or | 210 | 385-595 | 43 | 65 | 15 | 16 | 8 | none | 387 | 2.2 |
 | 4 | **Green Hollow** / Le Creux Vert | 215 | 595-810 | 47 | 67 | 15 | 21 | 10 | none | 597 | 2.0 |
@@ -44,9 +44,9 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 
 **Detail minimums** are set-dressing items per screen-sized area (24 x 13.5 m) at far, mid and near depth. The "no empty screens" scan fails the build when any screen falls below them.
 
-## 1. Rock Bottom (Le Fond du Trou)
+## 1. Rock Bottom (Le Fond)
 
-*Title card:* **I. Rock Bottom: where the world keeps its warmth** / **I. Le Fond du Trou : là où le monde garde sa chaleur**
+*Title card:* **I. Rock Bottom: where the world keeps its warmth** / **I. Le Fond : là où le monde garde sa chaleur**
 
 - **Height:** 0 m to 185 m (185 m). **Time target:** 37 min. **Obstacles:** 62. **Segments:** B01-S01 to B01-S14.
 - **Meaning:** The world's warm heart. You should have died here and did not. The cave is not hostile; it is very old and very large.

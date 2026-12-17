@@ -135,8 +135,21 @@ static func vent(view: PropView, entry: Dictionary, texture: Texture2D) -> Dicti
 	ash.scale_amount_max = 4.0
 	ash.color_ramp = _fade_ramp(Color(0.72, 0.68, 0.7, 0.55))
 	parts["ash"] = ash
-	# The mouth: a split in the floor, rimmed with slag, hot inside.
 	var lip := Color(0.16, 0.12, 0.13)
+	if entry.has("pipe"):
+		_pipe_mouth(view, w, float(entry["pipe"]) * M, rng)
+		parts["core"] = _line(view, PackedVector2Array([Vector2(-w * 0.42, -1), Vector2(w * 0.42, -1)]), HOT, 3.0, true)
+		parts["glow"] = _sprite_glow(view, texture, Vector2(0, -10), Vector2(w * 2.0, 1.2 * M), Color(1.0, 0.5, 0.18, 0.45))
+		var pl := PointLight2D.new()
+		pl.texture = texture
+		pl.texture_scale = maxf(w, 1.5 * M) / texture.get_size().x * 3.0
+		pl.color = Color(1.0, 0.55, 0.25)
+		pl.energy = 0.7
+		pl.position = Vector2(0, -0.6 * M)
+		view.add_child(pl)
+		parts["light"] = pl
+		return parts
+	# The mouth: a split in the floor, rimmed with slag, hot inside.
 	var mouth := PackedVector2Array()
 	var steps := 10
 	for i in steps + 1:
@@ -162,6 +175,42 @@ static func vent(view: PropView, entry: Dictionary, texture: Texture2D) -> Dicti
 	view.add_child(light)
 	parts["light"] = light
 	return parts
+
+
+## A warm-air mouth with no floor under it: an old miners' steam pipe comes
+## out of the nearest wall (`to` pixels away, negative: to the left), runs
+## along under the mouth and turns up into a flared iron nozzle. Thin and dark,
+## clearly not a ledge, bolted to the rock with a flange and a bracket.
+static func _pipe_mouth(view: PropView, w: float, to: float, rng: RandomNumberGenerator) -> void:
+	var iron := Color(0.2, 0.17, 0.16)
+	var rust := Color(0.36, 0.2, 0.12)
+	var rim := Color(0.62, 0.42, 0.28)
+	var r := 0.11 * M                      # the pipe's half thickness
+	var drop := 0.42 * M                   # how far below the mouth the pipe runs
+	var nozzle := PackedVector2Array([Vector2(-w * 0.5, 0), Vector2(w * 0.5, 0), Vector2(r * 1.6, drop - r), Vector2(-r * 1.6, drop - r)])
+	_poly(view, nozzle, PackedColorArray([rust, rust, iron, iron]))
+	_line(view, PackedVector2Array([Vector2(-w * 0.5, 0), Vector2(w * 0.5, 0)]), rim, 3.0)
+	for k in 5:
+		var x := (float(k) / 4.0 - 0.5) * w * 0.8
+		_line(view, PackedVector2Array([Vector2(x, 1), Vector2(x * 0.35, drop - r - 2)]), Color(0, 0, 0, 0.35), 1.5)
+	# The run back to the wall, and its elbow under the nozzle.
+	var end := to
+	_poly(view, PackedVector2Array([Vector2(-r, drop - r), Vector2(r, drop - r), Vector2(r, drop + r), Vector2(-r, drop + r)]), iron)
+	_poly(view, PackedVector2Array([Vector2(0, drop - r), Vector2(end, drop - r), Vector2(end, drop + r), Vector2(0, drop + r)]),
+		PackedColorArray([iron.lightened(0.1), iron.lightened(0.1), iron.darkened(0.3), iron.darkened(0.3)]))
+	_line(view, PackedVector2Array([Vector2(0, drop - r + 1), Vector2(end, drop - r + 1)]), Color(rim, 0.5), 1.4)
+	# Joint collars along it, and rust weeping from them.
+	var step := signf(end) * rng.randf_range(0.9, 1.3) * M
+	var x := step
+	while absf(x) < absf(end) - 0.3 * M:
+		_poly(view, PackedVector2Array([Vector2(x - 5, drop - r - 3), Vector2(x + 5, drop - r - 3), Vector2(x + 5, drop + r + 3), Vector2(x - 5, drop + r + 3)]), iron.lightened(0.15))
+		_line(view, PackedVector2Array([Vector2(x, drop + r + 3), Vector2(x + rng.randf_range(-2.0, 2.0), drop + r + rng.randf_range(10.0, 22.0))]), Color(rust, 0.6), 1.5)
+		x += step
+	# The flange bolted to the rock face, and a bracket under it.
+	_poly(view, PackedVector2Array([Vector2(end - signf(end) * 6, drop - r * 2.2), Vector2(end, drop - r * 2.2), Vector2(end, drop + r * 2.2), Vector2(end - signf(end) * 6, drop + r * 2.2)]), iron.lightened(0.2))
+	for by: float in [-r * 1.6, r * 1.6]:
+		_poly(view, PackedVector2Array([Vector2(end - signf(end) * 3 - 2, drop + by - 2), Vector2(end - signf(end) * 3 + 2, drop + by - 2), Vector2(end - signf(end) * 3 + 2, drop + by + 2), Vector2(end - signf(end) * 3 - 2, drop + by + 2)]), rim)
+	_line(view, PackedVector2Array([Vector2(end, drop + r + 0.5 * M), Vector2(end - signf(end) * 0.5 * M, drop + r)]), iron, 4.0)
 
 
 ## The fumarole's crater: heaped slag on both sides of the great mouth, sulphur in the cracks.

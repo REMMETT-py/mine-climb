@@ -33,7 +33,7 @@
   "B01_SIGN_JUMP": "[{jump}] Jump",
   "B01_SIGN_PICK": "[{pick}] Break the rocks",
   "B01_SIGN_HOP": "Tap [{jump}] for a small jump",
-  "B01_SIGN_FALL": "You can't die",
+  "B01_SIGN_FALL": "Watch your step",
   "HUD_PICKED_UP": "You found your bucket",
   "END_OF_BUILD": "End of this build. More climb soon.",
   "VERSION_LINE": "Mine Climb {version}",

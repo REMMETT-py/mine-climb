@@ -164,12 +164,9 @@ static func cap_patch(view: PropView, width_m: float) -> void:
 static func cap(view: PropView, entry: Dictionary) -> void:
 	var w := float(entry.get("w", 1.6)) * M
 	var great := bool(entry.get("great", false))
-	var side := int(entry.get("side", 0))
 	var stem := float(entry.get("stem", 0.0)) * M
 	var under := 0.45 * M
 	_stem(view, Vector2(0, under), stem, clampf(w * 0.2, 0.25 * M, 0.45 * M))
-	_dome(view, Vector2(0, under * 0.35), w * 0.55, under * 0.35 + 0.1 * M,
-		CAP_GREAT if great else CAP_TOP, CAP_LIT, side)
 	CinderProps._sprite_glow(view, view._glow_tex, Vector2(0, -0.1 * M), Vector2(w * 1.4, 1.2 * M), Color(GLOW, 0.14 if great else 0.1))
 
 
@@ -202,15 +199,51 @@ static func spore_cloud(view: PropView, entry: Dictionary) -> void:
 	view.add_child(holder)
 	CinderProps._sprite_glow(holder, view._glow_tex, Vector2(w * 0.5, -h * 0.5), Vector2(w * 1.1, h * 1.1), Color(GLOW, 0.07))
 	var p := _motes(view, Vector2(w, h), 5123 + int(w), int(clampf(w * h / (M * M) * 1.6, 12.0, 90.0)), Color(SPORE, 0.7),
-		Vector2(flow * M * 0.5, -4.0))
+		Vector2(flow * M * 0.9, -4.0))
 	p.reparent(holder)
-	# Faint streaks show which way it blows.
+	# Ruben, 0.7.0: "the spore pushing isn't clear, it feels like a bug". Now
+	# the cloud reads at a glance: a soft edge where the air moves, streaks of
+	# spores racing through it the way it blows, and chevrons on its edges
+	# pointing the same way. Speed of the streaks = speed of the push.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5129 + int(h)
-	for i in int(w * h / (M * M) * 0.4) + 2:
-		var a := Vector2(rng.randf_range(0.0, w), -rng.randf_range(0.1, 0.9) * h)
-		var l := signf(flow) * rng.randf_range(0.4, 0.9) * M
-		_line(holder, PackedVector2Array([a, a + Vector2(l, 0)]), Color(SPORE, 0.12), 1.5, true)
+	var dir := signf(flow) if flow != 0.0 else 1.0
+	var lanes: Array[Vector3] = []          # (height, offset, length) of each streak
+	for i in int(w * h / (M * M) * 0.9) + 4:
+		lanes.append(Vector3(-rng.randf_range(0.08, 0.92) * h, rng.randf_range(0.0, w), rng.randf_range(0.5, 1.1) * M))
+	var speed := maxf(absf(flow), 1.0) * M * 0.9
+	var paint := OpeningSets.paint(holder, func(c: OpeningSets.Paint) -> void:
+		# The edge of the moving air: a faint wavy outline.
+		var edge := PackedVector2Array()
+		var n := 28
+		for k in n + 1:
+			var u := float(k) / n
+			edge.append(Vector2(u * w, -h + sin(u * 9.0 + c.t * 1.3) * 5.0))
+		for k in n + 1:
+			var u := 1.0 - float(k) / n
+			edge.append(Vector2(u * w, sin(u * 7.0 - c.t * 1.1) * 5.0))
+		edge.append(edge[0])
+		c.draw_polyline(edge, Color(SPORE, 0.1), 2.0, true)
+		# Streaks racing through it.
+		for lane in lanes:
+			var head := fposmod(lane.y + c.t * speed, w + lane.z)
+			var x1 := head if dir > 0.0 else w - head
+			var x0 := x1 - dir * lane.z
+			var a := clampf(minf(head, w + lane.z - head) / (0.6 * M), 0.0, 1.0)
+			var pts := PackedVector2Array([Vector2(clampf(x0, 0.0, w), lane.x), Vector2(clampf(x1, 0.0, w), lane.x)])
+			c.draw_polyline_colors(pts, PackedColorArray([Color(SPORE, 0.0), Color(SPORE, 0.42 * a)]), 2.0, true)
+		# Chevrons on both edges, drifting the way it blows.
+		var step := 1.4 * M
+		var off := fposmod(c.t * speed * 0.5, step)
+		for y: float in [-h + 0.25 * M, -0.25 * M]:
+			var x := off
+			while x < w - 0.3 * M:
+				var px := x if dir > 0.0 else w - x
+				var tip := Vector2(px + dir * 0.18 * M, y)
+				c.draw_polyline(PackedVector2Array([tip + Vector2(-dir * 0.2 * M, -0.16 * M), tip, tip + Vector2(-dir * 0.2 * M, 0.16 * M)]),
+					Color(SPORE, 0.38), 2.5, true)
+				x += step, 0, true)
+	paint.material = PropView._unshaded(true)
 
 
 static func cloud_breath(view: PropView, entry: Dictionary) -> void:
@@ -228,37 +261,46 @@ static func cloud_breath(view: PropView, entry: Dictionary) -> void:
 ## metres): stalk [x0, x1, y0, y1], crown [x0, x1, top], tiers [[x0, x1, top]...],
 ## shelf [x0, x1, top], top (the far wall's top).
 static func great_cap(view: PropView, entry: Dictionary) -> void:
+	# The caps, the crown, the tiers and the shelf are drawn by the level
+	# itself, exactly on their hitboxes (LevelView._fungus). This draws what
+	# has no hitbox: the stalk's flared foot, the skirt under the crown and the glow.
 	var s: Array = entry.get("stalk", [])
 	var c: Array = entry.get("crown", [])
 	if s.size() == 4:
-		var a := _local(view, entry, float(s[0]), float(s[3]))
+		var a := _local(view, entry, float(s[0]), float(s[2]))
 		var b := _local(view, entry, float(s[1]), float(s[2]))
 		var root := _local(view, entry, float(s[0]), float(entry["at"].y))
-		_poly(view, PackedVector2Array([a + Vector2(-0.3 * M, 0), Vector2(b.x + 0.3 * M, a.y), Vector2(b.x + 0.7 * M, root.y), Vector2(root.x - 0.7 * M, root.y)]),
-			PackedColorArray([STEM, STEM, STEM_DARK, STEM_DARK]))
+		var dark := STEM_DARK.darkened(0.5)
+		var mid := STEM.darkened(0.45)
+		# The foot spreads into the cap bed like roots into soil.
+		_poly(view, PackedVector2Array([a, b, Vector2(b.x + 0.8 * M, root.y), Vector2(a.x - 0.8 * M, root.y)]),
+			PackedColorArray([mid, dark, dark.darkened(0.3), dark.darkened(0.3)]))
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 5131
-		for i in 10:
-			var x := rng.randf_range(a.x, b.x)
-			_line(view, PackedVector2Array([Vector2(x, a.y), Vector2(x + rng.randf_range(-6, 6), root.y)]), Color(1, 1, 1, 0.12), 2.0)
+		for i in 7:
+			var x := rng.randf_range(a.x - 0.6 * M, b.x + 0.6 * M)
+			_line(view, PackedVector2Array([Vector2(lerpf(x, (a.x + b.x) * 0.5, 0.6), a.y), Vector2(x, root.y)]), Color(1, 1, 1, 0.06), 2.0)
+		if c.size() == 3:
+			# The skirt: a torn ring of tissue hanging round the stalk under the crown.
+			var top := _local(view, entry, float(s[0]), float(s[3]))
+			var skirt := PackedVector2Array()
+			var n := 10
+			for k in n + 1:
+				var u := float(k) / n
+				skirt.append(Vector2(lerpf(a.x - 0.22 * M, b.x + 0.22 * M, u), top.y + 1.1 * M + sin(u * 23.0) * 5.0))
+			skirt.append(Vector2(b.x, top.y + 0.35 * M))
+			skirt.append(Vector2(a.x, top.y + 0.35 * M))
+			_poly(view, skirt, STEM_DARK.darkened(0.6))
 	if c.size() == 3:
 		var l := _local(view, entry, float(c[0]), float(c[2]))
 		var r := _local(view, entry, float(c[1]), float(c[2]))
 		var mid := (l + r) * 0.5
-		_dome(view, mid + Vector2(0, 0.35 * M), (r.x - l.x) * 0.58, 1.4 * M, CAP_GREAT, CAP_LIT)
-		CinderProps._sprite_glow(view, view._glow_tex, mid + Vector2(0, -1.0 * M), Vector2((r.x - l.x) * 1.6, 5.0 * M), Color(GLOW, 0.12))
+		CinderProps._sprite_glow(view, view._glow_tex, mid + Vector2(0, -0.6 * M), Vector2((r.x - l.x) * 1.4, 3.0 * M), Color(GLOW, 0.1))
 	for t: Variant in entry.get("tiers", []):
 		var tier: Array = t
 		var tl := _local(view, entry, float(tier[0]), float(tier[2]))
 		var tr := _local(view, entry, float(tier[1]), float(tier[2]))
-		CinderProps._sprite_glow(view, view._glow_tex, (tl + tr) * 0.5, Vector2((tr.x - tl.x) * 1.8, 1.4 * M), Color(GLOW, 0.1))
-		_dome(view, (tl + tr) * 0.5 + Vector2(0, 0.16 * M), (tr.x - tl.x) * 0.55, 0.42 * M, CAP_GREAT, CAP_LIT,
-			-1 if tl.x <= 0.5 * M else 0)
-	var sh: Array = entry.get("shelf", [])
-	if sh.size() == 3:
-		var sl := _local(view, entry, float(sh[0]), float(sh[2]))
-		var sr := _local(view, entry, float(sh[1]), float(sh[2]))
-		_dome(view, (sl + sr) * 0.5 + Vector2(0, 0.2 * M), (sr.x - sl.x) * 0.52, 0.3 * M, CAP_GREAT.darkened(0.15), CAP_LIT, -1)
+		CinderProps._sprite_glow(view, view._glow_tex, (tl + tr) * 0.5, Vector2((tr.x - tl.x) * 1.8, 1.4 * M), Color(GLOW, 0.12))
 
 
 ## The gold spore: a small warm light on the ledge only speed reaches.

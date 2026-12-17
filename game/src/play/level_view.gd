@@ -186,6 +186,8 @@ func build_some(budget_usec: int) -> bool:
 			elif kind == "wet_rock":
 				_solid(_corners(_rects[i]))
 				_wet_face(_rects[i], i)
+			elif kind in FUNGUS:
+				_fungus(_rects[i], kind, i)
 			else:
 				_solid(_corners(_rects[i]))
 			_holder = null
@@ -464,6 +466,8 @@ func _edges(index: int) -> void:
 		# A top that only meets more mountain is not a floor: no rim.
 		if map != null and map.outside(Units.to_m((span.x + span.y) * 0.5), y1 + 0.05):
 			continue
+		if kind in FUNGUS:
+			continue                     # a cap, a stalk or jelly draws its own surface (_fungus)
 		if glass:
 			_glass_rim(span.x, span.y, rect.position.y)
 		elif kind == "moss":
@@ -594,6 +598,120 @@ func _moss_side(face_x: float, side: int, y0: float, y1: float, depth: float, in
 
 ## Wet rock: a cold film over the face, a shine along the top and thin bright
 ## runs of water down the open sides. Never past the shape.
+## Living things, not rock (Ruben, 0.7.0: "mushroom textures buggy, hitboxes"):
+## a cap is a cap from edge to edge, its top exactly on the collision top, gills
+## under it; a stalk is a pale fibrous trunk; jelly is see-through. Never drawn
+## with the rock material, so nothing looks like a mossy slab with a dome on it.
+const FUNGUS := ["cap", "cap_great", "stalk", "jelly"]
+
+
+func _fungus(rect: Rect2, kind: String, index: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 6101 + index * 131
+	var x0 := rect.position.x
+	var x1 := rect.end.x
+	var y0 := rect.position.y
+	var y1 := rect.end.y
+	var w := x1 - x0
+	var h := y1 - y0
+	if kind == "stalk":
+		var dark := FungalProps.STEM_DARK.darkened(0.45)
+		var mid := FungalProps.STEM.darkened(0.42)
+		var a := x0 + w * 0.3
+		var b := x0 + w * 0.62
+		for part: Array in [[x0, a, dark, mid], [a, b, mid, mid.lightened(0.05)], [b, x1, mid.lightened(0.05), dark.darkened(0.2)]]:
+			var body := Polygon2D.new()
+			body.polygon = PackedVector2Array([Vector2(part[0], y0), Vector2(part[1], y0), Vector2(part[1], y1), Vector2(part[0], y1)])
+			body.vertex_colors = PackedColorArray([part[2], part[3], part[3], part[2]])
+			_put(body)
+		var x := x0 + rng.randf_range(4.0, 9.0)
+		while x < x1 - 3.0:
+			var fibre := Line2D.new()
+			var pts := PackedVector2Array()
+			var bend := rng.randf_range(-3.0, 3.0)
+			for k in 7:
+				var u := float(k) / 6.0
+				pts.append(Vector2(x + sin(u * PI) * bend, y0 + 2.0 + u * (h - 4.0)))
+			fibre.points = pts
+			fibre.width = rng.randf_range(1.0, 2.0)
+			fibre.default_color = Color(1, 1, 1, rng.randf_range(0.05, 0.11))
+			_put(fibre)
+			x += rng.randf_range(6.0, 13.0)
+		for side: float in [-1.0, 1.0]:
+			var edge := Line2D.new()
+			var ex := x0 + 1.0 if side < 0.0 else x1 - 1.0
+			edge.points = PackedVector2Array([Vector2(ex, y0), Vector2(ex, y1)])
+			edge.width = 2.0
+			edge.default_color = Color(FungalProps.GLOW, 0.22 if side < 0.0 else 0.1)
+			_put(edge)
+		return
+	if kind == "jelly":
+		var body := Polygon2D.new()
+		body.polygon = _corners(rect)
+		body.vertex_colors = PackedColorArray([Color(0.55, 0.95, 1.0, 0.45), Color(0.55, 0.95, 1.0, 0.45), Color(0.3, 0.6, 0.8, 0.25), Color(0.3, 0.6, 0.8, 0.25)])
+		_put(body)
+		var top := Line2D.new()
+		top.points = PackedVector2Array([Vector2(x0, y0 + 1.0), Vector2(x1, y0 + 1.0)])
+		top.width = 3.0
+		top.default_color = Color(0.8, 1.0, 1.0, 0.8)
+		_put(top)
+		return
+	# A cap: the flesh is the collision box; the rim rolls under at both ends.
+	var great := kind == "cap_great"
+	var flesh: Color = FungalProps.CAP_GREAT if great else FungalProps.CAP_TOP
+	var lit: Color = FungalProps.CAP_LIT
+	var roll := minf(h * 0.5, 10.0)
+	var gills := Polygon2D.new()
+	var under := clampf(w * 0.1, 8.0, 46.0)     # wide caps have deep gills: a mushroom, not a slab
+	gills.polygon = PackedVector2Array([Vector2(x0 + roll, y1 - 2.0), Vector2(x1 - roll, y1 - 2.0),
+		Vector2(x1 - w * 0.3, y1 + under * 0.5), Vector2(x0 + w * 0.3, y1 + under * 0.5)])
+	gills.color = FungalProps.GILL
+	_put(gills)
+	var n := int(w / 9.0)
+	for k in n:
+		var u := (float(k) + 0.5) / n
+		var gx := lerpf(x0 + roll, x1 - roll, u)
+		var line := Line2D.new()
+		line.points = PackedVector2Array([Vector2(gx, y1 - 1.0), Vector2(lerpf(gx, (x0 + x1) * 0.5, 0.35), y1 + under * 0.45)])
+		line.width = 1.0
+		line.default_color = Color(FungalProps.GILL.lightened(0.3), 0.7)
+		_put(line)
+	var body := PackedVector2Array()
+	var steps := 18
+	for k in steps + 1:
+		var u := float(k) / steps
+		var x := lerpf(x0, x1, u)
+		var y := y0 - sin(u * PI) * minf(4.0, w * 0.02)
+		var end := minf(u, 1.0 - u) * w
+		if end < roll:
+			y += roll - sqrt(maxf(roll * roll - (roll - end) * (roll - end), 0.0))
+		body.append(Vector2(x, y))
+	body.append(Vector2(x1 - roll * 0.3, y1))
+	body.append(Vector2(x0 + roll * 0.3, y1))
+	var cap := Polygon2D.new()
+	cap.polygon = body
+	var cols := PackedColorArray()
+	for p in body:
+		cols.append(flesh.lerp(flesh.darkened(0.45), clampf((p.y - y0) / maxf(h, 1.0), 0.0, 1.0)))
+	cap.vertex_colors = cols
+	_put(cap)
+	var shine := Line2D.new()
+	var top_pts := PackedVector2Array()
+	for k in range(1, steps):
+		top_pts.append(body[k] + Vector2(0, 2.0))
+	shine.points = top_pts
+	shine.width = 2.5
+	shine.default_color = Color(lit, 0.8)
+	_put(shine)
+	for k in int(w / 22.0) + 2:
+		var dot := Polygon2D.new()
+		var c := Vector2(rng.randf_range(x0 + roll, x1 - roll), rng.randf_range(y0 + 5.0, y0 + maxf(h * 0.6, 7.0)))
+		var r := rng.randf_range(1.5, 3.2)
+		dot.polygon = PackedVector2Array([c + Vector2(-r, 0), c + Vector2(0, -r), c + Vector2(r, 0), c + Vector2(0, r)])
+		dot.color = Color(lit, 0.45)
+		_put(dot)
+
+
 func _wet_face(rect: Rect2, index: int) -> void:
 	var film := Polygon2D.new()
 	film.polygon = _corners(rect)
