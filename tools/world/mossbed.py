@@ -647,4 +647,10 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xr, f + top - 0.1, t.x, f + top + 3.0))
 
+    # ================================================================ the end of what is built
+    paved(6.0, roof=8.0)
+    W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
+    t.run_to(t.x - 3.5)
+    t.go("", "steps", 60)
+    paved(3.0, roof=8.0)
     return keep
