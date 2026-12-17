@@ -20,6 +20,7 @@ window is: tools/windows.json); every pit at least 2.8 m below anything ahead
 of it, so there is no jumping out forward; a way back on the near side.
 Plan: tools/segments.json (B04-S01 to B04-S15).
 """
+import contextlib
 import math
 
 from cinder import reach, HOLD, VENT_LIFT
@@ -962,6 +963,173 @@ def build(world, t) -> list:
                   ("full", 1.4, 1.0, "col"), ("full", 1.2, 3.0, "rock")], 5.0)
     flue("B04-S07-O04", ["moss_wall", "crumble_ledge", "run_gap"], ["narrow", "high"], 23, 1.8, 8,
          wet=("L0", "R1", "L2"), depth=2.0, band_mat="crumble_ash")
+
+    def swing(oid, mech, mods, diff, H, frac, far_h, kind="rope", length=None, dx=2.4, pit=1.8, far_len=4.0,
+              width=2.0, sways=1, cost=None, ceil_over=None, far_mat=MOSS):
+        """A gap no jump crosses, a rope (or long chain) over it with its red
+        ring H above the floor. Run, jump and bite; let the sway settle for
+        `sways` full sways; let go at frac of the reach on the forward sway and
+        land on a ledge far_h above the floor. Returns the fall cost."""
+        E, f = t.x, t.f
+        hx, hy = E + dx, f + H
+        d = bite(H)
+        length = length or max(d + 1.0, 3.0)
+        h = far_h - (H - d - GRIP)                  # the ledge above the lowest feet of the sway
+        land = swing_land(d, frac, h)
+        if land is None:
+            raise ValueError(f"{oid}: a release at {frac} cannot reach {far_h} m")
+        a = hx + land - width * 0.45
+        reach_x = 0.866 * d
+        for i in range(21):
+            xx = a + i * 0.1
+            off = xx - hx
+            if abs(off) < d:
+                feet = hy - GRIP - math.sqrt(d * d - off * off)
+                if off <= reach_x and feet < f + far_h + 0.05:
+                    raise ValueError(f"{oid}: the sway would brush the ledge at x {xx:.2f}")
+        if far_h <= 2.2 and E - 0.3 + reach("full", max(far_h, -2.0)) >= a - 0.3:
+            raise ValueError(f"{oid}: the ledge can be jumped to (ledge at {a - E:.2f})")
+        t.begin(oid, mech, mods, difficulty=diff, fall_cost=pit if cost is None else cost)
+        floor(a, f - pit, ceil=ceil_over)
+        paved(max(far_len, width, WET_REST + 1.6 if far_mat == WET else 0.0), f + far_h, mat=far_mat)
+        rope(hx, hy, length, kind)
+        t.go("R", "x>=", E - 0.3)
+        t.go("RJ", "steps", 1)
+        t.go("RJS", "mode", "HOOK", f"@{round(hx, 4)},{round(hy - d * 0.6, 4)}")
+        for _ in range(sways):
+            t.go("S", "dir", -1, f"@{round(hx, 4)},{round(hy, 4)}")
+            t.go("S", "dir", 1, f"@{round(hx, 4)},{round(hy, 4)}")
+        t.go("S", "x>=", round(hx + frac * reach_x, 4), f"@{round(hx, 4)},{round(hy, 4)}")
+        t.go("", "land", f + far_h)
+        t.run_to(t.x - 1.5)
+        t.end(area=(E, min(f, f + far_h) - 0.1, t.x, max(f, f + far_h) + 3.0))
+        return pit
+
+    # ================================================================ S08 Moss Rest: the old rope camp, 1913
+    seg("B04S08")
+    paved(6.0)
+    paved(14.0, roof=7.0)
+    W.prop("rope_camp", t.x - 7.0, t.f, w=10.0)
+    paved(4.0)
+
+    # ================================================================ S09 The Old Rope (teach: chain_grip)
+    seg("B04S09", "B04_SIGN_ROPE")
+    paved(3.0)
+    swing("B04-S09-O01", ["chain_grip"], [], 14, 5.0, 0.0, 0.0, kind="rope", dx=2.4, pit=2.4)
+    paved(2.0)
+    swing("B04-S09-O02", ["chain_grip", "slick_rock"], ["high"], 15, 6.5, 0.0, 0.6, kind="chain", dx=2.6, pit=3.0, far_mat=WET)
+    paved(2.0)
+    swing("B04-S09-O03", ["chain_grip", "column_steps"], ["narrow"], 15, 7.5, 0.3, 1.0, kind="rope", dx=2.8, pit=3.4,
+          far_mat="column", width=1.6)
+    paved(2.0)
+    swing("B04-S09-O04", ["chain_grip"], ["high"], 16, 5.4, 0.3, 0.6, kind="chain", dx=2.4, pit=4.0)
+
+    @contextlib.contextmanager
+    def merged(oid, mech, mods, diff, cost=None):
+        """One obstacle made of several pieces (a chimney and the rope at its
+        top...): the helpers inside write their rock and route as usual, but
+        open and close nothing; the obstacle is closed on the last piece."""
+        t.begin(oid, mech, mods, difficulty=diff, fall_cost=0.0)
+        real_begin, real_end = t.begin, t.end
+        state = {"area": None, "cost": 0.0}
+
+        def fake_begin(_oid, _mech, _mods=(), difficulty=5, fall_cost=1.0):
+            state["cost"] = max(state["cost"], fall_cost)
+
+        def fake_end(extra_hi=0.0, area=None):
+            state["cost"] = max(state["cost"], W._open["fall_cost_m"])
+            state["area"] = area
+
+        t.begin, t.end = fake_begin, fake_end
+        try:
+            yield
+        finally:
+            t.begin, t.end = real_begin, real_end
+        W._open["fall_cost_m"] = cost if cost is not None else max(state["cost"], W._open["fall_cost_m"])
+        t.end(area=state["area"])
+
+    def rope_pair(oid, mech, mods, diff, H1, frac1, H2, far_h, dx=2.4, gap=3.4, pit=3.0, kinds=("rope", "chain")):
+        """Two ropes over one pit: swing on the first, let go, bite the second
+        in the air, swing, and let go again onto a ledge far_h up."""
+        E, f = t.x, t.f
+        ax, ay = E + dx, f + H1
+        bx, by = ax + gap, f + H2
+        d1 = bite(H1)
+        rel1 = round(ax + frac1 * 0.866 * d1, 4)
+        a = bx + 1.3
+        t.begin(oid, mech, mods, difficulty=diff, fall_cost=pit)
+        over(f - pit, f + far_h)
+        floor(a, f - pit)
+        paved(4.0, f + far_h)
+        rope(ax, ay, max(d1 + 1.0, 3.0), kinds[0])
+        rope(bx, by, round(H2 - 0.8 + pit - 2.0, 2), kinds[1])
+        t.go("R", "x>=", E - 0.3)
+        t.go("RJ", "steps", 1)
+        t.go("RJS", "mode", "HOOK", f"@{round(ax, 4)},{round(ay - d1 * 0.6, 4)}")
+        t.go("S", "dir", -1, f"@{round(ax, 4)},{round(ay, 4)}")
+        t.go("S", "dir", 1, f"@{round(ax, 4)},{round(ay, 4)}")
+        t.go("S", "x>=", rel1, f"@{round(ax, 4)},{round(ay, 4)}")
+        with t.choose("c", list(range(0, 40, 2)), need=2, what="when to bite the second rope") as c:
+            t.go("", "steps", c)
+            t.go("S", "mode", "HOOK", f"@{round(bx, 4)},{round(by - 2.6, 4)}")
+            t.go("S", "dir", -1, f"@{round(bx, 4)},{round(by, 4)}")
+            with t.choose("r", spread(bx + 0.3, bx + 2.4, 22), need=2, what="when to let go of the second rope", unit="m") as rr:
+                t.go("S", "dir", 1, f"@{round(bx, 4)},{round(by, 4)}")
+                t.go("S", "x>=", rr, f"@{round(bx, 4)},{round(by, 4)}")
+                t.go("", "land", [f + far_h, a, a + 4.0])
+        t.run_to(t.x - 1.5)
+        t.end(area=(a, f + far_h - 0.1, t.x, f + far_h + 3.0))
+
+    def rope_steam(oid, mech, mods, diff, H, frac, up, dx=2.4, pit=3.0, kind="chain"):
+        """A rope over a pit, and beyond it warm air rising out of the pit up
+        a wet wall: let go into the air, hold Space, ride it up `up` metres."""
+        E, f = t.x, t.f
+        hx, hy = E + dx, f + H
+        d = bite(H)
+        rel = round(hx + frac * 0.866 * d, 4)
+        v0, v1 = hx + 1.0, hx + 3.2
+        t.begin(oid, mech, mods, difficulty=diff, fall_cost=round(up + pit, 1))
+        floor(v1, f - pit)
+        xr = t.x
+        t.box(xr, f - pit, xr + 0.6, f + up - 0.3, WET)
+        paved(0.6, f + up)
+        paved(4.0, f + up)
+        W.vent((v0 + v1) / 2, f - pit, w=v1 - v0, h=up + pit + 1.4, lift=VENT_LIFT)
+        rope(hx, hy, max(d + 1.0, 3.0), kind)
+        t.go("R", "x>=", E - 0.3)
+        t.go("RJ", "steps", 1)
+        t.go("RJS", "mode", "HOOK", f"@{round(hx, 4)},{round(hy - d * 0.6, 4)}")
+        t.go("S", "dir", -1, f"@{round(hx, 4)},{round(hy, 4)}")
+        t.go("S", "dir", 1, f"@{round(hx, 4)},{round(hy, 4)}")
+        t.go("S", "x>=", rel, f"@{round(hx, 4)},{round(hy, 4)}")
+        t.go("J", "y>=", f + up + 0.6)
+        t.go("RJ", "land", [f + up, xr, xr + 4.6])
+        t.run_to(t.x - 1.5)
+        t.end(area=(xr, f + up - 0.1, t.x, f + up + 3.0))
+
+    # ================================================================ S10 Front or Back (teach: swing_timing)
+    seg("B04S10", "B04_SIGN_TIME")
+    paved(3.0)
+    swing("B04-S10-O01", ["swing_timing"], [], 16, 6.5, 0.85, 1.6, kind="chain", dx=2.6, pit=2.4)
+    swing("B04-S10-O02", ["swing_timing", "edge_landing"], ["narrow"], 16, 6.5, 0.3, 0.6, kind="chain", dx=2.6, pit=3.0,
+          width=1.6, far_len=1.6)
+    swing("B04-S10-O03", ["swing_timing", "slick_rock"], ["high"], 17, 7.5, 0.6, 1.6, kind="rope", dx=2.8, pit=3.4, far_mat=WET)
+    paved(2.0)
+    swing("B04-S10-O04", ["swing_timing", "column_steps"], ["chain"], 17, 5.4, 0.85, 2.0, kind="chain", dx=2.4, pit=3.6,
+          far_mat="column", sways=2)
+
+    # ================================================================ S11 Grip, Swing, Land (test)
+    seg("B04S11")
+    with merged("B04-S11-O01", ["moss_wall", "chain_grip", "swing_timing"], ["high"], 18):
+        chimney("", [], [], 0, 2.2, 4)
+        swing("", [], [], 0, 7.0, 0.85, 2.2, kind="chain", dx=2.8, pit=4.0)
+    paved(2.0)
+    rope_steam("B04-S11-O02", ["chain_grip", "ember_updraft", "slick_rock"], ["offset"], 18, 6.5, 0.85, 5.0, pit=3.4)
+    swing("B04-S11-O03", ["chain_grip", "release_launch"], ["wide", "high"], 19, 8.0, 0.85, 2.4, kind="chain", dx=3.0, pit=4.4)
+    paved(2.0)
+    rope_pair("B04-S11-O04", ["chain_grip", "swing_timing", "release_launch"], ["chain"], 19, 6.5, 0.85, 7.5, 1.0)
+    swing("B04-S11-O05", ["swing_timing", "edge_landing", "column_steps"], ["narrow", "high"], 20, 6.0, 0.6, 1.4, kind="rope",
+          dx=2.6, pit=4.4, width=1.4, far_mat="column")
 
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)
