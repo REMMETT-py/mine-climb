@@ -2,6 +2,19 @@
 
 What exists, newest first. Written for a reader who was not here.
 
+## Build 0.6.0: Level 4, Mossbed Hollows (17 Dec 2026)
+
+Decision D-058.
+
+- **A new level, 595 m to 810 m, green.** 67 obstacles in 15 stretches, all climbed by the recorded test run, bottom to top.
+- **Kick off moss walls.** Jump into a mossy face and press jump again to kick away from it. A chimney of two moss walls is climbed by kicking from one to the other. No clinging, and never the same wall twice in a row. Wet rock in a wall gives no kick, so you have to read where the green is.
+- **Wet rock.** Moss holds your feet; wet rock slides you on. The same jump stops in two different places.
+- **Lean into the moss.** Hold the mouse button while falling beside moss and the pickaxe drags through it and slows you.
+- **Long chains and old ropes.** The pickaxe bites them anywhere: low for a long, wide swing, high for a short one. Then the release: let go early for a short, low throw, at the front of the sway to fly high and far.
+- **Places:** the Moss pylon in its cushion at the entrance, the Warm Spring Wall with its steaming falls, the Hollow's Throat, the old rope camp of 1913, the Hanging Garden, the Moth Lantern, the Root Cathedral, and the first glowing spores.
+- **Sound:** the soft thump of a moss kick, the pick tearing through moss, old ropes creaking, warm water dripping somewhere in the dark.
+- Fall budgets for the chimneys are a little higher than the first plan (5 to 10 m): a missed kick drops you back to the chimney floor.
+
 ## Build 0.5.2: the climb is 5 km (17 Dec 2026)
 
 Decision D-057.

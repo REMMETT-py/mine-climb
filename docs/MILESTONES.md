@@ -59,11 +59,13 @@ Full biomes with blending, checkpoints, recall, 50+ obstacles each, day and nigh
 
 **Acceptance:** auto: every obstacle registered, unique, with a passing replay; fall-cost simulations within budget; no-empty-screens scan; night-readability check; biome duration targets met from replays. Human: a stranger can play an hour and want more.
 
-**Status (16 Dec 2026):** Biome 1 layout built and proven: 50 obstacles, one replay through all of them, checkpoint, three set pieces (build 0.2.0). Still to do for biome 1: blending into biome 2, day and night and weather, music and sound, codex entries, a denser art pass. Biome 2 (Cinder Terraces) built in 0.4.0: 52 obstacles, one replay through both biomes with every landing checked, checkpoint at the Cinder Stone, set pieces the Ash Stair, Ember Breath and the Obsidian Mirror, and the height blend from biome 1. Biome 3 is not started.
+**Status (16 Dec 2026):** Biome 1 layout built and proven: 50 obstacles, one replay through all of them, checkpoint, three set pieces (build 0.2.0). Still to do for biome 1: blending into biome 2, day and night and weather, music and sound, codex entries, a denser art pass. Biome 2 (Cinder Terraces) built in 0.4.0: 52 obstacles, one replay through both biomes with every landing checked, checkpoint at the Cinder Stone, set pieces the Ash Stair, Ember Breath and the Obsidian Mirror, and the height blend from biome 1. Biome 3 (Basalt Colonnades) built in 0.5.0. Build 0.5.2 stretched the climb to 5 km and filled biomes 1 to 3 (195 obstacles).
 
 ## Phases 5 to 9: biome batches
 
 5: biomes 4 to 5. 6: biomes 6 to 8. 7: biomes 9 to 11. 8: biomes 12 to 14. 9: biomes 15 to 18 and the Rim ending.
+
+**Status (17 Dec 2026):** Biome 4 (Mossbed Hollows) built in 0.6.0: 67 obstacles, wall kicks off moss, wet rock, scrape on moss, long chains and ropes bitten anywhere, release timing, the Moss pylon at the entrance, eight new scenes, new sounds; one replay climbs biomes 1 to 4 (262 obstacles). Biome 5 is next. Still open for biome 4: codex entries, music, day and night.
 
 **Each ends with:** validators and replays passing, the difficulty chart updated, a build, and a playtest checkpoint with Ruben.
 

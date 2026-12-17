@@ -343,3 +343,14 @@ Every level has its own colour grade, through the spectrum from red at the botto
 Ruben asked for 5,000 m instead of 4,050 m, with the empty space filled with content, not stretched. Plan: every level grows by about 23 % (heights, time, obstacles scale together, about 20 hours and about 1,320 obstacles). Levels 1 to 3 get new obstacles to reach their new heights. This lands with build 0.6.0, together with level 4, because the plan and the built world must change together or the validators fail.
 
 Done: heights 185 to 370 m per level (5,000 m), time 37 to 93 min (about 19.5 h), obstacles 62 to 86 per level (1,324). Levels 1 to 3 got 40 new obstacles (14, 13, 13), each with its recorded solution; four of them sit in the longest stretches of plain steps between obstacles so the extra height is climbed, not walked. The test shaft, the opening's depth line and the texts now say 5,000 m. Biome heights are read from the plan by the world builders and the tests, never typed in twice.
+
+## D-058 Level 4: moss wall kicks and long chains (17 Dec 2026)
+
+The plan (bible §6, beats) teaches moss walls in level 4. Under D-029 (no climbing on rock) a moss wall is never climbed or clung to: you jump into it and kick off it in the air. Rules: the kick needs moss (material flag `kick`), it needs a fresh wall (never the same side twice before landing), it gives a fixed push up (1.55 m) and away (5.2 m/s), and for 0.13 s the air control is locked so the kick reads. That keeps a single wall from being climbed and makes a chimney of two walls the shape to climb. Wet rock bands in a wall are built as separate boxes so no moss hides behind them.
+
+Long chains and old ropes are the second wave of hooks (still the same red ring at the top, D-037): the pickaxe bites anywhere along them, the bite sets the rope length, and the swing still runs by itself. A hemp rope creaks instead of clanking. Every swing ledge is checked against the measured running jump so the rope is the only way across, and against the swing arc so the sway never brushes it.
+
+Fall budgets for Soft Wall, Patchwork, the Warm Spring Wall, Lean In, Overgrown Columns and the Hanging Garden were raised (5 to 8 m): a missed kick costs the height of the chimney, and the plan's first numbers were set before the kick existed. The Throat keeps its 10 m.
+
+Built heights drift above the plan in the middle of the level (up to about 28 m in the Throat, because chimneys climb fast) and come back to the plan by the Hanging Garden; the level ends at 810 m as planned.
+

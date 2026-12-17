@@ -4,15 +4,15 @@ Only things that need you. Everything else I do myself. Newest needs first. When
 
 ## Right now
 
-### 1. Play build 0.5.1 (20 minutes)
-1. Download the zip from the thread. Open it and double-click `MineClimb-0.5.1.exe`. If a blue box says **Windows protected your PC**, click **More info**, then **Run anyway**.
-2. Click **Continue** to carry on from your save. Hold **Right Shift** to fly anywhere.
+### 1. Play build 0.6.0, level 4 (30 minutes)
+1. Download the zip from the thread. Open it and double-click `MineClimb-0.6.0.exe`. If a blue box says **Windows protected your PC**, click **More info**, then **Run anyway**.
+2. Click **Continue**. To get to level 4 fast, hold **Right Shift** and fly up to about 595 m.
 3. Tell me in your own words:
-   - **Speed:** on the old PC, any stutter left while running and jumping?
-   - **Hold R:** does the ring feel right, too slow, too fast?
-   - **Hold S:** crawl, slow slide on rock, fast slide on glass. Does it feel right?
-   - **Colours:** orange for level 2 and gold for level 3, do you like them?
-   - **The drop-in ring** near the end of level 3 (run off the high edge, catch the ring falling).
+   - **Moss kicks:** jump into a green wall, press **Space** again to kick off. Too floaty, too strong, too hard to time?
+   - **Wet rock:** do you see clearly which parts of a wall are wet (blue, shiny) and give no kick?
+   - **Leaning into moss:** hold the mouse button while falling beside moss. Can you feel the fall slow?
+   - **Long chains and ropes:** click anywhere on the chain to grab it. Does letting go at the front of the swing feel fair?
+   - **The look:** is the green right? Anything that looks broken? A screenshot helps.
 
 ### 2. Read the story and tell me what to change (15 minutes)
 Open `docs/LORE.md` (attached in the thread). The first section lists five choices I made that I most want your opinion on. Say "approved", or tell me what to change in your own words.
