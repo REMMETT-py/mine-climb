@@ -64,6 +64,7 @@ func _show_game(with_intro := false) -> void:
 	game.game_mode = true
 	game.intro = with_intro
 	game.save_enabled = _real_run
+	game.flyovers = _real_run
 	game.intro_auto = not _real_run
 	_swap(game)
 

@@ -1,22 +1,28 @@
-"""Biome 4, Mossbed Hollows: the authored layout.
+"""Biome 4, Green Hollow: the authored layout (rewritten for D-061).
 
 The tunnel climbs on to the right into warm, wet hollows furred with moss.
-New here (D-058): moss grips and wet rock slides, so the same jump stops in two
-places; moss walls you kick off in the air (no clinging, never the same wall
-twice, so only a chimney of two walls is climbed); dragging the pickaxe on moss
-slows a fall; and the second wave of hooks: long chains and old hemp ropes the
-pickaxe bites anywhere, where the bite sets the swing, and the timing of the
-release (front of the sway high, back of the sway short and low).
+What is new here: moss grips and wet rock slides; a wall of moss can be kicked
+off in the air (never the same wall twice, and only a real wall: from the
+knees to the shoulders); the pickaxe held on moss slows a fall; and long ropes
+and chains the pickaxe bites anywhere.
 
-Same rules as the biomes before: every obstacle in begin/end with its
-mechanics and the most height a slip can cost, the route the recorded run
-follows written beside the rock it solves, steps out of any pit deeper than
-2 m, and every landing put where a measured jump, kick or swing comes down.
+Ruben, 17 Dec: no more rows of the same obstacle. So this level is written as
+ROOMS, each with its own layout and its own idea, and from the second room on
+every new thing is mixed with what came before: wet ground with walls, walls
+with the brake, the brake with ash that breaks under a hard landing, warm air,
+rising columns, red rings. tools/check_variety.py fails the build if two
+obstacles of a level share a shape more than twice, or if a level stays flat.
+
+Rules kept from the levels before: every obstacle in begin/end with its
+mechanics and the most height a slip can cost; the route the recorded run
+follows written beside the rock it solves (searches measure how wide each
+window is: tools/windows.json); every pit at least 2.8 m below anything ahead
+of it, so there is no jumping out forward; a way back on the near side.
 Plan: tools/segments.json (B04-S01 to B04-S15).
 """
 import math
 
-from cinder import reach, HOLD
+from cinder import reach, HOLD, VENT_LIFT
 
 MOSS = "moss"            # very high grip, soft: absorbs falls, kicked off in the air
 WET = "wet_rock"         # slick: a landing at running speed slides on
@@ -116,17 +122,18 @@ def build(world, t) -> list:
     PLAN["end"] = max(seg["y1_m"] for seg in plan["segments"] if seg["biome"] == "B04")
     W = world
     keep = []
+    DEEP = 3.0               # a pit: this far below the edge you left, and never less than 2.8 m below what is ahead
 
     # ------------------------------------------------------------ route
     def stop(steps=40):
         t.go("", "steps", steps)
 
-    def jump(kind, y):
+    def jump(kind, y, keys="R"):
         if HOLD[kind] == 0:
-            t.go("RJ", "land", y)
+            t.go(keys + "J", "land", y)
         else:
-            t.go("RJ", "steps", HOLD[kind])
-            t.go("R", "land", y)
+            t.go(keys + "J", "steps", HOLD[kind])
+            t.go(keys, "land", y)
 
     def leap(x, y, kind="full"):
         t.go("R", "x>=", x)
@@ -141,19 +148,30 @@ def build(world, t) -> list:
         if cost > declared + 1e-6:
             print(f"COST {W._open['id']}: a slip costs {cost} m, declared {declared} m")
 
+    def over(floor_y, *tops):
+        """Every surface ahead of a pit stands too high to jump onto from its floor."""
+        for top in tops:
+            if top - floor_y < 2.8 - 1e-6:
+                raise ValueError(f"{W._open['id'] if W._open else '?'}: a pit floor at {floor_y:.2f} is only {top - floor_y:.2f} m under what is ahead")
+
+    def spread(a, b, n):
+        return [round(a + (b - a) * i / (n - 1), 3) for i in range(n)]
+
     # ------------------------------------------------------------ pieces
     def paved(length, f=None, mat=MOSS, ceil=None, roof=None):
         t.col(length, f, mat, ceil=ceil, roof=roof)
 
-    def ramp_up(length, rise, mat=MOSS):
+    def slope(length, rise, mat=None, ceil=None):
+        """A slope up (rise > 0) or down to the right. The rock under it is
+        plain: the slope itself carries the material (moss if none is given)."""
         x0, f0 = t.x, t.f
-        t.col(length, f0, mat)
-        W.ramp(x0, f0, x0 + length, f0 + rise, mat)
+        t.col(length, min(f0, f0 + rise), "basalt", ceil=ceil)
+        t.cols[-1]["top"] = max(f0, f0 + rise)
+        W.ramp(x0, f0, x0 + length, f0 + rise, mat or MOSS)
         t.f = f0 + rise
-        t.cols[-1]["top"] = f0 + rise
 
     def rise_to(y):
-        """Climbs to height y between obstacles: moss slopes and shelves. Never a test."""
+        """Climbs to height y between rooms: moss slopes and shelves. Never a test."""
         i = 0
         while t.f < y - 0.25:
             need = y - t.f
@@ -162,20 +180,21 @@ def build(world, t) -> list:
                 paved(3.0, t.f + min(1.3, need))
             else:
                 rise = min(2.0, need)
-                ramp_up(rise / 0.8, rise)
+                slope(rise / 0.8, rise)
                 paved(1.6)
             i += 1
 
-    def floor(x_end, f, ceil=None, roof=None):
-        """Open ground at height f from t.x to x_end, steps out of anything deeper than 2 m."""
+    def floor(x_end, f, ceil=None, roof=None, mat=MOSS):
+        """Open low ground at height f from t.x to x_end, with steps on its near
+        side out of anything deeper than 2 m: the way back is behind you."""
         base = t.f
         depth = base - f
         steps = math.ceil(depth / 1.7) - 1 if depth > 2.0 else 0
         for k in range(steps):
-            paved(1.4, base - depth * (k + 1) / (steps + 1), ceil=ceil, roof=roof)
+            paved(1.4, base - depth * (k + 1) / (steps + 1), ceil=ceil, roof=roof, mat=mat)
         if x_end - t.x < 0.6:
             raise ValueError(f"open ground too short at x {t.x:.2f}")
-        paved(x_end - t.x, f, ceil=ceil, roof=roof)
+        paved(x_end - t.x, f, ceil=ceil, roof=roof, mat=mat)
 
     def pad(a, b, y, mat, base):
         """A stone standing from the floor at base to y, its top of mat."""
@@ -183,11 +202,11 @@ def build(world, t) -> list:
         t.box(a, y - 0.35, b, y, mat)
 
     def course(hops, f_low):
-        """Jumps over open ground from the edge at t.x. hops: (kind, dh, width, what)
-        with what "moss" (stop on it: the next jump starts standing), "wet" (it
-        slides you on: stop, then jump standing), "go" (moss, but jump again at
-        once), "ash" (crumbles: jump again at once) or "rock" (the far side, last).
-        Returns the most height a slip costs."""
+        """Jumps over a pit from the edge at t.x. hops: (kind, dh, width, what):
+        "moss" (it stops you: the next jump starts standing), "wet" (it slides
+        you on: stop, then jump standing), "slide" (wet and short: you cannot
+        stop, jump again at once), "go" (moss, but jump again at once), "ash"
+        (crumbles: jump again at once), "rock" (the far side, last)."""
         x0, f = t.x, t.f
         top = f
         tk = x0 - 0.3
@@ -213,9 +232,10 @@ def build(world, t) -> list:
             tk = land + {"moss": MOSS_REST, "wet": WET_REST}.get(what, 0.06)
             prev = what
         far = pads[-1]
+        over(f_low, *[p[2] for p in pads])
         floor(far[0], f_low)
         for a, b, y, what, _ in pads[:-1]:
-            pad(a, b, y, {"wet": WET, "ash": "crumble_ash"}.get(what, MOSS), f_low)
+            pad(a, b, y, {"wet": WET, "slide": WET, "ash": "crumble_ash"}.get(what, MOSS), f_low)
         paved(far[1] - far[0], far[2])
         prev = "rock"
         for i, (a, b, y, what, kind) in enumerate(pads):
@@ -229,8 +249,8 @@ def build(world, t) -> list:
             prev = what
         return round(max([f] + [p[2] for p in pads[:-1]]) - f_low, 2)
 
-    def wall(xa, xb, y0, y1, wet):
-        """A wall of moss from y0 to y1 with bands of wet rock: never moss behind the wet."""
+    def face(xa, xb, y0, y1, wet=(), other=WET):
+        """A wall of moss from y0 to y1 with bands (a, b) of wet rock in it."""
         y = y0
         for a, b in sorted(wet):
             a, b = max(a, y0), min(b, y1)
@@ -238,154 +258,18 @@ def build(world, t) -> list:
                 continue
             if a > y + 1e-6:
                 t.box(xa, y, xb, a, MOSS)
-            t.box(xa, a, xb, b, WET)
+            t.box(xa, a, xb, b, other)
             y = b
         if y1 > y + 1e-6:
             t.box(xa, y, xb, y1, MOSS)
 
-    def chimney(oid, mech, mods, diff, width, kicks, wet=(), wet_left=(), wet_right=(), head=None, cost=None):
-        """A chimney of two moss walls `width` apart, entered at its foot from the
-        left through a low doorway. `kicks` (even) kicks, the last off the left
-        wall, carry you over the right wall onto the floor beyond. wet_*: bands
-        (y0, y1) above the floor where a wall is wet rock, not moss: no kick
-        there. head: a low roof this far above the exit floor."""
-        assert kicks % 2 == 0
-        x0, f = t.x, t.f
-        exit_h = round(KICK_Y[width][kicks - 1] + KICK_CLEAR, 2)
-        # Wet bands named by where they sit: "R0" between the first and second
-        # kick off the right wall, "Ltop" above the last kick off the left one...
-        ry = [KICK_Y[width][k] for k in range(0, kicks, 2)]
-        ly = [KICK_Y[width][k] for k in range(1, kicks, 2)]
-        for tok in wet:
-            ys, bands = (ry, wet_right) if tok[0] == "R" else (ly, wet_left)
-            if tok[1:] == "top":
-                band = (round(ys[-1] + 1.25, 2), round(min(ys[-1] + 3.0, exit_h) if tok[0] == "R" else ys[-1] + 3.0, 2))
-            else:
-                i = int(tok[1:])
-                band = (round(ys[i] + 1.25, 2), round(ys[i + 1] + 0.35, 2))
-            bands = tuple(bands) + (band,)
-            if tok[0] == "R":
-                wet_right = bands
-            else:
-                wet_left = bands
-        fall = exit_h if cost is None else cost
-        t.begin(oid, mech, mods, difficulty=diff, fall_cost=fall)
-        # The kicks the route makes must all land on moss.
-        for k in range(kicks):
-            y = KICK_Y[width][k]
-            bands = wet_right if k % 2 == 0 else wet_left
-            for b0, b1 in bands:
-                if b0 - 1.2 < y < b1 - 0.4:
-                    raise ValueError(f"{oid}: kick {k + 1} at {y} m would be on wet rock")
-        paved(width, f, ceil=None)
-        top = f + exit_h + 12.0
-        # Left wall: from above the doorway up into the roof, never a block hanging in the air.
-        wall(x0 - 0.8, x0, f + 2.3, top, [(f + a, f + b) for a, b in wet_left])
-        xr = t.x
-        paved(4.0, f + exit_h, ceil=None if head is None else f + exit_h + head)
-        wall(xr, xr + 0.6, f, f + exit_h, [(f + a, f + min(b, exit_h)) for a, b in wet_right])
-        # Route: in at the foot, jump, then wall to wall.
-        t.go("R", "x>=", x0 + 0.5)
-        t.go("RJ", "steps", 2)
-        side = 1
-        for k in range(kicks):
-            t.go("R" if side > 0 else "L", "wall", side)
-            t.go(("L" if side > 0 else "R") + "J", "steps", 1)
-            side = -side
-        t.go("R", "land", f + exit_h)
-        t.run_to(t.x - 1.5)
-        t.end(extra_hi=exit_h + 1.0, area=(x0, f + exit_h - 0.1, t.x, f + exit_h + 3.0))
-        return fall
-
-    def kick_back(oid, mech, mods, diff, shelf_h=2.7, top_h=4.6, cost=None):
-        """A tall moss face beyond a short floor: jump into it, kick back onto a
-        shelf over where you ran, then jump from the shelf onto the top."""
-        x0, f = t.x, t.f
-        t.begin(oid, mech, mods, difficulty=diff, fall_cost=top_h if cost is None else cost)
-        paved(3.2, f)
-        xw = t.x
-        t.box(x0 + 0.1, f + shelf_h - 0.3, x0 + 1.5, f + shelf_h, MOSS)     # the shelf, high over the floor
-        paved(4.0, f + top_h)
-        t.box(xw, f, xw + 0.6, f + top_h, MOSS)
-        t.go("R", "x>=", xw - 1.6)
-        t.go("RJ", "steps", 2)
-        t.go("R", "wall", 1)
-        t.go("LJ", "steps", 1)
-        t.go("L", "land", f + shelf_h)
-        t.go("L", "x<=", x0 + 0.5)
-        stop(20)
-        t.go("R", "x>=", x0 + 1.2)
-        jump("full", f + top_h)
-        t.run_to(t.x - 1.5)
-        t.end(extra_hi=top_h, area=(xw, f + top_h - 0.1, t.x, f + top_h + 3.0))
-
-    def scrape_drop(oid, mech, mods, diff, depth, cost=None):
-        """Off the edge into a shaft beside a moss wall: hold the pickaxe on the
-        moss and the fall slows. At the foot, the way on is a low door."""
-        x0, f = t.x, t.f
-        t.begin(oid, mech, mods, difficulty=diff, fall_cost=depth if cost is None else cost)
-        low = f - depth
-        t.col(1.4, low, MOSS)
-        xw = t.x
-        t.box(xw, low + 2.4, xw + 0.8, f + 6.0, MOSS)       # the moss face, over the door
-        paved(5.0, low, roof=None)
-        t.go("R", "x>=", x0 + 0.2)
-        t.go("RS", "x>=", xw - 0.29)
-        t.go("RS", "land", low)
-        t.run_to(t.x - 1.0)
-        t.end(area=(x0, low - 0.1, t.x, f + 1.0))
-
     def rope(x, y, length, kind="rope"):
         W.hook(x, y, 0.4, length, kind=kind)
 
-    def swing(oid, mech, mods, diff, H, frac, far_h, kind="rope", length=None, dx=2.4, pit=1.8, far_len=4.0,
-              width=2.0, sways=1, cost=None, ceil_over=None, far_mat=MOSS):
-        """A gap no jump crosses, a rope (or long chain) over it with its red
-        ring H above the floor. Run, jump and bite; let the sway settle for
-        `sways` full sways; let go at frac of the reach on the forward sway and
-        land on a ledge far_h above the floor. Returns the fall cost."""
-        E, f = t.x, t.f
-        hx, hy = E + dx, f + H
-        d = bite(H)
-        length = length or max(d + 1.0, 3.0)
-        h = far_h - (H - d - GRIP)                  # the ledge above the lowest feet of the sway
-        land = swing_land(d, frac, h)
-        if land is None:
-            raise ValueError(f"{oid}: a release at {frac} cannot reach {far_h} m")
-        a = hx + land - width * 0.45
-        reach_x = 0.866 * d
-        # The sway must not meet the ledge: below the arc wherever they overlap.
-        for i in range(21):
-            xx = a + i * 0.1
-            off = xx - hx
-            if abs(off) < d:
-                feet = hy - GRIP - math.sqrt(d * d - off * off)
-                if off <= reach_x and feet < f + far_h + 0.05:
-                    raise ValueError(f"{oid}: the sway would brush the ledge at x {xx:.2f}")
-        if far_h <= 2.2 and E - 0.3 + reach("full", max(far_h, -2.0)) >= a - 0.3:
-            raise ValueError(f"{oid}: the ledge can be jumped to (ledge at {a - E:.2f})")
-        t.begin(oid, mech, mods, difficulty=diff, fall_cost=pit if cost is None else cost)
-        floor(a, f - pit, ceil=ceil_over)
-        paved(max(far_len, width, WET_REST + 1.6 if far_mat == WET else 0.0), f + far_h, mat=far_mat)
-        rope(hx, hy, length, kind)
-        t.go("R", "x>=", E - 0.3)
-        t.go("RJ", "steps", 1)
-        t.go("RJS", "mode", "HOOK", f"@{round(hx, 4)},{round(hy - d * 0.6, 4)}")
-        for _ in range(sways):
-            t.go("S", "dir", -1, f"@{round(hx, 4)},{round(hy, 4)}")
-            t.go("S", "dir", 1, f"@{round(hx, 4)},{round(hy, 4)}")
-        t.go("S", "x>=", round(hx + frac * reach_x, 4), f"@{round(hx, 4)},{round(hy, 4)}")
-        t.go("", "land", f + far_h)
-        t.run_to(t.x - 1.5)
-        t.end(extra_hi=max(far_h, 0.0), area=(E, min(f, f + far_h) - 0.1, t.x, max(f, f + far_h) + 3.0))
-        return pit
-
-    # ================================================================ the biome
+    # ================================================================ the level
     # Out of the basalt: the first moss spreads over a warm, wet floor.
     paved(6.0, roof=8.0)
     W.prop("moss_start", t.x - 3.0, t.f, w=12.0)
-
-    # ---------------------------------------------------------- S01 Green and Grey (teach: slick_rock)
     rise_to(PLAN["B04-S01"])
     # The Moss pylon at the entrance (D-055), rooted in a cushion of moss.
     paved(4.0)
@@ -393,228 +277,374 @@ def build(world, t) -> list:
     W.beacon(t.x - 6.0, t.f, "mossbed")
     W.prop("moss_bed", t.x - 6.0, t.f, w=8.0)
     t.run_to(t.x - 6.0)
+    stop(40)
+    W.mark("B04", t.x - 5.6, t.f)
     paved(3.0)
-    t.begin("B04-S01-O01", ["slick_rock"], difficulty=8, fall_cost=1.2)
-    # The same jump twice: onto moss it stops, onto wet rock it slides on.
-    check(course([("full", 0.0, 1.6, "moss"), ("stand", 0.0, 3.2, "wet"), ("stand", 0.3, 3.0, "rock")], t.f - 1.2))
+
+    # ================================================================ S01 Green and Grey (teach: slick_rock)
+    # Four ways the same two floors behave: stopping, sliding down for speed,
+    # carrying speed up, and never stopping at all.
+    t.begin("B04-S01-O01", ["slick_rock"], difficulty=8, fall_cost=3.0)
+    # The same jump twice: onto moss it stops you dead, onto wet rock it carries you on.
+    check(course([("full", 0.0, 1.6, "moss"), ("stand", 0.0, 3.2, "wet"), ("stand", 0.3, 3.0, "rock")], t.f - DEEP))
     t.run_to(t.x - 1.5)
     t.end()
 
-    t.begin("B04-S01-O02", ["slick_rock", "run_gap"], difficulty=9, fall_cost=1.6)
-    # A run on wet rock: you cannot stop, so jump early, onto moss.
-    x0, f = t.x, t.f
-    paved(4.0, f, mat=WET)
-    check(course([("full", 0.4, 1.6, "moss"), ("stand", 0.4, 3.0, "rock")], f - 1.2))
-    t.run_to(t.x - 1.5)
-    t.end()
-
-    t.begin("B04-S01-O03", ["slick_rock"], difficulty=9, fall_cost=0.0)
-    # Up a wet slope: slow and slippery. Moss at the top.
-    ramp_up(4.0, 1.4, mat=WET)
-    paved(1.6, mat=WET)
-    ramp_up(3.0, 1.0, mat=WET)
-    paved(4.0)
-    t.run_to(t.x - 1.5)
-    t.end()
-
-    t.begin("B04-S01-O04", ["slick_rock", "edge_landing"], difficulty=10, fall_cost=2.0)
-    # Wet, moss, wet: every landing is different. Stop on each.
-    check(course([("full", 0.3, 3.1, "wet"), ("stand", 0.3, 1.4, "moss"), ("stand", 0.2, 3.1, "wet"),
-                  ("stand", 0.4, 3.0, "rock")], t.f - 1.0))
-    t.run_to(t.x - 1.5)
-    t.end()
-
-    # ---------------------------------------------------------- S02 Soft Wall (teach: moss_wall)
-    rise_to(PLAN["B04-S02"])
+    t.begin("B04-S01-O02", ["slick_rock", "slope_slide", "run_gap"], ["wide"], difficulty=9, fall_cost=3.0)
+    # The Slip: a wet slope down. Sit into it (S) and it gives you more speed
+    # than legs ever do: enough for a gap no running jump crosses.
     paved(3.0)
+    x0 = t.x
+    slope(6.0, -2.4, WET)
+    e, fl = t.x, t.f
+    t.col(1.4, fl, WET)                       # the lip
+    gap = 4.9
+    a = e + 1.4 + gap
+    over(fl - DEEP, fl)
+    floor(a, fl - DEEP)
+    paved(6.0, fl)
+    t.go("R", "x>=", x0 + 0.2)
+    with t.choose("jx", spread(e - 1.0, e + 1.35, 48), need=8, what="the jump off the wet slope", unit="m") as jx:
+        t.go("RD", "x>=", jx)
+        t.go("RJ", "land", [fl, a + 0.1, a + 5.5])
+    t.run_to(t.x - 1.5)
+    t.end()
+
+    t.begin("B04-S01-O03", ["slick_rock", "crumble_ledge", "run_gap"], ["rhythm"], difficulty=10, fall_cost=3.6)
+    # Don't stop: wet stone (it will not let you), ash (it will not wait), wet again, then moss.
+    check(course([("full", 0.3, 1.8, "slide"), ("full", 0.3, 1.2, "ash"), ("full", 0.0, 1.8, "slide"),
+                  ("full", 0.4, 3.0, "rock")], t.f - DEEP))
+    t.run_to(t.x - 1.5)
+    t.end()
+
+    t.begin("B04-S01-O04", ["slick_rock", "slope_slide", "run_gap", "run_momentum"], ["wide", "chain"], difficulty=12, fall_cost=3.8)
+    # Skipping Stones: a wet slide, then two wet slabs tilted the same way.
+    # Stay sat (S) and every slab gives the speed back; stand up and it is gone.
+    paved(2.5)
+    x0 = t.x
+    slope(5.0, -2.2, WET)
+    e, fl = t.x, t.f
+    slabs = []
+    xa, top = e + 4.9, fl + 0.3
+    for _ in range(2):
+        slabs.append((xa, xa + 3.2, top, top - 0.9))      # x0, x1, high end, low end
+        xa, top = xa + 3.2 + 5.0, top - 0.9 + 0.2
+    far = (xa - 0.2, top - 0.2)
+    low = far[1] - DEEP
+    over(low, far[1], *[sl[3] for sl in slabs])
+    floor(far[0], low)
+    for sa, sb, hi, lo in slabs:
+        t.box(sa, low, sb, lo, "basalt")
+        W.ramp(sa, hi, sb, lo, WET)
+    paved(6.0, far[1])
+    t.go("R", "x>=", x0 + 0.2)
+    edge = e
+    for k, (sa, sb, hi, lo) in enumerate(slabs + [(far[0], far[0] + 5.5, far[1], far[1])]):
+        with t.choose(f"j{k}", spread(edge - 1.5, edge - 0.02, 30), need=6, what=("off the slope", "off the first slab", "off the second slab")[k], unit="m") as jx:
+            t.go("RD", "x>=", jx)
+            t.go("RJ", "landed")
+            t.go("", "check", {"x": [sa + 0.1, sb - 1.2 if k < 2 else sb], "y": [lo - 0.05, hi + 0.05], "grounded": True})
+        edge = sb
+    t.run_to(t.x - 1.5)
+    t.end()
+
+    # ================================================================ S02 Soft Wall (teach: moss_wall)
+    # One idea, four shapes: two walls to climb between, a wall behind you,
+    # a wall that throws you back onto a balcony, and two walls over nothing.
+    def kicks_up(n, first=1, keys_in="R"):
+        """Wall to wall: n kicks, the first off the wall on side `first`."""
+        side = first
+        for _ in range(n):
+            t.go("R" if side > 0 else "L", "wall", side)
+            t.go(("L" if side > 0 else "R") + "J", "steps", 1)
+            side = -side
+
+    paved(2.0)
     t.sign(0.0, "B04_SIGN_KICK")
-    paved(3.0)
-    chimney("B04-S02-O01", ["moss_wall"], [], 9, 2.2, 2)
-    chimney("B04-S02-O02", ["moss_wall"], [], 10, 2.6, 2)
-    kick_back("B04-S02-O03", ["moss_wall", "ledge_hop"], [], 10)
-    chimney("B04-S02-O04", ["moss_wall"], [], 11, 1.8, 2)
+    t.begin("B04-S02-O01", ["moss_wall"], difficulty=10, fall_cost=3.6)
+    # The Well: down a bank into a hollow, and out of it between two soft walls.
+    slope(3.0, -2.0)
+    paved(2.5)
+    x0, f = t.x, t.f
+    out = round(KICK_Y[2.2][1] + KICK_CLEAR, 2)
+    paved(2.2, f)
+    face(x0 - 0.8, x0, f + 2.3, f + out + 12.0)             # over the doorway, up into the roof
+    xr = t.x
+    paved(5.0, f + out)
+    face(xr, xr + 0.6, f, f + out)
+    t.go("R", "x>=", x0 + 0.5)
+    t.go("RJ", "steps", 2)
+    kicks_up(2)
+    t.go("R", "land", f + out)
+    t.run_to(t.x - 2.0)
+    t.end(area=(x0, f + out - 0.1, t.x, f + out + 3.0))
 
+    t.begin("B04-S02-O02", ["moss_wall", "ledge_hop"], ["mirror"], difficulty=11, fall_cost=3.2)
+    # The Wall Behind You: the step ahead is too tall and its face is wet.
+    # The moss is over the doorway you came in by. Jump back into it.
+    x0, f = t.x, t.f
+    up = 2.9
+    paved(2.4, f)
+    face(x0 - 0.8, x0, f + 2.0, f + up + 12.0)
+    xr = t.x
+    paved(5.0, f + up)
+    t.box(xr, f, xr + 0.5, f + up - 0.5, WET)
+    t.go("R", "x>=", x0 + 0.9)
+    stop(30)
+    t.go("J", "steps", 16)
+    t.go("LJ", "wall", -1)
+    with t.choose("d", list(range(1, 40)), need=4, what="the kick off the wall behind") as d:
+        t.go("L", "steps", d)
+        t.go("RJ", "steps", 1)
+        t.go("R", "land", [f + up, xr, xr + 4.0])
+    t.run_to(t.x - 2.0)
+    t.end(area=(x0, f + up - 0.1, t.x, f + up + 3.0))
 
-    # ---------------------------------------------------------- S03 Patchwork (test: slick_rock + moss_wall)
-    rise_to(PLAN["B04-S03"])
-    paved(3.0)
-    chimney("B04-S03-O01", ["moss_wall", "slick_rock"], ["low"], 12, 2.2, 2, wet=("Rtop",))
-    chimney("B04-S03-O02", ["moss_wall", "slick_rock"], [], 13, 2.6, 4, wet=("R0", "Ltop"))
-    t.begin("B04-S03-O03", ["slick_rock", "run_gap"], ["low"], difficulty=13, fall_cost=1.8)
-    check(course([("full", 0.2, 3.1, "wet"), ("stand", 0.4, 1.4, "moss"), ("stand", 0.4, 3.0, "rock")], t.f - 1.2))
-    t.run_to(t.x - 1.5)
-    t.end()
-    chimney("B04-S03-O04", ["moss_wall", "slick_rock"], [], 14, 1.8, 4, wet=("L0", "Rtop"))
-    kick_back("B04-S03-O05", ["moss_wall", "slick_rock"], ["low"], 14, shelf_h=2.5, top_h=4.4)
+    t.begin("B04-S02-O03", ["moss_wall", "run_gap"], ["offset"], difficulty=12, fall_cost=4.8)
+    # The Balcony: a low passage, a slot, a tall soft wall. Kick back off it
+    # onto the roof of the passage you walked through, then jump across the slot.
+    f = t.f
+    xc = t.x
+    paved(4.0, f, ceil=f + 2.2)
+    x0 = t.x
+    W.carve(xc + 0.8, f + 2.7, x0, f + 2.7 + 5.0)
+    top = 4.7
+    paved(1.9, f)
+    xw = t.x
+    paved(5.0, f + top)
+    face(xw, xw + 0.6, f, f + top)
+    t.go("R", "x>=", x0 + 0.2)
+    t.go("RJ", "wall", 1)
+    with t.choose("d", list(range(1, 40)), need=4, what="the kick back to the balcony") as d:
+        t.go("R", "steps", d)
+        t.go("LJ", "steps", 1)
+        t.go("L", "land", [f + 2.7, xc + 0.8, x0])
+    t.go("L", "x<=", x0 - 1.6)
+    stop(30)
+    with t.choose("tk", spread(x0 - 1.2, x0 - 0.05, 24), need=5, what="the jump across the slot", unit="m") as tk:
+        t.go("R", "x>=", tk)
+        t.go("RJ", "land", [f + top, xw, xw + 4.5])
+    t.run_to(t.x - 2.0)
+    t.end(area=(xw, f + top - 0.1, t.x, f + top + 3.0))
 
-    # ---------------------------------------------------------- S04 The Warm Spring Wall (SP-0403, twist)
-    rise_to(PLAN["B04-S04"])
-    paved(6.0, roof=9.0)
-    W.prop("warm_spring", t.x + 1.5, t.f, w=40.0, top=t.f + 30.0)
-    chimney("B04-S04-O01", ["moss_wall", "slick_rock"], [], 15, 2.2, 4, wet=("L0", "R0", "Rtop"))
-    t.begin("B04-S04-O02", ["slick_rock", "short_hop"], [], difficulty=15, fall_cost=1.7)
-    check(course([("hop", 0.0, 3.0, "wet"), ("stand", 0.5, 1.4, "moss"), ("stand", 0.0, 3.1, "wet"), ("stand", 0.4, 3.0, "rock")], t.f - 1.2))
-    t.run_to(t.x - 1.5)
-    t.end()
-    chimney("B04-S04-O03", ["moss_wall", "slick_rock"], [], 16, 2.6, 4, wet=("L0", "Ltop", "R0"))
-    kick_back("B04-S04-O04", ["moss_wall", "short_hop"], [], 16, shelf_h=2.6, top_h=4.7)
-    chimney("B04-S04-O05", ["moss_wall", "slick_rock"], [], 17, 1.8, 4, wet=("L0", "R0", "Rtop", "Ltop"))
-    t.begin("B04-S04-O06", ["slick_rock", "short_hop"], [], difficulty=17, fall_cost=2.2)
-    check(course([("full", 0.4, 3.1, "wet"), ("stand", 0.4, 3.1, "wet"), ("stand", 0.4, 1.4, "moss"),
-                  ("stand", 0.4, 3.0, "rock")], t.f - 1.0))
-    t.run_to(t.x - 1.5)
-    t.end()
-    chimney("B04-S04-O07", ["moss_wall", "slick_rock"], [], 18, 2.2, 4, wet=("R0", "Ltop"), head=2.6)
+    t.begin("B04-S02-O04", ["moss_wall", "slick_rock", "run_gap"], ["high"], difficulty=13, fall_cost=5.0)
+    # The Flue: the same two walls, with nothing under them. And the top is wet.
+    x0, f = t.x, t.f
+    out = 6.2
+    face(x0 - 0.8, x0, f + 2.3, f + out + 12.0)
+    floor(x0 + 2.2, f - DEEP, mat="basalt")
+    xr = t.x
+    paved(4.0, f + out, mat=WET)
+    face(xr, xr + 0.6, f - 0.6, f + out)
+    t.go("R", "x>=", x0 - 0.3)
+    t.go("RJ", "steps", 2)
+    kicks_up(4)
+    t.go("R", "land", [f + out, xr, xr + 3.9])
+    e2 = t.x
+    over(f + out - DEEP, f + out + 0.4)
+    floor(e2 + 3.3, f + out - DEEP)
+    paved(5.0, f + out + 0.4)
+    with t.choose("tk", spread(e2 - 1.6, e2 - 0.05, 24), need=5, what="the jump off the wet top", unit="m") as tk:
+        t.go("R", "x>=", tk)
+        t.go("RJ", "land", [f + out + 0.4, e2 + 3.3, e2 + 8.0])
+    t.run_to(t.x - 2.0)
+    t.end(area=(xr, f + out - 0.1, t.x, f + out + 3.5))
 
-    # ---------------------------------------------------------- S05 Lean In (teach: scrape)
-    rise_to(PLAN["B04-S05"])
-    paved(3.0)
+    # ================================================================ S03 Lean In (teach: scrape)
+    # Ash crusts break under a hard landing (D-061). So a drop onto one is
+    # only survived by leaning into the moss with the pickaxe on the way down.
+    # Miss, and you are under the crust: warm air in a flue beside the shaft
+    # carries you back up into it.
+    def flue_back(xe, f, pit, top_open):
+        """Under the approach floor at height f, left of the edge at xe: a flue
+        of warm air from the pit floor up to an opening into the shaft whose
+        sill is at top_open. Built by hollowing the approach's rock."""
+        W.carve(xe - 2.0, pit, xe - 0.6, top_open + 2.6)          # the flue
+        W.carve(xe - 0.6, pit, xe + 0.01, pit + 1.9)              # under the wall, from the pit into the flue
+        W.carve(xe - 0.6, top_open, xe + 0.01, top_open + 2.6)    # out of the flue into the shaft
+        W.vent(xe - 1.3, pit, w=1.2, h=top_open + 1.3 - pit, lift=VENT_LIFT)
+
+    def flue_up(xe, f, pit):
+        """The way back from a pit under a shaft whose walls you need: warm air
+        in a flue in the rock left of it, up to a hole in the floor you came
+        along, lidded with an ash crust (it holds a walk, not a wait)."""
+        W.carve(xe - 2.6, pit, xe - 1.2, f)                       # the flue, up through the floor
+        W.carve(xe - 1.2, pit, xe + 0.31, pit + 1.9)              # under the wall (and its lining), from the pit into it
+        t.box(xe - 2.6, f - 0.35, xe - 1.2, f, "crumble_ash")     # the lid
+        W.vent(xe - 1.9, pit, w=1.2, h=f + 1.6 - pit, lift=VENT_LIFT)
+
+    def soft_drop(oid, mech, mods, diff, depth, width=1.6, door=2.4, wet=(), cost=None, back=True):
+        """Off the edge at t.x into a shaft `depth` deep, a wall of moss on its
+        right (bands of wet rock in it: no brake there), an ash crust at its foot
+        and a door out of it on the right. Returns (xe, crust top)."""
+        xe, f = t.x, t.f
+        crust = f - depth
+        pit = crust - 2.8
+        t.begin(oid, mech, mods, difficulty=diff, fall_cost=cost if cost is not None else round(f - pit, 1))
+        paved(width + 0.8, pit, mat="basalt")
+        xr = xe + width
+        t.box(xe, crust - 0.35, t.x, crust, "crumble_ash")       # the crust reaches into the doorway
+        paved(6.0, crust, ceil=crust + door)
+        face(xr, xr + 0.8, crust + door, f + 7.0, [(crust + a, crust + b) for a, b in wet])
+        if back:
+            flue_back(xe, f, pit, crust + 2.2)
+        return xe, crust, pit
+
+    paved(2.0)
     t.sign(0.0, "B04_SIGN_SCRAPE")
-    paved(3.0)
-    scrape_drop("B04-S05-O01", ["scrape"], [], 12, 4.5)
-    chimney("B04-S05-O02", ["moss_wall"], ["wide"], 13, 2.6, 4)
-    scrape_drop("B04-S05-O03", ["scrape", "safe_fall"], [], 13, 6.0)
-    chimney("B04-S05-O04", ["moss_wall", "scrape"], [], 14, 2.2, 4, wet=("R0",))
-
-    # ---------------------------------------------------------- S06 Overgrown Columns (test)
-    rise_to(PLAN["B04-S06"])
-    paved(4.0)
-    chimney("B04-S06-O01", ["moss_wall", "column_steps"], ["slow"], 15, 2.6, 2, wet=("Rtop",))
-    t.begin("B04-S06-O02", ["edge_landing", "column_steps"], ["slow"], difficulty=16, fall_cost=2.6)
-    check(course([("full", 0.6, 1.4, "moss"), ("stand", 0.6, 1.4, "moss"), ("stand", 0.6, 1.4, "moss"),
-                  ("stand", 0.4, 3.0, "rock")], t.f - 0.8))
+    paved(2.5)
+    xe, crust, pit = soft_drop("B04-S03-O01", ["scrape"], [], 11, 6.0)
+    with t.must_fail("dropping in without the pickaxe on the moss breaks the crust"):
+        t.go("R", "x>=", xe + 1.0)
+        t.go("R", "landed")
+        t.go("R", "steps", 30)
+        t.go("", "check", {"y": [crust - 0.05, crust + 3.0]})
+    with t.must_work("from under the crust, warm air in the flue carries you back into the shaft", limit=1500):
+        t.go("R", "x>=", xe + 1.0)
+        t.go("", "y<=", pit + 0.01)
+        t.go("", "steps", 20)
+        t.go("L", "x<=", xe - 1.3)
+        t.go("", "steps", 4)
+        t.go("J", "y>=", crust + 2.3)
+        t.go("RJ", "x>=", xe + 0.8)
+        t.go("R", "land", [crust, xe, xe + 2.5])
+        t.go("R", "x>=", xe + 4.0)
+    t.go("R", "x>=", xe - 0.4)
+    t.go("RS", "x>=", xe + 1.0)
+    t.go("RS", "land", [crust, xe, xe + 1.7])
+    t.go("R", "x>=", xe + 4.0)
     t.run_to(t.x - 1.5)
-    t.end()
-    kick_back("B04-S06-O03", ["moss_wall", "edge_landing"], [], 16, shelf_h=2.6, top_h=4.4)
-    chimney("B04-S06-O04", ["moss_wall", "column_steps"], [], 17, 2.2, 4, wet=("L0",))
-    t.begin("B04-S06-O05", ["edge_landing", "run_gap"], ["slow"], difficulty=17, fall_cost=2.6)
-    check(course([("full", 0.8, 1.4, "go"), ("full", 0.6, 1.4, "moss"), ("stand", 0.8, 3.0, "rock")], t.f - 0.6))
+    t.end(area=(xe + 2.0, crust - 0.1, t.x, crust + 2.4))
+
+    def kick_door(oid, mech, mods, diff, depth, width=2.6, door=2.4, cost=None):
+        """A drop down the left wall of a wide shaft, moss on that wall only;
+        the way on is a door high in the right wall. Braked, the kick across
+        is easy to time; falling free it is a few frames. Below: a pit, and
+        warm air in a flue back up to the top."""
+        xe, f = t.x, t.f
+        df = f - depth                         # the door's floor
+        pit = df - 2.8
+        t.begin(oid, mech, mods, difficulty=diff, fall_cost=cost if cost is not None else round(f - pit, 1))
+        t.box(xe, df - 2.0, xe + 0.3, f, MOSS)            # the moss lining of the left wall, flush with the floor
+        paved(width + 0.3, pit, mat="basalt")
+        xr = t.x
+        paved(6.0, df, ceil=df + door)
+        # The right wall above the door leans out over the shaft and runs with
+        # water: sliding down it, you drop past the door; only a throw across gets in.
+        t.box(xr - 0.6, df + door, xr + 0.7, f + 7.0, WET)
+        flue_up(xe, f, pit)
+        return xe, df, pit, xr
+
+    xe, df, pit, xr = kick_door("B04-S03-O02", ["scrape", "moss_wall"], ["mirror"], 12, 8.5)
+    t.go("R", "x>=", xe - 0.6)
+    stop(30)
+    t.go("R", "x>=", xe + 0.45)
+    with t.must_fail("falling free, the kick across has no window of 6 steps"):
+        with t.choose("k", list(range(0, 220, 2)), need=3, limit=900) as k:
+            t.go("L", "steps", k)
+            t.go("RJ", "steps", 1)
+            t.go("R", "land", [df, xr - 0.2, xr + 5.0])
+    with t.choose("k", list(range(0, 220, 2)), need=4, what="the kick across to the door", limit=900) as k:
+        t.go("LS", "steps", k)
+        t.go("RJ", "steps", 1)
+        t.go("R", "land", [df, xr - 0.2, xr + 5.0])
     t.run_to(t.x - 1.5)
-    t.end()
+    t.end(area=(xr, df - 0.1, t.x, df + 2.4))
+    with t.must_work("from the pit, warm air in the flue carries you back up through the lid", limit=1500):
+        t.go("L", "x<=", xr - 1.0)
+        t.go("L", "x<=", xe + 0.5)
+        t.go("", "y<=", pit + 0.01)
+        t.go("", "steps", 20)
+        t.go("L", "x<=", xe - 1.9)
+        t.go("", "steps", 4)
+        t.go("J", "y>=", df + 8.5 + 0.4)
+        t.go("RJ", "x>=", xe - 0.95)
+        t.go("", "land", [df + 8.5, xe - 1.2, xe])
 
-    # ---------------------------------------------------------- S07 The Hollow's Throat (exam)
-    rise_to(PLAN["B04-S07"])
-    paved(4.0, roof=10.0)
-    W.prop("throat", t.x, t.f, w=70.0, top=t.f + 26.0)
-    chimney("B04-S07-O01", ["moss_wall", "slick_rock"], ["blind_start", "chain"], 22, 2.2, 6, wet=("L0", "L1", "R0", "R1"))
-    t.begin("B04-S07-O02", ["slick_rock", "run_gap"], ["crumble"], difficulty=22, fall_cost=2.0)
-    check(course([("full", 0.0, 3.1, "wet"), ("stand", 0.2, 1.0, "ash"), ("full", 0.4, 1.4, "moss"),
-                  ("stand", 0.4, 3.0, "rock")], t.f - 1.2))
+    t.begin("B04-S03-O03", ["scrape", "crumble_ledge"], ["chain"], difficulty=13, fall_cost=14.8)
+    # Two Crusts: brake, land, and walk off the crust before it goes, straight
+    # into the next drop; brake again. One pit under both.
+    xe, f = t.x, t.f
+    A = f - 6.0
+    B = A - 6.0
+    pit = B - 2.8
+    x1 = xe + 1.6
+    x2 = x1 + 0.8 + 1.6
+    paved(x2 + 0.8 - xe, pit, mat="basalt")
+    t.box(xe, A - 0.35, x1 + 0.8, A, "crumble_ash")
+    t.box(x1, A + 2.0, x1 + 0.8, f + 7.0, MOSS)            # the wall between the drops, hanging from the roof
+    t.box(x1 + 0.8, B - 0.35, x2 + 0.8, B, "crumble_ash")
+    paved(6.0, B, ceil=B + 2.4)
+    t.box(x2, B + 2.4, x2 + 0.8, f + 7.0, MOSS)
+    flue_up(xe, f, pit)
+    with t.must_fail("without the pickaxe on the moss, the second crust breaks"):
+        t.go("R", "x>=", xe + 1.0)
+        t.go("RS", "land", [A, xe, x1 + 0.8])
+        t.go("R", "x>=", x1 + 1.3)
+        t.go("R", "landed")
+        t.go("R", "steps", 30)
+        t.go("", "check", {"y": [B - 0.05, B + 3.0]})
+    with t.must_fail("waiting on the first crust, it lets you down"):
+        t.go("R", "x>=", xe + 1.0)
+        t.go("RS", "land", [A, xe, x1 + 0.8])
+        t.go("", "steps", 90)
+        t.go("", "check", {"y": [A - 0.05, A + 3.0]})
+    t.go("R", "x>=", xe - 0.4)
+    t.go("RS", "x>=", xe + 1.0)
+    t.go("RS", "land", [A, xe, x1 + 0.8])
+    t.go("RS", "x>=", x1 + 1.3)
+    t.go("RS", "land", [B, x1 + 0.8, x2 + 0.9])
+    t.go("R", "x>=", x2 + 3.0)
     t.run_to(t.x - 1.5)
-    t.end()
-    scrape_drop("B04-S07-O03", ["scrape", "slick_rock"], ["blind_start"], 22, 8.0)
-    chimney("B04-S07-O04", ["moss_wall", "slick_rock"], ["chain"], 24, 1.8, 6, wet=("L0", "L1", "R0", "R1"))
-    kick_back("B04-S07-O05", ["moss_wall", "slick_rock"], ["crumble"], 24, shelf_h=2.7, top_h=4.8)
-    t.begin("B04-S07-O06", ["slick_rock", "run_gap", "edge_landing"], ["crumble"], difficulty=25, fall_cost=2.4)
-    check(course([("full", 0.4, 3.1, "wet"), ("stand", 0.4, 1.0, "ash"), ("full", 0.4, 3.1, "wet"),
-                  ("stand", 0.4, 1.4, "moss"), ("stand", 0.4, 3.0, "rock")], t.f - 0.8))
+    t.end(area=(x2 + 1.0, B - 0.1, t.x, B + 2.4))
+    with t.must_work("from the pit, warm air in the flue carries you back up through the lid", limit=2000):
+        t.go("L", "x<=", x2 + 0.4)
+        t.go("L", "y<=", pit + 0.01)
+        t.go("L", "x<=", xe - 1.9)
+        t.go("", "steps", 4)
+        t.go("J", "y>=", f + 0.4)
+        t.go("RJ", "x>=", xe - 0.95)
+        t.go("", "land", [f, xe - 1.2, xe])
+
+    t.begin("B04-S03-O04", ["moss_wall", "ember_updraft", "slick_rock"], ["timed"], difficulty=14, fall_cost=8.0)
+    # The Breathing Chimney: moss below, a band of wet stone no kick can cross,
+    # moss above. Warm air breathes up the chimney a second and a half at a
+    # time: too short to ride from the floor, enough to carry you over the band
+    # if you have kicked up to meet it.
+    paved(3.0)
+    x0, f = t.x, t.f
+    wd = 2.2
+    band = (5.4, 8.8)
+    top = 13.4
+    face(x0 - 0.8, x0, f + 2.3, f + top + 10.0, [(f + band[0], f + band[1])])
+    paved(wd, f)
+    xr = t.x
+    face(xr, xr + 0.6, f, f + top, [(f + band[0], f + band[1])])
+    paved(5.0, f + top)
+    v = W.vent(x0 + wd / 2, f, w=wd, h=band[1] + 1.4, lift=VENT_LIFT, period=480, on=180, phase=0)
+    with t.must_fail("riding the warm air from the floor, it stops before the band is crossed", limit=1200):
+        t.go("", "vent_off", v)
+        t.go("", "vent_on", v)
+        t.go("RJ", "steps", 2)
+        t.go("J", "steps", 200)
+        t.go("", "check", {"y": [f + band[1] - 0.2, f + top + 1.0]})
+    t.go("R", "x>=", x0 + 0.5)
+    stop(10)
+    t.go("", "vent_on", v)
+    t.go("", "vent_off", v)
+    with t.choose("d", list(range(0, 300, 6)), need=3, what="when to start kicking", limit=1500) as d:
+        t.go("", "steps", d)
+        t.go("RJ", "steps", 2)
+        kicks_up(3)
+        t.go("LJ", "y>=", f + band[1] + 0.2)      # the last kick was off the right wall: the next is off the left
+        t.go("L", "wall", -1)
+        t.go("RJ", "steps", 1)
+        t.go("R", "wall", 1)
+        t.go("LJ", "steps", 1)
+        t.go("L", "wall", -1)
+        t.go("RJ", "steps", 1)
+        t.go("R", "land", [f + top, xr, xr + 5.0])
     t.run_to(t.x - 1.5)
-    t.end()
-    chimney("B04-S07-O07", ["moss_wall", "slick_rock", "scrape"], ["chain"], 26, 2.6, 6, wet=("L0", "Ltop", "R0", "R1"), head=2.6)
-
-    # ---------------------------------------------------------- S08 Moss Rest: the old rope camp
-    rise_to(PLAN["B04-S08"])
-    paved(6.0)
-    paved(14.0, roof=7.0)
-    W.prop("rope_camp", t.x - 7.0, t.f, w=10.0)
-    paved(4.0)
-
-    # ---------------------------------------------------------- S09 The Old Rope (teach: chain_grip)
-    rise_to(PLAN["B04-S09"])
-    paved(3.0)
-    t.sign(0.0, "B04_SIGN_ROPE")
-    paved(3.0)
-    swing("B04-S09-O01", ["chain_grip"], [], 12, 5.0, 0.0, 0.0, kind="rope", dx=2.4, pit=1.8)
-    paved(2.0)
-    swing("B04-S09-O02", ["chain_grip"], [], 13, 6.5, 0.0, 0.6, kind="chain", dx=2.6, pit=1.8)
-    paved(2.0)
-    swing("B04-S09-O03", ["chain_grip"], [], 13, 7.5, 0.3, 1.0, kind="rope", dx=2.8, pit=2.0)
-    paved(2.0)
-    swing("B04-S09-O04", ["chain_grip"], [], 14, 5.4, 0.3, 0.6, kind="chain", dx=2.4, pit=2.0)
-
-    # ---------------------------------------------------------- S10 Front or Back (teach: swing_timing)
-    rise_to(PLAN["B04-S10"])
-    paved(3.0)
-    t.sign(0.0, "B04_SIGN_TIME")
-    paved(3.0)
-    swing("B04-S10-O01", ["swing_timing"], [], 13, 6.5, 0.85, 1.6, kind="chain", dx=2.6, pit=1.8)
-    paved(2.0)
-    # Let go early: a short, low throw onto a small island, and the next rope starts from it.
-    swing("B04-S10-O02", ["swing_timing"], [], 14, 6.5, 0.3, 0.6, kind="chain", dx=2.6, pit=2.2, width=1.6, far_len=1.6)
-    swing("B04-S10-O03", ["swing_timing", "chain_grip"], [], 14, 7.5, 0.6, 1.6, kind="rope", dx=2.8, pit=2.0)
-    paved(2.0)
-    swing("B04-S10-O04", ["swing_timing"], [], 15, 5.4, 0.85, 2.0, kind="chain", dx=2.4, pit=2.0)
-
-    # ---------------------------------------------------------- S11 Grip, Swing, Land (test)
-    rise_to(PLAN["B04-S11"])
-    paved(4.0)
-    swing("B04-S11-O01", ["chain_grip", "swing_timing", "release_launch"], ["wide"], 17, 7.5, 0.85, 2.2, kind="chain", dx=2.8, pit=3.0)
-    paved(2.0)
-    swing("B04-S11-O02", ["chain_grip", "swing_timing"], ["wide"], 17, 6.5, 0.6, 1.2, kind="rope", dx=2.6, pit=3.0, sways=2)
-    paved(2.0)
-    swing("B04-S11-O03", ["chain_grip", "release_launch"], [], 18, 8.0, 0.85, 2.4, kind="chain", dx=3.0, pit=3.4)
-    paved(2.0)
-    swing("B04-S11-O04", ["swing_timing", "release_launch"], ["wide"], 18, 6.0, 0.6, 1.4, kind="rope", dx=2.6, pit=3.0, width=1.6)
-    paved(2.0)
-    swing("B04-S11-O05", ["chain_grip", "swing_timing", "release_launch"], [], 19, 7.0, 0.85, 2.0, kind="chain", dx=2.8, pit=3.6)
-
-    # ---------------------------------------------------------- S12 The Hanging Garden (SP-0402, twist)
-    rise_to(PLAN["B04-S12"])
-    paved(4.0, roof=10.0)
-    W.prop("hanging_garden", t.x, t.f, w=80.0, top=t.f + 24.0)
-    swing("B04-S12-O01", ["chain_grip", "swing_timing"], [], 19, 7.0, 0.85, 1.8, kind="chain", dx=2.8, pit=3.0, far_len=2.6)
-    chimney("B04-S12-O02", ["moss_wall", "chain_grip"], [], 20, 2.2, 4)
-    swing("B04-S12-O03", ["chain_grip", "swing_timing"], [], 20, 7.5, 0.6, 1.4, kind="chain", dx=2.8, pit=3.4, far_len=2.6)
-    chimney("B04-S12-O04", ["moss_wall", "swing_timing"], [], 21, 2.6, 4, wet=("R0",))
-    swing("B04-S12-O05", ["chain_grip", "swing_timing"], [], 21, 6.5, 0.85, 2.2, kind="rope", dx=2.6, pit=3.6, far_len=2.6, sways=2)
-    chimney("B04-S12-O06", ["moss_wall", "chain_grip", "swing_timing"], [], 22, 1.8, 4, wet=("Ltop",))
-
-    # ---------------------------------------------------------- S13 The Moth Lantern (SP-0401)
-    rise_to(PLAN["B04-S13"])
-    paved(4.0, roof=8.0)
-    W.prop("moths", t.x, t.f, w=70.0)
-    for i, (hops, low, cost) in enumerate((
-            ([("full", 0.4, 1.0, "moss"), ("stand", 0.4, 1.0, "moss"), ("stand", 0.4, 3.0, "rock")], 1.4, 2.6),
-            ([("full", 0.6, 1.0, "go"), ("full", 0.6, 1.0, "moss"), ("stand", 0.4, 3.0, "rock")], 1.4, 3.0),
-            ([("full", 0.0, 1.0, "moss"), ("stand", 0.8, 0.9, "moss"), ("stand", 0.6, 3.0, "rock")], 1.6, 3.0),
-            ([("full", 0.6, 1.0, "go"), ("full", 0.0, 1.0, "go"), ("full", 0.6, 1.0, "moss"), ("stand", 0.4, 3.0, "rock")], 1.4, 3.2),
-            ([("full", 0.4, 0.9, "moss"), ("stand", 0.0, 3.1, "wet"), ("stand", 0.6, 3.0, "rock")], 1.6, 3.0),
-            ([("full", 0.8, 0.9, "go"), ("full", 0.6, 0.9, "moss"), ("stand", 0.6, 0.9, "moss"), ("stand", 0.4, 3.0, "rock")], 1.2, 3.4),
-    )):
-        mech = ["edge_landing", "run_gap"] if i % 2 else ["edge_landing"]
-        mods = (["dark"], ["dark", "narrow"], ["dark"], ["dark", "rhythm"], ["dark", "offset"], ["dark", "narrow"])[i]
-        t.begin(f"B04-S13-O0{i + 1}", mech, mods, difficulty=19 + i, fall_cost=cost)
-        check(course(hops, t.f - low))
-        t.run_to(t.x - 1.5)
-        t.end()
-
-    # ---------------------------------------------------------- S14 Root Cathedral (exam)
-    rise_to(PLAN["B04-S14"])
-    paved(4.0, roof=12.0)
-    W.prop("root_cathedral", t.x, t.f, w=90.0, top=t.f + 26.0)
-    swing("B04-S14-O01", ["chain_grip", "swing_timing", "slick_rock"], ["high"], 24, 8.0, 0.85, 2.4, kind="chain", dx=3.0, pit=4.5, far_mat=WET)
-    paved(2.0)
-    swing("B04-S14-O02", ["hook_static", "swing_timing"], ["chain", "narrow"], 25, 5.0, 0.85, 1.6, kind="chain", dx=2.4, pit=4.0, width=1.4)
-    paved(2.0)
-    chimney("B04-S14-O03", ["moss_wall", "slick_rock"], ["high"], 26, 2.2, 6, wet=("L1", "R0", "R1", "Rtop"))
-    swing("B04-S14-O04", ["chain_grip", "swing_timing", "slick_rock"], ["chain", "high"], 27, 7.5, 0.6, 1.6, kind="rope", dx=2.8, pit=5.0, far_mat=WET, sways=2)
-    paved(2.0)
-    swing("B04-S14-O05", ["hook_static", "chain_grip", "swing_timing"], ["narrow"], 28, 8.0, 0.85, 2.6, kind="chain", dx=3.0, pit=5.5, width=1.4)
-    paved(2.0)
-    swing("B04-S14-O06", ["chain_grip", "swing_timing", "slick_rock"], ["chain", "high", "narrow"], 30, 7.0, 0.85, 2.2, kind="chain", dx=2.8, pit=6.0, far_mat=WET, width=1.4)
-
-    # ---------------------------------------------------------- S15 Spores on the Air (rest)
-    rise_to(PLAN["B04-S15"])
-    paved(6.0)
-    paved(16.0, roof=8.0)
-    W.prop("spores", t.x - 8.0, t.f, w=24.0, top=t.f + 14.0)
-    t.run_to(t.x - 9.0)
-    stop(120)
-    rise_to(PLAN["end"])
-    paved(6.0, roof=8.0)
-    W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
-    t.run_to(t.x - 3.5)
-    t.go("", "steps", 60)
-    paved(3.0, roof=8.0)
+    t.end(area=(xr, f + top - 0.1, t.x, f + top + 3.0))
 
     return keep

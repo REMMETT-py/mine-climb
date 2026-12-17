@@ -10,6 +10,7 @@ var sim_world := SimWorld.new()
 var bounds := Rect2()                 # metres, x0/y0 = bottom left
 var spawn := Vector2.ZERO
 var finish: Array = []
+var obstacles: Array = []             # [id, x0, y0, x1, y1] in climbing order (the flyover follows them)
 var biome := "hearth"
 var hook_kinds := {}                  # hook index -> "chain" or "rope" (absent: the usual ring)
 var chunks: Array[Dictionary] = []    # {y0, y1, boxes, movers, ramps, veins, hooks, beacons, signs} (index ranges)
@@ -26,6 +27,25 @@ static func _read(path: String) -> Dictionary:
 	return parsed
 
 
+# The outline of all rock (see tools/world/build_world.py, the mountain):
+# from each x to the next, the lowest and the highest rock there.
+var _outline_x := PackedFloat64Array()
+var _outline_lo := PackedFloat64Array()
+var _outline_hi := PackedFloat64Array()
+
+
+## True where (x, y) lies at or beyond the outer face of the rock: above the
+## highest rock or below the lowest at that x. There the cave is not: only
+## more mountain, so nothing is lit or decorated.
+func outside(x: float, y: float, slack := 0.02) -> bool:
+	if _outline_x.is_empty():
+		return false
+	var i := _outline_x.bsearch(x, false) - 1
+	if i < 0:
+		return true
+	return y >= _outline_hi[i] - slack or y <= _outline_lo[i] + slack
+
+
 static func load_path(path: String) -> WorldMap:
 	var data := _read(path)
 	var map := WorldMap.new()
@@ -35,6 +55,11 @@ static func load_path(path: String) -> WorldMap:
 	var s: Array = data.get("spawn", [0.0, 0.0])
 	map.spawn = Vector2(float(s[0]), float(s[1]))
 	map.finish = data.get("finish", [])
+	map.obstacles = data.get("obstacles", [])
+	for row: Array in data.get("outline", []):
+		map._outline_x.append(float(row[0]))
+		map._outline_lo.append(float(row[1]))
+		map._outline_hi.append(float(row[2]))
 	if data.has("chunks"):
 		var folder := path.get_base_dir()
 		for entry: String in data["chunks"]:
@@ -95,6 +120,8 @@ func _add_chunk(data: Dictionary) -> void:
 		props.append(prop)
 	chunks.append({
 		"y0": float(data.get("y0", 0.0)), "y1": float(data.get("y1", 0.0)),
+		"mountain": data.get("mountain", []),
+		"fills": data.get("fills", []),
 		"boxes": _range(box0, box1), "movers": _range(mover0, w.mover_count()), "ramps": _range(ramp0, w.ramp_count()),
 		"veins": _range(vein0, w.vein_count()), "hooks": _range(hook0, w.hook_count()),
 		"vents": _range(vent0, w.vent_count()),

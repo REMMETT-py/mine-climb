@@ -646,15 +646,22 @@ def build(world, t) -> list:
 
     def tunnel_back(x_low, y_low, x_high, y_high, height=2.0, pieces=5):
         """A walkable tunnel through solid rock from (x_low, y_low) on the right
-        up to (x_high, y_high) on the left: ramp pieces under a stepped roof."""
+        up to (x_high, y_high) on the left: ramp pieces under a roof that follows them."""
         step = (x_low - x_high) / pieces
         rise = (y_high - y_low) / pieces
+        slices = max(4, int(math.ceil(rise / 0.15)))   # the roof steps down by 0.15 m or less at a time
         for k in range(pieces):
             xa = x_high + k * step              # left end of the piece (higher)
             xb = xa + step
             ya = y_high - k * rise
             yb = ya - rise
-            W.carve(xa, yb, xb, ya + height)
+            for j in range(slices):
+                s0 = xa + j * step / slices
+                s1 = xa + (j + 1) * step / slices
+                roof = ya - j * rise / slices + height
+                W.carve(s0, yb, s1, roof)
+                # Drawn rock closes each small step, so the roof reads as one slope.
+                W.fill((s0, roof), (s1, roof), (s1, roof - rise / slices))
             W.ramp(xa, ya, xb, yb)
 
     def lift_to_shelf(oid, depth, shelf_up, shelf_w, after_up, diff, cost, mech=("crumble_ledge", "ember_updraft", "ledge_hop")):

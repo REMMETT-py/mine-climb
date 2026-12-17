@@ -232,58 +232,91 @@ static func glass_slope(view: PropView, entry: Dictionary) -> void:
 	sheen.material = PropView._unshaded(true)
 
 
-## The obsidian mirror: a wall of black glass as tall as a house behind the
-## slide. Your lamp moves in it, and so does a dim reflection of you (the
-## playground puts the ghost in `ghost_holder`).
+## The obsidian mirror: a great shard of black glass as tall as a house, set
+## in the back wall behind the slide. Every edge of it is a broken edge with
+## rock closing over it: nothing is cut straight, so it can never read as a
+## hole in the background. The miner's lamp glows in it as he passes (the
+## playground moves `lamp` and `glint`); there is no second figure.
 static func mirror(view: PropView, entry: Dictionary) -> Dictionary:
 	var w := float(entry.get("w", 20.0)) * M
 	var h := float(entry.get("h", 22.0)) * M
-	var top := -h                 # the anchor is the mirror's foot, hidden under the rock
-	var bottom := 0.0
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2603
-	var outline := PackedVector2Array()
-	var n := 18
-	for i in n + 1:
-		outline.append(Vector2(float(i) / n * w, top + rng.randf_range(-30.0, 30.0) + sin(float(i) * 0.9) * 40.0))
-	outline.append(Vector2(w + 20.0, bottom))
-	outline.append(Vector2(-20.0, bottom))
-	var plane := _poly(view, outline, PackedColorArray())
+	# A sheet of black glass standing in the wall. Its outline is two chains,
+	# a top and a bottom, that both run left to right and never cross, so the
+	# shape can always be filled: a domed top, broken corners, a bottom of
+	# long teeth.
+	var across := int(maxf(10.0, w / (1.6 * M)))
+	var step := w / across
+	var top := PackedVector2Array()
+	var bottom := PackedVector2Array()
+	for i in across + 1:
+		var u := float(i) / across
+		var corner := 1.0 - minf(minf(u, 1.0 - u) * 5.0, 1.0)      # 1 at the ends, 0 inside
+		var x := u * w
+		if i > 0 and i < across:
+			x += rng.randf_range(-0.3, 0.3) * step
+		var up := -h + corner * corner * 4.2 * M - sin(u * PI) * 0.9 * M + rng.randf_range(-0.45, 0.45) * M
+		var tooth := rng.randf_range(-0.5, 0.3) * M
+		if corner <= 0.0 and rng.randf() < 0.3:
+			tooth -= rng.randf_range(0.9, 2.2) * M                   # a bite out of the lower edge
+		var low := tooth - corner * corner * 3.4 * M
+		top.append(Vector2(x, up))
+		bottom.append(Vector2(x, maxf(low, up + 3.0 * M)))
+	var outline := top.duplicate()
+	for i in range(across, -1, -1):
+		outline.append(bottom[i])
+	# The face: near black, cooler than the rock, a shade lighter towards the top.
 	var shade := PackedColorArray()
 	for p in outline:
-		var u := clampf((p.x / w) * 0.6 + (1.0 - (p.y - top) / (bottom - top)) * 0.4, 0.0, 1.0)
-		shade.append(Color(0.07, 0.06, 0.11).lerp(Color(0.16, 0.14, 0.24), u))
-	plane.vertex_colors = shade
+		var lift := clampf(-p.y / h, 0.0, 1.0)
+		shade.append(Color(0.05, 0.042, 0.07).lerp(Color(0.115, 0.1, 0.165), lift * lift))
+	var plane := _poly(view, outline, shade)
 	plane.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
-	# A rough lip of rock along its top edge, where the glass met the wall.
-	var lip := PackedVector2Array()
-	for i in n + 1:
-		lip.append(outline[i])
-	for i in range(n, -1, -1):
-		lip.append(outline[i] + Vector2(0, -rng.randf_range(10.0, 22.0)))
-	_poly(view, lip, Color(0.12, 0.1, 0.12))
-	_line(view, outline.slice(0, n + 1), Color(GLASS_SHINE, 0.35), 2.0)
-	# Long vertical flow marks of cooled glass, and a few cracks.
-	var x := rng.randf_range(20.0, 60.0)
-	while x < w:
-		var band := rng.randf_range(18.0, 60.0)
-		_poly(plane, PackedVector2Array([Vector2(x, top - 60.0), Vector2(x + band, top - 60.0), Vector2(x + band * 0.8, bottom), Vector2(x - band * 0.2, bottom)]),
-			Color(0.6, 0.58, 0.85, rng.randf_range(0.04, 0.09)))
-		x += band + rng.randf_range(40.0, 140.0)
-	for k in 6:
-		var p := Vector2(rng.randf_range(0.1, 0.9) * w, rng.randf_range(top * 0.8, bottom - 40.0))
+	# What makes it glass: broad leaning bands of sheen, a few thin bright
+	# ones, hairline cracks. They hold their own faint light, so the sheet
+	# still reads where the lamp does not reach.
+	var x := rng.randf_range(0.5, 2.0) * M
+	while x < w + 6.0 * M:
+		var band := rng.randf_range(0.5, 2.4) * M
+		var lean := h * 0.42
+		_poly(plane, PackedVector2Array([Vector2(x, -h - 2.0 * M), Vector2(x + band, -h - 2.0 * M),
+			Vector2(x + band * 0.7 - lean, 1.0 * M), Vector2(x - lean, 1.0 * M)]),
+			Color(0.5, 0.47, 0.78, rng.randf_range(0.045, 0.085)), true)
+		if rng.randf() < 0.5:
+			var thin := x + band + rng.randf_range(0.2, 0.6) * M
+			_poly(plane, PackedVector2Array([Vector2(thin, -h - 2.0 * M), Vector2(thin + 5.0, -h - 2.0 * M),
+				Vector2(thin + 5.0 - lean, 1.0 * M), Vector2(thin - lean, 1.0 * M)]),
+				Color(0.75, 0.72, 1.0, 0.1), true)
+		x += band + rng.randf_range(1.6, 4.6) * M
+	for k in 9:
+		var p := Vector2(rng.randf_range(0.08, 0.92) * w, rng.randf_range(-h * 0.85, -3.0 * M))
 		var pts := PackedVector2Array([p])
 		for j in 4:
 			p += Vector2(rng.randf_range(-40.0, 40.0), rng.randf_range(20.0, 60.0))
 			pts.append(p)
-		_line(plane, pts, Color(0.55, 0.52, 0.75, 0.16), 1.5)
+		_line(plane, pts, Color(0.6, 0.57, 0.85, 0.16), 1.5, true)
+	# The lamp in the glass: a wide soft warmth and a small bright point.
 	var lamp := Sprite2D.new()
 	lamp.visible = false
+	lamp.material = PropView._unshaded(true)
 	plane.add_child(lamp)
-	var ghosts := Node2D.new()
-	ghosts.modulate = Color(0.6, 0.58, 0.9, 0.38)
-	plane.add_child(ghosts)
-	return {"plane": plane, "lamp": lamp, "ghost_holder": ghosts, "top": top, "bottom": bottom}
+	var glint := Sprite2D.new()
+	lamp.z_index = 0
+	glint.visible = false
+	glint.material = PropView._unshaded(true)
+	plane.add_child(glint)
+	# Rock closes over the glass all the way round: a dark lip, and the broken
+	# edge itself catching a thin line of light along the top.
+	var rim := outline.duplicate()
+	rim.append(outline[0])
+	var lip := _line(view, rim, Color(0.07, 0.055, 0.06), 9.0)
+	lip.joint_mode = Line2D.LINE_JOINT_ROUND
+	var edge := _line(view, top, Color(GLASS_SHINE, 0.5), 2.0, true)
+	edge.joint_mode = Line2D.LINE_JOINT_ROUND
+	var under := _line(view, bottom, Color(GLASS_SHINE, 0.16), 1.5, true)
+	under.joint_mode = Line2D.LINE_JOINT_ROUND
+	return {"plane": plane, "lamp": lamp, "glint": glint, "top": -h, "bottom": 0.0}
 
 
 # ------------------------------------------------------------------ ash, slag, columns

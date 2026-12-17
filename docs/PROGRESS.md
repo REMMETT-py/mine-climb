@@ -126,4 +126,5 @@ Legend: `[x]` built and tested, `[~]` partly there (what is missing is written b
 
 - [x] Windows zip in the thread at each milestone
 - [x] GitHub Release at each milestone (I can start the release build myself since 17 Dec 2026)
-- [x] Photos sent along the way (Ruben, 17 Dec 2026)
+- [x] Photos sent along the way (Ruben, 17 Dec 2026). Paused at 14:15 the same day: no photos, previews or builds until Ruben asks; keep building (D-060)
+- [x] Builds are Windows only (Ruben, D-060)

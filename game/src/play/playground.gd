@@ -94,7 +94,11 @@ var _rock_material: ShaderMaterial
 var intro := false               # play the waking-up scene before handing over control
 var save_enabled := false        # remember checkpoints on this computer (the real game only)
 var _locked := false             # no player input (waking up, the recall beam)
+var flyovers := false            # the pylon flyover plays (the real game; off in tests and recorded runs)
+var _flyover: Flyover
 var _flying := false             # Right Shift: free flight, for everyone for now
+var _survey_spec := ""           # development only: see _run_survey
+var _survey_out := "/tmp/survey.png"
 var _recalling := false
 var _menu: Menu
 var _fx: Node2D
@@ -110,7 +114,6 @@ var _was_swinging := false
 var _regrow := {}                # box -> alpha, fading back in
 var _end_card: Label
 var _biome_list: Array = []
-var _ghosts := {}               # mirror prop -> the miner's reflection in it
 var _glass_mat := SimWorld.material_index("obsidian")
 var _biome_seen := -1   # the highest biome whose name has been shown this session
 var _end_shown := false
@@ -178,6 +181,9 @@ func _ready() -> void:
 	_build_rope()
 	_build_camera()
 	_build_hud()
+	_flyover = Flyover.new()
+	add_child(_flyover)
+	_flyover.setup(self)
 	# The pickaxe waits in the lost bucket, where the world puts one.
 	for i in map.props.size():
 		if str(map.props[i]["type"]) == "bucket":
@@ -197,6 +203,8 @@ func _ready() -> void:
 	_stream(true)
 	_place_camera()
 	_read_dev_args()
+	if _survey_spec != "":
+		_run_survey.call_deferred()
 	Loc.language_changed.connect(func(_code: String) -> void: _refresh_text())
 	Controls.device_changed.connect(func() -> void:
 		_recall_text = ""
@@ -331,14 +339,16 @@ func _play_intro() -> void:
 		_take_gear(kind, gear[kind])
 		await get_tree().create_timer(0.75).timeout
 	has_pick = true
-	show_card(tr("INTRO_UP"), "", 3.0)
+	show_card(tr("INTRO_UP"), tr("OP_TITLE_HEARTH_SUB"), 3.0)
 	await get_tree().create_timer(3.6).timeout
 	_locked = false
 	_hud_height.visible = true
 	_hud_keys.visible = true
-	var lang := Loc.get_language()
-	var biomes: Array = (JSON.parse_string(FileAccess.get_file_as_string("res://data/biomes.json")) as Dictionary)["biomes"]
-	show_card(str((biomes[0] as Dictionary)["name_" + lang]), tr("OP_TITLE_HEARTH_SUB"), 3.5)
+	# The level's name comes with its pylon, a few steps on (the flyover).
+	if not flyovers:
+		var lang := Loc.get_language()
+		var biomes: Array = (JSON.parse_string(FileAccess.get_file_as_string("res://data/biomes.json")) as Dictionary)["biomes"]
+		show_card(str((biomes[0] as Dictionary)["name_" + lang]), "", 3.5)
 
 
 ## One piece of lost gear lying on the ground (render only).
@@ -628,8 +638,9 @@ func _fly_step(delta: float) -> void:
 	if Input.is_action_pressed("jump"):
 		dy = 1.0
 	var b := map.bounds
-	sim.place(clampf(sim.x + dx * 16.0 * delta, b.position.x + 0.5, b.end.x - 0.5),
-		clampf(sim.y + dy * 16.0 * delta, b.position.y, b.end.y + 4.0))
+	var speed := Progress.fly_speed   # a slider at the bottom of the pause menu (Ruben)
+	sim.place(clampf(sim.x + dx * speed * delta, b.position.x + 0.5, b.end.x - 0.5),
+		clampf(sim.y + dy * speed * delta, b.position.y, b.end.y + 4.0))
 	if dx != 0.0:
 		sim.facing = 1 if dx > 0.0 else -1
 	_prev_x = sim.x
@@ -646,7 +657,7 @@ func _toggle_menu() -> void:
 		return
 	_menu = Menu.new()
 	add_child(_menu)
-	_menu.setup(["resume", "controls", "language", "fullscreen", "sound", "quit"], "MENU_PAUSED", true, false, 300.0)
+	_menu.setup(["resume", "controls", "language", "fullscreen", "sound", "fly", "quit"], "MENU_PAUSED", true, false, 270.0)
 	_menu.chosen.connect(func(id: String) -> void:
 		if id == "quit":
 			get_tree().quit()
@@ -1018,10 +1029,15 @@ func _stream(all_now: bool) -> void:
 
 
 func _stream_work(all_now: bool) -> void:
-	var at := _rig.position.y
+	# In a flyover the cave is built ahead of the camera, the way it is going,
+	# and the miner's own stretch stays built so the return costs nothing.
+	var cine := _flyover != null and _flyover.active
+	var at := _rig.position.y + (_flyover.lead if cine else 0.0)
+	var home := sim.y if cine else at
 	for c: int in _chunks.keys():
 		var chunk := map.chunks[c]
-		if chunk["y1"] < at - STREAM_FAR_M or chunk["y0"] > at + STREAM_FAR_M:
+		if (chunk["y1"] < at - STREAM_FAR_M or chunk["y0"] > at + STREAM_FAR_M) \
+				and (chunk["y1"] < home - STREAM_NEAR_M or chunk["y0"] > home + STREAM_NEAR_M):
 			_free_chunk(c)
 	for c: int in _building.keys():
 		var chunk := map.chunks[c]
@@ -1038,11 +1054,12 @@ func _stream_work(all_now: bool) -> void:
 			continue
 		if not _building.has(c):
 			_begin_chunk(c)
-		if all_now or _chunk_gap(c, at) < STREAM_URGENT_M:
+		if all_now or (not cine and _chunk_gap(c, at) < STREAM_URGENT_M):
 			# About to come on screen: finish it now rather than show a gap.
+			# (A flyover never needs this: its camera waits for the cave instead.)
 			_build_chunk_some(c, 0)
 			continue
-		var left := STREAM_BUDGET_USEC - (Time.get_ticks_usec() - start)
+		var left := (Flyover.BUDGET_USEC if cine else STREAM_BUDGET_USEC) - (Time.get_ticks_usec() - start)
 		if left <= 0 or not _build_chunk_some(c, left):
 			break
 
@@ -1118,6 +1135,9 @@ func _build_chunk_some(c: int, budget_usec: int) -> bool:
 			var rocks := LevelView.new()
 			rocks.visible = false
 			_rock_layer.add_child(rocks)
+			rocks.mountain = chunk.get("mountain", [])
+			rocks.fills = chunk.get("fills", [])
+			rocks.map = map
 			rocks.begin(world, _look, chunk["boxes"], chunk["ramps"], o, _rock_material, _blend)
 			rocks.mask.visible = false
 			_mask_root.add_child(rocks.mask)
@@ -1152,6 +1172,7 @@ func _build_chunk_some(c: int, budget_usec: int) -> bool:
 			items.visible = false
 			_items.add_child(items)
 			var decor := DecorView.new()
+			decor.map = map
 			decor.begin(world, _look, chunk["boxes"], o, c, _blend)
 			items.add_child(decor)
 			job["items"] = items
@@ -1271,7 +1292,6 @@ func _free_chunk(c: int) -> void:
 	var chunk := map.chunks[c]
 	for i in chunk.get("props", PackedInt32Array()):
 		_props.erase(i)
-		_ghosts.erase(i)
 	for i in chunk["veins"]:
 		_veins.erase(i)
 	for i in chunk["hooks"]:
@@ -1320,11 +1340,13 @@ func _unhandled_input(event: InputEvent) -> void:
 				else:
 					get_tree().quit()
 			KEY_L:
-				Loc.set_language(Loc.next_language())
+				if not game_mode:   # the real game changes language in its menu
+					Loc.set_language(Loc.next_language())
 			KEY_1, KEY_2, KEY_3:
+				# The three art directions: a tool of the test course only.
 				var order := Look.order()
 				var pick: int = event.keycode - KEY_1
-				if pick < order.size():
+				if not game_mode and pick < order.size():
 					_apply_look(order[pick])
 			KEY_F11:
 				var window := get_window()
@@ -1482,9 +1504,9 @@ func _build_prop(back: Node, front: Node, i: int, origin: float) -> void:
 	_props[i] = view
 
 
-## The obsidian mirror shows a dim reflection of the miner (render only): a
-## second figure inside the mirror's glass, in the same pose, clipped to it.
-func _update_reflections(delta: float, walked: float) -> void:
+## Props that mirror the miner (render only): water rings where he swims, and
+## his lamp glowing in the obsidian mirror as he passes it.
+func _update_reflections(_delta: float, _walked: float) -> void:
 	for i: int in _props:
 		var view: PropView = _props[i]
 		if view.kind == "water":
@@ -1493,19 +1515,20 @@ func _update_reflections(delta: float, walked: float) -> void:
 		if view.kind != "mirror" or view.mirror.is_empty():
 			continue
 		var plane: Node2D = view.mirror["plane"]
-		var ghost: MinerView = _ghosts.get(i)
-		if ghost == null:
-			ghost = MinerView.new()
-			(view.mirror["ghost_holder"] as Node2D).add_child(ghost)
-			_ghosts[i] = ghost
-		# Seen a little further off than the miner: up and to one side, a touch smaller.
-		ghost.position = plane.to_local(_miner.global_position) + Vector2(-38.0 * float(_miner.facing), -26.0)
-		ghost.scale = Vector2.ONE * 0.93
-		ghost.rotation = _miner.rotation
-		for field in ["facing", "mode", "speed_x", "speed_y", "slope", "aim_angle", "swing", "rope",
-				"has_helmet", "has_pick", "has_pack", "has_boots"]:
-			ghost.set(field, _miner.get(field))
-		ghost.advance(delta, walked)
+		var lamp: Sprite2D = view.mirror["lamp"]
+		var glint: Sprite2D = view.mirror["glint"]
+		if lamp.texture == null:
+			lamp.texture = _glow_texture
+			glint.texture = _glow_texture
+			lamp.scale = Vector2.ONE * (Units.m(9.0) / float(_glow_texture.get_width()))
+			glint.scale = Vector2(Units.m(1.1), Units.m(2.6)) / float(_glow_texture.get_width())
+		var head := plane.to_local(_miner.global_position) + Vector2(0.0, -Units.m(1.35))
+		lamp.visible = true
+		glint.visible = true
+		lamp.position = head
+		glint.position = head
+		lamp.modulate = Color(_look.lamp, 0.2)
+		glint.modulate = Color(_look.lamp.lerp(Color.WHITE, 0.35), 0.24)
 
 
 ## Props that respond to the miner: the bucket is picked up, the thread warms,
@@ -1608,8 +1631,13 @@ func _update_biome_card() -> void:
 		return
 	if here > _biome_seen and sim.is_grounded():
 		_biome_seen = here
-		var lang := Loc.get_language()
 		var b: Dictionary = _biome_list[here]
+		# A level whose pylon is still dark is named by its flyover, a moment from now.
+		if flyovers:
+			for i in map.beacons.size():
+				if str(map.beacons[i]["biome"]) == str(b["key"]) and not _lit.has(i):
+					return
+		var lang := Loc.get_language()
 		show_card(str(b["name_" + lang]), str(b.get("title_card_" + lang, "")), 3.5)
 		Sfx.play("beacon", 0.5)
 
@@ -1829,9 +1857,17 @@ func _touch_stones() -> void:
 		if _stones.has(_recall_index):
 			_stones[_recall_index].lit = true
 		Sfx.play("beacon")
-		if game_mode and _lit.size() == 1 and not _clean:
-			show_toast(tr("HINT_RECALL_FIRST").format({"recall": Controls.key_label("recall")}))
 		_save_progress()
+		_pylon_scene(_recall_index, game_mode and _lit.size() == 1 and not _clean)
+
+
+## A pylon lit for the first time: the flyover of its level (Ruben, D-060),
+## then, at the very first one, how to come back to it.
+func _pylon_scene(index: int, first: bool) -> void:
+	if flyovers and _flyover != null and not _locked:
+		await _flyover.play(index)
+	if first:
+		show_toast(tr("HINT_RECALL_FIRST").format({"recall": Controls.key_label("recall")}))
 
 
 func _build_sign(_parent: Node, i: int, _origin: float) -> void:
@@ -2093,6 +2129,12 @@ func _read_dev_args() -> void:
 				label.visible = false
 		elif arg.begins_with("--pg-input="):
 			_forced_input = int(arg.trim_prefix("--pg-input="))
+		elif arg == "--pg-flyover":
+			flyovers = true
+		elif arg.begins_with("--pg-survey="):
+			_survey_spec = arg.trim_prefix("--pg-survey=")
+		elif arg.begins_with("--pg-survey-out="):
+			_survey_out = arg.trim_prefix("--pg-survey-out=")
 		elif arg == "--pg-menu":
 			get_tree().create_timer(1.2).timeout.connect(_toggle_menu)
 		elif arg.begins_with("--pg-ring="):
@@ -2131,6 +2173,53 @@ func _read_dev_args() -> void:
 			_follow_origin()
 			_stream(true)
 			_place_camera()
+
+
+## Development builds only: follows the recorded climb between two heights and
+## saves a picture every few metres of the way, so a whole level is looked at
+## on contact sheets before it ships (tools/dev/survey.sh, CLAUDE.md §7).
+##   -- --start=game --pg-survey=340,420,14 --pg-survey-out=/tmp/s/shot.png
+func _run_survey() -> void:
+	var parts := _survey_spec.split(",")
+	var from_m := float(parts[0])
+	var to_m := float(parts[1]) if parts.size() > 1 else 1e9
+	var every := float(parts[2]) if parts.size() > 2 else 14.0
+	var replay := Replay.load_file("res://data/replays/world_route.json")
+	sim.place(replay.spawn_x, replay.spawn_y)
+	_frozen = true
+	var travelled := every
+	var shot := 0
+	for i in replay.length():
+		var before := Vector2(sim.x, sim.y)
+		_prev_x = sim.x
+		_prev_y = sim.y
+		sim.step(replay.records[i] & 0xFF, replay.records[i] >> 8)
+		_last_input = replay.records[i] & 0xFF
+		if not has_bucket and _bucket_prop >= 0 and Vector2(sim.x, sim.y).distance_to(map.props[_bucket_prop]["at"]) < 1.0:
+			_pick_up()
+		if sim.y < from_m:
+			continue
+		if sim.y > to_m:
+			break
+		travelled += Vector2(sim.x, sim.y).distance_to(before)
+		if travelled < every or not (sim.is_grounded() or travelled > every + 8.0):
+			continue
+		travelled = 0.0
+		_prev_x = sim.x
+		_prev_y = sim.y
+		_update_props(0.0)
+		_rig.snap_to(Vector2(sim.x, sim.y))
+		_follow_origin()
+		_stream(true)
+		_place_camera()
+		for _f in 24:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		var path := "%s_%03d_%dm.png" % [_survey_out.get_basename(), shot, int(sim.y)]
+		get_viewport().get_texture().get_image().save_png(path)
+		shot += 1
+	print("survey: %d pictures" % shot)
+	get_tree().quit()
 
 
 static func _additive() -> CanvasItemMaterial:

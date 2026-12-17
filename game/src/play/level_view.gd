@@ -18,6 +18,9 @@ var _holder: Node2D = null
 var _world: SimWorld
 var _material: Material
 var mask: Node2D                       # this chunk's solids for the shading mask (lives in the mask viewport)
+var mountain: Array = []               # [[x0, y0, x1, y1], ...] metres: solid rock outside the cave, drawn only (set before begin)
+var fills: Array = []                  # [[x, y, x, y, ...], ...] metres: thin wedges of rock that are drawn only (a sloped roof)
+var map: WorldMap = null               # knows where the rock only meets more mountain (set before begin; may be null)
 
 
 func _put(node: Node) -> void:
@@ -191,6 +194,27 @@ func build_some(budget_usec: int) -> bool:
 				shape.polygon = ramp
 				shape.color = Color(1.0, 0.0, 0.0)
 				mask.add_child(shape)
+			# The mountain the cave is cut from: the same rock, with no end.
+			for m: Array in mountain:
+				var block := Rect2(Units.m(float(m[0])), -Units.m(float(m[3]) - _origin),
+					Units.m(float(m[2]) - float(m[0])), Units.m(float(m[3]) - float(m[1])))
+				_solid(_corners(block))
+				var solid := Polygon2D.new()
+				solid.polygon = _corners(block)
+				solid.color = Color(1.0, 0.0, 0.0)
+				mask.add_child(solid)
+			# Thin wedges that turn a finely stepped roof into a slope.
+			for f: Array in fills:
+				var wedge := PackedVector2Array()
+				for k in range(0, f.size() - 1, 2):
+					wedge.append(Vector2(Units.m(float(f[k])), -Units.m(float(f[k + 1]) - _origin)))
+				if _blend != null:
+					_look = _blend.at(float(f[1]))
+				_solid(wedge)
+				var cover := Polygon2D.new()
+				cover.polygon = wedge
+				cover.color = Color(1.0, 0.0, 0.0)
+				mask.add_child(cover)
 			_phase = 2
 			_next = 0
 		elif _phase == 2:
@@ -427,6 +451,9 @@ func _edges(index: int) -> void:
 	var kind := SimWorld.material_name(_world.box_mat[index])
 	var glass := kind == "obsidian"
 	for span in _open(rect.position.x, rect.end.x, top):
+		# A top that only meets more mountain is not a floor: no rim.
+		if map != null and map.outside(Units.to_m((span.x + span.y) * 0.5), y1 + 0.05):
+			continue
 		if glass:
 			_glass_rim(span.x, span.y, rect.position.y)
 		elif kind == "moss":

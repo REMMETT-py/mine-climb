@@ -27,6 +27,7 @@ var _blend: LookBlend
 var _next := 0
 var _plain := 0
 var _packed := 0
+var map: WorldMap = null         # knows where the rock only meets more mountain (set before begin; may be null)
 var _ramps := PackedInt32Array()
 var _vents := PackedInt32Array()
 
@@ -85,7 +86,8 @@ func build_some(budget_usec: int) -> bool:
 		# The floor on top of the box.
 		var x := x0 + rng.randf_range(0.2, 0.7)
 		while x < x1 - 0.2:
-			if not world.rect_hits_box(x - 0.15, y1 + 0.05, x + 0.15, y1 + 0.6, close) and not _under_ramp(world, x, y1) and not _near_vent(world, x, y1):
+			if not world.rect_hits_box(x - 0.15, y1 + 0.05, x + 0.15, y1 + 0.6, close) and not _under_ramp(world, x, y1) and not _near_vent(world, x, y1) \
+					and not (map != null and map.outside(x, y1 + 0.05)):
 				var at := Vector2(Units.m(x), -Units.m(y1 - origin))
 				var roll := rng.randf()
 				var room := minf(x - x0, x1 - x) * Units.PX_PER_M - 6.0   # never past the ledge's own edge
@@ -111,7 +113,8 @@ func build_some(budget_usec: int) -> bool:
 			dark = look.rock_deep.darkened(0.25)
 		x = x0 + rng.randf_range(0.2, 0.6)
 		while x < x1 - 0.2:
-			if rng.randf() < 0.7 and not world.rect_hits_box(x - 0.3, y0 - CLEAR_BELOW_M, x + 0.3, y0 - 0.05, close):
+			if rng.randf() < 0.7 and not world.rect_hits_box(x - 0.3, y0 - CLEAR_BELOW_M, x + 0.3, y0 - 0.05, close) \
+					and not (map != null and map.outside(x, y0 - 0.05)):
 				_stalactite(Vector2(Units.m(x), -Units.m(y0 - origin)), rng, dark, look.rim)
 			x += rng.randf_range(0.35, 1.1)
 	queue_redraw()

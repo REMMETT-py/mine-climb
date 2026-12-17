@@ -2,6 +2,16 @@
 
 What exists, newest first. Written for a reader who was not here.
 
+## After 0.6.1, on the way to 0.7.0 (17 Dec 2026)
+
+Decision D-060. Not in a build yet.
+
+- **The pylon flyover.** Light a pylon for the first time and the miner stops, black bars close, and the level's number and name come up low on the left. The camera leaves him and runs the level ahead, wide and fast, from this pylon toward the next, stopping short of it so nothing is given away. It noses down into the dark, comes back above the pylon and lowers onto the miner as the picture returns. The name stays on screen the whole time. It plays once per pylon.
+- **New level names,** two plain words each: Rock Bottom, Ashfall, Gold Pillars, Green Hollow, Glow Forest, Endless Rain, Deep Water, Singing Crystals, Ghost Mine, Iron Heart, Pitch Black, Wild Wind, Strange Pull, Salt and Bone, Frostbite, Blue Ice, Breaking Point, White Storm. In French: Le Fond du Trou, Sous la Cendre, Piliers d'Or, Le Creux Vert, La Forêt Lumineuse, Pluie sans Fin, Eaux Profondes, Cristaux Chantants, La Mine Fantôme, Cœur de Fer, Nuit Noire, Vent Fou, Force Étrange, Sel et Os, Grand Froid, Glace Bleue, Point de Rupture, Tempête Blanche.
+- **Two new sounds** for the flyover: a low boom as the bars close, and moving air while the camera flies.
+- **Builds are Windows only** from now on.
+- The online part (accounts, banners, other players on the wall) is written into the project checklist so it is not forgotten. It is built after the 18 levels.
+
 ## Build 0.6.1: real water and a new start (17 Dec 2026)
 
 Decision D-059. The first two of the final brief's "fix these first".
