@@ -2,6 +2,18 @@
 
 What exists, newest first. Written for a reader who was not here.
 
+## Build 0.5.0: Biome 3, the Basalt Colonnades (17 Dec 2026)
+
+Decisions D-053, D-054.
+
+- **A third biome, 310 to 480 m:** 15 segments, 53 new obstacles, the Basalt pylon at 395 m, three set pieces (the Giant's Causeway, the First Ring, the Colonnade Launch) and the first moss at the end.
+- **New things, one at a time:** landing on column tops, the stair rhythm (jump, jump, hop), columns that rise and sink slowly, a wave of columns to ride, fallen columns to slide down, then the red rings: hold the pickaxe on a ring, the swing runs by itself, let go to fly. Then where you let go decides where you land, rings to column tops, rings over crumbling ash, a ring onto a rising column, and one long launch over the great hall.
+- **The Second Ring hall:** a tall hall where you swing leftward along a gallery and leave along the top.
+- **Look:** slate-blue columns with bright edges, organ pipes, the causeway in the mist, a grand hall of pillars, light on the first ring, a dais under the pylon, falling ash, the moss in a crack. Stone grinding when columns move, a ring sound when you catch.
+- **Fixed:** catching a ring from high up no longer freezes the miner for a second; the swing starts at once and settles.
+- **Proof:** the recorded run climbs all three biomes to 480 m, through all 155 obstacles, every landing checked; 146 tests pass.
+- **Not tested by a person:** all of biome 3 by hand, how the rings feel with a real mouse, a controller.
+
 ## Build 0.4.1: Ruben's notes on 0.4.0 (17 Dec 2026)
 
 Decision D-052.

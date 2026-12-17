@@ -4,16 +4,14 @@ Only things that need you. Everything else I do myself. Newest needs first. When
 
 ## Right now
 
-### 1. Play build 0.4.1 (20 to 30 minutes)
-1. Download the zip from the thread. Open it and double-click `MineClimb-0.4.1.exe`. If a blue box says **Windows protected your PC**, click **More info**, then **Run anyway**.
-2. Click **Continue** to carry on from your save. Biome 2 starts at 150 m; hold **Right Shift** to fly there.
+### 1. Play build 0.5.0 (30 to 40 minutes)
+1. Download the zip from the thread. Open it and double-click `MineClimb-0.5.0.exe`. If a blue box says **Windows protected your PC**, click **More info**, then **Run anyway**.
+2. Click **Continue** to carry on from your save. Biome 3 starts at 310 m; hold **Right Shift** to fly there.
 3. Tell me in your own words:
-   - **Black glass:** slippery enough now? Too slippery? Is walking up a glass slope hard in a good way?
-   - **Slides and jumps:** do they land where you expect now?
-   - **Warm air:** can you tell on, about to start and off apart?
-   - **The tunnel at 274 m:** easy to find and use?
-   - **The pickaxe arm:** does it still look broken?
-   - **The work site:** better with the new lines and the workers?
+   - **The rings:** does catching, swinging and letting go feel good with the mouse? Does the dotted line help?
+   - **Moving columns:** too slow, too fast, fair?
+   - **The Colonnade Launch** at the end: does it feel big?
+   - **The hall where you swing leftward:** easy to understand where to go?
    - Anything that looks broken. A screenshot helps a lot.
 
 ### 2. Read the story and tell me what to change (15 minutes)

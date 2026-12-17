@@ -312,3 +312,14 @@ Ruben: the work site was "dead and boring" and the cable should break "for a rea
 - **A tunnel back at 274 m.** The ditch below the Obsidian Mirror now has a low tunnel walking back up to the vent before it, so a fall there costs a walk, not a pylon return. The world builder gained `carve()` to cut a passage through rock.
 - **The invisible wall after pressing R** was a 32-bit rounding: pylon heights were stored in single precision and the miner was placed a hair under the floor, inside the top slab. A return to a pylon now settles the miner exactly on the floor (`PlayerSim.settle`, 3 tests).
 - **Arms:** elbows always fold down and back, never the wrong way. **Cable close-up:** the loose wires come out of the broken strand ends. **Work site:** new lines ("No one has the courage to bring up those crystals." / "Haha. I do."), no talk of pay, and three workers in the background (one digging, one carrying, one watching from the gangway).
+
+## D-053 Biome 3, the Basalt Colonnades: moving columns, rings in the world (17 Dec 2026)
+
+- **Moving columns** are part of the simulation: each rises and sinks on a fixed schedule counted in steps (wait, rise with a smooth start and stop, wait, sink), so a replay always meets them in the same place. Standing on one carries you; one rising under you lifts you, never passes through you. Columns that sink into a pit go all the way down to its floor, so nobody is ever shut in.
+- **Rings in the world** hang from rock 1.5 to 2 m above them. Where a release lands is measured from the movement code and written into the layout (tools/world/colonnade.py, RING_LAND); every landing is then proven by the recorded run.
+- **A catch above the usual swing height** used to hold the miner still for a second or more. Now the swing starts from the catch like a pendulum and settles to the usual height within two sways (test added).
+- **Second Ring (mirror):** a tall hall where the rings are taken leftward along a gallery, every gallery deck no more than 4 m over the hall floor.
+
+## D-054 The difficulty promise (17 Dec 2026, Ruben's direction)
+
+Ruben: every level brings its own gimmicks, they come back in later levels and build up, difficulty rises steadily, and the last levels, the last above all, are among the hardest in 2D games, by pure skill, never luck or bugs. How this is held: teach, test, twist, exam for every new idea (check_plan.py); later biomes reuse earlier ideas in combination (the curriculum's callbacks); difficulty never drops between biomes; no randomness in gameplay; every obstacle has a recorded solution replay and the build fails without one.

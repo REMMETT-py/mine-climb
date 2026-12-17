@@ -301,29 +301,29 @@ def build(world, t) -> list:
     t.go("R", "x>=", x0 + 4.5)
     t.end()
 
-    t.begin("B03-S04-O02", ["moving_platform"], difficulty=7, fall_cost=2.4)
+    t.begin("B03-S04-O02", ["moving_platform"], difficulty=7, fall_cost=2.0)
     # Two columns, one after the other, each lifting you a shelf higher.
     x0, f = t.x, t.f
     paved(1.0)
-    mover(x0 + 1.0, x0 + 2.6, f, 2.6, period, 300, SLOW["hold"])
+    mover(x0 + 1.0, x0 + 2.6, f, 2.0, period, 300, SLOW["hold"])
     t.x = x0 + 2.6
-    paved(1.6, f + 2.6)
+    paved(1.6, f + 2.0)
     x1 = t.x
-    mover(x1, x1 + 1.6, f + 2.6, 2.4, period, 0, SLOW["hold"])
+    mover(x1, x1 + 1.6, f + 2.0, 2.0, period, 0, SLOW["hold"])
     t.x = x1 + 1.6
-    paved(4.0, f + 5.0)
+    paved(4.0, f + 4.0)
     t.run_to(x0 + 0.4)
     stop(10)
     wait_low(x0 + 1.8, f)
     t.go("R", "x>=", x0 + 1.55)
     stop(20)
-    wait_high(x0 + 1.8, f + 2.6)
+    wait_high(x0 + 1.8, f + 2.0)
     t.go("R", "x>=", x1 + 0.3)
     stop(20)
-    wait_low(x1 + 0.8, f + 2.6)
+    wait_low(x1 + 0.8, f + 2.0)
     t.go("R", "x>=", x1 + 0.55)
     stop(20)
-    wait_high(x1 + 0.8, f + 5.0)
+    wait_high(x1 + 0.8, f + 4.0)
     t.go("R", "x>=", x1 + 3.4)
     t.end()
 
@@ -589,12 +589,24 @@ def build(world, t) -> list:
     RING_LAND = {
         0.0: ((-2.0, 3.22), (-1.0, 3.01), (0.0, 2.76), (1.0, 2.25)),
         0.6: ((-2.0, 3.96), (-1.0, 3.78), (0.0, 3.57), (1.0, 3.21)),
-        1.2: ((-2.0, 4.68), (-1.0, 4.54), (0.0, 4.36), (1.0, 4.13)),
-        1.6: ((-2.0, 5.21), (-1.0, 5.09), (0.0, 4.95), (1.0, 4.77)),
+        0.9: ((-3.0, 4.41), (-2.0, 4.29), (-1.0, 4.14), (-0.5, 4.04), (0.0, 3.95), (0.5, 3.80), (1.0, 3.64), (1.5, 3.40)),
+        1.2: ((-3.0, 4.79), (-2.0, 4.68), (-1.0, 4.54), (-0.5, 4.47), (0.0, 4.36), (0.5, 4.25), (1.0, 4.13), (1.5, 3.94),
+              (2.0, 3.70)),
+        1.4: ((-3.0, 5.06), (-2.0, 4.97), (-1.0, 4.83), (-0.5, 4.76), (0.0, 4.69), (0.5, 4.58), (1.0, 4.47), (1.5, 4.32),
+              (2.0, 4.13), (2.5, 3.81)),
+        1.6: ((-3.0, 5.28), (-2.0, 5.21), (-1.0, 5.09), (-0.5, 5.02), (0.0, 4.95), (0.5, 4.87), (1.0, 4.77), (1.5, 4.65),
+              (2.0, 4.50), (2.5, 4.28)),
+        1.7: ((-3.0, 5.41), (-2.0, 5.32), (-1.0, 5.22), (-0.5, 5.16), (0.0, 5.09), (0.5, 5.02), (1.0, 4.94), (1.5, 4.83),
+              (2.0, 4.69), (2.5, 4.50)),
     }
     HANG = 3.4          # ring height above the lowest point of the feet (chain 1.5, ring 0.4)
 
     def ring_land(k, h):
+        if k not in RING_LAND:
+            ks = sorted(RING_LAND)
+            lo = max(q for q in ks if q < k)
+            hi = min(q for q in ks if q > k)
+            return ring_land(lo, h) + (ring_land(hi, h) - ring_land(lo, h)) * (k - lo) / (hi - lo)
         table = RING_LAND[k]
         if h <= table[0][0]:
             return table[0][1]
@@ -607,6 +619,19 @@ def build(world, t) -> list:
 
     def ring(x, y, r=0.4, chain=1.5):
         W.hook(x, y, r, chain)
+
+    def brushes(at, h):
+        """Would the swing touch a ledge h above its lowest point, starting at past the ring?"""
+        gx = at - 0.3                          # where the body would meet the ledge's face
+        return gx < 1.74 and 1.9 - math.sqrt(max(1.9 * 1.9 - gx * gx, 0.0)) < h + 0.05
+
+    def ledge_at(h):
+        """Nearest a landing ledge h above the swing's lowest point can start past the
+        ring: where a release at the bottom of the swing still lands, clear of the swing."""
+        at = round(ring_land(0.0, h) - 0.3, 2)
+        while brushes(at, h):
+            at = round(at + 0.05, 2)
+        return at
 
     def hang(hx, hy, keys="RJS"):
         """Jump (keys already chosen) holding the pickaxe on the ring until hanging."""
@@ -627,13 +652,8 @@ def build(world, t) -> list:
         E, f = t.x, t.f
         hx, hy = E + dx, f + HANG + lift
         h = far_h - lift                       # the far ledge above the lowest point of the swing
-        def brushes(at):
-            gx = at - 0.3                      # where the body would meet the ledge's face
-            return gx < 1.74 and 1.9 - math.sqrt(max(1.9 * 1.9 - gx * gx, 0.0)) < h + 0.05
         if far_at is None:
-            far_at = round(ring_land(0.0, h) - 0.3, 2)
-            while brushes(far_at):
-                far_at = round(far_at + 0.05, 2)
+            far_at = ledge_at(h)
         land = ring_land(k, h)
         if land + 0.28 < far_at + 0.3:
             raise ValueError(f"{oid}: a release at +{k} lands at {land:.2f}, short of the ledge at {far_at}")
@@ -641,7 +661,7 @@ def build(world, t) -> list:
             raise ValueError(f"{oid}: the far ledge can be jumped to from the pit")
         if pit > 2.0:
             raise ValueError(f"{oid}: pit deeper than a jump out")
-        if brushes(far_at):
+        if brushes(far_at, h):
             raise ValueError(f"{oid}: the swing would brush the far ledge")
         t.begin(oid, mech, mods, difficulty=diff, fall_cost=pit)
         floor(hx + far_at, f - pit, ceil=hy + 2.0)
@@ -699,7 +719,384 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end()
 
-    # ---- (in progress) end of the built part
+    # ---------------------------------------------------------- S10 Second Ring (test, mirror)
+    # A tall hall. In along the floor to the far wall, up a step onto a
+    # gallery, and back left along it ring by ring; at the left wall, up two
+    # columns onto the hall's upper floor and out to the right along the top.
+    # The rings hang from the underside of that upper floor. Every gallery
+    # deck is 3.6 to 4 m over the hall floor: a miss is a walk back to the step.
+    rise_to(PLAN["B03-S10"])
+    paved(4.0)
+    F = t.f
+    K0 = t.x
+    G = F + 3.6                         # the gallery
+    U = G + 5.4                         # the upper floor, rings hang 1.5 m under it
+    # Gallery, from the left wall to the right (x measured from K0).
+    d4 = (0.0, 7.0, G + 0.4)            # deck 4 at the left wall, with two columns up
+    hD = (d4[1] + ledge_at(-0.4), G + 4.2)
+    hC = (hD[0] + 4.4, G + 3.8)
+    d3 = (hC[0] + 2.2, hC[0] + 2.2 + 4.6, G + 0.4)
+    hB = (d3[1] + ledge_at(0.4), G + HANG)
+    d2 = (hB[0] + 2.2, hB[0] + 2.2 + 4.4, G)
+    hA = (d2[1] + ledge_at(0.0), G + HANG)
+    d1 = (hA[0] + 2.2, hA[0] + 2.2 + 6.2, G)
+    s0 = (d1[1] + 0.8, d1[1] + 2.4)     # the step at the right wall
+    KW = s0[1]
+    X1 = K0 + KW
+    t.col(KW, F, COL, ceil=U + 6.0)
+    W.prop("gallery", K0, F, w=KW, top=U)
+
+    def deck(d):
+        t.box(K0 + d[0], d[2] - 0.5, K0 + d[1], d[2], COL)
+
+    t.begin("B03-S10-O01", ["ledge_hop"], ["mirror"], difficulty=10, fall_cost=3.6)
+    t.box(K0 + s0[0], F, K0 + s0[1], F + 1.8, COL)
+    deck(d1)
+    # The far wall: onto the step, turn, and up onto the gallery behind you.
+    t.go("R", "x>=", X1 - 2.2)
+    t.go("RJ", "land", F + 1.8)
+    t.go("R", "x>=", X1 - 0.5)
+    t.go("L", "x<=", X1 - 1.4)
+    t.go("LJ", "land", G)
+    t.end(area=(X1 - 4.0, G - 0.1, X1, G + 3.0))
+
+    def ring_left(oid, mech, diff, cost, edge, hook, far, k=0.6):
+        t.begin(oid, mech, ["mirror"], difficulty=diff, fall_cost=cost)
+        hx, hy = K0 + hook[0], hook[1]
+        ring(hx, hy)
+        deck(far)
+        y = far[2]
+        t.go("L", "x<=", K0 + edge + 0.3)
+        t.go("LJ", "steps", 1)
+        t.go("LJS", "mode", "HOOK", f"@{round(hx, 4)},{round(hy, 4)}")
+        let_go_at(hx - k, hx, hy, y, back=True)
+        t.end(area=(K0 + edge - 9.0, y - 0.1, K0 + edge + 0.5, y + 3.0))
+
+    # Leftward now: the swing and the throw go the other way.
+    ring_left("B03-S10-O02", RING, 13, 3.6, d1[0], hA, d2)
+    ring_left("B03-S10-O03", RING, 14, 4.0, d2[0], hB, d3)
+
+    t.begin("B03-S10-O04", RING + ["ledge_hop"], ["mirror"], difficulty=15, fall_cost=4.0)
+    # Two rings: let go of the first, catch the second in the air, let go onto
+    # the last deck; then up the two columns at the wall.
+    h1x, h1y = K0 + hC[0], hC[1]
+    h2x, h2y = K0 + hD[0], hD[1]
+    ring(h1x, h1y)
+    ring(h2x, h2y)
+    deck(d4)
+    t.box(K0 + 2.2, d4[2], K0 + 3.8, d4[2] + 1.8, COL)          # two columns up at the left wall
+    t.box(K0 + 0.0, d4[2], K0 + 1.6, d4[2] + 3.6, COL)
+    t.box(K0 + 3.4, U - 0.5, X1, U, COL)                          # the upper floor
+    t.go("L", "x<=", K0 + d3[0] + 0.3)
+    t.go("LJ", "steps", 1)
+    t.go("LJS", "mode", "HOOK", f"@{round(h1x, 4)},{round(h1y, 4)}")
+    t.go("S", "x<=", h1x - 0.6, f"@{round(h1x, 4)},{round(h1y, 4)}")
+    t.go("", "steps", 6)
+    t.go("S", "mode", "HOOK", f"@{round(h2x, 4)},{round(h2y, 4)}")
+    let_go_at(h2x - 0.6, h2x, h2y, d4[2], back=True)
+    t.go("L", "x<=", K0 + 4.3)
+    t.go("LJ", "land", d4[2] + 1.8)
+    t.go("L", "x<=", K0 + 2.5)
+    t.go("LJ", "land", d4[2] + 3.6)
+    t.go("L", "x<=", K0 + 0.5)
+    stop(20)
+    t.go("R", "x>=", K0 + 1.2)
+    t.go("RJ", "land", U)
+    t.end(area=(K0, d4[2] - 0.1, K0 + 8.0, U + 3.0))
+    t.x = X1
+    t.f = U
+    paved(4.0)
+    t.go("R", "x>=", X1 + 1.0)
+
+    # ---------------------------------------------------------- S11 Let Go (teach: release_launch)
+    # Where you let go decides where you land, and the dotted line shows it.
+    rise_to(PLAN["B03-S11"])
+    paved(4.0)
+    t.sign(0.0, "B03_SIGN_LETGO")
+    LAUNCH = ["release_launch", "hook_static"]
+    # A ledge further than the bottom of the swing throws you: let go late, at the front.
+    ring_gap("B03-S11-O01", LAUNCH, [], 12, pit=1.9, far_h=0.6, far_at=3.7, k=1.2)
+    paved(1.0)
+    # A ledge as high as a full jump: only the front of the swing throws that high.
+    ring_gap("B03-S11-O02", LAUNCH, [], 13, pit=1.2, far_h=2.0, far_at=3.4, k=1.4)
+    paved(1.0)
+
+    t.begin("B03-S11-O03", LAUNCH + ["column_steps"], [], difficulty=14, fall_cost=1.9)
+    # A single column close to the ring: let go early, or you fly past it.
+    E, f = t.x, t.f
+    hx, hy = E + 2.2, f + HANG
+    c0, c1 = hx + 2.45, hx + 3.45
+    floor(c1 + 1.6, f - 1.9, ceil=hy + 2.0)
+    t.cols[-1]["ceil"] = hy + 2.0
+    pillar(c0, c1, f + 0.6, f - 1.9)
+    paved(4.0, f + 1.0)
+    ring(hx, hy)
+    t.go("R", "x>=", E - 0.3)
+    t.go("RJ", "steps", 1)
+    hang(hx, hy)
+    let_go_at(hx + 0.3, hx, hy, f + 0.6)
+    stop(40)
+    jump("stand", f + 1.0)
+    t.run_to(t.x - 1.5)
+    t.end()
+
+    def ring_course(hops, low):
+        """From the edge at t.x, t.f, over a pit with its floor at `low`. hops:
+          ("ring", k, dh, width, what): run, jump, catch a ring 2.2 m out, let go at
+              ring + k and land dh higher
+          ("jump", kind, dh, width, what): a plain running jump
+        what: "col" (a column top), "ash" (a crumbling shelf on a broken column) or
+        "rock" (the far side, always last). Rings hang from the roof, or from a
+        column hanging down from it. Returns the most height a slip costs."""
+        x0, f = t.x, t.f
+        E, top = x0, f
+        pads, rings = [], []
+        for kind, a, dh, width, what in hops:
+            new_top = top + dh
+            if kind == "ring":
+                hx, hy = E + 2.2, top + HANG
+                land = hx + ring_land(a, dh)
+                start = land - (1.0 if what == "rock" else 0.45)
+                while brushes(start - hx, dh):
+                    start = round(start + 0.05, 2)
+                if land < start - 0.1:
+                    raise ValueError(f"ring at x {hx:.2f}: the column at {start:.2f} is past where +{a} lands ({land:.2f})")
+                rings.append((hx, hy, a, new_top, E))
+            else:
+                land = E - 0.3 + reach(a, dh)
+                start = land - (1.0 if what == "rock" else 0.45)
+            if pads and start < pads[-1][1] + 0.5:
+                raise ValueError(f"no gap before the pad at x {start:.2f}")
+            if what != "rock" and land > start + width - 0.5:
+                raise ValueError(f"pad at x {start:.2f} too short for the landing at {land:.2f}")
+            pads.append((start, start + width, new_top, what, kind, a))
+            E, top = start + width, new_top
+        roof = max(r[1] for r in rings) + 2.0 if rings else None
+        floor(pads[-1][0], low, ceil=roof)
+        for a, b, y, what, _, _ in pads[:-1]:
+            if what == "ash":
+                pillar(a + 0.15, b - 0.15, y - 0.35, low)
+                t.box(a, y - 0.35, b, y, ASH)
+            else:
+                pillar(a, b, y, low)
+        paved(pads[-1][1] - pads[-1][0], pads[-1][2])
+        for hx, hy, _, _, _ in rings:
+            ring(hx, hy)
+            if roof - hy > 2.9:
+                t.box(hx - 0.45, hy + 1.6, hx + 0.45, roof + 0.5, COL)     # a column hanging from the roof
+        # Route.
+        ri = 0
+        for i, (a, b, y, what, kind, arg) in enumerate(pads):
+            if kind == "ring":
+                hx, hy, k, _, edge = rings[ri]
+                ri += 1
+                t.go("R", "x>=", edge - 0.3)
+                t.go("RJ", "steps", 1)
+                hang(hx, hy)
+                let_go_at(hx + k, hx, hy, y)
+            else:
+                prev_edge = pads[i - 1][1] if i > 0 else x0
+                leap(prev_edge - 0.3, y, arg)
+        return round(max([f] + [p[2] for p in pads[:-1]]) - low, 2)
+
+    # ---------------------------------------------------------- S12 Ring to Column (test, fast)
+    rise_to(PLAN["B03-S12"])
+    paved(4.0)
+    TO_COL = ["column_steps", "release_launch", "hook_static"]
+    t.begin("B03-S12-O01", TO_COL, ["fast"], difficulty=14, fall_cost=3.2)
+    # Swing, let go onto a column, and straight on to the next ring.
+    check(ring_course([("ring", 0.6, 0.0, 1.3, "col"), ("ring", 0.9, 0.3, 1.2, "col"), ("ring", 0.6, 0.6, 3.0, "rock")],
+                      t.f - 2.6))
+    t.run_to(t.x - 1.5)
+    t.end()
+
+    t.begin("B03-S12-O02", TO_COL, ["fast"], difficulty=15, fall_cost=3.6)
+    # A high column top: only a late throw reaches it. Then a long jump.
+    check(ring_course([("ring", 1.4, 1.4, 1.2, "col"), ("jump", "full", 0.2, 1.1, "col"), ("ring", 0.6, 0.4, 3.0, "rock")],
+                      t.f - 2.0))
+    t.run_to(t.x - 1.5)
+    t.end()
+
+    t.begin("B03-S12-O03", TO_COL + ["run_gap"], ["fast"], difficulty=16, fall_cost=3.6)
+    # Columns, a ring, columns, a ring: never stop.
+    check(ring_course([("jump", "full", 0.3, 1.1, "col"), ("ring", 0.9, 0.2, 1.1, "col"), ("jump", "mid", 0.4, 1.0, "col"),
+                       ("ring", 1.2, 0.5, 3.0, "rock")], t.f - 2.4))
+    t.run_to(t.x - 1.5)
+    t.end()
+
+    t.begin("B03-S12-O04", TO_COL, ["fast"], difficulty=17, fall_cost=4.0)
+    # Three rings, three columns, each throw a different length.
+    check(ring_course([("ring", 0.3, 0.2, 1.2, "col"), ("ring", 1.2, 0.3, 1.1, "col"), ("ring", 0.6, 0.4, 1.1, "col"),
+                       ("ring", 0.9, 0.4, 3.0, "rock")], t.f - 2.6))
+    t.run_to(t.x - 1.5)
+    t.end()
+
+    # ---------------------------------------------------------- S13 Ring over Ash (twist: combo, moving)
+    rise_to(PLAN["B03-S13"])
+    paved(4.0)
+    W.prop("ash_drift", t.x, t.f, w=60.0)
+    ASH_RING = ["crumble_ledge", "hook_static", "release_launch"]
+    t.begin("B03-S13-O01", ASH_RING, ["combo"], difficulty=16, fall_cost=3.3)
+    # Ash has drifted onto the column tops: land, and be gone before it falls.
+    check(ring_course([("ring", 0.6, 0.0, 1.4, "ash"), ("ring", 0.9, 0.3, 3.0, "rock")], t.f - 3.0))
+    t.run_to(t.x - 1.5)
+    t.end()
+
+    t.begin("B03-S13-O02", ASH_RING + ["run_gap"], ["combo"], difficulty=17, fall_cost=3.6)
+    # Jump to a shelf that is already crumbling and throw yourself at the ring from it.
+    check(ring_course([("jump", "full", 0.3, 1.4, "ash"), ("ring", 0.9, 0.2, 1.2, "col"), ("ring", 0.6, 0.4, 3.0, "rock")],
+                      t.f - 3.0))
+    t.run_to(t.x - 1.5)
+    t.end()
+
+    t.begin("B03-S13-O03", ["hook_static", "release_launch", "moving_platform"], ["moving"], difficulty=18, fall_cost=5.5)
+    # Throw yourself onto a column while it waits down low; it carries you up
+    # to a shelf no jump reaches. The pit is too deep to climb onto it from below.
+    E, f = t.x, t.f
+    hx, hy = E + 2.2, f + HANG
+    land = hx + ring_land(0.6, 0.0)
+    m0, m1 = land - 0.6, land + 0.9
+    low = f - 2.5
+    hold = 360
+    p4 = 2 * hold + 2 * SLOW["travel"]
+    floor(m0, low, ceil=hy + 2.0)
+    mover(m0, m1, f, 3.0, p4, 0, hold)
+    t.x = m1
+    paved(4.0, f + 3.0)
+    ring(hx, hy)
+    t.go("R", "x>=", E - 1.2)
+    stop(30)
+    wait_low(land, f)
+    t.go("R", "x>=", E - 0.3)
+    t.go("RJ", "steps", 1)
+    hang(hx, hy)
+    let_go_at(hx + 0.6, hx, hy, f)
+    stop(30)
+    wait_high(land, f + 3.0)
+    t.run_to(m1 + 2.0)
+    t.end()
+
+    t.begin("B03-S13-O04", ASH_RING, ["combo"], difficulty=19, fall_cost=4.0)
+    # Ash, ash, and a last late throw up to the rock.
+    check(ring_course([("ring", 0.6, 0.0, 1.4, "ash"), ("ring", 0.9, 0.4, 1.3, "ash"), ("ring", 1.4, 1.2, 3.0, "rock")],
+                      t.f - 3.6))
+    t.run_to(t.x - 1.5)
+    t.end()
+
+    # ---------------------------------------------------------- S14 The Colonnade Launch (SP-0303, exam)
+    rise_to(PLAN["B03-S14"])
+    paved(4.0)
+    t.begin("B03-S14-O01", ["release_launch", "hook_static", "column_steps", "run_gap"], ["high"], difficulty=20, fall_cost=7.2)
+    # The hall again, deeper: rings and narrow tops with six metres under them.
+    check(ring_course([("ring", 0.9, 0.3, 1.1, "col"), ("jump", "full", 0.4, 1.0, "col"), ("ring", 1.2, 0.5, 1.0, "col"),
+                       ("ring", 0.6, 0.4, 3.0, "rock")], t.f - 6.0))
+    t.run_to(t.x - 1.5)
+    t.end()
+
+    t.begin("B03-S14-O02", ["release_launch", "hook_static", "moving_platform"], ["high"], difficulty=21, fall_cost=5.6)
+    # Throw yourself onto a column while it is down, ride it up, and jump from
+    # its top to the next ring. Steps climb out of both pits.
+    E, f = t.x, t.f
+    hx, hy = E + 2.2, f + HANG
+    land = hx + ring_land(0.6, 0.0)
+    m0, m1 = land - 0.6, land + 0.9
+    low = f - 3.0
+    hold = 360
+    p5 = 2 * hold + 2 * SLOW["travel"]
+    top = f + 2.6
+    h2x, h2y = m1 + 2.2, top + HANG
+    floor(m0, low, ceil=h2y + 2.0)
+    mover(m0, m1, f, 2.6, p5, 0, hold)
+    t.x, t.f = m1, f
+    far = h2x + ledge_at(0.8)
+    floor(far, low, ceil=h2y + 2.0)
+    paved(4.0, top + 0.8)
+    ring(hx, hy)
+    ring(h2x, h2y)
+    t.go("R", "x>=", E - 1.2)
+    stop(30)
+    wait_low(land, f)
+    t.go("R", "x>=", E - 0.3)
+    t.go("RJ", "steps", 1)
+    hang(hx, hy)
+    let_go_at(hx + 0.6, hx, hy, f)
+    stop(30)
+    wait_high(land, top)
+    t.go("R", "x>=", m1 - 0.3)
+    t.go("RJ", "steps", 1)
+    hang(h2x, h2y)
+    let_go_at(h2x + 0.9, h2x, h2y, top + 0.8)
+    t.run_to(t.x - 1.5)
+    t.end()
+
+    t.begin("B03-S14-O03", ["release_launch", "hook_static", "column_steps"], ["high", "chain"], difficulty=22, fall_cost=6.7)
+    # Ring to ring in the air, a column, and one more ring.
+    E, f = t.x, t.f
+    h1x, h1y = E + 2.2, f + HANG
+    h2x, h2y = h1x + 4.4, f + HANG + 0.4
+    land = h2x + ring_land(0.6, 0.8)
+    c0, c1 = land - 0.45, land + 0.65
+    h3x, h3y = c1 + 2.2, f + 1.2 + HANG
+    far = h3x + ledge_at(0.4)
+    low = f - 5.5
+    floor(far, low, ceil=h3y + 2.0)
+    pillar(c0, c1, f + 1.2, low)
+    paved(4.0, f + 1.6)
+    for x, y in ((h1x, h1y), (h2x, h2y), (h3x, h3y)):
+        ring(x, y)
+    t.go("R", "x>=", E - 0.3)
+    t.go("RJ", "steps", 1)
+    hang(h1x, h1y)
+    t.go("S", "x>=", h1x + 0.6, f"@{h1x},{h1y}")
+    t.go("", "steps", 6)
+    hang(h2x, h2y, keys="S")
+    let_go_at(h2x + 0.6, h2x, h2y, f + 1.2)
+    t.go("R", "x>=", c1 - 0.3)
+    t.go("RJ", "steps", 1)
+    hang(h3x, h3y)
+    let_go_at(h3x + 0.9, h3x, h3y, f + 1.6)
+    t.run_to(t.x - 1.5)
+    t.end()
+
+    t.begin("B03-S14-O04", ["release_launch", "hook_static", "crumble_ledge", "run_gap"], ["high"], difficulty=22, fall_cost=7.0)
+    # Ash, a ring to a narrow top, ash again, and a late throw up to the rock.
+    check(ring_course([("jump", "full", 0.4, 1.4, "ash"), ("ring", 1.2, 0.3, 1.0, "col"), ("jump", "mid", 0.3, 1.4, "ash"),
+                       ("ring", 0.9, 0.5, 3.0, "rock")], t.f - 6.0))
+    t.run_to(t.x - 1.5)
+    t.end()
+
+    # The Launch: the edge of the great hall, one ring, and far below and far
+    # across, a ledge. Let go at the very front and keep pushing forward.
+    paved(3.0, roof=9.0)
+    t.sign(-1.0, "B03_SIGN_LAUNCH")
+    t.begin("B03-S14-O05", ["release_launch", "hook_static"], ["high"], difficulty=23, fall_cost=8.0)
+    E, f = t.x, t.f
+    hx, hy = E + 2.2, f + HANG
+    far_at = 6.6
+    low = f - 8.0
+    W.prop("launch_hall", E, low, w=far_at + 8.0, top=hy + 2.0)
+    floor(hx + far_at, low, ceil=hy + 2.0)
+    for i, (dx, top) in enumerate(((5.8, 7.0), (7.4, 6.6), (9.0, 7.2))):       # the colonnade below the flight
+        pillar(E + dx, E + dx + 1.0, f - top, low)
+    paved(6.0, f - 4.0)
+    ring(hx, hy, r=0.5)
+    t.go("R", "x>=", E - 0.3)
+    t.go("RJ", "steps", 1)
+    hang(hx, hy)
+    t.go("S", "x>=", hx + 1.5, f"@{hx},{hy}")
+    t.go("R", "land", f - 4.0)
+    t.run_to(t.x - 2.0)
+    t.end()
+
+    # ---------------------------------------------------------- S15 Green Seam (rest)
+    # A crack in the basalt, and in it the first green since the fall.
+    rise_to(PLAN["B03-S15"])
+    paved(4.0)
+    paved(10.0, roof=7.0)
+    W.prop("moss", t.x - 5.0, t.f, w=4.0)
+    t.run_to(t.x - 5.5)
+    stop(120)
+    rise_to(PLAN["end"])
     paved(6.0, roof=8.0)
     W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
     t.run_to(t.x - 3.5)

@@ -36,7 +36,8 @@ var mirror := {}
 
 static func back_kinds() -> PackedStringArray:
 	## Drawn behind the rock (light falls through gaps, lava lies under the shelf).
-	return PackedStringArray(["speck", "thread", "crust_glow", "lava", "gloom", "mirror", "cooling_columns"])
+	return PackedStringArray(["speck", "thread", "crust_glow", "lava", "gloom", "mirror", "cooling_columns",
+		"colonnade_start", "organ", "causeway", "hall", "first_ring", "gallery", "launch_hall", "moss"])
 
 
 func setup(entry: Dictionary, look: Look, glow_texture: Texture2D) -> void:
@@ -91,6 +92,28 @@ func setup(entry: Dictionary, look: Look, glow_texture: Texture2D) -> void:
 			CinderProps.slag(self, width_m, glow_texture)
 		"cooling_columns":
 			CinderProps.columns(self, width_m)
+		"colonnade_start":
+			ColonnadeProps.colonnade_start(self, width_m)
+		"organ":
+			ColonnadeProps.organ(self, width_m)
+		"causeway":
+			ColonnadeProps.causeway(self, width_m)
+		"tilt":
+			ColonnadeProps.tilt(self, entry)
+		"hall":
+			ColonnadeProps.hall(self, width_m)
+		"dais":
+			ColonnadeProps.dais(self, width_m)
+		"first_ring":
+			ColonnadeProps.first_ring(self, width_m)
+		"gallery":
+			ColonnadeProps.gallery(self, entry)
+		"ash_drift":
+			ColonnadeProps.ash_drift(self, width_m)
+		"launch_hall":
+			ColonnadeProps.launch_hall(self, entry)
+		"moss":
+			ColonnadeProps.moss(self, width_m)
 		_:
 			pass   # "vista" is a camera zone, read by the playground
 

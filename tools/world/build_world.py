@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import hearth  # noqa: E402
 import cinder  # noqa: E402
+import colonnade  # noqa: E402
 
 OUT = ROOT / "game" / "data" / "world"
 COMMANDS = ROOT / "tools" / "dev" / "world.commands.json"
@@ -42,6 +43,7 @@ class World:
         self.veins = []
         self.hooks = []
         self.vents = []
+        self.movers = []         # rising and sinking columns (D-053)
         self.beacons = []
         self.signs = []
         self.props = []          # visual dressing the game draws: {"type", "at", ...}
@@ -113,6 +115,25 @@ class World:
             self._open["boxes"].append(["vent", r(x), r(y), r(w), r(h), int(period)])
         return len(self.vents) - 1
 
+    def mover(self, x0, y0, x1, y1, rise, period, phase=0, hold=0, material="column"):
+        """A column x0..x1 whose top is at y1 at its lowest; it rises `rise`
+        and sinks back on a schedule of steps (120 a second): waits `hold` at
+        the bottom, rises, waits `hold` at the top, sinks (D-053)."""
+        m = {"box": [r(x0), r(y0), r(x1), r(y1), material], "rise": r(rise),
+             "period": int(period), "phase": int(phase) % int(period), "hold": int(hold)}
+        self.movers.append(m)
+        if self._open is not None:
+            self._open["boxes"].append(["mover", r(x0), r(y0), r(x1), r(y1), r(rise), int(period), int(hold)])
+        return len(self.movers) - 1
+
+    def hook(self, x, y, radius=0.4, chain=1.5):
+        """A red ring at (x, y) on a chain hanging `chain` below it."""
+        h = {"at": [r(x), r(y)], "r": r(radius), "chain": r(chain)}
+        self.hooks.append(h)
+        if self._open is not None:
+            self._open["boxes"].append(["hook", r(x), r(y), r(radius), r(chain)])
+        return h
+
     def sign(self, x, y, key):
         self.signs.append({"at": [r(x), r(y)], "key": key})
 
@@ -144,14 +165,18 @@ class World:
             raise SystemExit(f"{o['id']}: an obstacle needs geometry")
         # Layout hash: the shape relative to its own corner, rounded to the centimetre.
         geo = [b for b in o["boxes"] if not isinstance(b[0], str)]
-        ox = min(b[0] for b in geo)
-        oy = min(b[1] for b in geo)
+        corners = [(b[0], b[1]) for b in geo] + [(b[1], b[2]) for b in o["boxes"] if b[0] in ("mover", "hook")]
+        ox = min(c[0] for c in corners)
+        oy = min(c[1] for c in corners)
         rel = sorted(
             [("box", round(b[0] - ox, 2), round(b[1] - oy, 2), round(b[2] - ox, 2), round(b[3] - oy, 2), b[4]) for b in geo]
             + [("vein", round(b[1] - ox, 2), round(b[2] - oy, 2), b[3]) for b in o["boxes"] if b[0] == "vein"]
             + [("vent", round(b[1] - ox, 2), round(b[2] - oy, 2), b[3], b[4], b[5]) for b in o["boxes"] if b[0] == "vent"]
             + [("ramp",) + tuple(round(v - (ox if i % 2 == 0 else oy), 2) for i, v in enumerate(b[1:5])) + tuple(b[5:])
-               for b in o["boxes"] if b[0] == "ramp"])
+               for b in o["boxes"] if b[0] == "ramp"]
+            + [("mover", round(b[1] - ox, 2), round(b[2] - oy, 2), round(b[3] - ox, 2), round(b[4] - oy, 2), b[5], b[6], b[7])
+               for b in o["boxes"] if b[0] == "mover"]
+            + [("hook", round(b[1] - ox, 2), round(b[2] - oy, 2), b[3], b[4]) for b in o["boxes"] if b[0] == "hook"])
         layout = hashlib.sha256(json.dumps(rel).encode()).hexdigest()[:16]
         seg = o["id"][:7]
         self.obstacles.append({
@@ -170,7 +195,7 @@ class World:
             c = min(max(int(y // CHUNK), 0), n - 1)
             if c not in chunks:
                 chunks[c] = {"y0": c * CHUNK, "y1": (c + 1) * CHUNK, "biome": biome_of(c * CHUNK),
-                             "boxes": [], "ramps": [], "hooks": [], "veins": [], "vents": [], "beacons": [], "signs": [], "props": []}
+                             "boxes": [], "movers": [], "ramps": [], "hooks": [], "veins": [], "vents": [], "beacons": [], "signs": [], "props": []}
             return chunks[c]
 
         for c in range(n):
@@ -188,6 +213,8 @@ class World:
                 chunk((b[1] + b[3]) * 0.5)["boxes"].append(b)
         for rp in self.ramps:
             chunk((rp[1] + rp[3]) * 0.5)["ramps"].append(rp)
+        for m in self.movers:
+            chunk(m["box"][3])["movers"].append(m)     # drawn with the chunk its top is in
         for key, items in (("veins", self.veins), ("hooks", self.hooks), ("vents", self.vents), ("beacons", self.beacons),
                            ("signs", self.signs), ("props", self.props)):
             for it in items:
@@ -253,6 +280,7 @@ def build_all(world: World) -> float:
     """Every built biome, in climbing order, as one continuous tunnel."""
     t, keep = hearth.build(world)
     keep += cinder.build(world, t)
+    keep += colonnade.build(world, t)
     t.finish(keep=keep)
     world.width = t.x
     return max(c.get("top", c["f"]) for c in t.cols) + 24.0

@@ -43,8 +43,8 @@ func test_the_built_biomes_match_the_plan() -> void:
 		per[b] = int(per.get(b, 0)) + 1
 	assert_eq(int(per.get("B01", 0)), 50, "the plan asks for 50 obstacles in The Hearth")
 	assert_eq(int(per.get("B02", 0)), 52, "the plan asks for 52 obstacles in the Cinder Terraces")
-	assert_between(float(map.finish[1]), 306.0, 312.0, "the climb ends near 310 m, where biome 3 begins")
-	assert_eq(map.beacons.size(), 2, "one checkpoint pylon per biome")
+	assert_between(float(map.finish[1]), 476.0, 482.0, "the climb ends near 480 m, where biome 4 begins")
+	assert_eq(map.beacons.size(), 3, "one checkpoint pylon per biome")
 	assert_eq(str(map.beacons[0]["biome"]), "hearth", "the first pylon stands in The Hearth")
 	assert_eq(str(map.beacons[1]["biome"]), "cinder", "the second in the Cinder Terraces")
 	assert_between((map.beacons[1]["at"] as Vector2).y, 226.0, 232.0, "at the Cinder Stone rest, segment B02-S08")
