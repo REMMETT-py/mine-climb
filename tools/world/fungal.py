@@ -1150,7 +1150,7 @@ def build(world, t) -> list:
     s1 = f + 2.9                               # the shelf, hung from the roof
     s3 = f + 6.8                               # the high shelf over the way in
     s4 = s3 + 1.5                              # the top of the far wall: the way on
-    t3 = [s3 - 0.3, s3 + 0.3, s3 + 0.9]
+    t3 = [s3 - 0.45, s3 + 0.3, s3 + 0.9]      # the first well below the ground snap (0.3 m), never on its edge
     hi = chain(x0 + 16.0 + 0.28, s3, RUN, 0.0, 1, t3 + [s4], [LOW] * 4)
     wall = hi[3][0] - 0.6
     bed0 = wall - 2.0

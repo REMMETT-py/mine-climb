@@ -9,28 +9,27 @@ Legend: `[x]` built and tested, `[~]` partly there (what is missing is written b
 - [ ] 1. Nothing floats: every platform is held by rock, beams, struts, roots, crystals, ice or bolts; a validator fails the build on a floating block; dust, creak and a small dip on landing
 - [x] 2. Real water: fall in, swim, buoyancy, splashes, ripples, light on the bottom (0.6.1; 6 tests; currents are stored and applied, first used in level 7)
 - [x] 3. The start area rebuilt: a stream from a dark mouth in the wall into a real pool, a bank to wade out on (0.6.1; waiting for Ruben's eye)
-- [ ] 4. One consistent tunnel: the opening fall follows the winding shaft past glimpses of later levels; the exit mirrors the entrance (exit half lands with level 18)
+- [ ] 4. One consistent tunnel: the opening fall follows the winding shaft past glimpses of later levels; the exit mirrors the entrance (exit half lands with level 15)
 
 ## Levels (brief §4, §13). Each: layout proven by the recorded route, look, sound, set pieces, pylon at the start
 
 - [x] 1. Rock Bottom (0 to 185 m): 62+ obstacles, route recorded. Open: codex, music
 - [x] 2. Ashfall (185 to 385 m): vents, glass, ash ledges, slides. Open: codex, music
 - [x] 3. Gold Pillars (385 to 595 m): columns, movers, first rings, launch, falling catch. Open: codex, music
-- [~] 4. Green Hollow (595 to 810 m): built in 0.6.0, wall kicks, wet rock, long chains. Waiting for Ruben's feel notes; pump-swing not in; codex, music
-- [ ] 5. Glow Forest (810 to 1040 m): bounce caps (hold Space for height), spore drift, momentum stacking, self-swinging rings
-- [ ] 6. Endless Rain (1040 to 1280 m): slick rock, telegraphed drips that push, pick-drag braking, ring to ring with no floor
-- [ ] 7. Deep Water (1280 to 1535 m): swimming, buoyancy, dive and breach, currents, underwater rings, air pockets
-- [ ] 8. Singing Crystals (1535 to 1795 m): lamp-revealed platforms, humming crystals, light beams turned with the pickaxe, shatter rings
-- [ ] 9. Ghost Mine (1795 to 2065 m): collapsing timbers, winches and counterweights, mine carts, rope bridges
-- [ ] 10. Iron Heart (2065 to 2350 m): rhythm machinery, conveyors, launching pistons, rings on gears, steam
-- [ ] 11. Pitch Black (2350 to 2645 m): glowing threads, sonar, rings found by chime
-- [ ] 12. Wild Wind (2645 to 2945 m): gusts, updraft gliding, downdrafts, wind-pushed rings
-- [ ] 13. Strange Pull (2945 to 3260 m): polarity flip, curved jumps, magnetic rings and seesaws
-- [ ] 14. Salt and Bone (3260 to 3585 m): brittle floors, soft landings, double release, rings that hold an instant
-- [ ] 15. Frostbite (3585 to 3925 m): frost steals grip, timing windows, shrinking rings, the frost clock
-- [ ] 16. Blue Ice (3925 to 4270 m): ice slides, icicles, pick-in-ice climb with a grip meter
-- [ ] 17. Breaking Point (4270 to 4630 m): moving ice plates, snow slides, the upward avalanche, ring relays
-- [ ] 18. White Storm (4630 to 5000 m): blizzard, guide poles, gusts, the hardest chains, the Final Wall, the exit
+- [~] 4. Green Hollow (595 to 810 m): rebuilt full length in 0.7.2: chimneys of moss and wet rock, steam lifts, ropes and chains, rope pairs, the breathing stair on a beat, the Moth Lantern, the Root Cathedral exam. Route recorded. Open: Ruben's feel notes, codex, music
+- [ ] 5. Glow Forest (810 to 1040 m): bounce caps (hold Space for height), spore drift, momentum stacking, self-swinging rings. 32 rooms built of 68
+- [ ] 6. Deep Water (1040 to 1380 m), ocean blue: rain caverns (slick rock, drips on a beat, pick-catch, ring to ring), then the drowned galleries (swimming, currents, underwater rings)
+- [ ] 7. Singing Crystals (1380 to 1735 m), violet: lamp-revealed platforms, humming crystals, beams turned with the pickaxe, shatter rings
+- [ ] 8. Ghost Mine (1735 to 2105 m), magenta: collapsing timbers, winches, carts, crumbling rings, then the iron engines (strict rhythm with pauses, conveyors, pistons, rings on gears)
+- [ ] 9. Pitch Black (2105 to 2490 m), black: glowing threads, sonar, rings found by chime, the last cart in the dark
+- [ ] 10. Wild Wind (2490 to 2885 m), rose: gusts, updraft gliding, downdrafts, wind-pushed rings, the first daylight
+- [ ] 11. Strange Pull (2885 to 3290 m), lavender: polarity flip, curved jumps, magnetic rings and seesaws
+- [ ] 12. Salt and Bone (3290 to 3705 m), pearl grey: brittle floors, soft landings, double release, rings that hold an instant
+- [ ] 13. Blue Ice (3705 to 4130 m), ice blue: frost steals grip, the frost clock, shrinking rings, then ice slides, icicles, pick-in-ice climbing
+- [ ] 14. Breaking Point (4130 to 4560 m), silver: moving ice plates, snow slides, the upward avalanche, ring relays
+- [ ] 15. White Storm (4560 to 5000 m), white: blizzard, guide poles, gusts, the hardest chains, the Last Wall, the exit
+
+Fifteen levels, not eighteen (Ruben, 17 Dec 2026, D-063): Endless Rain and Deep Water are one level, Ghost Mine and Iron Heart are one, Frostbite and Blue Ice are one. Every level from 6 on is longer and packed tighter. The tightest timing window each level demands shrinks from 500 ms at Rock Bottom to 25 ms at the Rim (`docs/BIOMES.md`).
 
 ## Cinematics (brief §7, §8)
 
@@ -62,7 +61,7 @@ Legend: `[x]` built and tested, `[~]` partly there (what is missing is written b
 
 ## Decided by the player (brief §5): keep
 
-- [x] 5,000 m, 18 levels
+- [x] 5,000 m, 15 levels (Ruben, D-063)
 - [x] Pylon at the start of every level, in that level's materials
 - [x] Hold R with a charge ring, taught at the first pylon
 - [x] Slide only while holding S
@@ -102,7 +101,7 @@ Legend: `[x]` built and tested, `[~]` partly there (what is missing is written b
 - [ ] Stuck-spot sweep (a bot dropped along the route always gets back to the path)
 - [ ] Screenshot sheet of every level, blend and cinematic beat, looked at before each release
 
-## Online, accounts and banners (design bible §9; Ruben again on 17 Dec 2026; built after the 18 levels, D-040)
+## Online, accounts and banners (design bible §9; Ruben again on 17 Dec 2026; built after the 15 levels, D-040)
 
 - [ ] An account is needed to play: sign up or log in at the title screen; every username unique; account deletion exists
 - [ ] Banner maker right after sign-up: shape, pattern, colours, icon, border. No drawing or painting, so no bad symbols

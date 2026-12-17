@@ -2,6 +2,21 @@
 
 What exists, newest first. Written for a reader who was not here.
 
+## 0.7.2 (17 Dec 2026): Green Hollow at full length, and the plan in 15 levels
+
+- **Green Hollow climbs now.** It used to end lower than it began (595 m to 593 m). It now climbs from 595 m to 812 m through fifteen rooms and 67 obstacles, every one proven by the recorded route:
+  - **Towers of moss and wet rock:** chimneys you climb by kicking from wall to wall, with wet bands where a kick slips and ash bands that fall away; the Patchwork tower; the Hollow's Throat with sixteen metres of air under its worst kick.
+  - **Steam:** the Steam Lift (step in as the breath starts), the Draught (holes in both walls), ropes that drop you into rising air.
+  - **Ropes and chains:** the 1913 rope camp, then swings that teach where the pick bites and when to let go (front for high, back for low), rope pairs (let go of one, bite the next in the air), swings onto wet rock and onto column tops.
+  - **The Hanging Garden:** a green void hung with ropes, and the first **breathing stair**: cracks in a wet stair breathe warm air on a slow beat. Jump in as a breath starts (about 150 ms to do it), ride it up, wait on the ledge for the next. Miss it and you drop into the crack; the next breath lifts you back to the ledge you left.
+  - **The Moth Lantern:** courses in the dark where ash crusts will not wait for you and moss lets you stop and breathe: run, run, pause, run.
+  - **The Root Cathedral (the exam):** red rings among the roots, a long swing down into the nave, a three-breath stair out of it on a tighter beat, and narrow landings at the end of ropes.
+  - **Spores on the Air:** a rest where the first glowing spores drift past before the Glow Forest.
+- **Falls cost more** as you climb (Ruben): the worst normal slip in Green Hollow is now 16 to 18 m, and the tallest rooms are stacked so a slip near the top costs the whole room.
+- **Fifteen levels instead of eighteen** (Ruben, D-063). Same 5,000 m. Levels 6 to 15 are longer and packed: Deep Water (rain caverns, then the drowned sea), Singing Crystals, Ghost Mine (the old workings, then the iron engines), Pitch Black, Wild Wind, Strange Pull, Salt and Bone, Blue Ice (first frost, then the glacier), Breaking Point, White Storm.
+- **A colour for every level**, blending up to the blizzard: ocean blue, violet, magenta, almost black, rose, lavender, pearl grey, ice blue, silver, white.
+- **Timing gets tighter every level:** each level has a tightest window it may demand, from half a second at Rock Bottom to three frames at the Rim, with pauses between the timed parts.
+
 ## 0.7.1 (17 Dec 2026): fixes from Ruben's screenshots
 
 - **Texts:** level 1 in French is now "Le Fond". The sign at 87 m says "Watch your step" / "Attention où tu mets les pieds" (it used to say you can't die).

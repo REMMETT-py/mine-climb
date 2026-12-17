@@ -10,7 +10,7 @@ then `docs/PROGRESS.md` (the checklist of the whole final brief: what is built
 and tested, what is not), `docs/CHANGELOG.md` (what exists), `docs/YOUR-TODO.md`
 (what the user owes us), and the docs for the area you are about to touch.
 **Do not stop to ask whether to continue:** finish a level, release it, start
-the next, until all 18 and the ending are done (final brief §13).
+the next, until all 15 and the ending are done (final brief §13; 15 levels, Ruben, D-063).
 
 ## 1. Who you work for
 
@@ -43,7 +43,7 @@ English and French. Username in the game: **Ruben** (admin).
 ## 2. The game in one screen
 
 A miner falls thousands of metres to the bottom of an Antarctic cave (the Sigh)
-and climbs out. One continuous tunnel, 5,000 m (Ruben, D-057), 18 blended biomes, about
+and climbs out. One continuous tunnel, 5,000 m (Ruben, D-057), 15 blended levels (Ruben, D-063), about
 306 planning segments, 1,300+ unique obstacles, about 20 hours.
 No death, only falling. One checkpoint pylon per biome; recall only once one is lit, then every 15 s (Ruben, D-046).
 Online only: accounts, a permanent unique flag, other players' flags on the wall.
