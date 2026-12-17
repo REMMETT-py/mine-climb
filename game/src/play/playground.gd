@@ -214,9 +214,9 @@ func _play_intro() -> void:
 	var gear := {}
 	for kind: String in spots:
 		gear[kind] = _gear_item(kind, float(spots[kind]))
-	await get_tree().create_timer(1.2).timeout
-	create_tween().tween_property(_overlay, "color:a", 0.0, 1.8)
-	await get_tree().create_timer(1.9).timeout
+	await get_tree().create_timer(0.5).timeout
+	create_tween().tween_property(_overlay, "color:a", 0.0, 1.4)
+	await get_tree().create_timer(0.9).timeout
 	# Down the water chute from out of sight, over the lip, into the pool.
 	var chute := {}
 	for entry: Dictionary in map.props:

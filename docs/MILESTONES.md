@@ -2,7 +2,7 @@
 
 Phases come from the design bible, section 13. Each milestone has acceptance tests; "auto" means a test or validator proves it on every change, "Ruben" means only he can judge it. A milestone is done when every line is true and the changelog says so.
 
-**Current position: Phase 1. Milestones 1.1 to 1.3 built; Ruben's feedback applied in builds 0.1.3 and 0.1.4 (no climbing on rock, D-029; tighter jump, D-030; hooking without a click and a calmer swing, D-031; biome beacons, D-032). Three looks offered (1.6, D-033), waiting for Ruben's pick. Next: 1.8 the continuous world (chunk streaming and floating origin), so biome 1 can be built on it.**
+**Current position (17 Dec 2026): Phase 3/4. Biome 1 is playable with the full opening (build 0.3.2: controls screen, water chute arrival, lot K-7 cable story). Next: Biome 2, its new mechanics and levels (Ruben: "START WORK ON STEP 2"). Online and accounts stay at the very end (D-040).**
 
 **Order change (Ruben, 16 Dec 2026, D-040):** Phase 2 (online and accounts) moves to the very end, after all content. Until then the game saves the last checkpoint on the player's computer. Build 0.3.0 is a quality rebuild of the opening and Biome 1 (look, motion, sound, interface); no new content is added until Ruben says that standard is right.
 
@@ -35,7 +35,7 @@ Risks: movement feel can only be judged by a human; determinism must hold across
 | 1.7 Day and night, weather prototype | auto: every replay gives identical results under every weather and time state |
 | 1.8 Floating origin over a 4,000 m test shaft | auto: a replay through the full height matches one run without shifting, to the last bit; no visible hitch. Status: done (D-036). The origin is render-only, so the simulation never sees it; a scripted climber goes all 4,046.7 m through 18 beacon rooms (880,000 steps) and the top stretch replays bit for bit; drawn rock matches the simulation to 0.01 px at every height; at most 5 chunks drawn at once |
 | 1.9 Dev tools: free camera, teleport, hitboxes, slow motion; excluded from release builds | auto: release export contains none of them |
-| 1.10 Lou theme sound sample, movement SFX | Ruben decides the music route |
+| 1.10 Son's theme sound sample, movement SFX | Ruben decides the music route |
 
 **Phase acceptance:** Ruben plays a build and says it feels great; replays are deterministic.
 
@@ -51,7 +51,7 @@ The cinematic to the beat sheet in `LORE.md` section 6, the mining and swing tut
 
 **Acceptance:** follows the beat sheet; skippable at any moment; no loading hitch; Ruben has watched it and signed off.
 
-**Status (16 Dec 2026):** first draft in build 0.2.0 (title, then opening, then the climb). Waiting for Ruben to watch it. Music and sound are not in yet.
+**Status (17 Dec 2026):** rebuilt in 0.3.0, extended in 0.3.1 and 0.3.2 (the cab, lot K-7, the cable close-ups, the water chute arrival, the heartbeat wake-up). Recorded as a video for Ruben. Sound effects and mumbled voices are in; music is not.
 
 ## Phase 4: vertical slice, biomes 1 to 3
 

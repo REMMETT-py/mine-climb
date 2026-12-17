@@ -174,13 +174,14 @@ def build(world) -> float:
     W.box(-24.0, 46.0, 14.0, 60.0, "basalt")           # the shaft's ceiling
     W.side_gaps.append((lip_y, 46.0))                   # the outer wall would close the shaft
     t.x = lip_x
-    t.col(0.8, 0.0, "ash")
+    # The cave over the pool is as high as the one ahead: one smooth roof, no step.
+    t.col(0.8, 0.0, "ash", roof=8.5)
     W.spawn = (4.2, 0.0)
     # The water that carried you down pours into this pool: it is why you are alive.
     W.prop("pool", 4.2, 0.0, w=6.4)
     W.prop("chute", lip_x, lip_y, top=[top_x, round(top_y, 4)], land=[4.0, 0.0])
     W.prop("gloom", -8.0, 7.5, w=9.2, h=6.0)            # the shaft fades into the dark above
-    t.col(6.0, 0.0, "ash")
+    t.col(6.0, 0.0, "ash", roof=8.5)
 
     # ---------------------------------------------------------- S01 The Landing (run_momentum)
     t.sign(1.0, "B01_SIGN_RUN")

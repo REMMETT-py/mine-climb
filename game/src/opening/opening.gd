@@ -38,6 +38,7 @@ var _say_id := 0
 var _shake := 0.0
 var _biomes: Array = []
 var _steps := 0.0
+var _preview_insert := -1
 
 
 func _ready() -> void:
@@ -47,6 +48,8 @@ func _ready() -> void:
 			start_shot = int(arg.trim_prefix("--opening-at="))
 		if OS.is_debug_build() and arg.begins_with("--speed="):
 			Engine.time_scale = float(arg.trim_prefix("--speed="))
+		if OS.is_debug_build() and arg.begins_with("--opening-insert="):
+			_preview_insert = int(arg.trim_prefix("--opening-insert="))
 	_camera = Camera2D.new()
 	add_child(_camera)
 	_camera.make_current()
@@ -61,6 +64,17 @@ func _ready() -> void:
 		_stages.append(stage)
 		_parts.append(build.call(stage))
 		_show_layers(stage, false)
+	if _preview_insert >= 0:
+		# Development: hold on the cable close-up with N strands broken.
+		_enter(4)
+		_fade.color.a = 0.0
+		_depth.visible = false
+		_camera.position = INSERT
+		var strands: Array = _parts[4]["strands"]
+		for k in _preview_insert:
+			strands[k] = 0.6
+		(_parts[4]["insert"] as Node2D).visible = true
+		return
 	_run()
 
 
@@ -249,12 +263,14 @@ func _shot_ice() -> void:
 	var maw: Vector2 = p["maw"]
 	Sfx.loop("engine", 0.45)
 	Sfx.loop("wind", 0.6)
-	var t := 0.0
+	# A lambda cannot change a captured local, so the clock lives in a dictionary.
+	var clock := {"t": 0.0}
 	var start_x := cat.position.x
 	# The truck drives, slows, and parks short of the camp; the camera runs on
 	# ahead to the tower and the hole.
 	var drive := func(delta: float) -> void:
-		t += delta
+		clock["t"] += delta
+		var t: float = clock["t"]
 		var moved := 300.0 * minf(t, 7.4)
 		if t > 7.4:
 			var d := minf(t - 7.4, 2.9)
@@ -438,40 +454,7 @@ func _build_shaft(stage: Node2D) -> Dictionary:
 	var strands: Array = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]   # 0 whole, >0 seconds since it broke
 	parts["strands"] = strands
 	var insert := OpeningSets.paint(stage, func(c: OpeningSets.Paint) -> void:
-		OpeningSets.grad(c, Rect2(-1000, -600, 2000, 1200), Color(0.05, 0.04, 0.06), Color(0.12, 0.08, 0.08))
-		c.draw_colored_polygon(PackedVector2Array([Vector2(-1000, -600), Vector2(-520, -600), Vector2(-430, 0), Vector2(-560, 600), Vector2(-1000, 600)]), Color(0.15, 0.11, 0.13))
-		c.draw_line(Vector2(-520, -600), Vector2(-430, 0), Color(0.36, 0.26, 0.27), 6.0)
-		c.draw_line(Vector2(-430, 0), Vector2(-560, 600), Color(0.36, 0.26, 0.27), 6.0)
-		# Lamp light from below.
-		c.draw_circle(Vector2(0, 640), 520.0, Color(1.0, 0.8, 0.5, 0.05))
-		for k in 6:
-			var broke := float(strands[k])
-			if broke > 0.0:
-				strands[k] = broke + c.get_process_delta_time()
-			var col := Color(0.66, 0.67, 0.72) if k % 2 == 0 else Color(0.54, 0.55, 0.6)
-			if k == 0:
-				col = Color(0.66, 0.3, 0.17)
-			var phase := k / 6.0
-			var pts_top := PackedVector2Array()
-			var pts_bot := PackedVector2Array()
-			for j in 61:
-				var yy := -560.0 + j * 18.67
-				var xx := sin((yy / 220.0 + phase) * TAU) * 34.0
-				var in_front := cos((yy / 220.0 + phase) * TAU) > 0.0
-				var curl := 0.0
-				if broke > 0.0 and absf(yy) < 140.0:
-					continue
-				if broke > 0.0 and absf(yy) < 260.0:
-					curl = (260.0 - absf(yy)) / 120.0 * minf(broke * 4.0, 1.0) * (1.0 if k % 2 == 0 else -1.0)
-				var pt := Vector2(xx + curl * 40.0, yy)
-				if yy < 0.0:
-					pts_top.append(pt)
-				else:
-					pts_bot.append(pt)
-				if in_front:
-					c.draw_circle(pt, 7.0, col.lightened(0.15))
-				else:
-					c.draw_circle(pt, 7.0, col.darkened(0.35))
+		_draw_cable_close(c, strands)
 	, 0, true)
 	insert.position = INSERT
 	insert.visible = false
@@ -646,6 +629,132 @@ func _shot_shaft() -> void:
 
 ## A cut to the cable high above the miner, close: strands in `which` break,
 ## one after the other, then the shot holds for `hold` seconds.
+## The cable seen up close: a steel wire rope of six strands laid around a
+## dark core, one strand off-colour. Broken strands spring apart and fray.
+func _draw_cable_close(c: OpeningSets.Paint, strands: Array) -> void:
+	const R := 116.0          # radius of the strands' path around the core
+	const W := 112.0          # strand thickness
+	const LAY := 1500.0       # one full turn of a strand along the rope
+	const STEP := 8.0
+	var dt := c.get_process_delta_time()
+	# Background: the dark shaft, lamp light from below, a far wall out of focus.
+	OpeningSets.grad(c, Rect2(-1100, -700, 2200, 1400), Color(0.03, 0.025, 0.04), Color(0.1, 0.07, 0.07))
+	c.draw_colored_polygon(PackedVector2Array([Vector2(-1100, -700), Vector2(-600, -700), Vector2(-520, 0), Vector2(-640, 700), Vector2(-1100, 700)]), Color(0.08, 0.06, 0.07))
+	OpeningSets.radial(c, Vector2(0, 760), 1100.0, Color(1.0, 0.72, 0.42, 0.16))
+	var sway := sin(c.t * 1.3) * 5.0
+	var spin := c.t * 0.05
+	# The core, mostly hidden behind the strands.
+	c.draw_rect(Rect2(sway - R * 0.62, -700, R * 1.24, 1400), Color(0.07, 0.07, 0.09))
+	# Every short piece of every strand, drawn far to near, so strands pass
+	# behind and in front of each other without seams.
+	var segs: Array = []
+	var frays: Array = []
+	for k in 6:
+		var broke := float(strands[k])
+		if broke > 0.0:
+			broke += dt
+			strands[k] = broke
+		var base := Color(0.6, 0.62, 0.68) if k % 2 == 0 else Color(0.52, 0.54, 0.6)
+		if k == 0:
+			base = Color(0.68, 0.3, 0.16)
+		# How far the broken ends have sprung: overshoots, then settles.
+		var spring := 0.0
+		var gap := 0.0
+		if broke > 0.0:
+			spring = 1.0 - exp(-broke * 7.0) * cos(broke * 18.0)
+			gap = 26.0 + 70.0 * minf(broke * 3.0, 1.0)
+		var side := 1.0 if sin(TAU * (k / 6.0) + spin) >= 0.0 else -1.0
+		var pts := PackedVector2Array()
+		var zs := PackedFloat32Array()
+		var cols := PackedColorArray()
+		var pieces: Array = []
+		var y := -700.0
+		while y <= 708.0:
+			var th := TAU * (y / LAY + k / 6.0) + spin
+			var z := cos(th)
+			var x := R * sin(th) + sway
+			var cut := broke > 0.0 and absf(y) < gap
+			if broke > 0.0 and not cut and absf(y) < gap + 240.0:
+				# Loose ends spring out of the rope and towards us.
+				var u := 1.0 - (absf(y) - gap) / 240.0
+				x += side * u * u * 150.0 * spring
+				z = maxf(z, 0.3 + 0.95 * u)
+			if cut:
+				if pts.size() > 1:
+					pieces.append([pts, zs, cols])
+				pts = PackedVector2Array()
+				zs = PackedFloat32Array()
+				cols = PackedColorArray()
+			else:
+				var shade := 0.28 + 0.72 * clampf(z * 0.85 - sin(th) * 0.25, 0.0, 1.0)
+				pts.append(Vector2(x, y))
+				zs.append(z)
+				cols.append(Color(base.r * shade, base.g * shade, base.b * shade))
+			y += STEP
+		if pts.size() > 1:
+			pieces.append([pts, zs, cols])
+		for piece: Array in pieces:
+			var pp: PackedVector2Array = piece[0]
+			var pz: PackedFloat32Array = piece[1]
+			var pc: PackedColorArray = piece[2]
+			var n := PackedVector2Array()
+			for i in pp.size():
+				var d := (pp[mini(i + 1, pp.size() - 1)] - pp[maxi(i - 1, 0)]).normalized()
+				n.append(Vector2(-d.y, d.x))
+			for i in pp.size() - 1:
+				segs.append([0.5 * (pz[i] + pz[i + 1]), pp[i], pp[i + 1], n[i], n[i + 1], pc[i], pc[i + 1], i])
+		if broke > 0.0:
+			for end in [-1.0, 1.0]:
+				var ey: float = end * gap
+				var th2 := TAU * (ey / LAY + k / 6.0) + spin
+				var ex := R * sin(th2) + sway + side * 150.0 * spring
+				frays.append([Vector2(ex, ey), end, minf(broke * 2.5, 1.0), k, broke])
+	segs.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+	var h := W * 0.5
+	var edge := Color(0.035, 0.03, 0.045)
+	for sg: Array in segs:
+		var z0: float = sg[0]
+		var a: Vector2 = sg[1]
+		var b: Vector2 = sg[2]
+		var na: Vector2 = sg[3]
+		var nb: Vector2 = sg[4]
+		var ca: Color = sg[5]
+		var cb: Color = sg[6]
+		c.draw_polygon(PackedVector2Array([a + na * (h + 4.0), b + nb * (h + 4.0), b - nb * (h + 4.0), a - na * (h + 4.0)]),
+			PackedColorArray([edge, edge, edge, edge]))
+		c.draw_polygon(PackedVector2Array([a + na * h, b + nb * h, b - nb * h, a - na * h]),
+			PackedColorArray([ca, cb, cb, ca]))
+		if z0 > -0.2:
+			var lit := clampf(z0, 0.0, 1.0)
+			# The wires inside a strand are laid the other way: slanted grooves.
+			if int(sg[7]) % 2 == 0:
+				var groove := na.rotated(-0.75)
+				c.draw_line(a - groove * h * 0.95, a + groove * h * 0.95, Color(0, 0, 0, 0.2 + 0.1 * lit), 2.0)
+			# A long highlight on the lit side.
+			c.draw_line(a - na * W * 0.22, b - nb * W * 0.22, Color(1, 1, 1, 0.3 * lit * lit), W * 0.15)
+	# Frayed ends: loose wires splaying out, bright where the steel is fresh,
+	# brown where the red strand was rotten inside.
+	for f: Array in frays:
+		var at: Vector2 = f[0]
+		var e: float = f[2]
+		var fresh: Color = Color(0.86, 0.88, 0.92) if int(f[3]) != 0 else Color(0.52, 0.27, 0.15)
+		for w in 11:
+			# The top end's wires hang down into the gap, the bottom end's stick up,
+			# each with a little curl.
+			var dir := Vector2(0.0, -float(f[1])).rotated((w - 5) * 0.16 * e)
+			var off := Vector2((w - 5) * W * 0.075, 0)
+			var length := (16.0 + 34.0 * e) * (0.75 + 0.25 * float(w % 3))
+			var mid := at + off + dir * length * 0.55 + Vector2(dir.y, -dir.x) * 6.0 * e * (1.0 if w % 2 == 0 else -1.0)
+			var tip := at + off + dir * length
+			c.draw_polyline(PackedVector2Array([at + off, mid, tip]), Color(0.05, 0.04, 0.05), 6.0)
+			c.draw_polyline(PackedVector2Array([at + off, mid, tip]), fresh, 3.0)
+		if float(f[4]) < 0.18:
+			OpeningSets.radial(c, at, 160.0, Color(1.0, 0.85, 0.55, 0.9 * (1.0 - float(f[4]) / 0.18)))
+	# The edges of the frame fall to black.
+	OpeningSets.grad(c, Rect2(-1100, -700, 2200, 260), Color(0, 0, 0, 0.85), Color(0, 0, 0, 0.0))
+	OpeningSets.grad(c, Rect2(-1100, 440, 2200, 260), Color(0, 0, 0, 0.0), Color(0, 0, 0, 0.85))
+
+
 func _cable_insert(insert: OpeningSets.Paint, strands: Array, which: Array, hold: float) -> void:
 	var cam_was := _camera.position
 	var zoom_was := _camera.zoom
@@ -756,7 +865,7 @@ func _shot_fall() -> void:
 	_depth.visible = false
 	Sfx.stop_all_loops()
 	_shake = 0.0
-	await _wait(1.8)
+	await _wait(1.4)
 
 
 func _biome_at(height_m: float) -> Dictionary:

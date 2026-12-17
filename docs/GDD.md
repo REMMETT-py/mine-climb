@@ -78,7 +78,7 @@ Rules: a big drop is always visible before the player commits. Every landing are
 
 ## 6. Checkpoints and recall
 
-One stone per biome, near the middle (positions in `BIOMES.md`), in the biome's colour. Touching it: swelling chord on the Lou theme, gentle camera ease and slight zoom, particles lifting, the stone igniting, a soft transparent beam down to the previous stone. A badge in the top corner shows the current stone; clicking it recalls the player there with a short warp animation inside the same world. A 15 second wait between two recalls (Ruben, D-046).
+One stone per biome, near the middle (positions in `BIOMES.md`), in the biome's colour. Touching it: swelling chord on the son's theme, gentle camera ease and slight zoom, particles lifting, the stone igniting, a soft transparent beam down to the previous stone. A badge in the top corner shows the current stone; clicking it recalls the player there with a short warp animation inside the same world. A 15 second wait between two recalls (Ruben, D-046).
 
 ## 7. Camera (summary of bible 8A)
 

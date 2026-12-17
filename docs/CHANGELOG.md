@@ -2,6 +2,23 @@
 
 What exists, newest first. Written for a reader who was not here.
 
+## Build 0.3.2: controls, the chute, the cable (17 Dec 2026)
+
+Decisions D-048 to D-050.
+
+- **Controls screen:** keyboard, mouse and controller side by side, every binding changeable, no two actions on one button. Menus now work with a controller (A confirms, B goes back).
+- **Controller:** one job per button. A jump, B pickaxe, Y pylon, LB look, Back fly, Start menu, left stick move, right stick aim.
+- **Arrival:** the miner slides in from off screen down a hidden water chute and drops into the pool. The shaft above fades to black, even when looking around.
+- **Falling:** arms wheel and legs kick in every fall, in the opening and in play.
+- **Opening, work site:** the snow truck drives up and parks short of the camp; the cable drum (lot K-7) has a wrong-coloured strand; the boss waves it off. The gate opens, the miner clips on and is lowered.
+- **Opening, the break:** close-ups of the steel cable. The red strand snaps at the first strike, the rest part at the third.
+- **Ore:** short faceted gems with light inside, no flat glow disc.
+- **Fixes from Ruben's screenshots:** the truck no longer drives into the tower, the miner no longer walks through the gangway rail, the ore glow is soft, the miner no longer pops out of the ceiling.
+- **"Lou" is now "son".**
+- **Video:** the whole opening and the wake-up, recorded from the game (`/mnt/project-files/videos/`).
+- **Tests:** 121 pass (new: controller-only menus, one job per button, rebinding, saved bindings).
+- **Not tested by a person:** a real controller (the workspace has none), the new sounds, the opening in real time on Windows.
+
 ## Build 0.3.1: Ruben's notes on 0.3.0 (16 Dec 2026)
 
 Decisions D-045 to D-047.

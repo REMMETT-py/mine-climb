@@ -8,7 +8,7 @@
 - **Biomes blend musically** through the same height-driven system as the visuals: stems cross-fade, never cut.
 - **Adaptive layers** in every piece: calm exploration, tension for risky stretches, a short stinger for clean achievements, a big swell at checkpoints, a hush after a big fall. Silence is used on purpose.
 - **Night mixes** (sparser, quieter, more reverb), and a weather layer that ducks the music slightly.
-- **The Lou theme**: a four-note motif that appears in every biome in that biome's instruments and resolves fully only at the Rim.
+- **The son's theme**: a four-note motif that appears in every biome in that biome's instruments and resolves fully only at the Rim.
 
 ## 2. The decision: how the music gets made
 
@@ -20,8 +20,8 @@ I write every piece as a score in data (notes, dynamics, timing), and a renderer
 
 - **Sample sources:** only libraries that are public domain (CC0) or allow free commercial use with credit, each recorded in `docs/CREDITS.md`. First candidates: VSCO 2 Community Edition (orchestral, CC0) and other CC0 sets, each licence checked before use.
 - **What it will sound like, honestly:** a good independent ambient soundtrack. Strongest at exactly what this game mostly needs: drones, pads, sparse piano, bells, plucks, marimba, glass, slow textures. Convincing for gentle strings, harp and choir pads behind reverb.
-- **Where it is weakest:** exposed, expressive solo lines (a solo cello "singing", a lead vocal) will sound a little stiff next to a human player. I will write around that: no exposed solos, phrasing kept simple, long reverbs, and the Lou theme given to piano and bells, which sample well.
-- **Why I recommend it:** the Lou theme can be woven into all 18 identities exactly; every stem lines up for adaptive layering and biome cross-fades because I control every note; night mixes and stingers are re-renders, not new recordings; everything is original and licence-clean; it costs nothing; and you can ask for changes ("slower", "sadder", "less piano") and get a new version the same day.
+- **Where it is weakest:** exposed, expressive solo lines (a solo cello "singing", a lead vocal) will sound a little stiff next to a human player. I will write around that: no exposed solos, phrasing kept simple, long reverbs, and the son's theme given to piano and bells, which sample well.
+- **Why I recommend it:** the son's theme can be woven into all 18 identities exactly; every stem lines up for adaptive layering and biome cross-fades because I control every note; night mixes and stingers are re-renders, not new recordings; everything is original and licence-clean; it costs nothing; and you can ask for changes ("slower", "sadder", "less piano") and get a new version the same day.
 - **Cost:** none. **Risk:** quality ceiling as described.
 
 ### Option B: existing free or licensed tracks
@@ -29,22 +29,22 @@ I write every piece as a score in data (notes, dynamics, timing), and a renderer
 Search CC0 and royalty-free libraries for tracks that match each biome.
 
 - **Good:** real performances, sometimes excellent.
-- **Bad:** 54+ tracks from many authors will not sound like one score. The Lou theme cannot be inside music someone else already wrote. Adaptive layers and stem cross-fades are mostly impossible, because we would only have finished mixes. Other games can use the same tracks. Licences need checking one by one.
+- **Bad:** 54+ tracks from many authors will not sound like one score. The son's theme cannot be inside music someone else already wrote. Adaptive layers and stem cross-fades are mostly impossible, because we would only have finished mixes. Other games can use the same tracks. Licences need checking one by one.
 - **Cost:** free to a few hundred euros. **Risk:** inconsistent, and the brief's adaptive and motif requirements would not be met.
 
 ### Option C: a composer, or a music tool you choose
 
 - **A human composer** gives the best result and a real collaborator. Realistic cost for 54+ adaptive pieces with stems: several thousand euros at least, and weeks to months. You would need to find, brief and pay them; I can write the brief and the cue list.
-- **An AI music generator you subscribe to** can sound impressive per track, but: stems are limited, the Lou theme will not come out the same twice, pieces will not line up for layering, and the rights position on generated music is still unsettled in the EU. I would not build the whole score on it.
+- **An AI music generator you subscribe to** can sound impressive per track, but: stems are limited, the son's theme will not come out the same twice, pieces will not line up for layering, and the rights position on generated music is still unsettled in the EU. I would not build the whole score on it.
 - **Cost:** from a monthly subscription to thousands. **Risk:** time, money, and for tools, consistency and rights.
 
 ### My recommendation
 
 **Option A for the whole score**, so that nothing is ever a placeholder and the motif and adaptive design are right. If you later want to raise the ceiling, the best-value upgrade is to commission a human composer for only the four special cues (opening, fall, Rim finale, credits) using my versions as the brief. The game is built so those four files can be swapped without touching anything else.
 
-**What I need from you:** reply A, B or C. Before you decide I will send a short sound sample of the Lou theme made the Option A way, so you are judging with your ears, not my description.
+**What I need from you:** reply A, B or C. Before you decide I will send a short sound sample of the son's theme made the Option A way, so you are judging with your ears, not my description.
 
-## 3. The Lou theme
+## 3. The son's theme
 
 Four notes: **sol, mi, la, sol**. The shape of a child's sing-song call, which is the point: it is Lou's.
 
@@ -90,7 +90,7 @@ Each biome gets **three pieces** (working names A "arrival", B "depth", C "heigh
 | `tension` | Fades in on risky stretches (segments marked exam, big drops, set pieces that call for it) |
 | `night` | Replaces part of the bed at night: sparser, quieter, longer reverb |
 | `stinger` | Short one-shots for a clean landing, a hook, a shortcut. Several per biome, so they do not repeat |
-| `swell` | The checkpoint chord, built on the Lou theme in the biome's key |
+| `swell` | The checkpoint chord, built on the son's theme in the biome's key |
 | `hush` | After a big fall: the bed drops to almost nothing and returns slowly |
 
 Special cues: **opening** (about 8 minutes, through-composed to the beat sheet), **the fall** (30 to 60 seconds: rising wind, heartbeat, then silence), **the Rim finale**, **credits**.

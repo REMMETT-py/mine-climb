@@ -77,6 +77,16 @@ static func grad(c: CanvasItem, r: Rect2, top: Color, bottom: Color) -> void:
 		PackedColorArray([top, top, bottom, bottom]))
 
 
+## A soft round light: full colour at the centre, fading to nothing at the rim.
+static func radial(c: CanvasItem, at: Vector2, r: float, col: Color, sides := 40) -> void:
+	var edge := Color(col, 0.0)
+	for i in sides:
+		var a0 := TAU * i / sides
+		var a1 := TAU * (i + 1) / sides
+		c.draw_polygon(PackedVector2Array([at, at + Vector2.from_angle(a0) * r, at + Vector2.from_angle(a1) * r]),
+			PackedColorArray([col, edge, edge]))
+
+
 static func _circle(at: Vector2, r: float, sides := 16) -> PackedVector2Array:
 	var pts := PackedVector2Array()
 	for i in sides:
@@ -662,9 +672,9 @@ static func shaft(parent: Node2D, height: float, ore_y: float) -> Dictionary:
 	for i in 13:
 		var k := (i - 6) / 6.0
 		var ang := PI + k * 1.15 + r.randf_range(-0.12, 0.12)
-		var reach := r.randf_range(120.0, 230.0) * (1.0 - 0.4 * absf(k))
-		var root := Vector2(70.0 + r.randf_range(-10, 10), k * 120.0 + r.randf_range(-12, 12))
-		specs.append([root, ang, reach, r.randf_range(15.0, 26.0), absf(k) > 0.5 or i % 3 == 0])
+		var reach := r.randf_range(70.0, 150.0) * (1.0 - 0.35 * absf(k))
+		var root := Vector2(80.0 + r.randf_range(-10, 10), k * 115.0 + r.randf_range(-12, 12))
+		specs.append([root, ang, reach, r.randf_range(22.0, 36.0), absf(k) > 0.5 or i % 3 == 0])
 	# Back crystals first (darker), then the front ones.
 	specs.sort_custom(func(a: Array, b2: Array) -> bool: return int(a[4]) > int(b2[4]))
 	paint(ore, func(c: Paint) -> void:
@@ -672,11 +682,10 @@ static func shaft(parent: Node2D, height: float, ore_y: float) -> Dictionary:
 		var sock := PackedVector2Array()
 		var sr := RandomNumberGenerator.new()
 		sr.seed = 19
-		for j in 14:
-			var a2 := -PI * 0.5 + PI * j / 13.0
-			sock.append(Vector2(70, 0) + Vector2(cos(a2) * sr.randf_range(46, 70), sin(a2) * sr.randf_range(150, 175)))
-		sock.append(Vector2(160, 175))
-		sock.append(Vector2(160, -175))
+		# Star-shaped around its centre, so it is always a simple polygon.
+		for j in 20:
+			var a2 := TAU * j / 20.0
+			sock.append(Vector2(112, 0) + Vector2(cos(a2) * sr.randf_range(58, 72), sin(a2) * sr.randf_range(150, 180)))
 		c.draw_colored_polygon(sock, Color(0.1, 0.06, 0.07))
 		var pulse := 0.88 + 0.12 * sin(c.t * 2.2)
 		for spec in specs:
@@ -685,19 +694,33 @@ static func shaft(parent: Node2D, height: float, ore_y: float) -> Dictionary:
 			var across := Vector2(-dir.y, dir.x)
 			var w := float(spec[3])
 			var body := root + dir * float(spec[2])
-			var tip := body + dir * w * 1.6
+			var tip := body + dir * w * 1.9
 			var back := bool(spec[4])
-			var lit := Color(1.0, 0.72, 0.34) if not back else Color(0.78, 0.4, 0.16)
-			var dark := Color(0.62, 0.2, 0.07) if not back else Color(0.4, 0.12, 0.05)
-			var ridge := Color(1.0, 0.95 * pulse, 0.72)
-			# Two faces of a six-sided crystal, split along its ridge.
-			c.draw_colored_polygon(PackedVector2Array([root + across * w, body + across * w, tip, body, root]), dark)
-			c.draw_colored_polygon(PackedVector2Array([root, body, tip, body - across * w, root - across * w]), lit)
-			c.draw_polyline(PackedVector2Array([root + across * w, body + across * w, tip, body - across * w, root - across * w]), Color(0.18, 0.06, 0.04), 2.0)
-			c.draw_line(root, body, ridge.darkened(0.15 if back else 0.0), 2.0)
-			c.draw_line(body, tip, ridge, 2.0)
-			# Light caught near the tip.
-			c.draw_colored_polygon(PackedVector2Array([body - across * w * 0.7, body - across * w * 0.1 + dir * w * 0.4, body - across * w * 0.4 - dir * w * 0.9]), Color(1.0, 0.96, 0.82, 0.55 * pulse))
+			# A six-sided gem seen from the side: a shadowed face, a bright
+			# narrow face catching the lamp, and a warm face, meeting at the point.
+			var shadow := Color(0.5, 0.17, 0.06) if not back else Color(0.32, 0.1, 0.04)
+			var warm := Color(0.96, 0.52, 0.18) if not back else Color(0.66, 0.32, 0.12)
+			var bright := Color(1.0, 0.86 * pulse + 0.1, 0.5) if not back else Color(0.84, 0.56, 0.26)
+			var a0 := root + across * w
+			var a1 := root + across * w * 0.25
+			var a2 := root - across * w * 0.35
+			var a3 := root - across * w
+			var b0 := body + across * w
+			var b1 := body + across * w * 0.25
+			var b2 := body - across * w * 0.35
+			var b3 := body - across * w
+			c.draw_colored_polygon(PackedVector2Array([a0, b0, tip, b1, a1]), shadow)
+			c.draw_colored_polygon(PackedVector2Array([a1, b1, tip, b2, a2]), bright)
+			c.draw_colored_polygon(PackedVector2Array([a2, b2, tip, b3, a3]), warm)
+			# The light inside the stone, strongest at its heart.
+			c.draw_colored_polygon(PackedVector2Array([a1.lerp(b1, 0.2), b1.lerp(tip, 0.3), b2.lerp(tip, 0.3), a2.lerp(b2, 0.2)]),
+				Color(1.0, 0.97, 0.8, (0.35 if not back else 0.15) * pulse))
+			var outline := Color(0.16, 0.05, 0.03)
+			c.draw_polyline(PackedVector2Array([a0, b0, tip, b3, a3]), outline, 2.5)
+			c.draw_line(b1, tip, Color(1.0, 0.96, 0.8, 0.8), 1.5)
+			c.draw_line(b2, tip, Color(0.6, 0.24, 0.08, 0.8), 1.5)
+			c.draw_line(a1, b1, Color(1.0, 0.92, 0.7, 0.5), 1.5)
+			c.draw_line(b0, b3, Color(0.2, 0.06, 0.03, 0.5), 1.5)
 		# A few points of light that come and go.
 		for j in 6:
 			var tw := maxf(0.0, sin(c.t * 1.7 + j * 2.1))

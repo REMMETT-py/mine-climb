@@ -4,18 +4,17 @@ Only things that need you. Everything else I do myself. Newest needs first. When
 
 ## Right now
 
-### 1. Play build 0.3.1: your notes, fixed (30 minutes)
-1. Download the zip from the thread. Open it and double-click `MineClimb-0.3.1.exe`. If a blue box says **Windows protected your PC**, click **More info**, then **Run anyway**.
-2. Click **New climb** and watch the opening (about two minutes now, it plays by itself).
-3. At the bottom, click on each heartbeat to wake up. Then climb.
-4. If you have a controller, plug it in and try it: stick to run, **A** jump, **B** pickaxe, right stick to aim.
+### 1. Play build 0.3.2 and watch the video (20 minutes)
+1. Watch the video of the opening in the thread first, if you like. It is exactly what the game plays.
+2. Download the zip from the thread. Open it and double-click `MineClimb-0.3.2.exe`. If a blue box says **Windows protected your PC**, click **More info**, then **Run anyway**.
+3. On the title, click **Controls** and look it over. Click any key or button box, then press the key or controller button you want instead.
+4. With a controller: check that the menus work with the stick, **A** and **B**, and that no two buttons do the same thing.
 5. Tell me in your own words:
-   - **The descent and the fall:** tense enough now? Too slow anywhere?
-   - **The heartbeat:** easy to understand? Too easy, too hard?
-   - **The dizziness** after waking: good, or annoying? It lasts 45 seconds.
-   - **Textures:** any place where something still cuts off or does not line up. A screenshot helps a lot.
-   - **The invisible wall:** was it at the very start, on the left? That one is fixed. If it was somewhere else, tell me where.
-   - **Controller:** anything that feels wrong.
+   - **The work site and the cable:** does the red strand story make sense? Is it interesting now?
+   - **The chute:** does sliding in from off screen look right?
+   - **The falling pose:** better, or still goofy?
+   - **The Controls screen:** easy to understand?
+   - Anything that still looks broken. A screenshot helps a lot.
 
 ### 2. Read the story and tell me what to change (15 minutes)
 Open `docs/LORE.md` (attached in the thread). The first section lists five choices I made that I most want your opinion on. Say "approved", or tell me what to change in your own words.
@@ -31,7 +30,7 @@ I am not allowed to publish Release pages from my workspace, but you can start o
 
 1. Open https://github.com/REMMETT-py/mine-climb/actions/workflows/release.yml
 2. Click **Run workflow** (grey button on the right).
-3. In the box **Version number, like 0.1.0**, type the version I last announced (now `0.3.1`).
+3. In the box **Version number, like 0.1.0**, type the version I last announced (now `0.3.2`).
 4. Click the green **Run workflow** button. About three minutes later the build is at https://github.com/REMMETT-py/mine-climb/releases/latest under **Assets**.
 
 ## Done
