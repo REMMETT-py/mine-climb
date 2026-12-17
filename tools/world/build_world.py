@@ -23,6 +23,7 @@ import hearth  # noqa: E402
 import cinder  # noqa: E402
 import colonnade  # noqa: E402
 import mossbed  # noqa: E402
+import fungal  # noqa: E402
 
 OUT = ROOT / "game" / "data" / "world"
 COMMANDS = ROOT / "tools" / "dev" / "world.commands.json"
@@ -442,6 +443,7 @@ def build_all(world: World) -> float:
     keep += cinder.build(world, t)
     keep += colonnade.build(world, t)
     keep += mossbed.build(world, t)
+    keep += fungal.build(world, t)
     t.finish(keep=keep)
     world.width = t.x
     return max(c.get("top", c["f"]) for c in t.cols) + 24.0
