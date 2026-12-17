@@ -242,7 +242,8 @@ func _play_intro() -> void:
 	await get_tree().create_timer(0.5).timeout
 	create_tween().tween_property(_overlay, "color:a", 0.0, 1.4)
 	await get_tree().create_timer(0.9).timeout
-	# Down the water chute from out of sight, over the lip, into the pool.
+	# Out of the dark mouth with the stream, over the lip, into the pool.
+	var splash_x := map.spawn.x
 	var chute := {}
 	for entry: Dictionary in map.props:
 		if str(entry["type"]) == "chute":
@@ -268,35 +269,45 @@ func _play_intro() -> void:
 		down_t.tween_method(slide, 0.0, 1.0, 2.9)
 		await down_t.finished
 		Sfx.play("whoosh", 0.6, 0.7)
+		# Off the lip with the speed of the slide, feet first, the body following
+		# its own path down like the water beside it: nothing passes through the wall.
+		var speed := 2.0 * start.distance_to(lip) / 2.9
+		var pull := 30.0
+		var drop := lip.y + 0.18 - land.y
+		var air := sqrt(2.0 * drop / pull)
 		var arc := func(u: float) -> void:
-			var at := Vector2(lerpf(lip.x, land.x, u), lip.y + 0.18 + (land.y + 0.25 - lip.y - 0.18) * u * u)
+			var t := u * air
+			var at := Vector2(lip.x + speed * t, lip.y + 0.18 - 0.5 * pull * t * t)
 			_miner_drop = Vector2(Units.m(at.x - sim.x), -Units.m(at.y - sim.y))
+			_miner.rotation = -(atan2(-pull * t, speed) + PI * 0.5)
 		var off := create_tween()
-		off.tween_method(arc, 0.0, 1.0, 0.55)
-		off.parallel().tween_property(_miner, "rotation", -PI * 0.5, 0.55)
+		off.tween_method(arc, 0.0, 1.0, air)
 		await off.finished
+		splash_x = lip.x + speed * air
 	_cut_air = false
 	_miner.modulate = Color.WHITE
-	_miner.rotation = -PI * 0.5
+	var entry := _miner.rotation
 	Sfx.play("splash")
 	_rig.kick(16.0)
 	_splash(_miner.position)
 	# Under for a moment, then up: the pool carries him, on his back, to the shallows.
 	var drift_t: Tween = null
 	if chute.has("shore"):
-		var from := Vector2(chute["land"][0], chute["land"][1])
 		var shore := Vector2(chute["shore"][0], chute["shore"][1])
 		var drift := func(u: float) -> void:
+			# Feet first and deep, then rolling onto his back as the water lifts him.
 			var k := u * u * (3.0 - 2.0 * u)
-			var under := 0.5 * sin(PI * clampf(u / 0.14, 0.0, 1.0))
-			var at := Vector2(lerpf(from.x, shore.x, k), shore.y - 0.05 - under + 0.035 * sin(u * 30.0))
+			var under := 1.0 * sin(PI * clampf(u / 0.16, 0.0, 1.0))
+			var at := Vector2(lerpf(splash_x, shore.x, k), shore.y - 0.05 - under + 0.035 * sin(u * 30.0))
 			_miner_drop = Vector2(Units.m(at.x - sim.x), -Units.m(at.y - sim.y))
+			_miner.rotation = lerp_angle(entry, -PI * 0.5, smoothstep(0.02, 0.2, u))
 		drift_t = create_tween()
 		drift_t.tween_method(drift, 0.0, 1.0, 5.5)
 	await get_tree().create_timer(1.3).timeout
 	await _heartbeat()
 	if drift_t != null and drift_t.is_running():
 		await drift_t.finished
+	_miner.rotation = -PI * 0.5
 	# Up, slowly: the body turns about its middle from here on.
 	_cut_spin = true
 	_miner_drop -= Vector2(0, -64) - Vector2(0, -64).rotated(_miner.rotation)

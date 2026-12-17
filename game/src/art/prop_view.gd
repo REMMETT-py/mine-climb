@@ -296,55 +296,86 @@ func _chute(entry: Dictionary) -> void:
 			c.draw_polygon(PackedVector2Array([Vector2(dusk, floor_y), Vector2(6, 0), Vector2(6, roof_y), Vector2(dusk, roof_y)]),
 				PackedColorArray([black, Color(black, 0.25), Color(black, 0.25), black]))).material = _unshaded()
 	var land := Vector2((float(entry["land"][0]) - at.x) * M, -(float(entry["land"][1]) - at.y) * M)
-	var dir := -top.normalized()                    # down the slope
-	var out := Vector2(dir.y, -dir.x)              # away from the rock
-	var ctrl := Vector2(land.x * 0.55, land.y * 0.08)
+	var dir := -top.normalized()                    # the way the stream runs
+	var out := Vector2(dir.y, -dir.x)              # up off the rock
+	# Falling water leaves the lip level and drops faster and faster: x grows
+	# evenly, y with the square. Moving along it evenly in time IS the speeding up.
 	var arc := func(u: float) -> Vector2:
-		return (1.0 - u) * (1.0 - u) * Vector2.ZERO + 2.0 * (1.0 - u) * u * ctrl + u * u * land
+		return Vector2(land.x * u, land.y * u * u)
+	var half := func(u: float, side: float, t: float) -> float:
+		# The fall is narrow and whole at the top, wider and torn lower down.
+		return (11.0 + 13.0 * u) * side + (1.0 + 4.0 * u) * sin(t * 7.0 + u * 13.0 + side * 1.9)
 	var water := OpeningSets.paint(self, func(c: OpeningSets.Paint) -> void:
-		# The sheet on the slope.
-		c.draw_polygon(PackedVector2Array([top, Vector2.ZERO, out * 16.0, top + out * 12.0]),
-			PackedColorArray([Color(0.3, 0.52, 0.68, 0.25), Color(0.45, 0.72, 0.88, 0.6), Color(0.6, 0.84, 0.97, 0.5), Color(0.4, 0.6, 0.75, 0.2)]))
+		var pale := Color(0.72, 0.9, 1.0)
+		var white := Color(0.94, 0.985, 1.0)
+		# The stream in the mouth: deep enough to carry a man, lost in the dark behind.
+		c.draw_polygon(PackedVector2Array([top, Vector2.ZERO, out * 20.0, top + out * 16.0]),
+			PackedColorArray([Color(0.25, 0.5, 0.66, 0.0), Color(0.42, 0.7, 0.86, 0.62), Color(0.62, 0.86, 0.98, 0.55), Color(0.4, 0.6, 0.75, 0.0)]))
 		var length := top.length()
-		for i in 26:
-			var along := fposmod(c.t * (420.0 + 40.0 * (i % 4)) + i * 97.0, length)
-			var p := top + dir * along + out * (3.0 + 10.0 * fposmod(i * 0.37, 1.0))
-			c.draw_line(p, p + dir * 46.0, Color(0.88, 0.96, 1.0, 0.45 * minf(along / 200.0, 1.0)), 2.0)
-		# Over the lip and down in an arc.
+		for i in 30:
+			var along := fposmod(c.t * (330.0 + 45.0 * (i % 4)) + i * 97.0, length)
+			var p := top + dir * along + out * (3.0 + 15.0 * fposmod(i * 0.37, 1.0))
+			var near := clampf((along - length + 330.0) / 330.0, 0.0, 1.0)
+			c.draw_line(p, p + dir * (22.0 + 30.0 * near), Color(white, 0.5 * near), 2.0)
+		# The swell where it bends over the lip.
+		for i in 5:
+			var k := i / 4.0
+			c.draw_circle(Vector2(-26.0 + 30.0 * k, -15.0 + 9.0 * k + 1.5 * sin(c.t * 8.0 + i * 1.7)), 6.5 - 1.5 * k, Color(white, 0.34))
+		# The fall: a body of water, a brighter heart, and threads running down it.
 		var left := PackedVector2Array()
 		var right := PackedVector2Array()
-		for j in 13:
-			var u := j / 12.0
-			var pt: Vector2 = arc.call(u)
-			var w := 9.0 + 16.0 * u
-			left.append(pt + Vector2(-w, 0))
-			right.append(pt + Vector2(w, 0))
-		right.reverse()
-		var curtain := left.duplicate()
-		curtain.append_array(right)
+		var core_l := PackedVector2Array()
+		var core_r := PackedVector2Array()
 		var cols := PackedColorArray()
-		for j in curtain.size():
-			cols.append(Color(0.5, 0.76, 0.92, 0.42))
-		c.draw_polygon(curtain, cols)
-		for i in 16:
-			var u := fposmod(c.t * 1.6 + i / 16.0, 1.0)
+		for j in 17:
+			var u := j / 16.0
 			var pt: Vector2 = arc.call(u)
-			var u2 := minf(u + 0.08, 1.0)
-			c.draw_line(pt + Vector2((i % 5 - 2) * 4.0, 0), (arc.call(u2) as Vector2) + Vector2((i % 5 - 2) * 4.0, 0), Color(0.9, 0.97, 1.0, 0.5), 2.0)
-		# Spray where it lands.
-		for i in 12:
-			var age := fposmod(c.t * 1.5 + i / 12.0, 1.0)
+			left.append(pt + Vector2(half.call(u, -1.0, c.t), 0))
+			right.append(pt + Vector2(half.call(u, 1.0, c.t), 0))
+			core_l.append(pt + Vector2(0.45 * float(half.call(u, -1.0, c.t + 0.6)), 0))
+			core_r.append(pt + Vector2(0.45 * float(half.call(u, 1.0, c.t + 0.6)), 0))
+			cols.append(Color(0.46, 0.74, 0.92, 0.56 - 0.14 * u))
+		right.reverse()
+		core_r.reverse()
+		var body := left.duplicate()
+		body.append_array(right)
+		var body_cols := cols.duplicate()
+		var back := cols.duplicate()
+		back.reverse()
+		body_cols.append_array(back)
+		c.draw_polygon(body, body_cols)
+		var core := core_l.duplicate()
+		core.append_array(core_r)
+		var core_cols := PackedColorArray()
+		for j in core.size():
+			core_cols.append(Color(pale, 0.3))
+		c.draw_polygon(core, core_cols)
+		for i in 26:
+			var u := fposmod(c.t * (0.95 + 0.08 * (i % 3)) + i * 0.137, 1.0)
+			var lane := (fposmod(i * 0.618, 1.0) * 2.0 - 1.0) * 0.85
+			var u2 := minf(u + 0.05 + 0.05 * u, 1.0)
+			var p0: Vector2 = arc.call(u)
+			var p1: Vector2 = arc.call(u2)
+			c.draw_line(p0 + Vector2(lane * (11.0 + 13.0 * u), 0), p1 + Vector2(lane * (11.0 + 13.0 * u2), 0),
+				Color(white, 0.2 + 0.4 * fposmod(i * 0.41, 1.0)), 1.5 + 1.5 * fposmod(i * 0.29, 1.0))
+		# Where it lands: churned white water, and drops thrown up and out.
+		for i in 11:
+			var k := i / 10.0 * 2.0 - 1.0
+			var bob := sin(c.t * 5.0 + i * 2.1)
+			c.draw_circle(land + Vector2(k * 44.0 + 4.0 * bob, -2.0 - 5.0 * (1.0 - absf(k)) + 2.0 * bob), 6.0 + 7.0 * (1.0 - absf(k)) + 1.5 * bob, Color(white, 0.42))
+		for i in 16:
+			var age := fposmod(c.t * (1.3 + 0.1 * (i % 3)) + i / 16.0, 1.0)
 			var side := -1.0 if i % 2 == 0 else 1.0
-			c.draw_circle(land + Vector2(side * (12.0 + (48.0 + 9.0 * (i % 4)) * age), -4.0 - (36.0 + 6.0 * (i % 3)) * sin(PI * age)),
-				3.5 * (1.0 - age) + 1.0, Color(0.85, 0.95, 1.0, 0.55 * (1.0 - age)))
+			c.draw_circle(land + Vector2(side * (10.0 + (52.0 + 11.0 * (i % 4)) * age), -4.0 - (40.0 + 9.0 * (i % 3)) * sin(PI * age)),
+				3.2 * (1.0 - age) + 0.8, Color(white, 0.6 * (1.0 - age)))
 	, 0, true)
 	water.material = _unshaded()
-	for spot: Vector2 in [Vector2.ZERO, land]:
+	for spot: Vector2 in [Vector2(-6, -8), land]:
 		var mist := Sprite2D.new()
 		mist.texture = _glow_tex
-		mist.scale = Vector2(1.4, 0.8)
-		mist.position = spot + Vector2(0, -20)
-		mist.modulate = Color(0.55, 0.8, 1.0, 0.14)
+		mist.scale = Vector2(1.5, 0.9) if spot == land else Vector2(0.9, 0.6)
+		mist.position = spot + Vector2(0, -18)
+		mist.modulate = Color(0.6, 0.83, 1.0, 0.16)
 		mist.material = _unshaded(true)
 		add_child(mist)
 

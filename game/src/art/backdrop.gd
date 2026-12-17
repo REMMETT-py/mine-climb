@@ -359,10 +359,13 @@ func _strata(parent: Node, scroll: float, rng: RandomNumberGenerator) -> void:
 		var pts := PackedVector2Array()
 		var tx := px
 		var ty := TILE
-		while ty > 0.0:
+		while ty > 60.0:
 			pts.append(Vector2(tx, ty))
-			tx += rng.randf_range(-70.0, 70.0)
 			ty -= rng.randf_range(90.0, 180.0)
+			# It wanders, and comes home by the foot of the tile: the next copy
+			# starts there, so the thread runs on without a flat kink.
+			var home := clampf(1.0 - ty / 500.0, 0.0, 1.0)
+			tx = lerpf(tx + rng.randf_range(-70.0, 70.0), px, home * home)
 		pts.append(Vector2(px, 0.0))
 		for copy in 3:
 			var thread := Line2D.new()

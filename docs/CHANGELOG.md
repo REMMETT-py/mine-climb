@@ -10,6 +10,8 @@ Decision D-059. The first two of the final brief's "fix these first".
 - **The start is rebuilt.** The steep slope is gone. The stream now runs out of a low dark mouth in the wall and falls four metres into a real pool. In the opening you slide out of the dark with the water, drop into the pool, go under, float on your back to the shallows, wake there and wade up the bank. Your gear lies on the bank, the Hearth pylon just past it.
 - **The look of water:** darker with depth, light falling through it and moving on the bottom, a surface that never stops, rings where the stream lands and around you while you are in it, a swimming pose with kicking legs.
 - **Sound:** splashes sized to the fall, a soft stroke under water.
+- **The waterfall is redrawn** as a real fall: it drops steeply off the lip, a body of water with brighter threads running down it, a swell where it bends over, churned white water and thrown drops where it lands.
+- **Fixed:** the glowing threads in the Hearth's back wall had flat kinks that looked like stray wires (one sat right behind the waterfall). They now run on smoothly.
 - **The brief is in the project** (`docs/FINAL-BRIEF.md`) with a checklist of everything in it (`docs/PROGRESS.md`). Level names are short now (The Hearth, Ash, Columns, Moss ...) and the shaft is **the Sigh / le Soupir**.
 - **Variety rule tightened:** something new every 5 minutes in each built level (checked by a tool).
 - Not in this build yet: the "nothing floats" pass, the opening fall along the winding tunnel, level 5.

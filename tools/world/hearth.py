@@ -186,9 +186,9 @@ def build(world) -> float:
     t.cols[-1]["roof"] = 8.5
     bank_x = t.x
     shore = lip_x + pool_len + bank_len * (surface - pool_f) / -pool_f
-    W.water(lip_x, pool_f, shore, surface, fall=3.5,
+    W.water(lip_x, pool_f, shore, surface, fall=lip_x + 1.05,
             shape=[(lip_x, surface), (shore, surface), (lip_x + pool_len, pool_f), (lip_x, pool_f)])
-    W.prop("chute", lip_x, lip_y, top=[back_x, back_y], land=[3.5, surface], roof=mouth,
+    W.prop("chute", lip_x, lip_y, top=[back_x, back_y], land=[lip_x + 1.05, surface], roof=mouth,
            shore=[r4(bank_x - 0.3), surface])
     W.spawn = (bank_x + 0.9, 0.0)
     # The Hearth pylon stands just past where you wake (D-055): touch it and a
