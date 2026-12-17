@@ -562,7 +562,7 @@
    "description": "Moss grips, bare wet rock slides. Same jump, different stop.",
    "taught_in": "B04-S01",
    "tests": [
-    "B04-S03"
+    "B04-S05"
    ],
    "twists": [
     "B04-S04",
@@ -586,7 +586,7 @@
    "description": "Jump into a soft wall and kick off it at once. There is no clinging.",
    "taught_in": "B04-S02",
    "tests": [
-    "B04-S03",
+    "B04-S05",
     "B04-S06"
    ],
    "twists": [
@@ -613,7 +613,7 @@
    "biome": 4,
    "name": "Wall scrape",
    "description": "Lean into a soft wall while falling to shed speed.",
-   "taught_in": "B04-S05",
+   "taught_in": "B04-S03",
    "tests": [
     "B14-S09"
    ],

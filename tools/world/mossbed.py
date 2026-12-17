@@ -23,6 +23,7 @@ Plan: tools/segments.json (B04-S01 to B04-S15).
 import math
 
 from cinder import reach, HOLD, VENT_LIFT
+from hearth import FILL
 
 MOSS = "moss"            # very high grip, soft: absorbs falls, kicked off in the air
 WET = "wet_rock"         # slick: a landing at running speed slides on
@@ -235,7 +236,7 @@ def build(world, t) -> list:
         over(f_low, *[p[2] for p in pads])
         floor(far[0], f_low)
         for a, b, y, what, _ in pads[:-1]:
-            pad(a, b, y, {"wet": WET, "slide": WET, "ash": "crumble_ash"}.get(what, MOSS), f_low)
+            pad(a, b, y, {"wet": WET, "slide": WET, "ash": "crumble_ash", "col": "column"}.get(what, MOSS), f_low)
         paved(far[1] - far[0], far[2])
         prev = "rock"
         for i, (a, b, y, what, kind) in enumerate(pads):
@@ -646,6 +647,321 @@ def build(world, t) -> list:
         t.go("R", "land", [f + top, xr, xr + 5.0])
     t.run_to(t.x - 1.5)
     t.end(area=(xr, f + top - 0.1, t.x, f + top + 3.0))
+
+    # ================================================================ the climb (Ruben, 17 Dec, D-062)
+    # "Levels should go more up and up, with ways to fall back down, and still
+    # catch yourself if lucky." From here on the hollows are TOWERS: every room
+    # ends higher than it began, a slip drops you back down what you climbed,
+    # and soft moss, a ledge or a rope sometimes catches you on the way.
+
+    def chimney(oid, mech, mods, diff, width, kicks, wet=(), head=None, cost=None, catch=(), door=2.0, band_mat=WET):
+        """Two walls of moss `width` apart, entered at the foot from the left
+        through a doorway `door` high. `kicks` (even) kicks, the last off the
+        left wall, carry you over the right wall onto the floor beyond. wet:
+        bands named by the kicks they sit between ("R0": between the first and
+        second kick off the right wall, "Ltop": above the last kick off the
+        left one). catch: (side, height) ledges of moss that jut 0.5 m out of
+        a wall, where a falling miner may land if he is lucky."""
+        assert kicks % 2 == 0
+        x0, f = t.x, t.f
+        exit_h = round(KICK_Y[width][kicks - 1] + KICK_CLEAR, 2)
+        ry = [KICK_Y[width][k] for k in range(0, kicks, 2)]
+        ly = [KICK_Y[width][k] for k in range(1, kicks, 2)]
+        wet_left, wet_right = [], []
+        for tok in wet:
+            ys = ry if tok[0] == "R" else ly
+            if tok[1:] == "top":
+                band = (round(ys[-1] + 1.45, 2), round(min(ys[-1] + 3.0, exit_h) if tok[0] == "R" else ys[-1] + 3.0, 2))
+            else:
+                i = int(tok[1:])
+                band = (round(ys[i] + 1.45, 2), round(ys[i + 1] + 0.05, 2))
+            (wet_right if tok[0] == "R" else wet_left).append(band)
+        for k in range(kicks):
+            y = KICK_Y[width][k]
+            for b0, b1 in (wet_right if k % 2 == 0 else wet_left):
+                # The real-wall rule (D-061): moss from 0.32 m to 1.36 m above the feet.
+                if b0 - 1.4 < y < b1 - 0.17:
+                    raise ValueError(f"{oid}: kick {k + 1} at {y} m would be on wet rock")
+        t.begin(oid, mech, mods, difficulty=diff, fall_cost=exit_h if cost is None else cost)
+        paved(width, f)
+        top = f + exit_h + 6.0
+        face(x0 - 0.8, x0, f + door, top, [(f + a, f + b) for a, b in wet_left], band_mat)
+        xr = t.x
+        paved(4.0, f + exit_h, ceil=None if head is None else f + exit_h + head)
+        face(xr, xr + 0.6, f, f + exit_h, [(f + a, f + min(b, exit_h)) for a, b in wet_right], band_mat)
+        for side, h in catch:
+            if side < 0:
+                t.box(x0, f + h - 0.3, x0 + 0.5, f + h, MOSS)
+            else:
+                t.box(xr - 0.5, f + h - 0.3, xr, f + h, MOSS)
+        t.go("R", "x>=", x0 + 0.5)
+        t.go("RJ", "steps", 2)
+        side = 1
+        for k in range(kicks):
+            t.go("R" if side > 0 else "L", "wall", side)
+            t.go(("L" if side > 0 else "R") + "J", "steps", 1)
+            side = -side
+        t.go("R", "land", [f + exit_h, xr, xr + 4.0])
+        t.run_to(t.x - 1.5)
+        t.end(area=(xr, f + exit_h - 0.1, t.x, f + exit_h + 3.0))
+        return x0, xr, f, exit_h
+
+    def climb_course(oid, mech, mods, diff, hops, depth, cost=None):
+        """A course() that climbs, over a pit `depth` under where it starts:
+        every hop higher, so a slip near the top costs the whole climb."""
+        f = t.f
+        t.begin(oid, mech, mods, difficulty=diff, fall_cost=1.0)
+        n0 = len(t.cols)
+        fell = course(hops, f - depth)
+        # A roof over the pit at a set height, so the cave never opens up into
+        # a hole in the mountain beside the tall rooms around it.
+        roof_y = f + sum(h[1] for h in hops) + 5.5
+        for c in t.cols[n0:-1]:
+            if c["ceil"] is None:
+                c["ceil"] = roof_y
+                t.box(c["x0"], roof_y, c["x1"], roof_y + 14.0, "basalt")
+        W._open["fall_cost_m"] = cost if cost is not None else round(fell, 1)
+        t.run_to(t.x - 1.5)
+        t.end()
+
+    def seg(name, sign=None):
+        stop(30)
+        W.mark(name, t.x, t.f)
+        paved(2.0)
+        if sign:
+            t.sign(0.0, sign)
+
+    # ================================================================ S04 The Warm Spring Wall (SP-0403)
+    # A hot spring pours down the right-hand wall of a tall green shaft. Climb
+    # it where it is dry; the steam rises past you all the way up.
+    seg("B04S04")
+    paved(2.0)
+    W.prop("warm_spring", t.x + 1.5, t.f, w=40.0, top=t.f + 30.0)
+    x0, xr, f, h = chimney("B04-S04-O01", ["moss_wall", "slick_rock"], ["high"], 15, 2.2, 8,
+                           wet=("R0", "R1", "R2"))
+    climb_course("B04-S04-O02", ["short_hop", "slick_rock", "moss_wall"], ["chain"], 16,
+                 [("full", 1.4, 1.4, "moss"), ("stand", 1.2, 3.1, "wet"), ("stand", 1.6, 3.0, "rock")], 5.0)
+    x0, xr, f, h = chimney("B04-S04-O03", ["moss_wall", "slick_rock", "short_hop"], ["rhythm"], 17, 1.8, 6,
+                           wet=("L0", "Rtop"))
+
+    t.begin("B04-S04-O04", ["ember_updraft", "slick_rock"], ["timed"], difficulty=17, fall_cost=1.0)
+    # The Steam Lift: at the top of the spring the water goes under the rock
+    # and its steam comes up through a crack in fits, three and a half seconds
+    # at a time. Both walls are streaming wet: no kick. Step in as it starts,
+    # hold Space, and get off at the top before it dies.
+    paved(2.5)
+    x0, f = t.x, t.f
+    H = 9.6
+    sw = 1.8
+    t.box(x0 - 0.8, f + 2.4, x0, f + H + 6.0, WET)            # the wet lintel and wall over the way in
+    paved(sw, f, mat=WET)
+    xr = t.x
+    t.box(xr, f, xr + 0.6, f + H - 0.3, WET)                   # the far wall, running with water
+    paved(5.0, f + H)
+    v = W.vent(x0 + sw / 2, f, w=sw, h=H + 1.4, lift=VENT_LIFT, period=660, on=420, phase=0)
+    W._open["fall_cost_m"] = H
+    with t.must_fail("stepping in halfway through a breath: it dies before the top", limit=1400):
+        t.go("", "vent_off", v)
+        t.go("", "vent_on", v)
+        t.go("", "steps", 210)
+        t.go("R", "x>=", x0 + 0.5)
+        t.go("J", "steps", 400)
+        t.go("", "check", {"y": [f + H - 0.05, f + H + 0.05], "grounded": True})
+    t.go("R", "x>=", x0 - 0.6)
+    stop(10)
+    t.go("", "vent_on", v)
+    t.go("", "vent_off", v)
+    with t.choose("d", list(range(0, 160, 4)), need=3, what="when to step into the steam", limit=1600) as d:
+        t.go("", "vent_on", v)
+        t.go("", "steps", d)
+        t.go("R", "x>=", x0 + 0.5)
+        t.go("J", "y>=", f + H + 0.5)
+        t.go("RJ", "land", [f + H, xr, xr + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xr, f + H - 0.1, t.x, f + H + 3.0))
+
+    # ================================================================ S05 Patchwork (test)
+    # The patchwork tower: green and grey in bands up every wall, and under
+    # each stage the stage before it. Kick only where it is green.
+    seg("B04S05")
+    W.prop("throat", t.x, t.f, w=60.0, top=t.f + 26.0)
+
+    def flue(oid, mech, mods, diff, width, kicks, wet=(), depth=4.0, run=2.0, band_mat=WET):
+        """Two walls of moss over a pit: run off the edge, jump, and kick up
+        between them; the last kick carries you over the right wall."""
+        x0, f = t.x, t.f
+        exit_h = round(KICK_Y[width][kicks - 1] + KICK_CLEAR + 0.4, 2)
+        ry = [KICK_Y[width][k] + 1.3 for k in range(0, kicks, 2)]     # measured: a full jump off the edge
+        ly = [KICK_Y[width][k] + 1.3 for k in range(1, kicks, 2)]
+        wl, wr = [], []
+        for tok in wet:
+            ys = ry if tok[0] == "R" else ly
+            i = int(tok[1:])
+            (wr if tok[0] == "R" else wl).append((round(ys[i] + 1.45, 2), round(ys[i + 1] + 0.05, 2)))
+        pit = f - depth
+        t.begin(oid, mech, mods, difficulty=diff, fall_cost=round(exit_h + depth, 1))
+        face(x0 - 0.8, x0, f + 2.3, f + exit_h + 6.0, [(f + a, f + b) for a, b in wl], band_mat)
+        floor(x0 + width, pit, mat="basalt")
+        xr = t.x
+        paved(4.0, f + exit_h)
+        face(xr, xr + 0.6, pit + 2.0, f + exit_h, [(f + a, f + min(b, exit_h)) for a, b in wr], band_mat)
+        t.box(xr, pit, xr + 0.6, pit + 2.0, "basalt")
+        t.go("R", "x>=", x0 - 0.3)
+        t.go("RJ", "steps", 14)
+        side = 1
+        for _ in range(kicks):
+            t.go("R" if side > 0 else "L", "wall", side)
+            t.go(("L" if side > 0 else "R") + "J", "steps", 1)
+            side = -side
+        t.go("R", "land", [f + exit_h, xr, xr + 4.0])
+        t.run_to(t.x - 1.5)
+        t.end(area=(xr, f + exit_h - 0.1, t.x, f + exit_h + 3.0))
+        with t.must_work("from the pit, the steps behind lead back up", limit=1500):
+            t.go("L", "x<=", xr - 1.0)
+            t.go("L", "y<=", pit + 0.01)
+            t.go("L", "landed")
+
+    flue("B04-S05-O01", ["moss_wall", "slick_rock", "run_gap"], ["offset"], 17, 2.6, 6, wet=("L0", "R1"), depth=3.4)
+    climb_course("B04-S05-O02", ["crumble_ledge", "slick_rock", "short_hop"], ["rhythm", "high"], 18,
+                 [("full", 1.0, 1.2, "ash"), ("full", 1.2, 1.0, "slide"), ("full", 1.2, 1.2, "ash"), ("full", 1.4, 3.0, "rock")], 5.0)
+
+    t.begin("B04-S05-O03", ["moss_wall", "ledge_hop", "slick_rock"], ["mirror", "high"], difficulty=18, fall_cost=4.8)
+    # The Shelf Behind: a tall moss face beyond a short wet floor. Jump into
+    # it, kick back onto a shelf over the way you came, and from the shelf
+    # make the long jump to the top.
+    x0, f = t.x, t.f
+    shelf_h, top_h = 2.7, 4.8
+    paved(3.2, f, mat=WET)
+    xw = t.x
+    t.box(x0 + 0.1, f + shelf_h - 0.3, x0 + 1.5, f + shelf_h, MOSS)
+    face(xw, xw + 0.6, f, f + top_h)
+    paved(4.0, f + top_h)
+    t.go("R", "x>=", xw - 1.6)
+    t.go("RJ", "steps", 2)
+    t.go("R", "wall", 1)
+    with t.choose("d", list(range(0, 30)), need=3, what="the kick back onto the shelf") as d:
+        t.go("R", "steps", d)
+        t.go("LJ", "steps", 1)
+        t.go("L", "land", [f + shelf_h, x0 + 0.1, x0 + 1.5])
+    t.go("L", "x<=", x0 + 0.4)
+    stop(20)
+    with t.choose("tk", spread(x0 + 0.6, x0 + 1.45, 18), need=3, what="the jump off the shelf", unit="m") as tk:
+        t.go("R", "x>=", tk)
+        t.go("RJ", "land", [f + top_h, xw, xw + 4.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, f + top_h - 0.1, t.x, f + top_h + 3.0))
+
+    flue("B04-S05-O04", ["moss_wall", "slick_rock", "run_gap"], ["high", "narrow"], 19, 2.2, 8, wet=("L1", "R0", "R2"), depth=3.4)
+
+    # ================================================================ S06 Overgrown Columns (test)
+    # The last of the basalt, furred green: columns standing in the moss.
+    seg("B04S06")
+    W.prop("moss_bed", t.x, t.f, w=6.0)
+    climb_course("B04-S06-O01", ["column_steps", "edge_landing", "short_hop"], ["narrow"], 18,
+                 [("full", 1.6, 1.0, "col"), ("full", 1.4, 0.9, "col"), ("full", 1.2, 1.0, "col"), ("full", 1.6, 3.0, "rock")], 4.0)
+
+    t.begin("B04-S06-O02", ["moving_platform", "moss_wall", "column_steps"], ["timed"], difficulty=19, fall_cost=1.0)
+    # The Moss Lift: a column rises out of the moss in a chimney of green.
+    # Ride it up, and from its top kick up the last of the chimney.
+    paved(2.0)
+    x0, f = t.x, t.f
+    wd = 2.2
+    rise = 5.0
+    period = 960
+    exit_h = round(rise + KICK_Y[wd][1] + KICK_CLEAR + 0.2, 2)
+    paved(0.3, f)
+    a, b = t.x, t.x + wd - 0.3
+    W.mover(a, f - 3.0 - rise, b, f, rise, period, 0, 120)
+    t.box(a, f - 3.0 - rise - 14.0, b, f - 3.0 - rise, "basalt")      # the bed it sinks back into
+    t.x = b
+    t.cols.append({"x0": a, "x1": b, "f": f, "ceil": None, "roof": None, "fill": 2.0})
+    face(x0 - 0.8, x0, f + 2.2, f + exit_h + 6.0)
+    xr = t.x
+    face(xr, xr + 0.6, f, f + exit_h)
+    paved(4.0, f + exit_h)
+    W._open["fall_cost_m"] = exit_h
+    t.go("R", "x>=", a - 0.6)
+    t.go("", "top>=", [a + 0.5, f + 0.3])
+    t.go("", "top<=", [a + 0.5, f + 0.0005])
+    t.go("R", "x>=", a + 0.9)
+    stop(5)
+    t.go("", "top>=", [a + 0.5, f + rise - 0.0005])
+    t.go("RJ", "steps", 2)
+    side = 1
+    for _ in range(2):
+        t.go("R" if side > 0 else "L", "wall", side)
+        t.go(("L" if side > 0 else "R") + "J", "steps", 1)
+        side = -side
+    t.go("R", "land", [f + exit_h, xr, xr + 4.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xr, f + exit_h - 0.1, t.x, f + exit_h + 3.0))
+
+    # The Sink: down before up. Brake down the moss onto an old ash crust (a
+    # hard landing breaks it), and from the crust the only way on is a
+    # chimney that climbs far above where you dropped in.
+    paved(2.5)
+    xe, crust, pit = soft_drop("B04-S06-O03", ["scrape", "crumble_ledge", "moss_wall"], ["offset"], 19, 6.0, door=2.6)
+    t.go("R", "x>=", xe - 0.4)
+    t.go("RS", "x>=", xe + 1.0)
+    t.go("RS", "land", [crust, xe, xe + 1.7])
+    t.go("R", "x>=", xe + 4.0)
+    t.run_to(t.x - 1.5)
+    t.end(area=(xe + 2.0, crust - 0.1, t.x, crust + 2.4))
+    x0, xr, f, h = chimney("B04-S06-O04", ["moss_wall", "crumble_ledge"], ["high", "narrow"], 20, 1.8, 8,
+                           wet=("R1", "L2"), band_mat="crumble_ash", door=2.6)
+    climb_course("B04-S06-O05", ["column_steps", "slick_rock", "edge_landing"], ["chain", "narrow"], 20,
+                 [("full", 1.4, 1.0, "col"), ("full", 1.0, 1.0, "slide"), ("full", 1.6, 1.0, "col"), ("full", 1.4, 3.0, "rock")], 5.0)
+
+    # ================================================================ S07 The Hollow's Throat (exam)
+    # A tall green throat, crusted with the ash of the levels below: all of it
+    # at once, and sixteen metres of air under the worst of it.
+    seg("B04S07")
+    W.prop("throat", t.x, t.f, w=70.0, top=t.f + 26.0)
+    x0, xr, f, h = chimney("B04-S07-O01", ["moss_wall", "slick_rock", "crumble_ledge"], ["high"], 21, 2.6, 8,
+                           wet=("R0", "L1", "R2"), band_mat="crumble_ash")
+
+    t.begin("B04-S07-O02", ["moss_wall", "ember_updraft"], ["gap"], difficulty=21, fall_cost=1.0)
+    # The Draught: a chimney with a hole in both walls halfway up, four
+    # metres where nothing can be kicked. Warm air pours up through it all the
+    # time: kick up into it, hold Space across the hole, kick on above.
+    paved(2.5)
+    x0, f = t.x, t.f
+    wd = 2.2
+    hole = (5.2, 9.0)
+    top = 13.0
+    face(x0 - 0.8, x0, f + 2.0, f + hole[0])
+    t.box(x0 - 0.8, f + hole[0], x0 - 0.4, f + hole[1], "basalt")     # set back: the hole in the left wall
+    face(x0 - 0.8, x0, f + hole[1], f + top + 8.0)
+    paved(wd, f)
+    xr = t.x
+    face(xr, xr + 0.6, f, f + hole[0])
+    t.box(xr + 0.4, f + hole[0], xr + 0.6, f + hole[1], "basalt")
+    face(xr, xr + 0.6, f + hole[1], f + top)
+    paved(5.0, f + top)
+    W.vent(x0 + wd / 2, f + hole[0] - 1.2, w=wd + 1.0, h=hole[1] - hole[0] + 2.4, lift=VENT_LIFT)
+    W._open["fall_cost_m"] = top
+    t.go("R", "x>=", x0 + 0.5)
+    t.go("RJ", "steps", 2)
+    kicks_up(3)
+    t.go("J", "x<=", x0 + 0.7)
+    t.go("RJ", "x>=", x0 + wd / 2)                # back to the middle of the warm air
+    with t.choose("y", spread(f + hole[1] - 0.6, f + hole[1] + 0.6, 13), need=3, what="when to stop riding and kick", unit="m") as yy:
+        t.go("J", "y>=", yy)
+        t.go("L", "wall", -1)
+        t.go("RJ", "steps", 1)
+        t.go("R", "wall", 1)
+        t.go("LJ", "steps", 1)
+        t.go("L", "wall", -1)
+        t.go("RJ", "steps", 1)
+        t.go("R", "land", [f + top, xr, xr + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xr, f + top - 0.1, t.x, f + top + 3.0))
+
+    climb_course("B04-S07-O03", ["slick_rock", "crumble_ledge", "column_steps", "short_hop"], ["rhythm", "high"], 22,
+                 [("full", 1.2, 1.0, "slide"), ("full", 1.4, 1.0, "col"), ("full", 1.0, 1.2, "ash"),
+                  ("full", 1.4, 1.0, "col"), ("full", 1.2, 3.0, "rock")], 5.0)
+    flue("B04-S07-O04", ["moss_wall", "crumble_ledge", "run_gap"], ["narrow", "high"], 23, 1.8, 8,
+         wet=("L0", "R1", "L2"), depth=2.0, band_mat="crumble_ash")
 
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)

@@ -58,9 +58,9 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 
 | Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
 |---|---|---|---|---|---|---|---|
-| **Grip versus slick** | physics | Moss grips, bare wet rock slides. Same jump, different stop. | B04-S01 | B04-S03 | B04-S04, B06-S13 | B04-S07, B04-S14 | B06 |
-| **Wall-jump** | move | Jump into a soft wall and kick off it at once. There is no clinging. | B04-S02 | B04-S03, B04-S06 | B04-S04, B04-S12 (+2) | B04-S07, B05-S08 | B05 |
-| **Wall scrape** | move | Lean into a soft wall while falling to shed speed. | B04-S05 | B14-S09 | - | B04-S07, B06-S15 | B06, B14 |
+| **Grip versus slick** | physics | Moss grips, bare wet rock slides. Same jump, different stop. | B04-S01 | B04-S05 | B04-S04, B06-S13 | B04-S07, B04-S14 | B06 |
+| **Wall-jump** | move | Jump into a soft wall and kick off it at once. There is no clinging. | B04-S02 | B04-S05, B04-S06 | B04-S04, B04-S12 (+2) | B04-S07, B05-S08 | B05 |
+| **Wall scrape** | move | Lean into a soft wall while falling to shed speed. | B04-S03 | B14-S09 | - | B04-S07, B06-S15 | B06, B14 |
 | **Chain and rope grip** | hook | Catch a hanging chain or rope at any height with the pickaxe: where it bites sets how long and wide the swing is. Never with bare hands. | B04-S09 | B04-S11, B06-S14 (+2) | B04-S12, B05-S14 | B04-S14, B05-S15 (+2) | B05, B06, B08, B09, B11, B12 |
 | **Swing timing** | hook | The swing runs by itself; let go at the front for a high fling, at the back for a low, long one. | B04-S10 | B04-S11, B05-S11 (+6) | B04-S12 | B04-S14, B08-S16 (+1) | B05, B06, B08, B09, B11, B12, B13, B15 |
 
