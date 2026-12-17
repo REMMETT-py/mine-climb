@@ -117,11 +117,20 @@ var _end_shown := false
 var _toast: PanelContainer
 var _toast_time := 0.0
 const RECALL_WAIT_S := 15.0      # Ruben: 15 seconds between two returns to a pylon (D-046)
+const RECALL_HOLD_S := 0.9       # Ruben: hold the key this long; a ring fills around the miner
+const STUCK_FALL_M := 5.0        # this far below the best height for a few seconds: show the hint
+const STUCK_SECONDS := 90.0      # or no new height for this long
 const BEAT_PERIOD := 1.05
 const BEATS_NEEDED := 3
 const DIZZY_SECONDS := 45.0
 var intro_auto := false          # automated runs: the heartbeat answers itself
 var _recall_wait := 0.0
+var _recall_hold := 0.0          # 0..1 while the recall key is held
+var _recall_ring: RecallRing
+var _best_y := 0.0               # the highest ground reached (for the "stuck?" hint)
+var _since_best := 0.0
+var _below_time := 0.0
+var _stuck_cooldown := 60.0
 var _hud_recall: PanelContainer
 var _hud_recall_row: HBoxContainer
 var _recall_text := ""
@@ -476,6 +485,59 @@ func show_card(title: String, sub: String, hold: float) -> void:
 
 ## R: the pylon's beam takes the miner back. In the real game only once a
 ## pylon is lit, and then every 15 seconds (Ruben, D-046).
+## Hold the recall key (Ruben): a ring fills around the miner, and when it is
+## full you go back to the last pylon. Let go early and nothing happens.
+func _update_recall_hold(delta: float) -> void:
+	var allowed := not _locked and not _recalling and (not game_mode or _recall_index >= 0)
+	var held := allowed and Input.is_action_pressed("recall")
+	if held and Input.is_action_just_pressed("recall"):
+		if _recall_wait > 0.0:
+			_nudge_recall()
+		else:
+			Sfx.play("ui_move", 0.35, 0.8)
+	if held and _recall_wait > 0.0:
+		_recall_hold = 0.0
+		_recall_ring.waiting = _recall_wait / RECALL_WAIT_S
+	elif held:
+		_recall_ring.waiting = 0.0
+		_recall_hold = minf(_recall_hold + delta / RECALL_HOLD_S, 1.0)
+		if _recall_hold >= 1.0:
+			_recall_hold = 0.0
+			_recall()
+	else:
+		_recall_ring.waiting = 0.0
+		_recall_hold = maxf(0.0, _recall_hold - delta * 3.0)
+	_recall_ring.progress = _recall_hold
+	_recall_ring.position = _miner.position + Vector2(0.0, -Units.m(0.85))
+
+
+## Someone who has fallen a long way, or not got higher for a long while, is
+## told once in a while that holding the key takes them back.
+func _update_stuck_hint(delta: float) -> void:
+	_stuck_cooldown = maxf(0.0, _stuck_cooldown - delta)
+	if not game_mode or _locked or _flying or _recall_index < 0:
+		return
+	if sim.is_grounded():
+		if sim.y > _best_y + 0.5:
+			_best_y = sim.y
+			_since_best = 0.0
+		else:
+			_since_best += delta
+	var fallen := _best_y - sim.y > STUCK_FALL_M and sim.is_grounded()
+	_below_time = _below_time + delta if fallen else 0.0
+	if _stuck_cooldown <= 0.0 and _toast_time <= 0.0 and (_below_time > 4.0 or _since_best > STUCK_SECONDS):
+		_stuck_cooldown = 150.0
+		_since_best = 0.0
+		show_toast(tr("HINT_RECALL_STUCK").format({"recall": Controls.key_label("recall")}))
+
+
+func _nudge_recall() -> void:
+	Sfx.play("ui_move", 0.5)
+	var nudge := create_tween()
+	nudge.tween_property(_hud_recall, "modulate", Color(1.0, 0.6, 0.5), 0.08)
+	nudge.tween_property(_hud_recall, "modulate", Color.WHITE, 0.3)
+
+
 func _recall() -> void:
 	if _recalling:
 		return
@@ -483,10 +545,7 @@ func _recall() -> void:
 		if _recall_index < 0:
 			return
 		if _recall_wait > 0.0:
-			Sfx.play("ui_move", 0.5)
-			var nudge := create_tween()
-			nudge.tween_property(_hud_recall, "modulate", Color(1.0, 0.6, 0.5), 0.08)
-			nudge.tween_property(_hud_recall, "modulate", Color.WHITE, 0.3)
+			_nudge_recall()
 			return
 		_recall_wait = RECALL_WAIT_S
 	_recalling = true
@@ -610,11 +669,13 @@ func _process(delta: float) -> void:
 		sim.x += _cut_walk * delta
 		_prev_x += _cut_walk * delta
 		sim.facing = 1 if _cut_walk > 0.0 else -1
-	if Input.is_action_just_pressed("recall") and not _locked:
-		if _soak or _frozen:
+	if _soak or _frozen:
+		if Input.is_action_just_pressed("recall") and not _locked:
 			_respawn()
-		else:
-			_recall()
+		_recall_ring.position = _miner.position + Vector2(0.0, -Units.m(0.85))
+	else:
+		_update_recall_hold(delta)
+		_update_stuck_hint(delta)
 	if _soak:
 		_soak_step()
 	var t0 := Time.get_ticks_usec()
@@ -1677,6 +1738,8 @@ func _touch_stones() -> void:
 		if _stones.has(_recall_index):
 			_stones[_recall_index].lit = true
 		Sfx.play("beacon")
+		if game_mode and _lit.size() == 1 and not _clean:
+			show_toast(tr("HINT_RECALL_FIRST").format({"recall": Controls.key_label("recall")}))
 		_save_progress()
 
 
@@ -1711,6 +1774,8 @@ func _build_miner() -> void:
 	_miner = MinerView.new()
 	_miner.z_index = 2
 	add_child(_miner)
+	_recall_ring = RecallRing.new()
+	add_child(_recall_ring)
 	_lamp = PointLight2D.new()
 	_lamp.texture = _radial_texture(512)
 	_lamp.position = Vector2(0, -Units.m(1.4))
@@ -1938,6 +2003,8 @@ func _read_dev_args() -> void:
 			_forced_input = int(arg.trim_prefix("--pg-input="))
 		elif arg == "--pg-menu":
 			get_tree().create_timer(1.2).timeout.connect(_toggle_menu)
+		elif arg.begins_with("--pg-ring="):
+			_recall_ring.progress = float(arg.trim_prefix("--pg-ring="))
 		elif arg == "--pg-perf":
 			_perf = Replay.load_file("res://data/replays/world_route.json")
 			sim.place(_perf.spawn_x, _perf.spawn_y)

@@ -39,7 +39,6 @@
   "B01_SIGN_FALL": "Tu ne peux pas mourir",
   "B01_SIGN_LAKE": "Saute de rocher en rocher",
   "B01_SIGN_CHIMNEY": "Continue de sauter vers le haut",
-  "B01_STONE_HINT": "[{recall}] Reviens ici",
   "HUD_QUARTZ": "Minerai {n}",
   "HUD_PICKED_UP": "Tu as retrouvé ton seau",
   "END_OF_BUILD": "Fin de cette version. La suite arrive.",
@@ -71,7 +70,7 @@
   "HUD_FLY_OFF": "De retour sur tes pieds",
   "HUD_HEIGHT": "{n} m",
   "INTRO_UP": "La seule sortie, c'est en haut.",
-  "HUD_RECALL": "[{recall}] Repère",
+  "HUD_RECALL": "Maintiens [{recall}] Pylône",
   "HUD_RECALL_WAIT": "[{recall}] {n} s",
   "INTRO_BEAT": "[{pick}] à chaque battement",
   "OP_L_BOTTOM": "Personne n'a le courage de remonter ces cristaux.",
@@ -142,5 +141,7 @@
   "B03_SIGN_HALL": "La colonnade",
   "B03_SIGN_RING": "Vise l'anneau, tiens [{pick}]",
   "B03_SIGN_LETGO": "Lâche [{pick}] pour t'envoler",
-  "B03_SIGN_LAUNCH": "Lâche en avant"
+  "B03_SIGN_LAUNCH": "Lâche en avant",
+  "HINT_RECALL_FIRST": "Maintiens [{recall}] pour revenir ici",
+  "HINT_RECALL_STUCK": "Coincé ? Maintiens [{recall}]"
 }
