@@ -2,6 +2,19 @@
 
 What exists, newest first. Written for a reader who was not here.
 
+## Build 0.4.0: Biome 2, the Cinder Terraces (17 Dec 2026)
+
+Decision D-051.
+
+- **A second biome, 150 to 310 m:** 15 segments, 52 new obstacles, a checkpoint pylon at the Cinder Stone, three set pieces (the Ash Stair, Ember Breath with the great fumarole, the Obsidian Mirror).
+- **Four new things, taught one at a time:** ash shelves that hold for a moment and then fall (they come back), narrow ledges of black glass to land and stop on, glass slopes to slide down for speed, and warm air vents that lift you while you hold jump. Some vents breathe on a rhythm: wait for the breath.
+- **The Hearth blends into the Cinder Terraces** between 140 and 160 m: colours, light, backdrop, embers turning to falling ash.
+- **Look:** vents glow, with heat and embers rising exactly as high as the air carries you; black glass is dark and glossy with one bright edge; the fumarole has a slag crater; the mirror wall shows a dim reflection of the miner.
+- **Sound:** vent roar, the breath of a vent, boots on glass.
+- **Name card** when you first climb into a new biome.
+- **Proof:** the recorded run now climbs both biomes to 310 m, through all 102 obstacles, with every landing checked.
+- **Not tested by a person:** all of biome 2 by hand, the vent timing as it feels, a controller.
+
 ## Build 0.3.2: controls, the chute, the cable (17 Dec 2026)
 
 Decisions D-048 to D-050.

@@ -172,7 +172,7 @@ def build(world, t) -> list:
     def glass_down(length, drop):
         """A slope of black glass going down to the right."""
         x0, f0 = t.x, t.f
-        t.col(length, f0 - drop, GLASS)
+        t.col(length, f0 - drop)          # rock under the slope: the glass is the slope itself (drawn by the "glass" prop)
         t.cols[-1]["top"] = f0
         W.ramp(x0, f0, x0 + length, f0 - drop)
         W.prop("glass", x0, f0, to=[round(x0 + length, 4), round(f0 - drop, 4)])
@@ -648,7 +648,7 @@ def build(world, t) -> list:
     t.go("RDJ", "land", f - 0.4)
     t.run_to(t.x - 1.0)
     t.end()
-    W.prop("mirror", m0, mf + 4.0, w=t.x - m0, h=12.0)
+    W.prop("mirror", m0 - 2.0, mf - 10.0, w=t.x - m0 + 4.0, h=23.0)
 
     t.begin("B02-S13-O04", ["edge_landing", "run_gap"], difficulty=14, fall_cost=3.0)
     # Climbing back up beside the mirror on two glass ledges.

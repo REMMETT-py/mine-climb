@@ -15,11 +15,24 @@ var _time := 0.0
 var _glows: Array[CanvasItem] = []
 var _glow_tex: Texture2D
 var _look: Look
+# Vents (Cinder Terraces): the playground passes the simulation's step count, so
+# the breath you see is the breath that lifts you.
+var step := 0
+var breath := 1.0                 # 0 still .. 1 breathing out (eased)
+var breathed := false             # true for the frame a breathing vent starts again
+var _vent := {}
+var _period := 0
+var _on := 0
+var _phase := 0
+var _was_on := true
+# The obsidian mirror: where the miner is, in this prop's pixels (INF: away).
+var watch := Vector2.INF
+var mirror := {}
 
 
 static func back_kinds() -> PackedStringArray:
 	## Drawn behind the rock (light falls through gaps, lava lies under the shelf).
-	return PackedStringArray(["speck", "thread", "crust_glow", "lava", "gloom"])
+	return PackedStringArray(["speck", "thread", "crust_glow", "lava", "gloom", "mirror", "cooling_columns"])
 
 
 func setup(entry: Dictionary, look: Look, glow_texture: Texture2D) -> void:
@@ -55,6 +68,25 @@ func setup(entry: Dictionary, look: Look, glow_texture: Texture2D) -> void:
 			_lava(glow_texture)
 		"cooling":
 			_ash_fall()
+		"vent":
+			_vent = CinderProps.vent(self, entry, glow_texture)
+			_period = int(entry.get("period", 0))
+			_on = int(entry.get("on", 0))
+			_phase = int(entry.get("phase", 0))
+		"fumarole":
+			CinderProps.fumarole(self, entry, glow_texture)
+		"glass":
+			CinderProps.glass_slope(self, entry)
+		"mirror":
+			mirror = CinderProps.mirror(self, entry)
+		"ash_stair":
+			CinderProps.ash_curtain(self, width_m, 1.6, 211)
+		"ashfall_start":
+			CinderProps.ash_curtain(self, width_m, 2.5, 223)
+		"slag":
+			CinderProps.slag(self, width_m, glow_texture)
+		"cooling_columns":
+			CinderProps.columns(self, width_m)
 		_:
 			pass   # "vista" is a camera zone, read by the playground
 
@@ -69,6 +101,35 @@ func _process(delta: float) -> void:
 			var pulse := 0.85 + 0.15 * sin(_time * 1.3)
 			for g in _glows:
 				g.modulate.a = pulse
+		"vent":
+			_update_vent(delta)
+
+
+## A breathing vent follows the simulation's schedule exactly. Half a second
+## before it breathes out, the mouth brightens and a few embers rise: a warning.
+func _update_vent(delta: float) -> void:
+	var target := 1.0
+	var on := true
+	if _period > 0:
+		var at := (step + _phase) % _period
+		on = at < _on
+		if on:
+			target = 1.0
+		elif _period - at <= 60:
+			target = 0.45
+		else:
+			target = 0.1
+	breathed = on and not _was_on
+	_was_on = on
+	breath = move_toward(breath, target, delta * (6.0 if target > breath else 2.2))
+	if _vent.is_empty():
+		return
+	(_vent["column"] as Node2D).modulate.a = breath
+	(_vent["embers"] as CPUParticles2D).emitting = on
+	(_vent["ash"] as CPUParticles2D).emitting = on
+	(_vent["core"] as Line2D).modulate.a = 0.35 + 0.65 * breath
+	(_vent["glow"] as Sprite2D).modulate.a = 0.2 + 0.45 * breath
+	(_vent["light"] as PointLight2D).energy = 0.25 + 0.55 * breath
 
 
 ## A wide shallow pool on the floor, with slow rings where the stream lands.

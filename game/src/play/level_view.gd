@@ -112,6 +112,8 @@ func build(world: SimWorld, look: Look, box_list := PackedInt32Array(), ramp_lis
 			_rubble(_rects[i], i)
 		elif kind == "crumble_ash":
 			_crust(_rects[i], i)
+		elif kind == "obsidian":
+			_glass(_rects[i], i)
 		else:
 			_solid(_corners(_rects[i]))
 		_holder = null
@@ -246,6 +248,44 @@ func _ash_shelf(rect: Rect2, rng: RandomNumberGenerator) -> void:
 	_put(under)
 
 
+## Black glass: deep and smooth, with faint planes where it cooled, no grain.
+func _glass(rect: Rect2, index: int) -> void:
+	var body := Polygon2D.new()
+	body.polygon = _corners(rect)
+	body.vertex_colors = PackedColorArray([CinderProps.GLASS_TOP, CinderProps.GLASS_TOP, CinderProps.GLASS_DEEP, CinderProps.GLASS_DEEP])
+	_put(body)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 911 + index * 104729
+	var x := rect.position.x + rng.randf_range(6.0, 26.0)
+	while x < rect.end.x - 10.0:
+		var w := rng.randf_range(10.0, 26.0)
+		var lean := rng.randf_range(10.0, 26.0)
+		var plane := Polygon2D.new()
+		plane.polygon = PackedVector2Array([Vector2(x, rect.position.y + 4.0), Vector2(minf(x + w, rect.end.x), rect.position.y + 4.0),
+			Vector2(clampf(x + w - lean, rect.position.x, rect.end.x), rect.end.y), Vector2(clampf(x - lean, rect.position.x, rect.end.x), rect.end.y)])
+		plane.color = Color(CinderProps.GLASS_SHINE, rng.randf_range(0.03, 0.07))
+		_put(plane)
+		x += w + rng.randf_range(24.0, 60.0)
+	var under := Polygon2D.new()
+	under.polygon = PackedVector2Array([Vector2(rect.position.x, rect.end.y - 3.0), Vector2(rect.end.x, rect.end.y - 3.0), rect.end, Vector2(rect.position.x, rect.end.y)])
+	under.color = Color(0.0, 0.0, 0.0, 0.5)
+	_put(under)
+
+
+## The edge of black glass catches light as one crisp, cool line.
+func _glass_rim(x0: float, x1: float, y: float) -> void:
+	var strip := Polygon2D.new()
+	strip.polygon = PackedVector2Array([Vector2(x0, y), Vector2(x1, y), Vector2(x1, y + 7.0), Vector2(x0, y + 7.0)])
+	var shine := Color(CinderProps.GLASS_SHINE, 0.22)
+	strip.vertex_colors = PackedColorArray([shine, shine, Color(shine, 0.0), Color(shine, 0.0)])
+	_put(strip)
+	var line := Line2D.new()
+	line.points = PackedVector2Array([Vector2(x0 + 1.0, y + 1.2), Vector2(x1 - 1.0, y + 1.2)])
+	line.width = 2.4
+	line.default_color = Color(CinderProps.GLASS_SHINE, 0.9)
+	_put(line)
+
+
 func _edges(index: int) -> void:
 	var rect: Rect2 = _rects[index]
 	var eps := 0.5
@@ -263,8 +303,12 @@ func _edges(index: int) -> void:
 	for foot in _ramp_feet:
 		if absf(foot.z - rect.position.y) <= eps:
 			top.append(Vector2(minf(foot.x, foot.y), maxf(foot.x, foot.y)))
+	var glass := SimWorld.material_name(_world.box_mat[index]) == "obsidian"
 	for span in _open(rect.position.x, rect.end.x, top):
-		_rim(span.x, span.y, rect.position.y, minf(_look.rim_width, rect.size.y))
+		if glass:
+			_glass_rim(span.x, span.y, rect.position.y)
+		else:
+			_rim(span.x, span.y, rect.position.y, minf(_look.rim_width, rect.size.y))
 
 
 ## The parts of [from, to] not covered by any of `covers`.

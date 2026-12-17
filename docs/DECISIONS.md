@@ -292,3 +292,13 @@ Ruben: the miner should slide in from off screen down a stream that cannot be se
 ## D-050 Why the cable breaks: lot K-7 (17 Dec 2026, Ruben's direction)
 
 Ruben: the work site was "dead and boring" and the cable should break "for a real reason". The new cable drum is lot K-7. One strand is the wrong colour. The miner points it out; the boss says it is dye from a new batch and the papers are fine, because the company wants the ore today. At the ore, the first strike snaps that red strand (shown up close), the boss on the radio says to get the ore anyway, the second strike shakes the cable, the miner tries once more, and the rest of the strands part. The story stays the same: greed and a bad batch, never the miner's skill. The child at home is now "son" (unnamed), as Ruben asked; `LORE.md` is updated.
+
+## D-051 Biome 2, the Cinder Terraces: vents, black glass, one blend, measured layouts (17 Dec 2026)
+
+- **Warm air vents** are part of the simulation (`SimWorld.add_vent`, chunk `vents`). Inside the column, holding jump replaces gravity with an upward push up to a capped rising speed; a rising jump is never slowed. Without jump you get 30% of the push: a fall is softened, never stopped. Vents can breathe on a fixed schedule of simulation steps, so they are deterministic and replays pass. Lift 90 m/s² (the fumarole 110) so the air catches a fall within about two metres; first tried at 46 and 60, which let the miner sink to the floor of the pit.
+- **Black glass (obsidian) grips** (slip 1.2): the skill on a narrow ledge is to land on it, not to fight sliding. Glass slopes are the slide mechanic; the rock under them is ordinary rock and the glass is drawn along the slope.
+- **One height-driven look blend** (`LookBlend`): every rock, wall, light and backdrop takes its colours from the height, mixing two biome looks across the blend zone (140 to 160 m). Backdrops cross-fade, ash replaces embers.
+- **Layouts from measured jumps.** `tools/world/cinder.py` reads a table of where each kind of jump lands (running full, middle, tapped hop, standing; measured from the movement code) and puts every shelf, ledge and far side there. Pits deeper than 2 m get steps out. The route author gained a `land` command that fails the build when a landing is at the wrong height, so a jump that overshoots a shelf can no longer pass by luck.
+- **A name card** shows the first time you climb into a new biome in a session ("Cinder Terraces / where the fire forgot itself").
+- **Back props have their own layer** above every chunk's wall, so a tall prop (the mirror) is never cut where two chunks meet.
+- **Sounds:** a vent roar near warm air, a breath when a vent starts, a glassy tick when landing on black glass (all synthesized, D-043).

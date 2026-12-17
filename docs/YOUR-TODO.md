@@ -4,17 +4,17 @@ Only things that need you. Everything else I do myself. Newest needs first. When
 
 ## Right now
 
-### 1. Play build 0.3.2 and watch the video (20 minutes)
-1. Watch the video of the opening in the thread first, if you like. It is exactly what the game plays.
-2. Download the zip from the thread. Open it and double-click `MineClimb-0.3.2.exe`. If a blue box says **Windows protected your PC**, click **More info**, then **Run anyway**.
-3. On the title, click **Controls** and look it over. Click any key or button box, then press the key or controller button you want instead.
-4. With a controller: check that the menus work with the stick, **A** and **B**, and that no two buttons do the same thing.
-5. Tell me in your own words:
-   - **The work site and the cable:** does the red strand story make sense? Is it interesting now?
-   - **The chute:** does sliding in from off screen look right?
-   - **The falling pose:** better, or still goofy?
-   - **The Controls screen:** easy to understand?
-   - Anything that still looks broken. A screenshot helps a lot.
+### 1. Play build 0.4.0: the Cinder Terraces (30 to 45 minutes)
+1. Download the zip from the thread. Open it and double-click `MineClimb-0.4.0.exe`. If a blue box says **Windows protected your PC**, click **More info**, then **Run anyway**.
+2. Click **Continue** to carry on from your save (or **New climb** to see the opening again). Biome 2 starts at 150 m. If you would rather go straight there, hold **Right Shift** and fly up.
+3. Tell me in your own words:
+   - **Ash shelves:** do you understand that they fall if you stand on them? Fair or annoying?
+   - **Black glass ledges:** is it clear where to land and that you must stop on them?
+   - **Glass slopes:** does holding **S** (or down) to slide feel fast and good?
+   - **Warm air:** does holding **Space** in the hot air to rise feel good? Can you tell when a breathing vent is about to start?
+   - **The fumarole and the mirror wall:** impressive, or not yet?
+   - **Too hard, too easy, or about right?** Where did you fall most?
+   - Anything that looks broken. A screenshot helps a lot.
 
 ### 2. Read the story and tell me what to change (15 minutes)
 Open `docs/LORE.md` (attached in the thread). The first section lists five choices I made that I most want your opinion on. Say "approved", or tell me what to change in your own words.

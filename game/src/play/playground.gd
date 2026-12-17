@@ -72,6 +72,7 @@ var _origin := 0.0              # metres: world height drawn at screen y = 0
 var _chunks := {}               # chunk index -> {origin, wall, rocks, items}
 var _box_chunk := PackedInt32Array()
 var _walls: Node2D
+var _backs: Node2D              # props behind the rock, above every chunk's wall (a mirror can span two chunks)
 var _rock_layer: Node2D
 var _items: Node2D
 var _glow_texture: GradientTexture2D
@@ -102,6 +103,8 @@ var _was_swinging := false
 var _regrow := {}                # box -> alpha, fading back in
 var _end_card: Label
 var _biome_list: Array = []
+var _ghosts := {}               # mirror prop -> the miner's reflection in it
+var _glass_mat := SimWorld.material_index("obsidian")
 var _biome_seen := -1   # the highest biome whose name has been shown this session
 var _end_shown := false
 var _toast: PanelContainer
@@ -148,10 +151,11 @@ func _ready() -> void:
 	_glow_texture = _radial_texture(256)
 	_build_rock_material()
 	_walls = Node2D.new()
+	_backs = Node2D.new()
 	_rock_layer = Node2D.new()
 	_items = Node2D.new()
 	_fx = Node2D.new()
-	for layer: Node2D in [_walls, _rock_layer, _fx, _items]:
+	for layer: Node2D in [_walls, _backs, _rock_layer, _fx, _items]:
 		add_child(layer)
 	_build_effects()
 	_build_miner()
@@ -625,6 +629,8 @@ func _process(delta: float) -> void:
 			if sim.ev_landed:
 				_miner.on_landed(sim.ev_land_speed)
 				Sfx.play("land", clampf(sim.ev_land_speed / 14.0, 0.2, 1.0))
+				if sim.ground_box >= 0 and sim.world.box_mat[sim.ground_box] == _glass_mat:
+					Sfx.play("glass", clampf(sim.ev_land_speed / 10.0, 0.3, 0.9))
 				if sim.ev_land_speed > 5.0:
 					_puff()
 			if sim.ev_jumped:
@@ -732,6 +738,7 @@ func _draw_frame(delta: float) -> void:
 	_miner.aim_angle = TAU * float(aim) / float(Sim.AIM_UNITS)
 	var walked := Units.to_m(absf(_miner.position.x - before))
 	_miner.advance(delta, walked)
+	_update_reflections(delta, walked)
 	if sim.mode == PlayerSim.Mode.GROUND and not _flying and walked < 0.5:
 		_step_dist += walked
 		if _step_dist > 1.25:
@@ -884,7 +891,7 @@ func _shift_origin(by: float) -> void:
 
 func _place_chunk(c: int) -> void:
 	var offset := Vector2(0.0, Units.m(_origin - float(_chunks[c]["origin"])))
-	for key: String in ["wall", "rocks", "items"]:
+	for key: String in ["wall", "back", "rocks", "items"]:
 		(_chunks[c][key] as Node2D).position = offset
 	(_chunks[c]["rocks"] as LevelView).mask.position = offset
 
@@ -917,10 +924,10 @@ func _build_chunk(c: int) -> void:
 	for i in chunk["signs"]:
 		_build_sign(items, i, o)
 	var back := Node2D.new()
-	wall.add_child(back)
+	_backs.add_child(back)
 	for i in chunk.get("props", PackedInt32Array()):
 		_build_prop(back, items, i, o)
-	_chunks[c] = {"origin": o, "wall": wall, "rocks": rocks, "items": items}
+	_chunks[c] = {"origin": o, "wall": wall, "back": back, "rocks": rocks, "items": items}
 	_refresh_signs()
 
 
@@ -928,6 +935,7 @@ func _free_chunk(c: int) -> void:
 	var chunk := map.chunks[c]
 	for i in chunk.get("props", PackedInt32Array()):
 		_props.erase(i)
+		_ghosts.erase(i)
 	for i in chunk["veins"]:
 		_veins.erase(i)
 	for i in chunk["hooks"]:
@@ -939,7 +947,7 @@ func _free_chunk(c: int) -> void:
 			(_signs[i] as Node).queue_free()
 		_signs.erase(i)
 	(_chunks[c]["rocks"] as LevelView).mask.queue_free()
-	for key: String in ["wall", "rocks", "items"]:
+	for key: String in ["wall", "back", "rocks", "items"]:
 		(_chunks[c][key] as Node).queue_free()
 	_chunks.erase(c)
 
@@ -1119,6 +1127,29 @@ func _build_prop(back: Node, front: Node, i: int, origin: float) -> void:
 	_props[i] = view
 
 
+## The obsidian mirror shows a dim reflection of the miner (render only): a
+## second figure inside the mirror's glass, in the same pose, clipped to it.
+func _update_reflections(delta: float, walked: float) -> void:
+	for i: int in _props:
+		var view: PropView = _props[i]
+		if view.kind != "mirror" or view.mirror.is_empty():
+			continue
+		var plane: Node2D = view.mirror["plane"]
+		var ghost: MinerView = _ghosts.get(i)
+		if ghost == null:
+			ghost = MinerView.new()
+			(view.mirror["ghost_holder"] as Node2D).add_child(ghost)
+			_ghosts[i] = ghost
+		# Seen a little further off than the miner: up and to one side, a touch smaller.
+		ghost.position = plane.to_local(_miner.global_position) + Vector2(-38.0 * float(_miner.facing), -26.0)
+		ghost.scale = Vector2.ONE * 0.93
+		ghost.rotation = _miner.rotation
+		for field in ["facing", "mode", "speed_x", "speed_y", "slope", "aim_angle", "swing", "rope",
+				"has_helmet", "has_pick", "has_pack", "has_boots"]:
+			ghost.set(field, _miner.get(field))
+		ghost.advance(delta, walked)
+
+
 ## Props that respond to the miner: the bucket is picked up, the thread warms,
 ## the vista opens the camera out. Render and HUD only.
 func _update_props(delta: float) -> void:
@@ -1129,6 +1160,7 @@ func _update_props(delta: float) -> void:
 		show_toast(tr("HUD_PICKED_UP"))
 	var zoom := 1.0
 	var lean := 0.0
+	var vent_sound := 0.0
 	for i: int in _props:
 		var view: PropView = _props[i]
 		var entry := map.props[i]
@@ -1136,6 +1168,15 @@ func _update_props(delta: float) -> void:
 		if view.kind == "thread":
 			var near := clampf(1.0 - (absf(sim.x - at.x) - float(entry.get("len", 4.0)) * 0.5) / 4.0, 0.0, 1.0)
 			view.warmth = maxf(near, view.warmth - delta * 0.15)
+		elif view.kind == "vent":
+			view.step = sim.step_count
+			var top := at.y + float(entry.get("h", 4.0))
+			var away := maxf(absf(sim.x - at.x) - float(entry.get("w", 1.2)) * 0.5, 0.0) \
+					+ maxf(at.y - sim.y, 0.0) * 0.5 + maxf(sim.y - top, 0.0) * 0.5
+			var loud := clampf(1.0 - away / 14.0, 0.0, 1.0)
+			vent_sound = maxf(vent_sound, loud * view.breath)
+			if view.breathed and loud > 0.05:
+				Sfx.play("breath", 0.25 + 0.55 * loud)
 	for entry: Dictionary in map.props:
 		if str(entry["type"]) == "vista":
 			var at: Vector2 = entry["at"]
@@ -1143,6 +1184,8 @@ func _update_props(delta: float) -> void:
 			if sim.x > at.x - half and sim.x < at.x + half and absf(sim.y - at.y) < 20.0:
 				zoom = minf(zoom, float(entry.get("zoom", 0.75)))
 				lean = float(entry.get("lean", 0.0))
+	if game_mode:
+		Sfx.loop("vent", vent_sound * 0.6)
 	_vista_zoom = zoom
 	_rig.area_zoom = _vista_zoom
 	_rig.area_look = lean

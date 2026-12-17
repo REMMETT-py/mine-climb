@@ -2,7 +2,7 @@
 
 Phases come from the design bible, section 13. Each milestone has acceptance tests; "auto" means a test or validator proves it on every change, "Ruben" means only he can judge it. A milestone is done when every line is true and the changelog says so.
 
-**Current position (17 Dec 2026): Phase 3/4. Biome 1 is playable with the full opening (build 0.3.2: controls screen, water chute arrival, lot K-7 cable story). Next: Biome 2, its new mechanics and levels (Ruben: "START WORK ON STEP 2"). Online and accounts stay at the very end (D-040).**
+**Current position (17 Dec 2026): Phase 4. Biomes 1 and 2 are playable with the full opening (build 0.4.0: the Cinder Terraces, 52 obstacles, warm air vents, black glass, the blend between biomes). Next: Ruben's verdict on biome 2, then biome 3 (Basalt Colonnades). Online and accounts stay at the very end (D-040).**
 
 **Order change (Ruben, 16 Dec 2026, D-040):** Phase 2 (online and accounts) moves to the very end, after all content. Until then the game saves the last checkpoint on the player's computer. Build 0.3.0 is a quality rebuild of the opening and Biome 1 (look, motion, sound, interface); no new content is added until Ruben says that standard is right.
 
@@ -59,7 +59,7 @@ Full biomes with blending, checkpoints, recall, 50+ obstacles each, day and nigh
 
 **Acceptance:** auto: every obstacle registered, unique, with a passing replay; fall-cost simulations within budget; no-empty-screens scan; night-readability check; biome duration targets met from replays. Human: a stranger can play an hour and want more.
 
-**Status (16 Dec 2026):** Biome 1 layout built and proven: 50 obstacles, one replay through all of them, checkpoint, three set pieces (build 0.2.0). Still to do for biome 1: blending into biome 2, day and night and weather, music and sound, codex entries, a denser art pass. Biomes 2 and 3 are not started.
+**Status (16 Dec 2026):** Biome 1 layout built and proven: 50 obstacles, one replay through all of them, checkpoint, three set pieces (build 0.2.0). Still to do for biome 1: blending into biome 2, day and night and weather, music and sound, codex entries, a denser art pass. Biome 2 (Cinder Terraces) built in 0.4.0: 52 obstacles, one replay through both biomes with every landing checked, checkpoint at the Cinder Stone, set pieces the Ash Stair, Ember Breath and the Obsidian Mirror, and the height blend from biome 1. Biome 3 is not started.
 
 ## Phases 5 to 9: biome batches
 

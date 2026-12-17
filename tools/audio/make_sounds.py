@@ -246,6 +246,33 @@ def splash():
         + tone(70 - 30 * min(1.0, t * 2), t) * env(t, 0.003, 0.12) * 0.9)
 
 
+def vent():
+    """Warm air rising out of a crack: a breathy roar, a low rumble, embers ticking."""
+    nz = Noise(50, 0.12, 0.01); hiss = Noise(51, 0.6, 0.2); r = random.Random(50)
+    ticks = [r.uniform(0.1, 5.9) for _ in range(30)]
+    def f(t):
+        swell = 0.75 + 0.25 * math.sin(TAU * t / 3.0) * math.sin(TAU * t / 1.3 + 0.4)
+        s = nz() * 1.5 * swell + hiss() * 0.25 * swell + tone(41, t) * 0.25 * swell
+        for at in ticks:
+            d = t - at
+            if 0 <= d < 0.03:
+                s += tone(2600 + 900 * math.sin(at * 7), d) * env(d, 0.001, 0.006) * 0.25
+        return s
+    return loopable(make(6.5, f))
+
+
+def breath():
+    """A vent breathing out: a deep whoomph that opens into a roar."""
+    nz = Noise(52, 0.08, 0.006); hiss = Noise(53, 0.5, 0.1)
+    return make(1.6, lambda t: nz() * env(t, 0.12, 0.5) * 1.8 + hiss() * env(t - 0.1, 0.2, 0.45) * 0.35
+        + tone(38 + 20 * min(1.0, t * 3), t) * env(t, 0.05, 0.35) * 0.8)
+
+
+def glass():
+    """Boots on black glass: a short bright tick with a little ring."""
+    return make(0.35, lambda t: (tone(3150, t) * 0.5 + tone(4720, t) * 0.3 + tone(1890, t) * 0.4) * env(t, 0.001, 0.05))
+
+
 def title_drone():
     def f(t):
         s = 0.0
@@ -269,6 +296,7 @@ def main():
     save("loop_wind", wind(30, 0.08, 0.5), 0.5); save("loop_fall", wind(31, 0.25, 0.25, 5.0), 0.7)
     save("loop_cave", cave(), 0.4); save("loop_lava", lava(), 0.45)
     save("loop_engine", engine(), 0.4); save("loop_winch", winch(), 0.35); save("loop_title", title_drone(), 0.5)
+    save("loop_vent", vent(), 0.45); save("breath", breath(), 0.7); save("glass", glass(), 0.35)
     print("sounds written to", os.path.normpath(OUT))
 
 
