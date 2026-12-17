@@ -50,6 +50,8 @@ func _ready() -> void:
 			Engine.time_scale = float(arg.trim_prefix("--speed="))
 		if OS.is_debug_build() and arg.begins_with("--opening-insert="):
 			_preview_insert = int(arg.trim_prefix("--opening-insert="))
+		if OS.is_debug_build() and arg == "--opening-ore":
+			_preview_insert = 99
 	_camera = Camera2D.new()
 	add_child(_camera)
 	_camera.make_current()
@@ -64,6 +66,20 @@ func _ready() -> void:
 		_stages.append(stage)
 		_parts.append(build.call(stage))
 		_show_layers(stage, false)
+	if _preview_insert == 99:
+		# Development: hold on the miner at the ore, as at the first strike.
+		_enter(4)
+		_fade.color.a = 0.0
+		var pm: MinerView = _parts[4]["miner"]
+		pm.mode = PlayerSim.Mode.AIR
+		pm.position = Vector2(CABLE_X, ORE_Y + 120.0)
+		pm.aim_angle = 0.25
+		pm.swing = 0.9
+		var pc: Line2D = _parts[4]["cable"]
+		pc.points = PackedVector2Array([Vector2(CABLE_X, pm.position.y - 2600.0), pm.position + Vector2(0, -160)])
+		_camera.position = Vector2(150, ORE_Y + 120.0 - 190.0)
+		_camera.zoom = Vector2.ONE * 1.3
+		return
 	if _preview_insert >= 0:
 		# Development: hold on the cable close-up with N strands broken.
 		_enter(4)

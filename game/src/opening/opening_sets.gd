@@ -669,12 +669,15 @@ static func shaft(parent: Node2D, height: float, ore_y: float) -> Dictionary:
 	var specs: Array[Array] = []
 	var r := RandomNumberGenerator.new()
 	r.seed = 8
-	for i in 13:
-		var k := (i - 6) / 6.0
-		var ang := PI + k * 1.15 + r.randf_range(-0.12, 0.12)
-		var reach := r.randf_range(70.0, 150.0) * (1.0 - 0.35 * absf(k))
-		var root := Vector2(80.0 + r.randf_range(-10, 10), k * 115.0 + r.randf_range(-12, 12))
-		specs.append([root, ang, reach, r.randf_range(22.0, 36.0), absf(k) > 0.5 or i % 3 == 0])
+	# A cluster growing from one pocket in the wall: big gems in the middle,
+	# small ones fanning out to the sides, every other one set further back.
+	for i in 11:
+		var k := (i - 5) / 5.0
+		var ang := PI + k * 1.25 + r.randf_range(-0.1, 0.1)
+		var big := 1.0 - 0.55 * absf(k)
+		var reach := r.randf_range(72.0, 132.0) * big + 36.0
+		var root := Vector2(70.0 + r.randf_range(-6, 6), k * 54.0 + r.randf_range(-8, 8))
+		specs.append([root, ang, reach, (17.0 + 26.0 * big) * r.randf_range(0.85, 1.1), i % 2 == 1])
 	# Back crystals first (darker), then the front ones.
 	specs.sort_custom(func(a: Array, b2: Array) -> bool: return int(a[4]) > int(b2[4]))
 	paint(ore, func(c: Paint) -> void:
@@ -683,10 +686,13 @@ static func shaft(parent: Node2D, height: float, ore_y: float) -> Dictionary:
 		var sr := RandomNumberGenerator.new()
 		sr.seed = 19
 		# Star-shaped around its centre, so it is always a simple polygon.
-		for j in 20:
-			var a2 := TAU * j / 20.0
-			sock.append(Vector2(112, 0) + Vector2(cos(a2) * sr.randf_range(58, 72), sin(a2) * sr.randf_range(150, 180)))
-		c.draw_colored_polygon(sock, Color(0.1, 0.06, 0.07))
+		for j in 18:
+			var a2 := TAU * j / 18.0
+			sock.append(Vector2(78, 0) + Vector2(cos(a2) * sr.randf_range(38, 54), sin(a2) * sr.randf_range(84, 106)))
+		c.draw_colored_polygon(sock, Color(0.2, 0.11, 0.09))
+		var rim_pts := sock.duplicate()
+		rim_pts.append(sock[0])
+		c.draw_polyline(rim_pts, Color(0.5, 0.3, 0.22), 2.0)
 		var pulse := 0.88 + 0.12 * sin(c.t * 2.2)
 		for spec in specs:
 			var root: Vector2 = spec[0]
