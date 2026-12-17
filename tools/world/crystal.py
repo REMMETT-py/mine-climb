@@ -182,7 +182,7 @@ def build(world, t) -> list:
     t.sign(0.0, "B07_SIGN_LAMP")
     paved(2.5)
 
-    t.begin("B07-S01-O01", ["lamp_platform"], difficulty=40, fall_cost=3.0)
+    t.begin("B07-S01-O01", ["lamp_platform"], difficulty=40, fall_cost=5.5)
     # Wake the Glass: a pit, and over it three slabs of clouded crystal
     # rising to the far ledge. Point the lamp at a slab and it turns clear and
     # solid; jump on, light the next. With the lamp turned away they stay
@@ -213,6 +213,99 @@ def build(world, t) -> list:
     t.go("RJ", "land", [out, a, a + 5.0], pt(a + 3.0, out))
     t.run_to(t.x - 1.5)
     t.end(area=(a, out - 0.1, t.x, out + 3.0))
+
+    def catch(h, keys="RS"):
+        """In the air, the button held on ring h: until the pickaxe has it."""
+        t.go("", "steps", 2)
+        t.go(keys, "mode", "HOOK", ring_aim(h))
+        t.go("", "check", {"x": [h["at"][0] - 2.1, h["at"][0] + 2.1], "y": [h["at"][1] - 4.6, h["at"][1] - 0.4]})
+
+    def ring_from_floor(h, edge, aim=None):
+        """A running jump from `edge` onto ring h, and its first swing back."""
+        t.go("R", "x>=", edge - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(h))
+        t.go("S", "x<=", h["at"][0] - 0.5, aim or ring_aim(h))
+
+    t.begin("B07-S01-O02", ["lamp_platform", "hook_static", "release_launch"], difficulty=41, fall_cost=5.0)
+    # Light Your Landing: a red ring over a pit, and high past it a ledge of
+    # clouded crystal against the wall. Swinging, the hands are on the
+    # pickaxe but the lamp goes where you look: turn it on the ledge before
+    # you let go, and keep it there as you fly.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    A = W.hook(e + 1.9, f + 5.8, 0.4, 1.5)
+    ax = A["at"][0]
+    G = glass(round(ax + 2.4, 2), round(ax + 4.6, 2), f + 4.9)
+    xw = G[1]
+    out = f + 6.0
+    over(f, G[2])
+    paved(xw - t.x, f, roof=9.0)                       # a miss drops you to the floor you started on
+    paved(6.0, out)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    ring_from_floor(A, e)
+    with t.must_fail("the lamp left on the ring: the ledge stays a ghost, and you fall past it", limit=700):
+        t.go("S", "x>=", ax + 0.9, ring_aim(A))
+        t.go("R", "land", [G[2], G[0], G[1]], ring_aim(A))
+    t.go("S", "x>=", ax - 0.2, mid(G))
+    with t.choose("r1", spread(ax + 0.2, ax + 1.7, 31), need=3, what="when to let go toward the lit ledge", unit="m", limit=700) as r1:
+        t.go("S", "x>=", r1, mid(G))
+        t.go("R", "land", [G[2], G[0], G[1]], mid(G, -0.4))
+    t.go("R", "x>=", G[1] - 0.9, mid(G, -0.4))
+    t.go("RJ", "land", [out, xw, xw + 5.0], mid(G, -0.4))
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B07-S01-O03", ["lamp_platform", "moving_platform"], ["moving"], difficulty=42, fall_cost=4.5)
+    # The Glass Lift: a column rises out of a hollow to a bridge of clouded
+    # crystal and sinks again. Ride it up, light the bridge and walk off
+    # onto it before the column takes you down. Turned away, the bridge is a
+    # ghost and drops you into the hollow, where the column comes back for you.
+    paved(2.0)
+    f = t.f
+    a = t.x
+    wd = 2.4
+    rise = 3.2
+    b = a + wd
+    W.mover(a, f - 12.0 - rise - 2.0, b, f, rise, 840, phase=0, hold=240)
+    t.cols.append({"x0": a, "x1": b, "f": f, "ceil": None, "roof": 9.0, "fill": 12.0})
+    t.x = b
+    up = f + rise
+    G = [glass(b, b + 1.6, up), glass(b + 1.6, b + 3.2, up), glass(b + 3.2, b + 4.8, up)]
+    ex = G[2][1]
+    low = f - 1.2
+    over(low, up)
+    floor(ex, low)
+    paved(5.0, up)
+    t.go("R", "x>=", a - 1.7)
+    stop(20)
+    t.go("", "top>=", [a + 1.0, f + 0.3])
+    t.go("", "top<=", [a + 1.0, f + 0.0005])
+    with t.choose("n", list(range(1, 50)), need=4, what="how long to walk onto the column") as n:
+        t.go("R", "steps", n)
+        t.go("", "vx<=", 0.0)
+        t.go("", "check", {"x": [a + 0.3, b - 0.3], "grounded": True})
+    with t.must_fail("walking off the top with the lamp turned away: the bridge is a ghost"):
+        t.go("", "top>=", [a + 1.0, up - 0.0005], pt(a, up + 9.0))
+        t.go("R", "x>=", ex - 0.4, pt(a, up + 9.0))
+        t.go("", "steps", 30)
+        t.go("", "check", {"y": [up - 0.05, up + 0.05], "grounded": True})
+    t.go("", "top>=", [a + 1.0, up - 0.0005], mid(G[0]))
+    t.go("R", "x>=", ex + 1.0, pt(ex, up - 0.6))
+    t.run_to(t.x - 1.5)
+    t.end(area=(ex, up - 0.1, t.x, up + 3.0))
+    with t.must_work("from the hollow, the column comes back down to carry you up", limit=2600):
+        t.go("L", "x<=", ex - 0.6, pt(ex, up + 9.0))
+        t.go("", "landed")
+        t.go("", "check", {"y": [low - 0.05, low + 0.05]})
+        t.go("L", "x<=", b + 0.6)
+        stop(40)
+        t.go("", "top>=", [a + 1.0, f + 0.3])
+        t.go("", "top<=", [a + 1.0, f + 0.0005])
+        t.go("LJ", "land", [f, a - 0.3, b + 0.3])
 
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)

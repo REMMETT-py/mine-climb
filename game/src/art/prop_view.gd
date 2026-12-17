@@ -44,7 +44,7 @@ static func back_kinds() -> PackedStringArray:
 		"colonnade_start", "organ", "causeway", "hall", "first_ring", "gallery", "launch_hall", "moss",
 		"moss_start", "moss_bed", "warm_spring", "throat", "rope_camp", "hanging_garden", "moths", "root_cathedral", "spores",
 		"hanger", "drip_start", "metronome_hall", "spore_curtain", "cap_forest", "glade", "far_cap", "threads",
-		"hollow_stalk", "canopy_opening", "first_stalactites", "old_lamp", "specimen_book"])
+		"hollow_stalk", "canopy_opening", "first_stalactites", "old_lamp", "specimen_book", "geode_vault", "crystal_start"])
 
 
 func setup(entry: Dictionary, look: Look, glow_texture: Texture2D) -> void:
@@ -189,6 +189,10 @@ func setup(entry: Dictionary, look: Look, glow_texture: Texture2D) -> void:
 			DripProps.drip(self, entry)
 		"drip_start":
 			DripProps.drip_start(self, width_m)
+		"geode_vault":
+			CrystalProps.geode_vault(self, width_m)
+		"crystal_start":
+			CrystalProps.crystal_start(self, width_m)
 		"drip_pool":
 			DripProps.drip_pool(self, width_m)
 		"drip_curtain":

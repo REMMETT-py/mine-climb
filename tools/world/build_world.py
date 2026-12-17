@@ -473,7 +473,7 @@ class World:
 # chain or a rope: those mean "grab me". Drawn behind the miner in the back
 # wall's colours (game/src/art/support_view.gd).
 SUPPORT_STYLE = {"crumble_ash": "timber", "ash": "timber", "moss": "root", "column": "stone",
-                 "column_tilt": "stone", "obsidian": "glass", "lamp_crystal": "glass", "note_crystal": "glass"}
+                 "column_tilt": "stone", "obsidian": "glass", "lamp_crystal": "crystal", "note_crystal": "crystal"}
 
 
 def _noise(x, y, k) -> float:

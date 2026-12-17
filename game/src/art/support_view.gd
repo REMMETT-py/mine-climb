@@ -10,7 +10,8 @@ extends Node2D
 ##
 ## A support is {kind, style, holds: [x0, y0, x1, y1], parts: [...]} in metres
 ## (see docs/DATA-FORMATS.md). Styles: rock, glass, stone (shapes with the wall
-## grain), timber and iron (beams with bolts), root (thin tapering roots).
+## grain), crystal (a violet stem of crystal under crystal, Singing Crystals),
+## timber and iron (beams with bolts), root (thin tapering roots).
 
 const BOLT_PX := 4.0
 
@@ -22,6 +23,8 @@ static func _style_color(style: String, look: Look) -> Color:
 			return look.wall_edge.lerp(look.rock_top, 0.16)
 		"glass":
 			return look.wall_edge.lerp(Color(0.42, 0.4, 0.5), 0.3)
+		"crystal":
+			return look.wall_edge.lerp(Color(0.36, 0.28, 0.6), 0.35)
 		"stone":
 			return wall.lerp(look.wall_edge, 0.8).lerp(look.rock_top, 0.1)
 		"timber":
@@ -46,14 +49,14 @@ func build(supports: Array, look: Look, origin: float, blend: LookBlend = null) 
 		var style := str(s.get("style", "rock"))
 		var body := _style_color(style, at_look)
 		var edge := body.lerp(at_look.wall_edge.lightened(0.12), 0.5)
-		var grain := style in ["rock", "glass", "stone"]
+		var grain := style in ["rock", "glass", "stone", "crystal"]
 		for part: Dictionary in s.get("parts", []):
 			var shade := float(part.get("shade", 0.0))
 			var color := _shaded(body, shade)
 			if part.has("poly"):
 				_poly(_points(part["poly"], origin), color, edge if shade == 0.0 else Color(0, 0, 0, 0),
 					part.get("fade", []), origin, grain)
-				if style == "glass" and shade == 0.0:
+				if (style == "glass" or style == "crystal") and shade == 0.0:
 					_sheen(_points(part["poly"], origin), at_look)
 			elif part.has("line"):
 				_line(_points(part["line"], origin), Units.m(float(part.get("w", 0.1))), color, style,
