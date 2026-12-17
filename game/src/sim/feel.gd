@@ -35,9 +35,11 @@ extends Resource
 @export var max_walk_slope: float = 1.2       ## rise over run; steeper always slides
 @export var slide_gravity: float = 22.0
 @export var slide_friction: float = 2.5
-@export var slide_max_speed: float = 15.0
+@export var slide_max_speed: float = 12.0
 @export var flat_slide_decel: float = 5.0
 @export var flat_slide_min_speed: float = 2.0
+@export var slick_slip: float = 0.5            ## a slope whose material slips below this gives no footing
+@export var slick_uphill: float = 0.35         ## uphill speed on the slickest slope, as a share of running
 @export var ground_snap: float = 0.3
 
 @export_group("Warm air")

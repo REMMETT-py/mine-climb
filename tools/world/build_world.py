@@ -48,6 +48,7 @@ class World:
         self.commands = []
         self.obstacles = []
         self.spawn = (0.0, 0.0)
+        self.carves = []         # (x0, y0, x1, y1) hollowed out of the rock after everything is built
         self.side_gaps = []      # (y0, y1) heights where the left outer wall is left out (built by hand)
         self.finish = None
         self._open = None        # the obstacle currently being recorded
@@ -62,11 +63,38 @@ class World:
         if self._open is not None:
             self._open["boxes"].append(b)
 
-    def ramp(self, x0, y0, x1, y1):
-        rp = [r(x0), r(y0), r(x1), r(y1)]
+    def ramp(self, x0, y0, x1, y1, material=None):
+        """A slope; material (like "obsidian") changes how it holds the feet."""
+        rp = [r(x0), r(y0), r(x1), r(y1)] + ([material] if material else [])
         self.ramps.append(rp)
         if self._open is not None:
             self._open["boxes"].append(["ramp"] + rp)
+
+    def carve(self, x0, y0, x1, y1):
+        """Hollows a rectangle out of every box that overlaps it (a tunnel
+        through rock that was built as solid columns)."""
+        self.carves.append((r(x0), r(y0), r(x1), r(y1)))
+
+    def _carved(self):
+        boxes = list(self.boxes)
+        for cx0, cy0, cx1, cy1 in self.carves:
+            out = []
+            for b in boxes:
+                x0, y0, x1, y1, m = b
+                if x1 <= cx0 or x0 >= cx1 or y1 <= cy0 or y0 >= cy1:
+                    out.append(b)
+                    continue
+                if x0 < cx0:
+                    out.append([x0, y0, cx0, y1, m])
+                if x1 > cx1:
+                    out.append([cx1, y0, x1, y1, m])
+                mx0, mx1 = max(x0, cx0), min(x1, cx1)
+                if y0 < cy0:
+                    out.append([mx0, y0, mx1, cy0, m])
+                if y1 > cy1:
+                    out.append([mx0, cy1, mx1, y1, m])
+            boxes = out
+        return boxes
 
     def vein(self, x, y, radius=0.38, hits=2, value=1):
         self.veins.append({"at": [r(x), r(y)], "r": radius, "hits": hits, "value": value})
@@ -122,7 +150,8 @@ class World:
             [("box", round(b[0] - ox, 2), round(b[1] - oy, 2), round(b[2] - ox, 2), round(b[3] - oy, 2), b[4]) for b in geo]
             + [("vein", round(b[1] - ox, 2), round(b[2] - oy, 2), b[3]) for b in o["boxes"] if b[0] == "vein"]
             + [("vent", round(b[1] - ox, 2), round(b[2] - oy, 2), b[3], b[4], b[5]) for b in o["boxes"] if b[0] == "vent"]
-            + [("ramp",) + tuple(round(v - (ox if i % 2 == 0 else oy), 2) for i, v in enumerate(b[1:])) for b in o["boxes"] if b[0] == "ramp"])
+            + [("ramp",) + tuple(round(v - (ox if i % 2 == 0 else oy), 2) for i, v in enumerate(b[1:5])) + tuple(b[5:])
+               for b in o["boxes"] if b[0] == "ramp"])
         layout = hashlib.sha256(json.dumps(rel).encode()).hexdigest()[:16]
         seg = o["id"][:7]
         self.obstacles.append({
@@ -146,7 +175,7 @@ class World:
 
         for c in range(n):
             chunk(c * CHUNK)
-        for b in self.boxes:
+        for b in self._carved():
             # Tall rock is cut at chunk lines so each chunk draws its own part;
             # small boxes (rubble, crusts, ledges) stay whole and go by their middle.
             if b[3] - b[1] > 4.0 and int(b[1] // CHUNK) != int((b[3] - 1e-6) // CHUNK):

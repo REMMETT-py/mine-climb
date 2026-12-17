@@ -42,6 +42,7 @@ var boxes := PackedFloat64Array()
 var ramps := PackedFloat64Array()
 ## Per ramp: slope (rise over run), tangent x, tangent y (unit, pointing +x).
 var ramp_info := PackedFloat64Array()
+var ramp_mat := PackedInt32Array()     # per ramp: material index (glass slopes are slippery)
 var veins := PackedFloat64Array()
 var hooks := PackedFloat64Array()
 var vents := PackedFloat64Array()
@@ -92,6 +93,11 @@ func mat(i: int, field: int) -> float:
 	return materials()[box_mat[i] * MAT_STRIDE + field]
 
 
+## A material value of ramp r (see mat()).
+func ramp_value(r: int, field: int) -> float:
+	return materials()[ramp_mat[r] * MAT_STRIDE + field]
+
+
 func add_box(x0: float, y0: float, x1: float, y1: float, material: int = 0) -> void:
 	assert(x1 > x0 and y1 > y0, "box needs positive size")
 	_indexed = false
@@ -100,9 +106,10 @@ func add_box(x0: float, y0: float, x1: float, y1: float, material: int = 0) -> v
 	off.append(0)
 
 
-func add_ramp(x0: float, y0: float, x1: float, y1: float) -> void:
+func add_ramp(x0: float, y0: float, x1: float, y1: float, material: int = 0) -> void:
 	assert(x1 > x0, "ramp runs left to right")
 	ramps.append_array(PackedFloat64Array([x0, y0, x1, y1]))
+	ramp_mat.append(material)
 	var slope := (y1 - y0) / (x1 - x0)
 	var length := sqrt(1.0 + slope * slope)   # load time only, never inside a step
 	ramp_info.append_array(PackedFloat64Array([slope, 1.0 / length, slope / length]))
@@ -280,7 +287,7 @@ static func from_dict(data: Dictionary) -> SimWorld:
 		var material := material_index(str(b[4])) if b.size() > 4 else 0
 		world.add_box(float(b[0]), float(b[1]), float(b[2]), float(b[3]), material)
 	for r in data.get("ramps", []):
-		world.add_ramp(float(r[0]), float(r[1]), float(r[2]), float(r[3]))
+		world.add_ramp(float(r[0]), float(r[1]), float(r[2]), float(r[3]), material_index(str(r[4])) if r.size() > 4 else 0)
 	for h: Dictionary in data.get("hooks", []):
 		world.add_hook(float(h["at"][0]), float(h["at"][1]), float(h.get("r", 0.4)), float(h.get("chain", 1.5)))
 	for v: Dictionary in data.get("veins", []):

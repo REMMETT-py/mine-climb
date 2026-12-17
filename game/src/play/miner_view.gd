@@ -197,7 +197,7 @@ func _draw() -> void:
 		hand_back = _within(back_shoulder, hand_back, UPPER_ARM + FOREARM - 1.0)
 
 	# Back to front: far arm, far leg, bucket, torso, near leg, head, pickaxe, near arm.
-	_bone_pair(back_shoulder, hand_back, UPPER_ARM, FOREARM, -side if has_pick else -f, 8.0, jacket.darkened(0.28))
+	_bone_pair(back_shoulder, hand_back, UPPER_ARM, FOREARM, _elbow(back_shoulder, hand_back, f) if has_pick else -f, 8.0, jacket.darkened(0.28))
 	_bone_pair(hip + Vector2(-5.0 * f, 0), foot_a + Vector2(0, -5), THIGH, SHIN, -f, 11.0, COL_TROUSERS.darkened(0.25))
 	_boot(foot_a, f)
 	if has_pack:
@@ -261,7 +261,7 @@ func _draw() -> void:
 		draw_polyline(steel, COL_STEEL, 5.0)
 		draw_circle(hand_back, 5.5, COL_LINE)
 		draw_circle(hand_back, 4.3, COL_SKIN)
-	_bone_pair(front_shoulder, hand_front, UPPER_ARM, FOREARM, -side if has_pick else f, 9.0, jacket)
+	_bone_pair(front_shoulder, hand_front, UPPER_ARM, FOREARM, _elbow(front_shoulder, hand_front, f) if has_pick else f, 9.0, jacket)
 	draw_circle(hand_front, 6.0, COL_LINE)
 	draw_circle(hand_front, 4.8, COL_SKIN)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -271,6 +271,16 @@ func _draw() -> void:
 static func _within(from: Vector2, to: Vector2, reach: float) -> Vector2:
 	var d := to - from
 	return to if d.length() <= reach else from + d.normalized() * reach
+
+
+## Which way an elbow bends while the hands hold the pickaxe: always down and
+## out, the way a real arm folds, never up over the line from shoulder to hand.
+## Only a hand well behind the body flips it (and keeps it pointing down).
+static func _elbow(shoulder_at: Vector2, hand: Vector2, f: float) -> float:
+	var d := hand - shoulder_at
+	if d.length() < 0.001:
+		return f
+	return f if d.normalized().x * f > -0.35 else -f
 
 
 ## A limb of two bones of fixed length from `from` to `to`; `bend` (+1 or -1)

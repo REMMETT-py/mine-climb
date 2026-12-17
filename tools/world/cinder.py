@@ -19,7 +19,8 @@ import math
 from hearth import Tunnel, FILL  # noqa: F401  (Tunnel: the shared column builder)
 
 ASH = "crumble_ash"      # packed ash: holds a beat after you land, falls, comes back
-GLASS = "obsidian"       # black glass: smooth to look at, grips at the edge
+GLASS_REST = 1.8         # metres a miner slides on flat glass after landing at running speed (slip 0.3)
+GLASS = "obsidian"       # black glass: slippery underfoot (slip 0.3), slow to walk up when sloped
 
 # Where a jump comes down, in metres from where it left the ground, for a change
 # of height dh in metres. Measured from the movement code (jump 2.3 m high,
@@ -64,9 +65,9 @@ def build(world, t) -> list:
         """A shelf of packed ash with its top at y."""
         t.box(x0, y - depth, x1, y, ASH)
 
-    def ledge(x0, x1, y, depth=0.7):
-        """A narrow ledge of black glass with its top at y."""
-        t.box(x0, y - depth, x1, y, GLASS)
+    def ledge(x0, x1, y, depth=0.7, mat=GLASS):
+        """A narrow ledge, of black glass unless told otherwise, with its top at y."""
+        t.box(x0, y - depth, x1, y, mat)
 
     def vent(x, y, w, h, **kw):
         return W.vent(x, y, w=w, h=h, lift=kw.pop("lift", VENT_LIFT), **kw)
@@ -138,6 +139,8 @@ def build(world, t) -> list:
             top += dh
             land = tk + reach(kind, dh)
             a = land - {"glass": 0.35, "ash": 0.45, "rock": 1.0}[what]
+            if what == "glass":
+                width = max(width, 0.35 + GLASS_REST + 0.65)   # room to slide to a stop
             if what == "rock" and pads:
                 a = max(a, pads[-1][1] + 0.6)
             if pads and a < pads[-1][1] + 0.6:
@@ -145,7 +148,7 @@ def build(world, t) -> list:
             if land > a + width - 0.5:
                 raise ValueError(f"pad at x {a:.2f} too short for the landing at {land:.2f}")
             pads.append((a, a + width, top, what, kind))
-            tk = land + 0.45 if what == "glass" else land + 0.06
+            tk = land + GLASS_REST if what == "glass" else land + 0.06
             prev = what
         far = pads[-1]
         ground(far[0], floor, ceil=ceil)
@@ -157,7 +160,7 @@ def build(world, t) -> list:
             if i == 0:
                 leap(x0 - 0.3, y, kind)
             elif prev == "glass":
-                stop(30)
+                stop(80)
                 jump("stand", y)
             else:
                 again(y, kind)
@@ -174,7 +177,7 @@ def build(world, t) -> list:
         x0, f0 = t.x, t.f
         t.col(length, f0 - drop)          # rock under the slope: the glass is the slope itself (drawn by the "glass" prop)
         t.cols[-1]["top"] = f0
-        W.ramp(x0, f0, x0 + length, f0 - drop)
+        W.ramp(x0, f0, x0 + length, f0 - drop, GLASS)
         W.prop("glass", x0, f0, to=[round(x0 + length, 4), round(f0 - drop, 4)])
 
     # Ash begins to dust the ledges: the first terrace, wide and calm.
@@ -270,11 +273,11 @@ def build(world, t) -> list:
     # A ledge below the edge: drop onto it without sliding off, then jump high.
     x0, f = t.x, t.f
     t.col(4.2, f - 1.4, "ash")
-    ledge(x0 + 0.8, x0 + 2.2, f - 0.8, depth=0.5)
+    ledge(x0 + 0.8, x0 + 3.6, f - 0.8, depth=0.5)
     t.col(3.4, f + 0.6)
     t.go("R", "x>=", x0 + 0.35)
     t.go("", "land", f - 0.8)
-    stop(30)
+    stop(80)
     jump("stand", f + 0.6)
     t.run_to(t.x - 1.5)
     t.end()
@@ -363,7 +366,7 @@ def build(world, t) -> list:
         t.col(0.8, f, GLASS)
         a = e + 0.8 + gap
         ground(a + width + 2.6, f - cost)
-        ledge(a, a + width, f + rise)
+        ledge(a, a + width, f + rise, mat="basalt")   # glass to slide on, rock to stick to
         t.col(3.0, f + rise + 0.6)
         t.go("RD", "x>=", e + 0.5)
         t.go("RDJ", "x>=", e + release)
@@ -506,14 +509,14 @@ def build(world, t) -> list:
     x0, f = t.x, t.f
     t.col(7.6, f - 2.0, "ash")
     v = vent(x0 + 3.2, f - 2.0, 1.8, 5.4, period=420, on=300, phase=0)
-    ledge(x0 + 4.8, x0 + 6.0, f + 1.0)
+    ledge(x0 + 4.8, x0 + 7.0, f + 1.0)
     t.col(3.0, f + 1.6)
     breath(v, x0 - 1.6)
     t.go("R", "x>=", x0 - 0.3)
     ride(x0 + 2.5, f + 2.2)
     t.go("RJ", "x>=", x0 + 4.6)
     t.go("J", "land", f + 1.0)
-    stop(30)
+    stop(80)
     jump("stand", f + 1.6)
     t.run_to(t.x - 1.0)
     t.end()
@@ -544,14 +547,14 @@ def build(world, t) -> list:
     ground(x0 + 13.0, f - 3.5, roof=13.0)
     big = vent(x0 + 5.0, f - 3.5, 5.0, 12.5, lift=110.0, cap=7.5, period=600, on=300, phase=0)
     W.prop("fumarole", x0 + 5.0, f - 3.5, w=5.0)
-    ledge(x0 + 9.2, x0 + 10.6, f + 4.0)
+    ledge(x0 + 9.2, x0 + 12.4, f + 4.0)
     t.col(3.0, f + 4.0)
     breath(big, x0 - 1.6)
     t.go("R", "x>=", x0 - 0.3)
     ride(x0 + 3.0, f + 7.6, brake=False)
     t.go("RJ", "x>=", x0 + 9.0)
     t.go("J", "land", f + 4.0)
-    stop(30)
+    stop(80)
     jump("stand", f + 4.0)
     t.run_to(t.x - 1.0)
     t.end(extra_hi=4.0)
@@ -588,6 +591,19 @@ def build(world, t) -> list:
     t.reach(PLAN["B02-S12"], steps=True)
     t.col(3.0)
 
+    def tunnel_back(x_low, y_low, x_high, y_high, height=2.0, pieces=5):
+        """A walkable tunnel through solid rock from (x_low, y_low) on the right
+        up to (x_high, y_high) on the left: ramp pieces under a stepped roof."""
+        step = (x_low - x_high) / pieces
+        rise = (y_high - y_low) / pieces
+        for k in range(pieces):
+            xa = x_high + k * step              # left end of the piece (higher)
+            xb = xa + step
+            ya = y_high - k * rise
+            yb = ya - rise
+            W.carve(xa, yb, xb, ya + height)
+            W.ramp(xa, ya, xb, yb)
+
     def lift_to_shelf(oid, depth, shelf_up, shelf_w, after_up, diff, cost, mech=("crumble_ledge", "ember_updraft", "ledge_hop")):
         """Down into a dip, up on warm air beside an ash shelf, step onto it and
         jump off before it lets go."""
@@ -610,11 +626,12 @@ def build(world, t) -> list:
         leap(sx + shelf_w - 0.3, top + after_up)
         t.run_to(t.x - 1.0)
         t.end()
+        return {"x0": x0, "floor": f - depth, "wall": rock}
 
     lift_to_shelf("B02-S12-O01", 1.6, 2.4, 1.6, 1.4, 15, 4.0)
     lift_to_shelf("B02-S12-O02", 1.4, 2.6, 1.4, 1.2, 16, 4.0)
     lift_to_shelf("B02-S12-O03", 1.2, 2.8, 1.2, 1.6, 16, 4.0)
-    lift_to_shelf("B02-S12-O04", 1.8, 2.2, 1.8, 1.8, 16, 4.0, ("crumble_ledge", "ember_updraft", "ledge_hop", "run_gap"))
+    last_lift = lift_to_shelf("B02-S12-O04", 1.8, 2.2, 1.8, 1.8, 16, 4.0, ("crumble_ledge", "ember_updraft", "ledge_hop", "run_gap"))
 
     # ---------------------------------------------------------- S13 The Obsidian Mirror (SP-0203)
     t.reach(PLAN["B02-S13"] + 6.0, steps=True)
@@ -648,7 +665,11 @@ def build(world, t) -> list:
     t.go("RDJ", "land", f - 0.4)
     t.run_to(t.x - 1.0)
     t.end()
-    W.prop("mirror", m0 - 2.0, mf - 10.0, w=t.x - m0 + 4.0, h=23.0)
+    # Miss the leap and you land in the ditch. A low tunnel leads from its
+    # left wall, gently up under the glass, back to the warm air vent before
+    # the mirror (Ruben, 0.4.0): no dead end, no recall needed.
+    tunnel_back(e + 0.8, f - 3.5, last_lift["wall"], last_lift["floor"])
+    W.prop("mirror", m0 - 2.0, mf - 6.0, w=t.x - m0 + 4.0, h=19.0)   # stops above the ditch and its tunnel
 
     t.begin("B02-S13-O04", ["edge_landing", "run_gap"], difficulty=14, fall_cost=3.0)
     # Climbing back up beside the mirror on two glass ledges.
@@ -668,8 +689,7 @@ def build(world, t) -> list:
     t.go("RD", "x>=", e + 0.3)
     t.go("RDJ", "x>=", e + 3.0)
     t.go("J", "land", f + 0.4)
-    stop(40)
-    jump("stand", f + 1.2)
+    again(f + 1.2)                       # glass: no stopping here, jump again the moment you land
     t.run_to(t.x - 1.0)
     t.end()
 
@@ -699,13 +719,13 @@ def build(world, t) -> list:
     top = f + 2.4
     sx = x0 + 2.1
     la = sx + 1.4 - 0.3 + 3.0
-    land_r = la + 1.0 + 0.45 + reach("stand", 0.8)
+    land_r = la + 1.0 + GLASS_REST + reach("stand", 0.8)
     ra = land_r - 1.0
     t.col(1.8, f - 2.6, "ash")
     vent(x0 + 0.9, f - 2.6, 1.6, 7.6)
     t.col(ra - t.x, f - 2.6, "ash")
     shelf(sx, sx + 1.4, top)
-    ledge(la, la + 1.6, top + 0.6)
+    ledge(la, la + 1.0 + GLASS_REST + 0.6, top + 0.6)
     t.col(3.0, top + 1.4)
     check(round(top + 0.6 - (f - 2.6), 2), 5.0)
     t.go("R", "x>=", x0 + 0.3)
@@ -716,7 +736,7 @@ def build(world, t) -> list:
     t.go("RJ", "x>=", sx + 0.1)
     t.go("J", "land", top)
     leap(sx + 1.4 - 0.3, top + 0.6)
-    stop(30)
+    stop(80)
     jump("stand", top + 1.4)
     t.run_to(t.x - 1.0)
     t.end()
@@ -729,17 +749,17 @@ def build(world, t) -> list:
     t.col(0.6, f, GLASS)
     tread = e + 5.85                     # where the slide's leap comes down
     la = tread + 0.06 + reach("full", 1.0) - 0.35
-    ra = la + 0.35 + 0.45 + reach("stand", 1.4) - 1.0
+    ra = la + 0.35 + GLASS_REST + reach("stand", 1.4) - 1.0
     ground(ra, f - 4.0)
     shelf(tread - 0.6, tread + 1.0, f - 0.6)
-    ledge(la, la + 1.1, f + 0.4)
+    ledge(la, la + 0.35 + GLASS_REST + 0.6, f + 0.4)
     t.col(3.2, f + 1.8)
     check(4.4)
     t.go("RD", "x>=", e + 0.3)
     t.go("RDJ", "x>=", e + 2.5)
     t.go("J", "land", f - 0.6)
     again(f + 0.4)
-    stop(30)
+    stop(80)
     jump("stand", f + 1.8)
     t.run_to(t.x - 1.0)
     t.end()
@@ -750,12 +770,12 @@ def build(world, t) -> list:
     top = f + 2.2
     sx = x0 + 4.4
     la = sx + 1.6 - 0.3 + 3.0
-    land_r = la + 1.0 + 0.45 + reach("stand", 0.8)
+    land_r = la + 1.0 + GLASS_REST + reach("stand", 0.8)
     ra = land_r - 1.0
     ground(ra, f - 3.0)
     v = vent(x0 + 2.4, f - 3.0, 1.8, 8.0, period=480, on=320, phase=120)
     shelf(sx, sx + 1.6, top)
-    ledge(la, la + 1.6, top + 0.8)
+    ledge(la, la + 1.0 + GLASS_REST + 0.6, top + 0.8)
     t.col(4.0, top + 1.6)
     check(round(top + 0.8 - (f - 3.0), 2), 6.0)
     breath(v, x0 - 1.6)
@@ -763,7 +783,7 @@ def build(world, t) -> list:
     ride(x0 + 1.7, top + 1.0)
     t.go("RJ", "land", top)
     leap(sx + 1.6 - 0.3, top + 0.8)
-    stop(30)
+    stop(80)
     jump("stand", top + 1.6)
     t.run_to(t.x - 1.0)
     t.end()

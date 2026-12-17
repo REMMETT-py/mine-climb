@@ -88,25 +88,25 @@ Every built obstacle set-up, rendered from `tools/obstacles.json`. `tools/check_
 | B02-S02-O02 | B02-S02 | crumble_ledge, run_gap | crumble | 10 | 2 | `c74fb1694dddf47f` | `game/data/replays/world_route.json` |
 | B02-S02-O03 | B02-S02 | crumble_ledge, run_gap | crumble | 10 | 2.6 | `2e26cecf14ad88c2` | `game/data/replays/world_route.json` |
 | B02-S02-O04 | B02-S02 | crumble_ledge, run_gap, short_hop | crumble | 11 | 2.2 | `9e33d0fb9b768c9c` | `game/data/replays/world_route.json` |
-| B02-S03-O01 | B02-S03 | edge_landing | none | 6 | 1.2 | `48a2cebfcad95452` | `game/data/replays/world_route.json` |
-| B02-S03-O02 | B02-S03 | edge_landing | none | 7 | 1.5 | `39692a1823485757` | `game/data/replays/world_route.json` |
-| B02-S03-O03 | B02-S03 | edge_landing, ledge_hop | none | 7 | 1.4 | `b863c790d6aab62e` | `game/data/replays/world_route.json` |
-| B02-S04-O01 | B02-S04 | crumble_ledge | none | 11 | 3 | `d1ec5d8c16be4662` | `game/data/replays/world_route.json` |
+| B02-S03-O01 | B02-S03 | edge_landing | none | 6 | 1.2 | `339dcabf8ad08630` | `game/data/replays/world_route.json` |
+| B02-S03-O02 | B02-S03 | edge_landing | none | 7 | 1.5 | `1731205780eedc17` | `game/data/replays/world_route.json` |
+| B02-S03-O03 | B02-S03 | edge_landing, ledge_hop | none | 7 | 1.4 | `9ae1ff638aa9070e` | `game/data/replays/world_route.json` |
+| B02-S04-O01 | B02-S04 | crumble_ledge | none | 11 | 3 | `a6ecff5fb84f3917` | `game/data/replays/world_route.json` |
 | B02-S04-O02 | B02-S04 | crumble_ledge | none | 12 | 3.2 | `20e325e3d634c613` | `game/data/replays/world_route.json` |
-| B02-S04-O03 | B02-S04 | crumble_ledge, run_momentum | none | 12 | 3.2 | `be2a99c7f145bccb` | `game/data/replays/world_route.json` |
+| B02-S04-O03 | B02-S04 | crumble_ledge, run_momentum | none | 12 | 3.2 | `cbe1421a67ed21c6` | `game/data/replays/world_route.json` |
 | B02-S04-O04 | B02-S04 | crumble_ledge | none | 13 | 3.4 | `6fad9655606afb41` | `game/data/replays/world_route.json` |
 | B02-S04-O05 | B02-S04 | crumble_ledge, run_momentum | none | 14 | 3.5 | `49359ddcf274f99f` | `game/data/replays/world_route.json` |
-| B02-S05-O01 | B02-S05 | slope_slide | none | 6 | 0 | `bc6836ba4b98dc7b` | `game/data/replays/world_route.json` |
-| B02-S05-O02 | B02-S05 | slope_slide, run_gap | none | 7 | 1.5 | `91dbd1b77c02aeaa` | `game/data/replays/world_route.json` |
-| B02-S05-O03 | B02-S05 | slope_slide, run_momentum | none | 8 | 1 | `8d970456bd857820` | `game/data/replays/world_route.json` |
-| B02-S06-O01 | B02-S06 | slope_slide, edge_landing | wide | 10 | 2.5 | `802707fc9316da67` | `game/data/replays/world_route.json` |
-| B02-S06-O02 | B02-S06 | slope_slide, edge_landing | wide | 11 | 2.8 | `e0ce6272fd471338` | `game/data/replays/world_route.json` |
-| B02-S06-O03 | B02-S06 | slope_slide, edge_landing | wide | 11 | 2.6 | `6343bcf06e176ee2` | `game/data/replays/world_route.json` |
-| B02-S06-O04 | B02-S06 | slope_slide, edge_landing, run_gap | wide | 12 | 3 | `a892011a712e4f1b` | `game/data/replays/world_route.json` |
+| B02-S05-O01 | B02-S05 | slope_slide | none | 6 | 0 | `3394a2c8ff61a1c2` | `game/data/replays/world_route.json` |
+| B02-S05-O02 | B02-S05 | slope_slide, run_gap | none | 7 | 1.5 | `d76464044f922f39` | `game/data/replays/world_route.json` |
+| B02-S05-O03 | B02-S05 | slope_slide, run_momentum | none | 8 | 1 | `9d086ef862e25855` | `game/data/replays/world_route.json` |
+| B02-S06-O01 | B02-S06 | slope_slide, edge_landing | wide | 10 | 2.5 | `467b8ef5be55dc2c` | `game/data/replays/world_route.json` |
+| B02-S06-O02 | B02-S06 | slope_slide, edge_landing | wide | 11 | 2.8 | `2300b0da664687ff` | `game/data/replays/world_route.json` |
+| B02-S06-O03 | B02-S06 | slope_slide, edge_landing | wide | 11 | 2.6 | `339c0acaeddf4590` | `game/data/replays/world_route.json` |
+| B02-S06-O04 | B02-S06 | slope_slide, edge_landing, run_gap | wide | 12 | 3 | `7520282650d15685` | `game/data/replays/world_route.json` |
 | B02-S07-O01 | B02-S07 | crumble_ledge, run_gap | chain, high | 17 | 4.2 | `50fdb300fb4966c5` | `game/data/replays/world_route.json` |
-| B02-S07-O02 | B02-S07 | edge_landing, run_gap | chain, narrow | 18 | 5.2 | `ea10ef347ebe38ee` | `game/data/replays/world_route.json` |
+| B02-S07-O02 | B02-S07 | edge_landing, run_gap | chain, narrow | 18 | 5.2 | `8633ec385681fd1d` | `game/data/replays/world_route.json` |
 | B02-S07-O03 | B02-S07 | short_hop, crumble_ledge | chain, high | 18 | 4.2 | `3b8c9ba1e02c940d` | `game/data/replays/world_route.json` |
-| B02-S07-O04 | B02-S07 | run_gap, edge_landing, crumble_ledge | chain, narrow | 19 | 5.6 | `3087dfa1dc503a09` | `game/data/replays/world_route.json` |
+| B02-S07-O04 | B02-S07 | run_gap, edge_landing, crumble_ledge | chain, narrow | 19 | 5.6 | `c3212b4bc89afe51` | `game/data/replays/world_route.json` |
 | B02-S07-O05 | B02-S07 | run_gap, crumble_ledge, short_hop | chain, high, narrow | 19 | 6 | `f2dda9d169be7021` | `game/data/replays/world_route.json` |
 | B02-S09-O01 | B02-S09 | ember_updraft | none | 7 | 0 | `a9195351464ee577` | `game/data/replays/world_route.json` |
 | B02-S09-O02 | B02-S09 | ember_updraft, run_gap | none | 8 | 1.5 | `440fabb0732a699f` | `game/data/replays/world_route.json` |
@@ -115,21 +115,21 @@ Every built obstacle set-up, rendered from `tools/obstacles.json`. `tools/check_
 | B02-S10-O02 | B02-S10 | ember_updraft, run_gap | mirror | 12 | 2.4 | `b6f47834aafa9883` | `game/data/replays/world_route.json` |
 | B02-S10-O03 | B02-S10 | ember_updraft, run_gap | mirror | 12 | 2.6 | `fef2f44847c6ede6` | `game/data/replays/world_route.json` |
 | B02-S10-O04 | B02-S10 | ember_updraft, run_gap | mirror | 13 | 3 | `1a0dece08d3e0c5f` | `game/data/replays/world_route.json` |
-| B02-S11-O01 | B02-S11 | ember_updraft, edge_landing | none | 13 | 2 | `9f95685d81152ca3` | `game/data/replays/world_route.json` |
+| B02-S11-O01 | B02-S11 | ember_updraft, edge_landing | none | 13 | 2 | `e3ee403078bd94c3` | `game/data/replays/world_route.json` |
 | B02-S11-O02 | B02-S11 | ember_updraft | none | 14 | 2.5 | `80de8cf79ba29a4c` | `game/data/replays/world_route.json` |
-| B02-S11-O03 | B02-S11 | ember_updraft, edge_landing | none | 15 | 3.5 | `41cce44235247a1b` | `game/data/replays/world_route.json` |
+| B02-S11-O03 | B02-S11 | ember_updraft, edge_landing | none | 15 | 3.5 | `63fc3662cb735e98` | `game/data/replays/world_route.json` |
 | B02-S11-O04 | B02-S11 | ember_updraft, run_gap | none | 15 | 3 | `54b3b42acdfdc7b7` | `game/data/replays/world_route.json` |
-| B02-S11-O05 | B02-S11 | edge_landing, ember_updraft | none | 15 | 2.4 | `ac3f7e03645207a7` | `game/data/replays/world_route.json` |
+| B02-S11-O05 | B02-S11 | edge_landing, ember_updraft | none | 15 | 2.4 | `0ca19e2332055a9a` | `game/data/replays/world_route.json` |
 | B02-S12-O01 | B02-S12 | crumble_ledge, ember_updraft, ledge_hop | combo, fast | 15 | 4 | `dba8b7acdabe92e2` | `game/data/replays/world_route.json` |
 | B02-S12-O02 | B02-S12 | crumble_ledge, ember_updraft, ledge_hop | combo, fast | 16 | 4 | `1f5c6d41d840f6f0` | `game/data/replays/world_route.json` |
 | B02-S12-O03 | B02-S12 | crumble_ledge, ember_updraft, ledge_hop | combo, fast | 16 | 4 | `d3295c3411881fef` | `game/data/replays/world_route.json` |
 | B02-S12-O04 | B02-S12 | crumble_ledge, ember_updraft, ledge_hop, run_gap | combo, fast | 16 | 4 | `2492d409a84c9e6f` | `game/data/replays/world_route.json` |
-| B02-S13-O01 | B02-S13 | slope_slide, run_momentum | none | 13 | 0 | `40533f07c87d989f` | `game/data/replays/world_route.json` |
-| B02-S13-O02 | B02-S13 | slope_slide, edge_landing | none | 14 | 2 | `be232b90df19c9a9` | `game/data/replays/world_route.json` |
+| B02-S13-O01 | B02-S13 | slope_slide, run_momentum | none | 13 | 0 | `f8443f9f7d054bb0` | `game/data/replays/world_route.json` |
+| B02-S13-O02 | B02-S13 | slope_slide, edge_landing | none | 14 | 2 | `4e7d42850712426a` | `game/data/replays/world_route.json` |
 | B02-S13-O03 | B02-S13 | slope_slide, run_momentum, run_gap | none | 15 | 3.5 | `6f3df6a3aeb5e3e0` | `game/data/replays/world_route.json` |
-| B02-S13-O04 | B02-S13 | edge_landing, run_gap | none | 14 | 3 | `55d055fdd0b22f7e` | `game/data/replays/world_route.json` |
-| B02-S13-O05 | B02-S13 | slope_slide, edge_landing, run_momentum | none | 15 | 3 | `d14dd079838b7f28` | `game/data/replays/world_route.json` |
-| B02-S14-O01 | B02-S14 | slope_slide, ember_updraft | chain, low | 19 | 4 | `ce5e14702d99fc94` | `game/data/replays/world_route.json` |
-| B02-S14-O02 | B02-S14 | ember_updraft, crumble_ledge, edge_landing | chain, slow | 20 | 5.6 | `1e1f0d3243f45ec8` | `game/data/replays/world_route.json` |
-| B02-S14-O03 | B02-S14 | slope_slide, crumble_ledge, edge_landing | chain, low | 20 | 4.6 | `36d4b9a06cf05f96` | `game/data/replays/world_route.json` |
-| B02-S14-O04 | B02-S14 | ember_updraft, crumble_ledge, slope_slide, edge_landing | chain, slow | 21 | 6 | `e1a1864eb9857038` | `game/data/replays/world_route.json` |
+| B02-S13-O04 | B02-S13 | edge_landing, run_gap | none | 14 | 3 | `96c5b157e7ccc061` | `game/data/replays/world_route.json` |
+| B02-S13-O05 | B02-S13 | slope_slide, edge_landing, run_momentum | none | 15 | 3 | `1dbd89f3846dfa9d` | `game/data/replays/world_route.json` |
+| B02-S14-O01 | B02-S14 | slope_slide, ember_updraft | chain, low | 19 | 4 | `292f010a67377d47` | `game/data/replays/world_route.json` |
+| B02-S14-O02 | B02-S14 | ember_updraft, crumble_ledge, edge_landing | chain, slow | 20 | 5.6 | `0c0b6e2acadc56a2` | `game/data/replays/world_route.json` |
+| B02-S14-O03 | B02-S14 | slope_slide, crumble_ledge, edge_landing | chain, low | 20 | 4.6 | `abb434f622603e5d` | `game/data/replays/world_route.json` |
+| B02-S14-O04 | B02-S14 | ember_updraft, crumble_ledge, slope_slide, edge_landing | chain, slow | 21 | 6 | `186a247e84de1320` | `game/data/replays/world_route.json` |

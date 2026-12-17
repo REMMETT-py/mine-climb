@@ -25,6 +25,10 @@ var _period := 0
 var _on := 0
 var _phase := 0
 var _was_on := true
+var _was_warn := false
+var warned := false            # true for the one frame the warning starts
+var _flicker := 0.0
+const WARN_STEPS := 120          # the last second before a breathing vent starts
 # The obsidian mirror: where the miner is, in this prop's pixels (INF: away).
 var watch := Vector2.INF
 var mirror := {}
@@ -108,28 +112,37 @@ func _process(delta: float) -> void:
 ## A breathing vent follows the simulation's schedule exactly. Half a second
 ## before it breathes out, the mouth brightens and a few embers rise: a warning.
 func _update_vent(delta: float) -> void:
-	var target := 1.0
+	# Three states that read at a glance (Ruben, 0.4.0): ON, a tall bright
+	# column that shoots up out of the mouth; ABOUT TO START (the last second),
+	# the mouth flickers and spits sparks; OFF, no column at all, a dark mouth
+	# and a few grey wisps. Render only: the simulation decides.
 	var on := true
+	var warn := false
 	if _period > 0:
 		var at := (step + _phase) % _period
 		on = at < _on
-		if on:
-			target = 1.0
-		elif _period - at <= 60:
-			target = 0.45
-		else:
-			target = 0.1
+		# Warn for the last second, or the last half of a short pause.
+		warn = not on and _period - at <= mini(WARN_STEPS, (_period - _on) / 2)
 	breathed = on and not _was_on
+	warned = warn and not _was_warn
 	_was_on = on
-	breath = move_toward(breath, target, delta * (6.0 if target > breath else 2.2))
+	_was_warn = warn
+	var target := 1.0 if on else 0.0
+	breath = move_toward(breath, target, delta * (7.0 if target > breath else 3.0))
+	_flicker += delta
 	if _vent.is_empty():
 		return
-	(_vent["column"] as Node2D).modulate.a = breath
-	(_vent["embers"] as CPUParticles2D).emitting = on
-	(_vent["ash"] as CPUParticles2D).emitting = on
-	(_vent["core"] as Line2D).modulate.a = 0.35 + 0.65 * breath
-	(_vent["glow"] as Sprite2D).modulate.a = 0.2 + 0.45 * breath
-	(_vent["light"] as PointLight2D).energy = 0.25 + 0.55 * breath
+	var column := _vent["column"] as Node2D
+	column.modulate.a = breath
+	column.scale.y = 0.15 + 0.85 * breath      # rises out of the mouth, sinks back into it
+	var hot := breath
+	if warn:
+		hot = maxf(hot, 0.35 + 0.65 * absf(sin(_flicker * 17.0)))
+	(_vent["embers"] as CPUParticles2D).emitting = on or warn
+	(_vent["ash"] as CPUParticles2D).emitting = true
+	(_vent["core"] as Line2D).modulate.a = 0.06 + 0.94 * hot
+	(_vent["glow"] as Sprite2D).modulate.a = 0.04 + 0.6 * hot
+	(_vent["light"] as PointLight2D).energy = 0.05 + 0.75 * hot
 
 
 ## A wide shallow pool on the floor, with slow rings where the stream lands.

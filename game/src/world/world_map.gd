@@ -69,7 +69,7 @@ func _add_chunk(data: Dictionary) -> void:
 		var material := SimWorld.material_index(str(b[4])) if b.size() > 4 else 0
 		w.add_box(float(b[0]), float(b[1]), float(b[2]), float(b[3]), material)
 	for r in data.get("ramps", []):
-		w.add_ramp(float(r[0]), float(r[1]), float(r[2]), float(r[3]))
+		w.add_ramp(float(r[0]), float(r[1]), float(r[2]), float(r[3]), SimWorld.material_index(str(r[4])) if r.size() > 4 else 0)
 	for h: Dictionary in data.get("hooks", []):
 		w.add_hook(float(h["at"][0]), float(h["at"][1]), float(h.get("r", 0.4)), float(h.get("chain", 1.5)))
 	for v: Dictionary in data.get("veins", []):

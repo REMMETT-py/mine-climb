@@ -280,7 +280,7 @@ func step(input: int, aim_units: int = 0) -> void:
 	var down := (input & Sim.IN_DOWN) != 0
 
 	if is_grounded():
-		_update_slide_state(down)
+		_update_slide_state(down, dir)
 		if mode == Mode.SLIDE:
 			_slide_velocity()
 		else:
@@ -337,6 +337,12 @@ func _run_velocity(dir: int) -> void:
 		grip = world.mat(ground_box, SimWorld.M_GRIP)
 		slip = world.mat(ground_box, SimWorld.M_SLIP)
 		speed = world.mat(ground_box, SimWorld.M_SPEED)
+	elif ground >= 0:
+		grip = world.ramp_value(ground, SimWorld.M_GRIP)
+		slip = world.ramp_value(ground, SimWorld.M_SLIP)
+		speed = world.ramp_value(ground, SimWorld.M_SPEED)
+		if slip < 1.0 and dir != 0 and float(dir) * world.ramp_info[ground * 3] > 0.0:
+			speed *= lerpf(feel.slick_uphill, 1.0, slip)   # uphill on glass: feet keep slipping
 	if stagger > 0:
 		grip *= feel.stagger_control
 	var top := feel.run_speed * tx * speed
@@ -366,11 +372,13 @@ func _air_velocity(dir: int) -> void:
 		vx = Sim.approach(vx, target, _accel * feel.air_control * Sim.DT)
 
 
-func _update_slide_state(down: bool) -> void:
+func _update_slide_state(down: bool, dir: int = 0) -> void:
 	if ground >= 0:
 		var slope := world.ramp_info[ground * 3]
 		var steep := absf(slope) > feel.max_walk_slope
-		mode = Mode.SLIDE if (down or steep) else Mode.GROUND
+		# A slippery slope (glass) gives no footing to stand still on.
+		var slick := world.ramp_value(ground, SimWorld.M_SLIP) < feel.slick_slip and dir == 0
+		mode = Mode.SLIDE if (down or steep or slick) else Mode.GROUND
 	elif mode == Mode.SLIDE:
 		# On the flat a slide lasts while S is held and there is speed left.
 		if not down or absf(vx) < feel.flat_slide_min_speed:

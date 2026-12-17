@@ -325,9 +325,53 @@ func _build_rim(stage: Node2D) -> Dictionary:
 	parts["miner"] = _miner(stage, Vector2(-1000, y), 1.5)
 	parts["boss"] = boss
 	parts["op"] = op
+	_background_crew(stage, y)
 	parts["snow"] = OpeningSets.snow(stage, 200, 520.0)
 	parts["clip"] = OpeningSets.glow(stage, Vector2.ZERO, 60.0, Color(1.0, 0.9, 0.6, 0.0), 6)
 	return parts
+
+
+## The site is busy: further back, smaller and bluer in the night air, a
+## worker breaks ice under the lamp, one carries gear to the hut and back,
+## one leans on the rail and looks down into the hole.
+func _background_crew(stage: Node2D, y: float) -> void:
+	var far := Color(0.6, 0.65, 0.82)
+	var digger := _miner(stage, Vector2(-760, y + 2), 1.2)
+	digger.jacket = Color(0.78, 0.66, 0.2)
+	digger.facing = 1
+	digger.aim_angle = -0.6
+	var carrier := _miner(stage, Vector2(-1180, y + 2), 1.15, false)
+	carrier.jacket = Color(0.55, 0.22, 0.2)
+	carrier.has_helmet = true
+	carrier.has_pack = true
+	var watcher := _miner(stage, Vector2(430, y + 2), 1.15, false)
+	watcher.jacket = Color(0.42, 0.44, 0.5)
+	watcher.has_helmet = true
+	watcher.facing = 1
+	for w: MinerView in [digger, carrier, watcher]:
+		w.modulate = far
+		w.z_index = 1
+	var state := {"x": -1180.0, "dir": 1.0}
+	OpeningSets.paint(stage, func(c: OpeningSets.Paint) -> void:
+		var dt := c.get_process_delta_time()
+		# Two blows of the pick, a breath, again.
+		var beat := fmod(c.t, 2.6)
+		digger.swing = beat / 0.55 if beat < 0.55 else ((beat - 1.0) / 0.55 if beat > 1.0 and beat < 1.55 else -1.0)
+		digger.advance(dt, 0.0)
+		# There and back along the snow, pausing at each end.
+		var walking := fmod(c.t, 9.0) < 7.0
+		var moved := 0.0
+		if walking:
+			moved = 70.0 * dt
+			state["x"] = float(state["x"]) + moved * float(state["dir"])
+			if float(state["x"]) > -880.0 or float(state["x"]) < -1220.0:
+				state["dir"] = -float(state["dir"])
+		carrier.position.x = float(state["x"])
+		carrier.facing = 1 if float(state["dir"]) > 0.0 else -1
+		carrier.speed_x = 1.2 * float(state["dir"]) if walking else 0.0
+		carrier.advance(dt, moved / 120.0)
+		watcher.advance(dt, 0.0)
+	, 0, true)
 
 
 func _shot_rim() -> void:
@@ -346,7 +390,6 @@ func _shot_rim() -> void:
 	boss.aim_angle = 0.0
 	boss.advance(0.016, 0.0)
 	await _say("OP_NAME_BOSS", "OP_L_COMPANY", VOICE_BOSS, false, 1.0)
-	await _say("OP_NAME_BOSS", "OP_L_PAY", VOICE_BOSS, false, 1.0)
 	op.facing = 1
 	op.advance(0.016, 0.0)
 	await _say("OP_NAME_CREW", "OP_L_CREW", VOICE_CREW, false, 1.0)
@@ -719,12 +762,17 @@ func _draw_cable_close(c: OpeningSets.Paint, strands: Array) -> void:
 				n.append(Vector2(-d.y, d.x))
 			for i in pp.size() - 1:
 				segs.append([0.5 * (pz[i] + pz[i + 1]), pp[i], pp[i + 1], n[i], n[i + 1], pc[i], pc[i + 1], i])
-		if broke > 0.0:
-			for end in [-1.0, 1.0]:
-				var ey: float = end * gap
-				var th2 := TAU * (ey / LAY + k / 6.0) + spin
-				var ex := R * sin(th2) + sway + side * 150.0 * spring
-				frays.append([Vector2(ex, ey), end, minf(broke * 2.5, 1.0), k, broke])
+		if broke > 0.0 and pieces.size() >= 2:
+			# The wires come straight out of each broken end face: from the
+			# last point of the piece above the gap and the first point of the
+			# piece below it, along the strand's own direction there.
+			var above: PackedVector2Array = pieces[0][0]
+			var below: PackedVector2Array = pieces[pieces.size() - 1][0]
+			var n_a := above.size() - 1
+			var out_a := (above[n_a] - above[n_a - 1]).normalized()
+			var out_b := (below[0] - below[1]).normalized()
+			frays.append([above[n_a], out_a, minf(broke * 2.5, 1.0), k, broke])
+			frays.append([below[0], out_b, minf(broke * 2.5, 1.0), k, broke])
 	segs.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
 	var h := W * 0.5
 	var edge := Color(0.035, 0.03, 0.045)
@@ -754,11 +802,13 @@ func _draw_cable_close(c: OpeningSets.Paint, strands: Array) -> void:
 		var at: Vector2 = f[0]
 		var e: float = f[2]
 		var fresh: Color = Color(0.86, 0.88, 0.92) if int(f[3]) != 0 else Color(0.52, 0.27, 0.15)
+		var out: Vector2 = f[1]
+		var across := Vector2(-out.y, out.x)
 		for w in 11:
-			# The top end's wires hang down into the gap, the bottom end's stick up,
-			# each with a little curl.
-			var dir := Vector2(0.0, -float(f[1])).rotated((w - 5) * 0.16 * e)
-			var off := Vector2((w - 5) * W * 0.075, 0)
+			# Each wire leaves the end face where it sat in the strand and
+			# splays a little outwards, with a curl.
+			var dir := out.rotated((w - 5) * 0.12 * e)
+			var off := across * (w - 5) * W * 0.085
 			var length := (16.0 + 34.0 * e) * (0.75 + 0.25 * float(w % 3))
 			var mid := at + off + dir * length * 0.55 + Vector2(dir.y, -dir.x) * 6.0 * e * (1.0 if w % 2 == 0 else -1.0)
 			var tip := at + off + dir * length

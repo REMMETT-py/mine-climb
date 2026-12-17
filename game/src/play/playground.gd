@@ -1177,6 +1177,8 @@ func _update_props(delta: float) -> void:
 			vent_sound = maxf(vent_sound, loud * view.breath)
 			if view.breathed and loud > 0.05:
 				Sfx.play("breath", 0.25 + 0.55 * loud)
+			if view.warned and loud > 0.05:
+				Sfx.play("breath", 0.15 + 0.3 * loud, 1.7)   # a short hiss: one second to go
 	for entry: Dictionary in map.props:
 		if str(entry["type"]) == "vista":
 			var at: Vector2 = entry["at"]
