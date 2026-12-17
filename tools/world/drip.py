@@ -2711,6 +2711,173 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(b, down + up - 0.1, t.x, down + up + 3.0))
 
+    # ================================================================ S12 The Stone Forest (set: swing_transfer + hook_moving + wet_slick)
+    # A forest of stalactites as tall as towers, rings bolted to their tips,
+    # some of them swaying on their long stalks. The floor is far below and
+    # wet: the forest is crossed without touching it.
+    seg_mark("B06S12")
+    paved(2.0)
+
+    def dev(name):
+        """A mark at the start of a room, to record one room while writing it."""
+        W.mark(name, t.x - 1.0, t.f)
+
+    def stalk(h, top):
+        """The stalactite a ring is bolted to: drawn from the ring up to the roof."""
+        W.prop("forest_stalk", h["at"][0], h["at"][1] + 0.2, len=round(top - h["at"][1] - 0.2, 3))
+
+    t.begin("B06-S12-O01", ["hook_moving", "swing_transfer", "wet_slick"], ["slow"], difficulty=38, fall_cost=10.0)
+    # The Swaying Trunk: at the end of a wet runway a ring sways on a stalk
+    # as long as a house. Run for it as it swings to you (the wet stone will
+    # not let you wait at the edge), ride it forward, and let go into the
+    # ring bolted higher on the next trunk. From there, up to the ledge.
+    paved(1.0)
+    dev("B06S12a")
+    f = t.f
+    x0 = t.x
+    paved(5.0, f, mat=LIME)
+    e = t.x
+    bx = e + 6.0
+    B = sway(bx, f + 10.4, 6.0, 0.5, 480, phase=0)
+    C = W.hook(round(bx + 4.2, 2), f + 6.7, 0.4, 1.5)
+    cx = C["at"][0]
+    X = (round(cx + 2.6, 2), f + 5.4)
+    low = f - DEEP
+    over(low, X[1])
+    floor(X[0], low, roof=10.0)
+    paved(6.0, X[1], mat=LIME)
+    W.prop("forest_stalk", bx, f + 10.4, len=4.0)
+    stalk(C, f + 14.0)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("", "ring_x>=", bx + 2.8, ring_aim(B))
+    with t.must_fail("running for the ring as it swings away: it is gone across the pit", limit=900):
+        t.go("", "steps", 300)
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(B))
+    with t.choose("d", list(range(0, 480, 6)), need=3, what="when to run for the swaying ring", limit=1500) as d:
+        t.go("", "steps", d)
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(B))
+    with t.must_fail("letting go as the ring swings back: the next ring is out of reach", limit=900):
+        t.go("S", "dir", -1, ring_aim(B))
+        t.go("S", "steps", 30, ring_aim(B))
+        catch(C)
+    with t.choose("k", list(range(0, 480, 4)), need=3, what="when to let go of the swaying ring", limit=1500) as k:
+        t.go("S", "steps", k, ring_aim(B))
+        catch(C)
+    t.go("S", "x<=", cx - 0.4, ring_aim(C))
+    with t.choose("r2", spread(cx + 0.1, cx + 1.5, 15), need=3, what="when to let go of the high ring", unit="m", limit=900) as r2:
+        t.go("S", "x>=", r2, ring_aim(C))
+        t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    def catch_any(h, keys="RS"):
+        """In the air, the button held on ring h (one that may sway): until the pickaxe has it."""
+        t.go("", "steps", 2)
+        t.go(keys, "mode", "HOOK", ring_aim(h))
+        t.go("", "check", {"x": [h["at"][0] - 3.6, h["at"][0] + 3.6], "y": [h["at"][1] - 4.6, h["at"][1] + 1.6]})
+
+    t.begin("B06-S12-O02", ["swing_transfer", "hook_moving", "swing_timing"], ["wide"], difficulty=39, fall_cost=10.0)
+    # Two Pendulums: past a fixed ring, two rings sway on their stalks, each
+    # the other's mirror: when one swings out, the other swings back. Let go
+    # of each as the next comes to meet you. A miss is the wet floor of the
+    # forest, and the steps back.
+    paved(1.0)
+    dev("B06S12b")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    A = W.hook(e + 1.9, f + 5.8, 0.4, 1.5)
+    ax = A["at"][0]
+    bx = round(ax + 5.0, 2)
+    B = sway(bx, f + 14.2, 6.0, 0.42, 360, phase=0)
+    cx = round(bx + 5.6, 2)
+    C = sway(cx, f + 15.2, 6.0, 0.42, 360, phase=180)
+    X = (round(cx + 4.2, 2), f + 8.0)
+    low = f - DEEP
+    over(low, X[1])
+    floor(X[0], low, mat=LIME, roof=10.0)
+    paved(6.0, X[1], mat=LIME)
+    stalk(A, f + 13.0)
+    W.prop("forest_stalk", bx, f + 14.2, len=4.0)
+    W.prop("forest_stalk", cx, f + 15.2, len=3.0)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    ring_from_floor(A, e)
+    t.go("S", "ring_x>=", bx + 2.3, ring_aim(B))
+    with t.choose("d", list(range(0, 360, 4)), need=3, what="how long to hang before the first let-go", limit=1500) as d:
+        t.go("S", "steps", d, ring_aim(A))
+        t.go("S", "dir", 1, ring_aim(A))
+        t.go("S", "x>=", ax + 1.2, ring_aim(A))
+        catch_any(B)
+    with t.must_fail("letting go of the second ring as the third swings away: it is out of reach", limit=900):
+        t.go("S", "ring_x>=", cx + 2.2, ring_aim(C))
+        t.go("S", "dir", 1, ring_aim(B))
+        t.go("S", "steps", 20, ring_aim(B))
+        catch_any(C)
+    with t.choose("k", list(range(0, 360, 3)), need=3, what="when to let go of the second ring", limit=1500) as k:
+        t.go("S", "steps", k, ring_aim(B))
+        catch_any(C)
+    with t.choose("k2", list(range(0, 360, 3)), need=3, what="when to let go of the third ring", limit=1500) as k2:
+        t.go("S", "steps", k2, ring_aim(C))
+        t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    t.begin("B06-S12-O03", ["wet_slick", "swing_transfer", "edge_landing", "hook_moving"], ["chain"], difficulty=39, fall_cost=10.0)
+    # The Wet Tip: a stalagmite stands up out of the pit, its tip wet and no
+    # wider than a door. Let go of the ring onto it and you cannot stop: the
+    # landing is the take-off. Jump the moment you touch it, for the ring
+    # that sways beyond, and only when it is swinging to you.
+    paved(1.0)
+    dev("B06S12c")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    A = W.hook(e + 1.9, f + 5.8, 0.4, 1.5)
+    ax = A["at"][0]
+    P = (round(ax + 3.2, 2), round(ax + 4.6, 2), f + 3.6)     # the tip
+    sx = round(P[1] + 3.6, 2)
+    S2 = sway(sx, f + 14.0, 5.6, 0.45, 420, phase=0)
+    X = (round(sx + 4.2, 2), f + 7.4)
+    low = f - DEEP
+    over(low, P[2], X[1])
+    floor(X[0], low, mat=CLAY, roof=10.0)
+    paved(6.0, X[1])
+    t.box(P[0], low, P[1], P[2] - 0.5)
+    t.box(P[0], P[2] - 0.5, P[1], P[2], LIME)
+    t.cols.append({"x0": P[0], "x1": P[1], "f": P[2], "ceil": None, "roof": 9.0, "fill": P[2] - low})
+    stalk(A, f + 13.0)
+    W.prop("forest_stalk", sx, f + 14.0, len=3.0)
+    pit_back(e, f, low, far=P[0])
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    ring_from_floor(A, e)
+    with t.must_fail("landing on the wet tip and waiting there: it slides you off", limit=900):
+        t.go("S", "dir", 1, ring_aim(A))
+        t.go("S", "x>=", ax + 1.0, ring_aim(A))
+        t.go("", "land", [P[2], P[0] - 0.3, P[1] + 0.3])
+        t.go("", "steps", 90)
+        t.go("", "check", {"y": [P[2] - 0.05, P[2] + 0.05], "grounded": True})
+    t.go("S", "ring_x>=", sx + 2.4, ring_aim(S2))
+    with t.choose("d", list(range(0, 420, 4)), need=3, what="how long to hang before letting go for the tip", limit=1500) as d:
+        t.go("S", "steps", d, ring_aim(A))
+        t.go("S", "dir", 1, ring_aim(A))
+        t.go("S", "x>=", ax + 1.0, ring_aim(A))
+        t.go("R", "land", [P[2], P[0] - 0.3, P[1] + 0.3])
+        t.go("RJS", "mode", "HOOK", ring_aim(S2))
+    with t.choose("k", list(range(0, 420, 3)), need=3, what="when to let go of the swaying ring", limit=1500) as k:
+        t.go("S", "steps", k, ring_aim(S2))
+        t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)
     W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
