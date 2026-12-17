@@ -291,7 +291,6 @@ def build(world, t) -> list:
     # ---------------------------------------------------------- S04 The Ash Stair (SP-0201)
     t.reach(PLAN["B02-S04"], steps=True)
     t.col(4.0, mat="ash")
-    t.sign(0.0, "B02_SIGN_STAIR")
     W.prop("ash_stair", t.x, t.f, w=40.0)
     # One long stair of ash over a pit. Each step lets go a beat after you leave
     # it, so the stair falls away behind you, step by step. A steady rhythm of
@@ -390,7 +389,6 @@ def build(world, t) -> list:
     # ---------------------------------------------------------- S07 Terrace Wall (exam)
     t.reach(PLAN["B02-S07"], steps=True)
     t.col(3.0)
-    t.sign(0.0, "B02_SIGN_TERRACE")
     t.begin("B02-S07-O01", ["crumble_ledge", "run_gap"], ["chain", "high"], difficulty=17, fall_cost=4.2)
     # Terraces stacked like a quarry face: ash treads between rock steps.
     check(course([("full", 1.2, 1.4, "ash"), ("full", 1.0, 2.4, "rock")], t.f - 3.0), 4.2)
@@ -507,7 +505,6 @@ def build(world, t) -> list:
     # ---------------------------------------------------------- S11 Ember Breath (SP-0202)
     t.reach(PLAN["B02-S11"], steps=True)
     t.col(4.0)
-    t.sign(0.0, "B02_SIGN_BREATH")
     t.begin("B02-S11-O01", ["ember_updraft", "edge_landing"], difficulty=13, fall_cost=2.0)
     # A vent that breathes slowly: wait for the breath, then go, and stop on glass.
     x0, f = t.x, t.f
@@ -640,7 +637,6 @@ def build(world, t) -> list:
     # ---------------------------------------------------------- S13 The Obsidian Mirror (SP-0203)
     t.reach(PLAN["B02-S13"] + 6.0, steps=True)
     t.col(3.0)
-    t.sign(0.0, "B02_SIGN_MIRROR")
     # A tall wall of black glass. You slide its whole face beside your own
     # reflection and lamp, and leap from the bottom lip.
     m0, mf = t.x, t.f
@@ -700,7 +696,6 @@ def build(world, t) -> list:
     # ---------------------------------------------------------- S14 The Last Terrace (exam)
     t.reach(PLAN["B02-S14"], steps=True)
     t.col(3.0)
-    t.sign(0.0, "B02_SIGN_LAST")
     t.begin("B02-S14-O01", ["slope_slide", "ember_updraft"], ["chain", "low"], difficulty=19, fall_cost=4.0)
     # Slide into warm air: the speed carries you into the column, the air carries you up.
     t.run_to(t.x - 0.2)

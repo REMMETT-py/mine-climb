@@ -48,14 +48,19 @@ var _lean := 0.0
 var _hang := 0.0              # body angle along the chain, eased so a catch never snaps
 var _flail := 0.0             # 0..1: a real fall, arms and legs fighting the air
 var _flail_t := 0.0
+var crawl := false               # holding S on the flat (set by the game each frame)
 
 
 func advance(delta: float, moved_m: float) -> void:
 	if mode == PlayerSim.Mode.GROUND:
 		_stride = fposmod(_stride + moved_m * 2.6, TAU)
+	elif crawl:
+		_stride = fposmod(_stride + moved_m * 5.5, TAU)
 	_squash = lerpf(_squash, 0.0, 1.0 - exp(-14.0 * delta))
 	var lean_target := 0.0
-	if mode == PlayerSim.Mode.SLIDE:
+	if crawl:
+		lean_target = 0.32 * facing   # bent low over the knees, going forward
+	elif mode == PlayerSim.Mode.SLIDE:
 		lean_target = -0.5 * facing
 	elif mode == PlayerSim.Mode.GROUND:
 		lean_target = 0.08 * speed_x / 6.5
@@ -101,7 +106,7 @@ func _draw() -> void:
 	draw_set_transform_matrix(about_hands * body)
 	var f := float(_look)
 	var breath := sin(Time.get_ticks_msec() * 0.0025) * 1.2
-	var crouch := 22.0 if mode == PlayerSim.Mode.SLIDE else 0.0
+	var crouch := 30.0 if crawl else (22.0 if mode == PlayerSim.Mode.SLIDE else 0.0)
 	var hip := Vector2(0, -66.0 + crouch)
 	var shoulder := Vector2(2.0 * f, -103 + crouch + breath * 0.5)
 	var head := shoulder + Vector2(2.0 * f, -21)
@@ -121,8 +126,14 @@ func _draw() -> void:
 			foot_a = Vector2(-12.0 * f, -12.0 - 10.0 * tuck)
 			foot_b = Vector2(10.0 * f, -4.0 + 8.0 * tuck)
 		PlayerSim.Mode.SLIDE:
-			foot_a = Vector2(26.0 * f, 0)
-			foot_b = Vector2(14.0 * f, -3)
+			if crawl:
+				# Holding S on the flat: a crouched shuffle, short low steps.
+				var step := clampf(absf(speed_x) / 1.6, 0.0, 1.0)
+				foot_a = Vector2(-10.0 * f + sin(_stride) * 10.0 * step * f, -maxf(0.0, cos(_stride)) * 6.0 * step)
+				foot_b = Vector2(12.0 * f - sin(_stride) * 10.0 * step * f, -maxf(0.0, -cos(_stride)) * 6.0 * step)
+			else:
+				foot_a = Vector2(26.0 * f, 0)
+				foot_b = Vector2(14.0 * f, -3)
 		PlayerSim.Mode.HOOK:
 			var trail := clampf(-speed_x / 8.0, -1.0, 1.0)
 			foot_a = Vector2(-7.0 + 10.0 * trail, -2)

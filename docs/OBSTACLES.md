@@ -167,20 +167,20 @@ Every built obstacle set-up, rendered from `tools/obstacles.json`. `tools/check_
 | B03-S09-O04 | B03-S09 | hook_static, aim_pick | none | 11 | 2 | `3b593f71e27e3655` | `game/data/replays/world_route.json` |
 | B03-S09-O05 | B03-S09 | hook_static, aim_pick | none | 12 | 1.6 | `c776778a5fb46d0f` | `game/data/replays/world_route.json` |
 | B03-S10-O01 | B03-S10 | ledge_hop | mirror | 10 | 3.6 | `fa53a9e39f757f39` | `game/data/replays/world_route.json` |
-| B03-S10-O02 | B03-S10 | hook_static, aim_pick | mirror | 13 | 3.6 | `7fd9105ceb95ab86` | `game/data/replays/world_route.json` |
-| B03-S10-O03 | B03-S10 | hook_static, aim_pick | mirror | 14 | 4 | `c8f6ff76e06cb782` | `game/data/replays/world_route.json` |
-| B03-S10-O04 | B03-S10 | hook_static, aim_pick, ledge_hop | mirror | 15 | 4 | `8c23fa26fef87181` | `game/data/replays/world_route.json` |
+| B03-S10-O02 | B03-S10 | hook_static, aim_pick | mirror | 13 | 3.6 | `65f37d055c526387` | `game/data/replays/world_route.json` |
+| B03-S10-O03 | B03-S10 | hook_static, aim_pick | mirror | 14 | 4 | `194cf5213250b333` | `game/data/replays/world_route.json` |
+| B03-S10-O04 | B03-S10 | hook_static, aim_pick, ledge_hop | mirror | 15 | 4 | `0728cd3c61727032` | `game/data/replays/world_route.json` |
 | B03-S11-O01 | B03-S11 | release_launch, hook_static | none | 12 | 1.9 | `4497d95e41bc2e0c` | `game/data/replays/world_route.json` |
 | B03-S11-O02 | B03-S11 | release_launch, hook_static | none | 13 | 1.2 | `4fd0b3b909ec356a` | `game/data/replays/world_route.json` |
 | B03-S11-O03 | B03-S11 | release_launch, hook_static, column_steps | none | 14 | 1.9 | `8fe2c3d08e3df59b` | `game/data/replays/world_route.json` |
-| B03-S12-O01 | B03-S12 | column_steps, release_launch, hook_static | fast | 14 | 3.2 | `efc88d5ee9b7d576` | `game/data/replays/world_route.json` |
-| B03-S12-O02 | B03-S12 | column_steps, release_launch, hook_static | fast | 15 | 3.6 | `a1cd32359d3c3b49` | `game/data/replays/world_route.json` |
-| B03-S12-O03 | B03-S12 | column_steps, release_launch, hook_static, run_gap | fast | 16 | 3.6 | `6ee300aade15e79c` | `game/data/replays/world_route.json` |
-| B03-S12-O04 | B03-S12 | column_steps, release_launch, hook_static | fast | 17 | 4 | `4ef36bcca9558588` | `game/data/replays/world_route.json` |
-| B03-S13-O01 | B03-S13 | crumble_ledge, hook_static, release_launch | combo | 16 | 3.3 | `3649af6d63c3cc92` | `game/data/replays/world_route.json` |
-| B03-S13-O02 | B03-S13 | crumble_ledge, hook_static, release_launch, run_gap | combo | 17 | 3.6 | `a885085fa069dcc4` | `game/data/replays/world_route.json` |
+| B03-S12-O01 | B03-S12 | column_steps, release_launch, hook_static | fast, drop_in | 14 | 4 | `22e769cd2824c1d6` | `game/data/replays/world_route.json` |
+| B03-S12-O02 | B03-S12 | column_steps, release_launch, hook_static | fast | 15 | 3.6 | `1219b0cee7ba1b20` | `game/data/replays/world_route.json` |
+| B03-S12-O03 | B03-S12 | column_steps, release_launch, hook_static, run_gap | fast | 16 | 3.6 | `b2743530db394a30` | `game/data/replays/world_route.json` |
+| B03-S12-O04 | B03-S12 | column_steps, release_launch, hook_static | fast | 17 | 4 | `17e6907830206266` | `game/data/replays/world_route.json` |
+| B03-S13-O01 | B03-S13 | crumble_ledge, hook_static, release_launch | combo | 16 | 3.3 | `e1bb968a6f2d5ef6` | `game/data/replays/world_route.json` |
+| B03-S13-O02 | B03-S13 | crumble_ledge, hook_static, release_launch, run_gap | combo | 17 | 3.6 | `7bcd76fac3f7f171` | `game/data/replays/world_route.json` |
 | B03-S13-O03 | B03-S13 | hook_static, release_launch, moving_platform | moving | 18 | 5.5 | `e5eb51a3f77138ae` | `game/data/replays/world_route.json` |
-| B03-S13-O04 | B03-S13 | crumble_ledge, hook_static, release_launch | combo | 19 | 4 | `4ef1d6c7e02dcc58` | `game/data/replays/world_route.json` |
+| B03-S13-O04 | B03-S13 | crumble_ledge, hook_static, release_launch | combo | 19 | 4 | `060b38a78db89325` | `game/data/replays/world_route.json` |
 | B03-S14-O01 | B03-S14 | release_launch, hook_static, column_steps, run_gap | high | 20 | 7.2 | `1f4fee118fec005b` | `game/data/replays/world_route.json` |
 | B03-S14-O02 | B03-S14 | release_launch, hook_static, moving_platform | high | 21 | 5.6 | `678d66eb74a27d04` | `game/data/replays/world_route.json` |
 | B03-S14-O03 | B03-S14 | release_launch, hook_static, column_steps | high, chain | 22 | 6.7 | `1dbc013b661279e0` | `game/data/replays/world_route.json` |

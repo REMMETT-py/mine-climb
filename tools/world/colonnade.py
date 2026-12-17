@@ -209,7 +209,6 @@ def build(world, t) -> list:
     W.prop("dais", t.x - 6.0, t.f, w=7.0)
     t.run_to(t.x - 6.0)
     paved(3.0)
-    t.sign(0.0, "B03_SIGN_HEX")
     t.begin("B03-S01-O01", ["column_steps"], difficulty=6, fall_cost=1.6)
     # Three column tops, each a different height, a metre above the floor.
     # Stop on each if you like: every gap can be jumped from a standstill.
@@ -235,7 +234,6 @@ def build(world, t) -> list:
     # ---------------------------------------------------------- S02 Organ Steps (teach: stair_rhythm)
     rise_to(PLAN["B03-S02"])
     paved(3.0)
-    t.sign(0.0, "B03_SIGN_STAIR")
     W.prop("organ", t.x + 1.0, t.f, w=26.0)
     t.begin("B03-S02-O01", ["stair_rhythm"], difficulty=6, fall_cost=1.2)
     # Up the pipes: jump, jump, hop.
@@ -355,7 +353,6 @@ def build(world, t) -> list:
     # ---------------------------------------------------------- S05 The Giant's Causeway (SP-0301)
     rise_to(PLAN["B03-S05"])
     paved(3.0)
-    t.sign(0.0, "B03_SIGN_WAVE")
     W.prop("causeway", t.x, t.f, w=70.0)
     wave_period = 2 * WAVE["hold"] + 2 * WAVE["travel"]
 
@@ -511,7 +508,6 @@ def build(world, t) -> list:
     # ---------------------------------------------------------- S07 The Colonnade (exam)
     rise_to(PLAN["B03-S07"])
     paved(3.0)
-    t.sign(0.0, "B03_SIGN_HALL")
     W.prop("hall", t.x, t.f, w=90.0)
     EXAM = ["chain", "high", "narrow"]
 
@@ -603,6 +599,7 @@ def build(world, t) -> list:
               (2.0, 4.69), (2.5, 4.50)),
     }
     HANG = 3.4          # ring height above the lowest point of the feet (chain 1.5, ring 0.4)
+    DROP_RING = 3.0     # a "drop" ring: its swing is this far below the edge you run off
 
     def ring_land(k, h):
         if k not in RING_LAND:
@@ -763,8 +760,27 @@ def build(world, t) -> list:
     t.go("LJ", "land", G)
     t.end(area=(X1 - 4.0, G - 0.1, X1, G + 3.0))
 
-    def ring_left(oid, mech, diff, cost, edge, hook, far, k=0.6):
+    def way_back(d, nxt):
+        """Ruben: early on a missed ring is not a long walk. A thin shelf on the
+        side of deck d, facing the gap you fall into, is one jump up from the hall
+        floor and one jump onto the deck. It hangs high enough to walk under, and
+        is too far from the next deck to skip the ring."""
+        drop = 1.6 if d[2] - F <= 3.6 + 1e-9 else 1.9
+        top = round(d[2] - drop, 2)
+        if top - 0.25 - F < 1.65:
+            raise ValueError("way back: too low to walk under")
+        if top - F > 2.15:
+            raise ValueError("way back: too high from the hall floor")
+        a, b = K0 + d[0] - 0.6, K0 + d[0]
+        rise = nxt[2] - top
+        if rise <= 2.2 and a - (K0 + nxt[1]) < reach("full", rise) + 0.3:
+            raise ValueError(f"way back: the shelf would reach the next deck ({a - (K0 + nxt[1]):.2f} m, rise {rise:.2f})")
+        t.box(a, top - 0.25, b, top, COL)
+
+    def ring_left(oid, mech, diff, cost, edge, hook, far, k=0.6, start=None):
         t.begin(oid, mech, ["mirror"], difficulty=diff, fall_cost=cost)
+        if start is not None:
+            way_back(start, far)
         hx, hy = K0 + hook[0], hook[1]
         ring(hx, hy)
         deck(far)
@@ -776,8 +792,8 @@ def build(world, t) -> list:
         t.end(area=(K0 + edge - 9.0, y - 0.1, K0 + edge + 0.5, y + 3.0))
 
     # Leftward now: the swing and the throw go the other way.
-    ring_left("B03-S10-O02", RING, 13, 3.6, d1[0], hA, d2)
-    ring_left("B03-S10-O03", RING, 14, 4.0, d2[0], hB, d3)
+    ring_left("B03-S10-O02", RING, 13, 3.6, d1[0], hA, d2, start=d1)
+    ring_left("B03-S10-O03", RING, 14, 4.0, d2[0], hB, d3, start=d2)
 
     t.begin("B03-S10-O04", RING + ["ledge_hop"], ["mirror"], difficulty=15, fall_cost=4.0)
     # Two rings: let go of the first, catch the second in the air, let go onto
@@ -787,6 +803,7 @@ def build(world, t) -> list:
     ring(h1x, h1y)
     ring(h2x, h2y)
     deck(d4)
+    way_back(d3, d4)
     t.box(K0 + 2.2, d4[2], K0 + 3.8, d4[2] + 1.8, COL)          # two columns up at the left wall
     t.box(K0 + 0.0, d4[2], K0 + 1.6, d4[2] + 3.6, COL)
     t.box(K0 + 3.4, U - 0.5, X1, U, COL)                          # the upper floor
@@ -815,7 +832,6 @@ def build(world, t) -> list:
     # Where you let go decides where you land, and the dotted line shows it.
     rise_to(PLAN["B03-S11"])
     paved(4.0)
-    t.sign(0.0, "B03_SIGN_LETGO")
     LAUNCH = ["release_launch", "hook_static"]
     # A ledge further than the bottom of the swing throws you: let go late, at the front.
     ring_gap("B03-S11-O01", LAUNCH, [], 12, pit=1.9, far_h=0.6, far_at=3.7, k=1.2)
@@ -843,11 +859,14 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end()
 
-    def ring_course(hops, low):
+    def ring_course(hops, low, forgiving=True):
         """From the edge at t.x, t.f, over a pit with its floor at `low`. hops:
           ("ring", k, dh, width, what): run, jump, catch a ring 2.2 m out, let go at
               ring + k and land dh higher
           ("jump", kind, dh, width, what): a plain running jump
+          ("drop", k, dh, width, what): run off the edge without jumping and catch a
+              ring 2.2 m out and DROP_RING m lower on the way down (measured: the
+              throw lands as from an ordinary catch); land dh above the ring's swing
         what: "col" (a column top), "ash" (a crumbling shelf on a broken column) or
         "rock" (the far side, always last). Rings hang from the roof, or from a
         column hanging down from it. Returns the most height a slip costs."""
@@ -855,16 +874,20 @@ def build(world, t) -> list:
         E, top = x0, f
         pads, rings = [], []
         for kind, a, dh, width, what in hops:
+            if kind == "drop":
+                top = top - DROP_RING        # the ring's swing is this much lower than the edge
             new_top = top + dh
-            if kind == "ring":
-                hx, hy = E + 2.2, top + HANG
+            if kind in ("ring", "drop"):
+                # A drop ring hangs further out: the catch happens on the way down,
+                # clear of the edge and of the steps under it (measured).
+                hx, hy = E + (2.6 if kind == "drop" else 2.2), top + HANG
                 land = hx + ring_land(a, dh)
                 start = land - (1.0 if what == "rock" else 0.45)
                 while brushes(start - hx, dh):
                     start = round(start + 0.05, 2)
                 if land < start - 0.1:
                     raise ValueError(f"ring at x {hx:.2f}: the column at {start:.2f} is past where +{a} lands ({land:.2f})")
-                rings.append((hx, hy, a, new_top, E))
+                rings.append((hx, hy, a, new_top, E, kind))
             else:
                 land = E - 0.3 + reach(a, dh)
                 start = land - (1.0 if what == "rock" else 0.45)
@@ -875,7 +898,19 @@ def build(world, t) -> list:
             pads.append((start, start + width, new_top, what, kind, a))
             E, top = start + width, new_top
         roof = max(r[1] for r in rings) + 2.0 if rings else None
-        floor(pads[-1][0], low, ceil=roof)
+        if hops[0][0] == "drop":
+            # Out of the pit under a drop ring: two narrow steps by the high
+            # edge, kept outside the swing (its feet never come within 1.9 m of
+            # the ring), then the edge itself.
+            high = f
+            t.f = low
+            floor(pads[-1][0], low, ceil=roof)
+            pillar(x0, x0 + 0.5, high - 1.8, low)
+            pillar(x0 + 0.5, x0 + 1.3, high - 3.6, low)
+            if high - 3.6 - low > 2.05:
+                raise ValueError("drop ring: the pit is too deep for its steps")
+        else:
+            floor(pads[-1][0], low, ceil=roof)
         for a, b, y, what, _, _ in pads[:-1]:
             if what == "ash":
                 pillar(a + 0.15, b - 0.15, y - 0.35, low)
@@ -883,19 +918,47 @@ def build(world, t) -> list:
             else:
                 pillar(a, b, y, low)
         paved(pads[-1][1] - pads[-1][0], pads[-1][2])
-        for hx, hy, _, _, _ in rings:
+        if forgiving:
+            # Ruben: early on, a missed ring is not a long way back. A low step
+            # beside each pad climbs from the pit straight back onto it. It sits
+            # well under the swing, and too far from the next pad to skip anything.
+            for i, (a, b, y, what, kind, arg) in enumerate(pads[:-1]):
+                depth = y - low
+                if depth <= 2.0:
+                    continue
+                step_top = round(y - 1.7, 2)   # one standing jump back up, with room to spare
+                nxt = pads[i + 1][0]
+                if step_top - low > 2.0:
+                    # Deeper: a second, lower step beside the first.
+                    lower = round(low + (step_top - low) / 2.0, 2)
+                    if b + 1.4 + 1.2 > nxt:
+                        raise ValueError(f"pad at x {a:.2f}: no room for two steps back")
+                    pillar(b + 0.8, b + 1.4, lower, low)
+                if b + 0.7 + 1.2 > nxt:
+                    raise ValueError(f"pad at x {a:.2f}: no room for a step before the next pad")
+                rise = pads[i + 1][2] - step_top
+                # Only a ring could be skipped this way: a plain jump is a jump either way.
+                if pads[i + 1][4] == "ring" and rise <= 2.2 and nxt - (b + 0.1) < reach("full", rise) + 0.3:
+                    raise ValueError(f"pad at x {a:.2f}: the step would reach the next pad ({nxt - b - 0.1:.2f} m, rise {rise:.2f}, reach {reach('full', rise):.2f})")
+                pillar(b + 0.1, b + 0.7, step_top, low)
+        for hx, hy, _, _, _, _ in rings:
             ring(hx, hy)
             if roof - hy > 2.9:
                 t.box(hx - 0.45, hy + 1.6, hx + 0.45, roof + 0.5, COL)     # a column hanging from the roof
         # Route.
         ri = 0
         for i, (a, b, y, what, kind, arg) in enumerate(pads):
-            if kind == "ring":
-                hx, hy, k, _, edge = rings[ri]
+            if kind in ("ring", "drop"):
+                hx, hy, k, _, edge, how = rings[ri]
                 ri += 1
-                t.go("R", "x>=", edge - 0.3)
-                t.go("RJ", "steps", 1)
-                hang(hx, hy)
+                if how == "drop":
+                    # Off the edge at a run, no jump: the pick goes out as you fall.
+                    t.go("R", "x>=", edge + 0.35)
+                    hang(hx, hy, keys="RS")
+                else:
+                    t.go("R", "x>=", edge - 0.3)
+                    t.go("RJ", "steps", 1)
+                    hang(hx, hy)
                 let_go_at(hx + k, hx, hy, y)
             else:
                 prev_edge = pads[i - 1][1] if i > 0 else x0
@@ -906,10 +969,18 @@ def build(world, t) -> list:
     rise_to(PLAN["B03-S12"])
     paved(4.0)
     TO_COL = ["column_steps", "release_launch", "hook_static"]
-    t.begin("B03-S12-O01", TO_COL, ["fast"], difficulty=14, fall_cost=3.2)
-    # Swing, let go onto a column, and straight on to the next ring.
-    check(ring_course([("ring", 0.6, 0.0, 1.3, "col"), ("ring", 0.9, 0.3, 1.2, "col"), ("ring", 0.6, 0.6, 3.0, "rock")],
-                      t.f - 2.6))
+    t.begin("B03-S12-O01", TO_COL, ["fast", "drop_in"], difficulty=14, fall_cost=4.0)
+    # A new way onto a ring: run off a high column top without jumping and
+    # catch the ring below on the way down. Then on, ring to column.
+    f0 = t.f
+    paved(1.2, f0 + DROP_RING / 2.0)
+    paved(1.8, f0 + DROP_RING)
+    t.go("R", "x>=", t.x - 3.0 - 0.3)
+    jump("stand", f0 + DROP_RING / 2.0)
+    t.go("R", "x>=", t.x - 1.8 - 0.35)
+    jump("stand", f0 + DROP_RING)
+    check(ring_course([("drop", 0.9, 0.0, 1.3, "col"), ("ring", 0.9, 0.3, 1.2, "col"), ("ring", 0.6, 0.6, 3.0, "rock")],
+                      t.f - 4.0))
     t.run_to(t.x - 1.5)
     t.end()
 
@@ -992,7 +1063,7 @@ def build(world, t) -> list:
     t.begin("B03-S14-O01", ["release_launch", "hook_static", "column_steps", "run_gap"], ["high"], difficulty=20, fall_cost=7.2)
     # The hall again, deeper: rings and narrow tops with six metres under them.
     check(ring_course([("ring", 0.9, 0.3, 1.1, "col"), ("jump", "full", 0.4, 1.0, "col"), ("ring", 1.2, 0.5, 1.0, "col"),
-                       ("ring", 0.6, 0.4, 3.0, "rock")], t.f - 6.0))
+                       ("ring", 0.6, 0.4, 3.0, "rock")], t.f - 6.0, forgiving=False))
     t.run_to(t.x - 1.5)
     t.end()
 
@@ -1064,14 +1135,13 @@ def build(world, t) -> list:
     t.begin("B03-S14-O04", ["release_launch", "hook_static", "crumble_ledge", "run_gap"], ["high"], difficulty=22, fall_cost=7.0)
     # Ash, a ring to a narrow top, ash again, and a late throw up to the rock.
     check(ring_course([("jump", "full", 0.4, 1.4, "ash"), ("ring", 1.2, 0.3, 1.0, "col"), ("jump", "mid", 0.3, 1.4, "ash"),
-                       ("ring", 0.9, 0.5, 3.0, "rock")], t.f - 6.0))
+                       ("ring", 0.9, 0.5, 3.0, "rock")], t.f - 6.0, forgiving=False))
     t.run_to(t.x - 1.5)
     t.end()
 
     # The Launch: the edge of the great hall, one ring, and far below and far
     # across, a ledge. Let go at the very front and keep pushing forward.
     paved(3.0, roof=9.0)
-    t.sign(-1.0, "B03_SIGN_LAUNCH")
     t.begin("B03-S14-O05", ["release_launch", "hook_static"], ["high"], difficulty=23, fall_cost=8.0)
     E, f = t.x, t.f
     hx, hy = E + 2.2, f + HANG

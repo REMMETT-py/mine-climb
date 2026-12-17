@@ -284,12 +284,19 @@ func test_walks_down_a_ramp_without_hopping() -> void:
 	assert_false(left_ground, "sticks to the slope going down")
 
 
-func test_slide_builds_speed_and_carries_into_a_jump() -> void:
-	var s := PlayerSim.new(feel, _ramp_world())
-	s.place(15.0, 3.5)
-	_run(s, 0, 60)
-	assert_gt(s.y, 2.0, "standing near the top of the ramp")
-	assert_true(s.is_grounded())
+func _ramp_world_of(material: String) -> SimWorld:
+	var w := SimWorld.new()
+	w.add_box(-50.0, -2.0, 60.0, 0.0)
+	w.add_ramp(10.0, 0.0, 16.0, 3.0, SimWorld.material_index(material))
+	w.add_box(16.0, 0.0, 30.0, 3.0)
+	return w
+
+
+## Ruben: a real slide only on a slippery slope, held with S.
+func test_slide_on_glass_builds_speed_and_carries_into_a_jump() -> void:
+	var s := PlayerSim.new(feel, _ramp_world_of("obsidian"))
+	s.place(15.5, 3.5)
+	_run(s, 0, 2)
 	var top_speed := 0.0
 	for _i in 400:
 		s.step(D)
@@ -301,6 +308,37 @@ func test_slide_builds_speed_and_carries_into_a_jump() -> void:
 	var x0 := s.x
 	var p := _jump_profile(s, L, 600)
 	assert_gt(x0 - p[2], 4.2 + 0.5, "a slide jump flies further than a running jump")
+
+
+func test_holding_s_on_rock_is_a_slow_slide() -> void:
+	var s := PlayerSim.new(feel, _ramp_world())
+	s.place(15.0, 3.5)
+	_run(s, 0, 60)
+	var top_speed := 0.0
+	for _i in 400:
+		s.step(D)
+		top_speed = maxf(top_speed, absf(s.vx))
+		if s.x < 9.0:
+			break
+	assert_lt(top_speed, feel.run_speed, "slower than running on ordinary rock")
+
+
+func test_without_s_nothing_slides() -> void:
+	var s := PlayerSim.new(feel, _ramp_world())
+	s.place(13.0, 2.0)
+	_run(s, 0, 240)
+	assert_eq(s.mode, PlayerSim.Mode.GROUND, "stands on an ordinary slope")
+	assert_almost_eq(s.vx, 0.0, 0.01, "and stays put")
+
+
+func test_holding_s_on_the_flat_is_a_crawl() -> void:
+	var s := PlayerSim.new(feel, _ramp_world())
+	s.place(0.0, 0.0)
+	_run(s, 0, 30)
+	_run(s, D | R, 240)
+	assert_eq(s.mode, PlayerSim.Mode.SLIDE)
+	assert_almost_eq(s.vx, feel.crawl_speed, 0.05, "creeps along at crawl speed")
+	assert_gt(s.x, 3.0, "and gets somewhere")
 
 
 func test_standing_on_a_gentle_ramp_does_not_slip() -> void:

@@ -284,7 +284,7 @@ func step(input: int, aim_units: int = 0) -> void:
 	if is_grounded():
 		_update_slide_state(down, dir)
 		if mode == Mode.SLIDE:
-			_slide_velocity()
+			_slide_velocity(dir)
 		else:
 			_run_velocity(dir)
 			if dir != 0:
@@ -374,32 +374,45 @@ func _air_velocity(dir: int) -> void:
 		vx = Sim.approach(vx, target, _accel * feel.air_control * Sim.DT)
 
 
+## Ruben: sliding only happens while S is held, anywhere. On the flat it is a
+## crawl, on an ordinary slope a short slide that soon slows, and a real slide
+## only on a slippery one. A slope too steep to stand on (a chute) is the one
+## place you always slide: there is nothing to stand on.
 func _update_slide_state(down: bool, dir: int = 0) -> void:
 	if ground >= 0:
-		var slope := world.ramp_info[ground * 3]
-		var steep := absf(slope) > feel.max_walk_slope
-		# A slippery slope (glass) gives no footing to stand still on.
+		var steep := absf(world.ramp_info[ground * 3]) > feel.max_walk_slope
+		# Glass gives no footing to stand still on: you slip back down it.
 		var slick := world.ramp_value(ground, SimWorld.M_SLIP) < feel.slick_slip and dir == 0
 		mode = Mode.SLIDE if (down or steep or slick) else Mode.GROUND
-	elif mode == Mode.SLIDE:
-		# On the flat a slide lasts while S is held and there is speed left.
-		if not down or absf(vx) < feel.flat_slide_min_speed:
-			mode = Mode.GROUND
-	elif down and absf(vx) > feel.run_speed + 0.01:
-		mode = Mode.SLIDE
+	else:
+		mode = Mode.SLIDE if down else Mode.GROUND
 
 
-func _slide_velocity() -> void:
+func _slide_velocity(dir: int = 0) -> void:
 	if ground >= 0:
 		var tx := world.ramp_info[ground * 3 + 1]
 		var ty := world.ramp_info[ground * 3 + 2]
-		var u := vx / tx   # speed along the slope, positive toward +x
-		u -= feel.slide_gravity * ty * Sim.DT
-		u = Sim.approach(u, 0.0, feel.slide_friction * Sim.DT)
-		u = clampf(u, -feel.slide_max_speed, feel.slide_max_speed)
+		var slick := world.ramp_value(ground, SimWorld.M_SLIP) < feel.slick_slip
+		var steep := absf(world.ramp_info[ground * 3]) > feel.max_walk_slope
+		var free := slick or steep
+		var was := vx / tx   # speed along the slope, positive toward +x
+		var u := was - feel.slide_gravity * ty * Sim.DT
+		if free:
+			u = Sim.approach(u, 0.0, feel.slide_friction * Sim.DT)
+			u = clampf(u, -feel.slide_max_speed, feel.slide_max_speed)
+		else:
+			# Ordinary rock grips the seat of your trousers: a slide there soon
+			# slows, and never builds up past a creep on its own.
+			u = Sim.approach(u, 0.0, feel.slide_friction_rough * Sim.DT)
+			var cap := maxf(feel.slide_max_rough, absf(was))
+			u = clampf(u, -cap, cap)
 		vx = u * tx
+	elif absf(vx) > feel.crawl_speed + 0.01:
+		# Dropping to the ground at a run: a short skid that slows to a crawl.
+		vx = Sim.approach(vx, feel.crawl_speed * signf(vx), feel.flat_slide_decel * Sim.DT)
 	else:
-		vx = Sim.approach(vx, 0.0, feel.flat_slide_decel * Sim.DT)
+		# The crawl: slow, but you go where you push.
+		vx = Sim.approach(vx, feel.crawl_speed * dir, feel.crawl_accel * Sim.DT)
 	if vx > 0.0:
 		facing = 1
 	elif vx < 0.0:

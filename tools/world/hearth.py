@@ -235,7 +235,6 @@ def build(world) -> float:
     t.col(4.0)
     blk = t.x - 1.4
     t.box(blk, t.f, t.x, t.f + 1.2)
-    t.sign(-3.6, "B01_SIGN_TALL")
     t.jump_from(blk - 0.45)
     t.go("R", "steps", 10)
     t.go("RJ", "landed")
@@ -244,7 +243,6 @@ def build(world) -> float:
 
     # ---------------------------------------------------------- S03 The First Gap (run_gap)
     t.reach(PLAN["B01-S03"], steps=True)
-    t.sign(1.0, "B01_SIGN_GAP")
     t.col(3.0)
     t.begin("B01-S03-O01", ["run_gap"], difficulty=3, fall_cost=1.0)
     t.gap(1.6, 5.0, catch=1.0)
@@ -621,7 +619,6 @@ def build(world) -> float:
     lake0 = t.x
     lake_start = t.x - 3.0
     W.prop("vista", lake0 + 26.0, T, w=60.0, zoom=0.72, lean=-4.5)
-    t.sign(0.0, "B01_SIGN_LAKE")
 
     def lake_col(width, f):
         t.col(width, f, "basalt", fill=1.4 + (f - shelf), roof=16.0)
@@ -653,7 +650,6 @@ def build(world) -> float:
 
     # ---------------------------------------------------------- S13 Chimney of Cinders (exam)
     t.reach(PLAN["B01-S13"], steps=True)
-    t.sign(0.0, "B01_SIGN_CHIMNEY")
     t.begin("B01-S13-O01", ["ledge_hop"], ["chain", "low"], difficulty=11, fall_cost=0.0)
     for rise, length in ((1.5, 2.6), (1.6, 2.4), (1.4, 2.6), (1.6, 3.2)):
         t.up(rise, length, head=3.6)

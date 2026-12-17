@@ -157,6 +157,7 @@ MODIFIERS = {
     "blind_start": "The start is cramped or low; the goal is still visible",
     "high": "Gains more height than the taught version",
     "low": "Under a low ceiling",
+    "drop_in": "Caught on the way down, running off a high edge without a jump",
 }
 
 # Planning weights per segment purpose: share of the biome's time, height and

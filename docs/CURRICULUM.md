@@ -20,7 +20,7 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 
 - **83 items** taught across 18 biomes: one new skill or mechanic every 11.4 expected minutes on average; the longest gap is 34.7 minutes.
 - **56 set pieces**, 11 optional shortcuts, 5 secret alcoves.
-- **60 base mechanics** (mechanic, hook and physics items) x 16 modifiers feed the obstacle registry.
+- **60 base mechanics** (mechanic, hook and physics items) x 17 modifiers feed the obstacle registry.
 
 ## What is taught where
 
@@ -361,3 +361,4 @@ Aim-assist radius shrinks slowly from 2.2 ring radii in biome 3 to 0.3 in biome 
 | blind_start | The start is cramped or low; the goal is still visible |
 | high | Gains more height than the taught version |
 | low | Under a low ceiling |
+| drop_in | Caught on the way down, running off a high edge without a jump |

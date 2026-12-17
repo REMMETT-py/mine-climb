@@ -798,6 +798,7 @@ func _draw_frame(delta: float) -> void:
 	_miner.speed_x = sim.vx if _cut_walk == 0.0 else _cut_walk
 	_miner.speed_y = -9.0 if _cut_air else sim.vy
 	_miner.slope = sim.ground_slope()
+	_miner.crawl = sim.mode == PlayerSim.Mode.SLIDE and sim.ground < 0 and absf(sim.vx) <= sim.feel.crawl_speed + 0.3
 	var hooked := sim.mode == PlayerSim.Mode.HOOK
 	for i: int in _hooks:
 		_hooks[i].held = hooked and sim.hook == i

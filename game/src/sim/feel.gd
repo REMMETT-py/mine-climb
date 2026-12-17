@@ -38,6 +38,10 @@ extends Resource
 @export var slide_max_speed: float = 12.0
 @export var flat_slide_decel: float = 5.0
 @export var flat_slide_min_speed: float = 2.0
+@export var slide_friction_rough: float = 9.0   ## a slide on ordinary rock slows fast (Ruben: "barely slide")
+@export var slide_max_rough: float = 2.5        ## and never gets faster than this on its own
+@export var crawl_speed: float = 1.6            ## holding S on the flat: a crawl
+@export var crawl_accel: float = 14.0
 @export var slick_slip: float = 0.5            ## a slope whose material slips below this gives no footing
 @export var slick_uphill: float = 0.35         ## uphill speed on the slickest slope, as a share of running
 @export var ground_snap: float = 0.3
