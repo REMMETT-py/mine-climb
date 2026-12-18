@@ -4155,6 +4155,81 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
+    # ================================================================ S22 The Pull (teach: current_ride)
+    # Water that moves: you see it by the silt it carries. It takes you with
+    # it, faster than you can swim, and where it turns, it lets you go.
+    seg_mark("B06S22")
+    t.sign(0.0, "B06_SIGN_PULL")
+    paved(2.0)
+
+    t.begin("B06-S22-O01", ["current_ride"], ["low"], difficulty=36, fall_cost=1.0)
+    # The Spring: a low channel, the water in it running to the right, and
+    # at its end the water turns and rises up a shaft as a spring. Let it
+    # carry you along and up; at the top of the spring, out onto the ledge.
+    paved(1.0)
+    dev("B06S22a")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f, roof=2.6)
+    e = t.x
+    sfc = f - 0.4
+    bot = sfc - 3.0
+    a = t.x
+    paved(12.0, bot, roof=None, mat=CLAY, ceil=sfc + 2.3)          # the channel, under a low roof
+    b = t.x
+    W.water(a, bot, b, sfc, flow=(3.0, 0.0))
+    top = sfc + 4.2
+    paved(2.2, bot, mat=CLAY, roof=8.0)                            # the spring's shaft
+    sh = t.x
+    W.water(b, bot, sh, top, flow=(0.0, 4.0))
+    X = (sh, top + 0.6)
+    paved(6.0, X[1])
+    W.prop("silt", a, sfc, w=round(sh - a, 2))
+    t.go("R", "wet>=", 0.6)
+    t.go("", "steps", 40)
+    t.go("", "x>=", b + 0.3)
+    t.go("", "wet<=", 0.965)
+    t.go("RJ", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    t.begin("B06-S22-O02", ["current_ride", "dive_breach", "run_gap"], ["fast", "wide"], difficulty=37, fall_cost=2.0)
+    # Leave Where It Turns: a fast current runs along a gallery and turns
+    # down over a weir at its end. Beyond, a lip across a dry gap: dive in
+    # the current, breach out of it at its speed, and the water's own speed
+    # carries you over. Too early and you come down in the water; too late
+    # and the weir is under you.
+    paved(1.0)
+    dev("B06S22b")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.4
+    bot = sfc - 5.0
+    a, b = pool(11.0, bot, sfc, roof=7.0, flow=(4.5, 0.0))
+    t.box(b - 0.6, bot, b, sfc - 0.3)                              # the weir where it turns down, just under the surface
+    gap = 2.6
+    lip = (round(b + gap, 2), sfc + 0.1)
+    paved(gap, sfc - 3.0)                                          # the gap: a dry pit, steps back to the water
+    paved(6.0, lip[1])
+    W.prop("silt", a, sfc, w=round(b - a, 2))
+    t.go("R", "wet>=", 0.6)
+    t.go("", "steps", 40)
+    with t.must_fail("swimming against the current and jumping out at the end: no speed, short of the lip", limit=900):
+        t.go("L", "steps", 120)
+        t.go("", "x>=", b - 2.4)
+        t.go("LJ", "steps", 2)
+        t.go("", "land", [lip[1], lip[0] - 0.3, lip[0] + 6.0])
+    with t.choose("xx", spread(a + 1.0, b - 1.5, 31), need=3, what="where to dive in the current", unit="m", limit=900) as xx:
+        t.go("R", "x>=", xx)
+        t.go("RD", "steps", 40)
+        t.go("R", "vy>=", 0.3)
+        t.go("R", "wet<=", 0.965)
+        t.go("RJ", "land", [lip[1], lip[0] - 0.3, lip[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(lip[0], lip[1] - 0.1, t.x, lip[1] + 3.0))
+
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)
     W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)

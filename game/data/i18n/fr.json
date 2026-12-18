@@ -144,6 +144,7 @@
   "B06_SIGN_LANTERNS": "Arrête-toi sur la planche, puis la corde",
   "B06_SIGN_SWIM": "L'eau te porte : [{jump}] pour sortir",
   "B06_SIGN_BREACH": "Garde [{down}] pour plonger : plus tu descends, plus tu sautes haut",
+  "B06_SIGN_PULL": "L'eau qui coule t'emporte",
   "FLY_LEVEL": "Niveau {n}",
   "MENU_FLY": "Vitesse de vol",
   "OPENING_HOLD_SKIP": "Maintenir pour passer"
