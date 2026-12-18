@@ -19,6 +19,7 @@ const STRIKE_VEIN: int = 3
 const STRIKE_RUBBLE: int = 4
 const STRIKE_NOTE: int = 5       # a humming crystal: it sounds, and holds (Singing Crystals)
 const STRIKE_PRISM: int = 6      # a prism: it turns the beam
+const STRIKE_CLAY: int = 7       # clay, in a fall: the pick bites and holds (Endless Rain)
 # Singing Crystals (D-065). The lamp's light is a triangle from the shoulder
 # along the aim: LAMP_RANGE long, LAMP_SPREAD wide on each side per metre.
 const LAMP_RANGE: float = 6.0
@@ -78,6 +79,10 @@ var crumble_left := PackedInt32Array() # per box: steps until it falls, 0 = not 
 var regrow_left := PackedInt32Array()  # per box: steps until it returns
 var crumbling := PackedInt32Array()    # boxes with a crumble or regrow timer running
 var bite_left: int = 0        # steps left hanging on the pickaxe in clay (Endless Rain), 0 = not
+var seeking: bool = false     # the swung pick is still out, looking for clay (see _seek_clay)
+var bite_rest: int = 0        # steps after coming free before the pick can bite again
+var bite_x: float = 0.0       # where the pick went into the clay (for the picture and the sound)
+var bite_y: float = 0.0
 var drip_hit := PackedInt32Array()     # per drip: the period whose drop last hit the miner (one hit per drop)
 var glow_left := PackedInt32Array()    # per box: steps a crystal stays solid (clouded: after the light leaves; humming: while it sounds); 0 = not solid
 var glowing := PackedInt32Array()      # crystal boxes with glow_left above 0
@@ -153,6 +158,8 @@ var _hit_box: int = -1
 var _vent_cap: float = 0.0
 var _drip_lock_steps: int
 var _bite_steps: int
+var _bite_rest_steps: int
+var _clay := false                     # the world has clay: only then does a swung pick look for it
 var _rain := false                     # the world has drips or clay: their state joins the snapshot
 var _sea := false                      # the world has water: the dive's depth joins the snapshot
 var _crystal := false                  # the world has crystal, beams or crystal rings: their state joins the snapshot
@@ -182,12 +189,14 @@ func _init(p_feel: Feel, p_world: SimWorld) -> void:
 	_kick_grace_steps = Sim.steps(feel.wall_kick_grace)
 	_drip_lock_steps = Sim.steps(feel.drip_lock)
 	_bite_steps = maxi(1, Sim.steps(feel.bite_time))
+	_bite_rest_steps = maxi(1, Sim.steps(feel.bite_rest))
 	drip_hit.resize(world.drip_count())
 	drip_hit.fill(-1000000000)
 	_rain = world.drip_count() > 0
 	_sea = world.water_count() > 0
 	for b in world.box_count():
-		_rain = _rain or world.mat(b, SimWorld.M_BITE) > 0.0
+		_clay = _clay or world.mat(b, SimWorld.M_BITE) > 0.0
+	_rain = _rain or _clay
 	_crystal = not world.crystal_boxes.is_empty() or world.beam_count() > 0 or world.hook_shatter.has(1) \
 			or not world.hook_bell.is_empty()
 	reset_progress()
@@ -270,6 +279,8 @@ func place(px: float, py: float) -> void:
 	wall_ago = 10000
 	kick_lock = 0
 	bite_left = 0
+	seeking = false
+	bite_rest = 0
 
 
 ## Places the miner like place(), then sets it exactly on the floor under its
@@ -363,10 +374,16 @@ func step(input: int, aim_units: int = 0) -> void:
 		down_ago = 0
 	elif down_ago < 10000:
 		down_ago += 1
+	if bite_rest > 0:
+		bite_rest -= 1
 	if swing_left > 0:
 		swing_left -= 1
 		if swing_left == _impact_left:
 			_strike()
+		elif seeking:
+			_seek_clay(input)
+	elif seeking:
+		_seek_clay(input)
 	if (pressed & Sim.IN_SWING) != 0 and swing_left == 0 and mode != Mode.HOOK:
 		swing_left = _swing_steps
 		swing_aim = aim
@@ -381,6 +398,8 @@ func step(input: int, aim_units: int = 0) -> void:
 		# Hanging on the pickaxe in the clay: nothing moves until it comes free,
 		# then the fall starts again from rest. No jump from here: never a climb.
 		bite_left -= 1
+		if bite_left == 0:
+			bite_rest = _bite_rest_steps
 		vx = 0.0
 		vy = 0.0
 		fall_top = y
@@ -1427,6 +1446,10 @@ func copy_from(other: PlayerSim) -> void:
 	veins_left = other.veins_left.duplicate()
 	rubble_left = other.rubble_left.duplicate()
 	bite_left = other.bite_left
+	seeking = other.seeking
+	bite_rest = other.bite_rest
+	bite_x = other.bite_x
+	bite_y = other.bite_y
 	drip_hit = other.drip_hit.duplicate()
 	glow_left = other.glow_left.duplicate()
 	glowing = other.glowing.duplicate()
@@ -1536,21 +1559,86 @@ func _strike() -> void:
 			world.off = gone
 			ev_rubble_broken = true
 		return
-	if t_rock <= 1.0 and world.last_box >= 0 and mode == Mode.AIR and vy < 0.0 and not _swimming() \
-			and world.mat(world.last_box, SimWorld.M_BITE) > 0.0:
-		# Pick-catch (Endless Rain): swung into clay while falling, the pick bites
-		# and the fall stops dead. The miner hangs while he prises it free.
-		bite_left = _bite_steps
-		vx = 0.0
-		vy = 0.0
-		coyote = 0
-		can_cut_jump = false
-		kick_lock = 0
-		ev_bite = true
 	ev_strike = STRIKE_ROCK if t_rock <= 1.0 else STRIKE_AIR
 	var tip := t_rock * reach if t_rock <= 1.0 else reach
 	ev_strike_x = sx + dx * tip
 	ev_strike_y = sy + dy * tip
+	if _clay:
+		# Pick-catch (Endless Rain): swung into clay while falling, the pick bites
+		# and the fall stops dead. A swing that has not met clay yet stays out.
+		seeking = not _try_bite(swing_aim)
+
+
+## Pick-catch, made dependable (Ruben: "clicking on the clay to stop is pretty
+## buggy"). It used to be one thin line tested at one instant, 0.14 s after the
+## click: a window of a tenth of a second, and none at all if the cursor sat on
+## the bank below. Now the swung pick stays out, looking for clay, until the
+## swing is over, and for as long after that as the button is held. Each step
+## of a fall it tries the aimed line and, unless the aim is steeply up (at a
+## ring), a little either side of it and the reach of the arm on the aimed side.
+## The first clay it meets, it bites. Read from the keys and the step: the same
+## every time.
+func _seek_clay(input: int) -> void:
+	if swing_left == 0 and (input & Sim.IN_SWING) == 0:
+		seeking = false
+	elif is_grounded() or mode == Mode.HOOK:
+		seeking = swing_left > 0 or (input & Sim.IN_SWING) != 0
+	elif _try_bite(aim):
+		seeking = false
+
+
+const _BITE_NEAR: Array[Vector2] = [Vector2(0.9396926, 0.3420201), Vector2(0.9396926, -0.3420201)]   # 20 degrees either side of the aim
+const _BITE_ARM: Array[Vector2] = [Vector2(1.0, 0.0), Vector2(0.8660254, -0.5), Vector2(0.8660254, 0.5),
+	Vector2(0.5735764, -0.8191520), Vector2(0.5735764, 0.8191520)]       # level, 30 and 55 degrees down and up
+const _BITE_STEEP := 0.7071068        # an aim more than 45 degrees up is at a ring, not at a bank beside you
+
+
+## True if the pick bit clay this step: only in a fall, never rising, swimming
+## or on the ground, and not within bite_rest of the last bite coming free.
+func _try_bite(aim_units: int) -> bool:
+	if mode != Mode.AIR or vy >= 0.0 or bite_rest > 0 or bite_left > 0 or _swimming():
+		return false
+	var sx := x
+	var sy := y + feel.shoulder_height
+	var dx := AimTable.cos_of(aim_units)
+	var dy := AimTable.sin_of(aim_units)
+	var hit := _bite_ray(sx, sy, dx, dy)
+	if not hit and dy <= _BITE_STEEP:
+		for turn in _BITE_NEAR:
+			if _bite_ray(sx, sy, dx * turn.x - dy * turn.y, dx * turn.y + dy * turn.x):
+				hit = true
+				break
+	if not hit and dy <= _BITE_STEEP:
+		var side := 1.0 if dx > 0.0 else (-1.0 if dx < 0.0 else float(facing))
+		for arm in _BITE_ARM:
+			if _bite_ray(sx, sy, side * arm.x, arm.y):
+				hit = true
+				break
+	if not hit:
+		return false
+	bite_left = _bite_steps
+	vx = 0.0
+	vy = 0.0
+	coyote = 0
+	can_cut_jump = false
+	kick_lock = 0
+	ev_bite = true
+	ev_strike = STRIKE_CLAY
+	ev_strike_x = bite_x
+	ev_strike_y = bite_y
+	return true
+
+
+## One line of the pick, from the shoulder: true if the first thing it meets
+## is clay (then bite_x, bite_y is where).
+func _bite_ray(sx: float, sy: float, dx: float, dy: float) -> bool:
+	var reach := feel.pick_reach
+	var t := world.segment_hits_box(sx, sy, sx + dx * reach, sy + dy * reach, _near)
+	if t > 1.0 or world.last_box < 0 or world.mat(world.last_box, SimWorld.M_BITE) <= 0.0:
+		return false
+	bite_x = sx + dx * t * reach
+	bite_y = sy + dy * t * reach
+	return true
 
 
 # ---------------------------------------------------------------- crystal (Singing Crystals, D-065)
@@ -1730,6 +1818,8 @@ func snapshot() -> PackedFloat64Array:
 		state.append(dive_depth)
 	if _rain:
 		state.append(bite_left)
+		state.append(1.0 if seeking else 0.0)
+		state.append(bite_rest)
 		for hit in drip_hit:
 			state.append(hit)
 	if _crystal:
