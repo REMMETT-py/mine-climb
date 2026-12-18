@@ -163,5 +163,9 @@
   "B07_SIGN_NOTE": "[{pick}] un cristal : il tient tant qu'il chante",
   "B07_SIGN_BEAM": "[{pick}] le prisme : la lumière tourne",
   "B07_SIGN_SHATTER": "Les anneaux de cristal cassent après un balancement",
-  "B07_SIGN_BELL": "Un anneau à cloche fait chanter son cristal"
+  "B07_SIGN_BELL": "Un anneau à cloche fait chanter son cristal",
+  "ADMIN_TITLE": "Admin",
+  "ADMIN_OPENING": "Revoir l'ouverture",
+  "ADMIN_ENDING": "Revoir la fin",
+  "ADMIN_NOT_BUILT": "Pas encore prête"
 }

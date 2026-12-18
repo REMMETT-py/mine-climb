@@ -139,3 +139,29 @@ static func button(text: String, size := 34) -> Button:
 	b.mouse_entered.connect(func() -> void: Sfx.play("ui_move", 0.6))
 	b.pressed.connect(func() -> void: Sfx.play("ui_click"))
 	return b
+
+
+## A small, quiet button for tools that are not part of the player's menu
+## (the admin strip): half the size, a pale edge instead of the ember one.
+static func small_button(text: String, size := 20) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.add_theme_font_override("font", font(FONT_HEAD))
+	b.add_theme_font_size_override("font_size", size)
+	b.add_theme_color_override("font_color", Color(PAPER, 0.82))
+	b.add_theme_color_override("font_hover_color", Color(0.08, 0.05, 0.04))
+	b.add_theme_color_override("font_pressed_color", Color(0.08, 0.05, 0.04))
+	b.add_theme_color_override("font_focus_color", PAPER)
+	b.add_theme_color_override("font_disabled_color", Color(PAPER, 0.3))
+	b.add_theme_stylebox_override("normal", box(Color(0.12, 0.11, 0.13, 0.9), Color(PAPER, 0.22), 6, 12))
+	b.add_theme_stylebox_override("hover", box(EMBER, Color(1.0, 0.85, 0.6), 6, 12))
+	b.add_theme_stylebox_override("pressed", box(Color(1.0, 0.8, 0.5), Color(1, 1, 1), 6, 12))
+	b.add_theme_stylebox_override("disabled", box(Color(0.12, 0.11, 0.13, 0.45), Color(PAPER, 0.1), 6, 12))
+	b.add_theme_stylebox_override("focus", box(Color(0, 0, 0, 0), Color(1.0, 0.85, 0.6), 6, 12))
+	b.custom_minimum_size = Vector2(0, 38)
+	b.focus_mode = Control.FOCUS_ALL
+	b.mouse_entered.connect(func() -> void:
+		if not b.disabled:
+			Sfx.play("ui_move", 0.6))
+	b.pressed.connect(func() -> void: Sfx.play("ui_click"))
+	return b

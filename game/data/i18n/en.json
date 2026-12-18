@@ -163,5 +163,9 @@
   "B07_SIGN_NOTE": "[{pick}] a crystal: it holds while it sings",
   "B07_SIGN_BEAM": "[{pick}] the prism: the light turns",
   "B07_SIGN_SHATTER": "Crystal rings break after one swing",
-  "B07_SIGN_BELL": "Bell rings make their crystal sing"
+  "B07_SIGN_BELL": "Bell rings make their crystal sing",
+  "ADMIN_TITLE": "Admin",
+  "ADMIN_OPENING": "Replay opening",
+  "ADMIN_ENDING": "Replay ending",
+  "ADMIN_NOT_BUILT": "Not built yet"
 }

@@ -94,7 +94,9 @@ var save_enabled := false        # remember checkpoints on this computer (the re
 var _locked := false             # no player input (waking up, the recall beam)
 var flyovers := false            # the pylon flyover plays (the real game; off in tests and recorded runs)
 var _flyover: Flyover
-var _flying := false             # Right Shift: free flight, for everyone for now
+var _flying := false             # Right Shift: free flight, for whoever Admin.allowed() says
+var _dropped_at := -1            # the pylon the admin's jump put the miner on: dark until he has left it
+var _cinema: Node                # a replayed cinematic and its fade, while one plays
 var _survey_spec := ""           # development only: see _run_survey
 var _survey_out := "/tmp/survey.png"
 var _recalling := false
@@ -120,6 +122,8 @@ var _toast: PanelContainer
 var _toast_time := 0.0
 const RECALL_WAIT_S := 15.0      # Ruben: 15 seconds between two returns to a pylon (D-046)
 const RECALL_HOLD_S := 0.9       # Ruben: hold the key this long; a ring fills around the miner
+const ADMIN_LEAVE_M := 3.0       # this far from a pylon the admin jumped to, it can be lit like any other
+const CINEMA_FADE_S := 0.5       # through black into a replayed cinematic and back out
 const STUCK_FALL_M := 5.0        # this far below the best height for a few seconds: show the hint
 const STUCK_SECONDS := 90.0      # or no new height for this long
 const BEAT_PERIOD := 1.05
@@ -661,13 +665,131 @@ func _toggle_menu() -> void:
 		return
 	_menu = Menu.new()
 	add_child(_menu)
-	_menu.setup(["resume", "controls", "language", "fullscreen", "sound", "fly", "quit"], "MENU_PAUSED", true, false, 270.0)
+	var ids := ["resume", "controls", "language", "fullscreen", "sound", "quit"]
+	if Admin.allowed():
+		ids.insert(ids.size() - 1, "fly")
+	_menu.setup(ids, "MENU_PAUSED", true, false, 270.0)
+	if Admin.allowed():
+		_menu.add_admin(admin_levels())
 	_menu.chosen.connect(func(id: String) -> void:
 		if id == "quit":
 			get_tree().quit()
 		else:
-			_toggle_menu())
+			_toggle_menu()
+			admin_do(id))
 	get_tree().paused = true
+
+
+# ------------------------------------------------------------------ the admin's tools
+
+## The levels that have a pylon in the built world, lowest first:
+## [{beacon, number, level}], level being its entry in biomes.json.
+func admin_levels() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var seen := {}
+	for i in map.beacons.size():
+		var level := _flyover._level_of(i)
+		if level.is_empty() or seen.has(int(level["index"])):
+			continue
+		seen[int(level["index"])] = true
+		out.append({"beacon": i, "number": int(level["index"]), "level": level})
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["number"]) < int(b["number"]))
+	return out
+
+
+## What a button of the admin strip does ("admin_level:<beacon>",
+## "admin_opening", "admin_ending"). Any other id, or anyone who is not
+## allowed, and nothing happens.
+func admin_do(id: String) -> void:
+	if not Admin.allowed():
+		return
+	if id.begins_with("admin_level:"):
+		admin_teleport(int(id.trim_prefix("admin_level:")))
+	elif id == "admin_opening":
+		replay_cinematic(Admin.OPENING)
+	elif id == "admin_ending":
+		replay_cinematic(Admin.ENDING)
+
+
+## Puts the miner on a level's pylon, at once. Like free flight it earns
+## nothing: the pylon is not lit by arriving this way (it lights like any other
+## once the miner has left it and come back), the pylon to return to stays the
+## last one really reached, and nothing is written to the saved game.
+func admin_teleport(beacon: int) -> void:
+	if not Admin.allowed() or _locked or beacon < 0 or beacon >= map.beacons.size():
+		return
+	var at: Vector2 = map.beacons[beacon]["at"]
+	sim.settle(at.x, at.y)
+	_prev_x = sim.x
+	_prev_y = sim.y
+	_dropped_at = beacon
+	_rig.snap_to(Vector2(sim.x, sim.y))
+	_follow_origin()
+	_stream(true)
+	_place_camera()
+	# A new place to start from: no "stuck?" hint for the height left behind,
+	# and the levels above are named again as they are climbed into.
+	_best_y = sim.y
+	_since_best = 0.0
+	_below_time = 0.0
+	_biome_seen = -1
+	_refresh_stats()
+
+
+## Plays a cinematic (a scene with a `finished` signal, like the opening) over
+## the stopped game, then gives the game back exactly as it was left: the
+## whole climb stands still and unseen meanwhile, and nothing is saved.
+func replay_cinematic(scene_path: String) -> void:
+	if not Admin.allowed() or _cinema != null or _locked or scene_path == "":
+		return
+	_locked = true
+	process_mode = Node.PROCESS_MODE_DISABLED   # from this frame: the miner is found where he was left
+	# A plain node between the game and the cinematic: what plays under it
+	# neither hides nor stops with the game.
+	_cinema = Node.new()
+	_cinema.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_cinema)
+	var cover := CanvasLayer.new()
+	cover.layer = 90
+	_cinema.add_child(cover)
+	var black := ColorRect.new()
+	black.color = Color(0, 0, 0, 0)
+	black.size = Vector2(Units.VIEW_W_PX, Units.VIEW_H_PX)
+	black.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cover.add_child(black)
+	await _cinema_fade(black, 1.0)
+	var layers: Array[CanvasLayer] = []
+	for node in find_children("*", "CanvasLayer", true, false):
+		var layer := node as CanvasLayer
+		if layer.visible and not _cinema.is_ancestor_of(layer):
+			layers.append(layer)
+			layer.visible = false
+	visible = false
+	Sfx.stop_all_loops()
+	var scene: Node = (load(scene_path) as PackedScene).instantiate()
+	_cinema.add_child(scene)
+	_cinema_fade(black, 0.0)
+	await scene.finished
+	await _cinema_fade(black, 1.0)
+	scene.queue_free()
+	await get_tree().process_frame
+	for layer in layers:
+		layer.visible = true
+	visible = true
+	process_mode = Node.PROCESS_MODE_INHERIT
+	_camera.make_current()
+	if game_mode:
+		Sfx.loop("cave", 0.55)
+	await _cinema_fade(black, 0.0)
+	_cinema.queue_free()
+	_cinema = null
+	_locked = false
+
+
+func _cinema_fade(black: ColorRect, to: float) -> Signal:
+	var fade := _cinema.create_tween()
+	fade.tween_property(black, "color:a", to, CINEMA_FADE_S)
+	return fade.finished
 
 
 func _load_progress() -> void:
@@ -1379,7 +1501,7 @@ func loaded_chunk_count() -> int:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START and game_mode:
 		_toggle_menu()
-	if event.is_action_pressed("fly") and not _locked and _menu == null:
+	if event.is_action_pressed("fly") and Admin.allowed() and not _locked and _menu == null:
 		_flying = not _flying
 		show_toast(tr("HUD_FLY_ON" if _flying else "HUD_FLY_OFF").format({"fly": Controls.key_label("fly")}))
 		Sfx.play("ui_click")
@@ -1922,10 +2044,12 @@ func _build_beacon(parent: Node, i: int, origin: float) -> void:
 
 
 func _touch_stones() -> void:
+	if _dropped_at >= 0 and (map.beacons[_dropped_at]["at"] as Vector2).distance_to(Vector2(sim.x, sim.y)) > ADMIN_LEAVE_M:
+		_dropped_at = -1   # the admin has left the pylon he jumped to: from here on it is one like any other
 	if sim.is_grounded():
 		for i in map.beacons.size():
 			var at: Vector2 = map.beacons[i]["at"]
-			if i != _recall_index and absf(sim.x - at.x) < 1.2 and absf(sim.y - at.y) < 0.2:
+			if i != _recall_index and i != _dropped_at and absf(sim.x - at.x) < 1.2 and absf(sim.y - at.y) < 0.2:
 				_recall_index = i
 	# A beacon reached stays lit; R returns to the last one reached.
 	if _recall_index >= 0 and not _lit.has(_recall_index):
@@ -2190,6 +2314,9 @@ func _read_dev_args() -> void:
 			_survey_out = arg.trim_prefix("--pg-survey-out=")
 		elif arg == "--pg-menu":
 			get_tree().create_timer(1.2).timeout.connect(_toggle_menu)
+		elif arg.begins_with("--pg-admin="):
+			# What a button of the admin strip does: --pg-admin=admin_level:3, --pg-admin=admin_opening
+			get_tree().create_timer(1.2).timeout.connect(admin_do.bind(arg.trim_prefix("--pg-admin=")))
 		elif arg.begins_with("--pg-ring="):
 			_recall_ring.progress = float(arg.trim_prefix("--pg-ring="))
 		elif arg == "--pg-perf":

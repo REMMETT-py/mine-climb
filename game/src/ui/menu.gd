@@ -3,10 +3,15 @@ extends CanvasLayer
 ## The one menu of the game: the title's and the pause screen's. A column of
 ## buttons; language, full screen and sound are handled here and remembered.
 ## Everything else is reported through `chosen`.
+## The pause screen may carry the admin's strip along the bottom (`add_admin`):
+## small buttons, apart from the player's, reported as "admin_...".
 
 signal chosen(id: String)
 
 const VIEW := Vector2(1920, 1080)
+const ADMIN_COLUMNS := 8        # level buttons in a line of the admin strip (15 levels: two lines)
+const ADMIN_EDGE := 16.0        # px from the strip to the bottom of the screen
+const ADMIN_GAP := 14.0         # px between the player's buttons and the strip
 
 var _column: VBoxContainer
 var _buttons := {}
@@ -16,6 +21,12 @@ var _heading_key := ""
 var _sound_label: Label
 var _fly_label: Label
 var _sliders: Array[HSlider] = []
+var _width := 380.0
+var _top := 560.0
+var _admin: PanelContainer         # the admin strip, or null
+var _admin_title: Label
+var _admin_note: Label
+var _admin_levels: Array = []      # [{id, number, level}], level = its entry in biomes.json
 
 
 ## ids: any of "new", "continue", "resume", "controls", "language", "fullscreen", "sound", "fly", "quit".
@@ -30,6 +41,8 @@ func setup(ids: Array, heading_key := "", dim := false, _unused := false, top :=
 		shade.size = VIEW
 		add_child(shade)
 	var width := 460.0 if ids.has("fly") else 380.0
+	_width = width
+	_top = top
 	_column = VBoxContainer.new()
 	_column.add_theme_constant_override("separation", 14)
 	_column.alignment = BoxContainer.ALIGNMENT_BEGIN
@@ -59,7 +72,100 @@ func setup(ids: Array, heading_key := "", dim := false, _unused := false, top :=
 	Loc.language_changed.connect(_refresh_text)
 	_refresh_text()
 	_column.size = Vector2(width, 0)
-	_column.position = Vector2((VIEW.x - width) * 0.5, top)
+	_place()
+
+
+## The admin's strip: a thin panel along the bottom of the screen, apart from
+## the player's column and half its size. One small button per level that has
+## a pylon (`levels`: [{beacon, number, level}], level = its entry in
+## biomes.json), then the cinematics. Reports "admin_level:<beacon>",
+## "admin_opening" and "admin_ending".
+func add_admin(levels: Array) -> void:
+	_admin = Ui.panel(Color(0.04, 0.035, 0.045, 0.9), Color(Ui.PAPER, 0.16), 8, 16)
+	add_child(_admin)
+	var strip := HBoxContainer.new()
+	strip.add_theme_constant_override("separation", 16)
+	_admin.add_child(strip)
+	_admin_title = Ui.heading("", 22, Color(Ui.EMBER, 0.85))
+	_admin_title.add_theme_constant_override("outline_size", 0)
+	var spaced := FontVariation.new()
+	spaced.base_font = Ui.font(Ui.FONT_HEAD)
+	spaced.spacing_glyph = 4
+	_admin_title.add_theme_font_override("font", spaced)
+	_admin_title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	strip.add_child(_admin_title)
+	var rule := ColorRect.new()
+	rule.color = Color(Ui.PAPER, 0.16)
+	rule.custom_minimum_size = Vector2(2, 0)
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	strip.add_child(rule)
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 6)
+	strip.add_child(rows)
+	var grid := GridContainer.new()
+	grid.columns = clampi(levels.size(), 1, ADMIN_COLUMNS)
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	if not levels.is_empty():
+		rows.add_child(grid)
+	var level_buttons: Array[Button] = []
+	for entry: Dictionary in levels:
+		var id := "admin_level:%d" % int(entry["beacon"])
+		level_buttons.append(_admin_button(grid, id, true))
+		_admin_levels.append({"id": id, "number": int(entry["number"]), "level": entry["level"]})
+	var cinematics := HBoxContainer.new()
+	cinematics.add_theme_constant_override("separation", 6)
+	rows.add_child(cinematics)
+	var opening := _admin_button(cinematics, "admin_opening", true)
+	var has_ending := Admin.ENDING != ""
+	var ending := _admin_button(cinematics, "admin_ending", has_ending)
+	_admin_note = Ui.label("", 18, Ui.DIM)
+	_admin_note.add_theme_constant_override("outline_size", 0)
+	_admin_note.visible = not has_ending
+	cinematics.add_child(_admin_note)
+	# Keys and controller: down from the player's last button into the strip,
+	# up from its first line back out, down from the levels to the cinematics;
+	# among the levels the arrows find their own way.
+	var last := _column.get_child(_column.get_child_count() - 1) as Control
+	var first: Button = opening if level_buttons.is_empty() else level_buttons[0]
+	var from_above: Array[Button] = [opening]
+	if not level_buttons.is_empty():
+		from_above = level_buttons.slice(0, grid.columns)
+	if last != null and last.focus_mode != Control.FOCUS_NONE:
+		last.focus_neighbor_bottom = first.get_path()
+		for b: Button in from_above:
+			b.focus_neighbor_top = last.get_path()
+	var last_line := level_buttons.size() - 1 - (level_buttons.size() - 1) % grid.columns
+	for i in range(maxi(last_line, 0), level_buttons.size()):
+		level_buttons[i].focus_neighbor_bottom = opening.get_path()
+	opening.focus_neighbor_left = opening.get_path()
+	opening.focus_neighbor_bottom = opening.get_path()
+	opening.focus_neighbor_right = ending.get_path() if has_ending else opening.get_path()
+	ending.focus_neighbor_right = ending.get_path()
+	ending.focus_neighbor_bottom = ending.get_path()
+	_refresh_text()
+	_place()
+
+
+func _admin_button(parent: Node, id: String, enabled: bool) -> Button:
+	var b := Ui.small_button("")
+	b.disabled = not enabled
+	b.focus_mode = Control.FOCUS_ALL if enabled else Control.FOCUS_NONE
+	b.pressed.connect(_on_pressed.bind(id))
+	parent.add_child(b)
+	_buttons[id] = b
+	return b
+
+
+## Where everything stands: the admin strip along the bottom edge, and the
+## column moved up just as far as it takes to clear it.
+func _place() -> void:
+	var top := _top
+	if _admin != null:
+		_admin.reset_size()
+		_admin.position = Vector2((VIEW.x - _admin.size.x) * 0.5, VIEW.y - ADMIN_EDGE - _admin.size.y).round()
+		top = maxf(24.0, minf(top, _admin.position.y - ADMIN_GAP - _column.get_combined_minimum_size().y))
+	_column.position = Vector2((VIEW.x - _width) * 0.5, top)
 
 
 ## A setting on a slider: a label, the slider and its value. Returns the label
@@ -138,10 +244,14 @@ func _on_pressed(id: String) -> void:
 			_refresh_text()
 		"controls":
 			_column.visible = false
+			if _admin != null:
+				_admin.visible = false
 			var screen := ControlsScreen.new()
 			add_child(screen)
 			screen.closed.connect(func() -> void:
 				_column.visible = true
+				if _admin != null:
+					_admin.visible = true
 				(_buttons["controls"] as Button).grab_focus.call_deferred())
 		_:
 			chosen.emit(id)
@@ -154,10 +264,18 @@ func _refresh_text(_code := "") -> void:
 		"new": tr("MENU_NEW"), "continue": tr("MENU_CONTINUE"), "resume": tr("MENU_RESUME"), "controls": tr("MENU_CONTROLS"),
 		"language": tr("MENU_LANGUAGE"), "quit": tr("MENU_QUIT"),
 		"fullscreen": tr("MENU_FULL_ON" if get_window() != null and get_window().mode == Window.MODE_FULLSCREEN else "MENU_FULL_OFF"),
+		"admin_opening": tr("ADMIN_OPENING"), "admin_ending": tr("ADMIN_ENDING"),
 	}
+	for entry: Dictionary in _admin_levels:
+		texts[entry["id"]] = "%d · %s" % [entry["number"], str((entry["level"] as Dictionary).get("name_" + Loc.get_language(), ""))]
+	if _admin != null:
+		_admin_title.text = tr("ADMIN_TITLE")
+		_admin_note.text = tr("ADMIN_NOT_BUILT")
 	if _sound_label != null:
 		_sound_label.text = tr("MENU_SOUND")
 	if _fly_label != null:
 		_fly_label.text = tr("MENU_FLY")
 	for id: String in _buttons:
 		(_buttons[id] as Button).text = str(texts.get(id, id))
+	if _admin != null:
+		_place()   # the strip is as wide as its words
