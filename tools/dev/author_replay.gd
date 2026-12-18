@@ -3,6 +3,8 @@ extends SceneTree
 ## into a plain input replay, by running the real simulation.
 ##   godot --headless --path game -s ../tools/dev/author_replay.gd -- <commands.json> <out.json> [windows.json]
 ## commands.json: {"level": "res://data/playground.json", "commands": [[keys, condition, value, aim], ...]}
+##   --from=mark / --until=mark: part of the route only (writes nothing); with
+##     --keep-going a failing room is reported and the run goes on from the next mark
 ##   optional "expect_bucket": n replaces "must end in the finish area" as the success test
 ##   aim (optional): 0..1023, 1/1024 of a turn, 0 = right, counter-clockwise,
 ##     or "@2" to keep aiming at hook ring number 2 (the stored replay holds plain angles)
@@ -93,9 +95,14 @@ func _init() -> void:
 					last = int(marks[wanted]["index"])
 	var ok := true
 	var index := -1
+	# --keep-going (a survey while levels are rewritten): a room that fails is
+	# reported, and the run goes on from the next mark after it, standing still.
+	var keep_going := partial and args.has("--keep-going")
+	var failed_rooms: Array[String] = []
+	var skip_to := -1
 	for command: Variant in spec["commands"]:
 		index += 1
-		if index < first:
+		if index < first or index < skip_to:
 			continue
 		if index >= last:
 			break
@@ -104,7 +111,27 @@ func _init() -> void:
 			print("---- ", label)
 		if not _one(command, {}):
 			ok = false
-			break
+			if not keep_going:
+				break
+			failed_rooms.append(label)
+			var marks: Dictionary = spec.get("marks", {})
+			var next_name := ""
+			var next_index := 1 << 30
+			for name: String in marks:
+				var at_index := int(marks[name]["index"])
+				if at_index > index and at_index < next_index:
+					next_index = at_index
+					next_name = name
+			if next_name == "":
+				break
+			print("FAILED ROOM %s: going on from mark %s" % [label, next_name])
+			skip_to = next_index
+			guard = -INF
+			sim.place(float(marks[next_name]["at"][0]), float(marks[next_name]["at"][1]))
+			for _i in 30:
+				sim.step(0)
+	if keep_going:
+		print("failed rooms (%d): %s" % [failed_rooms.size(), ", ".join(failed_rooms)])
 	var finish: Array = map.finish
 	var reached := finish.size() == 4 and sim.x >= float(finish[0]) and sim.x <= float(finish[2]) \
 			and sim.y >= float(finish[1]) and sim.y <= float(finish[3]) and sim.is_grounded()
