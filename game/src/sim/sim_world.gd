@@ -102,7 +102,7 @@ var drips := PackedFloat64Array()     # heavy drops on stalactites (see the head
 var beams := PackedFloat64Array()     # shafts of light (see the header)
 var prisms := PackedFloat64Array()    # crystals that turn a beam (see the header)
 var prism_dirs := PackedInt32Array()  # every prism's directions, in aim units, one after another
-var crystal_of := PackedByteArray()   # per box: 0 rock, 1 clouded crystal (lamp), 2 humming crystal (note)
+var crystal_of := PackedByteArray()   # per box: 0 rock, 1 clouded crystal (lamp), 2 humming crystal (note), 3 dark crystal (beams only)
 var crystal_boxes := PackedInt32Array()   # the boxes of crystal, ascending
 var hook_shatter := PackedByteArray() # per hook: 1 for a crystal ring that breaks after one swing (D-065)
 var movers_step: int = 0              # the step the movers were last placed for
@@ -138,7 +138,7 @@ static func materials() -> PackedFloat64Array:
 				float(m.get("bounce", 0.0)),
 				1.0 if m.get("bite", false) else 0.0,
 				float(m.get("throw", 0.0)),
-				1.0 if m.get("lamp", false) else 0.0,
+				_lamp_kind(m.get("lamp", false)),
 				float(m.get("note", 0.0)),
 			]))
 	return _table
@@ -173,10 +173,19 @@ func add_box(x0: float, y0: float, x1: float, y1: float, material: int = 0) -> v
 	box_mat.append(material)
 	off.append(0)
 	mover_of.append(-1)
-	var kind := 1 if mat(box_count() - 1, M_LAMP) > 0.0 else (2 if mat(box_count() - 1, M_NOTE) > 0.0 else 0)
+	var lamp := mat(box_count() - 1, M_LAMP)
+	var kind := 1 if lamp == 1.0 else (3 if lamp == 2.0 else (2 if mat(box_count() - 1, M_NOTE) > 0.0 else 0))
 	crystal_of.append(kind)
 	if kind != 0:
 		crystal_boxes.append(box_count() - 1)
+
+
+## "lamp" in materials.json: true (1) wakes in the lamp or a beam, "beam" (2)
+## only in a beam: dark crystal the lamp is too weak for (D-065).
+static func _lamp_kind(v: Variant) -> float:
+	if v is String:
+		return 2.0 if v == "beam" else 0.0
+	return 1.0 if v else 0.0
 
 
 func add_ramp(x0: float, y0: float, x1: float, y1: float, material: int = 0) -> void:

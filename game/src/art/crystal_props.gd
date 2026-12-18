@@ -49,14 +49,14 @@ static func _line(parent: Node, points: PackedVector2Array, color: Color, w: flo
 ## A slab of crystal filling `rect` (pixels): faceted body, a bright top edge,
 ## facet lines, a few white points. `humming`: the rose-tinted singing kind.
 ## Everything stays inside the rectangle.
-static func slab(parent: Node, rect: Rect2, index: int, humming: bool) -> void:
+static func slab(parent: Node, rect: Rect2, index: int, humming: bool, dark := false) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7307 + index * 7919
 	var top := rect.position.y
 	var low := rect.end.y
 	var x0 := rect.position.x
 	var x1 := rect.end.x
-	var tint := VIOLET.lerp(ROSE, 0.45) if humming else VIOLET
+	var tint := VIOLET.lerp(ROSE, 0.45) if humming else (VIOLET_DEEP.lerp(BEAM, 0.35) if dark else VIOLET)
 	_poly(parent, PackedVector2Array([rect.position, Vector2(x1, top), rect.end, Vector2(x0, low)]),
 		PackedColorArray([Color(tint.lerp(WHITE, 0.25), 0.9), Color(tint.lerp(WHITE, 0.25), 0.9),
 			Color(VIOLET_DEEP, 0.85), Color(VIOLET_DEEP, 0.85)]))

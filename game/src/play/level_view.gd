@@ -201,7 +201,7 @@ func build_some(budget_usec: int) -> bool:
 				shape.color = Color(1.0, 1.0 if soft else 0.0, 0.0)
 				twin.add_child(shape)
 			if world.crystal_of[i] != 0:
-				CrystalProps.slab(holder, _rects[i], i, world.crystal_of[i] == 2)
+				CrystalProps.slab(holder, _rects[i], i, world.crystal_of[i] == 2, world.crystal_of[i] == 3)
 			elif kind == "rubble":
 				_rubble(_rects[i], i)
 			elif kind == "crumble_ash":

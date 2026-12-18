@@ -420,6 +420,10 @@ Level 7's four new mechanics run inside the fixed 120 Hz simulation (`game/src/s
   - Each prism is visited once per ray, and a ray turns at most 8 times (`BEAM_PIECES`), so a loop cannot hang the step.
   - Striking a prism (0.2 m of forgiveness) turns it to its next direction, in a cycle.
   - Clouded crystal within 0.3 m of any piece of the beam is lit, as by the lamp.
+- **Dark crystal** (material `beam_crystal`, `"lamp": "beam"` in `materials.json`).
+  - A deeper violet slab that only a beam wakes. The lamp is too weak for it.
+  - It lingers the same 60 steps after the beam leaves it. While a prism keeps a beam on it, it stays solid wherever you look.
+  - Without it a beam would only ever do what the lamp already does. With it, "Turn the Beam" teaches something the lamp cannot.
 - **Crystal rings** (hook kind `shatter`, "hook shatter").
   - The same red ring with its short chain (the hook look never changes); it bursts into shards when it breaks.
   - It catches like any ring. It breaks the moment you let go, or when the swing turns round the second time, which drops you into the air as a release would.

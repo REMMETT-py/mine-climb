@@ -225,6 +225,25 @@ func test_rock_stops_a_beam() -> void:
 
 
 ## A crystal ring over a pit, the miner jumping into it from a ledge.
+func test_dark_crystal_wakes_in_a_beam_never_in_the_lamp() -> void:
+	var dark := SimWorld.material_index("beam_crystal")
+	var w := _bridge(dark)
+	assert_eq(w.crystal_of[2], 3, "dark crystal is its own kind")
+	var s := PlayerSim.new(feel, w)
+	s.place(-1.0, 0.0)
+	for i in 30:
+		s.step(0, _aim_at(s, 1.7, -0.25))
+	assert_eq(w.off[2], 1, "the lamp full on it: dark crystal stays open")
+	w.add_beam(1.7, 5.0, AIM_DOWN, 30.0)
+	s = PlayerSim.new(feel, w)
+	s.place(-1.0, 0.0)
+	s.step(0, AIM_UP)
+	assert_eq(w.off[2], 0, "a beam through it: solid, wherever the lamp looks")
+	for i in 200:
+		s.step(0, AIM_UP)
+	assert_eq(w.off[2], 0, "and it stays solid while the beam lasts")
+
+
 func _ring_room() -> SimWorld:
 	var w := SimWorld.new()
 	w.add_box(-30.0, -1.0, 0.0, 0.0)

@@ -1602,14 +1602,15 @@ func _step_crystals() -> void:
 	var wx := -dy * LAMP_RANGE * LAMP_SPREAD
 	var wy := dx * LAMP_RANGE * LAMP_SPREAD
 	for b in world.crystals_near(y - CRYSTAL_NEAR, y + CRYSTAL_NEAR):
-		if world.crystal_of[b] != 1:
+		var kind := world.crystal_of[b]
+		if kind != 1 and kind != 3:
 			continue
 		var i := b << 2
 		var x0 := world.boxes[i]
 		var y0 := world.boxes[i + 1]
 		var x1 := world.boxes[i + 2]
 		var y1 := world.boxes[i + 3]
-		var lit := SimWorld.tri_hits_box(sx, sy, fx + wx, fy + wy, fx - wx, fy - wy, x0, y0, x1, y1)
+		var lit := kind == 1 and SimWorld.tri_hits_box(sx, sy, fx + wx, fy + wy, fx - wx, fy - wy, x0, y0, x1, y1)
 		var k := 0
 		while not lit and k < beam_pieces.size():
 			lit = SimWorld.beam_hits_box(beam_pieces[k], beam_pieces[k + 1], beam_pieces[k + 2], beam_pieces[k + 3], BEAM_HALF, x0, y0, x1, y1)
