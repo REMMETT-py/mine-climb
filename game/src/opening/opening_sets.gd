@@ -610,16 +610,24 @@ static func hut(parent: Node2D) -> Dictionary:
 	out["blanket"] = paint(parent, func(c: Paint) -> void:
 		var up: float = c.get_meta("up", 0.0)
 		var br := sin(c.t * 1.2) * 4.0 * (1.0 - up)
-		var flat := PackedVector2Array([Vector2(-780, 200 - br), Vector2(-560, 190 - br * 1.4), Vector2(-440, 204), Vector2(-430, 262), Vector2(-790, 262)])
-		var heap := PackedVector2Array([Vector2(-770, 160), Vector2(-690, 150), Vector2(-620, 196), Vector2(-610, 262), Vector2(-790, 262)])
+		# Pulled up to the chest, over the shape of a body; the toes make a peak.
+		var flat := PackedVector2Array([Vector2(-806, 178 - br * 0.6), Vector2(-760, 150 - br), Vector2(-690, 146 - br * 1.2), Vector2(-620, 154 - br * 0.5),
+			Vector2(-566, 140), Vector2(-530, 160), Vector2(-500, 262), Vector2(-812, 262)])
+		var heap := PackedVector2Array([Vector2(-800, 176), Vector2(-776, 150), Vector2(-740, 136), Vector2(-700, 146),
+			Vector2(-660, 170), Vector2(-630, 200), Vector2(-616, 262), Vector2(-806, 262)])
 		var pts := PackedVector2Array()
 		for i in flat.size():
 			pts.append(flat[i].lerp(heap[i], up))
 		c.draw_colored_polygon(pts, Color(0.58, 0.2, 0.18))
-		c.draw_polyline(pts.slice(0, 3), Color(0.72, 0.32, 0.26), 4.0)
-		for k in 3:
-			var x := lerpf(-740.0 + k * 90.0, -760.0 + k * 50.0, up)
-			c.draw_line(Vector2(x, lerpf(200.0, 170.0, up) - br + k * 2), Vector2(x, 262), Color(0.45, 0.14, 0.12), 3.0)
+		c.draw_polyline(pts.slice(0, 6), Color(0.74, 0.34, 0.27), 4.0)
+		# The sheet folded over at the top, and soft folds down the side.
+		var hem := PackedVector2Array([pts[0], pts[1], pts[1] + Vector2(10, 22), pts[0] + Vector2(8, 26)])
+		c.draw_colored_polygon(hem, Color(0.9, 0.88, 0.82))
+		for k in 4:
+			var u := 0.2 + k * 0.2
+			var top := pts[1].lerp(pts[4], u)
+			c.draw_line(top + Vector2(0, 10), top.lerp(Vector2(top.x + 6.0, 262.0), 0.85), Color(0.45, 0.14, 0.12), 3.0)
+		c.draw_line(Vector2(pts[7].x, 250), Vector2(pts[6].x, 250), Color(0.45, 0.14, 0.12), 3.0)
 	, 4, true)
 	# Daylight behind the door, shown when it opens; snow blowing in.
 	var day := paint(parent, func(c: Paint) -> void:
