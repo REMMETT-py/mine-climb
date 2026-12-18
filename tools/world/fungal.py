@@ -3352,7 +3352,7 @@ def build(world, t) -> list:
     pit_back(e, f, low)
     # The swaying ring drives the swing (D-068): when you catch it decides
     # when you can let go, so the two are searched together.
-    with t.choose("d", list(range(0, 520, 16)), need=2, what="when to run for the great cap", limit=1500) as d:
+    with t.choose("d", list(range(176, 272, 8)), need=3, what="when to run for the great cap", limit=1500) as d:
         t.go("", "steps", d)
         t.go("R", "x>=", e - 0.2)
         t.go("RJ", "steps", 8)
