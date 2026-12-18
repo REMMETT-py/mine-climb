@@ -11271,6 +11271,53 @@
     9704.52,
     1828.9
    ]
+  },
+  {
+   "id": "B07-S15-O07",
+   "biome": "B07",
+   "segment": "B07-S15",
+   "mechanics": [
+    "hook_moving",
+    "lamp_platform",
+    "release_launch"
+   ],
+   "modifiers": [
+    "moving",
+    "narrow"
+   ],
+   "difficulty": 65,
+   "fall_cost_m": 4.8,
+   "layout_hash": "dd900a379b654e12",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    9719.52,
+    1827.8,
+    9725.52,
+    1830.9
+   ]
+  },
+  {
+   "id": "B07-S15-O08",
+   "biome": "B07",
+   "segment": "B07-S15",
+   "mechanics": [
+    "beam_redirect",
+    "lamp_platform",
+    "column_steps"
+   ],
+   "modifiers": [
+    "chain"
+   ],
+   "difficulty": 66,
+   "fall_cost_m": 5.0,
+   "layout_hash": "705e309330c26ca5",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    9749.52,
+    1830.8,
+    9758.12,
+    1833.9
+   ]
   }
  ],
  "built_biomes": [
