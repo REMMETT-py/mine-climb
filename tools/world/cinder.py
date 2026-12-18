@@ -623,7 +623,7 @@ def build(world, t) -> list:
     t.go("R", "x>=", x0 - 0.3)
     ride(x0 + 1.9, f + 1.2)
     t.go("J", "vent_on", v2)
-    t.go("RJ", "land", [f + 0.6, x0 + 3.6, x0 + 4.8])
+    t.go("R", "land", [f + 0.6, x0 + 3.6, x0 + 4.8])   # out of the air: it lifts only while Space is held
     t.go("R", "steps", 1)
     t.go("RJ", "x>=", x0 + 5.1)
     t.go("LJ", "vx<=", 0.3)
