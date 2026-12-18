@@ -1836,9 +1836,11 @@ static func shaft(parent: Node2D, height: float, ore_y: float, biomes: Array) ->
 			var vx := shaft_edge(vy, ore_y) + 10.0
 			var pts := PackedVector2Array([Vector2(vx, vy)])
 			for k in 7:
-				pts.append(pts[k] + Vector2(r.randf_range(50, 110), r.randf_range(-40, 60)))
-			c.draw_polyline(pts, Color(0.86, 0.84, 0.8, 0.7), r.randf_range(2.5, 5.0))
-			c.draw_polyline(pts, Color(1, 1, 1, 0.3), 1.0)
+				pts.append(pts[k] + Vector2(r.randf_range(60, 140), r.randf_range(-14, 20)))
+			c.draw_polyline(pts, Color(0.86, 0.84, 0.8, 0.42), r.randf_range(2.0, 3.5))
+			c.draw_polyline(pts, Color(1, 1, 1, 0.16), 1.0)
+			var fork := pts[r.randi_range(2, 5)]
+			c.draw_line(fork, fork + Vector2(r.randf_range(40, 90), r.randf_range(20, 50)), Color(0.86, 0.84, 0.8, 0.3), 1.5)
 		for v in 6:
 			var vy := shaft_y(140.0 + v * 22.0, ore_y)
 			var vx := shaft_edge(vy, ore_y) + r.randf_range(40, 300)
