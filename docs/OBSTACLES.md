@@ -4,7 +4,7 @@
 
 Every built obstacle set-up, rendered from `tools/obstacles.json`. `tools/check_obstacles.py` **fails the build** if two obstacles share the same signature (mechanics + modifiers + layout hash), if one lacks a recorded solution replay, or if a biome marked as built has fewer obstacles than its target.
 
-**Registered: 513 of 1324 planned.** 
+**Registered: 513 of 1124 planned.** 
 
 | # | Biome | Target | Registered | Planned in segments |
 |---|---|---|---|---|
@@ -13,16 +13,13 @@ Every built obstacle set-up, rendered from `tools/obstacles.json`. `tools/check_
 | 3 | Gold Pillars | 65 | 66 | 65 |
 | 4 | Green Hollow | 60 | 60 | 60 |
 | 5 | Glow Forest | 68 | 68 | 68 |
-| 6 | Deep Water | 99 | 99 | 99 |
-| 7 | Singing Crystals | 94 | 91 | 94 |
-| 8 | Ghost Mine | 96 | 0 | 96 |
-| 9 | Pitch Black | 98 | 0 | 98 |
-| 10 | Wild Wind | 100 | 0 | 100 |
-| 11 | Strange Pull | 101 | 0 | 101 |
-| 12 | Salt and Bone | 102 | 0 | 102 |
-| 13 | Blue Ice | 103 | 0 | 103 |
-| 14 | Breaking Point | 105 | 0 | 105 |
-| 15 | White Storm | 107 | 0 | 107 |
+| 6 | Singing Crystals | 91 | 91 | 91 |
+| 7 | Deep Water | 99 | 99 | 99 |
+| 8 | Ghost Mine | 110 | 0 | 110 |
+| 9 | Pitch Black | 115 | 0 | 115 |
+| 10 | Wild Wind | 125 | 0 | 125 |
+| 11 | Blue Ice | 130 | 0 | 130 |
+| 12 | White Storm | 135 | 0 | 135 |
 
 ## All obstacles
 
@@ -351,193 +348,193 @@ Every built obstacle set-up, rendered from `tools/obstacles.json`. `tools/check_
 | B05-S15-O04 | B05-S15 | swing_timing, hook_moving, spore_drift | offset, wind | 43 | 3 | `7dfb94d690852d0f` | `game/data/replays/world_route.json` |
 | B05-S15-O05 | B05-S15 | crumble_ledge, bounce_cap, spore_drift, edge_landing | crumble, narrow, wind | 43 | 4.4 | `64991985b6ffd1f6` | `game/data/replays/world_route.json` |
 | B05-S15-O06 | B05-S15 | bounce_cap, hook_moving, chain_grip, spore_drift | chain, high, narrow | 44 | 4.4 | `04dda43669656dc0` | `game/data/replays/world_route.json` |
-| B06-S01-O01 | B06-S01 | wet_slick | none | 25 | 3 | `d15818a396f127ea` | `game/data/replays/world_route.json` |
-| B06-S01-O02 | B06-S01 | wet_slick, edge_landing | none | 26 | 4 | `1a339bcceb02b322` | `game/data/replays/world_route.json` |
-| B06-S01-O03 | B06-S01 | moving_platform, wet_slick | moving | 27 | 3.3 | `dfb360b6f4675fb0` | `game/data/replays/world_route.json` |
-| B06-S01-O04 | B06-S01 | wet_slick, run_gap, slope_slide | high | 28 | 3 | `dec8fde09058f94b` | `game/data/replays/world_route.json` |
-| B06-S02-O01 | B06-S02 | run_momentum, wet_slick, slope_slide, run_gap | wide | 29 | 3 | `6d644c6c020765a2` | `game/data/replays/world_route.json` |
-| B06-S02-O02 | B06-S02 | wet_slick, run_gap, edge_landing | chain | 30 | 4.7 | `ffcf554dc6fd69b2` | `game/data/replays/world_route.json` |
-| B06-S02-O03 | B06-S02 | run_momentum, wet_slick, ledge_hop, hook_static, release_launch | mirror | 30 | 7 | `b7f2941bc1af922c` | `game/data/replays/world_route.json` |
-| B06-S02-O04 | B06-S02 | momentum_stack, wet_slick, bounce_cap | high | 30 | 3.2 | `00cd61c4c0fda203` | `game/data/replays/world_route.json` |
-| B06-S02-O05 | B06-S02 | slope_slide, run_momentum, wet_slick, moss_wall | drop_in, wide | 31 | 5.3 | `2fdcb1dc2b5ec00d` | `game/data/replays/world_route.json` |
-| B06-S03-O01 | B06-S03 | drip_timing, wet_slick | none | 26 | 3 | `097c1f022f751266` | `game/data/replays/world_route.json` |
-| B06-S03-O02 | B06-S03 | drip_timing, run_gap | high | 27 | 3 | `c3f83f4a324e8866` | `game/data/replays/world_route.json` |
-| B06-S03-O03 | B06-S03 | moving_platform, drip_timing | moving | 28 | 3.3 | `cc550cc3aa15d666` | `game/data/replays/world_route.json` |
-| B06-S03-O04 | B06-S03 | drip_timing, moss_wall | none | 28 | 3.6 | `c34c48be68eb3701` | `game/data/replays/world_route.json` |
-| B06-S04-O01 | B06-S04 | column_steps, drip_timing | fast | 31 | 3 | `856c8c791d5e4522` | `game/data/replays/world_route.json` |
-| B06-S04-O02 | B06-S04 | crumble_ledge, drip_timing, column_steps | fast | 32 | 3 | `6d03d1e4e84e04b8` | `game/data/replays/world_route.json` |
-| B06-S04-O03 | B06-S04 | drip_timing, column_steps, ledge_hop | fast, high | 32 | 3.6 | `bb5b16a35e5eaf42` | `game/data/replays/world_route.json` |
-| B06-S04-O04 | B06-S04 | hook_static, drip_timing, release_launch, column_steps | combo | 33 | 3 | `744b6f28c45c6a34` | `game/data/replays/world_route.json` |
-| B06-S04-O05 | B06-S04 | ember_updraft, drip_timing, column_steps | high | 33 | 3 | `659e794d450d4360` | `game/data/replays/world_route.json` |
-| B06-S05-O01 | B06-S05 | drip_timing, stair_rhythm | none | 33 | 1.2 | `7b1f5bad7a53b022` | `game/data/replays/world_route.json` |
-| B06-S05-O02 | B06-S05 | wet_slick, drip_timing, stair_rhythm | chain | 34 | 3 | `a20600c371ae7022` | `game/data/replays/world_route.json` |
-| B06-S05-O03 | B06-S05 | stair_rhythm, drip_timing, edge_landing | rhythm | 34 | 2.4 | `5a8463536215c352` | `game/data/replays/world_route.json` |
-| B06-S05-O04 | B06-S05 | crumble_ledge, drip_timing, stair_rhythm | crumble | 35 | 2.8 | `7bb86ac76674024f` | `game/data/replays/world_route.json` |
-| B06-S05-O05 | B06-S05 | hook_moving, drip_timing, release_launch | slow | 35 | 3 | `67d5f4883162055e` | `game/data/replays/world_route.json` |
-| B06-S05-O06 | B06-S05 | run_momentum, drip_timing, wet_slick, stair_rhythm | fast | 36 | 3 | `523dbcaff34f80ac` | `game/data/replays/world_route.json` |
-| B06-S06-O01 | B06-S06 | pick_catch, ember_updraft, crumble_ledge | none | 28 | 4 | `b9c12fa6f640fc1a` | `game/data/replays/world_route.json` |
-| B06-S06-O02 | B06-S06 | pick_catch, moving_platform | moving | 29 | 3 | `ccf78d0ffe5b3590` | `game/data/replays/world_route.json` |
-| B06-S06-O03 | B06-S06 | bounce_cap, pick_catch, crumble_ledge | high | 29 | 3 | `2c1516c65e4c5c6d` | `game/data/replays/world_route.json` |
-| B06-S06-O04 | B06-S06 | pick_catch, ember_updraft, hook_static, release_launch | combo | 30 | 4 | `d58e23b67a8e6686` | `game/data/replays/world_route.json` |
-| B06-S07-O01 | B06-S07 | ricochet_read, ember_updraft | none | 30 | 4 | `960cb58a3a66e945` | `game/data/replays/world_route.json` |
-| B06-S07-O02 | B06-S07 | ricochet_read, hook_static, swing_timing, bounce_cap | wide | 31 | 9 | `137b6febfb4b0b81` | `game/data/replays/world_route.json` |
-| B06-S07-O03 | B06-S07 | moving_platform, ricochet_read, run_gap | moving | 32 | 10 | `424b2f3fcd5486fd` | `game/data/replays/world_route.json` |
-| B06-S07-O04 | B06-S07 | slope_slide, ricochet_read, wet_slick, ember_updraft | fast | 33 | 10.5 | `b5cb6d219a0e3065` | `game/data/replays/world_route.json` |
-| B06-S08-O01 | B06-S08 | wet_slick, edge_landing, drip_timing | chain | 34 | 4.6 | `439b6b930b2af10f` | `game/data/replays/world_route.json` |
-| B06-S08-O02 | B06-S08 | hook_static, release_launch, wet_slick, edge_landing | combo | 35 | 7 | `a86a33261a81f603` | `game/data/replays/world_route.json` |
-| B06-S08-O03 | B06-S08 | slope_slide, pick_catch, crumble_ledge, ember_updraft | drop_in | 36 | 12 | `cc7e91fb57ade962` | `game/data/replays/world_route.json` |
-| B06-S08-O04 | B06-S08 | wet_slick, hook_static, edge_landing, release_launch | chain | 36 | 8.2 | `d033d68a8d2b1a22` | `game/data/replays/world_route.json` |
-| B06-S08-O05 | B06-S08 | bounce_cap, drip_timing, edge_landing | high, rhythm | 37 | 8.6 | `d61ab3654dc55924` | `game/data/replays/world_route.json` |
-| B06-S08-O06 | B06-S08 | moss_wall, wet_slick, drip_timing, edge_landing | chain, high | 38 | 11.4 | `cf695b80b9a790db` | `game/data/replays/world_route.json` |
-| B06-S10-O01 | B06-S10 | swing_transfer, hook_static, release_launch | none | 33 | 9 | `4f3cd7153b6bc3dd` | `game/data/replays/world_route.json` |
-| B06-S10-O02 | B06-S10 | swing_transfer, bounce_cap, hook_static | wide | 34 | 9 | `0124b1dacc90064c` | `game/data/replays/world_route.json` |
-| B06-S10-O03 | B06-S10 | swing_transfer, swing_timing, hook_static, release_launch | mirror | 35 | 13 | `9ca365dada830978` | `game/data/replays/world_route.json` |
-| B06-S11-O01 | B06-S11 | swing_timing, swing_transfer, hook_static | chain | 36 | 8.6 | `dd6f156252e7cf31` | `game/data/replays/world_route.json` |
-| B06-S11-O02 | B06-S11 | swing_transfer, swing_timing, hook_static | mirror, high | 37 | 14 | `a239852b366e8a9a` | `game/data/replays/world_route.json` |
-| B06-S11-O03 | B06-S11 | swing_timing, swing_transfer, hook_static | low | 37 | 7 | `b1b22cdadf797092` | `game/data/replays/world_route.json` |
-| B06-S11-O04 | B06-S11 | chain_grip, swing_transfer, swing_timing | wide | 38 | 11 | `258e94fa2fb96ff2` | `game/data/replays/world_route.json` |
-| B06-S11-O05 | B06-S11 | moving_platform, swing_transfer, swing_timing | moving, slow | 38 | 11 | `db9f18e082bb6b07` | `game/data/replays/world_route.json` |
-| B06-S12-O01 | B06-S12 | hook_moving, swing_transfer, wet_slick | slow | 38 | 10 | `ee52ff5bcb92f6cc` | `game/data/replays/world_route.json` |
-| B06-S12-O02 | B06-S12 | swing_transfer, hook_moving, swing_timing | wide | 39 | 10 | `619d0a945e06917f` | `game/data/replays/world_route.json` |
-| B06-S12-O03 | B06-S12 | wet_slick, swing_transfer, edge_landing, hook_moving | chain | 39 | 10 | `c0f205fe16342e52` | `game/data/replays/world_route.json` |
-| B06-S12-O04 | B06-S12 | swing_timing, hook_moving, swing_transfer, wet_slick | high | 40 | 12 | `b8f7d55cd7f99093` | `game/data/replays/world_route.json` |
-| B06-S13-O01 | B06-S13 | drip_timing, swing_transfer, slick_rock | chain | 39 | 10 | `42be867adbb6395d` | `game/data/replays/world_route.json` |
-| B06-S13-O02 | B06-S13 | slick_rock, drip_timing, swing_transfer, hook_static | rhythm | 40 | 10 | `8bbc5561d4427e56` | `game/data/replays/world_route.json` |
-| B06-S13-O03 | B06-S13 | drip_timing, slick_rock, swing_transfer, hook_static | fast | 41 | 10 | `64f32a2144d26f63` | `game/data/replays/world_route.json` |
-| B06-S14-O01 | B06-S14 | chain_grip, edge_landing, swing_timing | narrow | 40 | 10 | `0a67c7565195f823` | `game/data/replays/world_route.json` |
-| B06-S14-O02 | B06-S14 | ember_updraft, chain_grip, edge_landing | high | 40 | 10 | `db74be3b211ca552` | `game/data/replays/world_route.json` |
-| B06-S14-O03 | B06-S14 | chain_grip, hook_static, edge_landing, release_launch | narrow, chain | 41 | 10 | `90705ff3fa41a5b9` | `game/data/replays/world_route.json` |
-| B06-S14-O04 | B06-S14 | swing_transfer, chain_grip, edge_landing, swing_timing | chain, wide | 41 | 10 | `6358a4de11cbc030` | `game/data/replays/world_route.json` |
-| B06-S15-O01 | B06-S15 | hook_moving, wet_slick, release_launch | slow, wide | 42 | 10 | `38e4dcc9f7df5a64` | `game/data/replays/world_route.json` |
-| B06-S15-O02 | B06-S15 | scrape, swing_transfer, hook_static, edge_landing | wide, high | 42 | 16 | `c38c7fe4e808765a` | `game/data/replays/world_route.json` |
-| B06-S15-O03 | B06-S15 | wet_slick, hook_moving, run_momentum, swing_transfer | fast, chain | 43 | 10 | `e3180780e3669f55` | `game/data/replays/world_route.json` |
-| B06-S15-O04 | B06-S15 | hook_moving, swing_timing, swing_transfer, wet_slick | mirror, high | 43 | 9 | `f6bb7bb99a004d21` | `game/data/replays/world_route.json` |
-| B06-S17-O01 | B06-S17 | swim | none | 30 | 1 | `3ef5c9a850454121` | `game/data/replays/world_route.json` |
-| B06-S17-O02 | B06-S17 | swim, short_hop | low | 31 | 1 | `829bde659d26349f` | `game/data/replays/world_route.json` |
-| B06-S17-O03 | B06-S17 | swim, ledge_hop, run_gap | chain | 31 | 1.5 | `9c3dfadcf43a72ec` | `game/data/replays/world_route.json` |
-| B06-S18-O01 | B06-S18 | ledge_hop, swim, wet_slick | chain, high | 42 | 3 | `f7a16a655601a746` | `game/data/replays/world_route.json` |
-| B06-S18-O02 | B06-S18 | drip_timing, swim, ledge_hop | rhythm | 42 | 2 | `8c345625cdc5320b` | `game/data/replays/world_route.json` |
-| B06-S18-O03 | B06-S18 | crumble_ledge, swim, ledge_hop | crumble | 43 | 2 | `c04e80b6298e248a` | `game/data/replays/world_route.json` |
-| B06-S19-O01 | B06-S19 | dive_breach, swim | none | 34 | 1 | `dcfc90889d52a64f` | `game/data/replays/world_route.json` |
-| B06-S19-O02 | B06-S19 | dive_breach, edge_landing | narrow, high | 35 | 1.5 | `c88da883bca1a78f` | `game/data/replays/world_route.json` |
-| B06-S19-O03 | B06-S19 | dive_breach, hook_static, release_launch | combo | 35 | 2 | `119cffa005e336f9` | `game/data/replays/world_route.json` |
-| B06-S20-O01 | B06-S20 | edge_landing, dive_breach, swim | narrow, chain | 43 | 2.5 | `6e8d9376bc734f4f` | `game/data/replays/world_route.json` |
-| B06-S20-O02 | B06-S20 | dive_breach, wet_slick, run_gap | fast | 44 | 3 | `b2ea624c8959d1c2` | `game/data/replays/world_route.json` |
-| B06-S20-O03 | B06-S20 | dive_breach, drip_timing, edge_landing | rhythm, narrow | 44 | 2 | `7ca5e874c24a38b7` | `game/data/replays/world_route.json` |
-| B06-S21-O01 | B06-S21 | swim, dive_breach | chain, low | 44 | 1 | `8e4811b65be4af13` | `game/data/replays/world_route.json` |
-| B06-S21-O02 | B06-S21 | dive_breach, hook_static, swim | low, combo | 44 | 2 | `21a7b50949f3e7f2` | `game/data/replays/world_route.json` |
-| B06-S21-O03 | B06-S21 | moving_platform, dive_breach, swim | moving, slow | 45 | 2 | `502ec78af6ecd85e` | `game/data/replays/world_route.json` |
-| B06-S21-O04 | B06-S21 | hook_moving, dive_breach, release_launch | slow, high | 45 | 2 | `32ec23f756fbd3a8` | `game/data/replays/world_route.json` |
-| B06-S22-O01 | B06-S22 | current_ride | low | 36 | 1 | `32317209d212574f` | `game/data/replays/world_route.json` |
-| B06-S22-O02 | B06-S22 | current_ride, dive_breach, run_gap | fast, wide | 37 | 2 | `15b4bd211a23bf93` | `game/data/replays/world_route.json` |
-| B06-S23-O01 | B06-S23 | current_ride, wet_slick, dive_breach, run_gap | fast, drop_in | 45 | 3.5 | `80ede42fbe05044f` | `game/data/replays/world_route.json` |
-| B06-S23-O02 | B06-S23 | dive_breach, current_ride, swim | mirror | 45 | 3 | `54c9010bf1757ef1` | `game/data/replays/world_route.json` |
-| B06-S24-O01 | B06-S24 | current_ride, dive_breach, swim, run_gap | fast, narrow | 46 | 4 | `80061debade35e85` | `game/data/replays/world_route.json` |
-| B06-S24-O02 | B06-S24 | dive_breach, run_gap, swim, current_ride | high, chain | 47 | 4.5 | `dc74c4d6d7501f9f` | `game/data/replays/world_route.json` |
-| B06-S24-O03 | B06-S24 | dive_breach, current_ride, ember_updraft, run_gap | rhythm, high | 47 | 3.5 | `5462966bdc715c05` | `game/data/replays/world_route.json` |
-| B06-S26-O01 | B06-S26 | hook_underwater, swim | none | 44 | 1 | `8311fd13a5b267d2` | `game/data/replays/world_route.json` |
-| B06-S26-O02 | B06-S26 | hook_underwater, swim, dive_breach | low, high | 44 | 1 | `9ea95f2542c5a7aa` | `game/data/replays/world_route.json` |
-| B06-S26-O03 | B06-S26 | hook_underwater, chain_grip, swim | wide, low | 44 | 1 | `198da36fd16f3ede` | `game/data/replays/world_route.json` |
-| B06-S27-O01 | B06-S27 | current_ride, hook_underwater, swim | mirror, high | 47 | 1.5 | `b9a47b63e555025d` | `game/data/replays/world_route.json` |
-| B06-S27-O02 | B06-S27 | hook_underwater, current_ride, swim | chain, offset | 47 | 1.5 | `844fea92fb80c7c1` | `game/data/replays/world_route.json` |
-| B06-S27-O03 | B06-S27 | current_ride, hook_underwater, dive_breach | fast, low | 47 | 1.5 | `c710c57a0b8f2495` | `game/data/replays/world_route.json` |
-| B06-S29-O01 | B06-S29 | hook_underwater, bounce_cap, edge_landing | high, combo | 48 | 2 | `327e9d7c42377ebd` | `game/data/replays/world_route.json` |
-| B06-S29-O02 | B06-S29 | dive_breach, bounce_cap, hook_static, release_launch | chain, high | 48 | 2.5 | `9ec5941819cdd2e6` | `game/data/replays/world_route.json` |
-| B06-S29-O03 | B06-S29 | dive_breach, bounce_cap, current_ride | fast, offset | 48 | 1.5 | `62a628ea2e1975d4` | `game/data/replays/world_route.json` |
-| B06-S30-O01 | B06-S30 | current_ride, dive_breach, swim, edge_landing | high, chain | 49 | 1 | `1be59edae3806111` | `game/data/replays/world_route.json` |
-| B06-S30-O02 | B06-S30 | current_ride, hook_static, release_launch, swim | high, offset | 49 | 1.5 | `76f0362cb374913c` | `game/data/replays/world_route.json` |
-| B06-S31-O01 | B06-S31 | hook_underwater, current_ride, swing_transfer, release_launch | high, chain | 49 | 3 | `930d7b5c01696229` | `game/data/replays/world_route.json` |
-| B06-S31-O02 | B06-S31 | swing_transfer, current_ride, hook_underwater, release_launch | chain, fast | 50 | 4 | `d10f2ac3cede04ed` | `game/data/replays/world_route.json` |
-| B06-S31-O03 | B06-S31 | ricochet_read, current_ride, hook_static, release_launch | high, combo | 50 | 6 | `d5a1ab9f154cfb2c` | `game/data/replays/world_route.json` |
-| B06-S31-O04 | B06-S31 | current_ride, hook_underwater, swing_transfer, swim | chain, low, fast | 50 | 3 | `fa6db2bf1524383a` | `game/data/replays/world_route.json` |
-| B07-S01-O01 | B07-S01 | lamp_platform | none | 40 | 5.5 | `3d8bf23f0d49877d` | `game/data/replays/world_route.json` |
-| B07-S01-O02 | B07-S01 | lamp_platform, hook_static, release_launch | none | 41 | 5 | `241e1b90730c4411` | `game/data/replays/world_route.json` |
-| B07-S01-O03 | B07-S01 | moving_platform, lamp_platform | moving | 42 | 4.5 | `249c3b94a8006cfe` | `game/data/replays/world_route.json` |
-| B07-S01-O04 | B07-S01 | lamp_platform, bounce_cap | high | 43 | 4.6 | `cf6c3b6d7a3aebd4` | `game/data/replays/world_route.json` |
-| B07-S01-O05 | B07-S01 | lamp_platform, ledge_hop | mirror | 44 | 5 | `c2e8a8e4273eb10e` | `game/data/replays/world_route.json` |
-| B07-S02-O01 | B07-S02 | run_gap, lamp_platform | slow | 45 | 6.5 | `715f05b6fd4d6f7c` | `game/data/replays/world_route.json` |
-| B07-S02-O02 | B07-S02 | lamp_platform, run_gap, short_hop | narrow | 46 | 6 | `edc9543f873b7186` | `game/data/replays/world_route.json` |
-| B07-S02-O03 | B07-S02 | hook_moving, lamp_platform, run_gap | slow | 46 | 7 | `11da33a25aa99781` | `game/data/replays/world_route.json` |
-| B07-S02-O04 | B07-S02 | lamp_platform, wet_slick, run_gap | wide | 47 | 6.5 | `76bebe9283df0702` | `game/data/replays/world_route.json` |
-| B07-S02-O05 | B07-S02 | ember_updraft, lamp_platform, run_gap | high | 47 | 7.4 | `3739c1603b73ef57` | `game/data/replays/world_route.json` |
-| B07-S02-O06 | B07-S02 | lamp_platform, drip_timing, run_gap | rhythm | 48 | 6 | `139d58274e10b7f8` | `game/data/replays/world_route.json` |
-| B07-S03-O01 | B07-S03 | resonance_note | none | 46 | 2.9 | `0d37e72a7518c333` | `game/data/replays/world_route.json` |
-| B07-S03-O02 | B07-S03 | resonance_note, run_gap | slow | 47 | 4.6 | `c30c11aed13958bc` | `game/data/replays/world_route.json` |
-| B07-S03-O03 | B07-S03 | moving_platform, resonance_note | moving | 47 | 5 | `9954d53c93a8940d` | `game/data/replays/world_route.json` |
-| B07-S03-O04 | B07-S03 | resonance_note, ledge_hop | high | 48 | 4.5 | `3a874549bb6ed7eb` | `game/data/replays/world_route.json` |
-| B07-S03-O05 | B07-S03 | ember_updraft, resonance_note | rhythm | 49 | 4.8 | `61b9ab7f4fca1261` | `game/data/replays/world_route.json` |
-| B07-S04-O01 | B07-S04 | resonance_note, column_steps | slow | 50 | 6.6 | `23f1ff9ecaebbd4c` | `game/data/replays/world_route.json` |
-| B07-S04-O02 | B07-S04 | crumble_ledge, resonance_note, column_steps | crumble | 51 | 6.4 | `edeb15a7e59a2b65` | `game/data/replays/world_route.json` |
-| B07-S04-O03 | B07-S04 | bounce_cap, resonance_note | high | 51 | 4.5 | `018dd1a9e5df6b1c` | `game/data/replays/world_route.json` |
-| B07-S04-O04 | B07-S04 | hook_static, resonance_note, release_launch | none | 52 | 7.4 | `c571db83f491dac9` | `game/data/replays/world_route.json` |
-| B07-S04-O05 | B07-S04 | drip_timing, resonance_note, ledge_hop | rhythm | 52 | 6 | `9c60fdcac5410c5f` | `game/data/replays/world_route.json` |
-| B07-S04-O06 | B07-S04 | resonance_note, crumble_ledge, ledge_hop | crumble | 53 | 6.4 | `a2130f8c1fe592d2` | `game/data/replays/world_route.json` |
-| B07-S05-O01 | B07-S05 | lamp_platform, resonance_note, edge_landing | combo | 52 | 7.4 | `c3f895a3a7746ab3` | `game/data/replays/world_route.json` |
-| B07-S05-O02 | B07-S05 | resonance_note, lamp_platform, short_hop | blind_start | 53 | 6.3 | `c216de2c9794af6d` | `game/data/replays/world_route.json` |
-| B07-S05-O03 | B07-S05 | moving_platform, lamp_platform, resonance_note | combo | 54 | 4.5 | `e2d7e09325192ff0` | `game/data/replays/world_route.json` |
-| B07-S05-O04 | B07-S05 | hook_static, resonance_note, lamp_platform, release_launch | combo | 54 | 7.3 | `f58241d48ddcc015` | `game/data/replays/world_route.json` |
-| B07-S05-O05 | B07-S05 | bounce_cap, lamp_platform, resonance_note | high | 55 | 6.4 | `55d75ae05554d773` | `game/data/replays/world_route.json` |
-| B07-S05-O06 | B07-S05 | ember_updraft, lamp_platform, resonance_note | rhythm | 56 | 5.9 | `98b3ccfd80540b78` | `game/data/replays/world_route.json` |
-| B07-S06-O01 | B07-S06 | lamp_platform, ledge_hop | mirror | 55 | 2.8 | `d58c90eb72c3ebb8` | `game/data/replays/world_route.json` |
-| B07-S06-O02 | B07-S06 | moving_platform, lamp_platform, run_gap | moving | 55 | 8.6 | `44bad37b3c1b0182` | `game/data/replays/world_route.json` |
-| B07-S06-O03 | B07-S06 | hook_moving, lamp_platform, resonance_note | combo | 56 | 7.7 | `d65bab56ca6dfed7` | `game/data/replays/world_route.json` |
-| B07-S06-O04 | B07-S06 | crumble_ledge, lamp_platform, short_hop | rhythm | 56 | 4.6 | `09557d2fa5de15bd` | `game/data/replays/world_route.json` |
-| B07-S06-O05 | B07-S06 | lamp_platform, column_steps, edge_landing | narrow | 57 | 4.5 | `5ceae608eda273e5` | `game/data/replays/world_route.json` |
-| B07-S06-O06 | B07-S06 | hook_static, lamp_platform, release_launch | chain | 57 | 7.6 | `57676a884aaa19fc` | `game/data/replays/world_route.json` |
-| B07-S06-O07 | B07-S06 | moving_platform, lamp_platform, ledge_hop | mirror | 57 | 4.5 | `26d1fe7b73634370` | `game/data/replays/world_route.json` |
-| B07-S06-O08 | B07-S06 | bounce_cap, lamp_platform, edge_landing | chain | 58 | 4.9 | `030bba026d3a7eb6` | `game/data/replays/world_route.json` |
-| B07-S07-O01 | B07-S07 | beam_redirect | none | 48 | 4.5 | `d62993f88aa7e90c` | `game/data/replays/world_route.json` |
-| B07-S07-O02 | B07-S07 | beam_redirect, run_gap | chain | 49 | 4.6 | `7eb2beb5a51d8d95` | `game/data/replays/world_route.json` |
-| B07-S07-O03 | B07-S07 | lamp_platform, beam_redirect | combo | 50 | 6 | `5a4260c5c88d8a61` | `game/data/replays/world_route.json` |
-| B07-S07-O04 | B07-S07 | resonance_note, beam_redirect | combo | 51 | 5.4 | `7f0ce9ea4c1e3fdb` | `game/data/replays/world_route.json` |
-| B07-S08-O01 | B07-S08 | beam_redirect, run_gap | rhythm | 56 | 6 | `feb8fcf27d1ab06c` | `game/data/replays/world_route.json` |
-| B07-S08-O02 | B07-S08 | hook_static, beam_redirect, release_launch | none | 56 | 7.4 | `93ae3457c5074831` | `game/data/replays/world_route.json` |
-| B07-S08-O03 | B07-S08 | lamp_platform, beam_redirect, ledge_hop | chain | 56 | 7.6 | `592da15b027fc678` | `game/data/replays/world_route.json` |
-| B07-S08-O04 | B07-S08 | crumble_ledge, beam_redirect, run_gap | rhythm | 57 | 4.4 | `8936c25a63d01c23` | `game/data/replays/world_route.json` |
-| B07-S08-O05 | B07-S08 | bounce_cap, beam_redirect, edge_landing | high | 57 | 5.2 | `22dab38f653903f5` | `game/data/replays/world_route.json` |
-| B07-S08-O06 | B07-S08 | beam_redirect, lamp_platform, short_hop | mirror | 58 | 7 | `a7054c539bf1fb98` | `game/data/replays/world_route.json` |
-| B07-S09-O01 | B07-S09 | resonance_note, beam_redirect, lamp_platform | chain | 58 | 7.2 | `e3574d7fc45730bd` | `game/data/replays/world_route.json` |
-| B07-S09-O02 | B07-S09 | moving_platform, beam_redirect, lamp_platform | moving | 58 | 6.3 | `360aec7eea42f4b1` | `game/data/replays/world_route.json` |
-| B07-S09-O03 | B07-S09 | ember_updraft, beam_redirect, edge_landing | wide | 59 | 5.6 | `5ae400eadea7e004` | `game/data/replays/world_route.json` |
-| B07-S09-O04 | B07-S09 | beam_redirect, column_steps, short_hop | narrow | 59 | 6.2 | `341b8f927284162b` | `game/data/replays/world_route.json` |
-| B07-S09-O05 | B07-S09 | resonance_note, lamp_platform, run_gap | wide | 60 | 5.6 | `db466772cd2641da` | `game/data/replays/world_route.json` |
-| B07-S09-O06 | B07-S09 | drip_timing, beam_redirect, short_hop | narrow | 60 | 5.4 | `2d32e91faf98c352` | `game/data/replays/world_route.json` |
-| B07-S09-O07 | B07-S09 | swing_transfer, hook_static, beam_redirect | chain | 61 | 6.8 | `e16ee7a945236393` | `game/data/replays/world_route.json` |
-| B07-S09-O08 | B07-S09 | beam_redirect, resonance_note, lamp_platform, hook_static | high, chain | 62 | 7.6 | `f4364cd2d5c770d3` | `game/data/replays/world_route.json` |
-| B07-S11-O01 | B07-S11 | hook_shatter | none | 46 | 3.4 | `fe4ad665a7f52864` | `game/data/replays/world_route.json` |
-| B07-S11-O02 | B07-S11 | hook_shatter, release_launch | mirror | 47 | 4.4 | `3c487d4781208dc6` | `game/data/replays/world_route.json` |
-| B07-S11-O03 | B07-S11 | hook_shatter, swing_transfer, hook_static | chain | 47 | 5.2 | `5489632707251d83` | `game/data/replays/world_route.json` |
-| B07-S11-O04 | B07-S11 | moving_platform, hook_shatter, release_launch | moving | 48 | 4.4 | `2e7d980b792cd49f` | `game/data/replays/world_route.json` |
-| B07-S12-O01 | B07-S12 | hook_shatter, crumble_ledge, release_launch | high | 60 | 8 | `eb44e72d198da0e6` | `game/data/replays/world_route.json` |
-| B07-S12-O02 | B07-S12 | lamp_platform, hook_shatter, release_launch | rhythm | 60 | 7 | `1564f0d01a3ed2f8` | `game/data/replays/world_route.json` |
-| B07-S12-O03 | B07-S12 | bounce_cap, hook_shatter, release_launch | high | 61 | 6.5 | `7e2ce4cfb53ed979` | `game/data/replays/world_route.json` |
-| B07-S12-O04 | B07-S12 | ember_updraft, hook_shatter, release_launch | rhythm | 61 | 7 | `fb0ffe0dab3555a8` | `game/data/replays/world_route.json` |
-| B07-S12-O05 | B07-S12 | hook_shatter, beam_redirect, release_launch | mirror, slow | 62 | 6 | `808fd2a467a3fac3` | `game/data/replays/world_route.json` |
-| B07-S12-O06 | B07-S12 | resonance_note, hook_shatter, release_launch | high | 62 | 8 | `1947b8fa8cac6c0f` | `game/data/replays/world_route.json` |
-| B07-S13-O01 | B07-S13 | resonance_note, hook_static, release_launch | none | 61 | 6 | `707fba6c7fd6780a` | `game/data/replays/world_route.json` |
-| B07-S13-O02 | B07-S13 | swing_transfer, resonance_note, hook_static | chain | 61 | 6 | `27b429330a60e07c` | `game/data/replays/world_route.json` |
-| B07-S13-O03 | B07-S13 | resonance_note, swing_transfer, hook_static | chain | 62 | 6.5 | `c9b71b455d11b5f1` | `game/data/replays/world_route.json` |
-| B07-S13-O04 | B07-S13 | resonance_note, hook_static, run_gap | rhythm | 62 | 6 | `a2e3400f3e73c419` | `game/data/replays/world_route.json` |
-| B07-S13-O05 | B07-S13 | lamp_platform, resonance_note, swing_transfer | combo | 62 | 6.5 | `814e340c357144fb` | `game/data/replays/world_route.json` |
-| B07-S13-O06 | B07-S13 | beam_redirect, resonance_note, hook_static | chain | 62 | 6.5 | `59da59a25aa58e51` | `game/data/replays/world_route.json` |
-| B07-S13-O07 | B07-S13 | crumble_ledge, swing_transfer, resonance_note | crumble | 63 | 6.5 | `886fa3eff96efdee` | `game/data/replays/world_route.json` |
-| B07-S13-O08 | B07-S13 | resonance_note, swing_transfer, hook_static, release_launch | high, chain | 63 | 8 | `9b1992da41315151` | `game/data/replays/world_route.json` |
-| B07-S14-O01 | B07-S14 | hook_shatter, swing_transfer | chain | 63 | 7 | `00933a0819ba9e2f` | `game/data/replays/world_route.json` |
-| B07-S14-O02 | B07-S14 | hook_moving, hook_shatter, release_launch | moving | 63 | 7 | `ead55c92f0801492` | `game/data/replays/world_route.json` |
-| B07-S14-O03 | B07-S14 | hook_shatter, hook_moving, swing_transfer | combo | 64 | 7.5 | `6ec8f08b8c2a6a15` | `game/data/replays/world_route.json` |
-| B07-S14-O04 | B07-S14 | resonance_note, hook_shatter, swing_transfer | chain | 64 | 7 | `b7c4834c999119d2` | `game/data/replays/world_route.json` |
-| B07-S14-O05 | B07-S14 | moving_platform, hook_shatter, release_launch | moving | 64 | 7 | `64fb1ddea22e0a23` | `game/data/replays/world_route.json` |
-| B07-S14-O06 | B07-S14 | lamp_platform, hook_shatter, swing_transfer | combo | 65 | 7.5 | `785c647f95eb446d` | `game/data/replays/world_route.json` |
-| B07-S15-O01 | B07-S15 | chain_grip, beam_redirect, release_launch | wide | 64 | 8 | `e0918c47b0b2cdfa` | `game/data/replays/world_route.json` |
-| B07-S15-O02 | B07-S15 | beam_redirect, column_steps, chain_grip | high | 64 | 7.5 | `6a9c4bd816df5b90` | `game/data/replays/world_route.json` |
-| B07-S15-O03 | B07-S15 | chain_grip, lamp_platform, release_launch | narrow | 64 | 5.6 | `80a7ed91065bd7b6` | `game/data/replays/world_route.json` |
-| B07-S15-O04 | B07-S15 | hook_static, beam_redirect, release_launch | narrow | 65 | 6 | `1c8e581391dcde62` | `game/data/replays/world_route.json` |
-| B07-S15-O05 | B07-S15 | beam_redirect, lamp_platform, run_gap | fast | 65 | 4.5 | `944ba5f7d66997cf` | `game/data/replays/world_route.json` |
-| B07-S15-O06 | B07-S15 | beam_redirect, hook_static, lamp_platform | high | 65 | 5 | `b8a66a8d1619fa3b` | `game/data/replays/world_route.json` |
-| B07-S15-O07 | B07-S15 | hook_moving, lamp_platform, release_launch | moving, narrow | 65 | 4.8 | `dd900a379b654e12` | `game/data/replays/world_route.json` |
-| B07-S15-O08 | B07-S15 | beam_redirect, lamp_platform, column_steps | chain | 66 | 5 | `705e309330c26ca5` | `game/data/replays/world_route.json` |
-| B07-S16-O01 | B07-S16 | beam_redirect, run_gap | fast | 66 | 4 | `5680879b3c16819e` | `game/data/replays/world_route.json` |
-| B07-S16-O02 | B07-S16 | hook_shatter, resonance_note, release_launch | fast | 66 | 6 | `aea0832dff9906ea` | `game/data/replays/world_route.json` |
-| B07-S16-O03 | B07-S16 | beam_redirect, hook_shatter, swing_transfer | chain | 66 | 6 | `f4e9d9a66f33f2d2` | `game/data/replays/world_route.json` |
-| B07-S16-O04 | B07-S16 | resonance_note, beam_redirect, hook_static | high | 66 | 6 | `4b8a00f2bf101131` | `game/data/replays/world_route.json` |
-| B07-S16-O05 | B07-S16 | hook_shatter, resonance_note, swing_timing | fast | 67 | 6 | `18e443946d22830e` | `game/data/replays/world_route.json` |
+| B06-S01-O01 | B06-S01 | lamp_platform | none | 40 | 5.5 | `3d8bf23f0d49877d` | `game/data/replays/world_route.json` |
+| B06-S01-O02 | B06-S01 | lamp_platform, hook_static, release_launch | none | 41 | 5 | `2b54c4a3c1200f3e` | `game/data/replays/world_route.json` |
+| B06-S01-O03 | B06-S01 | moving_platform, lamp_platform | moving | 42 | 4.5 | `249c3b94a8006cfe` | `game/data/replays/world_route.json` |
+| B06-S01-O04 | B06-S01 | lamp_platform, bounce_cap | high | 43 | 4.6 | `cf6c3b6d7a3aebd4` | `game/data/replays/world_route.json` |
+| B06-S01-O05 | B06-S01 | lamp_platform, ledge_hop | mirror | 44 | 5 | `c2e8a8e4273eb10e` | `game/data/replays/world_route.json` |
+| B06-S02-O01 | B06-S02 | run_gap, lamp_platform | slow | 45 | 6.5 | `715f05b6fd4d6f7c` | `game/data/replays/world_route.json` |
+| B06-S02-O02 | B06-S02 | lamp_platform, run_gap, short_hop | narrow | 46 | 6 | `edc9543f873b7186` | `game/data/replays/world_route.json` |
+| B06-S02-O03 | B06-S02 | hook_moving, lamp_platform, run_gap | slow | 46 | 7 | `11da33a25aa99781` | `game/data/replays/world_route.json` |
+| B06-S02-O04 | B06-S02 | lamp_platform, run_momentum, run_gap | wide | 47 | 6.5 | `d50d917213121511` | `game/data/replays/world_route.json` |
+| B06-S02-O05 | B06-S02 | ember_updraft, lamp_platform, run_gap | high | 47 | 7.4 | `3739c1603b73ef57` | `game/data/replays/world_route.json` |
+| B06-S02-O06 | B06-S02 | lamp_platform, crumble_ledge, run_gap | crumble | 48 | 6 | `2b1768bcbc978c39` | `game/data/replays/world_route.json` |
+| B06-S03-O01 | B06-S03 | resonance_note | none | 46 | 2.9 | `0d37e72a7518c333` | `game/data/replays/world_route.json` |
+| B06-S03-O02 | B06-S03 | resonance_note, run_gap | slow | 47 | 4.6 | `c30c11aed13958bc` | `game/data/replays/world_route.json` |
+| B06-S03-O03 | B06-S03 | moving_platform, resonance_note | moving | 47 | 5 | `9954d53c93a8940d` | `game/data/replays/world_route.json` |
+| B06-S03-O04 | B06-S03 | resonance_note, ledge_hop | high | 48 | 4.5 | `3a874549bb6ed7eb` | `game/data/replays/world_route.json` |
+| B06-S03-O05 | B06-S03 | ember_updraft, resonance_note | rhythm | 49 | 4.8 | `61b9ab7f4fca1261` | `game/data/replays/world_route.json` |
+| B06-S04-O01 | B06-S04 | resonance_note, column_steps | slow | 50 | 6.6 | `23f1ff9ecaebbd4c` | `game/data/replays/world_route.json` |
+| B06-S04-O02 | B06-S04 | crumble_ledge, resonance_note, column_steps | crumble | 51 | 6.4 | `edeb15a7e59a2b65` | `game/data/replays/world_route.json` |
+| B06-S04-O03 | B06-S04 | bounce_cap, resonance_note | high | 51 | 4.5 | `018dd1a9e5df6b1c` | `game/data/replays/world_route.json` |
+| B06-S04-O04 | B06-S04 | hook_static, resonance_note, release_launch | none | 52 | 7.4 | `c571db83f491dac9` | `game/data/replays/world_route.json` |
+| B06-S04-O05 | B06-S04 | resonance_note, ledge_hop, run_gap | chain | 52 | 6 | `41ed1d5341896c42` | `game/data/replays/world_route.json` |
+| B06-S04-O06 | B06-S04 | resonance_note, crumble_ledge, ledge_hop | crumble | 53 | 6.4 | `a2130f8c1fe592d2` | `game/data/replays/world_route.json` |
+| B06-S05-O01 | B06-S05 | lamp_platform, resonance_note, edge_landing | combo | 52 | 7.4 | `c3f895a3a7746ab3` | `game/data/replays/world_route.json` |
+| B06-S05-O02 | B06-S05 | resonance_note, lamp_platform, short_hop | blind_start | 53 | 6.3 | `c216de2c9794af6d` | `game/data/replays/world_route.json` |
+| B06-S05-O03 | B06-S05 | moving_platform, lamp_platform, resonance_note | combo | 54 | 4.5 | `e2d7e09325192ff0` | `game/data/replays/world_route.json` |
+| B06-S05-O04 | B06-S05 | hook_static, resonance_note, lamp_platform, release_launch | combo | 54 | 7.3 | `f58241d48ddcc015` | `game/data/replays/world_route.json` |
+| B06-S05-O05 | B06-S05 | bounce_cap, lamp_platform, resonance_note | high | 55 | 6.4 | `55d75ae05554d773` | `game/data/replays/world_route.json` |
+| B06-S05-O06 | B06-S05 | ember_updraft, lamp_platform, resonance_note | rhythm | 56 | 5.9 | `98b3ccfd80540b78` | `game/data/replays/world_route.json` |
+| B06-S06-O01 | B06-S06 | lamp_platform, ledge_hop | mirror | 55 | 2.8 | `d58c90eb72c3ebb8` | `game/data/replays/world_route.json` |
+| B06-S06-O02 | B06-S06 | moving_platform, lamp_platform, run_gap | moving | 55 | 8.6 | `44bad37b3c1b0182` | `game/data/replays/world_route.json` |
+| B06-S06-O03 | B06-S06 | hook_moving, lamp_platform, resonance_note | combo | 56 | 7.7 | `d65bab56ca6dfed7` | `game/data/replays/world_route.json` |
+| B06-S06-O04 | B06-S06 | crumble_ledge, lamp_platform, short_hop | rhythm | 56 | 4.6 | `09557d2fa5de15bd` | `game/data/replays/world_route.json` |
+| B06-S06-O05 | B06-S06 | lamp_platform, column_steps, edge_landing | narrow | 57 | 4.5 | `5ceae608eda273e5` | `game/data/replays/world_route.json` |
+| B06-S06-O06 | B06-S06 | hook_static, lamp_platform, release_launch | chain | 57 | 7.6 | `57676a884aaa19fc` | `game/data/replays/world_route.json` |
+| B06-S06-O07 | B06-S06 | moving_platform, lamp_platform, ledge_hop | mirror | 57 | 4.5 | `26d1fe7b73634370` | `game/data/replays/world_route.json` |
+| B06-S06-O08 | B06-S06 | bounce_cap, lamp_platform, edge_landing | chain | 58 | 4.9 | `030bba026d3a7eb6` | `game/data/replays/world_route.json` |
+| B06-S07-O01 | B06-S07 | beam_redirect | none | 48 | 4.5 | `d62993f88aa7e90c` | `game/data/replays/world_route.json` |
+| B06-S07-O02 | B06-S07 | beam_redirect, run_gap | chain | 49 | 4.6 | `7eb2beb5a51d8d95` | `game/data/replays/world_route.json` |
+| B06-S07-O03 | B06-S07 | lamp_platform, beam_redirect | combo | 50 | 6 | `5a4260c5c88d8a61` | `game/data/replays/world_route.json` |
+| B06-S07-O04 | B06-S07 | resonance_note, beam_redirect | combo | 51 | 5.4 | `7f0ce9ea4c1e3fdb` | `game/data/replays/world_route.json` |
+| B06-S08-O01 | B06-S08 | beam_redirect, run_gap | rhythm | 56 | 6 | `feb8fcf27d1ab06c` | `game/data/replays/world_route.json` |
+| B06-S08-O02 | B06-S08 | hook_static, beam_redirect, release_launch | none | 56 | 7.4 | `93ae3457c5074831` | `game/data/replays/world_route.json` |
+| B06-S08-O03 | B06-S08 | lamp_platform, beam_redirect, ledge_hop | chain | 56 | 7.6 | `592da15b027fc678` | `game/data/replays/world_route.json` |
+| B06-S08-O04 | B06-S08 | crumble_ledge, beam_redirect, run_gap | rhythm | 57 | 4.4 | `8936c25a63d01c23` | `game/data/replays/world_route.json` |
+| B06-S08-O05 | B06-S08 | bounce_cap, beam_redirect, edge_landing | high | 57 | 5.2 | `22dab38f653903f5` | `game/data/replays/world_route.json` |
+| B06-S08-O06 | B06-S08 | beam_redirect, lamp_platform, short_hop | mirror | 58 | 7 | `a7054c539bf1fb98` | `game/data/replays/world_route.json` |
+| B06-S09-O01 | B06-S09 | resonance_note, beam_redirect, lamp_platform | chain | 58 | 7.2 | `e3574d7fc45730bd` | `game/data/replays/world_route.json` |
+| B06-S09-O02 | B06-S09 | moving_platform, beam_redirect, lamp_platform | moving | 58 | 6.3 | `360aec7eea42f4b1` | `game/data/replays/world_route.json` |
+| B06-S09-O03 | B06-S09 | ember_updraft, beam_redirect, edge_landing | wide | 59 | 5.6 | `5ae400eadea7e004` | `game/data/replays/world_route.json` |
+| B06-S09-O04 | B06-S09 | beam_redirect, column_steps, short_hop | narrow | 59 | 6.2 | `341b8f927284162b` | `game/data/replays/world_route.json` |
+| B06-S09-O05 | B06-S09 | resonance_note, lamp_platform, run_gap | wide | 60 | 5.6 | `db466772cd2641da` | `game/data/replays/world_route.json` |
+| B06-S09-O06 | B06-S09 | beam_redirect, short_hop, edge_landing | narrow, low | 60 | 5.4 | `86e44087602e1b7a` | `game/data/replays/world_route.json` |
+| B06-S09-O07 | B06-S09 | release_launch, hook_static, beam_redirect | chain | 61 | 6.8 | `e16ee7a945236393` | `game/data/replays/world_route.json` |
+| B06-S09-O08 | B06-S09 | beam_redirect, resonance_note, lamp_platform, hook_static | high, chain | 62 | 7.6 | `f4364cd2d5c770d3` | `game/data/replays/world_route.json` |
+| B06-S11-O01 | B06-S11 | hook_shatter | none | 46 | 3.4 | `fe4ad665a7f52864` | `game/data/replays/world_route.json` |
+| B06-S11-O02 | B06-S11 | hook_shatter, release_launch | mirror | 47 | 4.4 | `3c487d4781208dc6` | `game/data/replays/world_route.json` |
+| B06-S11-O03 | B06-S11 | hook_shatter, release_launch, hook_static | chain | 47 | 5.2 | `5489632707251d83` | `game/data/replays/world_route.json` |
+| B06-S11-O04 | B06-S11 | moving_platform, hook_shatter, release_launch | moving | 48 | 4.4 | `2e7d980b792cd49f` | `game/data/replays/world_route.json` |
+| B06-S12-O01 | B06-S12 | hook_shatter, crumble_ledge, release_launch | high | 60 | 8 | `eb44e72d198da0e6` | `game/data/replays/world_route.json` |
+| B06-S12-O02 | B06-S12 | lamp_platform, hook_shatter, release_launch | rhythm | 60 | 7 | `1564f0d01a3ed2f8` | `game/data/replays/world_route.json` |
+| B06-S12-O03 | B06-S12 | bounce_cap, hook_shatter, release_launch | high | 61 | 6.5 | `7e2ce4cfb53ed979` | `game/data/replays/world_route.json` |
+| B06-S12-O04 | B06-S12 | ember_updraft, hook_shatter, release_launch | rhythm | 61 | 7 | `fb0ffe0dab3555a8` | `game/data/replays/world_route.json` |
+| B06-S12-O05 | B06-S12 | hook_shatter, beam_redirect, release_launch | mirror, slow | 62 | 6 | `808fd2a467a3fac3` | `game/data/replays/world_route.json` |
+| B06-S12-O06 | B06-S12 | resonance_note, hook_shatter, release_launch | high | 62 | 8 | `1947b8fa8cac6c0f` | `game/data/replays/world_route.json` |
+| B06-S13-O01 | B06-S13 | resonance_note, hook_static, release_launch | none | 61 | 6 | `707fba6c7fd6780a` | `game/data/replays/world_route.json` |
+| B06-S13-O02 | B06-S13 | release_launch, resonance_note, hook_static | chain | 61 | 6 | `27b429330a60e07c` | `game/data/replays/world_route.json` |
+| B06-S13-O03 | B06-S13 | resonance_note, release_launch, hook_static | chain | 62 | 6.5 | `c9b71b455d11b5f1` | `game/data/replays/world_route.json` |
+| B06-S13-O04 | B06-S13 | resonance_note, hook_static, run_gap | rhythm | 62 | 6 | `a2e3400f3e73c419` | `game/data/replays/world_route.json` |
+| B06-S13-O05 | B06-S13 | lamp_platform, resonance_note, release_launch | combo | 62 | 6.5 | `814e340c357144fb` | `game/data/replays/world_route.json` |
+| B06-S13-O06 | B06-S13 | beam_redirect, resonance_note, hook_static | chain | 62 | 6.5 | `59da59a25aa58e51` | `game/data/replays/world_route.json` |
+| B06-S13-O07 | B06-S13 | crumble_ledge, release_launch, resonance_note | crumble | 63 | 6.5 | `886fa3eff96efdee` | `game/data/replays/world_route.json` |
+| B06-S13-O08 | B06-S13 | resonance_note, swing_timing, hook_static, release_launch | high, chain | 63 | 8 | `9b1992da41315151` | `game/data/replays/world_route.json` |
+| B06-S14-O01 | B06-S14 | hook_shatter, release_launch | chain | 63 | 7 | `00933a0819ba9e2f` | `game/data/replays/world_route.json` |
+| B06-S14-O02 | B06-S14 | hook_moving, hook_shatter, release_launch | moving | 63 | 7 | `ead55c92f0801492` | `game/data/replays/world_route.json` |
+| B06-S14-O03 | B06-S14 | hook_shatter, hook_moving, release_launch | combo | 64 | 7.5 | `6ec8f08b8c2a6a15` | `game/data/replays/world_route.json` |
+| B06-S14-O04 | B06-S14 | resonance_note, hook_shatter, release_launch | chain | 64 | 7 | `b7c4834c999119d2` | `game/data/replays/world_route.json` |
+| B06-S14-O05 | B06-S14 | moving_platform, hook_shatter, release_launch | moving | 64 | 7 | `64fb1ddea22e0a23` | `game/data/replays/world_route.json` |
+| B06-S14-O06 | B06-S14 | lamp_platform, hook_shatter, release_launch | combo | 65 | 7.5 | `785c647f95eb446d` | `game/data/replays/world_route.json` |
+| B06-S15-O01 | B06-S15 | chain_grip, beam_redirect, release_launch | wide | 64 | 8 | `e0918c47b0b2cdfa` | `game/data/replays/world_route.json` |
+| B06-S15-O02 | B06-S15 | beam_redirect, column_steps, chain_grip | high | 64 | 7.5 | `6a9c4bd816df5b90` | `game/data/replays/world_route.json` |
+| B06-S15-O03 | B06-S15 | chain_grip, lamp_platform, release_launch | narrow | 64 | 5.6 | `80a7ed91065bd7b6` | `game/data/replays/world_route.json` |
+| B06-S15-O04 | B06-S15 | hook_static, beam_redirect, release_launch | narrow | 65 | 6 | `1c8e581391dcde62` | `game/data/replays/world_route.json` |
+| B06-S15-O05 | B06-S15 | beam_redirect, lamp_platform, run_gap | fast | 65 | 4.5 | `944ba5f7d66997cf` | `game/data/replays/world_route.json` |
+| B06-S15-O06 | B06-S15 | beam_redirect, hook_static, lamp_platform | high | 65 | 5 | `b8a66a8d1619fa3b` | `game/data/replays/world_route.json` |
+| B06-S15-O07 | B06-S15 | hook_moving, lamp_platform, release_launch | moving, narrow | 65 | 4.8 | `dd900a379b654e12` | `game/data/replays/world_route.json` |
+| B06-S15-O08 | B06-S15 | beam_redirect, lamp_platform, column_steps | chain | 66 | 5 | `705e309330c26ca5` | `game/data/replays/world_route.json` |
+| B06-S16-O01 | B06-S16 | beam_redirect, run_gap | fast | 66 | 4 | `5680879b3c16819e` | `game/data/replays/world_route.json` |
+| B06-S16-O02 | B06-S16 | hook_shatter, resonance_note, release_launch | fast | 66 | 6 | `aea0832dff9906ea` | `game/data/replays/world_route.json` |
+| B06-S16-O03 | B06-S16 | beam_redirect, hook_shatter, release_launch | chain | 66 | 6 | `f4e9d9a66f33f2d2` | `game/data/replays/world_route.json` |
+| B06-S16-O04 | B06-S16 | resonance_note, beam_redirect, hook_static | high | 66 | 6 | `4b8a00f2bf101131` | `game/data/replays/world_route.json` |
+| B06-S16-O05 | B06-S16 | hook_shatter, resonance_note, swing_timing | fast | 67 | 6 | `18e443946d22830e` | `game/data/replays/world_route.json` |
+| B07-S01-O01 | B07-S01 | wet_slick | none | 25 | 3 | `d15818a396f127ea` | `game/data/replays/world_route.json` |
+| B07-S01-O02 | B07-S01 | wet_slick, edge_landing | none | 26 | 4 | `1a339bcceb02b322` | `game/data/replays/world_route.json` |
+| B07-S01-O03 | B07-S01 | moving_platform, wet_slick | moving | 27 | 3.3 | `dfb360b6f4675fb0` | `game/data/replays/world_route.json` |
+| B07-S01-O04 | B07-S01 | wet_slick, run_gap, slope_slide | high | 28 | 3 | `dec8fde09058f94b` | `game/data/replays/world_route.json` |
+| B07-S02-O01 | B07-S02 | run_momentum, wet_slick, slope_slide, run_gap | wide | 29 | 3 | `6d644c6c020765a2` | `game/data/replays/world_route.json` |
+| B07-S02-O02 | B07-S02 | wet_slick, run_gap, edge_landing | chain | 30 | 4.7 | `ffcf554dc6fd69b2` | `game/data/replays/world_route.json` |
+| B07-S02-O03 | B07-S02 | run_momentum, wet_slick, ledge_hop, hook_static, release_launch | mirror | 30 | 7 | `b7f2941bc1af922c` | `game/data/replays/world_route.json` |
+| B07-S02-O04 | B07-S02 | momentum_stack, wet_slick, bounce_cap | high | 30 | 3.2 | `00cd61c4c0fda203` | `game/data/replays/world_route.json` |
+| B07-S02-O05 | B07-S02 | slope_slide, run_momentum, wet_slick, moss_wall | drop_in, wide | 31 | 5.3 | `2fdcb1dc2b5ec00d` | `game/data/replays/world_route.json` |
+| B07-S03-O01 | B07-S03 | drip_timing, wet_slick | none | 26 | 3 | `097c1f022f751266` | `game/data/replays/world_route.json` |
+| B07-S03-O02 | B07-S03 | drip_timing, run_gap | high | 27 | 3 | `c3f83f4a324e8866` | `game/data/replays/world_route.json` |
+| B07-S03-O03 | B07-S03 | moving_platform, drip_timing | moving | 28 | 3.3 | `cc550cc3aa15d666` | `game/data/replays/world_route.json` |
+| B07-S03-O04 | B07-S03 | drip_timing, moss_wall | none | 28 | 3.6 | `c34c48be68eb3701` | `game/data/replays/world_route.json` |
+| B07-S04-O01 | B07-S04 | column_steps, drip_timing | fast | 31 | 3 | `856c8c791d5e4522` | `game/data/replays/world_route.json` |
+| B07-S04-O02 | B07-S04 | crumble_ledge, drip_timing, column_steps | fast | 32 | 3 | `6d03d1e4e84e04b8` | `game/data/replays/world_route.json` |
+| B07-S04-O03 | B07-S04 | drip_timing, column_steps, ledge_hop | fast, high | 32 | 3.6 | `bb5b16a35e5eaf42` | `game/data/replays/world_route.json` |
+| B07-S04-O04 | B07-S04 | hook_static, drip_timing, release_launch, column_steps | combo | 33 | 3 | `744b6f28c45c6a34` | `game/data/replays/world_route.json` |
+| B07-S04-O05 | B07-S04 | ember_updraft, drip_timing, column_steps | high | 33 | 3 | `659e794d450d4360` | `game/data/replays/world_route.json` |
+| B07-S05-O01 | B07-S05 | drip_timing, stair_rhythm | none | 33 | 1.2 | `7b1f5bad7a53b022` | `game/data/replays/world_route.json` |
+| B07-S05-O02 | B07-S05 | wet_slick, drip_timing, stair_rhythm | chain | 34 | 3 | `a20600c371ae7022` | `game/data/replays/world_route.json` |
+| B07-S05-O03 | B07-S05 | stair_rhythm, drip_timing, edge_landing | rhythm | 34 | 2.4 | `5a8463536215c352` | `game/data/replays/world_route.json` |
+| B07-S05-O04 | B07-S05 | crumble_ledge, drip_timing, stair_rhythm | crumble | 35 | 2.8 | `7bb86ac76674024f` | `game/data/replays/world_route.json` |
+| B07-S05-O05 | B07-S05 | hook_moving, drip_timing, release_launch | slow | 35 | 3 | `67d5f4883162055e` | `game/data/replays/world_route.json` |
+| B07-S05-O06 | B07-S05 | run_momentum, drip_timing, wet_slick, stair_rhythm | fast | 36 | 3 | `523dbcaff34f80ac` | `game/data/replays/world_route.json` |
+| B07-S06-O01 | B07-S06 | pick_catch, ember_updraft, crumble_ledge | none | 28 | 4 | `b9c12fa6f640fc1a` | `game/data/replays/world_route.json` |
+| B07-S06-O02 | B07-S06 | pick_catch, moving_platform | moving | 29 | 3 | `ccf78d0ffe5b3590` | `game/data/replays/world_route.json` |
+| B07-S06-O03 | B07-S06 | bounce_cap, pick_catch, crumble_ledge | high | 29 | 3 | `2c1516c65e4c5c6d` | `game/data/replays/world_route.json` |
+| B07-S06-O04 | B07-S06 | pick_catch, ember_updraft, hook_static, release_launch | combo | 30 | 4 | `d58e23b67a8e6686` | `game/data/replays/world_route.json` |
+| B07-S07-O01 | B07-S07 | ricochet_read, ember_updraft | none | 30 | 4 | `960cb58a3a66e945` | `game/data/replays/world_route.json` |
+| B07-S07-O02 | B07-S07 | ricochet_read, hook_static, swing_timing, bounce_cap | wide | 31 | 9 | `137b6febfb4b0b81` | `game/data/replays/world_route.json` |
+| B07-S07-O03 | B07-S07 | moving_platform, ricochet_read, run_gap | moving | 32 | 10 | `424b2f3fcd5486fd` | `game/data/replays/world_route.json` |
+| B07-S07-O04 | B07-S07 | slope_slide, ricochet_read, wet_slick, ember_updraft | fast | 33 | 10.5 | `b5cb6d219a0e3065` | `game/data/replays/world_route.json` |
+| B07-S08-O01 | B07-S08 | wet_slick, edge_landing, drip_timing | chain | 34 | 4.6 | `439b6b930b2af10f` | `game/data/replays/world_route.json` |
+| B07-S08-O02 | B07-S08 | hook_static, release_launch, wet_slick, edge_landing | combo | 35 | 7 | `a86a33261a81f603` | `game/data/replays/world_route.json` |
+| B07-S08-O03 | B07-S08 | slope_slide, pick_catch, crumble_ledge, ember_updraft | drop_in | 36 | 12 | `cc7e91fb57ade962` | `game/data/replays/world_route.json` |
+| B07-S08-O04 | B07-S08 | wet_slick, hook_static, edge_landing, release_launch | chain | 36 | 8.2 | `d033d68a8d2b1a22` | `game/data/replays/world_route.json` |
+| B07-S08-O05 | B07-S08 | bounce_cap, drip_timing, edge_landing | high, rhythm | 37 | 8.6 | `d61ab3654dc55924` | `game/data/replays/world_route.json` |
+| B07-S08-O06 | B07-S08 | moss_wall, wet_slick, drip_timing, edge_landing | chain, high | 38 | 11.4 | `cf695b80b9a790db` | `game/data/replays/world_route.json` |
+| B07-S10-O01 | B07-S10 | swing_transfer, hook_static, release_launch | none | 33 | 9 | `4f3cd7153b6bc3dd` | `game/data/replays/world_route.json` |
+| B07-S10-O02 | B07-S10 | swing_transfer, bounce_cap, hook_static | wide | 34 | 9 | `0124b1dacc90064c` | `game/data/replays/world_route.json` |
+| B07-S10-O03 | B07-S10 | swing_transfer, swing_timing, hook_static, release_launch | mirror | 35 | 13 | `9ca365dada830978` | `game/data/replays/world_route.json` |
+| B07-S11-O01 | B07-S11 | swing_timing, swing_transfer, hook_static | chain | 36 | 8.6 | `dd6f156252e7cf31` | `game/data/replays/world_route.json` |
+| B07-S11-O02 | B07-S11 | swing_transfer, swing_timing, hook_static | mirror, high | 37 | 14 | `a239852b366e8a9a` | `game/data/replays/world_route.json` |
+| B07-S11-O03 | B07-S11 | swing_timing, swing_transfer, hook_static | low | 37 | 7 | `b1b22cdadf797092` | `game/data/replays/world_route.json` |
+| B07-S11-O04 | B07-S11 | chain_grip, swing_transfer, swing_timing | wide | 38 | 11 | `258e94fa2fb96ff2` | `game/data/replays/world_route.json` |
+| B07-S11-O05 | B07-S11 | moving_platform, swing_transfer, swing_timing | moving, slow | 38 | 11 | `db9f18e082bb6b07` | `game/data/replays/world_route.json` |
+| B07-S12-O01 | B07-S12 | hook_moving, swing_transfer, wet_slick | slow | 38 | 10 | `ee52ff5bcb92f6cc` | `game/data/replays/world_route.json` |
+| B07-S12-O02 | B07-S12 | swing_transfer, hook_moving, swing_timing | wide | 39 | 10 | `619d0a945e06917f` | `game/data/replays/world_route.json` |
+| B07-S12-O03 | B07-S12 | wet_slick, swing_transfer, edge_landing, hook_moving | chain | 39 | 10 | `c0f205fe16342e52` | `game/data/replays/world_route.json` |
+| B07-S12-O04 | B07-S12 | swing_timing, hook_moving, swing_transfer, wet_slick | high | 40 | 12 | `b8f7d55cd7f99093` | `game/data/replays/world_route.json` |
+| B07-S13-O01 | B07-S13 | drip_timing, swing_transfer, slick_rock | chain | 39 | 10 | `42be867adbb6395d` | `game/data/replays/world_route.json` |
+| B07-S13-O02 | B07-S13 | slick_rock, drip_timing, swing_transfer, hook_static | rhythm | 40 | 10 | `8bbc5561d4427e56` | `game/data/replays/world_route.json` |
+| B07-S13-O03 | B07-S13 | drip_timing, slick_rock, swing_transfer, hook_static | fast | 41 | 10 | `64f32a2144d26f63` | `game/data/replays/world_route.json` |
+| B07-S14-O01 | B07-S14 | chain_grip, edge_landing, swing_timing | narrow | 40 | 10 | `0a67c7565195f823` | `game/data/replays/world_route.json` |
+| B07-S14-O02 | B07-S14 | ember_updraft, chain_grip, edge_landing | high | 40 | 10 | `db74be3b211ca552` | `game/data/replays/world_route.json` |
+| B07-S14-O03 | B07-S14 | chain_grip, hook_static, edge_landing, release_launch | narrow, chain | 41 | 10 | `90705ff3fa41a5b9` | `game/data/replays/world_route.json` |
+| B07-S14-O04 | B07-S14 | swing_transfer, chain_grip, edge_landing, swing_timing | chain, wide | 41 | 10 | `6358a4de11cbc030` | `game/data/replays/world_route.json` |
+| B07-S15-O01 | B07-S15 | hook_moving, wet_slick, release_launch | slow, wide | 42 | 10 | `38e4dcc9f7df5a64` | `game/data/replays/world_route.json` |
+| B07-S15-O02 | B07-S15 | scrape, swing_transfer, hook_static, edge_landing | wide, high | 42 | 16 | `c38c7fe4e808765a` | `game/data/replays/world_route.json` |
+| B07-S15-O03 | B07-S15 | wet_slick, hook_moving, run_momentum, swing_transfer | fast, chain | 43 | 10 | `e3180780e3669f55` | `game/data/replays/world_route.json` |
+| B07-S15-O04 | B07-S15 | hook_moving, swing_timing, swing_transfer, wet_slick | mirror, high | 43 | 9 | `f6bb7bb99a004d21` | `game/data/replays/world_route.json` |
+| B07-S17-O01 | B07-S17 | swim | none | 30 | 1 | `3ef5c9a850454121` | `game/data/replays/world_route.json` |
+| B07-S17-O02 | B07-S17 | swim, short_hop | low | 31 | 1 | `829bde659d26349f` | `game/data/replays/world_route.json` |
+| B07-S17-O03 | B07-S17 | swim, ledge_hop, run_gap | chain | 31 | 1.5 | `9c3dfadcf43a72ec` | `game/data/replays/world_route.json` |
+| B07-S18-O01 | B07-S18 | ledge_hop, swim, wet_slick | chain, high | 42 | 3 | `f7a16a655601a746` | `game/data/replays/world_route.json` |
+| B07-S18-O02 | B07-S18 | drip_timing, swim, ledge_hop | rhythm | 42 | 2 | `8c345625cdc5320b` | `game/data/replays/world_route.json` |
+| B07-S18-O03 | B07-S18 | crumble_ledge, swim, ledge_hop | crumble | 43 | 2 | `c04e80b6298e248a` | `game/data/replays/world_route.json` |
+| B07-S19-O01 | B07-S19 | dive_breach, swim | none | 34 | 1 | `dcfc90889d52a64f` | `game/data/replays/world_route.json` |
+| B07-S19-O02 | B07-S19 | dive_breach, edge_landing | narrow, high | 35 | 1.5 | `c88da883bca1a78f` | `game/data/replays/world_route.json` |
+| B07-S19-O03 | B07-S19 | dive_breach, hook_static, release_launch | combo | 35 | 2 | `119cffa005e336f9` | `game/data/replays/world_route.json` |
+| B07-S20-O01 | B07-S20 | edge_landing, dive_breach, swim | narrow, chain | 43 | 2.5 | `6e8d9376bc734f4f` | `game/data/replays/world_route.json` |
+| B07-S20-O02 | B07-S20 | dive_breach, wet_slick, run_gap | fast | 44 | 3 | `b2ea624c8959d1c2` | `game/data/replays/world_route.json` |
+| B07-S20-O03 | B07-S20 | dive_breach, drip_timing, edge_landing | rhythm, narrow | 44 | 2 | `7ca5e874c24a38b7` | `game/data/replays/world_route.json` |
+| B07-S21-O01 | B07-S21 | swim, dive_breach | chain, low | 44 | 1 | `8e4811b65be4af13` | `game/data/replays/world_route.json` |
+| B07-S21-O02 | B07-S21 | dive_breach, hook_static, swim | low, combo | 44 | 2 | `21a7b50949f3e7f2` | `game/data/replays/world_route.json` |
+| B07-S21-O03 | B07-S21 | moving_platform, dive_breach, swim | moving, slow | 45 | 2 | `502ec78af6ecd85e` | `game/data/replays/world_route.json` |
+| B07-S21-O04 | B07-S21 | hook_moving, dive_breach, release_launch | slow, high | 45 | 2 | `32ec23f756fbd3a8` | `game/data/replays/world_route.json` |
+| B07-S22-O01 | B07-S22 | current_ride | low | 36 | 1 | `32317209d212574f` | `game/data/replays/world_route.json` |
+| B07-S22-O02 | B07-S22 | current_ride, dive_breach, run_gap | fast, wide | 37 | 2 | `15b4bd211a23bf93` | `game/data/replays/world_route.json` |
+| B07-S23-O01 | B07-S23 | current_ride, wet_slick, dive_breach, run_gap | fast, drop_in | 45 | 3.5 | `80ede42fbe05044f` | `game/data/replays/world_route.json` |
+| B07-S23-O02 | B07-S23 | dive_breach, current_ride, swim | mirror | 45 | 3 | `54c9010bf1757ef1` | `game/data/replays/world_route.json` |
+| B07-S24-O01 | B07-S24 | current_ride, dive_breach, swim, run_gap | fast, narrow | 46 | 4 | `80061debade35e85` | `game/data/replays/world_route.json` |
+| B07-S24-O02 | B07-S24 | dive_breach, run_gap, swim, current_ride | high, chain | 47 | 4.5 | `dc74c4d6d7501f9f` | `game/data/replays/world_route.json` |
+| B07-S24-O03 | B07-S24 | dive_breach, current_ride, ember_updraft, run_gap | rhythm, high | 47 | 3.5 | `5462966bdc715c05` | `game/data/replays/world_route.json` |
+| B07-S26-O01 | B07-S26 | hook_underwater, swim | none | 44 | 1 | `8311fd13a5b267d2` | `game/data/replays/world_route.json` |
+| B07-S26-O02 | B07-S26 | hook_underwater, swim, dive_breach | low, high | 44 | 1 | `9ea95f2542c5a7aa` | `game/data/replays/world_route.json` |
+| B07-S26-O03 | B07-S26 | hook_underwater, chain_grip, swim | wide, low | 44 | 1 | `198da36fd16f3ede` | `game/data/replays/world_route.json` |
+| B07-S27-O01 | B07-S27 | current_ride, hook_underwater, swim | mirror, high | 47 | 1.5 | `b9a47b63e555025d` | `game/data/replays/world_route.json` |
+| B07-S27-O02 | B07-S27 | hook_underwater, current_ride, swim | chain, offset | 47 | 1.5 | `844fea92fb80c7c1` | `game/data/replays/world_route.json` |
+| B07-S27-O03 | B07-S27 | current_ride, hook_underwater, dive_breach | fast, low | 47 | 1.5 | `c710c57a0b8f2495` | `game/data/replays/world_route.json` |
+| B07-S29-O01 | B07-S29 | hook_underwater, bounce_cap, edge_landing | high, combo | 48 | 2 | `327e9d7c42377ebd` | `game/data/replays/world_route.json` |
+| B07-S29-O02 | B07-S29 | dive_breach, bounce_cap, hook_static, release_launch | chain, high | 48 | 2.5 | `9ec5941819cdd2e6` | `game/data/replays/world_route.json` |
+| B07-S29-O03 | B07-S29 | dive_breach, bounce_cap, current_ride | fast, offset | 48 | 1.5 | `62a628ea2e1975d4` | `game/data/replays/world_route.json` |
+| B07-S30-O01 | B07-S30 | current_ride, dive_breach, swim, edge_landing | high, chain | 49 | 1 | `1be59edae3806111` | `game/data/replays/world_route.json` |
+| B07-S30-O02 | B07-S30 | current_ride, hook_static, release_launch, swim | high, offset | 49 | 1.5 | `76f0362cb374913c` | `game/data/replays/world_route.json` |
+| B07-S31-O01 | B07-S31 | hook_underwater, current_ride, swing_transfer, release_launch | high, chain | 49 | 3 | `930d7b5c01696229` | `game/data/replays/world_route.json` |
+| B07-S31-O02 | B07-S31 | swing_transfer, current_ride, hook_underwater, release_launch | chain, fast | 50 | 4 | `d10f2ac3cede04ed` | `game/data/replays/world_route.json` |
+| B07-S31-O03 | B07-S31 | ricochet_read, current_ride, hook_static, release_launch | high, combo | 50 | 6 | `d5a1ab9f154cfb2c` | `game/data/replays/world_route.json` |
+| B07-S31-O04 | B07-S31 | current_ride, hook_underwater, swing_transfer, swim | chain, low, fast | 50 | 3 | `fa6db2bf1524383a` | `game/data/replays/world_route.json` |

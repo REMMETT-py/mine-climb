@@ -15,10 +15,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-MIN_TOTAL_HEIGHT_M = 5000
+MIN_TOTAL_HEIGHT_M = 4000       # twelve levels, 4,000 m (Ruben, D-070)
 MIN_TOTAL_MINUTES = 15 * 60      # expected climb before falls; hard floor of the bible is 12 h
 MIN_OBSTACLES_TOTAL = 1000
-OBSTACLES_PER_BIOME = (50, 120)
+OBSTACLES_PER_BIOME = (50, 140)  # the shaft levels 8 to 12 are long and packed (D-070)
 SEGMENTS_RANGE = (280, 400)
 MAX_SAME_FAMILY_RUN = 3
 MAX_NOVELTY_GAP_MIN = 10.0
@@ -33,7 +33,7 @@ MIN_SET_PIECES_TOTAL = 54
 BIBLE_SEEDS = set(range(1, 31))
 BLEND_SHARE_RANGE = (0.10, 0.15)
 NO_SHORTCUT_BIOMES = {1, 2, 3}
-LAST_CALLBACK_BIOME = 12
+LAST_CALLBACK_BIOME = 11        # every mechanic below the last level returns later
 
 
 def load(rel):
@@ -80,9 +80,12 @@ def check(world, plan, curriculum, built=()):
         if n_obs != b["obstacles_target"] or not OBSTACLES_PER_BIOME[0] <= n_obs <= OBSTACLES_PER_BIOME[1]:
             err(f"{b['id']}: {n_obs} obstacles planned (target {b['obstacles_target']}, allowed {OBSTACLES_PER_BIOME})")
         # Time never drops. Height may dip after a level whose rooms climb
-        # fast (Deep Water's breaches, D-066), by at most a quarter.
-        if i and (b["height_m"] < 0.75 * biomes[i - 1]["height_m"] or b["time_target_min"] < biomes[i - 1]["time_target_min"]):
-            err(f"{b['id']}: each biome must be at least as long as the one below, and at least three quarters as tall")
+        # fast (Deep Water's breaches, D-066), by at most a quarter; after
+        # Deep Water, whose height holds the glass tube up to the Sigh
+        # (D-070), by at most four tenths.
+        dip = 0.6 if biomes[i - 1].get("key") == "flooded" else 0.75
+        if i and (b["height_m"] < dip * biomes[i - 1]["height_m"] or b["time_target_min"] < biomes[i - 1]["time_target_min"]):
+            err(f"{b['id']}: each biome must be at least as long as the one below, and not much less tall")
     prev_end = 0.0
     for i, s in enumerate(segs):
         if not re.fullmatch(r"B\d\d-S\d\d", s["id"]) or s["id"] in ids:

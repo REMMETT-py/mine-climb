@@ -8,7 +8,7 @@ Every skill, physics rule and mechanic in the game, where it is **taught** (safe
 
 1. **Taught before used.** Every item is taught in exactly one segment, and no earlier segment uses it.
 2. **Teach, test, twist, exam.** Every mechanic, hook type and physics rule has at least one of each after it is taught.
-3. **Callbacks.** Every mechanic taught in biomes 1 to 15 returns in at least one later biome, changed by new physics.
+3. **Callbacks.** Every mechanic taught in biomes 1 to 11 returns in at least one later biome, changed by new physics.
 4. **No monotony.** No more than 3 consecutive segments from one mechanic family; no two segments with the same signature.
 5. **Novelty budget.** Never 10 expected minutes without something new; a new mechanic or technique at least every 45 minutes.
 6. **Set pieces.** At least 3 one-off set pieces per biome, 54 or more in total, none repeated; every one of the bible's 30 seeds is used once.
@@ -18,8 +18,8 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 
 ## The numbers
 
-- **82 items** taught across 15 biomes: one new skill or mechanic every 14.2 expected minutes on average; the longest gap is 43.0 minutes.
-- **56 set pieces**, 10 optional shortcuts, 5 secret alcoves.
+- **82 items** taught across 12 biomes: one new skill or mechanic every 13.5 expected minutes on average; the longest gap is 36.2 minutes.
+- **56 set pieces**, 8 optional shortcuts, 5 secret alcoves.
 - **60 base mechanics** (mechanic, hook and physics items) x 17 modifiers feed the obstacle registry.
 
 ## What is taught where
@@ -28,11 +28,11 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 
 | Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
 |---|---|---|---|---|---|---|---|
-| **Run and momentum** | move | A/D with acceleration and deceleration curves; a running start carries you farther, the same way every time. | B01-S01 | B01-S06, B01-S10 (+2) | B02-S04, B02-S13 (+1) | - | B02, B06, B08 |
-| **Shelf jumping** | move | Rock is never climbed: a shelf is reached by jumping, so it must be lower than the jump. | B01-S02 | B01-S05, B01-S06 (+3) | B01-S11, B02-S12 | B01-S13 | B02, B03, B06, B13 |
-| **Running jump** | move | Space at speed: the learnable, repeatable arc the whole game is built on. | B01-S03 | B01-S05, B01-S06 (+15) | B01-S11 | B01-S13, B02-S07 (+3) | B02, B03, B04, B05, B06, B07, B08, B09, B10, B11, B13, B15 |
+| **Run and momentum** | move | A/D with acceleration and deceleration curves; a running start carries you farther, the same way every time. | B01-S01 | B01-S06, B01-S10 (+2) | B02-S04, B02-S13 (+1) | - | B02, B07, B08 |
+| **Shelf jumping** | move | Rock is never climbed: a shelf is reached by jumping, so it must be lower than the jump. | B01-S02 | B01-S05, B01-S06 (+3) | B01-S11, B02-S12 | B01-S13 | B02, B03, B07, B11 |
+| **Running jump** | move | Space at speed: the learnable, repeatable arc the whole game is built on. | B01-S03 | B01-S05, B01-S06 (+15) | B01-S11 | B01-S13, B02-S07 (+3) | B02, B03, B04, B05, B06, B07, B08, B09, B10, B11, B12 |
 | **Mouse-aimed pickaxe** | move | Hands and pickaxe always point at the cursor; left click swings. | B01-S04 | B01-S05, B03-S10 | - | - | B03 |
-| **Short hop** | move | Tap Space for a low hop, hold for full height. | B01-S07 | B01-S10, B08-S07 | B01-S11, B04-S04 (+2) | B01-S13, B02-S07 (+3) | B02, B04, B05, B07, B08, B09, B11, B13 |
+| **Short hop** | move | Tap Space for a low hop, hold for full height. | B01-S07 | B01-S10, B08-S07 | B01-S11, B04-S04 (+2) | B01-S13, B02-S07 (+3) | B02, B04, B05, B06, B08, B09, B10, B11 |
 | **Falling is not dying** | concept | A fall costs height and time, nothing else. Catch ledges keep early mistakes to seconds. | B01-S08 | B01-S12 | - | B01-S13 | - |
 
 ### 2. Ashfall
@@ -40,146 +40,131 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 | Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
 |---|---|---|---|---|---|---|---|
 | **Crumbling ledges** | mechanic | Ash shelves sag, then drop a beat after you land: commit or leave. | B02-S01 | B02-S02 | B02-S04, B02-S12 (+3) | B02-S07, B02-S14 (+1) | B03, B08, B09, B10 |
-| **Edge-landing precision** | move | Land on narrow lips and corners; corner correction is generous but honest. | B02-S03 | B02-S06, B02-S11 (+12) | B02-S13, B07-S05 (+1) | B02-S07, B02-S14 (+4) | B03, B04, B05, B06, B07, B08, B09, B10, B11, B12, B13, B14 |
-| **Slope slide** | move | Hold S on a slope to slide and carry the speed into a jump. | B02-S05 | B02-S06, B03-S06 (+1) | B02-S13 | B02-S14, B13-S10 | B03, B12, B13 |
+| **Edge-landing precision** | move | Land on narrow lips and corners; corner correction is generous but honest. | B02-S03 | B02-S06, B02-S11 (+12) | B02-S13, B06-S05 (+1) | B02-S07, B02-S14 (+4) | B03, B04, B05, B06, B07, B08, B09, B10, B11, B12 |
+| **Slope slide** | move | Hold S on a slope to slide and carry the speed into a jump. | B02-S05 | B02-S06, B03-S06 (+1) | B02-S13 | B02-S14, B11-S27 | B03, B11 |
 | **Ember updrafts** | mechanic | Small warm vents lengthen a held jump. | B02-S09 | B02-S10, B02-S11 | B02-S12, B05-S07 (+1) | B02-S14 | B05, B10 |
 
 ### 3. Gold Pillars
 
 | Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
 |---|---|---|---|---|---|---|---|
-| **Precise stepping** | mechanic | Hexagonal column tops: small, exact platforms at exact heights. | B03-S01 | B03-S03, B03-S12 (+4) | B03-S05, B08-S22 (+1) | B03-S07 | B04, B06, B07, B08, B11, B13 |
-| **Slope and stair rhythm** | move | Runs of steps and slopes taken in a steady cadence. | B03-S02 | B03-S06, B08-S19 (+2) | B06-S05, B13-S05 | B03-S07 | B06, B08, B10, B13 |
-| **Moving platforms** | mechanic | Slow rising and sinking columns; later lifts, plates and drums. | B03-S04 | B03-S06, B09-S04 | B03-S05, B07-S06 (+2) | B03-S07, B03-S14 (+3) | B07, B08, B09, B10, B11 |
-| **Hook basics** | hook | Aim at the red ring, click to throw the pick, hang. | B03-S09 | B03-S10 | B03-S13, B06-S28 (+2) | B03-S14, B04-S14 | B04, B06, B07, B08 |
-| **Release launch** | hook | Let go of the mouse button: the swing flings you the way it is going, never straight down. | B03-S11 | B03-S12, B04-S11 (+3) | B03-S13, B05-S13 (+2) | B03-S14, B09-S16 | B04, B05, B07, B08, B09, B11, B12 |
+| **Precise stepping** | mechanic | Hexagonal column tops: small, exact platforms at exact heights. | B03-S01 | B03-S03, B03-S12 (+4) | B03-S05, B08-S22 (+1) | B03-S07 | B04, B06, B07, B08, B10, B11 |
+| **Slope and stair rhythm** | move | Runs of steps and slopes taken in a steady cadence. | B03-S02 | B03-S06, B08-S19 (+2) | B07-S05, B11-S22 | B03-S07 | B07, B08, B10, B11 |
+| **Moving platforms** | mechanic | Slow rising and sinking columns; later lifts, plates and drums. | B03-S04 | B03-S06, B09-S04 | B03-S05, B06-S06 (+2) | B03-S07, B03-S14 (+3) | B06, B08, B09, B10 |
+| **Hook basics** | hook | Aim at the red ring, click to throw the pick, hang. | B03-S09 | B03-S10 | B03-S13, B06-S13 (+2) | B03-S14, B04-S14 | B04, B06, B07, B08 |
+| **Release launch** | hook | Let go of the mouse button: the swing flings you the way it is going, never straight down. | B03-S11 | B03-S12, B04-S11 (+3) | B03-S13, B05-S13 (+3) | B03-S14, B09-S16 | B04, B05, B06, B08, B09, B10, B11 |
 
 ### 4. Green Hollow
 
 | Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
 |---|---|---|---|---|---|---|---|
-| **Grip versus slick** | physics | Moss grips, bare wet rock slides. Same jump, different stop. | B04-S01 | B04-S05 | B04-S04, B06-S13 | B04-S07, B04-S14 | B06 |
+| **Grip versus slick** | physics | Moss grips, bare wet rock slides. Same jump, different stop. | B04-S01 | B04-S05 | B04-S04, B07-S13 | B04-S07, B04-S14 | B07 |
 | **Wall-jump** | move | Jump into a soft wall and kick off it at once. There is no clinging. | B04-S02 | B04-S05, B04-S06 | B04-S04, B04-S12 (+2) | B04-S07, B05-S08 | B05 |
-| **Wall scrape** | move | Lean into a soft wall while falling to shed speed. | B04-S03 | B12-S09 | - | B04-S07, B06-S15 | B06, B12 |
-| **Chain and rope grip** | hook | Catch a hanging chain or rope at any height with the pickaxe: where it bites sets how long and wide the swing is. Never with bare hands. | B04-S09 | B04-S11, B06-S14 (+2) | B04-S12, B05-S14 | B04-S14, B05-S15 (+2) | B05, B06, B07, B08, B09, B10 |
-| **Swing timing** | hook | The swing runs by itself; let go at the front for a high fling, at the back for a low, long one. | B04-S10 | B04-S11, B05-S11 (+6) | B04-S12 | B04-S14, B07-S16 (+1) | B05, B06, B07, B08, B09, B10, B11, B13 |
+| **Wall scrape** | move | Lean into a soft wall while falling to shed speed. | B04-S03 | B11-S08 | - | B04-S07, B07-S15 | B07, B11 |
+| **Chain and rope grip** | hook | Catch a hanging chain or rope at any height with the pickaxe: where it bites sets how long and wide the swing is. Never with bare hands. | B04-S09 | B04-S11, B07-S14 (+2) | B04-S12, B05-S14 | B04-S14, B05-S15 (+2) | B05, B06, B07, B08, B09, B10 |
+| **Swing timing** | hook | The swing runs by itself; let go at the front for a high fling, at the back for a low, long one. | B04-S10 | B04-S11, B05-S11 (+6) | B04-S12, B06-S14 | B04-S14, B06-S16 (+1) | B05, B06, B07, B08, B09, B10, B11 |
 
 ### 5. Glow Forest
 
 | Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
 |---|---|---|---|---|---|---|---|
-| **Bounce caps** | mechanic | Fungal caps throw you up; hold Space for height, chain them for distance. | B05-S01 | B05-S02 | B05-S05, B05-S07 (+4) | B05-S08, B05-S15 | B06, B10 |
+| **Bounce caps** | mechanic | Fungal caps throw you up; hold Space for height, chain them for distance. | B05-S01 | B05-S02 | B05-S05, B05-S07 (+4) | B05-S08, B05-S15 | B07, B10 |
 | **Spore drift** | mechanic | Slow clouds push you sideways in the air; steer against them. | B05-S03 | B05-S04, B05-S12 | B05-S07, B10-S08 | B05-S08, B05-S15 | B10 |
 | **Momentum stacking** | technique | Carry speed through consecutive jumps and bounces. Optional here. | B05-S06 | B08-S21 | - | - | B08 |
-| **Moving hooks** | hook | Rings that sway: throw where the ring will be. | B05-S10 | B05-S11, B08-S15 | B05-S13, B06-S12 (+3) | B05-S15, B06-S15 (+2) | B06, B07, B08, B09, B12 |
+| **Moving hooks** | hook | Rings that sway: throw where the ring will be. | B05-S10 | B05-S11, B08-S15 | B05-S13, B06-S14 (+3) | B05-S15, B07-S15 (+2) | B06, B07, B08, B09, B11 |
 
-### 6. Deep Water
-
-| Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
-|---|---|---|---|---|---|---|---|
-| **Wet limestone** | physics | Slick stone keeps your speed. Stop early or use it. | B06-S01 | B06-S02 | B06-S05, B06-S12 (+1) | B06-S08, B06-S15 (+1) | B08 |
-| **Telegraphed drips** | mechanic | A heavy drop gathers, falls and shoves you down a step. | B06-S03 | B06-S04 | B06-S05, B06-S13 (+2) | B06-S08 | B08, B13 |
-| **Pick-catch** | move | Stick the pick into soft rock mid-fall to arrest it, at a cost. | B06-S06 | - | B13-S32 | B06-S08, B09-S17 | B09, B13 |
-| **Reading ricochet walls** | concept | Glossy hard ribs bounce a fast fall; matte soft banks absorb it. | B06-S07 | - | - | B06-S31 | - |
-| **Swing-to-swing transfers** | hook | Release from one ring into reach of the next. | B06-S10 | B06-S11, B11-S13 (+2) | B06-S12, B06-S13 (+10) | B06-S15, B06-S31 (+1) | B07, B08, B09, B10, B11, B12, B13 |
-| **Swimming and buoyancy** | move | Water carries you; you always float up. | B06-S17 | B06-S18, B06-S21 | - | B06-S24 | - |
-| **Dive and breach** | move | Dive deep, rise fast, leap out higher than a jump. | B06-S19 | B06-S20, B06-S21 | B06-S23 | B06-S24, B06-S30 | - |
-| **Current riding** | mechanic | Currents carry you; leave them at the right moment. | B06-S22 | B06-S27, B14-S17 | B06-S23, B06-S28 | B06-S24, B06-S30 (+1) | B14 |
-| **Underwater hooks** | hook | A slow pendulum below the surface, a strong launch out of it. | B06-S26 | B06-S27 | B06-S29 | B06-S31, B08-S16 | B08 |
-
-### 7. Singing Crystals
+### 6. Singing Crystals
 
 | Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
 |---|---|---|---|---|---|---|---|
-| **Lamp-triggered platforms** | mechanic | Crystal turns solid while your lamp light touches it. | B07-S01 | B07-S02, B07-S08 (+1) | B07-S05, B07-S06 | B07-S09, B07-S15 | B09 |
-| **Resonance platforms** | mechanic | Strike a crystal: its platform holds while the note sustains. | B07-S03 | B07-S04 | B07-S05, B07-S13 (+1) | B07-S09, B07-S16 | B12 |
-| **Redirecting light beams** | mechanic | Strike a prism to turn a beam onto a dormant platform. | B07-S07 | B07-S08 | B13-S35 | B07-S09, B07-S15 (+1) | B13 |
-| **Shatter hooks** | hook | Crystal rings that break after a single use. | B07-S11 | B07-S12 | B07-S14, B12-S14 | B07-S16 | B12 |
+| **Lamp-triggered platforms** | mechanic | Crystal turns solid while your lamp light touches it. | B06-S01 | B06-S02, B06-S08 (+1) | B06-S05, B06-S06 | B06-S09, B06-S15 | B09 |
+| **Resonance platforms** | mechanic | Strike a crystal: its platform holds while the note sustains. | B06-S03 | B06-S04 | B06-S05, B06-S13 (+1) | B06-S09, B06-S16 | B11 |
+| **Redirecting light beams** | mechanic | Strike a prism to turn a beam onto a dormant platform. | B06-S07 | B06-S08 | B11-S52 | B06-S09, B06-S15 (+1) | B11 |
+| **Shatter hooks** | hook | Crystal rings that break after a single use. | B06-S11 | B06-S12 | B06-S14, B11-S13 | B06-S16 | B11 |
+
+### 7. Deep Water
+
+| Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
+|---|---|---|---|---|---|---|---|
+| **Wet limestone** | physics | Slick stone keeps your speed. Stop early or use it. | B07-S01 | B07-S02 | B07-S05, B07-S12 (+1) | B07-S08, B07-S15 (+1) | B08 |
+| **Telegraphed drips** | mechanic | A heavy drop gathers, falls and shoves you down a step. | B07-S03 | B07-S04 | B07-S05, B07-S13 (+2) | B07-S08 | B08, B11 |
+| **Pick-catch** | move | Stick the pick into soft rock mid-fall to arrest it, at a cost. | B07-S06 | - | B11-S49 | B07-S08, B09-S18 | B09, B11 |
+| **Reading ricochet walls** | concept | Glossy hard ribs bounce a fast fall; matte soft banks absorb it. | B07-S07 | - | - | B07-S31 | - |
+| **Swing-to-swing transfers** | hook | Release from one ring into reach of the next. | B07-S10 | B07-S11, B10-S31 (+2) | B07-S12, B07-S13 (+8) | B07-S15, B07-S31 (+1) | B08, B09, B10, B11 |
+| **Swimming and buoyancy** | move | Water carries you; you always float up. | B07-S17 | B07-S18, B07-S21 | - | B07-S24 | - |
+| **Dive and breach** | move | Dive deep, rise fast, leap out higher than a jump. | B07-S19 | B07-S20, B07-S21 | B07-S23 | B07-S24, B07-S30 | - |
+| **Current riding** | mechanic | Currents carry you; leave them at the right moment. | B07-S22 | B07-S27, B12-S17 | B07-S23, B07-S28 | B07-S24, B07-S30 (+1) | B12 |
+| **Underwater hooks** | hook | A slow pendulum below the surface, a strong launch out of it. | B07-S26 | B07-S27 | B07-S29 | B07-S31, B08-S16 | B08 |
 
 ### 8. Ghost Mine
 
 | Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
 |---|---|---|---|---|---|---|---|
 | **Collapsing timber** | mechanic | Old scaffold creaks, then falls: commit jumps. | B08-S01 | B08-S02, B09-S05 | B08-S05, B08-S14 | B08-S09, B08-S16 (+1) | B09 |
-| **Winches and counterweights** | mechanic | Strike a lever; the platform rises as the weight falls. | B08-S03 | B08-S04, B08-S15 | B08-S08, B08-S13 (+1) | B08-S09 | B13 |
+| **Winches and counterweights** | mechanic | Strike a lever; the platform rises as the weight falls. | B08-S03 | B08-S04, B08-S15 | B08-S08, B08-S13 (+1) | B08-S09 | B11 |
 | **Cart riding** | mechanic | Ride rail carts; jump-switches change the track. | B08-S06 | B08-S07, B09-S05 | B08-S08, B08-S30 | B08-S09, B08-S16 | B09 |
 | **Crumbling hooks** | hook | Ring bolts that pull out seconds after they take your weight. | B08-S11 | B08-S12 | B08-S14, B10-S15 | B08-S16 | B10 |
-| **Rhythm timing** | mechanic | Stampers and shutters on a strict beat. They push, never crush. | B08-S18 | B08-S19, B13-S07 | B08-S22, B08-S30 (+2) | B08-S26 | B11, B13 |
-| **Conveyor momentum** | mechanic | Belts add or steal speed; jump with them or against them. | B08-S20 | B08-S21, B08-S24 (+1) | B08-S32 | B08-S26 | B11 |
-| **Piston launches** | mechanic | Step on at the bottom of the stroke and be thrown. | B08-S23 | B08-S24 | B08-S32, B11-S09 | B08-S26, B08-S33 | B11 |
-| **Bounce buffering** | technique | Press just before contact for the strongest launch. Optional here. | B08-S25 | B15-S15 | - | B14-S18 | B14, B15 |
-| **Hooks on gears** | hook | Rings riding the rims of great slow wheels. | B08-S28 | B08-S29 | B08-S32, B11-S16 | B08-S33 | B11 |
+| **Rhythm timing** | mechanic | Stampers and shutters on a strict beat. They push, never crush. | B08-S18 | B08-S19, B11-S24 | B08-S22, B08-S30 (+2) | B08-S26 | B10, B11 |
+| **Conveyor momentum** | mechanic | Belts add or steal speed; jump with them or against them. | B08-S20 | B08-S21, B08-S24 (+1) | B08-S32 | B08-S26 | B10 |
+| **Piston launches** | mechanic | Step on at the bottom of the stroke and be thrown. | B08-S23 | B08-S24 | B08-S32, B10-S27 | B08-S26, B08-S33 | B10 |
+| **Bounce buffering** | technique | Press just before contact for the strongest launch. Optional here. | B08-S25 | B12-S34 | - | B12-S18 | B12 |
+| **Hooks on gears** | hook | Rings riding the rims of great slow wheels. | B08-S28 | B08-S29 | B08-S32, B10-S34 | B08-S33 | B10 |
 
 ### 9. Pitch Black
 
 | Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
 |---|---|---|---|---|---|---|---|
-| **Light threads** | mechanic | Heartglass threads brighten near you and show where the climb goes. | B09-S01 | B09-S04, B09-S05 (+1) | B09-S06, B15-S16 | B09-S10, B09-S17 | B15 |
-| **Sonar ping** | mechanic | Right click sends a pulse; the terrain's outline glows for a moment. | B09-S02 | B09-S03 | B09-S06, B09-S09 (+2) | B09-S10 | B15 |
-| **Lamp-dim navigation** | mechanic | In the thickest dark the lamp gutters to a small glow. It never goes out. | B09-S07 | B09-S08, B09-S14 (+1) | B09-S09 | B09-S10, B09-S17 | B15 |
-| **Chime-cued hooks** | hook | Hidden rings chime as your aim sweeps past them. | B09-S12 | B09-S13 | B09-S15, B15-S16 | B09-S16, B09-S17 | B15 |
+| **Light threads** | mechanic | Heartglass threads brighten near you and show where the climb goes. | B09-S01 | B09-S04, B09-S05 (+1) | B09-S06, B12-S35 | B09-S10, B09-S18 | B12 |
+| **Sonar ping** | mechanic | Right click sends a pulse; the terrain's outline glows for a moment. | B09-S02 | B09-S03 | B09-S06, B09-S09 (+2) | B09-S10 | B12 |
+| **Lamp-dim navigation** | mechanic | In the thickest dark the lamp gutters to a small glow. It never goes out. | B09-S07 | B09-S08, B09-S14 (+1) | B09-S09 | B09-S10, B09-S18 | B12 |
+| **Chime-cued hooks** | hook | Hidden rings chime as your aim sweeps past them. | B09-S12 | B09-S13 | B09-S15, B12-S35 | B09-S16, B09-S18 | B12 |
+| **Soft landing** | move | Tap S just before impact to absorb it. | B09-S17 | B11-S02, B11-S08 | B11-S05, B11-S31 | B11-S09, B11-S16 (+1) | B11 |
 
 ### 10. Wild Wind
 
 | Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
 |---|---|---|---|---|---|---|---|
-| **Gust reading** | mechanic | Dust streaks announce a side gust a beat before it pushes. | B10-S01 | B10-S02 | B10-S05, B10-S08 (+2) | B10-S09, B10-S16 | B15 |
-| **Updraft gliding** | move | Hold Space in a strong updraft to glide and rise. | B10-S03 | B10-S04 | B10-S05, B10-S15 (+2) | B10-S09, B10-S17 | B12, B15 |
-| **Downdraft counters** | mechanic | Heavy air shortens jumps: jump early, stay near walls. | B10-S06 | B10-S07 | B10-S08 | B10-S09, B10-S17 (+1) | B12 |
-| **Wind-pushed hooks** | hook | Rings that lean with the gusts. | B10-S11 | B10-S12, B15-S12 | B10-S13, B10-S15 (+2) | B10-S17 | B13, B14, B15 |
-| **Hook-cancel** | technique | Release and re-hook in one motion. Optional here, required near the top. | B10-S14 | B13-S34, B14-S12 (+1) | - | B13-S37 | B13, B14, B15 |
+| **Gust reading** | mechanic | Dust streaks announce a side gust a beat before it pushes. | B10-S01 | B10-S02 | B10-S05, B10-S08 (+2) | B10-S09, B10-S16 | B12 |
+| **Updraft gliding** | move | Hold Space in a strong updraft to glide and rise. | B10-S03 | B10-S04 | B10-S05, B10-S15 (+2) | B10-S09, B10-S17 | B11, B12 |
+| **Downdraft counters** | mechanic | Heavy air shortens jumps: jump early, stay near walls. | B10-S06 | B10-S07 | B10-S08 | B10-S09, B10-S17 (+1) | B11 |
+| **Wind-pushed hooks** | hook | Rings that lean with the gusts. | B10-S11 | B10-S12, B12-S31 | B10-S13, B10-S15 (+2) | B10-S17 | B11, B12 |
+| **Hook-cancel** | technique | Release and re-hook in one motion. Optional here, required near the top. | B10-S14 | B11-S51, B12-S12 (+1) | - | B11-S54 | B11, B12 |
+| **Polarity flip** | mechanic | Right click flips your pick's polarity: blue pulls, violet pushes. | B10-S19 | B10-S20, B10-S26 (+1) | B10-S24, B10-S27 (+2) | B10-S28, B10-S35 | B11, B12 |
+| **Curved trajectories** | physics | Fields bend your jump. Aim wide and let it bring you in. | B10-S21 | B10-S23 | B10-S27, B10-S33 (+1) | B10-S28, B10-S35 | B12 |
+| **Magnetic hooks** | hook | Matched polarity draws the pick in from farther; opposed, it refuses. | B10-S22 | B10-S25, B11-S15 | B10-S33, B10-S34 (+1) | B10-S35 | B11, B12 |
+| **Aiming around obstacles** | hook | Rings behind outcrops: find the angle, or bend the throw. | B10-S30 | B10-S31 | B10-S34 | B10-S35, B11-S16 | B11 |
 
-### 11. Strange Pull
-
-| Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
-|---|---|---|---|---|---|---|---|
-| **Polarity flip** | mechanic | Right click flips your pick's polarity: blue pulls, violet pushes. | B11-S01 | B11-S02, B11-S08 (+1) | B11-S06, B11-S09 (+2) | B11-S10, B11-S17 | B12, B15 |
-| **Curved trajectories** | physics | Fields bend your jump. Aim wide and let it bring you in. | B11-S03 | B11-S05 | B11-S09, B11-S15 (+1) | B11-S10, B11-S17 | B15 |
-| **Magnetic hooks** | hook | Matched polarity draws the pick in from farther; opposed, it refuses. | B11-S04 | B11-S07, B12-S16 | B11-S15, B11-S16 (+1) | B11-S17 | B12, B15 |
-| **Aiming around obstacles** | hook | Rings behind outcrops: find the angle, or bend the throw. | B11-S12 | B11-S13 | B11-S16 | B11-S17, B12-S17 | B12 |
-
-### 12. Salt and Bone
+### 11. Blue Ice
 
 | Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
 |---|---|---|---|---|---|---|---|
-| **Brittle platforms** | mechanic | Salt crust breaks under a hard landing and holds under a soft one. | B12-S01 | B12-S03, B12-S04 | B12-S06, B12-S08 (+2) | B12-S10, B12-S17 | B14 |
-| **Soft landing** | move | Tap S just before impact to absorb it. | B12-S02 | B12-S03, B12-S09 | B12-S06, B13-S14 | B12-S10, B12-S17 (+1) | B13 |
-| **Weight-limited hooks** | hook | Salt rings hold for a breath: one or two sways, then let go. | B12-S05 | B12-S07, B12-S16 | B12-S14, B12-S15 | B12-S17, B13-S18 | B13 |
-| **Double-release** | technique | Let go and re-hook the same ring on the back-swing for extra height. Optional here. | B12-S12 | B15-S15 | B13-S36 | B14-S16 | B13, B14, B15 |
+| **Brittle platforms** | mechanic | Salt crust breaks under a hard landing and holds under a soft one. | B11-S01 | B11-S02, B11-S03 | B11-S05, B11-S07 (+2) | B11-S09, B11-S16 | B12 |
+| **Weight-limited hooks** | hook | Salt rings hold for a breath: one or two sways, then let go. | B11-S04 | B11-S06, B11-S15 (+1) | B11-S13, B11-S14 | B11-S16, B11-S35 | B12 |
+| **Double-release** | technique | Let go and re-hook the same ring on the back-swing for extra height. Optional here. | B11-S11 | B12-S34 | B11-S53 | B12-S16 | B12 |
+| **Grip loss and regain** | physics | Black ice takes your grip; bare rock gives it back. | B11-S18 | B11-S19 | B11-S22, B12-S05 | B11-S27, B11-S35 | B12 |
+| **Keep-moving frost** | mechanic | Frost creeps over whatever you stand on. Once it is white, it is ice. | B11-S20 | B11-S21 | B11-S22, B11-S25 | B11-S26, B11-S27 (+1) | B12 |
+| **Tight timing windows** | mechanic | Warm vents open brief safe moments. | B11-S23 | B11-S24 | B11-S25, B11-S31 (+1) | B11-S26, B11-S27 (+1) | B12 |
+| **Shrinking hooks** | hook | Rime closes the ring. Hit it early. | B11-S29 | B11-S30, B12-S31 | B11-S31, B11-S34 (+3) | B11-S35 | B12 |
+| **Release-timing launches** | hook | Only one moment of the swing clears the gap, and nothing draws the arc for you. | B11-S32 | B11-S33, B12-S07 | B11-S34 | B11-S35, B11-S54 (+2) | B12 |
+| **Ice sliding** | physics | On blue ice you keep all your speed. | B11-S37 | B11-S38, B12-S04 | B11-S41, B11-S44 | B11-S45, B11-S54 | B12 |
+| **Banked ice** | physics | Curved ice carries speed up and around. | B11-S39 | B11-S40, B12-S04 | B11-S41 | B11-S45 | B12 |
+| **Icicle timing** | mechanic | Icicles shiver, then drop, and knock you down a step. | B11-S42 | B11-S43, B12-S24 | B11-S44, B11-S49 | B11-S45, B11-S50 | B12 |
+| **Pick-in-ice climbing** | mechanic | Swing the pick into ice walls to climb while a grip meter drains. | B11-S47 | B11-S48, B12-S24 | B11-S49, B11-S52 (+1) | B11-S50, B11-S54 (+2) | B12 |
 
-### 13. Blue Ice
-
-| Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
-|---|---|---|---|---|---|---|---|
-| **Grip loss and regain** | physics | Black ice takes your grip; bare rock gives it back. | B13-S01 | B13-S02 | B13-S05, B14-S05 | B13-S10, B13-S18 | B14 |
-| **Keep-moving frost** | mechanic | Frost creeps over whatever you stand on. Once it is white, it is ice. | B13-S03 | B13-S04 | B13-S05, B13-S08 | B13-S09, B13-S10 (+1) | B15 |
-| **Tight timing windows** | mechanic | Warm vents open brief safe moments. | B13-S06 | B13-S07 | B13-S08, B13-S14 (+1) | B13-S09, B13-S10 (+1) | B14 |
-| **Shrinking hooks** | hook | Rime closes the ring. Hit it early. | B13-S12 | B13-S13, B15-S12 | B13-S14, B13-S17 (+3) | B13-S18 | B14, B15 |
-| **Release-timing launches** | hook | Only one moment of the swing clears the gap, and nothing draws the arc for you. | B13-S15 | B13-S16, B14-S07 | B13-S17 | B13-S18, B13-S37 (+2) | B14, B15 |
-| **Ice sliding** | physics | On blue ice you keep all your speed. | B13-S20 | B13-S21, B14-S04 | B13-S24, B13-S27 | B13-S28, B13-S37 | B14 |
-| **Banked ice** | physics | Curved ice carries speed up and around. | B13-S22 | B13-S23 | B13-S24 | B13-S28 | - |
-| **Icicle timing** | mechanic | Icicles shiver, then drop, and knock you down a step. | B13-S25 | B13-S26 | B13-S27, B13-S32 | B13-S28, B13-S33 | - |
-| **Pick-in-ice climbing** | mechanic | Swing the pick into ice walls to climb while a grip meter drains. | B13-S30 | B13-S31, B15-S05 | B13-S32, B13-S35 (+1) | B13-S33, B13-S37 (+2) | B14, B15 |
-
-### 14. Breaking Point
+### 12. White Storm
 
 | Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
 |---|---|---|---|---|---|---|---|
-| **Moving ice plates** | mechanic | House-sized plates drift and grind. Ride them, step off in time. | B14-S01 | B14-S02, B14-S17 | B14-S05, B14-S08 (+1) | B14-S09 | B15 |
-| **Snow slides** | physics | Loose snow carries you down unless you run and jump clear. | B14-S03 | B14-S04 | B14-S08, B14-S14 (+1) | B14-S09 | B15 |
-| **Hooks on moving plates** | hook | Rings that travel with the ice. | B14-S06 | B14-S07 | B14-S14 | B14-S09, B14-S18 | - |
-| **Multi-hook relays** | hook | Three, five, seven rings with no ground between. | B14-S11 | B14-S12 | B14-S15, B15-S06 | B14-S16, B14-S18 | B15 |
-| **Avalanche running** | mechanic | Snow pours past as you climb through it. It shoves you back, it never buries you. | B14-S13 | B14-S17 | B14-S14 | B14-S18 | - |
-
-### 15. White Storm
-
-| Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
-|---|---|---|---|---|---|---|---|
-| **Whiteout visibility** | mechanic | The world shrinks to the lamp zone and silhouettes. Hooks and hazards stay self-lit. | B15-S01 | B15-S03 | B15-S06 | B15-S09, B15-S17 | - |
-| **Guide poles** | mechanic | Poles that chime and glow mark the single way on. | B15-S02 | B15-S03 | B15-S06 | B15-S09 | - |
-| **Storm gusts** | mechanic | The roar and the streaks come first, then the shove. | B15-S04 | B15-S05 | B15-S07, B15-S08 | B15-S09, B15-S17 (+1) | - |
-| **Hook gauntlets** | hook | Long mixed runs of every ring type under gusts. | B15-S11 | B15-S12 | B15-S14, B15-S16 | B15-S17, B15-S19 | - |
-| **Expert chains** | technique | Cancel, double-release and buffer strung together without ground. | B15-S13 | B15-S15 | - | B15-S19 | - |
+| **Moving ice plates** | mechanic | House-sized plates drift and grind. Ride them, step off in time. | B12-S01 | B12-S02, B12-S17 | B12-S05, B12-S08 (+1) | B12-S09 | - |
+| **Snow slides** | physics | Loose snow carries you down unless you run and jump clear. | B12-S03 | B12-S04 | B12-S08, B12-S14 (+1) | B12-S09 | - |
+| **Hooks on moving plates** | hook | Rings that travel with the ice. | B12-S06 | B12-S07 | B12-S14 | B12-S09, B12-S18 | - |
+| **Multi-hook relays** | hook | Three, five, seven rings with no ground between. | B12-S11 | B12-S12 | B12-S15, B12-S25 | B12-S16, B12-S18 | - |
+| **Avalanche running** | mechanic | Snow pours past as you climb through it. It shoves you back, it never buries you. | B12-S13 | B12-S17 | B12-S14 | B12-S18 | - |
+| **Whiteout visibility** | mechanic | The world shrinks to the lamp zone and silhouettes. Hooks and hazards stay self-lit. | B12-S20 | B12-S22 | B12-S25 | B12-S28, B12-S36 | - |
+| **Guide poles** | mechanic | Poles that chime and glow mark the single way on. | B12-S21 | B12-S22 | B12-S25 | B12-S28 | - |
+| **Storm gusts** | mechanic | The roar and the streaks come first, then the shove. | B12-S23 | B12-S24 | B12-S26, B12-S27 | B12-S28, B12-S36 (+1) | - |
+| **Hook gauntlets** | hook | Long mixed runs of every ring type under gusts. | B12-S30 | B12-S31 | B12-S33, B12-S35 | B12-S36, B12-S38 | - |
+| **Expert chains** | technique | Cancel, double-release and buffer strung together without ground. | B12-S32 | B12-S34 | - | B12-S38 | - |
 
 ## Technique ladder (optional depth for experts)
 
@@ -187,8 +172,8 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 |---|---|---|
 | Beginner | Running jump, shelf jumping, short hop | Biome 1 |
 | Intermediate | Momentum stacking, pump-swing, wall-jump | Biomes 4 to 5 |
-| Advanced | Bounce buffering, hook-cancel, double-release | Taught as optional in biomes 8, 10 and 12; each opens that biome's shortcut; first required in biome 13 |
-| Expert | Frame-tight chains of all of them | Taught on a safe wall in biome 15, examined on the Last Wall |
+| Advanced | Bounce buffering, hook-cancel, double-release | Taught as optional in biomes 8, 10 and 11; each opens that biome's shortcut; first required in biome 11 |
+| Expert | Frame-tight chains of all of them | Taught on a safe wall in biome 12, examined on the Last Wall |
 
 Advanced techniques open a small number of rare, optional shortcuts and never skip a major challenge. Only the last biomes require them.
 
@@ -199,18 +184,15 @@ Advanced techniques open a small number of rare, optional shortcuts and never sk
 | 1 | 3 | Hook basics, Release launch |
 | 2 | 4 | Chain and rope grip, Swing timing |
 | 3 | 5 | Moving hooks |
-| 4 | 6 | Swing-to-swing transfers, Underwater hooks |
-| 5 | 7 | Shatter hooks |
+| 4 | 6 | Shatter hooks |
+| 5 | 7 | Swing-to-swing transfers, Underwater hooks |
 | 6 | 8 | Crumbling hooks, Hooks on gears |
 | 7 | 9 | Chime-cued hooks |
-| 8 | 10 | Wind-pushed hooks, Hook-cancel |
-| 9 | 11 | Magnetic hooks, Aiming around obstacles |
-| 10 | 12 | Weight-limited hooks, Double-release |
-| 11 | 13 | Shrinking hooks, Release-timing launches |
-| 12 | 14 | Hooks on moving plates, Multi-hook relays |
-| 13 | 15 | Hook gauntlets |
+| 8 | 10 | Wind-pushed hooks, Hook-cancel, Magnetic hooks, Aiming around obstacles |
+| 9 | 11 | Weight-limited hooks, Double-release, Shrinking hooks, Release-timing launches |
+| 10 | 12 | Hooks on moving plates, Multi-hook relays, Hook gauntlets |
 
-Aim-assist radius shrinks slowly from 2.2 ring radii in biome 3 to 0.3 in biome 15 (table in `docs/BIOMES.md`). An accessibility option restores the generous radius everywhere.
+Aim-assist radius shrinks slowly from 2.2 ring radii in biome 3 to 0.3 in biome 12 (table in `docs/BIOMES.md`). An accessibility option restores the generous radius everywhere.
 
 ## Set pieces (each appears once in the whole game)
 
@@ -231,15 +213,15 @@ Aim-assist radius shrinks slowly from 2.2 ring radii in biome 3 to 0.3 in biome 
 | SP-0503 | **The Great Cap** | 5 | B05-S05 | new | twist | A mushroom the size of a tower, in tiers. Bounce from tier to tier, kicking off its stalk. |
 | SP-0502 | **The Light-Jelly** | 5 | B05-S12 | 27 | test | A drifting, glowing jelly as wide as a table floats between ledges on the spore wind. Step on. It sinks a little, and carries you. |
 | SP-0501 | **The Glow Maze** | 5 | B05-S14 | 22 | twist | A garden grown shut. Threads of light in the fungus brighten along the true way through; every other turn loops back to where it began. |
-| SP-0603 | **The Metronome Hall** | 6 | B06-S05 | new | twist | A chamber where the drips fall in a slow shared rhythm and the music keeps time with them. Cross on the beat. |
-| SP-0602 | **The Stone Forest** | 6 | B06-S12 | new | twist | A forest of stalactites as tall as towers, rings bolted to their tips. Swing through it without touching the ground. |
-| SP-0601 | **The Lantern Line** | 6 | B06-S14 | 26 | test | A line of brass lanterns strung across a gulf by the 1913 party, rope and plank beneath them, still hanging. They light one by one as you cross. |
-| SP-0703 | **The Still Lake** | 6 | B06-S21 | 23 | test | A calm underground lake with pockets of air under its roof. Swim down through blue light, surface in a pocket, go on. Only quiet. |
-| SP-0702 | **The Ferry** | 6 | B06-S28 | 7 | twist | A raft of Kestrel oil drums rides an underground river. Stand on it, and hook the rings overhead to steer it past the falls. |
-| SP-0701 | **The Rising Column** | 6 | B06-S30 | 1 | exam | A column of water flowing upward through the middle of a cavern, tossing you from ledge to ledge. Trust it. |
-| SP-0802 | **The Hall of Reflections** | 7 | B07-S06 | 19 | twist | A hall of mirror-crystal. Each platform has a twin across the room; only the one your lamp faces is real. |
-| SP-0801 | **The Crystal Organ** | 7 | B07-S13 | 2 | twist | A wall of rings, each a different note. Hook them in the order the cave hums and the melody opens the way up. |
-| SP-0803 | **The Prism Lift** | 7 | B07-S15 | new | exam | Turn one beam through three prisms and a column of platforms wakes, one above another, all the way up the shaft. |
+| SP-0802 | **The Hall of Reflections** | 6 | B06-S06 | 19 | twist | A hall of mirror-crystal. Each platform has a twin across the room; only the one your lamp faces is real. |
+| SP-0801 | **The Crystal Organ** | 6 | B06-S13 | 2 | twist | A wall of rings, each a different note. Hook them in the order the cave hums and the melody opens the way up. |
+| SP-0803 | **The Prism Lift** | 6 | B06-S15 | new | exam | Turn one beam through three prisms and a column of platforms wakes, one above another, all the way up the shaft. |
+| SP-0603 | **The Metronome Hall** | 7 | B07-S05 | new | twist | A chamber where the drips fall in a slow shared rhythm and the music keeps time with them. Cross on the beat. |
+| SP-0602 | **The Stone Forest** | 7 | B07-S12 | new | twist | A forest of stalactites as tall as towers, rings bolted to their tips. Swing through it without touching the ground. |
+| SP-0601 | **The Lantern Line** | 7 | B07-S14 | 26 | test | A line of brass lanterns strung across a gulf by the 1913 party, rope and plank beneath them, still hanging. They light one by one as you cross. |
+| SP-0703 | **The Still Lake** | 7 | B07-S21 | 23 | test | A calm underground lake with pockets of air under its roof. Swim down through blue light, surface in a pocket, go on. Only quiet. |
+| SP-0702 | **The Ferry** | 7 | B07-S28 | 7 | twist | A raft of Kestrel oil drums rides an underground river. Stand on it, and hook the rings overhead to steer it past the falls. |
+| SP-0701 | **The Rising Column** | 7 | B07-S30 | 1 | exam | A column of water flowing upward through the middle of a cavern, tossing you from ledge to ledge. Trust it. |
 | SP-0901 | **The Plank Bridge** | 8 | B08-S05 | 5 | twist | A rope-and-plank bridge over the deepest gap yet. It begins to go the moment you step on. Run. |
 | SP-0902 | **The Long Rail** | 8 | B08-S08 | 6 | twist | A full ride on the Kestrel ore line: switches, a lift, a jump between two carts, and a last launch off the end of the rail. |
 | SP-0903 | **The Counterweights** | 8 | B08-S13 | 9 | twist | A shaft of old elevators. Hook a counterweight and your own weight sends a cage up; swing to it before it stops. |
@@ -254,24 +236,24 @@ Aim-assist radius shrinks slowly from 2.2 ring radii in biome 3 to 0.3 in biome 
 | SP-1203 | **The Glide Chimney** | 10 | B10-S05 | 24 | twist | A chimney two hundred metres tall with one long warm updraft. Ride it, steering between ledges, the whole way. |
 | SP-1202 | **The Ribcage** | 10 | B10-S13 | 12 | twist | The ribs of something vast, fossilised across the shaft. Wind breathes in and out through them. Swing rib to rib on the breath. |
 | SP-1201 | **The Long Chain** | 10 | B10-S16 | 3 | exam | A single chain hangs down the centre of the shaft for hundreds of metres, with iron plates along it that swing like pendulums in the wind. |
-| SP-1301 | **The Seesaw** | 11 | B11-S06 | 13 | twist | A balanced beam of iron the length of a train. Flip, and your end rises or falls. |
-| SP-1303 | **The Iron Rain** | 11 | B11-S14 | new | twist | Iron plates hang in the air like held breath. Flip and they snap together into steps; flip back and they drift apart behind you. |
-| SP-1302 | **The Lodestone Orbit** | 11 | B11-S15 | new | twist | A lodestone the size of a house hangs in a round chamber. Release into its field and you swing around it like a moon, then let go toward the top. |
-| SP-1401 | **The Singing Bridges** | 12 | B12-S06 | 14 | twist | Bridges of salt-glass that ring under your feet. Each note is how close it is to cracking. Cross at the speed of the song. |
-| SP-1402 | **The White Room** | 12 | B12-S13 | 29 | rest | No mechanics. A long walk through a silent white cavern where nothing has been touched except one small camp: three places set, a notebook weighted with a stone. |
-| SP-1403 | **The Chandelier** | 12 | B12-S15 | new | twist | A chandelier of salt as large as a church roof, shedding crystals as it sways. Swing through it while it comes apart around you, slowly, beautifully. |
-| SP-1503 | **The Last Warm Pipe** | 13 | B13-S05 | new | twist | A Kestrel steam pipe still runs up this wall, leaking warmth. Frost cannot settle near it. Climb from warm patch to warm patch. |
-| SP-1501 | **The Frost Clock** | 13 | B13-S09 | 15 | exam | A round chamber where platforms freeze one after another, in order, like the hand of a clock. Stay ahead of the hand. |
-| SP-1502 | **The Breath Bridge** | 13 | B13-S14 | new | twist | Warm air puffs from a line of vents and for a moment each puff freezes into a step of rime. Cross on the breath of the cave. |
-| SP-1601 | **The Chute** | 13 | B13-S24 | 16 | twist | A slide through the heart of the glacier, in lanes that braid and part and all climb. Fast, loud, and completely safe. |
-| SP-1603 | **The Frozen Fall** | 13 | B13-S33 | new | exam | A waterfall stopped mid-fall, a hundred metres of it. Climb it with the pick alone, resting where the ice has made shelves. |
-| SP-1602 | **The Mirror Cliff** | 13 | B13-S35 | 28 | twist | A cliff of ice so clear it mirrors the sky. Shafts of glare sweep across it; the rings show best in the moments between. |
-| SP-1702 | **The Plate Dance** | 14 | B14-S05 | new | twist | A basin where a dozen plates turn against each other like gears. The way across exists for a few seconds at a time. |
-| SP-1701 | **The Avalanche** | 14 | B14-S14 | 17 | twist | The whole slope lets go. Climb up through it, ledge to ring to ledge, while the mountain pours past on both sides. |
-| SP-1703 | **The Long Relay** | 14 | B14-S16 | new | exam | Nine rings over a crevasse with no bottom you can see. The longest time off the ground in the game. |
-| SP-1801 | **The Beacon Relay** | 15 | B15-S06 | 18 | twist | A line of poles across a blind gulf, each with a ring. Light one, and the next one calls. |
-| SP-1802 | **The Eye of the Storm** | 15 | B15-S18 | new | rest | The wind stops. Snow hangs in the air. Above, for the first time, stars, and a line of grey in the east. On the radio, Halden, clear as a hand on your shoulder. |
-| SP-1803 | **The Last Wall** | 15 | B15-S19 | 30 | exam | Twenty minutes. Every mechanic you were taught, in the order you learned them, on the final wall of the Sigh. |
+| SP-1301 | **The Seesaw** | 10 | B10-S24 | 13 | twist | A balanced beam of iron the length of a train. Flip, and your end rises or falls. |
+| SP-1303 | **The Iron Rain** | 10 | B10-S32 | new | twist | Iron plates hang in the air like held breath. Flip and they snap together into steps; flip back and they drift apart behind you. |
+| SP-1302 | **The Lodestone Orbit** | 10 | B10-S33 | new | twist | A lodestone the size of a house hangs in a round chamber. Release into its field and you swing around it like a moon, then let go toward the top. |
+| SP-1401 | **The Singing Bridges** | 11 | B11-S05 | 14 | twist | Bridges of salt-glass that ring under your feet. Each note is how close it is to cracking. Cross at the speed of the song. |
+| SP-1402 | **The White Room** | 11 | B11-S12 | 29 | rest | No mechanics. A long walk through a silent white cavern where nothing has been touched except one small camp: three places set, a notebook weighted with a stone. |
+| SP-1403 | **The Chandelier** | 11 | B11-S14 | new | twist | A chandelier of salt as large as a church roof, shedding crystals as it sways. Swing through it while it comes apart around you, slowly, beautifully. |
+| SP-1503 | **The Last Warm Pipe** | 11 | B11-S22 | new | twist | A Kestrel steam pipe still runs up this wall, leaking warmth. Frost cannot settle near it. Climb from warm patch to warm patch. |
+| SP-1501 | **The Frost Clock** | 11 | B11-S26 | 15 | exam | A round chamber where platforms freeze one after another, in order, like the hand of a clock. Stay ahead of the hand. |
+| SP-1502 | **The Breath Bridge** | 11 | B11-S31 | new | twist | Warm air puffs from a line of vents and for a moment each puff freezes into a step of rime. Cross on the breath of the cave. |
+| SP-1601 | **The Chute** | 11 | B11-S41 | 16 | twist | A slide through the heart of the glacier, in lanes that braid and part and all climb. Fast, loud, and completely safe. |
+| SP-1603 | **The Frozen Fall** | 11 | B11-S50 | new | exam | A waterfall stopped mid-fall, a hundred metres of it. Climb it with the pick alone, resting where the ice has made shelves. |
+| SP-1602 | **The Mirror Cliff** | 11 | B11-S52 | 28 | twist | A cliff of ice so clear it mirrors the sky. Shafts of glare sweep across it; the rings show best in the moments between. |
+| SP-1702 | **The Plate Dance** | 12 | B12-S05 | new | twist | A basin where a dozen plates turn against each other like gears. The way across exists for a few seconds at a time. |
+| SP-1701 | **The Avalanche** | 12 | B12-S14 | 17 | twist | The whole slope lets go. Climb up through it, ledge to ring to ledge, while the mountain pours past on both sides. |
+| SP-1703 | **The Long Relay** | 12 | B12-S16 | new | exam | Nine rings over a crevasse with no bottom you can see. The longest time off the ground in the game. |
+| SP-1801 | **The Beacon Relay** | 12 | B12-S25 | 18 | twist | A line of poles across a blind gulf, each with a ring. Light one, and the next one calls. |
+| SP-1802 | **The Eye of the Storm** | 12 | B12-S37 | new | rest | The wind stops. Snow hangs in the air. Above, for the first time, stars, and a line of grey in the east. On the radio, Halden, clear as a hand on your shoulder. |
+| SP-1803 | **The Last Wall** | 12 | B12-S38 | 30 | exam | Twenty minutes. Every mechanic you were taught, in the order you learned them, on the final wall of the Sigh. |
 
 ## Optional shortcuts
 
@@ -279,14 +261,12 @@ Aim-assist radius shrinks slowly from 2.2 ring radii in biome 3 to 0.3 in biome 
 |---|---|---|
 | 4 | B04-S07 The Hollow's Throat | A wall-jump chain up the bare left chimney skips the two upper shelves. Saves about 40 seconds; a slip costs the whole throat. |
 | 5 | B05-S06 Carry It | Stacked bounces clear the middle terrace entirely. Saves about 30 seconds; missing drops you to the terrace start. |
-| 6 | B06-S15 Cathedral of Slow Time | A long release from the third ring reaches the upper gallery directly. Saves about 45 seconds; a miss falls to the chamber floor. |
-| 7 | B07-S14 Glass Chain | Letting go at the very front of the first sway reaches the third ring directly. Saves about 20 seconds; a miss drops to the organ gallery. |
+| 6 | B06-S14 Glass Chain | Letting go at the very front of the first sway reaches the third ring directly. Saves about 20 seconds; a miss drops to the organ gallery. |
+| 7 | B07-S15 Cathedral of Slow Time | A long release from the third ring reaches the upper gallery directly. Saves about 45 seconds; a miss falls to the chamber floor. |
 | 8 | B08-S25 Early Press | A buffered piston launch reaches the upper catwalk and skips the second belt run. Saves about 35 seconds; too late and you land back on the piston. |
 | 10 | B10-S14 Let Go, Catch Again | Hook-cancelling across the rib gap skips the upper traverse. Saves about 40 seconds; a miss falls to the wind stone ledge. |
-| 11 | B11-S16 Iron Wheels | Flipping at the top of the orbit slings you past the wheel chamber. Saves about 30 seconds; a miss drops to the lode stone pocket. |
-| 12 | B12-S12 Twice in One Arc | A double-release on the steel ring reaches the upper crust shelf. Saves about 25 seconds; a miss lands on the brittle floor below. |
-| 13 | B13-S36 Ice Rings | A double-release from the second ring reaches the roof ledge. Saves about 35 seconds; a miss slides to the nave floor. |
-| 14 | B14-S17 Up the Spill | A buffered leap off the first plate reaches the upper spill. Saves about 40 seconds; a miss rides the spill back to the stone. |
+| 11 | B11-S11 Twice in One Arc | A double-release on the steel ring reaches the upper crust shelf. Saves about 25 seconds; a miss lands on the brittle floor below. |
+| 12 | B12-S17 Up the Spill | A buffered leap off the first plate reaches the upper spill. Saves about 40 seconds; a miss rides the spill back to the stone. |
 
 ## Secret alcoves (dead ends that return to the same spot)
 
@@ -294,7 +274,7 @@ Aim-assist radius shrinks slowly from 2.2 ring radii in biome 3 to 0.3 in biome 
 |---|---|---|
 | 4 | B04-S06 Overgrown Columns | Calloway cache: a tin box behind a moss curtain, a dead-end alcove one jump off the path. |
 | 5 | B05-S15 Canopy | Calloway pressed-specimen book in a hollow stalk, a dead-end alcove. |
-| 6 | B06-S14 The Lantern Line | Calloway journal page under the last lantern, in a dead-end niche. |
+| 7 | B07-S14 The Lantern Line | Calloway journal page under the last lantern, in a dead-end niche. |
 | 8 | B08-S14 Everything Gives | Kestrel foreman's locker in a side drift: a dead-end alcove with the last tape. |
 | 9 | B09-S15 Ping, Chime, Swing | Meridian field tent in a dead-end pocket: three sleeping bags, two used. |
 
@@ -310,10 +290,10 @@ Aim-assist radius shrinks slowly from 2.2 ring radii in biome 3 to 0.3 in biome 
 | gust | Winds that push | Spore drift, Gust reading, Downdraft counters, Storm gusts |
 | lift | Air that carries | Ember updrafts, Updraft gliding |
 | slide | Grip and sliding | Slope slide, Grip versus slick, Wet limestone, Grip loss and regain, Ice sliding, Banked ice, Snow slides |
-| hook | Hooks and swings | Hook basics, Release launch, Swing timing, Moving hooks, Swing-to-swing transfers, Underwater hooks, Shatter hooks, Crumbling hooks, Hooks on gears, Chime-cued hooks, Wind-pushed hooks, Hook-cancel, Magnetic hooks, Aiming around obstacles, Weight-limited hooks, Double-release, Shrinking hooks, Release-timing launches, Hooks on moving plates, Multi-hook relays, Hook gauntlets |
+| hook | Hooks and swings | Hook basics, Release launch, Swing timing, Moving hooks, Shatter hooks, Swing-to-swing transfers, Underwater hooks, Crumbling hooks, Hooks on gears, Chime-cued hooks, Wind-pushed hooks, Hook-cancel, Magnetic hooks, Aiming around obstacles, Weight-limited hooks, Double-release, Shrinking hooks, Release-timing launches, Hooks on moving plates, Multi-hook relays, Hook gauntlets |
 | climb | Climbing | Wall-jump, Chain and rope grip, Pick-in-ice climbing |
 | bounce | Bounces and launches | Bounce caps, Piston launches, Bounce buffering |
-| timing | Timing and rhythm | Telegraphed drips, Resonance platforms, Rhythm timing, Keep-moving frost, Tight timing windows, Icicle timing |
+| timing | Timing and rhythm | Resonance platforms, Telegraphed drips, Rhythm timing, Keep-moving frost, Tight timing windows, Icicle timing |
 | water | Water | Swimming and buoyancy, Dive and breach, Current riding |
 | light | Lamp and beams | Lamp-triggered platforms, Redirecting light beams, Lamp-dim navigation |
 | sound | Sound | Sonar ping |

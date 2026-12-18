@@ -10,7 +10,7 @@ then `docs/PROGRESS.md` (the checklist of the whole final brief: what is built
 and tested, what is not), `docs/CHANGELOG.md` (what exists), `docs/YOUR-TODO.md`
 (what the user owes us), and the docs for the area you are about to touch.
 **Do not stop to ask whether to continue:** finish a level, release it, start
-the next, until all 15 and the ending are done (final brief §13; 15 levels, Ruben, D-063).
+the next, until all 12 and the ending are done (final brief §13; 12 levels, Ruben, D-070).
 
 ## 1. Who you work for
 
@@ -43,8 +43,9 @@ English and French. Username in the game: **Ruben** (admin).
 ## 2. The game in one screen
 
 A miner falls thousands of metres to the bottom of an Antarctic cave (the Sigh)
-and climbs out. One continuous tunnel, 5,000 m (Ruben, D-057), 15 blended levels (Ruben, D-063), about
-306 planning segments, 1,300+ unique obstacles, about 20 hours.
+and climbs out. One continuous tunnel, 4,000 m in 12 blended levels (Ruben, D-070): seven winding caves,
+a glass water tube up to the foot of the Sigh at 2,000 m, then five tall shaft levels. About
+307 planning segments, 1,100+ unique obstacles, about 18 hours.
 No death, only falling. One checkpoint pylon per biome; recall only once one is lit, then every 15 s (Ruben, D-046).
 Online only: accounts, a permanent unique flag, other players' flags on the wall.
 
@@ -200,7 +201,7 @@ Before every push: `python3 tools/check_all.py && tools/ci/run_tests.sh`.
 - [ ] Camera: vertical look-ahead, scout look (Left Alt), dynamic zoom, all adjustable
 - [ ] Dense, alive detail on every screen without hurting readability
 - [ ] Admin Mode: Right Ctrl flight, writes nothing, restores prior state exactly
-- [ ] One continuous tunnel, 5,000 m, one camera, no loading, exactly one path
+- [ ] One continuous tunnel, 4,000 m, one camera, no loading, exactly one path
 - [ ] Suspenseful falls (render-only), deterministic readable ricochets, never "dumb"
 - [ ] Keeps teaching to the end; variety rules pass; 54+ one-off set pieces
 - [ ] Hand lamp with visible light zone; day/night; weather never affects gameplay

@@ -16,24 +16,28 @@ GLOBAL_LANGUAGE = {
     "background_rule": "backgrounds stay below the foreground in contrast and saturation",
 }
 
-# Per-biome budgets. Index 0 is biome 1. 5,000 m (Ruben, D-057) in 15 levels
-# (Ruben, 17 Dec 2026, D-063): from level 6 on each level is longer and packed.
-HEIGHT_M = [185, 200, 210, 215, 230, 435, 350, 360, 370, 385, 395, 405, 415, 420, 425]
-TIME_MIN = [37, 41, 43, 47, 51, 80, 85, 89, 92, 94, 96, 98, 101, 105, 109]
-OBSTACLES = [62, 64, 65, 60, 68, 99, 94, 96, 98, 100, 101, 102, 103, 105, 107]
+# Per-biome budgets. Index 0 is biome 1. Twelve levels, 4,000 m (Ruben, 18 Dec
+# 2026, D-070). Levels 1 to 7 are the winding caves, at the heights they were
+# really built to. Level 7's height includes the glass tube that shoots the
+# miner from the top of Deep Water (about 1,824 m) up to the foot of the Sigh at
+# 2,000 m. Levels 8 to 12 are the tall shaft levels, about 400 m each, growing a
+# little toward the top, and the longest in time: hours each.
+HEIGHT_M = [185, 200, 210, 219, 230, 348, 608, 380, 390, 400, 410, 420]
+TIME_MIN = [37, 41, 43, 47, 51, 56, 80, 120, 125, 150, 175, 185]
+OBSTACLES = [62, 64, 65, 60, 68, 91, 99, 110, 115, 125, 130, 135]
 # Largest height a normal mistake may cost in the biome (metres), and the cap
 # for a deliberately marked, visible-in-advance "big drop".
-FALL_MAX_M = [4, 6, 8, 17, 18, 20, 25, 30, 35, 40, 50, 60, 70, 85, 100]
-BIG_DROP_M = [0, 0, 0, 0, 0, 35, 0, 50, 0, 70, 0, 90, 120, 140, 150]
+FALL_MAX_M = [4, 6, 8, 17, 18, 25, 25, 35, 45, 60, 80, 100]
+BIG_DROP_M = [0, 0, 0, 0, 0, 0, 35, 50, 70, 90, 120, 150]
 # The tightest input window the hardest rooms of each level demand, in
 # milliseconds (Ruben, D-063: tighter and tighter going up, with rhythm and
 # pauses). 120 Hz steps: 8.3 ms each. Measured from the recorded route's searches.
-TIGHTEST_WINDOW_MS = [500, 330, 250, 170, 135, 115, 100, 85, 75, 65, 58, 50, 42, 33, 25]
+TIGHTEST_WINDOW_MS = [500, 330, 250, 170, 135, 115, 100, 75, 60, 45, 35, 25]
 # Minimum set-dressing items per screen-sized area at (far, mid, near) depth.
-DETAIL_MIN = [(4, 6, 5), (4, 6, 5), (4, 6, 5), (5, 8, 7), (6, 9, 8), (5, 8, 6), (6, 9, 7), (6, 10, 8),
-              (2, 4, 3), (4, 6, 5), (5, 7, 6), (3, 5, 4), (5, 7, 6), (4, 6, 5), (3, 5, 4)]
+DETAIL_MIN = [(4, 6, 5), (4, 6, 5), (4, 6, 5), (5, 8, 7), (6, 9, 8), (6, 9, 7), (5, 8, 6), (6, 10, 8),
+              (2, 4, 3), (4, 6, 5), (5, 7, 6), (3, 5, 4)]
 # Aim-assist radius around a hook ring, in ring radii, shrinking slowly (bible section 4).
-AIM_ASSIST = [0, 0, 2.2, 2.0, 1.8, 1.6, 1.4, 1.25, 1.15, 1.05, 0.95, 0.85, 0.7, 0.5, 0.3]
+AIM_ASSIST = [0, 0, 2.2, 2.0, 1.8, 1.6, 1.4, 1.2, 1.0, 0.8, 0.55, 0.3]
 
 BIOMES = [
     dict(
@@ -139,28 +143,7 @@ BIOMES = [
         postfx="bloom on bioluminescence, soft depth blur, teal grade",
         ambience="soft puffs, a low organic hum, tiny chimes of spores",
         music="Playful glassy bells, kalimba, whole-tone colour.",
-        blend="Caps shrink and pale; limestone shows through; the glow gives way to wet shine.",
-    ),
-    dict(
-        key="flooded", name_en="Deep Water", name_fr="Eaux Profondes",
-        card_en="where the old sea still sleeps", card_fr="là où dort encore la mer ancienne",
-        meaning="Slow time, then the old sea. Stone made by water over ages, and water that catches you. Patience, and the first long way down.",
-        mood="Still and resonant in the rain caverns, then calm, weightless and blue. Never a death trap.",
-        look="First rain caverns: pale limestone in a cyan wash, stalactites and flowstone like frozen waterfalls, everything wet and bright in the lamp. Then the floor floods into drowned arches and galleries in deep blue, water clear enough to see the bottom, caustics on every wall.",
-        story="The 1913 lantern line still hangs across the great chamber, a journal page beneath the last lantern. Further up, a Calloway camp on a beach of pale sand, the meal still laid out. They went on from here, or back.",
-        signature="Slick momentum, telegraphed drips on a shared beat, pick-catch, reading ricochet walls, swing-to-swing transfers; then swimming and buoyancy, dive and breach, current riding. Hook Wave 4: underwater hooks, hooks in currents.",
-        materials=[("wet limestone", "slick: keeps momentum"), ("clay bank", "soft: absorbs falls, takes a pick-catch"), ("flowstone rib", "hard and glossy: ricochets a fast fall"), ("water", "buoyant, no air limit, always safe"), ("current", "carries the player along a visible path"), ("wet shelf", "slick on exit")],
-        palette=dict(far="#11161C", mid="#1B232C", near="#27313D", solid="#384656", rim="#AFD2F2", glow="#3C8CEB", fog="#202A35", stone="#4586D9"),
-        grade_en="ocean blue", grade_fr="bleu océan",
-        lighting="Neutral ambient with warm lamp highlights on every wet surface; lower down, blue-green ambient, caustics on walls and ceiling, lamp light scattering in the water.",
-        sky="A faint tinted ambient follows the day in the rain caverns; in the galleries, faint shafts through ceiling holes, sun by day and moon by night, both visible in the water.",
-        weather=["clear", "drizzle", "rain", "storm"], weather_note="Seepage, then heavy rain through ceiling holes with rings on the water. Authored drips are gameplay; weather rain is not, and looks different (fine, grey, everywhere). Thunder is far and muffled.",
-        particles="drips, ripples, mist near pools, silt, bubbles, rain rings", life="blind white crickets, a few bats far off, pale fish, glowing shrimp, a slow eel far below", animation="drops gathering and falling, ripples, lantern sway, water surface, caustics, weed swaying",
-        dressing=dict(far="stalactite forests, the lantern line, drowned halls, light shafts in water", mid="flowstone, draperies, rimstone pools, sunken arches, weed beds, Kestrel oil drums", near="soda straws, cave pearls, wet sheen, a brass lantern, shells, sand ripples, a tin plate on the sand"),
-        postfx="specular wet sheen, caustics, underwater muffling and tint, reflection of the lamp",
-        ambience="drips at many distances, each a different pitch; a long cathedral echo; then water lapping, distant falls, everything muffled below the surface",
-        music="Sparse piano drops whose tempo follows the drips, opening into a muffled choir and slow harp arpeggios, very long reverb.",
-        blend="Water drains through crystal-lined fissures; glints of colour multiply; blue shifts to violet.",
+        blend="Caps shrink and pale; glints of colour multiply in the rock; turquoise deepens to violet.",
     ),
     dict(
         key="crystal", name_en="Singing Crystals", name_fr="Cristaux Chantants",
@@ -181,7 +164,28 @@ BIOMES = [
         postfx="light shafts and god-rays, bloom, gentle chromatic sparkle (no flashing)",
         ambience="glass harmonics, faint ringing that answers your footsteps",
         music="Glass harmonica and crystalline harmonics, resonant.",
-        blend="Crystal gives way to shored-up rock; timber and rail appear; violet warms to lantern amber.",
+        blend="Timber and rail give way to wet stone; seeping water dulls the crystal; violet cools to ocean blue.",
+    ),
+    dict(
+        key="flooded", name_en="Deep Water", name_fr="Eaux Profondes",
+        card_en="where the old sea still sleeps", card_fr="là où dort encore la mer ancienne",
+        meaning="Slow time, then the old sea. Stone made by water over ages, and water that catches you. Patience, and the first long way down.",
+        mood="Still and resonant in the rain caverns, then calm, weightless and blue. Never a death trap.",
+        look="First rain caverns: pale limestone in a cyan wash, stalactites and flowstone like frozen waterfalls, everything wet and bright in the lamp. Then the floor floods into drowned arches and galleries in deep blue, water clear enough to see the bottom, caustics on every wall.",
+        story="The 1913 lantern line still hangs across the great chamber, a journal page beneath the last lantern. Further up, a Calloway camp on a beach of pale sand, the meal still laid out. They went on from here, or back.",
+        signature="Slick momentum, telegraphed drips on a shared beat, pick-catch, reading ricochet walls, swing-to-swing transfers; then swimming and buoyancy, dive and breach, current riding. Hook Wave 4: underwater hooks, hooks in currents.",
+        materials=[("wet limestone", "slick: keeps momentum"), ("clay bank", "soft: absorbs falls, takes a pick-catch"), ("flowstone rib", "hard and glossy: ricochets a fast fall"), ("water", "buoyant, no air limit, always safe"), ("current", "carries the player along a visible path"), ("wet shelf", "slick on exit")],
+        palette=dict(far="#11161C", mid="#1B232C", near="#27313D", solid="#384656", rim="#AFD2F2", glow="#3C8CEB", fog="#202A35", stone="#4586D9"),
+        grade_en="ocean blue", grade_fr="bleu océan",
+        lighting="Neutral ambient with warm lamp highlights on every wet surface; lower down, blue-green ambient, caustics on walls and ceiling, lamp light scattering in the water.",
+        sky="A faint tinted ambient follows the day in the rain caverns; in the galleries, faint shafts through ceiling holes, sun by day and moon by night, both visible in the water.",
+        weather=["clear", "drizzle", "rain", "storm"], weather_note="Seepage, then heavy rain through ceiling holes with rings on the water. Authored drips are gameplay; weather rain is not, and looks different (fine, grey, everywhere). Thunder is far and muffled.",
+        particles="drips, ripples, mist near pools, silt, bubbles, rain rings", life="blind white crickets, a few bats far off, pale fish, glowing shrimp, a slow eel far below", animation="drops gathering and falling, ripples, lantern sway, water surface, caustics, weed swaying",
+        dressing=dict(far="stalactite forests, the lantern line, drowned halls, light shafts in water", mid="flowstone, draperies, rimstone pools, sunken arches, weed beds, Kestrel oil drums", near="soda straws, cave pearls, wet sheen, a brass lantern, shells, sand ripples, a tin plate on the sand"),
+        postfx="specular wet sheen, caustics, underwater muffling and tint, reflection of the lamp",
+        ambience="drips at many distances, each a different pitch; a long cathedral echo; then water lapping, distant falls, everything muffled below the surface",
+        music="Sparse piano drops whose tempo follows the drips, opening into a muffled choir and slow harp arpeggios, very long reverb.",
+        blend="The water gathers at the foot of a tube of old glass and rises with it; blue gives way to the magenta gloom of the old workings.",
     ),
     dict(
         key="workings", name_en="Ghost Mine", name_fr="La Mine Fantôme",
@@ -232,8 +236,8 @@ BIOMES = [
         mood="Open, restless, hopeful.",
         look="Tall vertical shafts, wind-carved ribs and flutes, drifting dust that shows every current. Dust lit pink by a far-off glow.",
         story="Halden's signal crackles back in fragments. The fossil ribs of something vast span the shaft.",
-        signature="Gust reading, updraft gliding, downdraft counters, hook-cancel. Wind-pushed hooks.",
-        materials=[("wind-polished rock", "normal grip, hard: ricochets"), ("updraft", "glide with Space held"), ("downdraft", "shortens jumps")],
+        signature="Gust reading, updraft gliding, downdraft counters, hook-cancel. Wind-pushed hooks. Higher up, iron in the shaft walls: polarity flip, curved trajectories, magnetic hooks, aiming around outcrops (Strange Pull folded in, D-070).",
+        materials=[("wind-polished rock", "normal grip, hard: ricochets"), ("updraft", "glide with Space held"), ("downdraft", "shortens jumps"), ("magnetite", "normal grip; field source"), ("blue vein", "pulls a matched pick"), ("violet vein", "pushes a matched pick")],
         palette=dict(far="#2A2224", mid="#392E32", near="#4B3D41", solid="#625156", rim="#F2CCD9", glow="#EB88A9", fog="#3F3236", stone="#D985A1"),
         grade_en="pink", grade_fr="rose",
         lighting="Cool ambient from far above; moving dust catches every shaft of light.",
@@ -244,49 +248,7 @@ BIOMES = [
         postfx="airy grade, moving dust layers, wind sway",
         ambience="wind in many voices, stone chimes, the radio's hiss",
         music="Airy flutes, wind chimes, rising lines.",
-        blend="Dust darkens to iron; sparks crawl on the rock; grey deepens to blue-violet.",
-    ),
-    dict(
-        key="magnetite", name_en="Strange Pull", name_fr="Force Étrange",
-        card_en="where the stone pulls", card_fr="là où la pierre attire",
-        meaning="Hidden forces. Things act on you that you cannot see, and can still learn.",
-        mood="Taut, electric, focused.",
-        look="Dark iron rock veined lavender, slow sparks, iron filings standing in lines along the fields.",
-        story="Meridian's instruments failed here. Their last clean readings, and the first doubts in their notes.",
-        signature="Polarity flip, curved trajectories. Magnetic hooks, aiming around obstacles.",
-        materials=[("magnetite", "normal grip; field source"), ("blue vein", "pulls a matched pick"), ("violet vein", "pushes a matched pick")],
-        palette=dict(far="#2E2B32", mid="#3C3841", near="#4C4853", solid="#625D6A", rim="#E1D7F2", glow="#BEA4EB", fog="#3F3B45", stone="#B39DD9"),
-        grade_en="lavender", grade_fr="lavande",
-        lighting="Dark ambient with blue and violet field glow. Field lines are drawn faintly, always.",
-        sky="Faint tinted shafts. At night the aurora's colour seems to seep into the veins.",
-        weather=["clear", "storm"], weather_note="Dry storms: soft, low-contrast sheet glow far above. Never strobing; can be disabled.",
-        particles="iron filings, slow sparks, static motes", life="none", animation="filings aligning, sparks crawling, hanging iron turning",
-        dressing=dict(far="hanging lodestones, vein lattices, arcs of filings", mid="iron boulders, field-bent stalactites, dead Meridian instruments", near="filings standing on end, a compass spinning, bolts stuck to the wall"),
-        postfx="cool grade, faint field-line shader, bloom on sparks (soft)",
-        ambience="electric hum, ticks, a low throb near strong fields",
-        music="Electric hum, modulated synths, taut tension.",
-        blend="Iron pales under salt; sparks die; violet washes out to white-grey.",
-    ),
-    dict(
-        key="pale", name_en="Salt and Bone", name_fr="Sel et Os",
-        card_en="where everything holds its breath", card_fr="là où tout retient son souffle",
-        meaning="The air dries; the surface is near. Fragility. The truth, found in a white room.",
-        mood="Bright, brittle, hushed. Grief with dignity.",
-        look="Salt crust, pearl grey, crystal chandeliers, untouched dust. The brightest place since the fall.",
-        story="The Meridian survey team's last camp. The notebook. What they knew about the cables, and who they told.",
-        signature="Brittle platforms, soft landings, double-release. Weight-limited hooks.",
-        materials=[("salt crust", "brittle: breaks under a hard landing"), ("salt-glass", "rings; cracks with momentum"), ("salt dust", "soft: absorbs falls")],
-        palette=dict(far="#464544", mid="#565453", near="#686664", solid="#7E7D7B", rim="#F2EFEC", glow="#EBE2DA", fog="#555352", stone="#D9D2CA"),
-        grade_en="pearl grey", grade_fr="gris perle",
-        lighting="High-key but soft: brightness is capped so white never glares. Shadows do the drawing.",
-        sky="Strong: daylight glows through thin salt roofs; by night everything turns blue-silver.",
-        weather=["clear", "light snow"], weather_note="Salt dust drifting down like the lightest snow.",
-        particles="salt dust, falling crystals, slow glints", life="none: nothing lives in salt", animation="crystals shedding, chandeliers swaying, dust undisturbed until you pass",
-        dressing=dict(far="salt chandeliers, white halls, crystal curtains", mid="salt pillars, glass bridges, the survey camp", near="crust plates, crystal flowers, footprints (yours, and three older sets)"),
-        postfx="soft high-key grade with a brightness cap, gentle bloom, no vignette darkening",
-        ambience="dry silence, tiny cracks and ticks, salt-glass ringing",
-        music="Dry, brittle, high strings, lots of space.",
-        blend="Salt gives way to rime; breath shows; white takes on blue.",
+        blend="Iron pales under salt and rime; sparks die; pink cools to ice blue.",
     ),
     dict(
         key="glacier", name_en="Blue Ice", name_fr="Glace Bleue",
@@ -295,8 +257,8 @@ BIOMES = [
         mood="Crisp and urgent, then vast, solemn, exhilarating.",
         look="Frosted rock, hoar-frost feathers and breath fog, the last warm pipe from the old workings. Then a blue ice cathedral: vaults, frozen falls, ice clear enough to see daylight through, icicles like organ pipes.",
         story="Halden's voice in longer fragments; he has not stopped calling. Then Bram's voice joins his. They are lowering a line. It will not reach.",
-        signature="Grip loss and regain, keep-moving frost, tight timing windows, shrinking hooks, release-timing launches; then ice sliding, banked ice, icicle timing, pick-in-ice climbing with a grip meter. Advanced techniques become required.",
-        materials=[("frosted rock", "normal grip until frost completes, then ice"), ("black ice", "no grip"), ("warm rock", "never frosts"), ("blue ice", "no friction: keeps all speed; hard: ricochets"), ("ice wall", "pick-climbable, drains grip"), ("snowbank", "soft: absorbs falls")],
+        signature="Salt and rime first: brittle crusts, soft landings, weight-limited hooks, the double-release (Salt and Bone folded in, D-070). Then grip loss and regain, keep-moving frost, tight timing windows, shrinking hooks, release-timing launches; then ice sliding, banked ice, icicle timing, pick-in-ice climbing with a grip meter. Advanced techniques become required.",
+        materials=[("salt crust", "brittle: breaks under a hard landing"), ("salt-glass", "rings; cracks with momentum"), ("frosted rock", "normal grip until frost completes, then ice"), ("black ice", "no grip"), ("warm rock", "never frosts"), ("blue ice", "no friction: keeps all speed; hard: ricochets"), ("ice wall", "pick-climbable, drains grip"), ("snowbank", "soft: absorbs falls")],
         palette=dict(far="#3A4448", mid="#465258", near="#55636A", solid="#6A7A82", rim="#D2EAF5", glow="#8CCDEE", fog="#455158", stone="#86C0DC"),
         grade_en="ice blue", grade_fr="bleu glace",
         lighting="Cold ambient, warm lamp, frost sparkling only inside the lamp zone; then light transmitted through ice, blue ambient with bright seams, the lamp glowing inside the ice.",
@@ -307,28 +269,7 @@ BIOMES = [
         postfx="cool grade, breath fog, ice refraction, soft glare bloom (capped), frost at the lens edges (subtle, adjustable)",
         ambience="cold quiet, ice ticking, the pipe's faint knock, then deep ice groans and a long cold reverb",
         music="Cold glassy piano and slow strings opening into vast choir-like pads and ice resonance.",
-        blend="The ice begins to move; cracks open; blue breaks into white and shadow.",
-    ),
-    dict(
-        key="fracture", name_en="Breaking Point", name_fr="Point de Rupture",
-        card_en="where nothing stays", card_fr="là où rien ne reste",
-        meaning="Instability. The ground itself is not a promise. Trust in your own hands.",
-        mood="Tense, dynamic, fierce.",
-        look="Crevasses, shifting plates of ice the size of houses, snow slopes on the move, a white sky glimpsed through the cracks.",
-        story="The surface crew can hear you. They can do nothing but talk you up.",
-        signature="Moving ice plates, snow slides, avalanche running. Hooks on plates, multi-hook relays.",
-        materials=[("moving plate", "blue ice that travels"), ("loose snow", "carries you downslope"), ("snow bridge", "brittle")],
-        palette=dict(far="#66696B", mid="#75787A", near="#86898C", solid="#9DA0A3", rim="#ECEEF0", glow="#CFD6DE", fog="#6B6E70", stone="#C6CFD9"),
-        grade_en="silver", grade_fr="argent",
-        lighting="Cold daylight from above through cracks; hard contrast between lit snow and blue shadow.",
-        sky="Dominant: the sky is in every crack. Stars and aurora at night.",
-        weather=["clear", "light snow", "heavy snow", "blizzard"], weather_note="Building toward the storm above.",
-        particles="spindrift, snow plumes, ice chips", life="none", animation="plates grinding, snow sloughing, cracks opening and closing",
-        dressing=dict(far="crevasse fields, leaning seracs, the storm's underside", mid="plate edges, snow cornices, ice bridges", near="spindrift, sastrugi, a guide pole snapped off"),
-        postfx="cold high-contrast grade (capped), blowing snow layers",
-        ambience="ice cracking like gunshots far off (soft, low), wind building, snow hiss",
-        music="Driving rhythm, cracking percussion, dissonant tension.",
-        blend="The roof opens; wind takes over; everything dissolves into white.",
+        blend="The ice begins to move; plates crack apart; blue breaks into white and shadow.",
     ),
     dict(
         key="whiteout", name_en="White Storm", name_fr="Tempête Blanche",
@@ -337,8 +278,8 @@ BIOMES = [
         mood="Extreme, harsh, single-minded. Then, at the Rim, peace.",
         look="Blizzard. Low visibility, harsh wind, guide poles, dark rock and ice as silhouettes in white. The Rim at dawn, matching the opening.",
         story="Halden's voice clears. The line he said at breakfast returns. The drawing, the sun, the flag, and everyone else's flags.",
-        signature="Whiteout visibility, guide poles, storm gusts. Hook gauntlets and expert chains. The Last Wall. The Rim.",
-        materials=[("storm ice", "blue ice under spindrift"), ("wind-packed snow", "firm, good grip"), ("rock rib", "shelter from gusts")],
+        signature="The breaking ice first: moving plates, snow slides, avalanche running, hooks on plates, multi-hook relays (Breaking Point folded in, D-070). Then whiteout visibility, guide poles, storm gusts. Hook gauntlets and expert chains. The Last Wall. The Rim.",
+        materials=[("moving plate", "blue ice that travels"), ("loose snow", "carries you downslope"), ("snow bridge", "brittle"), ("storm ice", "blue ice under spindrift"), ("wind-packed snow", "firm, good grip"), ("rock rib", "shelter from gusts")],
         palette=dict(far="#807F7E", mid="#8F8E8D", near="#A1A09F", solid="#B8B7B6", rim="#F2F2F0", glow="#EBE9E5", fog="#807F7E", stone="#D9D7D4"),
         grade_en="white", grade_fr="blanc",
         lighting="Flat white storm light with dark silhouettes; the lamp is a warm circle. At the Rim: low gold dawn.",

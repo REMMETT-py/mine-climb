@@ -6,7 +6,7 @@ Eighteen chapters of one continuous tunnel, bottom to top. This file is generate
 `tools/plan/biomes.py`; the same numbers ship in `game/data/biomes.json` and drive the
 height-based blend system. Palettes are proposals until the Phase 1 art-direction checkpoint.
 
-**Total height 5000 m. Expected first-time climb 19.47 hours (1168 min) before falls. 1324 obstacles planned. 307 segments.**
+**Total height 4000 m. Expected first-time climb 18.50 hours (1110 min) before falls. 1124 obstacles planned. 307 segments.**
 
 ## Visual language that never changes
 
@@ -20,20 +20,17 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 | # | Biome | Height (m) | From-to (m) | Time (min) | Obstacles | Segments | Base difficulty | Max fall cost (m) | Marked big drop (m) | Checkpoint at (m) | Aim assist (ring radii) | Tightest timing (ms) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | **Rock Bottom** / Le Fond | 185 | 0-185 | 37 | 62 | 14 | 5 | 4 | none | 2 | no hooks yet | 500 |
-| 2 | **Ashfall** / Sous la Cendre | 200 | 185-385 | 41 | 64 | 15 | 11 | 6 | none | 187 | no hooks yet | 330 |
-| 3 | **Gold Pillars** / Piliers d'Or | 210 | 385-595 | 43 | 65 | 15 | 18 | 8 | none | 387 | 2.2 | 250 |
-| 4 | **Green Hollow** / Le Creux Vert | 215 | 595-810 | 47 | 60 | 15 | 24 | 17 | none | 597 | 2.0 | 170 |
-| 5 | **Glow Forest** / La Forêt Lumineuse | 230 | 810-1040 | 51 | 68 | 16 | 31 | 18 | none | 812 | 1.8 | 135 |
-| 6 | **Deep Water** / Eaux Profondes | 435 | 1040-1475 | 80 | 99 | 32 | 37 | 20 | 35 | 1042 | 1.6 | 115 |
-| 7 | **Singing Crystals** / Cristaux Chantants | 350 | 1475-1825 | 85 | 94 | 17 | 44 | 25 | none | 1477 | 1.4 | 100 |
-| 8 | **Ghost Mine** / La Mine Fantôme | 360 | 1825-2185 | 89 | 96 | 34 | 50 | 30 | 50 | 1827 | 1.25 | 85 |
-| 9 | **Pitch Black** / Nuit Noire | 370 | 2185-2555 | 92 | 98 | 18 | 56 | 35 | none | 2187 | 1.15 | 75 |
-| 10 | **Wild Wind** / Vent Fou | 385 | 2555-2940 | 94 | 100 | 18 | 63 | 40 | 70 | 2557 | 1.05 | 65 |
-| 11 | **Strange Pull** / Force Étrange | 395 | 2940-3335 | 96 | 101 | 18 | 69 | 50 | none | 2942 | 0.95 | 58 |
-| 12 | **Salt and Bone** / Sel et Os | 405 | 3335-3740 | 98 | 102 | 18 | 76 | 60 | 90 | 3337 | 0.85 | 50 |
-| 13 | **Blue Ice** / Glace Bleue | 415 | 3740-4155 | 101 | 103 | 38 | 82 | 70 | 120 | 3742 | 0.7 | 42 |
-| 14 | **Breaking Point** / Point de Rupture | 420 | 4155-4575 | 105 | 105 | 19 | 89 | 85 | 140 | 4157 | 0.5 | 33 |
-| 15 | **White Storm** / Tempête Blanche | 425 | 4575-5000 | 109 | 107 | 20 | 95 | 100 | 150 | 4577 | 0.3 | 25 |
+| 2 | **Ashfall** / Sous la Cendre | 200 | 185-385 | 41 | 64 | 15 | 13 | 6 | none | 187 | no hooks yet | 330 |
+| 3 | **Gold Pillars** / Piliers d'Or | 210 | 385-595 | 43 | 65 | 15 | 21 | 8 | none | 387 | 2.2 | 250 |
+| 4 | **Green Hollow** / Le Creux Vert | 219 | 595-814 | 47 | 60 | 15 | 30 | 17 | none | 597 | 2.0 | 170 |
+| 5 | **Glow Forest** / La Forêt Lumineuse | 230 | 814-1044 | 51 | 68 | 16 | 38 | 18 | none | 816 | 1.8 | 135 |
+| 6 | **Singing Crystals** / Cristaux Chantants | 348 | 1044-1392 | 56 | 91 | 17 | 46 | 25 | none | 1046 | 1.6 | 115 |
+| 7 | **Deep Water** / Eaux Profondes | 608 | 1392-2000 | 80 | 99 | 32 | 54 | 25 | 35 | 1394 | 1.4 | 100 |
+| 8 | **Ghost Mine** / La Mine Fantôme | 380 | 2000-2380 | 120 | 110 | 34 | 62 | 35 | 50 | 2002 | 1.2 | 75 |
+| 9 | **Pitch Black** / Nuit Noire | 390 | 2380-2770 | 125 | 115 | 19 | 70 | 45 | 70 | 2382 | 1.0 | 60 |
+| 10 | **Wild Wind** / Vent Fou | 400 | 2770-3170 | 150 | 125 | 36 | 79 | 60 | 90 | 2772 | 0.8 | 45 |
+| 11 | **Blue Ice** / Glace Bleue | 410 | 3170-3580 | 175 | 130 | 55 | 87 | 80 | 120 | 3172 | 0.55 | 35 |
+| 12 | **White Storm** / Tempête Blanche | 420 | 3580-4000 | 185 | 135 | 39 | 95 | 100 | 150 | 3582 | 0.3 | 25 |
 
 **Tightest timing.** The narrowest input window the level's hardest rooms demand, measured from the recorded route. It shrinks every level, from half a second at Rock Bottom to 25 ms (three frames) at the Rim (Ruben, D-063). Tight rooms come in rhythm: a timed run, then a safe ledge to pause on and read the next beat.
 
@@ -122,13 +119,13 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Ambience and SFX:** long reverberant quiet, stone settling, far water
 - **Music:** Geometric marimba and pizzicato, steady and ordered.
 - **Set pieces (each used once in the whole game):** SP-0301 *The Giant's Causeway* (B03-S05); SP-0302 *The First Ring* (B03-S09); SP-0303 *The Colonnade Launch* (B03-S14).
-- **Blend into the next biome** (582 m to 608 m): Moss takes the seams between columns; edges soften; blue warms toward green.
+- **Blend into the next biome** (582 m to 609 m): Moss takes the seams between columns; edges soften; blue warms toward green.
 
 ## 4. Green Hollow (Le Creux Vert)
 
 *Title card:* **IV. Green Hollow: where life came back** / **IV. Le Creux Vert : là où la vie est revenue**
 
-- **Height:** 595 m to 810 m (215 m). **Time target:** 47 min. **Obstacles:** 60. **Segments:** B04-S01 to B04-S15.
+- **Height:** 595 m to 814 m (219 m). **Time target:** 47 min. **Obstacles:** 60. **Segments:** B04-S01 to B04-S15.
 - **Meaning:** Life returns, fed by the heat below. And the first sign of people: you are not the first to climb.
 - **Mood:** Soft, warm, humid. Relief.
 - **Colour grade:** green (vert).
@@ -149,13 +146,13 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Ambience and SFX:** dripping, soft steam, moth wings, a hush like a greenhouse
 - **Music:** Warm cello and soft woodwinds, breathing pads.
 - **Set pieces (each used once in the whole game):** SP-0403 *The Warm Spring Wall* (B04-S04); SP-0402 *The Hanging Garden* (B04-S12); SP-0401 *The Moth Lantern* (B04-S13).
-- **Blend into the next biome** (797 m to 824 m): Moss gives way to pale fungus; green cools to teal; spores begin to drift.
+- **Blend into the next biome** (800 m to 828 m): Moss gives way to pale fungus; green cools to teal; spores begin to drift.
 
 ## 5. Glow Forest (La Forêt Lumineuse)
 
 *Title card:* **V. Glow Forest: where the dark grew its own stars** / **V. La Forêt Lumineuse : là où l'obscurité fit pousser ses étoiles**
 
-- **Height:** 810 m to 1040 m (230 m). **Time target:** 51 min. **Obstacles:** 68. **Segments:** B05-S01 to B05-S16.
+- **Height:** 814 m to 1044 m (230 m). **Time target:** 51 min. **Obstacles:** 68. **Segments:** B05-S01 to B05-S16.
 - **Meaning:** Wonder. Life that never needed the sun. Play.
 - **Mood:** Warm, strange, delighted.
 - **Colour grade:** turquoise (turquoise).
@@ -164,7 +161,7 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Signature mechanics:** Bounce caps, spore drift, momentum stacking. Hook Wave 3: rings that sway.
 - **New materials:** *fungal cap* (bounces: fixed height, higher with Space held); *stalk* (soft wall you can kick off); *spore cloud* (gentle sideways push in air).
 - **Fall cost:** at most 18 m from a normal mistake; no big drops.
-- **Checkpoint stone:** at about 812 m, colour `#56D9BF`.
+- **Checkpoint stone:** at about 816 m, colour `#56D9BF`.
 - **Palette:** far `#121A18`, mid `#1C2926`, near `#293B37`, solid `#3B524D`, rim-light `#B6F2E6`, glow `#50EBCC`, fog `#223330`.
 - **Lighting:** Dark ambient lit almost entirely by the fungi themselves; the lamp warms what is near.
 - **Day and night here:** Cave's breath. Night doubles the bioluminescence.
@@ -176,40 +173,13 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Ambience and SFX:** soft puffs, a low organic hum, tiny chimes of spores
 - **Music:** Playful glassy bells, kalimba, whole-tone colour.
 - **Set pieces (each used once in the whole game):** SP-0503 *The Great Cap* (B05-S05); SP-0502 *The Light-Jelly* (B05-S12); SP-0501 *The Glow Maze* (B05-S14).
-- **Blend into the next biome** (1026 m to 1067 m): Caps shrink and pale; limestone shows through; the glow gives way to wet shine.
+- **Blend into the next biome** (1030 m to 1066 m): Caps shrink and pale; glints of colour multiply in the rock; turquoise deepens to violet.
 
-## 6. Deep Water (Eaux Profondes)
+## 6. Singing Crystals (Cristaux Chantants)
 
-*Title card:* **VI. Deep Water: where the old sea still sleeps** / **VI. Eaux Profondes : là où dort encore la mer ancienne**
+*Title card:* **VI. Singing Crystals: where the light is kept** / **VI. Cristaux Chantants : là où la lumière est gardée**
 
-- **Height:** 1040 m to 1475 m (435 m). **Time target:** 80 min. **Obstacles:** 99. **Segments:** B06-S01 to B06-S32.
-- **Meaning:** Slow time, then the old sea. Stone made by water over ages, and water that catches you. Patience, and the first long way down.
-- **Mood:** Still and resonant in the rain caverns, then calm, weightless and blue. Never a death trap.
-- **Colour grade:** ocean blue (bleu océan).
-- **Look:** First rain caverns: pale limestone in a cyan wash, stalactites and flowstone like frozen waterfalls, everything wet and bright in the lamp. Then the floor floods into drowned arches and galleries in deep blue, water clear enough to see the bottom, caustics on every wall.
-- **Story layer:** The 1913 lantern line still hangs across the great chamber, a journal page beneath the last lantern. Further up, a Calloway camp on a beach of pale sand, the meal still laid out. They went on from here, or back.
-- **Signature mechanics:** Slick momentum, telegraphed drips on a shared beat, pick-catch, reading ricochet walls, swing-to-swing transfers; then swimming and buoyancy, dive and breach, current riding. Hook Wave 4: underwater hooks, hooks in currents.
-- **New materials:** *wet limestone* (slick: keeps momentum); *clay bank* (soft: absorbs falls, takes a pick-catch); *flowstone rib* (hard and glossy: ricochets a fast fall); *water* (buoyant, no air limit, always safe); *current* (carries the player along a visible path); *wet shelf* (slick on exit).
-- **Fall cost:** at most 20 m from a normal mistake; one marked big drop of up to 35 m.
-- **Checkpoint stone:** at about 1042 m, colour `#4586D9`.
-- **Palette:** far `#11161C`, mid `#1B232C`, near `#27313D`, solid `#384656`, rim-light `#AFD2F2`, glow `#3C8CEB`, fog `#202A35`.
-- **Lighting:** Neutral ambient with warm lamp highlights on every wet surface; lower down, blue-green ambient, caustics on walls and ceiling, lamp light scattering in the water.
-- **Day and night here:** A faint tinted ambient follows the day in the rain caverns; in the galleries, faint shafts through ceiling holes, sun by day and moon by night, both visible in the water.
-- **Weather profile:** clear, drizzle, rain, storm. Seepage, then heavy rain through ceiling holes with rings on the water. Authored drips are gameplay; weather rain is not, and looks different (fine, grey, everywhere). Thunder is far and muffled.
-- **Particles:** drips, ripples, mist near pools, silt, bubbles, rain rings. **Ambient life:** blind white crickets, a few bats far off, pale fish, glowing shrimp, a slow eel far below. **Environmental animation:** drops gathering and falling, ripples, lantern sway, water surface, caustics, weed swaying.
-- **Set dressing, far:** stalactite forests, the lantern line, drowned halls, light shafts in water. **Mid:** flowstone, draperies, rimstone pools, sunken arches, weed beds, Kestrel oil drums. **Near:** soda straws, cave pearls, wet sheen, a brass lantern, shells, sand ripples, a tin plate on the sand.
-- **Detail minimum per screen:** far 5, mid 8, near 6.
-- **Post-processing:** specular wet sheen, caustics, underwater muffling and tint, reflection of the lamp
-- **Ambience and SFX:** drips at many distances, each a different pitch; a long cathedral echo; then water lapping, distant falls, everything muffled below the surface
-- **Music:** Sparse piano drops whose tempo follows the drips, opening into a muffled choir and slow harp arpeggios, very long reverb.
-- **Set pieces (each used once in the whole game):** SP-0603 *The Metronome Hall* (B06-S05); SP-0602 *The Stone Forest* (B06-S12); SP-0601 *The Lantern Line* (B06-S14); SP-0703 *The Still Lake* (B06-S21); SP-0702 *The Ferry* (B06-S28); SP-0701 *The Rising Column* (B06-S30).
-- **Blend into the next biome** (1448 m to 1497 m): Water drains through crystal-lined fissures; glints of colour multiply; blue shifts to violet.
-
-## 7. Singing Crystals (Cristaux Chantants)
-
-*Title card:* **VII. Singing Crystals: where the light is kept** / **VII. Cristaux Chantants : là où la lumière est gardée**
-
-- **Height:** 1475 m to 1825 m (350 m). **Time target:** 85 min. **Obstacles:** 94. **Segments:** B07-S01 to B07-S17.
+- **Height:** 1044 m to 1392 m (348 m). **Time target:** 56 min. **Obstacles:** 91. **Segments:** B06-S01 to B06-S17.
 - **Meaning:** Beauty and resonance. Light and sound become things you can stand on.
 - **Mood:** Luminous, delicate, musical.
 - **Colour grade:** violet (violet).
@@ -218,7 +188,7 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Signature mechanics:** Lamp-triggered platforms, resonance platforms, redirected light beams. Shatter hooks.
 - **New materials:** *quartz* (high grip, hard: ricochets); *dormant crystal* (solid only while lit by lamp or beam); *resonant crystal* (solid while its note sustains).
 - **Fall cost:** at most 25 m from a normal mistake; no big drops.
-- **Checkpoint stone:** at about 1477 m, colour `#6E56D9`.
+- **Checkpoint stone:** at about 1046 m, colour `#6E56D9`.
 - **Palette:** far `#13121A`, mid `#1E1C29`, near `#2B293B`, solid `#3D3B52`, rim-light `#BCB6F2`, glow `#7350EB`, fog `#242233`.
 - **Lighting:** Dark ambient crossed by coloured beams; crystals cast coloured light; the lamp refracts.
 - **Day and night here:** Shafts from cracks above feed the beams: golden by day, silver by night, never required for a puzzle.
@@ -229,14 +199,41 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Post-processing:** light shafts and god-rays, bloom, gentle chromatic sparkle (no flashing)
 - **Ambience and SFX:** glass harmonics, faint ringing that answers your footsteps
 - **Music:** Glass harmonica and crystalline harmonics, resonant.
-- **Set pieces (each used once in the whole game):** SP-0802 *The Hall of Reflections* (B07-S06); SP-0801 *The Crystal Organ* (B07-S13); SP-0803 *The Prism Lift* (B07-S15).
-- **Blend into the next biome** (1803 m to 1848 m): Crystal gives way to shored-up rock; timber and rail appear; violet warms to lantern amber.
+- **Set pieces (each used once in the whole game):** SP-0802 *The Hall of Reflections* (B06-S06); SP-0801 *The Crystal Organ* (B06-S13); SP-0803 *The Prism Lift* (B06-S15).
+- **Blend into the next biome** (1370 m to 1430 m): Timber and rail give way to wet stone; seeping water dulls the crystal; violet cools to ocean blue.
+
+## 7. Deep Water (Eaux Profondes)
+
+*Title card:* **VII. Deep Water: where the old sea still sleeps** / **VII. Eaux Profondes : là où dort encore la mer ancienne**
+
+- **Height:** 1392 m to 2000 m (608 m). **Time target:** 80 min. **Obstacles:** 99. **Segments:** B07-S01 to B07-S32.
+- **Meaning:** Slow time, then the old sea. Stone made by water over ages, and water that catches you. Patience, and the first long way down.
+- **Mood:** Still and resonant in the rain caverns, then calm, weightless and blue. Never a death trap.
+- **Colour grade:** ocean blue (bleu océan).
+- **Look:** First rain caverns: pale limestone in a cyan wash, stalactites and flowstone like frozen waterfalls, everything wet and bright in the lamp. Then the floor floods into drowned arches and galleries in deep blue, water clear enough to see the bottom, caustics on every wall.
+- **Story layer:** The 1913 lantern line still hangs across the great chamber, a journal page beneath the last lantern. Further up, a Calloway camp on a beach of pale sand, the meal still laid out. They went on from here, or back.
+- **Signature mechanics:** Slick momentum, telegraphed drips on a shared beat, pick-catch, reading ricochet walls, swing-to-swing transfers; then swimming and buoyancy, dive and breach, current riding. Hook Wave 4: underwater hooks, hooks in currents.
+- **New materials:** *wet limestone* (slick: keeps momentum); *clay bank* (soft: absorbs falls, takes a pick-catch); *flowstone rib* (hard and glossy: ricochets a fast fall); *water* (buoyant, no air limit, always safe); *current* (carries the player along a visible path); *wet shelf* (slick on exit).
+- **Fall cost:** at most 25 m from a normal mistake; one marked big drop of up to 35 m.
+- **Checkpoint stone:** at about 1394 m, colour `#4586D9`.
+- **Palette:** far `#11161C`, mid `#1B232C`, near `#27313D`, solid `#384656`, rim-light `#AFD2F2`, glow `#3C8CEB`, fog `#202A35`.
+- **Lighting:** Neutral ambient with warm lamp highlights on every wet surface; lower down, blue-green ambient, caustics on walls and ceiling, lamp light scattering in the water.
+- **Day and night here:** A faint tinted ambient follows the day in the rain caverns; in the galleries, faint shafts through ceiling holes, sun by day and moon by night, both visible in the water.
+- **Weather profile:** clear, drizzle, rain, storm. Seepage, then heavy rain through ceiling holes with rings on the water. Authored drips are gameplay; weather rain is not, and looks different (fine, grey, everywhere). Thunder is far and muffled.
+- **Particles:** drips, ripples, mist near pools, silt, bubbles, rain rings. **Ambient life:** blind white crickets, a few bats far off, pale fish, glowing shrimp, a slow eel far below. **Environmental animation:** drops gathering and falling, ripples, lantern sway, water surface, caustics, weed swaying.
+- **Set dressing, far:** stalactite forests, the lantern line, drowned halls, light shafts in water. **Mid:** flowstone, draperies, rimstone pools, sunken arches, weed beds, Kestrel oil drums. **Near:** soda straws, cave pearls, wet sheen, a brass lantern, shells, sand ripples, a tin plate on the sand.
+- **Detail minimum per screen:** far 5, mid 8, near 6.
+- **Post-processing:** specular wet sheen, caustics, underwater muffling and tint, reflection of the lamp
+- **Ambience and SFX:** drips at many distances, each a different pitch; a long cathedral echo; then water lapping, distant falls, everything muffled below the surface
+- **Music:** Sparse piano drops whose tempo follows the drips, opening into a muffled choir and slow harp arpeggios, very long reverb.
+- **Set pieces (each used once in the whole game):** SP-0603 *The Metronome Hall* (B07-S05); SP-0602 *The Stone Forest* (B07-S12); SP-0601 *The Lantern Line* (B07-S14); SP-0703 *The Still Lake* (B07-S21); SP-0702 *The Ferry* (B07-S28); SP-0701 *The Rising Column* (B07-S30).
+- **Blend into the next biome** (1962 m to 2024 m): The water gathers at the foot of a tube of old glass and rises with it; blue gives way to the magenta gloom of the old workings.
 
 ## 8. Ghost Mine (La Mine Fantôme)
 
 *Title card:* **VIII. Ghost Mine: where the work never ended** / **VIII. La Mine Fantôme : là où le travail n'a jamais cessé**
 
-- **Height:** 1825 m to 2185 m (360 m). **Time target:** 89 min. **Obstacles:** 96. **Segments:** B08-S01 to B08-S34.
+- **Height:** 2000 m to 2380 m (380 m). **Time target:** 120 min. **Obstacles:** 110. **Segments:** B08-S01 to B08-S34.
 - **Meaning:** Humans were here before. Ambition, labour, leaving in a hurry, and machines that outlast why they were built. The heart of the story.
 - **Mood:** Weary and haunted without horror in the workings, then driving, hypnotic, strangely cheerful among the engines.
 - **Colour grade:** magenta (magenta).
@@ -244,8 +241,8 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Story layer:** Station Kestrel, 1974. Tapes, a mess room, a sealed level, and the file that links then to now: the cables. The plant was built to process heartglass; its gauges show what Kestrel found out about it.
 - **Signature mechanics:** Collapsing timber, winches and counterweights, cart riding, crumbling hooks; then strict rhythm timing with pauses on the beat, conveyor momentum, piston launches, bounce buffering, hooks on moving gears.
 - **New materials:** *old timber* (creaks, then collapses for good); *iron rail* (carts roll, feet slide a little); *packed spoil* (soft: absorbs falls); *iron plate* (hard: ricochets; good grip when dry); *conveyor belt* (adds or removes speed); *oily plate* (slick).
-- **Fall cost:** at most 30 m from a normal mistake; one marked big drop of up to 50 m.
-- **Checkpoint stone:** at about 1827 m, colour `#D058AE`.
+- **Fall cost:** at most 35 m from a normal mistake; one marked big drop of up to 50 m.
+- **Checkpoint stone:** at about 2002 m, colour `#D058AE`.
 - **Palette:** far `#1A1218`, mid `#291D26`, near `#3B2A37`, solid `#523C4C`, rim-light `#F2BAE0`, glow `#E04FB8`, fog `#33232F`.
 - **Lighting:** Pools of lantern light in deep dark with dust in every beam; among the engines, furnace glow through grilles, cool steam, moving shadows of machinery.
 - **Day and night here:** Faint shafts down the old hoist shaft; a slot of sky far up the flue shows day or night. Night leaves only the lanterns you light.
@@ -257,13 +254,13 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Ambience and SFX:** creaking timber, a tape recorder's hiss, wind in the shaft, then a strict mechanical beat the music locks to: hiss, clank, chain rattle
 - **Music:** Weary strings and a detuned upright piano with tape hiss, giving way to metallic percussion and a mechanical groove.
 - **Set pieces (each used once in the whole game):** SP-0901 *The Plank Bridge* (B08-S05); SP-0902 *The Long Rail* (B08-S08); SP-0903 *The Counterweights* (B08-S13); SP-0904 *The Kestrel Elevator* (B08-S15); SP-1003 *The Gear Stair* (B08-S22); SP-1001 *The Steam Slalom* (B08-S30); SP-1002 *The Bells* (B08-S31); SP-1004 *The Drum* (B08-S33).
-- **Blend into the next biome** (2162 m to 2208 m): Machines thin out and fall silent; lights end; magenta drains to black.
+- **Blend into the next biome** (2356 m to 2404 m): Machines thin out and fall silent; lights end; magenta drains to black.
 
 ## 9. Pitch Black (Nuit Noire)
 
 *Title card:* **IX. Pitch Black: where you are alone** / **IX. Nuit Noire : là où tu es seul**
 
-- **Height:** 2185 m to 2555 m (370 m). **Time target:** 92 min. **Obstacles:** 98. **Segments:** B09-S01 to B09-S18.
+- **Height:** 2380 m to 2770 m (390 m). **Time target:** 125 min. **Obstacles:** 115. **Segments:** B09-S01 to B09-S19.
 - **Meaning:** Solitude. Nothing built, nothing grown. Only you, the thread of light, and the next step.
 - **Mood:** Silent, close, tender. Loneliness, not fear.
 - **Colour grade:** almost black (presque noir).
@@ -271,8 +268,8 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Story layer:** The Meridian survey team came down this far last year. A marker. A tent. Two sleeping bags used, of three.
 - **Signature mechanics:** Light threads, sonar ping, lamp-dim navigation. Chime-cued hooks hidden in the dark.
 - **New materials:** *dark rock* (normal grip; visible only by lamp, ping or thread); *soft silt* (absorbs falls).
-- **Fall cost:** at most 35 m from a normal mistake; no big drops.
-- **Checkpoint stone:** at about 2187 m, colour `#91A9D9`.
+- **Fall cost:** at most 45 m from a normal mistake; one marked big drop of up to 70 m.
+- **Checkpoint stone:** at about 2382 m, colour `#91A9D9`.
 - **Palette:** far `#0B0C0D`, mid `#18191D`, near `#27292E`, solid `#3B3E45`, rim-light `#D2DCF2`, glow `#96B2EB`, fog `#22252A`.
 - **Lighting:** Almost none. Lamp, threads, pings, and self-lit hooks and hazards. Readability is the whole design here.
 - **Day and night here:** None. Day and night are the same here, by design.
@@ -284,22 +281,22 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Ambience and SFX:** near silence: your breath, cloth, the lamp's creak, one far drip
 - **Music:** Near silence, sub tones, echoing pings, one voice-like pad.
 - **Set pieces (each used once in the whole game):** SP-1101 *The Echo Corridor* (B09-S06); SP-1102 *The Thread* (B09-S14); SP-1103 *The Chime Rings* (B09-S16).
-- **Blend into the next biome** (2532 m to 2579 m): Air begins to move; dust shows in the lamp; black lifts to storm grey.
+- **Blend into the next biome** (2746 m to 2795 m): Air begins to move; dust shows in the lamp; black lifts to storm grey.
 
 ## 10. Wild Wind (Vent Fou)
 
 *Title card:* **X. Wild Wind: where the cave breathes** / **X. Vent Fou : là où la grotte respire**
 
-- **Height:** 2555 m to 2940 m (385 m). **Time target:** 94 min. **Obstacles:** 100. **Segments:** B10-S01 to B10-S18.
+- **Height:** 2770 m to 3170 m (400 m). **Time target:** 150 min. **Obstacles:** 125. **Segments:** B10-S01 to B10-S36.
 - **Meaning:** The cave breathes. The first air from the surface: there is a way out, and it is above.
 - **Mood:** Open, restless, hopeful.
 - **Colour grade:** pink (rose).
 - **Look:** Tall vertical shafts, wind-carved ribs and flutes, drifting dust that shows every current. Dust lit pink by a far-off glow.
 - **Story layer:** Halden's signal crackles back in fragments. The fossil ribs of something vast span the shaft.
-- **Signature mechanics:** Gust reading, updraft gliding, downdraft counters, hook-cancel. Wind-pushed hooks.
-- **New materials:** *wind-polished rock* (normal grip, hard: ricochets); *updraft* (glide with Space held); *downdraft* (shortens jumps).
-- **Fall cost:** at most 40 m from a normal mistake; one marked big drop of up to 70 m.
-- **Checkpoint stone:** at about 2557 m, colour `#D985A1`.
+- **Signature mechanics:** Gust reading, updraft gliding, downdraft counters, hook-cancel. Wind-pushed hooks. Higher up, iron in the shaft walls: polarity flip, curved trajectories, magnetic hooks, aiming around outcrops (Strange Pull folded in, D-070).
+- **New materials:** *wind-polished rock* (normal grip, hard: ricochets); *updraft* (glide with Space held); *downdraft* (shortens jumps); *magnetite* (normal grip; field source); *blue vein* (pulls a matched pick); *violet vein* (pushes a matched pick).
+- **Fall cost:** at most 60 m from a normal mistake; one marked big drop of up to 90 m.
+- **Checkpoint stone:** at about 2772 m, colour `#D985A1`.
 - **Palette:** far `#2A2224`, mid `#392E32`, near `#4B3D41`, solid `#625156`, rim-light `#F2CCD9`, glow `#EB88A9`, fog `#3F3236`.
 - **Lighting:** Cool ambient from far above; moving dust catches every shaft of light.
 - **Day and night here:** Strong sky influence begins: sun shafts by day, moon and the first hint of aurora by night.
@@ -310,77 +307,23 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Post-processing:** airy grade, moving dust layers, wind sway
 - **Ambience and SFX:** wind in many voices, stone chimes, the radio's hiss
 - **Music:** Airy flutes, wind chimes, rising lines.
-- **Set pieces (each used once in the whole game):** SP-1203 *The Glide Chimney* (B10-S05); SP-1202 *The Ribcage* (B10-S13); SP-1201 *The Long Chain* (B10-S16).
-- **Blend into the next biome** (2916 m to 2965 m): Dust darkens to iron; sparks crawl on the rock; grey deepens to blue-violet.
+- **Set pieces (each used once in the whole game):** SP-1203 *The Glide Chimney* (B10-S05); SP-1202 *The Ribcage* (B10-S13); SP-1201 *The Long Chain* (B10-S16); SP-1301 *The Seesaw* (B10-S24); SP-1303 *The Iron Rain* (B10-S32); SP-1302 *The Lodestone Orbit* (B10-S33).
+- **Blend into the next biome** (3145 m to 3196 m): Iron pales under salt and rime; sparks die; pink cools to ice blue.
 
-## 11. Strange Pull (Force Étrange)
+## 11. Blue Ice (Glace Bleue)
 
-*Title card:* **XI. Strange Pull: where the stone pulls** / **XI. Force Étrange : là où la pierre attire**
+*Title card:* **XI. Blue Ice: where the old ice flows in** / **XI. Glace Bleue : là où s'écoule la vieille glace**
 
-- **Height:** 2940 m to 3335 m (395 m). **Time target:** 96 min. **Obstacles:** 101. **Segments:** B11-S01 to B11-S18.
-- **Meaning:** Hidden forces. Things act on you that you cannot see, and can still learn.
-- **Mood:** Taut, electric, focused.
-- **Colour grade:** lavender (lavande).
-- **Look:** Dark iron rock veined lavender, slow sparks, iron filings standing in lines along the fields.
-- **Story layer:** Meridian's instruments failed here. Their last clean readings, and the first doubts in their notes.
-- **Signature mechanics:** Polarity flip, curved trajectories. Magnetic hooks, aiming around obstacles.
-- **New materials:** *magnetite* (normal grip; field source); *blue vein* (pulls a matched pick); *violet vein* (pushes a matched pick).
-- **Fall cost:** at most 50 m from a normal mistake; no big drops.
-- **Checkpoint stone:** at about 2942 m, colour `#B39DD9`.
-- **Palette:** far `#2E2B32`, mid `#3C3841`, near `#4C4853`, solid `#625D6A`, rim-light `#E1D7F2`, glow `#BEA4EB`, fog `#3F3B45`.
-- **Lighting:** Dark ambient with blue and violet field glow. Field lines are drawn faintly, always.
-- **Day and night here:** Faint tinted shafts. At night the aurora's colour seems to seep into the veins.
-- **Weather profile:** clear, storm. Dry storms: soft, low-contrast sheet glow far above. Never strobing; can be disabled.
-- **Particles:** iron filings, slow sparks, static motes. **Ambient life:** none. **Environmental animation:** filings aligning, sparks crawling, hanging iron turning.
-- **Set dressing, far:** hanging lodestones, vein lattices, arcs of filings. **Mid:** iron boulders, field-bent stalactites, dead Meridian instruments. **Near:** filings standing on end, a compass spinning, bolts stuck to the wall.
-- **Detail minimum per screen:** far 5, mid 7, near 6.
-- **Post-processing:** cool grade, faint field-line shader, bloom on sparks (soft)
-- **Ambience and SFX:** electric hum, ticks, a low throb near strong fields
-- **Music:** Electric hum, modulated synths, taut tension.
-- **Set pieces (each used once in the whole game):** SP-1301 *The Seesaw* (B11-S06); SP-1303 *The Iron Rain* (B11-S14); SP-1302 *The Lodestone Orbit* (B11-S15).
-- **Blend into the next biome** (3310 m to 3360 m): Iron pales under salt; sparks die; violet washes out to white-grey.
-
-## 12. Salt and Bone (Sel et Os)
-
-*Title card:* **XII. Salt and Bone: where everything holds its breath** / **XII. Sel et Os : là où tout retient son souffle**
-
-- **Height:** 3335 m to 3740 m (405 m). **Time target:** 98 min. **Obstacles:** 102. **Segments:** B12-S01 to B12-S18.
-- **Meaning:** The air dries; the surface is near. Fragility. The truth, found in a white room.
-- **Mood:** Bright, brittle, hushed. Grief with dignity.
-- **Colour grade:** pearl grey (gris perle).
-- **Look:** Salt crust, pearl grey, crystal chandeliers, untouched dust. The brightest place since the fall.
-- **Story layer:** The Meridian survey team's last camp. The notebook. What they knew about the cables, and who they told.
-- **Signature mechanics:** Brittle platforms, soft landings, double-release. Weight-limited hooks.
-- **New materials:** *salt crust* (brittle: breaks under a hard landing); *salt-glass* (rings; cracks with momentum); *salt dust* (soft: absorbs falls).
-- **Fall cost:** at most 60 m from a normal mistake; one marked big drop of up to 90 m.
-- **Checkpoint stone:** at about 3337 m, colour `#D9D2CA`.
-- **Palette:** far `#464544`, mid `#565453`, near `#686664`, solid `#7E7D7B`, rim-light `#F2EFEC`, glow `#EBE2DA`, fog `#555352`.
-- **Lighting:** High-key but soft: brightness is capped so white never glares. Shadows do the drawing.
-- **Day and night here:** Strong: daylight glows through thin salt roofs; by night everything turns blue-silver.
-- **Weather profile:** clear, light snow. Salt dust drifting down like the lightest snow.
-- **Particles:** salt dust, falling crystals, slow glints. **Ambient life:** none: nothing lives in salt. **Environmental animation:** crystals shedding, chandeliers swaying, dust undisturbed until you pass.
-- **Set dressing, far:** salt chandeliers, white halls, crystal curtains. **Mid:** salt pillars, glass bridges, the survey camp. **Near:** crust plates, crystal flowers, footprints (yours, and three older sets).
-- **Detail minimum per screen:** far 3, mid 5, near 4.
-- **Post-processing:** soft high-key grade with a brightness cap, gentle bloom, no vignette darkening
-- **Ambience and SFX:** dry silence, tiny cracks and ticks, salt-glass ringing
-- **Music:** Dry, brittle, high strings, lots of space.
-- **Set pieces (each used once in the whole game):** SP-1401 *The Singing Bridges* (B12-S06); SP-1402 *The White Room* (B12-S13); SP-1403 *The Chandelier* (B12-S15).
-- **Blend into the next biome** (3715 m to 3766 m): Salt gives way to rime; breath shows; white takes on blue.
-
-## 13. Blue Ice (Glace Bleue)
-
-*Title card:* **XIII. Blue Ice: where the old ice flows in** / **XIII. Glace Bleue : là où s'écoule la vieille glace**
-
-- **Height:** 3740 m to 4155 m (415 m). **Time target:** 101 min. **Obstacles:** 103. **Segments:** B13-S01 to B13-S38.
+- **Height:** 3170 m to 3580 m (410 m). **Time target:** 175 min. **Obstacles:** 130. **Segments:** B11-S01 to B11-S55.
 - **Meaning:** The cold creeps in, then Antarctica's old ice flows into the cave. Time becomes the hazard; then speed you cannot take back.
 - **Mood:** Crisp and urgent, then vast, solemn, exhilarating.
 - **Colour grade:** ice blue (bleu glace).
 - **Look:** Frosted rock, hoar-frost feathers and breath fog, the last warm pipe from the old workings. Then a blue ice cathedral: vaults, frozen falls, ice clear enough to see daylight through, icicles like organ pipes.
 - **Story layer:** Halden's voice in longer fragments; he has not stopped calling. Then Bram's voice joins his. They are lowering a line. It will not reach.
-- **Signature mechanics:** Grip loss and regain, keep-moving frost, tight timing windows, shrinking hooks, release-timing launches; then ice sliding, banked ice, icicle timing, pick-in-ice climbing with a grip meter. Advanced techniques become required.
-- **New materials:** *frosted rock* (normal grip until frost completes, then ice); *black ice* (no grip); *warm rock* (never frosts); *blue ice* (no friction: keeps all speed; hard: ricochets); *ice wall* (pick-climbable, drains grip); *snowbank* (soft: absorbs falls).
-- **Fall cost:** at most 70 m from a normal mistake; one marked big drop of up to 120 m.
-- **Checkpoint stone:** at about 3742 m, colour `#86C0DC`.
+- **Signature mechanics:** Salt and rime first: brittle crusts, soft landings, weight-limited hooks, the double-release (Salt and Bone folded in, D-070). Then grip loss and regain, keep-moving frost, tight timing windows, shrinking hooks, release-timing launches; then ice sliding, banked ice, icicle timing, pick-in-ice climbing with a grip meter. Advanced techniques become required.
+- **New materials:** *salt crust* (brittle: breaks under a hard landing); *salt-glass* (rings; cracks with momentum); *frosted rock* (normal grip until frost completes, then ice); *black ice* (no grip); *warm rock* (never frosts); *blue ice* (no friction: keeps all speed; hard: ricochets); *ice wall* (pick-climbable, drains grip); *snowbank* (soft: absorbs falls).
+- **Fall cost:** at most 80 m from a normal mistake; one marked big drop of up to 120 m.
+- **Checkpoint stone:** at about 3172 m, colour `#86C0DC`.
 - **Palette:** far `#3A4448`, mid `#465258`, near `#55636A`, solid `#6A7A82`, rim-light `#D2EAF5`, glow `#8CCDEE`, fog `#455158`.
 - **Lighting:** Cold ambient, warm lamp, frost sparkling only inside the lamp zone; then light transmitted through ice, blue ambient with bright seams, the lamp glowing inside the ice.
 - **Day and night here:** Strong: blue daylight through cracks, moonlit frost at night; the ice glows with the sky's colour, gold at dawn, green under aurora.
@@ -391,50 +334,23 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Post-processing:** cool grade, breath fog, ice refraction, soft glare bloom (capped), frost at the lens edges (subtle, adjustable)
 - **Ambience and SFX:** cold quiet, ice ticking, the pipe's faint knock, then deep ice groans and a long cold reverb
 - **Music:** Cold glassy piano and slow strings opening into vast choir-like pads and ice resonance.
-- **Set pieces (each used once in the whole game):** SP-1503 *The Last Warm Pipe* (B13-S05); SP-1501 *The Frost Clock* (B13-S09); SP-1502 *The Breath Bridge* (B13-S14); SP-1601 *The Chute* (B13-S24); SP-1603 *The Frozen Fall* (B13-S33); SP-1602 *The Mirror Cliff* (B13-S35).
-- **Blend into the next biome** (4129 m to 4181 m): The ice begins to move; cracks open; blue breaks into white and shadow.
+- **Set pieces (each used once in the whole game):** SP-1401 *The Singing Bridges* (B11-S05); SP-1402 *The White Room* (B11-S12); SP-1403 *The Chandelier* (B11-S14); SP-1503 *The Last Warm Pipe* (B11-S22); SP-1501 *The Frost Clock* (B11-S26); SP-1502 *The Breath Bridge* (B11-S31); SP-1601 *The Chute* (B11-S41); SP-1603 *The Frozen Fall* (B11-S50); SP-1602 *The Mirror Cliff* (B11-S52).
+- **Blend into the next biome** (3554 m to 3606 m): The ice begins to move; plates crack apart; blue breaks into white and shadow.
 
-## 14. Breaking Point (Point de Rupture)
+## 12. White Storm (Tempête Blanche)
 
-*Title card:* **XIV. Breaking Point: where nothing stays** / **XIV. Point de Rupture : là où rien ne reste**
+*Title card:* **XII. White Storm: where the world ends, and begins** / **XII. Tempête Blanche : là où le monde finit, et commence**
 
-- **Height:** 4155 m to 4575 m (420 m). **Time target:** 105 min. **Obstacles:** 105. **Segments:** B14-S01 to B14-S19.
-- **Meaning:** Instability. The ground itself is not a promise. Trust in your own hands.
-- **Mood:** Tense, dynamic, fierce.
-- **Colour grade:** silver (argent).
-- **Look:** Crevasses, shifting plates of ice the size of houses, snow slopes on the move, a white sky glimpsed through the cracks.
-- **Story layer:** The surface crew can hear you. They can do nothing but talk you up.
-- **Signature mechanics:** Moving ice plates, snow slides, avalanche running. Hooks on plates, multi-hook relays.
-- **New materials:** *moving plate* (blue ice that travels); *loose snow* (carries you downslope); *snow bridge* (brittle).
-- **Fall cost:** at most 85 m from a normal mistake; one marked big drop of up to 140 m.
-- **Checkpoint stone:** at about 4157 m, colour `#C6CFD9`.
-- **Palette:** far `#66696B`, mid `#75787A`, near `#86898C`, solid `#9DA0A3`, rim-light `#ECEEF0`, glow `#CFD6DE`, fog `#6B6E70`.
-- **Lighting:** Cold daylight from above through cracks; hard contrast between lit snow and blue shadow.
-- **Day and night here:** Dominant: the sky is in every crack. Stars and aurora at night.
-- **Weather profile:** clear, light snow, heavy snow, blizzard. Building toward the storm above.
-- **Particles:** spindrift, snow plumes, ice chips. **Ambient life:** none. **Environmental animation:** plates grinding, snow sloughing, cracks opening and closing.
-- **Set dressing, far:** crevasse fields, leaning seracs, the storm's underside. **Mid:** plate edges, snow cornices, ice bridges. **Near:** spindrift, sastrugi, a guide pole snapped off.
-- **Detail minimum per screen:** far 4, mid 6, near 5.
-- **Post-processing:** cold high-contrast grade (capped), blowing snow layers
-- **Ambience and SFX:** ice cracking like gunshots far off (soft, low), wind building, snow hiss
-- **Music:** Driving rhythm, cracking percussion, dissonant tension.
-- **Set pieces (each used once in the whole game):** SP-1702 *The Plate Dance* (B14-S05); SP-1701 *The Avalanche* (B14-S14); SP-1703 *The Long Relay* (B14-S16).
-- **Blend into the next biome** (4549 m to 4602 m): The roof opens; wind takes over; everything dissolves into white.
-
-## 15. White Storm (Tempête Blanche)
-
-*Title card:* **XV. White Storm: where the world ends, and begins** / **XV. Tempête Blanche : là où le monde finit, et commence**
-
-- **Height:** 4575 m to 5000 m (425 m). **Time target:** 109 min. **Obstacles:** 107. **Segments:** B15-S01 to B15-S20.
+- **Height:** 3580 m to 4000 m (420 m). **Time target:** 185 min. **Obstacles:** 135. **Segments:** B12-S01 to B12-S39.
 - **Meaning:** Survival, and the surface. Everything you learned, asked of you at once. Then dawn.
 - **Mood:** Extreme, harsh, single-minded. Then, at the Rim, peace.
 - **Colour grade:** white (blanc).
 - **Look:** Blizzard. Low visibility, harsh wind, guide poles, dark rock and ice as silhouettes in white. The Rim at dawn, matching the opening.
 - **Story layer:** Halden's voice clears. The line he said at breakfast returns. The drawing, the sun, the flag, and everyone else's flags.
-- **Signature mechanics:** Whiteout visibility, guide poles, storm gusts. Hook gauntlets and expert chains. The Last Wall. The Rim.
-- **New materials:** *storm ice* (blue ice under spindrift); *wind-packed snow* (firm, good grip); *rock rib* (shelter from gusts).
+- **Signature mechanics:** The breaking ice first: moving plates, snow slides, avalanche running, hooks on plates, multi-hook relays (Breaking Point folded in, D-070). Then whiteout visibility, guide poles, storm gusts. Hook gauntlets and expert chains. The Last Wall. The Rim.
+- **New materials:** *moving plate* (blue ice that travels); *loose snow* (carries you downslope); *snow bridge* (brittle); *storm ice* (blue ice under spindrift); *wind-packed snow* (firm, good grip); *rock rib* (shelter from gusts).
 - **Fall cost:** at most 100 m from a normal mistake; one marked big drop of up to 150 m.
-- **Checkpoint stone:** at about 4577 m, colour `#D9D7D4`.
+- **Checkpoint stone:** at about 3582 m, colour `#D9D7D4`.
 - **Palette:** far `#807F7E`, mid `#8F8E8D`, near `#A1A09F`, solid `#B8B7B6`, rim-light `#F2F2F0`, glow `#EBE9E5`, fog `#807F7E`.
 - **Lighting:** Flat white storm light with dark silhouettes; the lamp is a warm circle. At the Rim: low gold dawn.
 - **Day and night here:** Total: storm by day and night; stars and aurora in the Eye; dawn at the Rim regardless of the player's clock.
@@ -445,5 +361,5 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Post-processing:** blowing snow, lens frost, low-contrast white grade with silhouettes kept dark; dawn grade at the Rim
 - **Ambience and SFX:** wind above all, guide-pole chimes, the radio, your breath
 - **Music:** Wind-dominated, the son's theme fragmented under the storm, building to its resolution at the Rim.
-- **Set pieces (each used once in the whole game):** SP-1801 *The Beacon Relay* (B15-S06); SP-1802 *The Eye of the Storm* (B15-S18); SP-1803 *The Last Wall* (B15-S19).
-- **The Rim** (5000 m): At the Rim the storm is below you. Dawn, the camp, the sun as your son drew it.
+- **Set pieces (each used once in the whole game):** SP-1702 *The Plate Dance* (B12-S05); SP-1701 *The Avalanche* (B12-S14); SP-1703 *The Long Relay* (B12-S16); SP-1801 *The Beacon Relay* (B12-S25); SP-1802 *The Eye of the Storm* (B12-S37); SP-1803 *The Last Wall* (B12-S38).
+- **The Rim** (4000 m): At the Rim the storm is below you. Dawn, the camp, the sun as your son drew it.

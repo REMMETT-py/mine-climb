@@ -18,18 +18,17 @@ Legend: `[x]` built and tested, `[~]` partly there (what is missing is written b
 - [x] 3. Gold Pillars (385 to 595 m): columns, movers, first rings, launch, falling catch. Open: codex, music
 - [~] 4. Green Hollow (595 to 810 m): rebuilt full length in 0.7.2: chimneys of moss and wet rock, steam lifts, ropes and chains, rope pairs, the breathing stair on a beat, the Moth Lantern, the Root Cathedral exam. Route recorded. Open: Ruben's feel notes, codex, music
 - [~] 5. Glow Forest (814 to 1044 m): bounce caps (hold Space for height), spore drift, momentum stacking, swaying rings, the light-jelly, the Glow Maze, the Canopy. All 68 rooms built in 0.7.2, route recorded. Open: Ruben's feel notes, codex, music
-- [x] 6. Deep Water (1040 to 1475 m), ocean blue: rain caverns (slick rock, drips on a beat, pick-catch, ring to ring), then the drowned galleries (diving for a higher breach, currents, rings under water, the Rising Column). 99 rooms, route recorded in 0.7.3. Missing: the Ferry set piece (S28, a raft on the river) is planned but not built
-- [~] 7. Singing Crystals (1475 to 1825 m), violet: lamp-revealed platforms, humming crystals, beams turned with the pickaxe, dark crystal, shatter rings. First 50 of 94 rooms built in 0.7.3 (to about 1,678 m). Missing: the other 44 rooms, shatter rings in a room, more novelties in its plan
-- [ ] 8. Ghost Mine (1735 to 2105 m), magenta: collapsing timbers, winches, carts, crumbling rings, then the iron engines (strict rhythm with pauses, conveyors, pistons, rings on gears)
-- [ ] 9. Pitch Black (2105 to 2490 m), black: glowing threads, sonar, rings found by chime, the last cart in the dark
-- [ ] 10. Wild Wind (2490 to 2885 m), rose: gusts, updraft gliding, downdrafts, wind-pushed rings, the first daylight
-- [ ] 11. Strange Pull (2885 to 3290 m), lavender: polarity flip, curved jumps, magnetic rings and seesaws
-- [ ] 12. Salt and Bone (3290 to 3705 m), pearl grey: brittle floors, soft landings, double release, rings that hold an instant
-- [ ] 13. Blue Ice (3705 to 4130 m), ice blue: frost steals grip, the frost clock, shrinking rings, then ice slides, icicles, pick-in-ice climbing
-- [ ] 14. Breaking Point (4130 to 4560 m), silver: moving ice plates, snow slides, the upward avalanche, ring relays
-- [ ] 15. White Storm (4560 to 5000 m), white: blizzard, guide poles, gusts, the hardest chains, the Last Wall, the exit
+- [x] 6. Singing Crystals (1044 to 1392 m), violet: lamp-revealed platforms, humming crystals, beams turned with the pickaxe, dark crystal, shatter rings, bell rings. 91 rooms, the level as built (D-070 moved it below Deep Water; its rain-cavern rooms became quartz, ash and plain note rooms). Missing: the full re-record after the swap
+- [~] 7. Deep Water (1392 to 2000 m: rooms to about 1,824 m, then the glass tube up to the foot of the Sigh), ocean blue: rain caverns (slick rock, drips on a beat, pick-catch, ring to ring), then the drowned galleries (diving for a higher breach, currents, rings under water, the Rising Column). 99 rooms, route recorded in 0.7.3. Moved above Singing Crystals in D-070. Missing: the glass tube (being built), the full re-record after the swap. Missing: the Ferry set piece (S28, a raft on the river) is planned but not built
+- [ ] 8. Ghost Mine (2000 to 2380 m), magenta, the first shaft level: collapsing timbers, winches, carts, crumbling rings, then the iron engines (strict rhythm with pauses, conveyors, pistons, rings on gears)
+- [ ] 9. Pitch Black (2380 to 2770 m), black: glowing threads, sonar, rings found by chime, soft landings in the dark, the last cart
+- [ ] 10. Wild Wind (2770 to 3170 m), rose: gusts, updraft gliding, downdrafts, wind-pushed rings, the first daylight; then iron in the walls: polarity flip, curved jumps, magnetic rings (Strange Pull folded in)
+- [ ] 11. Blue Ice (3170 to 3580 m), ice blue: salt and rime first (brittle floors, rings that hold an instant, double release: Salt and Bone folded in), then frost steals grip, the frost clock, shrinking rings, ice slides, icicles, pick-in-ice climbing
+- [ ] 12. White Storm (3580 to 4000 m), white: the breaking ice first (moving plates, snow slides, the upward avalanche, ring relays: Breaking Point folded in), then the blizzard, guide poles, gusts, the hardest chains, the Last Wall, the exit
 
-Fifteen levels, not eighteen (Ruben, 17 Dec 2026, D-063): Endless Rain and Deep Water are one level, Ghost Mine and Iron Heart are one, Frostbite and Blue Ice are one. Every level from 6 on is longer and packed tighter. The tightest timing window each level demands shrinks from 500 ms at Rock Bottom to 25 ms at the Rim (`docs/BIOMES.md`).
+Twelve levels, 4,000 m (Ruben, 18 Dec 2026, D-070). Levels 1 to 7 are winding caves; Deep Water ends in a glass tube that shoots the miner up to the foot of the Sigh at 2,000 m; levels 8 to 12 are tall shaft levels, about 400 m and two to three hours each. Strange Pull, Salt and Bone and Breaking Point are no longer levels: their mechanics and set pieces live on in Wild Wind, Blue Ice and White Storm. Help back up out of pits thins from Ashfall to Singing Crystals, and from Deep Water on a failed jump drains you back down the level.
+
+Before that, fifteen levels, not eighteen (Ruben, 17 Dec 2026, D-063): Endless Rain and Deep Water are one level, Ghost Mine and Iron Heart are one, Frostbite and Blue Ice are one. Every level from 6 on is longer and packed tighter. The tightest timing window each level demands shrinks from 500 ms at Rock Bottom to 25 ms at the Rim (`docs/BIOMES.md`), now over twelve levels.
 
 ## Cinematics (brief §7, §8)
 
@@ -61,7 +60,7 @@ Fifteen levels, not eighteen (Ruben, 17 Dec 2026, D-063): Endless Rain and Deep 
 
 ## Decided by the player (brief §5): keep
 
-- [x] 5,000 m, 15 levels (Ruben, D-063)
+- [x] 4,000 m, 12 levels (Ruben, D-070; was 5,000 m in 15, D-063)
 - [x] Pylon at the start of every level, in that level's materials
 - [x] Hold R with a charge ring, taught at the first pylon
 - [x] Slide only while holding S
@@ -101,7 +100,7 @@ Fifteen levels, not eighteen (Ruben, 17 Dec 2026, D-063): Endless Rain and Deep 
 - [ ] Stuck-spot sweep (a bot dropped along the route always gets back to the path)
 - [ ] Screenshot sheet of every level, blend and cinematic beat, looked at before each release
 
-## Online, accounts and banners (design bible §9; Ruben again on 17 Dec 2026; built after the 15 levels, D-040)
+## Online, accounts and banners (design bible §9; Ruben again on 17 Dec 2026; built after the 12 levels, D-040)
 
 - [ ] An account is needed to play: sign up or log in at the title screen; every username unique; account deletion exists
 - [ ] Banner maker right after sign-up: shape, pattern, colours, icon, border. No drawing or painting, so no bad symbols

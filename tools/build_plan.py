@@ -320,7 +320,7 @@ def md_curriculum(world, plan, curriculum):
          "## Rules the checker enforces", "",
          "1. **Taught before used.** Every item is taught in exactly one segment, and no earlier segment uses it.",
          "2. **Teach, test, twist, exam.** Every mechanic, hook type and physics rule has at least one of each after it is taught.",
-         "3. **Callbacks.** Every mechanic taught in biomes 1 to 15 returns in at least one later biome, changed by new physics.",
+         "3. **Callbacks.** Every mechanic taught in biomes 1 to 11 returns in at least one later biome, changed by new physics.",
          "4. **No monotony.** No more than 3 consecutive segments from one mechanic family; no two segments with the same signature.",
          "5. **Novelty budget.** Never 10 expected minutes without something new; a new mechanic or technique at least every 45 minutes.",
          "6. **Set pieces.** At least 3 one-off set pieces per biome, 54 or more in total, none repeated; every one of the bible's 30 seeds is used once.",
@@ -354,20 +354,20 @@ def md_curriculum(world, plan, curriculum):
           "|---|---|---|",
           "| Beginner | Running jump, shelf jumping, short hop | Biome 1 |",
           "| Intermediate | Momentum stacking, pump-swing, wall-jump | Biomes 4 to 5 |",
-          "| Advanced | Bounce buffering, hook-cancel, double-release | Taught as optional in biomes 8, 10 and 12; each opens that biome's shortcut; first required in biome 13 |",
-          "| Expert | Frame-tight chains of all of them | Taught on a safe wall in biome 15, examined on the Last Wall |", "",
+          "| Advanced | Bounce buffering, hook-cancel, double-release | Taught as optional in biomes 8, 10 and 11; each opens that biome's shortcut; first required in biome 11 |",
+          "| Expert | Frame-tight chains of all of them | Taught on a safe wall in biome 12, examined on the Last Wall |", "",
           "Advanced techniques open a small number of rare, optional shortcuts and never skip a major challenge. Only the last biomes require them.", ""]
     L += ["## Hook waves", "",
           "| Wave | Biome | What is new |", "|---|---|---|"]
     waves = [("1", 3, "hook_static, release_launch"), ("2", 4, "chain_grip, swing_timing"), ("3", 5, "hook_moving"),
-             ("4", 6, "swing_transfer, hook_underwater"), ("5", 7, "hook_shatter"), ("6", 8, "hook_crumbling, hook_gear"),
-             ("7", 9, "hook_chime"), ("8", 10, "hook_wind, hook_cancel"),
-             ("9", 11, "hook_magnetic, hook_aim_around"), ("10", 12, "hook_weight, double_release"),
-             ("11", 13, "hook_shrinking, release_timing"), ("12", 14, "hook_plate, hook_relay"), ("13", 15, "hook_gauntlet")]
+             ("4", 6, "hook_shatter"), ("5", 7, "swing_transfer, hook_underwater"), ("6", 8, "hook_crumbling, hook_gear"),
+             ("7", 9, "hook_chime"), ("8", 10, "hook_wind, hook_cancel, hook_magnetic, hook_aim_around"),
+             ("9", 11, "hook_weight, double_release, hook_shrinking, release_timing"),
+             ("10", 12, "hook_plate, hook_relay, hook_gauntlet")]
     name = {i["id"]: i["name"] for i in curriculum["items"]}
     for w, bnum, ids in waves:
         L.append(f"| {w} | {bnum} | {', '.join(name[x.strip()] for x in ids.split(','))} |")
-    L += ["", "Aim-assist radius shrinks slowly from 2.2 ring radii in biome 3 to 0.3 in biome 15 (table in `docs/BIOMES.md`). "
+    L += ["", "Aim-assist radius shrinks slowly from 2.2 ring radii in biome 3 to 0.3 in biome 12 (table in `docs/BIOMES.md`). "
           "An accessibility option restores the generous radius everywhere.", ""]
     L += ["## Set pieces (each appears once in the whole game)", "",
           "| Id | Name | Biome | Segment | Bible seed | Counts as | What happens |", "|---|---|---|---|---|---|---|"]
