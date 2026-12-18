@@ -58,7 +58,7 @@ var _track: Node2D = null
 var _track_offset := Vector2.ZERO
 var _track_rate := 2.5
 var _track_clamp := Vector2(-INF, INF)
-var _near: Node2D = null   # the out-of-focus rock in front of the shaft
+var _near: Array[Dictionary] = []   # foreground layers: node, anchor, rate
 const SKIP_HOLD := 5.0              # seconds of jump held to skip the opening
 var _skip_held := 0.0
 var _done := false
@@ -145,9 +145,11 @@ func _process(delta: float) -> void:
 	_hold_to_skip(delta)
 	_shake = maxf(0.0, _shake - delta * 14.0)
 	_camera.offset = Vector2(sin(Time.get_ticks_msec() * 0.09), cos(Time.get_ticks_msec() * 0.13)) * _shake
-	if _near != null and _near.is_visible_in_tree():
-		# Close rock in the shaft slides past faster than the wall behind it.
-		_near.position = Vector2(-(_camera.position.x - 150.0) * 0.45, -_camera.position.y * 0.45)
+	# Things close to the camera slide past faster than the set behind them.
+	for layer: Dictionary in _near:
+		var node: Node2D = layer["node"]
+		if node.is_visible_in_tree():
+			node.position = -(_camera.position - (layer["anchor"] as Vector2)) * float(layer["rate"])
 	if _track != null and is_instance_valid(_track):
 		_camera.position = _camera.position.lerp(_track.position + _track_offset, 1.0 - exp(-_track_rate * delta))
 		_camera.position.x = clampf(_camera.position.x, _track_clamp.x, _track_clamp.y)
@@ -621,6 +623,47 @@ func _build_ice(stage: Node2D) -> Dictionary:
 	carrier.arrived.connect(func() -> void:
 		carrier.walk_to(2200.0 if carrier.position.x < 2100.0 else 1990.0))
 	carrier.walk_to(2200.0)
+	# Close to the camera, out of focus and in shadow, sliding past as it
+	# travels: a track marker in a drift, a sled lashed down, fuel drums.
+	var near := OpeningSets.paint(stage, func(c: CanvasItem) -> void:
+		var shade := Color(0.14, 0.15, 0.22)
+		var snow_c := Color(0.56, 0.62, 0.78)
+		var drift := func(x: float, w: float, h: float) -> void:
+			var pts := PackedVector2Array()
+			for k in 13:
+				var u := k / 12.0
+				pts.append(Vector2(x - w + u * w * 2.0, 700.0 - sin(u * PI) * h - sin(u * 9.0) * 6.0))
+			c.draw_colored_polygon(pts, snow_c)
+			c.draw_polyline(pts.slice(1, 12), Color(0.8, 0.85, 0.98, 0.8), 5.0)
+		# A marker on a bamboo pole leaning out of a drift, its pennant snapping.
+		c.draw_line(Vector2(1180, 700), Vector2(1110, 260), Color(0.3, 0.26, 0.18), 12.0)
+		c.draw_colored_polygon(PackedVector2Array([Vector2(1112, 274), Vector2(990, 306), Vector2(1118, 346)]), Color(0.62, 0.26, 0.12))
+		drift.call(1220.0, 300.0, 200.0)
+		# A sled lashed under a tarp, half buried.
+		var sx := 2150.0
+		c.draw_colored_polygon(PackedVector2Array([Vector2(sx - 300, 560), Vector2(sx - 270, 450), Vector2(sx - 80, 424), Vector2(sx + 220, 432), Vector2(sx + 290, 560)]), Color(0.18, 0.27, 0.22))
+		for k in 4:
+			var lx := sx - 220.0 + k * 145.0
+			c.draw_line(Vector2(lx, 438), Vector2(lx + 14, 560), Color(0.46, 0.38, 0.18), 7.0)
+		c.draw_line(Vector2(sx - 330, 566), Vector2(sx + 320, 566), shade, 13.0)
+		c.draw_arc(Vector2(sx + 320, 546), 20.0, -PI * 0.5, PI * 0.5, 8, shade, 13.0)
+		# Two fuel drums with snow on their lids, at the corner of the last shot.
+		for k in 2:
+			var dx := 3200.0 + k * 170.0
+			var dy := 640.0 + k * 30.0
+			c.draw_rect(Rect2(dx - 75, dy - 220, 150, 260), Color(0.4, 0.14, 0.11))
+			c.draw_rect(Rect2(dx - 75, dy - 220, 32, 260), Color(0.28, 0.09, 0.08))
+			c.draw_rect(Rect2(dx + 40, dy - 220, 14, 260), Color(0.5, 0.2, 0.15))
+			for q in 2:
+				c.draw_line(Vector2(dx - 75, dy - 150 + q * 80), Vector2(dx + 75, dy - 150 + q * 80), Color(0.26, 0.09, 0.07), 8.0)
+			# The round lid seen from a little above, snow heaped on it.
+			c.draw_set_transform(Vector2(dx, dy - 220), 0.0, Vector2(1.0, 0.22))
+			c.draw_circle(Vector2.ZERO, 76.0, Color(0.3, 0.1, 0.08))
+			c.draw_set_transform(Vector2(dx - 4, dy - 228), 0.0, Vector2(1.0, 0.3))
+			c.draw_circle(Vector2.ZERO, 68.0, snow_c.lightened(0.25))
+			c.draw_set_transform(Vector2.ZERO)
+	, 8)
+	_near.append({"node": near, "anchor": Vector2(0.0, 110.0), "rate": 0.6})
 	parts["marshal"] = marshal
 	return parts
 
@@ -1185,7 +1228,7 @@ func _build_shaft(stage: Node2D) -> Dictionary:
 			y += r.randf_range(520, 760)
 	, 7)
 	parts["near"] = near
-	_near = near
+	_near.append({"node": near, "anchor": Vector2(150.0, 0.0), "rate": 0.45})
 	# The cable, close, high above the miner: six strands, one off-colour.
 	var strands: Array = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]   # 0 whole, >0 seconds since it broke
 	parts["strands"] = strands
