@@ -4929,6 +4929,112 @@ def build(world, t) -> list:
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
     down_to(f + 0.6)
 
+    t.begin("B07-S16-O04", ["resonance_note", "beam_redirect", "hook_static"], ["high"], difficulty=66, fall_cost=6.0)
+    # Bell Below the Light: turn the prism and its beam lays a dark slab low
+    # in the gallery. Down onto it, and from its end leap for a bell ring:
+    # its note wakes a shelf high past it. Let go onto the shelf while it
+    # sings, and leap from it for the ledge.
+    paved(1.0)
+    dev("B07S16d")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f, roof=10.0)
+    e = t.x
+    D = dark(round(e + 2.0, 2), round(e + 5.0, 2), f - 1.0)
+    rx = round(D[1] + 1.9, 2)
+    N = note(round(rx + 3.0, 2), round(rx + 5.0, 2), D[2] + 4.6)
+    R = W.hook(rx, D[2] + 5.6, 0.4, 1.5, bell=bell_of(N))
+    P = prism_on_floor(e - 0.4, f, [DOWN, aim_dir(e - 0.4, f + 0.35, (D[0] + D[1]) * 0.5, D[2] - 0.25)])
+    W.beam(P[0], f + 6.6, DOWN, 40.0)
+    xw = round(N[1] + 2.4, 2)
+    out = N[2] + 1.0
+    low = D[2] - 3.0
+    over(low, D[2], N[2], out)
+    floor(xw, low, roof=11.0)
+    paved(6.0, out)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    with t.must_fail("straight for the bell ring from the edge: too far out", limit=900):
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(R))
+    with t.must_fail("down onto the slab with the prism unturned: dark", limit=600):
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJ", "land", [D[2], D[0] - 0.25, D[1] + 0.25])
+    t.go("R", "x>=", P[0] - 1.25)
+    t.go("", "vx<=", 0.0)
+    turn(P)
+    t.go("R", "x>=", e - 0.3)
+    t.go("RJ", "land", [D[2], D[0] - 0.25, D[1] + 0.25])
+    t.go("L", "vx<=", 0.0)
+    t.go("L", "x<=", D[0] + 0.8)
+    t.go("", "vx>=", 0.0)
+    t.go("R", "x>=", D[1] - 0.3)
+    t.go("RJS", "mode", "HOOK", ring_aim(R))
+    with t.must_fail("a long hang on the bell: the shelf is silent when you let go", limit=1200):
+        t.go("S", "steps", 300, ring_aim(R))
+        t.go("S", "dir", 1, ring_aim(R))
+        t.go("S", "x>=", rx + 0.9, ring_aim(R))
+        t.go("R", "land", [N[2], N[0] - 0.25, N[1] + 0.25])
+    for late in (1.4, 1.8, 2.2):
+        with t.must_fail(f"a late release, {late:.1f} m past the bell, for the ledge: out of reach", limit=900):
+            t.go("S", "x>=", rx + late, ring_aim(R))
+            t.go("R", "land", [out, xw - 0.3, xw + 5.0])
+    with t.choose("r", spread(rx - 0.4, rx + 2.0, 49), need=3, what="when to let go onto the singing shelf", unit="m", limit=900) as r:
+        t.go("S", "x>=", r, ring_aim(R))
+        t.go("R", "land", [N[2], N[0] - 0.25, N[1] + 0.25])
+        t.go("R", "x>=", N[1] - 0.25)
+        t.go("RJ", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+    down_to(f + 0.4)
+
+    t.begin("B07-S16-O05", ["hook_shatter", "resonance_note", "swing_timing"], ["fast"], difficulty=67, fall_cost=6.0)
+    # The Note Runs Out: strike the long low bar at the edge and run it; at
+    # its end, a crystal ring. One swing to the ledge, and the bar is silent
+    # behind you before you land. Dawdle anywhere and it is silent under you.
+    paved(1.0)
+    dev("B07S16e")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f, roof=10.0)
+    e = t.x
+    N = note(round(e + 0.4, 2), round(e + 14.9, 2), f + 0.9)
+    ax = round(N[1] + 1.9, 2)
+    A = W.hook(ax, N[2] + 5.6, 0.4, 1.5, kind="shatter")
+    xw = round(ax + 3.0, 2)
+    out = A["at"][1] - 1.0
+    low = f - 3.3
+    over(low, N[2], out)
+    floor(xw, low, roof=11.0)
+    paved(6.0, out)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("R", "x>=", e - 0.9)
+    t.go("", "vx<=", 0.0)
+    with t.must_fail("onto the bar without a strike: silent, it lets you through", limit=600):
+        t.go("RJ", "steps", 10)
+        t.go("R", "land", [N[2], N[0] - 0.25, N[1] + 0.25])
+    strike(N[0] + 0.3, N[2] - 0.2, 0)
+    with t.choose("n", list(range(0, 80)), need=3, what="how long to wait after the strike before running the bar", limit=900) as n:
+        t.go("", "steps", n)
+        t.go("RJ", "steps", 10)
+        t.go("R", "land", [N[2], N[0] - 0.25, N[1] + 0.25])
+        t.go("R", "x>=", N[1] - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(A))
+    with t.must_fail("riding the back swing: the crystal ring breaks", limit=900):
+        t.go("S", "dir", -1, ring_aim(A))
+        t.go("S", "dir", 1, ring_aim(A))
+        t.go("S", "x>=", ax + 1.0, ring_aim(A))
+        t.go("R", "land", [out, xw - 0.3, xw + 5.0])
+    with t.choose("r", spread(ax - 0.2, ax + 1.8, 41), need=3, what="when to let go toward the ledge", unit="m", limit=700) as r:
+        t.go("S", "x>=", r, ring_aim(A))
+        t.go("R", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+    down_to(f + 0.4)
+
     # ================================================================ the end of what is built
     if os.environ.get("CRYSTAL_HEIGHTS"):
         print(f"end plan +350.0, built {t.f - START:+.1f}", file=sys.stderr)
