@@ -4,7 +4,7 @@ What exists, newest first. Written for a reader who was not here.
 
 ## 0.7.2 (17 Dec 2026): Green Hollow at full length, and the plan in 15 levels
 
-- **Green Hollow climbs now.** It used to end lower than it began (595 m to 593 m). It now climbs from 595 m to 812 m through fifteen rooms and 67 obstacles, every one proven by the recorded route:
+- **Green Hollow climbs now.** It used to end lower than it began (595 m to 593 m). It now climbs from 595 m to 812 m through fifteen rooms and 60 obstacles, every one proven by the recorded route:
   - **Towers of moss and wet rock:** chimneys you climb by kicking from wall to wall, with wet bands where a kick slips and ash bands that fall away; the Patchwork tower; the Hollow's Throat with sixteen metres of air under its worst kick.
   - **Steam:** the Steam Lift (step in as the breath starts), the Draught (holes in both walls), ropes that drop you into rising air.
   - **Ropes and chains:** the 1913 rope camp, then swings that teach where the pick bites and when to let go (front for high, back for low), rope pairs (let go of one, bite the next in the air), swings onto wet rock and onto column tops.
@@ -16,6 +16,9 @@ What exists, newest first. Written for a reader who was not here.
 - **Fifteen levels instead of eighteen** (Ruben, D-063). Same 5,000 m. Levels 6 to 15 are longer and packed: Deep Water (rain caverns, then the drowned sea), Singing Crystals, Ghost Mine (the old workings, then the iron engines), Pitch Black, Wild Wind, Strange Pull, Salt and Bone, Blue Ice (first frost, then the glacier), Breaking Point, White Storm.
 - **A colour for every level**, blending up to the blizzard: ocean blue, violet, magenta, almost black, rose, lavender, pearl grey, ice blue, silver, white.
 - **Timing gets tighter every level:** each level has a tightest window it may demand, from half a second at Rock Bottom to three frames at the Rim, with pauses between the timed parts.
+- **Glow Forest is complete** (812 m to 1,042 m, 68 rooms, every one proven by the recorded route): bounce caps you never stand on (they throw you a fixed height, higher with Space held), spore clouds that drift you sideways in the air, speed stacked from bounce to bounce while you push, rings that sway on their own, the light-jelly that drifts and carries you, the Glow Maze, and the Canopy at the top.
+- **Deep Water begins:** the first 46 rooms of the rain caverns, up to about 1,230 m. Wet limestone that runs fast and will not let you stop, heavy drops that fall on a clock you can watch and shove you the way their stalactite leans, banks of clay you bite with the pickaxe to stop a fall, glossy ribs that throw a fast fall back (ricochets you can read), and lines of rings from one ring to the next with nothing under you. The rest of Deep Water (99 obstacles in all) comes next.
+- **The opening can be skipped:** hold Space (or the controller's jump button) for 5 seconds. A small ring fills in the corner while you hold; nothing shows otherwise (Ruben, D-064).
 
 ## 0.7.1 (17 Dec 2026): fixes from Ruben's screenshots
 

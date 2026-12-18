@@ -167,7 +167,7 @@ Before every push: `python3 tools/check_all.py && tools/ci/run_tests.sh`.
   rejects writes, and turning it off restores the exact prior snapshot.
 - **Lore is delivered by the world**: fragments of 60 words or fewer, bilingual,
   skippable, never required. No voice acting by default.
-- **The opening is a cutscene that cannot be skipped (Ruben, D-040).** It plays by itself.
+- **The opening is a cutscene (Ruben, D-040).** It plays by itself; it can be skipped only by holding jump for 5 seconds (D-064).
 - **Online and accounts come at the very end (Ruben, D-040).** Until then: a local save, and Right Shift flight for everyone.
 - **Controller as well as keys and mouse (Ruben, D-047).** Every action has a controller binding (tested).
 - **Texts are short and plain (Ruben, D-040):** a key cap and a word or two per hint.

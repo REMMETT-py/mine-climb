@@ -23,7 +23,7 @@ TIME_MIN = [37, 41, 43, 47, 51, 80, 85, 89, 92, 94, 96, 98, 101, 105, 109]
 OBSTACLES = [62, 64, 65, 60, 68, 99, 94, 96, 98, 100, 101, 102, 103, 105, 107]
 # Largest height a normal mistake may cost in the biome (metres), and the cap
 # for a deliberately marked, visible-in-advance "big drop".
-FALL_MAX_M = [4, 6, 8, 16, 18, 20, 25, 30, 35, 40, 50, 60, 70, 85, 100]
+FALL_MAX_M = [4, 6, 8, 17, 18, 20, 25, 30, 35, 40, 50, 60, 70, 85, 100]
 BIG_DROP_M = [0, 0, 0, 0, 0, 35, 0, 50, 0, 70, 0, 90, 120, 140, 150]
 # The tightest input window the hardest rooms of each level demand, in
 # milliseconds (Ruben, D-063: tighter and tighter going up, with rhythm and

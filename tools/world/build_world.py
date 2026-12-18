@@ -886,10 +886,17 @@ def render(world: World, top: float) -> dict:
             "labels": world.labels, "marks": world.marks, "commands": world.commands}
     files["commands"] = spec
     registry = json.loads(REGISTRY.read_text(encoding="utf-8")) if REGISTRY.exists() else {"version": 1, "obstacles": []}
-    built = sorted({o["biome"] for o in world.obstacles})
-    keep = [o for o in registry.get("obstacles", []) if o["biome"] not in built]
+    present = sorted({o["biome"] for o in world.obstacles})
+    keep = [o for o in registry.get("obstacles", []) if o["biome"] not in present]
     registry["obstacles"] = keep + world.obstacles
-    registry["built_biomes"] = sorted(set(registry.get("built_biomes", [])) | set(built))
+    # A level is declared built once it holds the obstacles its plan asks for.
+    # A level still being written is registered but not declared; once
+    # declared it stays declared, so a level that loses rooms fails
+    # tools/check_obstacles.py.
+    target = {b["id"]: b["obstacles_target"] for b in biomes}
+    count = {b: sum(1 for o in world.obstacles if o["biome"] == b) for b in present}
+    complete = {b for b in present if count[b] >= target.get(b, 10**9)}
+    registry["built_biomes"] = sorted(set(registry.get("built_biomes", [])) | complete)
     files["registry"] = registry
     return files
 

@@ -1,6 +1,6 @@
 extends Node2D
 ## The opening: a true cutscene. It plays by itself from the first frame to the
-## impact, cannot be skipped, and asks nothing of the player. Six scenes, all
+## impact and asks nothing of the player. Six scenes, all
 ## built before the first frame is shown so no cut ever stalls:
 ## the hut, the cab of the snow truck, the ice, the rim of the Sigh, the descent
 ## to the ore, the fall.

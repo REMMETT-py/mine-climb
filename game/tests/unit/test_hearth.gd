@@ -6,7 +6,8 @@ extends GutTest
 
 const WORLD := "res://data/world/index.json"
 const ROUTE := "res://data/replays/world_route"
-const BUILT := 4    # biomes built so far, bottom up
+const BUILT := 6       # biomes with rooms so far, bottom up
+const COMPLETE := 5    # of which complete: level 6 (Deep Water) is still being built
 
 var map: WorldMap
 
@@ -45,17 +46,24 @@ func test_the_built_biomes_match_the_plan() -> void:
 	# The plan sets each built biome's height and its least number of obstacles (5 km, D-057).
 	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/biomes.json"))
 	var biomes: Array = plan["biomes"]
-	for i in BUILT:
+	for i in COMPLETE:
 		var bid := "B%02d" % (i + 1)
 		assert_gte(int(per.get(bid, 0)), int(biomes[i]["obstacles_target"]), "%s has at least the obstacles the plan asks for" % bid)
-	var top := float(biomes[BUILT - 1]["y1_m"])
-	assert_between(float(map.finish[1]), top - 2.0, top + 2.0, "the climb ends where the next biome begins")
+	var last: Dictionary = biomes[BUILT - 1]
+	if COMPLETE == BUILT:
+		var top := float(last["y1_m"])
+		assert_between(float(map.finish[1]), top - 2.0, top + 2.0, "the climb ends where the next biome begins")
+	else:
+		# The level being built: it has rooms, and the climb ends inside it.
+		assert_gt(int(per.get("B%02d" % BUILT, 0)), 0, "the level being built has rooms")
+		assert_between(float(map.finish[1]), float(last["y0_m"]) + 2.0, float(last["y1_m"]), "the climb ends inside the level being built")
 	assert_eq(map.beacons.size(), BUILT, "one checkpoint pylon per biome")
 	assert_eq(str(map.beacons[0]["biome"]), "hearth", "the first pylon stands in The Hearth")
 	assert_eq(str(map.beacons[1]["biome"]), "cinder", "the second in the Cinder Terraces")
-	# Each pylon stands at the entrance of its biome (Ruben, D-055).
+	# Each pylon stands at the entrance of its biome (Ruben, D-055), so every
+	# level below it climbed its full height.
 	assert_between((map.beacons[0]["at"] as Vector2).y, -0.5, 2.0, "the Hearth pylon stands where you wake")
-	for i in [1, 2]:
+	for i in range(1, BUILT):
 		var y0 := float(biomes[i]["y0_m"])
 		assert_between((map.beacons[i]["at"] as Vector2).y, y0 - 1.0, y0 + 6.0, "pylon %d at the entrance of its biome" % (i + 1))
 
