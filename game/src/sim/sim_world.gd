@@ -43,6 +43,19 @@ extends RefCounted
 ##   prisms: crystals in a beam's path that turn it (D-065), 6 numbers each:
 ##          x, y, radius, the first of its directions in prism_dirs, how many
 ##          it has, and the one it starts on. A strike turns it to the next.
+##   machines: what the old mine and its ore plant move (Ghost Mine, D-071),
+##          MACH_STRIDE numbers each (the MF_ offsets below). A machine moves
+##          one box (a winch platform, a cart, a stamper's head, a piston's
+##          plate, a tooth of a wheel) or one ring. Where it is at a step comes
+##          from the step count and the simulation's own state for it (a lever
+##          struck, a cart ridden): PlayerSim places them (_step_machines).
+##          Four kinds: a LEVER machine rests until the pick strikes its lever,
+##          then runs once (go, hold, come back); a CLOCK machine runs the same
+##          way on the step count, every period (stampers, pistons); an ORBIT
+##          machine goes round a circle at a steady speed, staying level (the
+##          teeth of a wheel, a ring on a gear); a CART rolls along its rail at a
+##          steady speed once stood on, holds at the end, and rolls back.
+##   levers: x, y of each lever the pick can strike (deduplicated by place).
 ##   box_mat: each box's material, an index into the material table (D-034).
 ##   off: per box, 1 while it has crumbled away. The simulation that owns the
 ##        crumble timers writes this before every step; every query skips it.
@@ -58,7 +71,7 @@ const SWAY_STRIDE: int = 7
 const DRIP_STRIDE: int = 8
 const DRIP_GRAVITY: float = 30.0       # m/s^2: how a drop falls (it bursts on whatever it meets)
 const DRIP_RADIUS: float = 0.2         # the drop's size, for hitting the miner
-const MAT_STRIDE: int = 15
+const MAT_STRIDE: int = 16
 # Offsets into a material record.
 const M_GRIP: int = 0
 const M_SLIP: int = 1
@@ -75,11 +88,49 @@ const M_BITE: int = 11
 const M_THROW: int = 12   # seconds of no steering after a ricochet off it (Endless Rain flowstone ribs)
 const M_LAMP: int = 13    # clouded crystal: solid only while light falls on it (Singing Crystals, D-065)
 const M_NOTE: int = 14    # humming crystal: seconds it holds after the pick strikes it (Singing Crystals, D-065)
+const M_BELT: int = 15    # a conveyor belt: m/s its top runs at, + toward +x (Ghost Mine, D-071)
 const BEAM_STRIDE: int = 4
 const PRISM_STRIDE: int = 6
 const BEAM_MAX: float = 40.0          # m: no beam reaches further than this, whatever it says
 const BEAM_PIECES: int = 8            # a beam turns at most this many times
 const MATERIALS_PATH := "res://data/materials.json"
+# Machines (Ghost Mine, D-071): offsets into a machine record.
+const MACH_STRIDE: int = 30
+const MK_LEVER: int = 0
+const MK_CLOCK: int = 1
+const MK_ORBIT: int = 2
+const MK_CART: int = 3
+const MF_KIND: int = 0
+const MF_BOX: int = 1      # the box it moves, or -1
+const MF_HOOK: int = 2     # the ring it moves, or -1
+const MF_X: int = 3        # where it was built: the box's x0, or the ring's x
+const MF_Y: int = 4        # ... the box's y0, or the ring's y
+const MF_W: int = 5        # the box's width and height (0 for a ring)
+const MF_H: int = 6
+const MF_DX: int = 7       # lever, clock: how far it travels sideways; cart: the first leg (x)
+const MF_DY: int = 8       # lever, clock: how far it rises; cart: the first leg (y)
+const MF_GO: int = 9       # lever, clock: steps going; cart: speed (m/s)
+const MF_HOLD: int = 10    # steps it holds at the far end (cart: at the end of its rail)
+const MF_BACK: int = 11    # lever, clock: steps coming back; cart: speed back (m/s)
+const MF_PERIOD: int = 12  # clock, orbit: steps per period (per turn)
+const MF_PHASE: int = 13   # clock, orbit: phase (steps)
+const MF_LEVER: int = 14   # lever machines: their lever; carts: the switch lever; -1 none
+const MF_INVERT: int = 15  # lever, clock: 1 goes the other way (a counterweight); orbit: +1 / -1 the way it turns
+const MF_THROW: int = 16   # clock: metres a piston throws its rider at the top of its stroke (0: none)
+const MF_SHOVE: int = 17   # clock: a stamper shoves a body it comes down on this way (-1, 1; 0: none)
+const MF_AX: int = 18      # cart: the second leg (x, y), switch not thrown
+const MF_AY: int = 19
+const MF_BX: int = 20      # cart: the second leg (x, y), switch thrown (= the first when there is no switch)
+const MF_BY: int = 21
+const MF_LAUNCH_A: int = 22  # cart: m/s up a rider is thrown with when the cart stops at the end of leg A (0: none)
+const MF_LAUNCH_B: int = 23
+const MF_CX: int = 24      # orbit: the centre of its circle (x, y), its radius, the turn it starts at (0..1)
+const MF_CY: int = 25
+const MF_R: int = 26
+const MF_TURN: int = 27
+const MF_LO: int = 28      # the lowest and highest it ever reaches (its box's bottom and top), for the index
+const MF_HI: int = 29
+const LEVER_MARGIN: float = 0.3     # forgiveness around a lever for the pick (m)
 
 static var _table := PackedFloat64Array()
 static var _names: PackedStringArray = []
@@ -107,6 +158,12 @@ var crystal_boxes := PackedInt32Array()   # the boxes of crystal, ascending
 var hook_shatter := PackedByteArray() # per hook: 1 for a crystal ring that breaks after one swing (D-065)
 var hook_bell := {}                   # hook -> [x0, y0, x1, y1]: a bell ring (D-065); catching it sounds the humming crystal there
 var movers_step: int = 0              # the step the movers were last placed for
+var machines := PackedFloat64Array()  # Ghost Mine machines (see the header)
+var machine_of := PackedInt32Array()  # per box: its machine, or -1
+var hook_machine := PackedInt32Array() # per hook: the machine that moves it, or -1
+var hook_lever := PackedInt32Array()  # per hook: the lever catching it throws (a breaker handle), or -1
+var hook_hold := PackedInt32Array()   # per rotten ring: steps it holds once it takes your weight
+var levers := PackedFloat64Array()    # x, y per lever
 var box_mat := PackedInt32Array()
 var off := PackedByteArray()
 var last_box: int = -1               # the box segment_hits_box struck first, or -1
@@ -141,6 +198,7 @@ static func materials() -> PackedFloat64Array:
 				float(m.get("throw", 0.0)),
 				_lamp_kind(m.get("lamp", false)),
 				float(m.get("note", 0.0)),
+				float(m.get("belt", 0.0)),
 			]))
 	return _table
 
@@ -174,6 +232,7 @@ func add_box(x0: float, y0: float, x1: float, y1: float, material: int = 0) -> v
 	box_mat.append(material)
 	off.append(0)
 	mover_of.append(-1)
+	machine_of.append(-1)
 	var lamp := mat(box_count() - 1, M_LAMP)
 	var kind := 1 if lamp == 1.0 else (3 if lamp == 2.0 else (2 if mat(box_count() - 1, M_NOTE) > 0.0 else 0))
 	crystal_of.append(kind)
@@ -206,6 +265,9 @@ func add_hook(x: float, y: float, radius: float, chain: float) -> void:
 	hooks.append_array(PackedFloat64Array([x, y, radius, chain]))
 	hook_sway.append(-1)
 	hook_shatter.append(0)
+	hook_machine.append(-1)
+	hook_lever.append(-1)
+	hook_hold.append(0)
 
 
 ## The hook format of world chunks: {"at", "r", "chain", "kind", "sway", "bell"}.
@@ -220,6 +282,13 @@ func add_hook_entry(h: Dictionary) -> void:
 	if h.has("bell"):
 		var bell: Array = h["bell"]
 		hook_bell[hook_count() - 1] = PackedFloat64Array([float(bell[0]), float(bell[1]), float(bell[2]), float(bell[3])])
+	if str(h.get("kind", "ring")) == "rotten":
+		hook_shatter[hook_count() - 1] = 2   # a bolt in rotten rock (Ghost Mine): it pulls out
+		hook_hold[hook_count() - 1] = int(h.get("hold", 360))
+	if h.has("lever"):
+		hook_lever[hook_count() - 1] = lever_at(float(h["lever"][0]), float(h["lever"][1]))
+	if h.has("lift") or h.has("gear"):
+		add_machine_entry(h["lift"] if h.has("lift") else h["gear"], -1, hook_count() - 1)
 	if h.has("sway"):
 		var sw: Dictionary = h["sway"]
 		var pivot: Array = sw["pivot"]
@@ -447,7 +516,7 @@ func _rock_along(ax: float, ay: float, dx: float, dy: float, length: float) -> f
 	var lo := minf(ay, ay + dy * length) - 0.5
 	var hi := maxf(ay, ay + dy * length) + 0.5
 	for b in near(lo, hi):
-		if off[b] != 0 or crystal_of[b] != 0 or mover_of[b] >= 0:
+		if off[b] != 0 or crystal_of[b] != 0 or mover_of[b] >= 0 or machine_of[b] >= 0:
 			continue
 		var i := b << 2
 		var t := ray_box(ax, ay, dx * best, dy * best, boxes[i], boxes[i + 1], boxes[i + 2], boxes[i + 3])
@@ -604,6 +673,11 @@ func vent_on(i: int, step: int) -> bool:
 ## {"box": [x0, y0, x1, y1, material], "rise", "period", "phase", "hold"}.
 func add_mover_entry(m: Dictionary) -> void:
 	var b: Array = m["box"]
+	if m.has("kind"):
+		# A Ghost Mine machine (D-071): its box moves by its own rule.
+		add_box(float(b[0]), float(b[1]), float(b[2]), float(b[3]), material_index(str(b[4])) if b.size() > 4 else 0)
+		add_machine_entry(m, box_count() - 1, -1)
+		return
 	add_box(float(b[0]), float(b[1]), float(b[2]), float(b[3]), material_index(str(b[4])) if b.size() > 4 else 0)
 	add_mover(box_count() - 1, float(m["rise"]), int(m["period"]), int(m.get("phase", 0)), int(m.get("hold", 0)), float(m.get("dx", 0.0)))
 
@@ -656,6 +730,231 @@ func water_at(px: float, py: float, h: float) -> int:
 	return -1
 
 
+# ---------------------------------------------------------------- machines (Ghost Mine, D-071)
+
+## The lever at (x, y), added if there is none there yet: machines and rings
+## that name the same place share one lever.
+func lever_at(x: float, y: float) -> int:
+	var k := 0
+	while k < levers.size():
+		if absf(levers[k] - x) < 0.001 and absf(levers[k + 1] - y) < 0.001:
+			return k / 2
+		k += 2
+	levers.append_array(PackedFloat64Array([x, y]))
+	return levers.size() / 2 - 1
+
+
+func lever_count() -> int:
+	return levers.size() / 2
+
+
+func machine_count() -> int:
+	return machines.size() / MACH_STRIDE
+
+
+## A machine from its world entry (docs/DATA-FORMATS.md), moving box `b` or ring `h`.
+##   lever: {"lever": [x, y], "rise", "dx", "go", "hold", "back", "invert"}
+##   clock: {"period", "phase", "rise", "dx", "go", "hold", "back", "throw", "shove", "invert"}
+##   orbit: {"center": [x, y], "r", "turn", "period", "phase", "dir"}: the box's top middle, or the ring, on the circle
+##   cart:  {"legs": [[dx, dy], [dx, dy]], "alt": [dx, dy], "switch": [x, y], "speed", "back", "hold", "launch": [a, b]}
+## A ring's entry names its kind by what it has: "lever" (lever), "period" (clock) or "center" (orbit).
+func add_machine_entry(v: Dictionary, b: int, h: int) -> void:
+	var kind := str(v.get("kind", ""))
+	if kind == "":
+		kind = "orbit" if v.has("center") else ("lever" if v.has("lever") else "clock")
+	var rec := PackedFloat64Array()
+	rec.resize(MACH_STRIDE)
+	rec.fill(0.0)
+	rec[MF_BOX] = b
+	rec[MF_HOOK] = h
+	rec[MF_LEVER] = -1
+	if b >= 0:
+		rec[MF_X] = boxes[b * 4]
+		rec[MF_Y] = boxes[b * 4 + 1]
+		rec[MF_W] = boxes[b * 4 + 2] - boxes[b * 4]
+		rec[MF_H] = boxes[b * 4 + 3] - boxes[b * 4 + 1]
+	else:
+		rec[MF_X] = hooks[h * HOOK_STRIDE]
+		rec[MF_Y] = hooks[h * HOOK_STRIDE + 1]
+	match kind:
+		"lever", "clock":
+			rec[MF_KIND] = MK_LEVER if kind == "lever" else MK_CLOCK
+			rec[MF_DX] = float(v.get("dx", 0.0))
+			rec[MF_DY] = float(v.get("rise", 0.0))
+			rec[MF_GO] = maxi(int(v.get("go", 120)), 1)
+			rec[MF_HOLD] = maxi(int(v.get("hold", 0)), 0)
+			rec[MF_BACK] = maxi(int(v.get("back", int(rec[MF_GO]))), 1)
+			rec[MF_INVERT] = 1.0 if v.get("invert", false) else 0.0
+			if kind == "lever":
+				rec[MF_LEVER] = lever_at(float(v["lever"][0]), float(v["lever"][1]))
+			else:
+				rec[MF_PERIOD] = int(v["period"])
+				rec[MF_PHASE] = posmod(int(v.get("phase", 0)), int(v["period"]))
+				rec[MF_THROW] = float(v.get("throw", 0.0))
+				rec[MF_SHOVE] = signf(float(v.get("shove", 0.0)))
+				assert(rec[MF_PERIOD] >= rec[MF_GO] + rec[MF_HOLD] + rec[MF_BACK], "a clock machine needs a period that holds its run")
+			var lo := minf(0.0, rec[MF_DY])
+			var hi := maxf(0.0, rec[MF_DY])
+			rec[MF_LO] = rec[MF_Y] + lo
+			rec[MF_HI] = rec[MF_Y] + rec[MF_H] + hi
+		"orbit":
+			rec[MF_KIND] = MK_ORBIT
+			rec[MF_CX] = float(v["center"][0])
+			rec[MF_CY] = float(v["center"][1])
+			rec[MF_R] = float(v["r"])
+			rec[MF_TURN] = float(v.get("turn", 0.0))
+			rec[MF_PERIOD] = int(v["period"])
+			rec[MF_PHASE] = posmod(int(v.get("phase", 0)), int(v["period"]))
+			rec[MF_INVERT] = -1.0 if int(v.get("dir", 1)) < 0 else 1.0
+			rec[MF_LO] = rec[MF_CY] - rec[MF_R] - rec[MF_H]
+			rec[MF_HI] = rec[MF_CY] + rec[MF_R]
+		"cart":
+			rec[MF_KIND] = MK_CART
+			var legs: Array = v["legs"]
+			rec[MF_DX] = float(legs[0][0])
+			rec[MF_DY] = float(legs[0][1])
+			rec[MF_AX] = float(legs[1][0]) if legs.size() > 1 else 0.0
+			rec[MF_AY] = float(legs[1][1]) if legs.size() > 1 else 0.0
+			var alt: Array = v.get("alt", [rec[MF_AX], rec[MF_AY]])
+			rec[MF_BX] = float(alt[0])
+			rec[MF_BY] = float(alt[1])
+			rec[MF_GO] = float(v.get("speed", 4.0))
+			rec[MF_BACK] = float(v.get("back", 2.0))
+			rec[MF_HOLD] = maxi(int(v.get("hold", 120)), 1)
+			var launch: Array = v.get("launch", [0.0, 0.0])
+			rec[MF_LAUNCH_A] = float(launch[0])
+			rec[MF_LAUNCH_B] = float(launch[1]) if launch.size() > 1 else float(launch[0])
+			if v.has("switch"):
+				rec[MF_LEVER] = lever_at(float(v["switch"][0]), float(v["switch"][1]))
+			var ys := [0.0, rec[MF_DY], rec[MF_DY] + rec[MF_AY], rec[MF_DY] + rec[MF_BY]]
+			rec[MF_LO] = rec[MF_Y] + ys.min()
+			rec[MF_HI] = rec[MF_Y] + rec[MF_H] + ys.max()
+	var m := machine_count()
+	machines.append_array(rec)
+	if b >= 0:
+		_indexed = false
+		machine_of[b] = m
+	else:
+		hook_machine[h] = m
+
+
+## How far along its run a lever or clock machine is, `at` steps after the
+## run began: 0 at rest, 1 at the far end. Eased in and out (a smoothstep),
+## plain arithmetic.
+func machine_travel(m: int, at: int) -> float:
+	var o := m * MACH_STRIDE
+	var go := int(machines[o + MF_GO])
+	var hold := int(machines[o + MF_HOLD])
+	var back := int(machines[o + MF_BACK])
+	var t := 0.0
+	if at < 0:
+		t = 0.0
+	elif at < go:
+		t = float(at) / float(go)
+	elif at < go + hold:
+		t = 1.0
+	elif at < go + hold + back:
+		t = 1.0 - float(at - go - hold) / float(back)
+	else:
+		t = 0.0
+	t = t * t * (3.0 - 2.0 * t)
+	return 1.0 - t if machines[o + MF_INVERT] != 0.0 else t
+
+
+## Steps into its run a lever or clock machine is at this step (-1: at rest).
+## `start`: the step a lever machine's run began (-1: never struck).
+func machine_at(m: int, step: int, start: int) -> int:
+	var o := m * MACH_STRIDE
+	if int(machines[o + MF_KIND]) == MK_CLOCK:
+		return posmod(step + int(machines[o + MF_PHASE]), int(machines[o + MF_PERIOD]))
+	if start < 0 or step < start:
+		return -1
+	return step - start
+
+
+## The length of a lever or clock machine's whole run (go, hold, back), in steps.
+func machine_run(m: int) -> int:
+	var o := m * MACH_STRIDE
+	return int(machines[o + MF_GO]) + int(machines[o + MF_HOLD]) + int(machines[o + MF_BACK])
+
+
+## Where machine m is at this step, as an offset from where it was built,
+## written to out[0], out[1]. `start`: a lever machine's run (see machine_at);
+## `s`, `leg`: a cart's metres along its rail and its second leg (0 or 1).
+func machine_offset(m: int, step: int, start: int, s: float, leg: int, out: PackedFloat64Array) -> void:
+	var o := m * MACH_STRIDE
+	var kind := int(machines[o + MF_KIND])
+	if kind == MK_ORBIT:
+		var period := int(machines[o + MF_PERIOD])
+		var at := posmod(step + int(machines[o + MF_PHASE]), period)
+		var u := machines[o + MF_TURN] + machines[o + MF_INVERT] * float(at) / float(period)
+		u -= floor(u)
+		var px := machines[o + MF_CX] + machines[o + MF_R] * turn_cos(u)
+		var py := machines[o + MF_CY] + machines[o + MF_R] * turn_sin(u)
+		if int(machines[o + MF_BOX]) >= 0:
+			out[0] = px - machines[o + MF_W] * 0.5 - machines[o + MF_X]
+			out[1] = py - machines[o + MF_H] - machines[o + MF_Y]
+		else:
+			out[0] = px - machines[o + MF_X]
+			out[1] = py - machines[o + MF_Y]
+		return
+	if kind == MK_CART:
+		var l1 := cart_leg(m, -1)
+		if s <= l1:
+			var k := s / l1 if l1 > 0.0 else 0.0
+			out[0] = machines[o + MF_DX] * k
+			out[1] = machines[o + MF_DY] * k
+			return
+		var l2 := cart_leg(m, leg)
+		var k2 := minf((s - l1) / l2, 1.0) if l2 > 0.0 else 1.0
+		out[0] = machines[o + MF_DX] + machines[o + (MF_BX if leg == 1 else MF_AX)] * k2
+		out[1] = machines[o + MF_DY] + machines[o + (MF_BY if leg == 1 else MF_AY)] * k2
+		return
+	var t := machine_travel(m, machine_at(m, step, start))
+	out[0] = machines[o + MF_DX] * t
+	out[1] = machines[o + MF_DY] * t
+
+
+## A cart's legs, in metres: -1 the first, 0 the second (switch not thrown), 1 the second (thrown).
+func cart_leg(m: int, leg: int) -> float:
+	var o := m * MACH_STRIDE
+	var lx := machines[o + MF_DX] if leg < 0 else machines[o + (MF_BX if leg == 1 else MF_AX)]
+	var ly := machines[o + MF_DY] if leg < 0 else machines[o + (MF_BY if leg == 1 else MF_AY)]
+	return sqrt(lx * lx + ly * ly)
+
+
+## Puts machine m's box (or ring) at the offset (dx, dy) from where it was built.
+func place_machine(m: int, dx: float, dy: float) -> void:
+	var o := m * MACH_STRIDE
+	var b := int(machines[o + MF_BOX])
+	if b >= 0:
+		var i := b << 2
+		boxes[i] = machines[o + MF_X] + dx
+		boxes[i + 1] = machines[o + MF_Y] + dy
+		boxes[i + 2] = machines[o + MF_X] + machines[o + MF_W] + dx
+		boxes[i + 3] = machines[o + MF_Y] + machines[o + MF_H] + dy
+	else:
+		var h := int(machines[o + MF_HOOK]) * HOOK_STRIDE
+		hooks[h] = machines[o + MF_X] + dx
+		hooks[h + 1] = machines[o + MF_Y] + dy
+
+
+## cos and sin of a whole number of turns u (0 <= u < 1), by quadrant and
+## the same polynomials as AimTable: identical on every machine.
+static func turn_cos(u: float) -> float:
+	return turn_sin(u + 0.25 - (1.0 if u >= 0.75 else 0.0))
+
+
+static func turn_sin(u: float) -> float:
+	var q := int(floor(u * 4.0))
+	var a := (u * 4.0 - float(q)) * (AimTable.PI_EXACT * 0.5)
+	match q & 3:
+		0: return AimTable.sin_small(a)
+		1: return AimTable.cos_small(a)
+		2: return -AimTable.sin_small(a)
+	return -AimTable.cos_small(a)
+
+
 func hook_count() -> int:
 	return hooks.size() / HOOK_STRIDE
 
@@ -694,10 +993,14 @@ func _build_index() -> void:
 
 ## The lowest and highest a box ever reaches (a moving column: its whole travel).
 func _span_lo(b: int) -> float:
+	if machine_of[b] >= 0:
+		return machines[machine_of[b] * MACH_STRIDE + MF_LO]
 	return boxes[b * 4 + 1] if mover_of[b] < 0 else movers[mover_of[b] * MOVER_STRIDE + 5]
 
 
 func _span_hi(b: int) -> float:
+	if machine_of[b] >= 0:
+		return machines[machine_of[b] * MACH_STRIDE + MF_HI]
 	return boxes[b * 4 + 3] if mover_of[b] < 0 else movers[mover_of[b] * MOVER_STRIDE + 6] + movers[mover_of[b] * MOVER_STRIDE + 1]
 
 

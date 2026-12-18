@@ -20,6 +20,7 @@ const STRIKE_RUBBLE: int = 4
 const STRIKE_NOTE: int = 5       # a humming crystal: it sounds, and holds (Singing Crystals)
 const STRIKE_PRISM: int = 6      # a prism: it turns the beam
 const STRIKE_CLAY: int = 7       # clay, in a fall: the pick bites and holds (Endless Rain)
+const STRIKE_LEVER: int = 8      # a lever (Ghost Mine): a winch runs, a cart's switch is thrown
 # Singing Crystals (D-065). The lamp's light is a triangle from the shoulder
 # along the aim: LAMP_RANGE long, LAMP_SPREAD wide on each side per metre.
 const LAMP_RANGE: float = 6.0
@@ -34,6 +35,8 @@ const PRISM_FADE: int = 120              # steps the turned beam then fades (1 s
 const CRYSTAL_NEAR: float = 18.0         # crystal this far above or below the miner is worked out each step
 const SHATTER_TURNS: int = 2             # a crystal ring breaks when the swing turns round the second time
 const SHATTER_REGROW: int = 720          # steps until a broken crystal ring is whole again (6 s)
+# Ghost Mine (D-071).
+const MACHINE_NEAR: float = 40.0         # machines this far above or below the miner are placed each step
 
 var feel: Feel
 var world: SimWorld
@@ -103,6 +106,15 @@ var hang_uy: float = 1.0
 var spin: int = 0                      # steps S has been held on its own under water: the geyser's wind-up (0 = none)
 var slack: bool = false                # hanging with the chain slack (caught at or above the ring): falling until it is taut
 var beam_pieces := PackedFloat64Array()   # where the light goes this step: x0, y0, x1, y1 per piece
+# Ghost Mine (D-071): machines and rotten bolts.
+var mach_start := PackedInt32Array()   # per machine: a lever machine's run began at this step (-1: at rest); a cart's phase (0 rest, 1 rolling, 2 at the end, 3 rolling back)
+var mach_s := PackedFloat64Array()     # per machine: a cart's metres along its rail
+var mach_leg := PackedInt32Array()     # per machine: 1 when a cart's switch is thrown (it takes the other second leg)
+var mach_t := PackedInt32Array()       # per machine: steps a cart still waits at the end of its rail
+var mach_off := PackedFloat64Array()   # per machine: its offset the step before (x, y) and now (x, y)
+var rot_left := PackedInt32Array()     # per ring: steps until a rotten bolt pulls out, 0 = not loaded
+var rotting := PackedInt32Array()      # rotten bolts that are pulling out now
+var carry_vx: float = 0.0              # out of a rolling cart: the air carries you at its speed until you land
 
 # --- things that happened during the last step (for sound, dust, tests) ---
 var ev_jumped: bool = false
@@ -150,6 +162,12 @@ var ev_woke: int = -1                 # a clouded crystal turned solid this step
 var ev_geyser: bool = false           # letting go of S under water shot the miner up (the spin's geyser)
 var ev_downed: bool = false           # a big fall knocked the miner down this step
 var ev_hang_hit: bool = false         # the hanging body met rock: the swing stopped against it
+var ev_lever: int = -1                # lever struck this step (Ghost Mine)
+var ev_thrown: bool = false           # a piston threw the miner this step
+var ev_throw_high: bool = false       # ... with Space pressed just before: the high throw
+var ev_shoved: bool = false           # a stamper shoved the miner this step
+var ev_launched: bool = false         # a cart stopped at the end of its rail and threw the miner on
+var ev_pulled: int = -1               # a rotten bolt that pulled out this step
 
 # --- derived from feel once ---
 var _hw: float
@@ -180,6 +198,15 @@ var _geyser_full_steps: int
 var _rain := false                     # the world has drips or clay: their state joins the snapshot
 var _sea := false                      # the world has water: the dive's depth joins the snapshot
 var _crystal := false                  # the world has crystal, beams or crystal rings: their state joins the snapshot
+var _mine := false                     # the world has machines or rotten bolts (Ghost Mine): their state joins the snapshot
+var _moff := PackedFloat64Array([0.0, 0.0])
+var _ride_m: int = -1                  # the machine the miner stood on at the start of this step, or -1
+var _ride_vx: float = 0.0              # ... and how fast it moved this step
+var _ride_vy: float = 0.0
+var _stroke := false                   # standing on a piston as it rises: Space waits for the throw
+var _cart_end: int = -1                # a ridden cart reached the end of its rail this step
+var _cart_vx: float = 0.0              # how fast the ridden cart rolls this step (along its rail)
+var _cart_vy: float = 0.0
 const SETTLE_M := 0.01                 # settle(): how far a floor may be off
 var _near := PackedInt32Array()        # boxes close enough to matter this step (ascending)
 
@@ -218,6 +245,7 @@ func _init(p_feel: Feel, p_world: SimWorld) -> void:
 	_rain = _rain or _clay
 	_crystal = not world.crystal_boxes.is_empty() or world.beam_count() > 0 or world.hook_shatter.has(1) \
 			or not world.hook_bell.is_empty()
+	_mine = world.machine_count() > 0 or world.hook_shatter.has(2) or world.lever_count() > 0
 	reset_progress()
 	reset_world()
 
@@ -248,6 +276,22 @@ func reset_world() -> void:
 	shatter_left.fill(0)
 	shattered.resize(0)
 	beam_pieces.resize(0)
+	# Machines rest where they were built, rotten bolts are sound.
+	var nm := world.machine_count()
+	mach_start.resize(nm)
+	mach_s.resize(nm)
+	mach_s.fill(0.0)
+	mach_leg.resize(nm)
+	mach_leg.fill(0)
+	mach_t.resize(nm)
+	mach_t.fill(0)
+	mach_off.resize(nm * 4)
+	mach_off.fill(0.0)
+	for m in nm:
+		mach_start[m] = 0 if int(world.machines[m * SimWorld.MACH_STRIDE + SimWorld.MF_KIND]) == SimWorld.MK_CART else -1
+	rot_left.resize(world.hook_count())
+	rot_left.fill(0)
+	rotting.resize(0)
 	# Broken rubble stays broken: a recall puts crumbled ledges back, not rubble.
 	for b in mini(n, rubble_left.size()):
 		if rubble_left[b] == 0 and world.mat(b, SimWorld.M_HITS) > 0.0:
@@ -309,6 +353,7 @@ func place(px: float, py: float) -> void:
 	hang_ux = 0.0
 	hang_uy = 1.0
 	slack = false
+	carry_vx = 0.0
 
 
 ## Places the miner like place(), then sets it exactly on the floor under its
@@ -383,9 +428,17 @@ func step(input: int, aim_units: int = 0) -> void:
 	ev_hang_hit = false
 	ev_downed = false
 	ev_geyser = false
+	ev_lever = -1
+	ev_thrown = false
+	ev_throw_high = false
+	ev_shoved = false
+	ev_launched = false
+	ev_pulled = -1
 	step_count += 1
 	_step_movers()
 	_near = world.near(y - 3.0, y + _h + 3.0)
+	if _mine:
+		_step_machines()
 	_step_crumbles()
 	_update_water()
 	if not world.drips.is_empty() and mode != Mode.HOOK and bite_left == 0:
@@ -499,7 +552,7 @@ func step(input: int, aim_units: int = 0) -> void:
 		if wet > 0.0:
 			var wade := feel.run_speed * (1.0 - feel.wade_slow * minf(wet / feel.float_line, 1.0))
 			vx = clampf(vx, -wade, wade)
-		if buffer > 0 and stagger == 0:
+		if buffer > 0 and stagger == 0 and not _stroke:
 			_jump()
 			vy *= 1.0 - 0.4 * minf(wet / feel.float_line, 1.0)
 	elif swimming:
@@ -565,10 +618,12 @@ func _run_velocity(dir: int) -> void:
 	var grip := 1.0
 	var slip := 1.0
 	var speed := 1.0
+	var belt := 0.0
 	if ground == GROUND_BOX and ground_box >= 0:
 		grip = world.mat(ground_box, SimWorld.M_GRIP)
 		slip = world.mat(ground_box, SimWorld.M_SLIP)
 		speed = world.mat(ground_box, SimWorld.M_SPEED)
+		belt = world.mat(ground_box, SimWorld.M_BELT)
 	elif ground >= 0:
 		grip = world.ramp_value(ground, SimWorld.M_GRIP)
 		slip = world.ramp_value(ground, SimWorld.M_SLIP)
@@ -578,6 +633,17 @@ func _run_velocity(dir: int) -> void:
 	if stagger > 0:
 		grip *= feel.stagger_control
 	var top := feel.run_speed * tx * speed
+	if belt != 0.0:
+		# A conveyor belt (Ghost Mine): you run on its moving top, so your speed
+		# is the belt's plus your own. Jump and you keep the sum.
+		vx -= belt
+		_run_toward(dir, top, grip, slip)
+		vx += belt
+		return
+	_run_toward(dir, top, grip, slip)
+
+
+func _run_toward(dir: int, top: float, grip: float, slip: float) -> void:
 	if dir == 0:
 		vx = Sim.approach(vx, 0.0, _decel * slip * Sim.DT)
 		return
@@ -593,6 +659,9 @@ func _run_velocity(dir: int) -> void:
 func _air_velocity(dir: int, drift: int = -1) -> void:
 	if drift >= 0:
 		_drift_velocity(dir, drift)
+		return
+	if carry_vx != 0.0:
+		_carry_velocity(dir)
 		return
 	var top := feel.run_speed
 	if dir == 0:
@@ -638,6 +707,20 @@ func _drift_velocity(dir: int, drift: int) -> void:
 		vx = Sim.approach(vx, target, feel.air_overspeed_decel * Sim.DT)
 	else:
 		vx = Sim.approach(vx, target, maxf(_accel * feel.air_control, pull) * Sim.DT)
+
+
+## Out of a rolling cart (Ghost Mine): the air goes on at the cart's speed
+## until you land, so a hop with no key held comes down in the cart again;
+## steering is your own speed on top of it.
+func _carry_velocity(dir: int) -> void:
+	if dir == 0:
+		vx = Sim.approach(vx, carry_vx, feel.air_idle_decel * Sim.DT)
+		return
+	var target := feel.run_speed * dir + carry_vx
+	if (vx - target) * dir > 0.0:
+		vx = Sim.approach(vx, target, feel.air_overspeed_decel * Sim.DT)
+	else:
+		vx = Sim.approach(vx, target, _accel * feel.air_control * Sim.DT)
 
 
 ## Ruben: sliding only happens while S is held, anywhere. On the flat it is a
@@ -768,6 +851,11 @@ func _geyser() -> void:
 
 func _jump() -> void:
 	vy = _jump_v
+	if _ride_m >= 0 and int(world.machines[_ride_m * SimWorld.MACH_STRIDE + SimWorld.MF_KIND]) == SimWorld.MK_CART:
+		# Out of a rolling cart: you keep the cart's speed (Ghost Mine).
+		vx += _ride_vx
+		vy += maxf(_ride_vy, 0.0)
+		carry_vx = _ride_vx
 	mode = Mode.AIR
 	ground = GROUND_NONE
 	coyote = 0
@@ -826,6 +914,11 @@ func _move_grounded() -> void:
 		ground = GROUND_NONE
 		vy = vx * slope_before
 		coyote = _coyote_steps
+		if _ride_m >= 0 and int(world.machines[_ride_m * SimWorld.MACH_STRIDE + SimWorld.MF_KIND]) == SimWorld.MK_CART:
+			vx += _ride_vx
+			vy += _ride_vy
+			carry_vx = _ride_vx
+			_ride_m = -1
 		return
 	if best > y + SimWorld.EPS and world.rect_hits_box(x - _hw, best, x + _hw, best + _h, _near):
 		# The slope would push the head into rock: stay where we were.
@@ -905,6 +998,7 @@ func _move_air() -> void:
 
 
 func _land(kind: int, speed: float) -> void:
+	carry_vx = 0.0
 	mode = Mode.GROUND
 	ground = kind
 	vy = 0.0
@@ -1332,9 +1426,17 @@ func _try_hook(fx: float, fy: float) -> bool:
 	swing_left = 0
 	hook_turns = 0
 	spin = 0
+	carry_vx = 0.0
 	ev_hooked = true
 	if world.hook_bell.has(best):
 		_ring_bell(best)
+	if _mine:
+		if world.hook_shatter[best] == 2 and rot_left[best] == 0:
+			# A bolt in rotten rock takes your weight: it holds only so long.
+			rot_left[best] = maxi(world.hook_hold[best], 1)
+			rotting.append(best)
+		if world.hook_lever[best] >= 0:
+			_throw_lever(world.hook_lever[best])   # a breaker handle: catching it throws it
 	return true
 
 
@@ -1389,6 +1491,12 @@ func _release() -> void:
 		var carried := vx + feel.sway_carry * world.hook_speed_x(hook, step_count)
 		vx = swing_dir * maxf(swing_dir * carried, feel.hook_fling_speed * 0.5)
 	vy = lerpf(feel.hook_fling_up_min, feel.hook_fling_up_max, (forward + 1.0) * 0.5)
+	if world.hook_machine[hook] >= 0:
+		# A ring that a machine carries (a counterweight's chain, a ring on a
+		# wheel): you leave with its motion as well as your own.
+		var k := world.hook_machine[hook] * 4
+		vx += (mach_off[k + 2] - mach_off[k]) * Sim.HZ
+		vy += (mach_off[k + 3] - mach_off[k + 1]) * Sim.HZ
 	var sea := _ring_under_water()
 	if sea >= 0 and wet > 0.0:
 		# Let go under water: the water throws you out as a dive does. The
@@ -1403,7 +1511,7 @@ func _release() -> void:
 		breaching = true
 		dive_depth = 0.0
 		ev_breach = true
-	if world.hook_shatter[hook] != 0:
+	if world.hook_shatter[hook] == 1:
 		_break_ring(hook)
 	last_hook = hook
 	regrab = _regrab_steps
@@ -1482,10 +1590,10 @@ func _step_hook() -> void:
 		# The top of the sway: turn round.
 		swing_dir = -swing_dir
 		ev_swing_turned = true
-		if world.hook_shatter[hook] != 0:
+		if world.hook_shatter[hook] == 1:
 			hook_turns += 1
 	_set_swing_speed()
-	if hook_turns >= SHATTER_TURNS and world.hook_shatter[hook] != 0:
+	if hook_turns >= SHATTER_TURNS and world.hook_shatter[hook] == 1:
 		# A crystal ring holds one swing, there and back: then it breaks, and
 		# the miner falls from where the swing turned, with its speed.
 		_break_ring(hook)
@@ -1778,6 +1886,18 @@ func copy_from(other: PlayerSim) -> void:
 	hang_uy = other.hang_uy
 	slack = other.slack
 	beam_pieces = other.beam_pieces.duplicate()
+	mach_start = other.mach_start.duplicate()
+	mach_s = other.mach_s.duplicate()
+	mach_leg = other.mach_leg.duplicate()
+	mach_t = other.mach_t.duplicate()
+	mach_off = other.mach_off.duplicate()
+	rot_left = other.rot_left.duplicate()
+	rotting = other.rotting.duplicate()
+	carry_vx = other.carry_vx
+	_ride_m = other._ride_m
+	_ride_vx = other._ride_vx
+	_ride_vy = other._ride_vy
+	_stroke = other._stroke
 
 
 # ---------------------------------------------------------------- drips
@@ -1863,6 +1983,16 @@ func _strike() -> void:
 			bucket += int(world.veins[best * SimWorld.VEIN_STRIDE + 4])
 		return
 	var rock_box := world.last_box if t_rock <= 1.0 else -1
+	if not world.levers.is_empty():
+		var lever := _struck_lever(sx, sy, dx, dy, reach, t_rock)
+		if lever >= 0:
+			_throw_lever(lever)
+			ev_strike = STRIKE_LEVER
+			ev_lever = lever
+			ev_strike_x = world.levers[lever * 2]
+			ev_strike_y = world.levers[lever * 2 + 1]
+			world.last_box = rock_box
+			return
 	if _crystal and _strike_crystal(sx, sy, dx, dy, reach, t_rock, rock_box):
 		return
 	world.last_box = rock_box
@@ -2090,12 +2220,7 @@ func _inside(b: int) -> bool:
 ## after the light leaves it. Read from the state only: no randomness.
 func _step_crystals() -> void:
 	if not shattered.is_empty():
-		var whole := PackedInt32Array()
-		for h in shattered:
-			shatter_left[h] -= 1
-			if shatter_left[h] > 0:
-				whole.append(h)
-		shattered = whole
+		_regrow_rings()
 	if not prisms_turned.is_empty():
 		var held := PackedInt32Array()
 		for p in prisms_turned:
@@ -2158,12 +2283,288 @@ func _step_crystals() -> void:
 		world.off = gone
 
 
+## Broken rings (crystal, or a rotten bolt pulled out) count down to whole.
+func _regrow_rings() -> void:
+	var whole := PackedInt32Array()
+	for h in shattered:
+		shatter_left[h] -= 1
+		if shatter_left[h] > 0:
+			whole.append(h)
+	shattered = whole
+
+
 ## A crystal ring breaks: gone until SHATTER_REGROW steps have passed.
 func _break_ring(h: int) -> void:
 	if shatter_left[h] == 0:
 		shattered.append(h)
 	shatter_left[h] = SHATTER_REGROW
 	ev_shattered = h
+
+
+# ---------------------------------------------------------------- the mine (Ghost Mine, D-071)
+
+## Once a step, before the miner moves: rotten bolts count down and pull out,
+## carts roll, and every machine near the miner is put where it is at this
+## step. Standing on one, the miner rides it; one that moves into the body
+## lifts it from below or pushes it aside (a stamper shoves it away and
+## knocks it off its feet); nothing ever crushes. A piston throws its rider at
+## the top of its stroke. Read from the step count and the state: no randomness.
+func _step_machines() -> void:
+	if not rotting.is_empty():
+		var still := PackedInt32Array()
+		for h in rotting:
+			rot_left[h] -= 1
+			if rot_left[h] > 0:
+				still.append(h)
+				continue
+			_break_ring(h)
+			ev_pulled = h
+			if mode == Mode.HOOK and hook == h:
+				# The bolt is out: the miner falls with the swing's speed.
+				last_hook = h
+				regrab = _regrab_steps
+				hook = -1
+				mode = Mode.AIR
+				ground = GROUND_NONE
+				coyote = 0
+				buffer = 0
+				can_cut_jump = false
+		rotting = still
+	if not _crystal and not shattered.is_empty():
+		_regrow_rings()
+	var riding := -1
+	if is_grounded() and ground == GROUND_BOX and ground_box >= 0:
+		riding = world.machine_of[ground_box]
+	_ride_m = -1
+	_ride_vx = 0.0
+	_ride_vy = 0.0
+	_stroke = false
+	_cart_end = -1
+	var lo := y - MACHINE_NEAR
+	var hi := y + MACHINE_NEAR
+	var stride := SimWorld.MACH_STRIDE
+	for m in world.machine_count():
+		var o := m * stride
+		var kind := int(world.machines[o + SimWorld.MF_KIND])
+		if kind == SimWorld.MK_CART:
+			_step_cart(m, riding == m)
+		elif kind == SimWorld.MK_LEVER and mach_start[m] >= 0 and step_count >= mach_start[m] + world.machine_run(m):
+			mach_start[m] = -1      # the run is over: it rests until its lever is struck again
+		var b := int(world.machines[o + SimWorld.MF_BOX])
+		var mine := m == riding or (b < 0 and mode == Mode.HOOK and hook == int(world.machines[o + SimWorld.MF_HOOK]))
+		if not mine and (world.machines[o + SimWorld.MF_HI] < lo or world.machines[o + SimWorld.MF_LO] > hi):
+			continue
+		world.machine_offset(m, step_count, mach_start[m], mach_s[m], mach_leg[m], _moff)
+		var k := m * 4
+		var ddx := _moff[0] - mach_off[k + 2]
+		var ddy := _moff[1] - mach_off[k + 3]
+		mach_off[k] = mach_off[k + 2]
+		mach_off[k + 1] = mach_off[k + 3]
+		mach_off[k + 2] = _moff[0]
+		mach_off[k + 3] = _moff[1]
+		world.place_machine(m, _moff[0], _moff[1])
+		if b < 0:
+			if mine and (ddx != 0.0 or ddy != 0.0):
+				# the ring carries the miner hanging from it
+				_hang_move(x + ddx, y + ddy, world.hooks[hook * SimWorld.HOOK_STRIDE], world.hooks[hook * SimWorld.HOOK_STRIDE + 1])
+			continue
+		if m == riding:
+			_ride_m = m
+			_ride_vx = ddx * Sim.HZ
+			_ride_vy = ddy * Sim.HZ
+			if kind == SimWorld.MK_CART:
+				_ride_vx = _cart_vx
+				_ride_vy = _cart_vy
+			if ddx != 0.0:
+				_sweep_x(ddx, true)
+			y += ddy
+			if kind == SimWorld.MK_CLOCK and world.machines[o + SimWorld.MF_THROW] > 0.0:
+				var at := world.machine_at(m, step_count, -1)
+				var go := int(world.machines[o + SimWorld.MF_GO])
+				if at == go:
+					_piston_throw(m)
+				elif at < go:
+					_stroke = true
+			elif _cart_end == m:
+				_cart_launch(m)
+			continue
+		if world.off[b] == 0:
+			_machine_push(m, b, ddx, ddy)
+
+
+## A cart: it waits until stood on, rolls along its rail at its speed, waits
+## at the end, and rolls back to where it started.
+func _step_cart(m: int, ridden: bool) -> void:
+	var o := m * SimWorld.MACH_STRIDE
+	if ridden:
+		_cart_vx = 0.0
+		_cart_vy = 0.0
+	match mach_start[m]:
+		0:
+			if ridden:
+				mach_start[m] = 1
+		1:
+			mach_s[m] += world.machines[o + SimWorld.MF_GO] * Sim.DT
+			if ridden:
+				_cart_heading(m, world.machines[o + SimWorld.MF_GO])
+			var total := world.cart_leg(m, -1) + world.cart_leg(m, mach_leg[m])
+			if mach_s[m] >= total:
+				mach_s[m] = total
+				mach_start[m] = 2
+				mach_t[m] = int(world.machines[o + SimWorld.MF_HOLD])
+				if ridden:
+					_cart_end = m
+		2:
+			mach_t[m] -= 1
+			if mach_t[m] <= 0:
+				mach_start[m] = 3
+		3:
+			mach_s[m] -= world.machines[o + SimWorld.MF_BACK] * Sim.DT
+			if ridden:
+				_cart_heading(m, -world.machines[o + SimWorld.MF_BACK])
+			if mach_s[m] <= 0.0:
+				mach_s[m] = 0.0
+				mach_start[m] = 0
+				mach_leg[m] = 0
+
+
+## How fast the ridden cart rolls along the leg it is on: `speed` m/s (- going back).
+func _cart_heading(m: int, speed: float) -> void:
+	var o := m * SimWorld.MACH_STRIDE
+	var leg := -1 if mach_s[m] <= world.cart_leg(m, -1) else mach_leg[m]
+	var length := world.cart_leg(m, leg)
+	if length <= 0.0:
+		return
+	var lx := world.machines[o + SimWorld.MF_DX] if leg < 0 else world.machines[o + (SimWorld.MF_BX if leg == 1 else SimWorld.MF_AX)]
+	var ly := world.machines[o + SimWorld.MF_DY] if leg < 0 else world.machines[o + (SimWorld.MF_BY if leg == 1 else SimWorld.MF_AY)]
+	_cart_vx = lx / length * speed
+	_cart_vy = ly / length * speed
+
+
+## The cart has hit the buffer at the end of its rail with the miner in it:
+## he flies on with its speed, thrown up if the buffer says so.
+func _cart_launch(m: int) -> void:
+	var o := m * SimWorld.MACH_STRIDE
+	var up := world.machines[o + (SimWorld.MF_LAUNCH_B if mach_leg[m] == 1 else SimWorld.MF_LAUNCH_A)]
+	if up <= 0.0:
+		return
+	vx += _ride_vx
+	carry_vx = _ride_vx
+	vy = maxf(_ride_vy, 0.0) + up
+	mode = Mode.AIR
+	ground = GROUND_NONE
+	ground_box = -1
+	coyote = 0
+	buffer = 0
+	can_cut_jump = false
+	fall_top = y
+	bounces = 0
+	_ride_m = -1
+	ev_launched = true
+
+
+## A piston at the top of its stroke throws its rider straight up, the same
+## height every time; higher if Space was pressed a moment before.
+func _piston_throw(m: int) -> void:
+	var h := world.machines[m * SimWorld.MACH_STRIDE + SimWorld.MF_THROW]
+	var high := buffer > 0
+	if high:
+		h *= feel.piston_high
+	vy = sqrt(2.0 * _g_up * h)
+	mode = Mode.AIR
+	ground = GROUND_NONE
+	ground_box = -1
+	coyote = 0
+	buffer = 0
+	can_cut_jump = false
+	fall_top = y
+	bounces = 0
+	ev_thrown = true
+	ev_throw_high = high
+
+
+## Box b of machine m has moved by (ddx, ddy) and may now overlap the body.
+## Rising from below, it lifts the miner onto its top. Otherwise the miner is
+## put beside it: a stamper shoves him its way and knocks him off his feet;
+## anything else pushes him the way it moved. Never a crush.
+func _machine_push(m: int, b: int, ddx: float, ddy: float) -> void:
+	var i := b << 2
+	var x0 := world.boxes[i]
+	var y0 := world.boxes[i + 1]
+	var x1 := world.boxes[i + 2]
+	var y1 := world.boxes[i + 3]
+	if not (x - _hw < x1 - SimWorld.EPS and x + _hw > x0 + SimWorld.EPS):
+		return
+	if ddy > 0.0 and y < y1 - SimWorld.EPS and y >= y1 - ddy - SimWorld.EPS:
+		y = y1
+		return
+	if not (y < y1 - SimWorld.EPS and y + _h > y0 + SimWorld.EPS):
+		return
+	var shove := world.machines[m * SimWorld.MACH_STRIDE + SimWorld.MF_SHOVE]
+	var side := shove
+	if side == 0.0:
+		side = signf(ddx) if ddx != 0.0 else (-1.0 if x < (x0 + x1) * 0.5 else 1.0)
+	x = x0 - _hw - 0.001 if side < 0.0 else x1 + _hw + 0.001
+	if shove == 0.0:
+		if vx * side < 0.0:
+			vx = 0.0
+		return
+	if mode == Mode.HOOK:
+		hook = -1
+		regrab = _regrab_steps
+	mode = Mode.AIR
+	ground = GROUND_NONE
+	ground_box = -1
+	vx = side * feel.stamp_shove
+	vy = maxf(vy, feel.stamp_knock)
+	kick_lock = Sim.steps(feel.stamp_lock)
+	coyote = 0
+	buffer = 0
+	can_cut_jump = false
+	fall_top = y
+	ev_shoved = true
+
+
+## The lever the pick meets along its swing before rock, or -1.
+func _struck_lever(sx: float, sy: float, dx: float, dy: float, reach: float, t_rock: float) -> int:
+	var limit := t_rock * reach + feel.pick_bite if t_rock <= 1.0 else reach
+	var best := -1
+	var best_along := INF
+	for k in world.lever_count():
+		var rx := world.levers[k * 2] - sx
+		var ry := world.levers[k * 2 + 1] - sy
+		var along := clampf(rx * dx + ry * dy, 0.0, reach)
+		var ox := rx - dx * along
+		var oy := ry - dy * along
+		if ox * ox + oy * oy <= SimWorld.LEVER_MARGIN * SimWorld.LEVER_MARGIN and along <= limit and along < best_along:
+			best = k
+			best_along = along
+	return best
+
+
+## Lever k is thrown: every machine on it that rests starts its run on the
+## next step, and a cart on its first leg takes the other track.
+func _throw_lever(k: int) -> void:
+	var stride := SimWorld.MACH_STRIDE
+	for m in world.machine_count():
+		var o := m * stride
+		if int(world.machines[o + SimWorld.MF_LEVER]) != k:
+			continue
+		var kind := int(world.machines[o + SimWorld.MF_KIND])
+		if kind == SimWorld.MK_LEVER and mach_start[m] < 0:
+			mach_start[m] = step_count + 1
+		elif kind == SimWorld.MK_CART and mach_start[m] <= 1 and mach_s[m] < world.cart_leg(m, -1):
+			mach_leg[m] = 1
+
+
+## Where machine m is (or a lever or clock machine will be at `step`): its
+## ring, or its box's left side and top, written to out[0], out[1]. For the
+## recorder's route conditions and for drawing.
+func machine_where(m: int, step: int, out: PackedFloat64Array) -> void:
+	var o := m * SimWorld.MACH_STRIDE
+	world.machine_offset(m, step, mach_start[m], mach_s[m], mach_leg[m], out)
+	out[0] += world.machines[o + SimWorld.MF_X]
+	out[1] += world.machines[o + SimWorld.MF_Y] + world.machines[o + SimWorld.MF_H]
 
 
 # ---------------------------------------------------------------- snapshots
@@ -2204,4 +2605,16 @@ func snapshot() -> PackedFloat64Array:
 			state.append(left)
 		for left in shatter_left:
 			state.append(left)
+	if _mine:
+		state.append(carry_vx)
+		for left in rot_left:
+			state.append(left)
+		for m in mach_start.size():
+			state.append(mach_start[m])
+			state.append(mach_s[m])
+			state.append(mach_leg[m])
+			state.append(mach_t[m])
+		if not _crystal:
+			for left in shatter_left:
+				state.append(left)
 	return state

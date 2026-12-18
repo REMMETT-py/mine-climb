@@ -191,6 +191,17 @@ func jump_cut_speed() -> float:
 ## bite is a little lower than the last, so a bank is never a place to wait.
 @export var bite_rest: float = 0.1
 
+@export_group("Machines")
+## Ghost Mine (biome 8, D-071). A piston throws whoever stands on it at the
+## top of its stroke, the same height every time (the machine's "throw"); with
+## Space pressed a moment before (within the jump buffer) it throws higher.
+@export var piston_high: float = 1.55         ## the early press throws this many times higher
+## A stamper never crushes: coming down on the miner it shoves him out from
+## under it, the way it is set to, and knocks him off his feet.
+@export var stamp_shove: float = 5.0          ## m/s sideways
+@export var stamp_knock: float = 3.5          ## m/s up at least: a stumble
+@export var stamp_lock: float = 0.25          ## no steering for this long after a shove
+
 
 func wall_kick_speed_up() -> float:
 	return sqrt(2.0 * rise_gravity() * wall_kick_height)

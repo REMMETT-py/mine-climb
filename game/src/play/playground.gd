@@ -117,6 +117,7 @@ var _end_card: Label
 var _biome_list: Array = []
 var _glass_mat := SimWorld.material_index("obsidian")
 var _crystal_live: CrystalProps.Live = null   # the lamp's light, beams and prisms (Singing Crystals)
+var _mine_live: MineProps.Live = null         # winches, stampers, pistons, gears and carts (Ghost Mine)
 var _woke_sound := 0.0                         # seconds until a waking crystal may chime again
 var _biome_seen := -1   # the highest biome whose name has been shown this session
 var _end_shown := false
@@ -187,6 +188,10 @@ func _ready() -> void:
 		_crystal_live.z_index = 1
 		_fx.add_child(_crystal_live)
 		_crystal_live.setup(sim)
+	if world.machine_count() > 0:
+		_mine_live = MineProps.Live.new()
+		_rock_layer.add_child(_mine_live)
+		_mine_live.setup(sim)
 	_build_miner()
 	_build_rope()
 	_build_camera()
@@ -990,6 +995,23 @@ func _process(delta: float) -> void:
 				var ring := _to_screen(world.hooks[sim.ev_shattered * SimWorld.HOOK_STRIDE], world.hooks[sim.ev_shattered * SimWorld.HOOK_STRIDE + 1])
 				var shards := Shards.burst(_fx, Rect2(ring - Vector2(30, 30), Vector2(60, 60)), HookView.COL_FRAGILE, CrystalProps.LILAC, true, 9100 + sim.ev_shattered)
 				shards.z_index = 1
+			if sim.ev_lever >= 0:
+				_sparks.color = Color(1.0, 0.9, 0.6)
+				_sparks.position = _to_screen(sim.ev_strike_x, sim.ev_strike_y)
+				_sparks.restart()
+				Sfx.play("clink", 0.8, 0.8)
+				Sfx.play("winch", 0.7)
+			if sim.ev_pulled >= 0:
+				# A rotten bolt pulls out of the rock.
+				Sfx.play("crumble", 0.7, 1.3)
+				_dust.position = _to_screen(world.hooks[sim.ev_pulled * SimWorld.HOOK_STRIDE], world.hooks[sim.ev_pulled * SimWorld.HOOK_STRIDE + 1])
+				_dust.restart()
+			if sim.ev_thrown or sim.ev_launched:
+				Sfx.play("whoosh", 0.7, 0.85 if sim.ev_throw_high else 1.0)
+				_rig.kick(4.0)
+			if sim.ev_shoved:
+				Sfx.play("thunk", 0.85, 0.7)
+				_rig.kick(5.0)
 			if sim.ev_crumbled >= 0:
 				_break_box(sim.ev_crumbled, false)
 				Sfx.play("crumble", 0.8)
@@ -1040,6 +1062,8 @@ func _draw_frame(delta: float) -> void:
 		_hooks[i].held = hooked and sim.hook == i
 		if world.hook_sway[i] >= 0:
 			_sway_hook(i)
+		elif world.hook_machine[i] >= 0:
+			_machine_hook(i, a)
 	if hooked and _hooks.has(sim.hook):
 		var hv: HookView = _hooks[sim.hook]
 		hv.grip = Vector2(Units.m(x - sim.hook_x()), -Units.m(y + sim.feel.hook_grip_height - sim.hook_y()))
@@ -1060,6 +1084,7 @@ func _draw_frame(delta: float) -> void:
 		_update_hint()
 	_touch_stones()
 	_draw_movers(a)
+	_draw_mine(a)
 	# Struck rubble shivers for a moment (render only).
 	if _rubble_box >= 0:
 		_rubble_shake = maxf(_rubble_shake - delta, 0.0)
@@ -1997,6 +2022,30 @@ func _build_hook(parent: Node, i: int, origin: float) -> void:
 	view.crystal = i < world.hook_shatter.size() and world.hook_shatter[i] != 0
 	view.bell = world.hook_bell.has(i)
 	_hooks[i] = view
+
+
+## Ghost Mine (render only): the machines where the simulation has them, and
+## rotten bolts gone once they pull out (until they are put back).
+func _draw_mine(a: float) -> void:
+	if _mine_live == null:
+		return
+	_mine_live.origin = _origin
+	_mine_live.update(a)
+	for i: int in _hooks:
+		if i < world.hook_shatter.size() and world.hook_shatter[i] == 2:
+			(_hooks[i] as HookView).visible = sim.shatter_left[i] == 0
+
+
+## A ring on a machine (a chain on a counterweight, a ring on a wheel): its
+## view follows the simulation between the last two steps.
+func _machine_hook(i: int, a: float) -> void:
+	var hv: HookView = _hooks[i]
+	var o := i * SimWorld.HOOK_STRIDE
+	var k := world.hook_machine[i] * 4
+	var lag := Vector2.ZERO
+	if k + 3 < sim.mach_off.size():
+		lag = Vector2(sim.mach_off[k] - sim.mach_off[k + 2], sim.mach_off[k + 1] - sim.mach_off[k + 3]) * (1.0 - a)
+	hv.position = _to_screen(world.hooks[o] + lag.x, world.hooks[o + 1] + lag.y) - (hv.get_parent() as Node2D).position
 
 
 ## A ring that sways on its own (Glow Forest): its view follows the simulation,
