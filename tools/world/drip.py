@@ -4606,6 +4606,46 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
+    t.begin("B06-S27-O03", ["current_ride", "hook_underwater", "dive_breach"], ["fast", "low"], difficulty=47, fall_cost=1.5)
+    # The Race: a fast current under a roof that leaves only room to breathe,
+    # running to a shaft that goes up out of the water to the way on. A ring
+    # hangs deep in the race before the shaft. Dive as it comes, bite it as
+    # you pass, and let the swing throw you up the shaft.
+    paved(1.0)
+    dev("B06S27c")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.5
+    bot = sfc - 6.0
+    a = t.x
+    paved(1.2, bot, mat=CLAY, roof=8.0)                       # open water to step into
+    paved(8.0, bot, mat=CLAY, ceil=sfc + 0.7)                 # the race, under its roof
+    paved(3.0, bot, mat=CLAY, roof=8.0)                       # the shaft
+    b = t.x
+    W.water(a, bot, b, sfc, flow=(5.0, 0.0))
+    R = W.hook(round(b - 4.6, 2), sfc - 2.2, 0.4, 1.5)
+    rx = R["at"][0]
+    X = (b, sfc + 4.9)                                        # higher than any breach
+    paved(6.0, X[1])
+    W.prop("silt", a, sfc, w=round(b - a, 2))
+    t.go("R", "wet>=", 0.6)
+    with t.must_fail("carried to the end of the race, the deepest breach up the shaft: higher still", limit=1200):
+        t.go("", "x>=", b - 0.6)
+        t.go("", "steps", 60)
+        dive_out(300, X[1], X[0] - 0.3, X[0] + 6.0)
+    with t.choose("xx", spread(a + 1.0, rx - 0.5, 16), need=3, what="where to dive for the ring in the race", unit="m", limit=900) as xx:
+        t.go("", "x>=", xx)
+        t.go("DS", "mode", "HOOK", ring_aim(R))
+    t.go("S", "dir", -1, ring_aim(R))
+    with t.choose("r", spread(rx + 0.4, rx + 1.9, 16), need=3, what="when to let go, up the shaft", unit="m", limit=900) as r:
+        t.go("S", "dir", 1, ring_aim(R))
+        t.go("S", "x>=", r, ring_aim(R))
+        t.go("R", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
     # ================================================================ S29 Water to Air (twist: hook_underwater + bounce_cap)
     # (S28, the Ferry, is a set piece still to build.)
     seg_mark("B06S29")
