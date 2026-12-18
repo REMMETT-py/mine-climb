@@ -318,6 +318,63 @@ static func walkway(view: PropView, entry: Dictionary) -> void:
 		_line(view, PackedVector2Array([a, mid, b]), Color(0.72, 0.62, 0.44, 0.85), 2.0)
 
 
+## Station Kestrel's mess room, cut into the wall of the Sigh (B08 rest):
+## a timber set at the mouth, a table with two mugs, a calendar stopped in
+## 1974, a tape recorder, a bunk, a lantern. Origin: the floor at the mouth;
+## "side" -1 cut into the left wall (the room goes left), 1 the right.
+static func mess_room(view: PropView, entry: Dictionary) -> void:
+	var w := float(entry.get("w", 5.0)) * M
+	var high := float(entry.get("h", 3.2)) * M
+	var s := float(entry.get("side", -1))
+	var dim := Color(0.0, 0.0, 0.0, 0.35)
+	_rect(view, minf(0.0, s * w), -high, maxf(0.0, s * w), 0.0, dim)
+	# Planks along the back wall.
+	for k in 5:
+		var y := -high + (k + 0.5) * high / 5.0
+		_line(view, PackedVector2Array([Vector2(s * 0.3 * M, y), Vector2(s * (w - 0.2 * M), y)]), Color(WOOD.darkened(0.5), 0.5), 6.0)
+	_set_frame(view, minf(0.0, s * w) + 0.2 * M, w - 0.4 * M, high, 0.9, 0)
+	# The table, two mugs and the tape recorder on it.
+	var tx := s * w * 0.55
+	_rect(view, tx - 0.9 * M, -0.8 * M, tx + 0.9 * M, -0.7 * M, WOOD)
+	for lx: float in [tx - 0.8 * M, tx + 0.8 * M]:
+		_rect(view, lx - 3.0, -0.7 * M, lx + 3.0, 0.0, WOOD_DARK)
+	for mx: float in [tx - 0.5 * M, tx - 0.25 * M]:
+		_rect(view, mx - 5.0, -0.95 * M, mx + 5.0, -0.8 * M, Color(0.78, 0.74, 0.66))
+	_rect(view, tx + 0.2 * M, -1.0 * M, tx + 0.65 * M, -0.8 * M, IRON_DARK)
+	_disc(view, Vector2(tx + 0.32 * M, -0.9 * M), 0.06 * M, IRON_LIGHT, 8)
+	_disc(view, Vector2(tx + 0.53 * M, -0.9 * M), 0.06 * M, IRON_LIGHT, 8)
+	# The calendar, stopped: a pale sheet with a red ring round one day.
+	var cx := s * w * 0.3
+	_rect(view, cx - 0.25 * M, -2.3 * M, cx + 0.25 * M, -1.6 * M, Color(0.86, 0.82, 0.72, 0.8))
+	for r in 3:
+		for c in 4:
+			_rect(view, cx - 0.2 * M + c * 0.1 * M, -2.05 * M + r * 0.12 * M, cx - 0.14 * M + c * 0.1 * M, -2.0 * M + r * 0.12 * M, Color(0.3, 0.26, 0.24, 0.7))
+	_disc(view, Vector2(cx + 0.06 * M, -1.82 * M), 0.05 * M, Color(0.8, 0.2, 0.2, 0.7), 8)
+	# A bunk at the back.
+	var bx := s * (w - 1.4 * M)
+	_rect(view, bx - 0.9 * M, -0.5 * M, bx + 0.9 * M, -0.38 * M, WOOD_DARK)
+	_rect(view, bx - 0.85 * M, -0.6 * M, bx + 0.85 * M, -0.5 * M, Color(0.36, 0.3, 0.34))
+	small_lantern(view, Vector2(s * w * 0.45, -high + 0.1 * M))
+
+
+## Pipes along a wall of the Sigh with a gauge: the plant's lines running up
+## to the engines. Origin: the bottom of the run, on the wall face.
+static func wall_pipes(view: PropView, entry: Dictionary) -> void:
+	var h := float(entry.get("h", 8.0)) * M
+	var n := int(entry.get("n", 2))
+	for k in n:
+		var x := k * 0.28 * M
+		_rect(view, x - 6.0, -h, x + 6.0, 0.0, PackedColorArray([IRON, IRON_LIGHT.darkened(0.4), IRON_DARK, IRON]))
+		var y := -0.8 * M
+		while y > -h:
+			_rect(view, x - 9.0, y - 4.0, x + 9.0, y + 4.0, RUST.darkened(0.2))
+			y -= 2.2 * M
+	var g := Vector2(n * 0.28 * M * 0.5, -h * 0.5)
+	_disc(view, g, 0.2 * M, BRASS.darkened(0.2), 14)
+	_disc(view, g, 0.16 * M, Color(0.88, 0.84, 0.74), 14)
+	_line(view, PackedVector2Array([g, g + Vector2(0.1 * M, -0.08 * M)]), Color(0.7, 0.15, 0.15), 2.0)
+
+
 # ---------------------------------------------------------------- machines (live)
 
 ## Every machine of the level, drawn where the simulation has it, between the

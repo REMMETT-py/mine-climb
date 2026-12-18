@@ -471,7 +471,7 @@ class World:
         over = [m for m in self.movers if m["box"][0] <= xa + 1e-9 and m["box"][2] >= xb - 1e-9]
         if not over:
             return None
-        top = max(m["box"][3] + m["rise"] for m in over)
+        top = max(m["box"][3] + _rise(m) for m in over)
         if highest is not None and highest > top + 0.01:
             return None
         x0 = min(m["box"][0] for m in over)
@@ -482,7 +482,7 @@ class World:
             if above:
                 roofs.append(min(above))
         roof = max(roofs) if roofs else top + 8.0
-        return (min(m["box"][1] + m["rise"] for m in over), max(roof, top + SHAFT_HEAD_M))
+        return (min(m["box"][1] + _rise(m) for m in over), max(roof, top + SHAFT_HEAD_M))
 
     def _mountain(self, boxes, n) -> dict:
         """Solid rock everywhere outside the cave, per chunk: [x0, y0, x1, y1].
@@ -680,6 +680,14 @@ SUPPORT_STYLE = {"crumble_ash": "timber", "ash": "timber", "moss": "root", "colu
                  "column_tilt": "stone", "obsidian": "glass", "lamp_crystal": "crystal", "note_crystal": "crystal",
                  "beam_crystal": "crystal", "timber": "timber", "iron": "iron", "rail": "iron", "oily": "iron",
                  "belt": "iron", "belt_back": "iron", "belt_fast": "iron", "spoil": "timber"}
+
+
+def _rise(m):
+    """How far a moving thing's box goes up: a column's or a lever's `rise`, a cart's legs."""
+    if "rise" in m:
+        return m["rise"]
+    legs = m.get("legs", [])
+    return sum(float(l[1]) for l in legs) if legs else 0.0
 
 
 def _swept(m):

@@ -51,7 +51,7 @@ static func back_kinds() -> PackedStringArray:
 		"hollow_stalk", "canopy_opening", "first_stalactites", "old_lamp", "specimen_book", "geode_vault", "crystal_start",
 		"geode_heart", "crystal_curtain", "echo_crystal", "heartglass_crystal", "crossing_beams", "quartz_depths",
 		"crystal_cascade", "bell_pillar", "cut_face", "crystal_organ", "lift_shaft", "sawn_beam",
-		"mine_start", "kestrel_gate", "scaffold", "walkway",
+		"mine_start", "kestrel_gate", "scaffold", "walkway", "mess_room", "wall_pipes",
 		"pump_hall", "tube_piece", "pump_chamber", "daylight", "glint"])
 
 
@@ -257,6 +257,10 @@ func setup(entry: Dictionary, look: Look, glow_texture: Texture2D) -> void:
 			MineProps.walkway(self, entry)
 		"mine_lantern":
 			MineProps.small_lantern(self, Vector2.ZERO)
+		"mess_room":
+			MineProps.mess_room(self, entry)
+		"wall_pipes":
+			MineProps.wall_pipes(self, entry)
 		"pump_hall":
 			TubeProps.pump_hall(self, entry)
 		"tube_piece":

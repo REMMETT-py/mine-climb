@@ -848,7 +848,60 @@ def build(world, t) -> list:
     t.go("", "vx<=", 0.0)
     done(K6, K7)
 
-    END = K7
+    # ================================================================ S07 Lantern Rest (rest)
+    # Station Kestrel's mess room, cut into the left wall: a shelf wide enough
+    # to sit on, mugs on the table, a calendar stopped in 1974, a lantern
+    # still burning. Nothing to do but look up the Sigh, and breathe.
+    K8 = rock(X(11.6), X(13.8), Y(111.6), IRON)
+    REST1 = rock(X(15.6), SR, Y(112.8))
+    W.carve(SR - 0.02, Y(112.8), SR + 5.2, Y(116.1))
+    W.box(SR - 0.02, Y(111.6), SR + 5.6, Y(112.8))
+    W.prop("mess_room", SR, Y(112.8), w=5.0, h=3.2, side=1)
+    W.prop("wall_pipes", SL + 0.3, Y(104.0), h=14.0, n=2)
+    W.prop("scaffold", K8[0], K8[2], w=1.8, low=Y(108.0))
+    leap(1, K7[1], K8, lo=0.0, hi=1.2, n=13, what="out to the bracket")
+    leap(1, K8[1], REST1, lo=0.0, hi=1.2, n=13, what="up to the mess room's shelf")
+    t.go("R", "x>=", X(18.0))
+    t.go("", "vx<=", 0.0)
+    mark("B08S07", X(18.0), Y(112.8))
+    t.go("", "steps", 120)
+
+    # ================================================================ S08 The Skip (teach: cart_ride)
+    def cart_box(x0, top, w=1.6):
+        """An ore skip's box: its floor `top`, its tub below."""
+        return (x0, top - 0.6, x0 + w, top)
+
+    room("B08-S08-O01", ["cart_ride"], -1, 16.6, 112.8, 60, 8.0)
+    W.sign(X(17.0), Y(115.0), "B08_SIGN_SKIP")
+    # The First Skip: Kestrel's ore skip waits at the wall by the mess room.
+    # Step in and it climbs its rail straight up the wall, then out across the
+    # shaft on a trestle. At the end it waits a moment before it rolls back:
+    # step off onto the left shelf then.
+    SK1 = cart_box(X(18.0), Y(112.92))
+    W.machine("cart", *SK1, IRON, legs=[[0.0, 5.6], [-9.0, 1.6]], speed=3.0, back=2.5, hold=240)
+    L12 = rock(SL, X(6.8), Y(121.4))
+    lamp(X(1.0), Y(120.8))
+    W.prop("wall_pipes", SL + 0.3, Y(121.4), h=10.0, n=3)
+    with nope("from the shelf the left wall is out of any jump", tag="s1"):
+        t.go("L", "x<=", REST1[0] + 0.3)
+        t.go("LJ", "land", [L12[2], L12[0] - 0.3, L12[1] + 0.3])
+    t.go("R", "x>=", SK1[0] + 0.8)
+    t.go("", "vx<=", 0.0)
+    t.go("", "mach_y>=", [SK1[0] + 0.8, SK1[3] - 0.1, SK1[3] + 7.19])
+    t.go("", "mach_x<=", [SK1[0] + 0.8, SK1[3] - 0.1, SK1[0] - 8.99])
+    with proof("stayed in the skip: it rolls back down to the mess room", tag="s2", limit=3000):
+        t.go("", "at_rest", [SK1[0] + 0.8, SK1[3] - 0.1])
+        t.go("", "check", {"y": [REST1[2] - 0.05, SK1[3] + 0.05], "x": [SK1[0], SK1[2]]})
+    with t.choose(f"w{next(names)}", list(range(0, 240, 8)), need=4, what="when to step off the skip") as v:
+        t.go("", "steps", v)
+        t.go("L", "x<=", SK1[0] - 9.0 + 0.4)
+        t.go("LJ", "land", [L12[2], L12[0] - 0.3, L12[1] + 0.3])
+    fall_to(1, L12[1], (F, REST1[2]), "a miss off the left shelf drops onto the route below", wait=60)
+    t.go("L", "x<=", X(3.0))
+    t.go("", "vx>=", 0.0)
+    done(REST1, L12)
+
+    END = L12
     # (more rooms follow)
     top = END[2]
     stop(60)
