@@ -28,6 +28,7 @@ import mossbed  # noqa: E402
 import fungal  # noqa: E402
 import drip  # noqa: E402
 import crystal  # noqa: E402
+import ghost  # noqa: E402
 
 OUT = ROOT / "game" / "data" / "world"
 COMMANDS = ROOT / "tools" / "dev" / "world.commands.json"
@@ -114,6 +115,8 @@ class World:
         self.beams = []          # shafts of light from cracks (Singing Crystals, D-065): see beam()
         self.prisms = []         # crystals the pick turns, sending a beam on (D-065): see prism()
         self.beacons = []
+        self.tubes = []          # the water tube up to the Sigh (D-072): see tube()
+        self.open_shafts = []    # (x0, y0, x1, y1): open shafts taller than any cave, kept open (D-072)
         self.signs = []
         self.props = []          # visual dressing the game draws: {"type", "at", ...}
         self.commands = []
@@ -302,6 +305,17 @@ class World:
             extra["fall"] = r(fall)
         self.prop("water", x0, surface, **extra)
 
+    def tube(self, mouth, cx, top, land):
+        """The water tube (D-072): stepping into its mouth (x0, x1, floor y)
+        starts a scripted ride up to `top` at the bore's middle `cx`, and a
+        throw out of the head down to `land` (x, y)."""
+        self.tubes.append({"mouth": [r(v) for v in mouth], "cx": r(cx), "top": r(top), "land": [r(v) for v in land]})
+
+    def open_shaft(self, x0, y0, x1, y1):
+        """A shaft (the water tube's bore, the Sigh) whose open height is more
+        than any cave's: the mountain neither checks nor fills it (D-072)."""
+        self.open_shafts.append((r(x0), r(y0), r(x1), r(y1)))
+
     def sign(self, x, y, key):
         self.signs.append({"at": [r(x), r(y)], "key": key})
 
@@ -478,11 +492,15 @@ class World:
                 profile.append((xa, xb, None, None))
                 continue
             reach = spans[0][1]
+            shafts = [sh for sh in self.open_shafts if sh[0] <= xa + 1e-9 and sh[2] >= xb - 1e-9]
             for a, b in spans[1:]:
-                if a - reach > MAX_CAVE_M:
+                if a - reach > MAX_CAVE_M and not any(sh[1] <= reach + 1e-6 and sh[3] >= a - 1e-6 for sh in shafts):
                     raise SystemExit(f"a hole in the mountain at x {xa:.1f} m: no rock between {reach:.1f} m and {a:.1f} m "
                                      f"(more than {MAX_CAVE_M:.0f} m). Fill it or make the cave lower.")
                 reach = max(reach, b)
+            for sh in shafts:
+                if sh[1] <= reach + 1e-6:
+                    reach = max(reach, sh[3])   # open up to the top of the shaft: no rock drawn over it
             profile.append((xa, xb, spans[0][0], reach))
         out = {}
         for c in range(n):
@@ -591,6 +609,8 @@ class World:
                 chunk(it["at"][1])[key].append(it)
         for it in self.drips:
             chunk(it["at"][1]).setdefault("drips", []).append(it)   # only chunks with drips carry the key
+        for it in self.tubes:
+            chunk(it["mouth"][2]).setdefault("tubes", []).append(it)   # only the chunk with the tube carries the key
         for key, items in (("beams", self.beams), ("prisms", self.prisms)):
             for it in items:
                 chunk(it["at"][1]).setdefault(key, []).append(it)   # only chunks with light carry the keys
@@ -1104,6 +1124,7 @@ def build_all(world: World) -> float:
     keep += fungal.build(world, t)
     keep += drip.build(world, t)
     keep += crystal.build(world, t)
+    keep += ghost.build(world, t)
     t.finish(keep=keep)
     world.width = t.x
     return max(c.get("top", c["f"]) for c in t.cols) + 24.0

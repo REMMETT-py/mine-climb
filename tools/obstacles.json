@@ -11432,6 +11432,25 @@
     9940.32,
     1830.7
    ]
+  },
+  {
+   "id": "B08-S01-O01",
+   "biome": "B08",
+   "segment": "B08-S01",
+   "mechanics": [
+    "timber_collapse"
+   ],
+   "modifiers": [],
+   "difficulty": 46,
+   "fall_cost_m": 3.6,
+   "layout_hash": "0bd5ca1dede8ea32",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    9975.42,
+    1978.1,
+    9995.42,
+    1981.2
+   ]
   }
  ],
  "built_biomes": [

@@ -376,6 +376,28 @@ def drip():
                 + tone(590, t) * env(t, 0.002, 0.12) * 0.2)
 
 
+def rush():
+    """Water rushing up the glass tube: a deep churning roar with bubbles (loops)."""
+    nz = Noise(90, 0.09, 0.008); hiss = Noise(91, 0.55, 0.2); r = random.Random(90)
+    pops = [(r.uniform(0.0, 5.9), r.uniform(300, 900)) for _ in range(40)]
+    def f(t):
+        swell = 0.8 + 0.2 * math.sin(TAU * t / 2.0) * math.sin(TAU * t / 0.7 + 0.5)
+        s = nz() * 1.7 * swell + hiss() * 0.35 * swell + tone(48, t) * 0.2
+        for at, fr in pops:
+            d = t - at
+            if 0 <= d < 0.05:
+                s += tone(fr * (1.0 + 4.0 * d), d) * env(d, 0.002, 0.015) * 0.35
+        return s
+    return loopable(make(6.0, f))
+
+
+def gush():
+    """The tube throws the miner out of its head: a burst of water and a falling spill."""
+    nz = Noise(92, 0.3, 0.02); hiss = Noise(93, 0.8, 0.4)
+    return make(1.6, lambda t: nz() * env(t, 0.01, 0.3) * 1.6 + hiss() * env(t - 0.05, 0.05, 0.6) * 0.6
+        + tone(60 - 20 * min(1.0, t * 2), t) * env(t, 0.005, 0.2) * 0.7)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     save("step_a", step(1), 0.5); save("step_b", step(2), 0.5)
@@ -394,6 +416,7 @@ def main():
     save("loop_vent", vent(), 0.45); save("breath", breath(), 0.7); save("glass", glass(), 0.35)
     save("loop_grind", grind(), 0.45); save("ring_catch", ring_catch(), 0.6); save("chain", chain(), 0.3)
     save("kick", kick(), 0.6); save("rustle", rustle(), 0.4); save("drip", drip(), 0.35)
+    save("loop_rush", rush(), 0.45); save("gush", gush(), 0.75)
     print("sounds written to", os.path.normpath(OUT))
 
 

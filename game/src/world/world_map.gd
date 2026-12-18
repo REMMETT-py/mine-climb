@@ -131,7 +131,10 @@ func _add_chunk(data: Dictionary) -> void:
 	for v: Dictionary in data.get("tubes", []):
 		w.add_tube_entry(v)   # the water tube up to the Sigh (D-072)
 	for entry: Dictionary in data.get("beacons", []):
-		beacons.append({"at": Vector2(float(entry["at"][0]), float(entry["at"][1])), "biome": str(entry.get("biome", data.get("biome", biome)))})
+		var beacon := {"at": Vector2(float(entry["at"][0]), float(entry["at"][1])), "biome": str(entry.get("biome", data.get("biome", biome)))}
+		if entry.has("tube"):
+			beacon["tube"] = entry["tube"]   # the water tube's head is this pylon (D-072): [dx, height]
+		beacons.append(beacon)
 	for entry: Dictionary in data.get("signs", []):
 		signs.append({"at": Vector2(float(entry["at"][0]), float(entry["at"][1])), "key": str(entry["key"])})
 	for entry: Dictionary in data.get("props", []):

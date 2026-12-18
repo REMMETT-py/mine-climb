@@ -621,6 +621,14 @@ func _recall() -> void:
 	_respawn()
 	await get_tree().process_frame
 	await get_tree().process_frame
+	if _tube_of(_recall_index).size() == 2:
+		# Back at the water tube: out of the dark, the water roars, and he
+		# pops out of its head again (D-072).
+		_miner.scale = Vector2.ONE
+		await _tube_arrival(false)
+		_recalling = false
+		_locked = false
+		return
 	_beam(_miner.position)
 	var back := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	back.tween_property(_miner, "modulate:a", 1.0, 0.4)
@@ -818,6 +826,8 @@ func _load_progress() -> void:
 	_stream(true)
 	_place_camera()
 	_refresh_stats()
+	if game_mode and _tube_of(_recall_index).size() == 2:
+		_tube_arrival(true)   # starting the game at the water tube: out of it, as after a recall
 
 
 func _save_progress() -> void:
@@ -845,6 +855,8 @@ func _respawn() -> void:
 func _process(delta: float) -> void:
 	_recall_wait = maxf(0.0, _recall_wait - delta)
 	_update_vignette(delta)
+	if sim.tube >= 0:
+		_tube_riding(delta)
 	if _cut_walk != 0.0 and sim.is_grounded():
 		sim.x += _cut_walk * delta
 		_prev_x += _cut_walk * delta
@@ -970,6 +982,10 @@ func _process(delta: float) -> void:
 			if sim.ev_geyser:
 				Sfx.play("splash", 0.55, 0.85)
 				_miner.on_geyser()
+			if sim.ev_tube >= 0:
+				_tube_ride(true)
+			if sim.ev_tube_out:
+				_tube_ride(false)
 			if sim.ev_stroke:
 				Sfx.play("stroke", 0.5, 0.95 + 0.1 * float(sim.step_count % 3))
 			if sim.ev_wall_kick:
@@ -1822,6 +1838,16 @@ func _update_props(delta: float) -> void:
 			if sim.x > at.x - half and sim.x < at.x + half and absf(sim.y - at.y) < 20.0:
 				zoom = minf(zoom, float(entry.get("zoom", 0.75)))
 				lean = float(entry.get("lean", 0.0))
+		elif str(entry["type"]) == "shaft":
+			# The Sigh (D-072): a little wider, and leaning up to show what is above.
+			var at: Vector2 = entry["at"]
+			if sim.x > at.x and sim.x < at.x + float(entry.get("w", 20.0)) and sim.y > at.y - 1.0 \
+					and sim.y < at.y + float(entry.get("h", 400.0)):
+				zoom = minf(zoom, float(entry.get("zoom", 0.92)))
+				lean = float(entry.get("lean", 2.5))
+	if sim.tube >= 0:
+		zoom = minf(zoom, 0.8)    # the ride up the tube: wide, the bore streaming past
+		lean = 2.0
 	if game_mode:
 		Sfx.loop("vent", vent_sound * 0.6)
 	_vista_zoom = zoom
@@ -2125,6 +2151,8 @@ var _hint_at: Array[Vector3] = []
 func _build_beacon(parent: Node, i: int, origin: float) -> void:
 	var entry: Dictionary = map.beacons[i]
 	var beacon := BeaconView.new()
+	if entry.has("tube"):
+		beacon.tube_dx = float((entry["tube"] as Array)[0])   # the water tube's head is this pylon (D-072)
 	beacon.setup(str(entry["biome"]))
 	# The test shaft's ledges are narrow; the real beacons stand full size.
 	beacon.scale = Vector2.ONE * (0.85 if map.chunks.size() == 1 else 1.0)
@@ -2161,6 +2189,105 @@ func _pylon_scene(index: int, first: bool) -> void:
 		await _flyover.play(index)
 	if first:
 		show_toast(tr("HINT_RECALL_FIRST").format({"recall": Controls.key_label("recall")}))
+
+
+# ------------------------------------------------------------------ the water tube (D-072)
+
+var _tube_layer: CanvasLayer
+var _tube_bars: Array[ColorRect] = []
+var _tube_t := 0.0
+
+
+## [dx, head height] of the water tube whose head is pylon i, or [] for an ordinary pylon.
+func _tube_of(i: int) -> Array:
+	if i < 0 or i >= map.beacons.size() or not map.beacons[i].has("tube"):
+		return []
+	return map.beacons[i]["tube"]
+
+
+## Black bars in or out (render only), for the ride and the arrival.
+func _tube_bars_show(show: bool, seconds := 0.6) -> void:
+	if _tube_layer == null:
+		_tube_layer = CanvasLayer.new()
+		_tube_layer.layer = 9
+		add_child(_tube_layer)
+		for k in 2:
+			var bar := ColorRect.new()
+			bar.color = Color(0.0, 0.0, 0.0, 1.0)
+			bar.size = Vector2(Units.VIEW_W_PX, 110.0)
+			bar.position = Vector2(0.0, -110.0 if k == 0 else Units.VIEW_H_PX)
+			bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_tube_layer.add_child(bar)
+			_tube_bars.append(bar)
+	var t := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	t.tween_property(_tube_bars[0], "position:y", 0.0 if show else -110.0, seconds)
+	t.tween_property(_tube_bars[1], "position:y", Units.VIEW_H_PX - 110.0 if show else Units.VIEW_H_PX, seconds)
+
+
+## The ride starts (in) or ends (out). Render only: the simulation rides.
+func _tube_ride(into: bool) -> void:
+	if into:
+		Sfx.play("splash", 0.8, 0.8)
+		Sfx.loop("rush", 0.75)
+		_tube_bars_show(true)
+		_tube_t = 0.0
+	else:
+		Sfx.stop_loop("rush")
+		Sfx.play("gush", 0.9)
+		_splash(_to_screen(sim.x, sim.y + 0.4), 0.8)
+		_miner.rotation = 0.0
+		_tube_bars_show(false, 0.9)
+
+
+## While riding: the miner turns slowly in the current, bubbles stream past.
+func _tube_riding(delta: float) -> void:
+	_tube_t += delta
+	_miner.rotation = 0.35 * sin(_tube_t * 2.2)
+	if fmod(_tube_t, 0.12) < delta:
+		_splash(_miner.position + Vector2(0, -40), 0.15)
+	Sfx.set_loop_pitch("rush", 0.85 + 0.35 * clampf(sim.vy / 25.0, 0.0, 1.0))
+
+
+## Out of the dark, the water roars up the tube, and the miner pops out of its
+## head onto the floor of the Sigh (a recall to the tube, or the game starting
+## there). Render only: the simulation already stands him where he lands.
+func _tube_arrival(from_start: bool) -> void:
+	var tube := _tube_of(_recall_index)
+	var land: Vector2 = map.beacons[_recall_index]["at"]
+	var head := Vector2(land.x + float(tube[0]), land.y + float(tube[1]))
+	_locked = true
+	_miner.visible = false
+	_overlay.color = Color(0, 0, 0, 1)
+	_tube_bars_show(true, 0.01 if from_start else 0.3)
+	await get_tree().create_timer(0.5).timeout
+	Sfx.loop("rush", 0.8)
+	Sfx.set_loop_pitch("rush", 0.8)
+	create_tween().tween_property(_overlay, "color:a", 0.0, 0.9)
+	await get_tree().create_timer(1.1).timeout
+	Sfx.set_loop_pitch("rush", 1.15)
+	await get_tree().create_timer(0.35).timeout
+	Sfx.stop_loop("rush")
+	Sfx.play("gush", 0.95)
+	_splash(_to_screen(head.x, head.y), 0.9)
+	_miner.visible = true
+	_cut_air = true
+	var hop := PlayerSim.TUBE_HOP
+	var arc := func(u: float) -> void:
+		var at := Vector2(lerpf(head.x, land.x, u), lerpf(head.y, land.y, u) + 4.0 * hop * u * (1.0 - u))
+		_miner_drop = Vector2(Units.m(at.x - sim.x), -Units.m(at.y - sim.y))
+		_miner.rotation = (1.0 - u) * -0.6
+	var out := create_tween()
+	out.tween_method(arc, 0.0, 1.0, float(PlayerSim.TUBE_OUT) / Sim.HZ)
+	await out.finished
+	_cut_air = false
+	_miner_drop = Vector2.ZERO
+	_miner.rotation = 0.0
+	_miner.on_landed(5.0)
+	Sfx.play("land", 0.6)
+	_puff()
+	_tube_bars_show(false, 0.8)
+	await get_tree().create_timer(0.3).timeout
+	_locked = false
 
 
 func _build_sign(_parent: Node, i: int, _origin: float) -> void:
