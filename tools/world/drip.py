@@ -3989,6 +3989,172 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(lip[1], top + 1.2, t.x, top + 4.3))
 
+    # ================================================================ S21 The Still Lake (set: swim + dive_breach)
+    # A calm underground lake, its roof dipping into the water in curtains of
+    # stone, with pockets of air between them. Swim down through blue light,
+    # come up in a pocket, go on. Only quiet.
+    seg_mark("B06S21")
+    paved(2.0)
+
+    def under(cx, n=50):
+        """Dive under a curtain at cx and come up beyond it."""
+        t.go("R", "x>=", cx - 0.9)
+        t.go("D", "steps", n)
+        t.go("RD", "x>=", cx + 1.0)
+        t.go("R", "wet<=", 0.8)
+        t.go("", "steps", 150)
+
+    t.begin("B06-S21-O01", ["swim", "dive_breach"], ["chain", "low"], difficulty=44, fall_cost=1.0)
+    # The Pockets: three curtains of stone hang into the lake, each a little
+    # deeper than the last, with a pocket of air behind each. Under, up,
+    # under again; the last pocket's bank is high: dive for it.
+    paved(1.0)
+    dev("B06S21a")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f, roof=3.0)
+    e = t.x
+    sfc = f - 0.4
+    a, b = pool(16.0, sfc - 6.5, sfc, roof=3.2)
+    curtains = [(round(a + 3.4, 2), 1.4), (round(a + 7.6, 2), 1.9), (round(a + 11.8, 2), 2.4)]
+    for cx, dip in curtains:
+        t.box(cx, sfc - dip, cx + 0.8, sfc + 8.0)
+        W.prop("lake_curtain", cx, sfc - dip, w=0.8)
+    top = sfc + 1.9
+    paved(5.0, top, roof=4.0)
+    W.prop("still_lake", a, sfc, w=round(b - a, 2))
+    swim_in(120)
+    with t.must_fail("swimming along the surface: the first curtain stops you", limit=600):
+        t.go("R", "x>=", curtains[0][0] + 1.0)
+    for i, (cx, dip) in enumerate(curtains):
+        under(cx, 40 + 20 * i)
+    float_by(b - 0.9)
+    with t.choose("n2", list(range(4, 240, 3)), need=3, what="how long to dive for the high bank", limit=900) as n2:
+        dive_out(n2, top, b - 0.3, b + 5.0)
+    t.run_to(t.x - 1.5)
+    t.end(area=(b, top - 0.1, t.x, top + 3.0))
+
+    t.begin("B06-S21-O02", ["dive_breach", "hook_static", "swim"], ["low", "combo"], difficulty=44, fall_cost=2.0)
+    # The Bell: under the last curtain, a pocket opens into a chimney of air
+    # with a ring in it, out of reach from the water. Dive, breach up the
+    # chimney to the ring, and swing out of the chimney's mouth to the ledge.
+    paved(1.0)
+    dev("B06S21b")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f, roof=3.0)
+    e = t.x
+    sfc = f - 0.4
+    a, b = pool(9.0, sfc - 6.5, sfc, roof=3.0)
+    cx = round(a + 3.0, 2)
+    t.box(cx, sfc - 1.6, cx + 0.8, sfc + 9.0)                  # the curtain
+    W.prop("lake_curtain", cx, sfc - 1.6, w=0.8)
+    R = W.hook(round(b - 1.6, 2), sfc + 6.8, 0.4, 1.5)
+    rx = R["at"][0]
+    X = (b, sfc + 5.2)
+    paved(6.0, X[1])
+    t.box(cx + 0.8, sfc + 3.2, round(b - 3.6, 2), sfc + 12.0)   # the chimney's left wall, down to the pocket
+    swim_in(120)
+    under(cx, 60)
+    float_by(rx - 0.4)
+    with t.must_fail("a jump from floating, for the ring: out of reach", limit=600):
+        t.go("JS", "mode", "HOOK", ring_aim(R))
+    with t.choose("n", list(range(4, 240, 4)), need=3, what="how long to dive for the ring", limit=900) as n:
+        t.go("D", "steps", n)
+        t.go("", "vy>=", 0.3)
+        t.go("", "wet<=", 0.965)
+        t.go("JS", "mode", "HOOK", ring_aim(R))
+    t.go("S", "dir", -1, ring_aim(R))
+    with t.choose("r", spread(rx + 0.1, rx + 1.6, 16), need=3, what="when to let go of the ring", unit="m", limit=900) as r:
+        t.go("S", "dir", 1, ring_aim(R))
+        t.go("S", "x>=", r, ring_aim(R))
+        t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    t.begin("B06-S21-O03", ["moving_platform", "dive_breach", "swim"], ["moving", "slow"], difficulty=45, fall_cost=2.0)
+    # The Drowned Column: a column stands in the lake, rising out of it and
+    # sinking under it on the slow breath of the old gas. The bank beyond is
+    # higher than any breach: dive and breach onto the column as it rises,
+    # ride it up, and step off at the top.
+    paved(1.0)
+    dev("B06S21c")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.4
+    a, b = pool(5.0, sfc - 6.5, sfc, roof=9.0)
+    c0, c1 = b, round(b + 2.0, 2)
+    down = sfc - 1.4                                          # the column's top when it is down: under water
+    rise = 6.0
+    W.mover(c0, down - 7.0, c1, down, rise, 960, phase=0, hold=240)
+    t.box(c0, down - 20.0, c1, down - 7.0)                      # the column's sleeve, in the rock under the lake
+    W.water(c0, sfc - 6.5, c1, sfc)
+    t.cols.append({"x0": c0, "x1": c1, "f": down, "ceil": None, "roof": rise + 4.0, "fill": 12.0})
+    t.x = c1
+    a2, b2 = pool(3.0, sfc - 6.5, sfc, roof=9.0)
+    X = (b2, down + rise + 0.3)
+    paved(6.0, X[1])
+    m = (c0 + c1) / 2
+    swim_in(120)
+    float_by(b - 1.2)
+    with t.must_fail("the deepest breach for the bank, past the column: it is higher still", limit=900):
+        t.go("", "top<=", [m, down + 0.0005])
+        t.go("R", "x>=", b2 - 0.9)
+        dive_out(300, X[1], X[0] - 0.3, X[0] + 6.0)
+    t.go("L", "x<=", b - 1.0)
+    t.go("", "top<=", [m, down + 0.0005])
+    with t.choose("d", list(range(0, 960, 6)), need=3, what="when to dive for the rising column", limit=1500) as d:
+        t.go("", "steps", d)
+        t.go("D", "steps", 110)
+        t.go("", "vy>=", 0.3)
+        t.go("", "wet<=", 0.965)
+        t.go("RJ", "landed")
+        t.go("", "check", {"x": [c0 - 0.25, c1 + 0.25], "y": [down + 0.2, down + rise + 0.05]})
+        t.go("L", "vx<=", 0.0)
+        t.go("", "top>=", [m, down + rise - 0.0005])
+        t.go("", "check", {"x": [c0 - 0.2, c1 + 0.2], "grounded": True})
+    t.go("R", "x>=", c1 - 0.3)
+    t.go("RJ", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    t.begin("B06-S21-O04", ["hook_moving", "dive_breach", "release_launch"], ["slow", "high"], difficulty=45, fall_cost=2.0)
+    # The Lake's End: a ring sways over the water on a stalk from the roof,
+    # and the lake ends at a wall higher than any breach. Breach for the ring
+    # as it swings to you, ride it, and let go onto the top of the wall.
+    paved(1.0)
+    dev("B06S21d")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.4
+    a, b = pool(12.0, sfc - 6.5, sfc, roof=10.0)
+    px = round(a + 6.4, 2)
+    P = sway(px, sfc + 12.4, 6.4, 0.5, 600, phase=0)
+    X = (b, sfc + 5.4)                                        # higher than any breach
+    paved(6.0, X[1])
+    W.prop("forest_stalk", px, sfc + 12.4, len=2.0)
+    swim_in(120)
+    with t.must_fail("the deepest breach, for the top of the wall: it is higher still", limit=900):
+        float_by(b - 0.9)
+        dive_out(300, X[1], X[0] - 0.3, X[0] + 6.0)
+    float_by(px - 2.6)
+    t.go("", "ring_x>=", px + 3.0, ring_aim(P))
+    with t.choose("d", list(range(0, 600, 6)), need=3, what="when to dive for the swaying ring", limit=1500) as d:
+        t.go("", "steps", d)
+        t.go("D", "steps", 120)
+        t.go("", "vy>=", 0.3)
+        t.go("", "wet<=", 0.965)
+        t.go("JS", "mode", "HOOK", ring_aim(P))
+    with t.choose("k", list(range(0, 600, 4)), need=3, what="when to let go of the swaying ring", limit=1500) as k:
+        t.go("S", "steps", k, ring_aim(P))
+        t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)
     W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
