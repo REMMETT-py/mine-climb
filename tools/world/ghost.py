@@ -725,7 +725,49 @@ def build(world, t) -> list:
     t.go("", "vx>=", 0.0)
     done(R10, L10)
 
-    END = L10
+    # ================================================================ S06 Swing Now (test: hook_crumbling + swing_timing + moss_wall)
+    room("B08-S06-O01", ["hook_crumbling", "moss_wall", "timber_collapse"], -1, 0.9, 87.6, 61, 9.0)
+    # Swing Now: water seeps down the right wall here and moss has taken it.
+    # An old board, a rotten bolt out from it, and one sway: let go into the
+    # moss, kick off it, and land on the iron bracket above the bolt.
+    P9 = plank(X(5.4), X(7.0), Y(89.0))
+    P9b = plank(X(9.4), X(11.0), Y(90.0))
+    G6 = W.hook(X(14.6), Y(93.0), 0.4, 1.5, kind="rotten")
+    W.box(X(19.3), Y(89.6), SR + 1.5, Y(97.0), MOSS)
+    G6b = W.hook(X(16.4), Y(96.2), 0.4, 1.5, kind="rotten")
+    K5 = rock(X(8.4), X(11.8), Y(94.4), IRON)
+    W.prop("scaffold", P9[0], P9[2], w=5.6, low=Y(86.2))
+    leap(1, L10[1], P9, lo=0.0, hi=1.4, n=12, what="out to the board", back=False)
+    go_on(1, P9b, edge=P9[1], lo=-0.3, hi=0.5, n=9, what="on to the second board")
+    falls_to(F, L10[2], "the bolt missed: off the board, down onto the route below", tag="n",
+             pre=lambda: (t.go("R", "x>=", P9b[1] - 0.3), t.go("RJ", "steps", 8), t.go("R", "steps", 30)))
+    with nope("no kick: from the first bolt the second is out of reach", tag="m", limit=1400):
+        t.go("R", "x>=", P9b[1] - 0.3)
+        t.go("RJ", "steps", 8)
+        grab(G6, "RJ")
+        with t.choose(f"x{next(names)}", spread(G6["at"][0] + 0.2, G6["at"][0] + 2.6, 13), need=1, what="no kick") as v:
+            t.go("S", "dir", 1, ring_aim(G6))
+            t.go("S", "x>=", v, ring_aim(G6))
+            t.go("R", "steps", 2, ring_aim(G6b))
+            t.go("RS", "mode", "HOOK", ring_aim(G6b))
+    with t.choose(f"g{next(names)}", spread(P9b[1] - 0.8, P9b[1] + 0.1, 8), need=2, what="off the board for the bolt", unit="m") as v:
+        t.go("R", "x>=", v)
+        t.go("RJ", "steps", 8)
+        grab(G6, "RJ")
+    with t.choose(f"r{next(names)}", spread(G6["at"][0] + 0.2, G6["at"][0] + 2.6, 16), need=3, what="when to let go of the bolt for the moss", unit="m") as v:
+        t.go("S", "dir", 1, ring_aim(G6))
+        t.go("S", "x>=", v, ring_aim(G6))
+        t.go("R", "wall", 1)
+        t.go("LJ", "steps", 1)
+        t.go("L", "steps", 2, ring_aim(G6b))
+        t.go("LS", "mode", "HOOK", ring_aim(G6b))
+    fling(G6b, -1, K5, lo=0.2, hi=2.8, n=18, what="when to let go of the second bolt for the bracket")
+    fall_to(-1, K5[0], (F, L10[2]), "a miss off the bracket drops onto the route below", wait=60)
+    t.go("L", "x<=", K5[0] + 0.6)
+    t.go("", "vx>=", 0.0)
+    done(L10, K5)
+
+    END = K5
     # (more rooms follow)
     top = END[2]
     stop(60)
