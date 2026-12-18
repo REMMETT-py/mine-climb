@@ -625,6 +625,7 @@ func _recall() -> void:
 		# Back at the water tube: out of the dark, the water roars, and he
 		# pops out of its head again (D-072).
 		_miner.scale = Vector2.ONE
+		_miner.modulate.a = 1.0   # faded out by the beam-out above; hidden until the head throws him out
 		await _tube_arrival(false)
 		_recalling = false
 		_locked = false
@@ -2524,6 +2525,12 @@ func _read_dev_args() -> void:
 			_hud_height.visible = false
 			for label: Label in [_hud_version, _hud_stats, _hud_keys, _hud_look]:
 				label.visible = false
+		elif arg.begins_with("--pg-recall="):
+			# Development pictures: recall to pylon N (the water tube's arrival, D-072).
+			_recall_index = int(arg.trim_prefix("--pg-recall="))
+			_lit[_recall_index] = true
+			_recall_wait = 0.0
+			_recall()
 		elif arg.begins_with("--pg-input="):
 			_forced_input = int(arg.trim_prefix("--pg-input="))
 		elif arg == "--pg-flyover":

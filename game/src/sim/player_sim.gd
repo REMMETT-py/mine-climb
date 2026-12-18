@@ -40,7 +40,7 @@ const SHATTER_REGROW: int = 720          # steps until a broken crystal ring is 
 const TUBE_IN: int = 54                  # drawn into the mouth and lifted off the floor (0.45 s)
 const TUBE_RISE: int = 1080              # up the bore to the head (9 s)
 const TUBE_OUT: int = 90                 # thrown out of the head onto the floor of the Sigh (0.75 s)
-const TUBE_HOP: float = 2.2              # how high over the line the throw arcs (m)
+const TUBE_HOP: float = 0.9              # how high over the line the throw arcs (m): low, under the first shelf
 const MACHINE_NEAR: float = 40.0         # machines this far above or below the miner are placed each step
 
 var feel: Feel
