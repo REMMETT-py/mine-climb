@@ -2,6 +2,19 @@
 
 What exists, newest first. Written for a reader who was not here.
 
+## 0.7.6 (18 Dec 2026): twelve levels, the water tube, Ghost Mine begins straight up
+
+- **Twelve levels, 4,000 m** (Ruben, D-070): Singing Crystals is level 6, Deep Water level 7, and at the top of Deep Water a glass water tube carries you up to the floor of the Sigh at 2,000 m (D-072). The tube is a pylon: recall to it and you rise out of the dark and pop out of its head again.
+- **Ghost Mine, the first shaft level:** one vertical pit, walls on both sides, the route going up from side to side. The first six sections: timber, scaffolds, greased chutes, winches and cages, rotten bolts (D-071). A miss falls down the shaft onto the route below.
+- **Less help back up:** in Ashfall, Gold Pillars and Green Hollow some pits no longer have a way back up; a miss slides down a chute to an earlier part of the level. Deep Water has flumes that carry a miss back down. More to come in Glow Forest and Singing Crystals.
+- **Rings:** letting go throws you exactly where the dots show; swaying rings carry you their way and add their speed to the throw; Up and Down move your grip a little along the chain.
+- **Humming crystals** answer every swing of the pick, in the air too, and are now amber-gold forks, never confused with the lamp's violet crystal.
+- **Deep Water:** the stuck notch at 1,382 m is now a flume that carries you back; the "impossible" sump at 1,400 m is wider, its ring higher and its window bigger.
+- **Rock Bottom:** a 75 m walk in the dark out of the pool before the pylon; the stream into the pool redrawn as real water.
+- **Lifts** drawn as real lifts in each level's material, with guides.
+- **Opening:** lines stay up long enough to read, the bucket hangs from his belt, the cable end leaves him in the first second of the fall, the depth counter matches the game and ends at Rock Bottom.
+- **Performance** toggle in the pause menu's corner: no backgrounds, no effects.
+
 ## 0.7.4 (18 Dec 2026): the swing, the opening's long break, Singing Crystals fixes, admin buttons
 
 - **The swing is solid:** hanging from a ring, the body stops against walls and ceilings instead of passing through. Rings are easier to catch, also under water and rising out of it (D-068).
