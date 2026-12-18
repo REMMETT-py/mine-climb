@@ -2657,6 +2657,67 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
+    t.begin("B07-S09-O03", ["ember_updraft", "beam_redirect", "edge_landing"], ["wide"], difficulty=59, fall_cost=5.6)
+    # The Breathing Beam: a wide hollow breathes warm air on a slow beat,
+    # and high over its far side hangs a short dark slab. Turn the prism at
+    # the edge first and the light lies along the slab; then wait for a
+    # breath, ride it up and drift onto the slab's short top.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    P = prism_on_floor(e - 1.2, f, [DOWN, RIGHT + 73])
+    W.beam(P[0], f + 6.6, DOWN, 12.5)
+    low = f - 1.2
+    D = dark(e + 2.6, e + 4.4, f + 2.8)
+    xw = D[1] + 1.4
+    out = D[2] + 0.8
+    over(low, D[2], out)
+    paved(xw - e, low, roof=7.0)
+    paved(6.0, out)
+    W.vent(e + 1.2, low, w=2.0, h=D[2] + 1.6 - low, lift=VENT_LIFT, period=420, on=240, phase=0)
+    V = f"V{len(W.vents) - 1}"
+
+    def ride(go):
+        t.go("", "steps", go)
+        t.go("RJ", "x>=", e + 0.9)
+        t.go("LJ", "vx<=", 0.3)
+        t.go("J", "y>=", D[2] + 0.3)
+        t.go("RJ", "land", [D[2], D[0] - 0.25, D[1] - 0.6])
+        t.go("L", "vx<=", 0.0)
+
+    t.go("R", "x>=", x0 - 0.5)
+    stop(20)
+    with t.must_fail("the breath with the prism unturned: you drift through the dark slab", limit=1200):
+        t.go("", "vent_off", V)
+        t.go("", "vent_on", V)
+        with t.choose("nf", list(range(0, 160, 8)), need=1, what="any start with the light elsewhere") as nf:
+            ride(nf)
+    with t.must_work("dropped into the hollow, you walk out of it", limit=900):
+        t.go("R", "x>=", e + 1.5)
+        t.go("", "landed")
+        t.go("", "check", {"y": [low - 0.05, low + 0.05]})
+        t.go("L", "x<=", e + 0.6)
+        t.go("LJ", "land", [f, e - 3.0, e + 0.3])
+    t.go("R", "x>=", P[0] - 1.25)
+    t.go("", "vx<=", 0.0)
+    turn(P)
+    t.go("L", "x<=", x0 + 0.2)
+    stop(20)
+    t.go("", "vent_off", V)
+    t.go("", "vent_on", V)
+    with t.must_fail("going as the breath is ending: it dies under the slab", limit=1200):
+        ride(170)
+    with t.choose("n", list(range(0, 240, 4)), need=3, what="when to jump in, after the breath starts") as n:
+        ride(n)
+        t.go("", "check", {"x": [D[0], D[1] - 0.1], "y": [D[2] - 0.05, D[2] + 0.05]})
+    t.go("L", "x<=", D[1] - 0.7)
+    t.go("", "vx>=", 0.0)
+    t.go("RJ", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)
     W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
