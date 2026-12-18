@@ -169,6 +169,133 @@ func test_a_strike_while_it_sounds_starts_the_note_again() -> void:
 	assert_gt(s.glow_left[1], left - 100, "struck again, the note starts over")
 
 
+## Ruben, 0.7.4: "clicking on the crystals to make them glow is buggy a lot of
+## the time clicking does nothing ... allow clicking on the crystals even when
+## jumping". A swing aimed at a humming crystal within reach sounds it, every
+## time: standing, rising, falling, running, and on a click in mid-swing.
+
+## A tall humming pillar in open air from x = 1.2 to 1.8, y = 2 to 8, over a
+## floor far below: a miner passing beside it at any height can strike it.
+func _pillar() -> SimWorld:
+	var w := SimWorld.new()
+	w.add_box(-30.0, -21.0, 30.0, -20.0)
+	w.add_box(1.2, 2.0, 1.8, 8.0, NOTE)
+	return w
+
+
+## Swings once, on the given step of a run that starts at (px, py) with speed
+## (vx, vy), aiming at the pillar's middle as it goes; true if it sounded
+## within the swing.
+func _swing_at_pillar(px: float, py: float, vx: float, vy: float, keys: int, press_at: int) -> bool:
+	var w := _pillar()
+	var s := PlayerSim.new(feel, w)
+	s.place(px, py)
+	s.mode = PlayerSim.Mode.AIR
+	s.ground = PlayerSim.GROUND_NONE
+	s.vx = vx
+	s.vy = vy
+	for i in press_at + 40:
+		var aim := _aim_at(s, 1.5, clampf(s.y + feel.shoulder_height, 2.2, 7.8))
+		var k := keys | (S if i == press_at else 0)
+		s.step(k, aim)
+		if s.ev_note == 1:
+			return i - press_at <= 1
+	return false
+
+
+func test_a_strike_in_the_air_sounds_the_crystal_at_once() -> void:
+	# Rising, at the top, falling, falling fast, drifting sideways: each
+	# press with the pillar beside the shoulder sounds it on that very step.
+	var cases := [
+		[0.0, 1.0, 0.0, 9.0], [0.0, 3.5, 0.0, 0.0], [0.0, 6.0, 0.0, -6.0],
+		[0.0, 7.5, 0.0, -14.0], [-0.3, 3.0, 4.0, 2.0], [0.0, 5.0, 0.0, -20.0]]
+	for c: Array in cases:
+		var ok := _swing_at_pillar(c[0], c[1], c[2], c[3], 0, 0)
+		assert_true(ok, "struck at %.1f m going %.0f m/s up: it sounds" % [c[1], c[3]])
+
+
+func test_every_press_counts_even_mid_swing() -> void:
+	var w := _shelf()
+	var s := PlayerSim.new(feel, w)
+	s.place(-1.5, 0.0)
+	s.step(0)
+	# A swing at nothing, then a second click while the pick is still going
+	# round, now aimed at the shelf: it sounds, no hidden wait.
+	s.step(S, AIM_LEFT)
+	s.step(0, AIM_LEFT)
+	for _i in 4:
+		s.step(0, AIM_LEFT)
+	assert_gt(s.swing_left, 0, "the first swing is still going")
+	var aim := _aim_at(s, 0.9, 1.25)
+	s.step(S, aim)
+	assert_eq(s.ev_note, 1, "the second click sounds it at once")
+	assert_eq(w.off[1], 0, "and it holds")
+
+
+func test_the_pick_keeps_looking_until_the_swing_is_over() -> void:
+	# Clicked a moment before the crystal comes within reach (falling toward
+	# it): it sounds as soon as it is there, while the pick is still out.
+	var w := _pillar()
+	var s := PlayerSim.new(feel, w)
+	s.place(0.0, 11.0)
+	s.mode = PlayerSim.Mode.AIR
+	s.ground = PlayerSim.GROUND_NONE
+	s.vy = -6.0
+	var pressed := -1
+	var sounded := -1
+	for i in 120:
+		var aim := _aim_at(s, 1.5, 7.5)
+		var k := 0
+		if pressed < 0 and s.y + feel.shoulder_height < 7.5 + 2.6:
+			pressed = i
+			k = S
+		s.step(k, aim)
+		if s.ev_note == 1:
+			sounded = i
+			break
+	assert_gt(pressed, -1)
+	assert_gt(sounded, pressed, "not yet in reach at the click")
+	assert_lt(sounded - pressed, 40, "sounded before the pick came back")
+
+
+func test_a_crystal_underfoot_is_never_struck_from_on_top() -> void:
+	var w := _shelf()
+	var s := PlayerSim.new(feel, w)
+	s.place(0.0, 0.0)
+	s.step(0)
+	var aim := _aim_at(s, 0.9, 1.25)
+	s.step(S, aim)
+	for i in 40:
+		s.step(0, aim)
+	for i in 30:
+		s.step(J | R if i < 20 else R)
+	for i in 80:
+		s.step(0)
+		if s.is_grounded():
+			break
+	assert_almost_eq(s.y, 1.5, 0.001, "standing on the sounding shelf")
+	var left := s.glow_left[1]
+	s.step(S, AIM_DOWN)
+	for i in 40:
+		s.step(0, AIM_DOWN)
+		assert_ne(s.ev_note, 1, "aimed down at the shelf underfoot: no new note")
+	assert_eq(s.glow_left[1], left - 41, "the note runs out as it was")
+
+
+func test_rock_between_keeps_the_pick_off_a_humming_crystal() -> void:
+	var w := _shelf()
+	w.add_box(0.3, 0.0, 0.5, 2.5)   # a rock post between the miner and the shelf
+	var s := PlayerSim.new(feel, w)
+	s.place(0.0, 0.0)
+	s.step(0)
+	var aim := _aim_at(s, 0.9, 1.25)
+	s.step(S, aim)
+	for i in 40:
+		s.step(0, aim)
+		assert_ne(s.ev_note, 1, "the pick meets the rock first")
+	assert_eq(w.off[1], 1, "silent")
+
+
 ## A beam enters at (0, 10) going down onto a prism at (0, 5); the prism sends
 ## it right (first) or left (after a strike). Crystal slabs at both sides.
 func _prism_room() -> SimWorld:

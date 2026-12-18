@@ -16,6 +16,9 @@ const BEAM := Color(1.0, 0.95, 0.82)
 const MAGENTA := Color(0.86, 0.1, 0.46)          # dark crystal, the kind only a beam wakes: deep magenta, never violet (Ruben)
 const MAGENTA_DEEP := Color(0.34, 0.03, 0.2)
 const LAMP_LIGHT := Color(0.86, 0.8, 1.0)
+const AMBER := Color(0.96, 0.68, 0.24)            # humming crystal: warm amber-gold, never violet (Ruben, 0.7.4)
+const AMBER_DEEP := Color(0.4, 0.22, 0.06)
+const GOLD_LIGHT := Color(1.0, 0.9, 0.62)
 
 
 static func _poly(parent: Node, points: PackedVector2Array, colors: Variant, additive := false) -> Polygon2D:
@@ -49,7 +52,8 @@ static func _line(parent: Node, points: PackedVector2Array, color: Color, w: flo
 
 
 ## A slab of crystal filling `rect` (pixels): faceted body, a bright top edge,
-## facet lines, a few white points. `humming`: the rose-tinted singing kind.
+## facet lines, a few white points. `humming`: the amber-gold singing kind
+## (_note_slab); `dark`: the magenta kind a beam wakes (_dark_slab).
 ## Everything stays inside the rectangle.
 static func slab(parent: Node, rect: Rect2, index: int, humming: bool, dark := false) -> void:
 	var rng := RandomNumberGenerator.new()
@@ -61,7 +65,10 @@ static func slab(parent: Node, rect: Rect2, index: int, humming: bool, dark := f
 	if dark:
 		_dark_slab(parent, rect, rng)
 		return
-	var tint := VIOLET.lerp(ROSE, 0.45) if humming else VIOLET
+	if humming:
+		_note_slab(parent, rect, rng)
+		return
+	var tint := VIOLET
 	_poly(parent, PackedVector2Array([rect.position, Vector2(x1, top), rect.end, Vector2(x0, low)]),
 		PackedColorArray([Color(tint.lerp(WHITE, 0.25), 0.9), Color(tint.lerp(WHITE, 0.25), 0.9),
 			Color(VIOLET_DEEP, 0.85), Color(VIOLET_DEEP, 0.85)]))
@@ -86,6 +93,54 @@ static func slab(parent: Node, rect: Rect2, index: int, humming: bool, dark := f
 		var py := rng.randf_range(top + 4.0, maxf(top + 5.0, low - 4.0))
 		_poly(parent, PackedVector2Array([Vector2(px, py - 3.0), Vector2(px + 1.5, py), Vector2(px, py + 3.0), Vector2(px - 1.5, py)]),
 			Color(WHITE, 0.8), true)
+
+
+## Humming crystal, the kind the pick sounds (Ruben, 0.7.4: "hard to tell the
+## difference between them and the light up crystals with the torch"): warm
+## amber-gold where the lamp's crystal is pale violet, and cut in a row of
+## tuning forks, two prongs on a stem, where the lamp's is clouded planes.
+## Each slab carries a small pale pick-mark near its edge: strike here. Asleep
+## it pulses gently (the game sets its brightness); struck, it rings bright and
+## fades with its note. Everything stays inside the rectangle.
+static func _note_slab(parent: Node, rect: Rect2, rng: RandomNumberGenerator) -> void:
+	var top := rect.position.y
+	var low := rect.end.y
+	var x0 := rect.position.x
+	var x1 := rect.end.x
+	var h := low - top
+	_poly(parent, PackedVector2Array([rect.position, Vector2(x1, top), rect.end, Vector2(x0, low)]),
+		PackedColorArray([Color(AMBER.lerp(GOLD_LIGHT, 0.25), 0.95), Color(AMBER.lerp(GOLD_LIGHT, 0.25), 0.95),
+			Color(AMBER_DEEP, 0.92), Color(AMBER_DEEP, 0.92)]))
+	# A row of tuning forks: two prongs on a short stem, gold on the amber.
+	var pitch := clampf(h * 1.25, 22.0, 40.0)
+	var n := maxi(int((x1 - x0) / pitch), 1)
+	pitch = (x1 - x0) / float(n)
+	for k in n:
+		var cx := x0 + pitch * (float(k) + 0.5)
+		var half := minf(pitch * 0.3, 9.0)
+		var prong := maxf(half * 0.32, 2.0)
+		var yt := top + 3.0
+		var yb := low - 3.0
+		var split := lerpf(yt, yb, 0.62)
+		var tone := Color(GOLD_LIGHT, 0.78 if k % 2 == 0 else 0.62)
+		for sx: float in [-1.0, 1.0]:
+			var a := cx + sx * half
+			_poly(parent, PackedVector2Array([Vector2(a - prong * 0.5, yt + 1.0), Vector2(a + prong * 0.5, yt),
+				Vector2(a + prong * 0.5, split), Vector2(a - prong * 0.5, split)]), tone)
+		_poly(parent, PackedVector2Array([Vector2(cx - half - prong * 0.5, split), Vector2(cx + half + prong * 0.5, split),
+			Vector2(cx + prong * 0.6, minf(split + prong * 1.6, yb)), Vector2(cx - prong * 0.6, minf(split + prong * 1.6, yb))]), tone)
+		_poly(parent, PackedVector2Array([Vector2(cx - prong * 0.5, split), Vector2(cx + prong * 0.5, split),
+			Vector2(cx + prong * 0.5, yb), Vector2(cx - prong * 0.5, yb)]), Color(tone, tone.a * 0.8))
+	_line(parent, PackedVector2Array([Vector2(x0 + 1.0, top + 1.5), Vector2(x1 - 1.0, top + 1.5)]), Color(GOLD_LIGHT, 0.95), 3.0)
+	_line(parent, PackedVector2Array([Vector2(x0 + 1.0, low - 1.0), Vector2(x1 - 1.0, low - 1.0)]), Color(AMBER_DEEP.darkened(0.35), 0.85), 2.0)
+	for side: float in [x0 + 1.0, x1 - 1.0]:
+		_line(parent, PackedVector2Array([Vector2(side, top + 1.0), Vector2(side, low - 1.0)]), Color(AMBER.lerp(WHITE, 0.4), 0.85), 2.0)
+	# The pick-mark: a small pale chip cut into the top edge near one end.
+	var mx := x0 + 9.0 if rng.randf() < 0.5 else x1 - 9.0
+	var mh := minf(h * 0.4, 7.0)
+	_poly(parent, PackedVector2Array([Vector2(mx - 4.0, top + 1.0), Vector2(mx + 4.0, top + 1.0), Vector2(mx + 0.5, top + 1.0 + mh)]),
+		Color(WHITE, 0.85), true)
+	_line(parent, PackedVector2Array([Vector2(mx - 2.5, top + 2.0 + mh * 0.9), Vector2(mx + 3.0, top + 2.0 + mh * 0.3)]), Color(WHITE, 0.5), 1.0)
 
 
 ## Dark crystal, the kind only a beam wakes (D-065): deep magenta where the

@@ -183,6 +183,9 @@ var _all := PackedInt32Array()
 var _joined := {}                     # (first band, last band) -> the boxes in them, sorted
 var _crystal_joined := {}             # the same, crystal boxes only
 var _indexed := false
+var _ramp_bands := {}                 # band -> the ramps whose surface reaches into it (see ramps_near)
+var _ramp_joined := {}                # (first band, last band) -> those ramps, sorted
+var _ramp_indexed := -1               # how many ramps the index was built for
 
 
 ## The material table, read once from data. Index 0 is the reference rock.
@@ -348,6 +351,14 @@ func hook_at(i: int, step: int) -> Vector2:
 	if s < 0:
 		return Vector2(hooks[i * HOOK_STRIDE], hooks[i * HOOK_STRIDE + 1])
 	return Vector2(sway_x(s, step), sway_y(s, step))
+
+
+## How fast hook i moves up at this step (m/s; 0 unless it sways).
+func hook_speed_y(i: int, step: int) -> float:
+	var s := hook_sway[i]
+	if s < 0:
+		return 0.0
+	return (sway_y(s, step) - sway_y(s, step - 1)) * Sim.HZ
 
 
 ## How fast hook i moves sideways at this step (m/s; 0 unless it sways).
@@ -663,6 +674,33 @@ func place_movers(step: int) -> void:
 		hooks[h] = sway_x(s, step)
 		hooks[h + 1] = sway_y(s, step)
 
+
+## Like place_movers, but only the columns and swaying rings whose whole range
+## of travel can come within [lo, hi]. The rest keep where they were, and none
+## of them can be near the miner: a copy run ahead (the release hint) gets the
+## very same steps for a fraction of the cost. place_movers puts all back.
+func place_movers_near(step: int, lo: float, hi: float) -> void:
+	movers_step = step
+	for m in mover_count():
+		var o := m * MOVER_STRIDE
+		var lift := movers[o + 1]
+		if movers[o + 5] + minf(lift, 0.0) > hi or movers[o + 6] + maxf(lift, 0.0) < lo:
+			continue
+		var i := int(movers[o]) << 2
+		var travel := mover_travel(m, step)
+		boxes[i + 1] = movers[o + 5] + lift * travel
+		boxes[i + 3] = movers[o + 6] + lift * travel
+		if movers[o + 7] != 0.0:
+			var shift := movers[o + 7] * travel
+			boxes[i] = movers[o + 8] + shift
+			boxes[i + 2] = movers[o + 9] + shift
+	for s in sway_count():
+		var o := s * SWAY_STRIDE
+		if sways[o + 2] - sways[o + 3] > hi or sways[o + 2] < lo:
+			continue
+		var h := int(sways[o]) * HOOK_STRIDE
+		hooks[h] = sway_x(s, step)
+		hooks[h + 1] = sway_y(s, step)
 
 func vent_count() -> int:
 	return vents.size() / VENT_STRIDE
@@ -1110,6 +1148,44 @@ func box_count() -> int:
 
 func ramp_count() -> int:
 	return ramps.size() >> 2
+
+
+## The ramps whose surface lies anywhere between heights lo and hi, in ramp
+## order: the same answers as a loop over every ramp, for the few that can
+## matter (there are hundreds in the climb, and the loop ran several times a
+## step). Kept per pair of bands, like near().
+func ramps_near(lo: float, hi: float) -> PackedInt32Array:
+	var n := ramp_count()
+	if n != _ramp_indexed:
+		_ramp_bands.clear()
+		_ramp_joined.clear()
+		for r in n:
+			var i := r << 2
+			var first := int(floor(minf(ramps[i + 1], ramps[i + 3]) / BAND))
+			var last := int(floor(maxf(ramps[i + 1], ramps[i + 3]) / BAND))
+			for k in range(first, last + 1):
+				var band: PackedInt32Array = _ramp_bands.get(k, PackedInt32Array())
+				band.append(r)
+				_ramp_bands[k] = band   # a packed array is a value: put it back
+		_ramp_indexed = n
+	var first := int(floor(lo / BAND))
+	var last := int(floor(hi / BAND))
+	var key := Vector2i(first, last)
+	if _ramp_joined.has(key):
+		return _ramp_joined[key]
+	var found := PackedInt32Array()
+	for k in range(first, last + 1):
+		if _ramp_bands.has(k):
+			found.append_array(_ramp_bands[k])
+	found.sort()
+	var unique := PackedInt32Array()
+	var prev := -1
+	for r in found:
+		if r != prev:
+			unique.append(r)
+			prev = r
+	_ramp_joined[key] = unique
+	return unique
 
 
 ## True if the rectangle overlaps any box (touching edges do not count).

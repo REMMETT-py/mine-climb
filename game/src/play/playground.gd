@@ -1065,12 +1065,17 @@ func _process(delta: float) -> void:
 				Sfx.play("kick", 0.75)
 				_dust.position = _to_screen(sim.x + sim.feel.half_width * float(sim.kick_side), sim.y + 0.8)
 				_dust.restart()
-			if sim.ev_note >= 0:
+			if sim.ev_note >= 0 and not (sim.ev_note == _chimed and sim.step_count - _chimed_at < 30):
 				# A humming crystal struck: it rings, and holds while it sings.
-				_sparks.color = CrystalProps.LILAC
+				# (The swing's own impact a moment later restarts the same note:
+				# one chime, not two.)
+				_sparks.color = CrystalProps.GOLD_LIGHT
 				_sparks.position = _to_screen(sim.ev_strike_x, sim.ev_strike_y)
 				_sparks.restart()
 				Sfx.play("chime_a", 0.85, 0.75 + 0.05 * float(sim.ev_note % 5))
+				_chimed = sim.ev_note
+				_chimed_at = sim.step_count
+				_rang[sim.ev_note] = 1.0
 			if sim.ev_prism >= 0:
 				_sparks.color = CrystalProps.WHITE
 				_sparks.position = _to_screen(sim.ev_strike_x, sim.ev_strike_y)
@@ -1158,11 +1163,6 @@ func _draw_frame(delta: float) -> void:
 		hv.grip = Vector2(Units.m(x - sim.hook_x()), -Units.m(y + sim.feel.hook_grip_height - sim.hook_y()))
 		_rope_line.default_color = HookView.COL_ROPE if hv.kind == "rope" else Color(0.72, 0.7, 0.76)
 	_rope_line.visible = hooked
-	if hooked and not _hint.visible:
-		# A new catch: no dots until its own path is worked out.
-		_hint_next = 0
-		for dot in _hint.get_children():
-			(dot as Polygon2D).visible = false
 	_hint.visible = hooked
 	if hooked:
 		var ring := _to_screen(sim.hook_x(), sim.hook_y())
@@ -1171,6 +1171,7 @@ func _draw_frame(delta: float) -> void:
 		_miner.hang_body = Vector2(sim.hang_ux, sim.hang_uy)
 		_rope_line.points = PackedVector2Array([ring, grip])
 		_update_hint()
+	_miner.climb = sim.climb if hooked else 0
 	_touch_stones()
 	_draw_movers(a)
 	_draw_mine(a)
@@ -1278,6 +1279,12 @@ static func _local(x: float, y: float, origin: float) -> Vector2:
 	return Vector2(Units.m(x), -Units.m(y - origin))
 
 
+var _chimed := -1          # the humming crystal last heard, and the step it was struck
+var _chimed_at := -1000
+var _rang := {}            # humming crystal -> 1..0, the flash of a strike
+var _crystal_t := 0.0      # render time, for the sleeping crystal's pulse
+
+
 ## Singing Crystals (render only): clouded crystal shows clear while it holds,
 ## humming crystal fades with its note, broken crystal rings are gone, and the
 ## lamp's light, the beams and the prisms follow the simulation.
@@ -1285,6 +1292,7 @@ func _draw_crystal(delta: float) -> void:
 	if _crystal_live == null:
 		return
 	_woke_sound = maxf(_woke_sound - delta, 0.0)
+	_crystal_t += delta
 	var near := world.crystals_near(sim.y - 10.0, sim.y + 12.0)
 	_crystal_live.origin = _origin
 	_crystal_live.update(delta, not near.is_empty() or not sim.beam_pieces.is_empty())
@@ -1294,13 +1302,23 @@ func _draw_crystal(delta: float) -> void:
 		# Asleep: a ghost. Dark crystal keeps more of its colour, so it never
 		# passes for the clouded kind the lamp wakes.
 		var alpha := 0.42 if world.crystal_of[b] == 3 else 0.2
+		var bright := 0.0
+		if world.crystal_of[b] == 2:
+			# Humming crystal, asleep, pulses gently: it is waiting for the pick.
+			alpha = 0.46 + 0.1 * sin(_crystal_t * 2.6 + float(b % 7))
 		if sim.glow_left[b] > 0:
 			if world.crystal_of[b] == 2:
 				var hold := float(maxi(1, Sim.steps(world.mat(b, SimWorld.M_NOTE))))
 				alpha = 0.5 + 0.5 * float(sim.glow_left[b]) / hold
 			else:
 				alpha = 1.0
-		(_chunks[_box_chunk[b]]["rocks"] as LevelView).set_box_alpha(b, alpha)
+		if _rang.has(b):
+			# Struck: it rings bright, and the brightness falls back in a moment.
+			bright = 0.6 * _rang[b]
+			_rang[b] = _rang[b] - delta * 2.5
+			if _rang[b] <= 0.0:
+				_rang.erase(b)
+		(_chunks[_box_chunk[b]]["rocks"] as LevelView).set_box_alpha(b, alpha, bright)
 	for i: int in _hooks:
 		if i < world.hook_shatter.size() and world.hook_shatter[i] != 0:
 			var left := sim.shatter_left[i]
@@ -2186,44 +2204,24 @@ func _build_rope() -> void:
 		dot.material = _unshaded()
 		_hint.add_child(dot)
 	_ghost = PlayerSim.new(sim.feel, world)
-	_hint_at.resize(_hint.get_child_count())
 
 
 ## The faint release hint: where the miner would fly if they let go right now
-## and kept holding the same keys. It runs the real simulation on a copy, so
-## it is exact, and it stops where the copy would touch rock.
+## and kept holding the same keys. It runs the real release on a copy of the
+## simulation (PlayerSim.predict_release), worked out afresh every frame from
+## the state the next step starts from, so the dots and the throw agree exactly
+## (Ruben, 0.7.4: the dots promised a throw the miner never got). It stops
+## where the copy would land.
 func _update_hint() -> void:
-	# The prediction is worked out over two frames (half the dots each) and
-	# shown when complete: the same path, at half the cost per frame.
 	var dots := _hint.get_child_count()
-	if _hint_next == 0:
-		_ghost.copy_from(sim)
-		_ghost.step(_last_input & ~Sim.IN_SWING, sim.aim)
-		_hint_alive = true
-		_hint_input = _last_input & ~Sim.IN_SWING
-		_hint_aim = sim.aim
-	var stop := mini(dots, _hint_next + (dots + 1) / 2)
-	for i in range(_hint_next, stop):
-		for _k in 7:
-			if _ghost.mode != PlayerSim.Mode.AIR:
-				_hint_alive = false
-				break
-			_ghost.step(_hint_input, _hint_aim)
-		_hint_at[i] = Vector3(_ghost.x, _ghost.y + 0.8, 1.0 if _hint_alive else 0.0)
-	_hint_next = stop
-	if _hint_next >= dots:
-		_hint_next = 0
-		for i in dots:
-			var dot := _hint.get_child(i) as Polygon2D
-			dot.visible = _hint_at[i].z > 0.5
-			dot.position = _to_screen(_hint_at[i].x, _hint_at[i].y)
+	var path := sim.predict_release(_ghost, _last_input, sim.aim, dots, 7)
+	for i in dots:
+		var dot := _hint.get_child(i) as Polygon2D
+		dot.visible = path[i].z > 0.5
+		dot.position = _to_screen(path[i].x, path[i].y + 0.8)
 
 
-var _hint_next := 0
-var _hint_alive := true
-var _hint_input := 0
-var _hint_aim := 0
-var _hint_at: Array[Vector3] = []
+
 
 
 ## Beacons: the checkpoint monuments. Walking past one lights it for good;

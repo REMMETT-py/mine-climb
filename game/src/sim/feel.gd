@@ -152,7 +152,10 @@ func jump_cut_speed() -> float:
 @export var hook_fling_speed: float = 7.0     ## letting go flings you this fast in the swing's direction
 @export var hook_fling_up_min: float = 6.5    ## upward speed when letting go at the back of the swing
 @export var hook_fling_up_max: float = 12.5   ## ... and at the front, high on the upswing (about a full jump)
+@export var hook_late_release: float = 0.12  ## for this long after the swing turns round at the top, letting go still throws the way it was going
 @export var hook_water_slow: float = 0.55    ## a ring under water (Deep Water): the swing runs at this share of its speed, slow and heavy
+@export var hook_climb_speed: float = 1.0     ## hanging, Up or Down moves the grip along the chain this fast (Ruben, 0.7.4) ...
+@export var hook_climb_range: float = 0.6     ## ... at most this far either way from where it was caught
 @export var hook_regrab_time: float = 0.2     ## after letting go, another hook can be caught this soon; the same one only after landing
 
 
@@ -172,6 +175,11 @@ func jump_cut_speed() -> float:
 ## A ring that sways on its own (Hook Wave 3): letting go, its own sideways
 ## speed is added to the fling, this share of it, never turning the fling back.
 @export var sway_carry: float = 1.0
+## Hanging from a swaying ring (Ruben, 0.7.4): the ring carries the body, and
+## its swing is a real pendulum hung from a moving point, driven only by the
+## ring. Its own sway dies away this fast (per second), so what is left is the
+## swing the ring gives: wider, the way the ring is going, never against it.
+@export var sway_hang_damp: float = 1.5
 
 
 @export_group("Drips and clay")

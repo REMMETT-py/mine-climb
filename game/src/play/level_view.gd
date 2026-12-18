@@ -43,9 +43,9 @@ func is_box_visible(i: int) -> bool:
 
 
 ## Fades a box (a crust growing back). 1 = solid.
-func set_box_alpha(i: int, alpha: float) -> void:
+func set_box_alpha(i: int, alpha: float, bright := 0.0) -> void:
 	if _holders.has(i):
-		_holders[i].modulate.a = alpha
+		_holders[i].modulate = Color(1.0 + bright, 1.0 + bright, 1.0 + bright, alpha)
 
 
 ## Moves a rising and sinking column to its drawn height (render only): dy in

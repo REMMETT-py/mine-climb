@@ -46,6 +46,7 @@ var pads := {}                   # action -> binding string (controller)
 var pad_active := false          # the last thing touched was a controller
 var _pad_aim := Vector2.RIGHT
 var _jump_latch := false
+var _swing_latch := false      # a click that starts and ends between two steps still swings (Ruben, 0.7.4)
 
 
 func _ready() -> void:
@@ -197,6 +198,8 @@ func _input(event: InputEvent) -> void:
 	# A very quick tap can start and end between two frames: remember it.
 	if event.is_action_pressed("jump"):
 		_jump_latch = true
+	if event.is_action_pressed("swing"):
+		_swing_latch = true
 	var was := pad_active
 	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.5):
 		pad_active = true
@@ -231,11 +234,12 @@ func sample() -> int:
 		bits |= Sim.IN_DOWN
 	if Input.is_action_pressed("jump") or _jump_latch:
 		bits |= Sim.IN_JUMP
-	if Input.is_action_pressed("swing"):
+	if Input.is_action_pressed("swing") or _swing_latch:
 		bits |= Sim.IN_SWING
 	if Input.is_action_pressed("action"):
 		bits |= Sim.IN_ACTION
 	_jump_latch = false
+	_swing_latch = false
 	return bits
 
 

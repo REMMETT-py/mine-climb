@@ -37,6 +37,9 @@ var rope := Vector2.ZERO      # while hooked: from the grip to the ring, in pixe
 var bite := Vector2.INF       # while the pick is in clay: where it went in, from the feet, in pixels (INF: not)
 var bite_free := 0.0          # 0 just bitten .. 1 about to come free
 var hang_body := Vector2(0, 1)   # while hooked: the simulation's body line, feet to hands (y up): drawn exactly so
+var climb := 0                # while hooked: 1 working up the chain, -1 letting it slide down, 0 still (Ruben, 0.7.4)
+var _climb_t := 0.0           # hand over hand: the phase of the hands' shuffle
+var _climb_show := 0.0        # eased, so the hands settle when the grip stops
 var has_helmet := true        # the opening starts without gear
 var has_pick := true
 var has_pack := true
@@ -100,6 +103,10 @@ func advance(delta: float, moved_m: float) -> void:
 	else:
 		_spin_phase = lerp_angle(_spin_phase, 0.0, 1.0 - exp(-12.0 * delta))
 	_jet = maxf(_jet - delta * 1.6, 0.0)
+	var climbing := 1.0 if mode == PlayerSim.Mode.HOOK and climb != 0 else 0.0
+	_climb_show = lerpf(_climb_show, climbing, 1.0 - exp(-14.0 * delta))
+	if climbing > 0.0:
+		_climb_t += delta * 11.0 * float(climb)   # about two hand-overs a second, backwards going down
 	# A long fall: the body goes slack and turns over slowly, arms and legs
 	# trailing. Landing from it he lies a moment, pushes himself up, stands.
 	var limp_target := 1.0 if mode == PlayerSim.Mode.AIR and fall_m > LIMP_FROM and swim < 0.3 and swing < 0.0 else 0.0
@@ -225,6 +232,8 @@ func _draw() -> void:
 			# Leaning out along the chain the knees fold, exactly as far as
 			# the simulation folds the hanging body (D-068).
 			var tuck := (1.0 - PlayerSim.hang_fold(hang_body.y)) * 104.0
+			# Working up the chain the knees come up with each pull.
+			tuck += maxf(0.0, sin(_climb_t)) * 7.0 * _climb_show
 			foot_a = Vector2(-7.0 + 10.0 * trail, -2.0 - tuck)
 			foot_b = Vector2(7.0 + 14.0 * trail, -8.0 - tuck)
 
@@ -265,6 +274,12 @@ func _draw() -> void:
 		hand_front = centre + pick_dir * 9.0
 		hand_back = centre - pick_dir * 9.0
 		pick_from = centre - pick_dir * 20.0
+		if mode == PlayerSim.Mode.HOOK and _climb_show > 0.01:
+			# Moving the grip along the chain: hand over hand on the handle,
+			# one reaching up as the other pulls down past it.
+			var shuffle := sin(_climb_t) * 10.0 * _climb_show
+			hand_front += aim_dir * shuffle
+			hand_back -= aim_dir * shuffle
 		# A hand can only be where its arm can reach.
 		hand_front = _within(front_shoulder, hand_front, UPPER_ARM + FOREARM - 1.0)
 		hand_back = _within(back_shoulder, hand_back, UPPER_ARM + FOREARM - 1.0)

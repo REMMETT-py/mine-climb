@@ -32,6 +32,10 @@ const PRISM_NEAR: float = 0.6            # a strike aimed this close to a prism 
 const PRISM_REACH: float = 2.0           # how far along the aim a prism answers the pick (m), further than the pick itself
 const PRISM_HOLD: int = 360              # steps a struck prism holds the beam turned (3 s)
 const PRISM_FADE: int = 120              # steps the turned beam then fades (1 s) before it swings back
+const NOTE_REACH: float = 1.9           # a swung pick finds a humming crystal this far along the aim (m) ...
+const NOTE_NEAR: float = 0.3            # ... within this of the aim line at the shoulder ...
+const NOTE_WIDEN: float = 0.15          # ... widening this much per metre out (0.58 m at full reach)
+const NOTE_SEEK_EXTRA: int = 6          # steps the pick keeps looking after the swing is over
 const CRYSTAL_NEAR: float = 18.0         # crystal this far above or below the miner is worked out each step
 const SHATTER_TURNS: int = 2             # a crystal ring breaks when the swing turns round the second time
 const SHATTER_REGROW: int = 720          # steps until a broken crystal ring is whole again (6 s)
@@ -110,6 +114,10 @@ var hang_ux: float = 0.0               # hanging: the body's direction from the 
 var hang_uy: float = 1.0
 var spin: int = 0                      # steps S has been held on its own under water: the geyser's wind-up (0 = none)
 var slack: bool = false                # hanging with the chain slack (caught at or above the ring): falling until it is taut
+var note_seek: int = 0                 # steps a swung pick still looks for a humming crystal (Ruben, 0.7.4: "clicking does nothing")
+var rope0: float = 0.0                 # hanging: the chain's length where it was caught (the grip moves at most hook_climb_range from it)
+var climb: int = 0                     # hanging: 1 while the grip moves up the chain this step, -1 down, 0 still (for drawing)
+var turn_ago: int = 10000              # hanging: steps since the swing turned round at the top of a sway (10000: not lately)
 var beam_pieces := PackedFloat64Array()   # where the light goes this step: x0, y0, x1, y1 per piece
 # Ghost Mine (D-071): machines and rotten bolts.
 var mach_start := PackedInt32Array()   # per machine: a lever machine's run began at this step (-1: at rest); a cart's phase (0 rest, 1 rolling, 2 at the end, 3 rolling back)
@@ -180,6 +188,13 @@ var tube: int = -1
 var tube_t: int = 0
 var tube_x0: float = 0.0
 var tube_y0: float = 0.0
+## A scratch copy run ahead (the release hint) sets this: only the moving
+## columns and rings within this many metres are placed each step. It changes
+## nothing the copy meets (see SimWorld.place_movers_near), only the cost.
+var ghost_band: float = 0.0
+var _climb_keys: int = 0               # this step's Up (1) or Down (-1) while hanging
+var _beam_k := PackedInt32Array()      # a copy run ahead: the prisms' ways the beams were last traced for ...
+var _beam_y: float = INF               # ... and where
 
 # --- derived from feel once ---
 var _hw: float
@@ -195,6 +210,7 @@ var _buffer_steps: int
 var _swing_steps: int
 var _impact_left: int
 var _regrab_steps: int
+var _late_steps: int
 var _kick_v: float
 var _kick_lock_steps: int
 var _break_steps: int
@@ -240,6 +256,7 @@ func _init(p_feel: Feel, p_world: SimWorld) -> void:
 	_swing_steps = Sim.steps(feel.swing_time)
 	_impact_left = _swing_steps - int(round(_swing_steps * feel.swing_impact))
 	_regrab_steps = Sim.steps(feel.hook_regrab_time)
+	_late_steps = Sim.steps(feel.hook_late_release)
 	_kick_v = feel.wall_kick_speed_up()
 	_kick_lock_steps = Sim.steps(feel.wall_kick_lock)
 	_break_steps = Sim.steps(feel.coyote_time) + 6    # longer than coyote time: no jump out of a broken crust
@@ -367,6 +384,8 @@ func place(px: float, py: float) -> void:
 	hang_ux = 0.0
 	hang_uy = 1.0
 	slack = false
+	turn_ago = 10000
+	note_seek = 0
 	carry_vx = 0.0
 	tube = -1
 	tube_t = 0
@@ -503,6 +522,11 @@ func step(input: int, aim_units: int = 0) -> void:
 		swing_left = _swing_steps
 		swing_aim = aim
 		ev_swing_started = true
+	if _crystal and mode != Mode.HOOK and not world.crystal_boxes.is_empty():
+		if (pressed & Sim.IN_SWING) != 0:
+			note_seek = _swing_steps + NOTE_SEEK_EXTRA   # every press, even mid-swing: no hidden wait
+		if note_seek > 0:
+			_seek_note()
 
 	if (pressed & Sim.IN_JUMP) != 0:
 		buffer = _buffer_steps
@@ -529,6 +553,7 @@ func step(input: int, aim_units: int = 0) -> void:
 		if (input & Sim.IN_SWING) == 0:
 			_release()
 		else:
+			_climb_keys = (1 if (input & Sim.IN_UP) != 0 else 0) - (1 if (input & Sim.IN_DOWN) != 0 else 0)
 			_step_hook()
 			fall_top = y
 			bounces = 0
@@ -928,7 +953,7 @@ func _move_grounded() -> void:
 			best = top
 			best_kind = GROUND_BOX
 			best_box = i >> 2
-	for r in world.ramp_count():
+	for r in world.ramps_near(y - feel.ground_snap - 1.0, y + 2.0):
 		var s := world.ramp_support(r, x, _hw)
 		if s >= y - feel.ground_snap and s <= y + 0.6 and s > best + SimWorld.EPS:
 			best = s
@@ -1003,7 +1028,7 @@ func _move_air() -> void:
 				_land(GROUND_BOX, impact)
 				return
 	# Sloped floors.
-	for r in world.ramp_count():
+	for r in world.ramps_near(y - 1.0, y + 3.0):
 		var s := world.ramp_support(r, x, _hw)
 		if y < s and s - y <= 0.6:
 			var tx := world.ramp_info[r * 3 + 1]
@@ -1111,7 +1136,10 @@ func _step_movers() -> void:
 	var riding := -1
 	if is_grounded() and ground == GROUND_BOX and ground_box >= 0:
 		riding = world.mover_of[ground_box]
-	world.place_movers(step_count)
+	if ghost_band > 0.0:
+		world.place_movers_near(step_count, y - ghost_band, y + ghost_band)
+	else:
+		world.place_movers(step_count)
 	if mode == Mode.HOOK and hook >= 0 and world.hook_sway[hook] >= 0:
 		# Hanging from a ring that sways: it carries you with it, and your own
 		# swing goes on around it.
@@ -1249,10 +1277,10 @@ func _wall_covers(side: int, prop: int, low: float, high: float) -> bool:
 	while grew and reach < high:
 		grew = false
 		for b in _near:
-			if world.off[b] != 0 or world.mat(b, prop) <= 0.0:
-				continue
 			var i := b << 2
 			if absf((world.boxes[i] if side > 0 else world.boxes[i + 2]) - face) >= WALL_TOUCH:
+				continue
+			if world.off[b] != 0 or world.mat(b, prop) <= 0.0:
 				continue
 			if world.boxes[i + 1] <= reach + 0.001 and world.boxes[i + 3] > reach + 0.001:
 				reach = world.boxes[i + 3]
@@ -1419,6 +1447,7 @@ func _try_hook(fx: float, fy: float) -> bool:
 	hang_ux = 0.0
 	hang_uy = 1.0
 	slack = false
+	turn_ago = 10000
 	var o := best * SimWorld.HOOK_STRIDE
 	var gx := x - world.hooks[o]
 	var gy := y + feel.hook_grip_height - world.hooks[o + 1]
@@ -1432,6 +1461,8 @@ func _try_hook(fx: float, fy: float) -> bool:
 		gx = x - world.hooks[o]
 		gy = y + feel.hook_grip_height - world.hooks[o + 1]
 		rope = maxf(rope, sqrt(gx * gx + gy * gy))
+	rope0 = rope
+	climb = 0
 	# The swing's direction is the way the miner was moving (or facing).
 	swing_dir = 1 if vx > 0.0 else (-1 if vx < 0.0 else facing)
 	# Every swing reaches the same height, unless caught higher already: then
@@ -1443,6 +1474,12 @@ func _try_hook(fx: float, fy: float) -> bool:
 	var above_lowest := maxf(gy + rope, 0.0)
 	swing_top = clampf(above_lowest, rope * feel.hook_swing_rise, rope)
 	_set_swing_speed()
+	if world.hook_sway[best] >= 0:
+		# A swaying ring: the pick takes the ring's motion, and the swing is
+		# the one the ring gives from here (see _sway_swing).
+		vx = 0.0
+		vy = 0.0
+		swing_top = minf(above_lowest, rope)
 	mode = Mode.HOOK
 	ground = GROUND_NONE
 	coyote = 0
@@ -1495,27 +1532,48 @@ func _ring_under_water() -> int:
 	return world.water_at(world.hooks[o], world.hooks[o + 1], 0.0)
 
 
+## Which way a release would throw the miner right now: the way the swing is
+## going, and for a moment after the swing has turned round at the top of a
+## sway, still the way it was going. The best throw (the front of the swing)
+## and the weakest (the back of the swing the other way) used to be one step
+## apart; a hand a hair late got the weak one, the other way.
+func release_dir() -> int:
+	return -swing_dir if turn_ago <= _late_steps else swing_dir
+
+
 ## Letting go: a fling in the swing's direction, higher the further forward
 ## and up the swing was. Never a drop straight down (D-037).
 func _release() -> void:
 	var o := hook * SimWorld.HOOK_STRIDE
 	var gx := x - world.hooks[o]
+	var dir := release_dir()
+	var ring_vx := 0.0
+	var ring_vy := 0.0
+	if world.hook_sway[hook] >= 0:
+		# A swaying ring: thrown the way the body is really going, ring and
+		# swing together, and the ring's own speed comes too.
+		ring_vx = world.hook_speed_x(hook, step_count)
+		ring_vy = world.hook_speed_y(hook, step_count)
+		var going := vx + ring_vx
+		if absf(going) > 0.3:
+			dir = 1 if going > 0.0 else -1
 	# How far forward the miner is along the arc: -1 at the back, +1 at the front.
 	var reach := rope * maxf(sqrt(maxf(1.0 - (1.0 - swing_top / rope) * (1.0 - swing_top / rope), 0.0)), 0.0001)
-	var forward := clampf(swing_dir * gx / reach, -1.0, 1.0)
+	var forward := clampf(dir * gx / reach, -1.0, 1.0)
 	mode = Mode.AIR
 	ground = GROUND_NONE
-	facing = swing_dir
+	facing = dir
 	hang_ux = 0.0
 	hang_uy = 1.0
 	slack = false
-	vx = swing_dir * feel.hook_fling_speed
+	turn_ago = 10000
+	vx = dir * feel.hook_fling_speed
 	if world.hook_sway[hook] >= 0:
 		# A ring that sways adds its own speed: let go as it swings your way
 		# and you fly further. It never turns the fling back.
-		var carried := vx + feel.sway_carry * world.hook_speed_x(hook, step_count)
-		vx = swing_dir * maxf(swing_dir * carried, feel.hook_fling_speed * 0.5)
-	vy = lerpf(feel.hook_fling_up_min, feel.hook_fling_up_max, (forward + 1.0) * 0.5)
+		var carried := vx + feel.sway_carry * ring_vx
+		vx = dir * maxf(dir * carried, feel.hook_fling_speed * 0.5)
+	vy = lerpf(feel.hook_fling_up_min, feel.hook_fling_up_max, (forward + 1.0) * 0.5) + feel.sway_carry * ring_vy
 	if world.hook_machine[hook] >= 0:
 		# A ring that a machine carries (a counterweight's chain, a ring on a
 		# wheel): you leave with its motion as well as your own.
@@ -1558,6 +1616,19 @@ func _step_hook() -> void:
 	var hy := world.hooks[o + 1]
 	var grip := feel.hook_grip_height
 	facing = swing_dir
+	if turn_ago < 10000:
+		turn_ago += 1
+	var sw := world.hook_sway[hook]
+	if sw >= 0:
+		# Hung from a ring that sways: the ring carries the body (_step_movers),
+		# and as the ring speeds up or slows down, the body is left behind or
+		# runs on, as it would from any moving point. Read from the step: exact.
+		var k := step_count
+		vx -= (world.sway_x(sw, k) - 2.0 * world.sway_x(sw, k - 1) + world.sway_x(sw, k - 2)) * Sim.HZ
+		vy -= (world.sway_y(sw, k) - 2.0 * world.sway_y(sw, k - 1) + world.sway_y(sw, k - 2)) * Sim.HZ
+	climb = 0
+	if _climb_keys != 0:
+		_climb_rope(hx, hy, grip)
 	vy -= feel.hook_gravity * Sim.DT
 	var x0 := x
 	var y0 := y
@@ -1592,6 +1663,9 @@ func _step_hook() -> void:
 		var along := (-gy * vx + gx * vy)
 		if along != 0.0:
 			swing_dir = 1 if along > 0.0 else -1
+	if sw >= 0:
+		_sway_swing(gx, gy, d, above_lowest, hit)
+		return
 	var usual := rope * feel.hook_swing_rise_max
 	if swing_top > usual and swing_dir * gx > 0.0:
 		# Caught higher than the usual sway: come down to it on the way up.
@@ -1607,6 +1681,7 @@ func _step_hook() -> void:
 		var tried := (-gy * (nx - x0) + gx * (ny - y0))
 		swing_dir = -1 if tried > 0.0 else (1 if tried < 0.0 else -swing_dir)
 		swing_top = clampf(above_lowest, 0.0, rope)
+		turn_ago = 10000   # turned by rock: a release throws away from it at once
 		ev_swing_turned = true
 		ev_hang_hit = true
 		if world.hook_shatter[hook] != 0:
@@ -1614,10 +1689,15 @@ func _step_hook() -> void:
 	elif above_lowest >= swing_top - 0.01 and swing_dir * gx > 0.0:
 		# The top of the sway: turn round.
 		swing_dir = -swing_dir
+		turn_ago = 0
 		ev_swing_turned = true
 		if world.hook_shatter[hook] == 1:
 			hook_turns += 1
 	_set_swing_speed()
+	_shatter_check()
+
+
+func _shatter_check() -> void:
 	if hook_turns >= SHATTER_TURNS and world.hook_shatter[hook] == 1:
 		# A crystal ring holds one swing, there and back: then it breaks, and
 		# the miner falls from where the swing turned, with its speed.
@@ -1633,6 +1713,84 @@ func _step_hook() -> void:
 		coyote = 0
 		buffer = 0
 		can_cut_jump = false
+
+
+## Up and Down while hanging (Ruben, 0.7.4: "allow the player to climb
+## slightly up and slightly down on the ring ropes but only a bit"): the grip
+## slides along the chain at hook_climb_speed, at most hook_climb_range either
+## way from where it was caught, never shorter than hook_min_length nor past
+## the chain's end. The swing keeps its angle, so a shorter chain is a smaller,
+## quicker swing and a different throw. Rock in the way stops the grip there.
+## Keys still never push the swing: they only move the hands.
+func _climb_rope(hx: float, hy: float, grip: float) -> void:
+	var o := hook * SimWorld.HOOK_STRIDE
+	var lo := maxf(rope0 - feel.hook_climb_range, feel.hook_min_length)
+	var hi := minf(rope0 + feel.hook_climb_range, maxf(rope0, world.hooks[o + 3] + world.hooks[o + 2]))
+	var want := clampf(rope - _climb_keys * feel.hook_climb_speed * Sim.DT, lo, hi)
+	if want == rope:
+		return
+	if slack:
+		rope = want   # the chain is slack: only how much of it is between the hands and the ring changes
+		climb = _climb_keys
+		return
+	var gx := x - hx
+	var gy := y + grip - hy
+	var d := sqrt(gx * gx + gy * gy)
+	if d < 0.0001:
+		return
+	var px := x
+	var py := y
+	var ux := hang_ux
+	var uy := hang_uy
+	if _hang_move(hx + gx / d * want, hy + gy / d * want - grip, hx, hy):
+		# Rock: the grip stays where it was.
+		x = px
+		y = py
+		hang_ux = ux
+		hang_uy = uy
+		return
+	if world.hook_sway[hook] < 0:
+		swing_top = clampf(swing_top * want / rope, 0.0, want)
+	rope = want
+	climb = _climb_keys
+
+
+## The swing on a swaying ring (Ruben, 0.7.4: "players shouldn't be able to
+## swing themselves in the opposite direction of the rings"). No longer the
+## swing that runs by itself at the same height: a pendulum hung from the
+## moving ring, its own sway dying away (sway_hang_damp), so the swing that is
+## left is the one the ring drives: in time with the ring, wider, the body
+## going the way the ring goes. Only the speed along the arc is kept; rock in
+## the way takes it all. Never higher than rope * hook_swing_rise_max.
+func _sway_swing(gx: float, gy: float, d: float, above_lowest: float, hit: bool) -> void:
+	var dl := maxf(d, 0.0001)
+	var tx := -gy / dl
+	var ty := gx / dl
+	var along := 0.0 if hit else (vx * tx + vy * ty) * (1.0 - feel.sway_hang_damp * Sim.DT)
+	var cap := rope * feel.hook_swing_rise_max
+	var room := cap - above_lowest
+	if room <= 0.0:
+		along = 0.0 if along * gx > 0.0 else along   # over the cap: never further out, only back
+	elif along * along > 2.0 * feel.hook_gravity * room:
+		along = signf(along) * sqrt(2.0 * feel.hook_gravity * room)
+	if hit:
+		ev_hang_hit = true
+		ev_swing_turned = true
+		turn_ago = 10000
+		swing_dir = -1 if gx > 0.0 else 1
+		if world.hook_shatter[hook] != 0:
+			hook_turns += 1
+	elif along != 0.0 and (1 if along > 0.0 else -1) != swing_dir:
+		swing_dir = 1 if along > 0.0 else -1
+		turn_ago = 0
+		ev_swing_turned = true
+		if world.hook_shatter[hook] == 1:
+			hook_turns += 1
+	swing_top = clampf(above_lowest + along * along / (2.0 * feel.hook_gravity), 0.0, rope)
+	vx = tx * along
+	vy = ty * along
+	facing = swing_dir
+	_shatter_check()
 
 
 const HANG_TURN := 9.0       # rad/s: how fast the hanging body swings round to lie along the chain
@@ -1748,7 +1906,7 @@ static func hang_fold(uy: float) -> float:
 func _hang_free(px: float, py: float, ux: float, uy: float) -> bool:
 	if world.rect_hits_box(px - _hw, py, px + _hw, py + _h, _near):
 		return false
-	for r in world.ramp_count():
+	for r in world.ramps_near(py - 1.0, py + 2.0):
 		var support := world.ramp_support(r, px, _hw)
 		if py < support - 0.0001 and support - py <= 0.6:
 			return false
@@ -1910,7 +2068,13 @@ func copy_from(other: PlayerSim) -> void:
 	hang_ux = other.hang_ux
 	hang_uy = other.hang_uy
 	slack = other.slack
+	turn_ago = other.turn_ago
+	rope0 = other.rope0
+	note_seek = other.note_seek
+	climb = other.climb
 	beam_pieces = other.beam_pieces.duplicate()
+	_beam_k = other.prism_k.duplicate()
+	_beam_y = other.y
 	mach_start = other.mach_start.duplicate()
 	mach_s = other.mach_s.duplicate()
 	mach_leg = other.mach_leg.duplicate()
@@ -1928,6 +2092,41 @@ func copy_from(other: PlayerSim) -> void:
 	tube_x0 = other.tube_x0
 	tube_y0 = other.tube_y0
 
+
+
+## Puts the shared world back as this simulation left it: a copy stepped ahead
+## (the release hint) moves columns, swaying rings and machines, and turns
+## boxes on and off; the next real step would put them back anyway, but a
+## frame drawn before it must not show the copy's future.
+func restore_world() -> void:
+	if not (world.movers.is_empty() and world.sways.is_empty()):
+		world.place_movers(step_count)
+	world.off = gone
+	for m in mach_off.size() / 4:
+		world.place_machine(m, mach_off[m * 4 + 2], mach_off[m * 4 + 3])
+
+
+## The release hint (Ruben, 0.7.4: "the balls that show the trajectory"): where
+## the miner would be, every `every` steps, if the button were let go on the
+## next step and `input` held from then on. It runs this very simulation on
+## `ghost` (a scratch copy), so the release in it is the real one, step for
+## step: the dots and the throw can never disagree. A point's z is 1 while the
+## copy is still in the air, 0 once it has landed or caught something.
+func predict_release(ghost: PlayerSim, input: int, aim_units: int, count: int, every: int) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	ghost.copy_from(self)
+	ghost.ghost_band = 12.0
+	var keys := input & ~Sim.IN_SWING
+	var alive := true
+	for i in count:
+		for _k in every:
+			if not alive:
+				break
+			ghost.step(keys, aim_units)
+			alive = ghost.mode == Mode.AIR
+		out.append(Vector3(ghost.x, ghost.y, 1.0 if alive else 0.0))
+	restore_world()
+	return out
 
 # ---------------------------------------------------------------- drips
 
@@ -2131,6 +2330,8 @@ func _strike_crystal(sx: float, sy: float, dx: float, dy: float, reach: float, t
 		if world.crystal_of[b] != 2:
 			continue
 		var i := b << 2
+		if world.boxes[i + 3] <= y + 0.05:
+			continue   # under the feet: never struck from on top of it (the pick's tip only just reached)
 		var t := SimWorld.ray_box(sx, sy, dx * reach, dy * reach, world.boxes[i], world.boxes[i + 1], world.boxes[i + 2], world.boxes[i + 3])
 		if t <= best_t + SimWorld.EPS and (note < 0 or t < best_t):
 			best_t = t
@@ -2194,6 +2395,68 @@ func _strike_crystal(sx: float, sy: float, dx: float, dy: float, reach: float, t
 		world.off = gone
 	world.last_box = rock_box
 	return true
+
+
+## A humming crystal answers the swung pick every time (Ruben, 0.7.4: "clicking
+## on the crystals to make them glow is buggy a lot of the time clicking does
+## nothing ... allow clicking on the crystals even when jumping"). The strike
+## of D-065 was one thin line, tested once, 17 steps after the click, from
+## wherever the miner had got to by then: jumping or falling he was a metre
+## or two away, and a click during a swing was not a swing at all. Now, from
+## every press (mid-swing too) until the swing is over, each step looks along
+## the aim as it is now, out to NOTE_REACH from the shoulder, within a band
+## that widens from NOTE_NEAR, for the nearest humming crystal with no rock in
+## between; the first one found sounds, at once. Never one underfoot: a shelf
+## is struck beside you, never from on top of it (D-065).
+func _seek_note() -> void:
+	note_seek -= 1
+	var sx := x
+	var sy := y + feel.shoulder_height
+	var dx := AimTable.cos_of(aim)
+	var dy := AimTable.sin_of(aim)
+	var best := -1
+	var best_along := INF
+	var hit_x := 0.0
+	var hit_y := 0.0
+	for b in world.crystals_near(y - 3.0, y + _h + 3.0):
+		if world.crystal_of[b] != 2:
+			continue
+		var i := b << 2
+		var x0 := world.boxes[i]
+		var y0 := world.boxes[i + 1]
+		var x1 := world.boxes[i + 2]
+		var y1 := world.boxes[i + 3]
+		if y1 <= y + 0.05:
+			continue   # under the feet
+		var along := 0.0
+		while along <= NOTE_REACH and along < best_along:
+			var px := sx + dx * along
+			var py := sy + dy * along
+			var cx := clampf(px, x0, x1)
+			var cy := clampf(py, y0, y1)
+			var r := NOTE_NEAR + NOTE_WIDEN * along
+			if (px - cx) * (px - cx) + (py - cy) * (py - cy) <= r * r:
+				var t := world.segment_hits_box(sx, sy, cx, cy, _near)
+				if t > 0.97 or world.last_box == b:
+					best = b
+					best_along = along
+					hit_x = cx
+					hit_y = cy
+				break
+			along += 0.1
+	if best < 0:
+		return
+	note_seek = 0
+	ev_strike = STRIKE_NOTE
+	ev_note = best
+	ev_strike_x = hit_x
+	ev_strike_y = hit_y
+	if gone[best] == 0 or not _inside(best):
+		if glow_left[best] == 0:
+			glowing.append(best)
+		glow_left[best] = maxi(1, Sim.steps(world.mat(best, SimWorld.M_NOTE)))
+		gone[best] = 0
+		world.off = gone
 
 
 ## A struck prism turns to its next way that is not its resting way, and the
@@ -2262,7 +2525,13 @@ func _step_crystals() -> void:
 	if world.crystal_boxes.is_empty():
 		return
 	if world.beam_count() > 0:
-		world.trace_beams(prism_k, beam_pieces, y, CRYSTAL_NEAR + SimWorld.BEAM_MAX)
+		if ghost_band > 0.0 and _beam_k == prism_k and absf(_beam_y - y) < 4.0:
+			pass   # a copy run ahead: the light has not moved (no prism turned), and tracing it is the dearest part of a step
+		else:
+			world.trace_beams(prism_k, beam_pieces, y, CRYSTAL_NEAR + SimWorld.BEAM_MAX)
+			if ghost_band > 0.0:
+				_beam_k = prism_k.duplicate()
+				_beam_y = y
 	var changed := false
 	if not glowing.is_empty():
 		var still := PackedInt32Array()
@@ -2684,7 +2953,7 @@ func snapshot() -> PackedFloat64Array:
 		ground_box, bounces, fall_top, stagger, down_ago, swing_dir, swing_top,
 		kick_side, wall_side, wall_ago, kick_lock,
 		stroke, 1.0 if breaching else 0.0,
-		hang_ux, hang_uy, 1.0 if slack else 0.0, down_left, down_total,
+		hang_ux, hang_uy, 1.0 if slack else 0.0, down_left, down_total, turn_ago, rope0,
 	])
 	for i in gone.size():
 		state.append(gone[i] + 2 * crumble_left[i] + 100000 * regrow_left[i])
@@ -2703,6 +2972,7 @@ func snapshot() -> PackedFloat64Array:
 			state.append(hit)
 	if _crystal:
 		state.append(hook_turns)
+		state.append(note_seek)
 		for b in world.crystal_boxes:
 			state.append(glow_left[b])
 		for k in prism_k:

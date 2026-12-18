@@ -13,7 +13,7 @@ const COL_ROPE_DARK := Color(0.4, 0.31, 0.2)
 const COL_MOSS := Color(0.36, 0.6, 0.3)
 const COL_CRYSTAL := Color(0.45, 0.31, 0.92, 0.9)
 const COL_CRYSTAL_LIT := Color(0.86, 0.82, 1.0, 0.9)
-const COL_BELL := Color(0.86, 0.5, 0.82, 0.92)
+const COL_BELL := Color(0.96, 0.68, 0.24, 0.92)   # the humming crystal's amber-gold: the bell sounds that kind (Ruben, 0.7.4)
 const COL_FRAGILE := Color(1.0, 0.5, 0.96)          # a crystal ring: bright pink-violet, never the red of a ring that holds (Ruben)
 const COL_FRAGILE_DEEP := Color(0.62, 0.2, 0.78)
 const COL_FRAGILE_GLINT := Color(1.0, 0.93, 1.0)
@@ -127,7 +127,7 @@ func _draw() -> void:
 			draw_line(base + Vector2(-1, 0), tip, COL_CRYSTAL_LIT, 2.0)
 		_links(top + Vector2(0, 22), Vector2(0, -radius_px), 0.0)
 	elif bell:
-		# A bell ring: the chain hangs from a bell of rose crystal grown on the
+		# A bell ring: the chain hangs from a bell of amber humming crystal grown on the
 		# rock. Caught, the bell sings, and so does the crystal it is tuned to.
 		var top := Vector2(0, -mount_px)
 		var glow := clampf(ringing / 1.5, 0.0, 1.0)
