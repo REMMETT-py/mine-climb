@@ -168,11 +168,14 @@ static func smoke(parent: Node2D, at: Vector2, amount: int, col: Color, z := 0, 
 	s.gravity = Vector2(drift, -12)
 	s.initial_velocity_min = 30.0 * size
 	s.initial_velocity_max = 60.0 * size
-	s.scale_amount_min = 8.0 * size
-	s.scale_amount_max = 18.0 * size
+	# The dot is 64 px wide: puffs start at half to one dot and swell as they thin.
+	s.scale_amount_min = 0.6 * size
+	s.scale_amount_max = 1.2 * size
 	var curve := Curve.new()
-	curve.add_point(Vector2(0, 0.4))
-	curve.add_point(Vector2(1, 1.6))
+	curve.min_value = 0.0
+	curve.max_value = 3.0
+	curve.add_point(Vector2(0, 0.5))
+	curve.add_point(Vector2(1, 2.4))
 	s.scale_amount_curve = curve
 	var fade := Gradient.new()
 	fade.set_color(0, Color(col, col.a))
@@ -976,7 +979,7 @@ static func cab(parent: Node2D) -> Dictionary:
 # ------------------------------------------------------------------ 3. the camp
 
 const ICE_Y := 260.0
-const CAMP_PARK_X := 1990.0
+const CAMP_PARK_X := 1560.0
 
 ## The plain at dawn, `length` pixels long, the camp at the end of the track
 ## and the Sigh beyond it, breathing mist. Returns the maw's centre.
@@ -1048,21 +1051,59 @@ static func ice(parent: Node2D, length: float) -> Dictionary:
 			px += 420.0
 	, 0)
 	var maw := Vector2(length, ICE_Y + 110.0)
-	# The Sigh: a black wound in the ice with a blue lip.
+	# The Sigh: a black wound in the ice. Seen from the side and a little above,
+	# its far wall drops away in blue ice into the dark; snow is piled on the lip.
 	paint(parent, func(c: CanvasItem) -> void:
-		c.draw_set_transform(maw, 0.0, Vector2(1.0, 0.22))
-		c.draw_circle(Vector2.ZERO, 780.0, Color(0.68, 0.78, 0.92))
-		c.draw_circle(Vector2(0, 26), 740.0, Color(0.2, 0.3, 0.5))
-		c.draw_circle(Vector2(0, 60), 712.0, Color(0.07, 0.09, 0.18))
-		c.draw_circle(Vector2(0, 110), 690.0, Color(0.01, 0.01, 0.03))
-		for k in 22:
-			var a := PI + PI * k / 21.0
-			c.draw_line(Vector2.from_angle(a) * 742.0, Vector2.from_angle(a) * 700.0, Color(0.5, 0.7, 0.95, 0.5), 6.0)
-		c.draw_set_transform(Vector2.ZERO)
+		var rx := 760.0
+		var ry := 96.0
+		var rim_pts := PackedVector2Array()
+		for k in 64:
+			var a := TAU * k / 64.0
+			rim_pts.append(maw + Vector2(cos(a) * (rx + 40.0), sin(a) * (ry + 12.0)))
+		c.draw_colored_polygon(rim_pts, Color(0.8, 0.86, 0.96))
+		var hole := PackedVector2Array()
+		for k in 64:
+			var a := TAU * k / 64.0
+			hole.append(maw + Vector2(cos(a) * rx, sin(a) * ry))
+		c.draw_colored_polygon(hole, Color(0.01, 0.015, 0.04))
+		# The far wall: blue ice going down into black.
+		var wall := PackedVector2Array()
+		var cols := PackedColorArray()
+		for k in 33:
+			var a := PI + PI * k / 32.0
+			wall.append(maw + Vector2(cos(a) * rx, sin(a) * ry))
+			cols.append(Color(0.42, 0.58, 0.82))
+		for k in 33:
+			var a := TAU - PI * k / 32.0
+			wall.append(maw + Vector2(cos(a) * rx * 0.94, sin(a) * ry * 0.2 + 34.0))
+			cols.append(Color(0.02, 0.03, 0.07))
+		c.draw_polygon(wall, cols)
+		var r := RandomNumberGenerator.new()
+		r.seed = 77
+		for k in 40:
+			var u := r.randf_range(-0.92, 0.92)
+			var top := maw + Vector2(u * rx, -sqrt(1.0 - u * u) * ry)
+			c.draw_line(top + Vector2(0, 4), top + Vector2(r.randf_range(-6, 6), r.randf_range(30, 90) * sqrt(1.0 - u * u)), Color(0.75, 0.88, 1.0, r.randf_range(0.08, 0.25)), r.randf_range(2.0, 6.0))
+		# Snow cornices on the lip, and the near lip catching the dawn.
+		for k in 18:
+			var a := PI + PI * (k + 0.5) / 18.0
+			var at := maw + Vector2(cos(a) * (rx + 20.0), sin(a) * (ry + 6.0))
+			c.draw_colored_polygon(PackedVector2Array([at + Vector2(-50, 2), at + Vector2(-10, -10 - (k % 3) * 4), at + Vector2(40, 0), at + Vector2(10, 8)]), Color(0.9, 0.94, 1.0))
+		var near := PackedVector2Array()
+		for k in 33:
+			var a := PI * k / 32.0
+			near.append(maw + Vector2(cos(a) * (rx + 4.0), sin(a) * (ry + 4.0)))
+		c.draw_polyline(near, Color(1.0, 0.86, 0.78, 0.8), 5.0)
 	, 1)
 	# Mist breathing out of the hole.
-	smoke(parent, maw + Vector2(120, -30), 26, Color(0.75, 0.82, 0.95, 0.22), 2, 5.0, -18.0)
-	smoke(parent, maw + Vector2(-260, -20), 18, Color(0.75, 0.82, 0.95, 0.18), 2, 4.0, -24.0)
+	for k in 2:
+		var mist := smoke(parent, maw + Vector2(-80.0 + k * 160.0, -20), 18, Color(0.75, 0.82, 0.95, 0.16), 2, 4.0, -14.0 - k * 8.0)
+		mist.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+		mist.emission_rect_extents = Vector2(560, 30)
+		mist.lifetime = 6.0
+		mist.preprocess = 6.0
+		mist.initial_velocity_min = 8.0
+		mist.initial_velocity_max = 22.0
 	# The camp: huts, the generator shed, the radio mast, fuel, crates, the rig.
 	var g := ICE_Y + 60.0
 	paint(parent, func(c: Paint) -> void:
@@ -1099,8 +1140,10 @@ static func ice(parent: Node2D, length: float) -> Dictionary:
 			drum(c, Vector2(2440 + k * 30, g - 4 + (k % 2) * 4), Color(0.2, 0.36, 0.55) if k % 2 == 0 else Color(0.75, 0.3, 0.18), 0.9)
 		crate(c, Rect2(2120, g - 64, 70, 60))
 		crate(c, Rect2(2140, g - 118, 56, 52), Color(0.46, 0.34, 0.22))
-		c.draw_colored_polygon(PackedVector2Array([Vector2(1500, g), Vector2(1520, g - 50), Vector2(1620, g - 56), Vector2(1640, g)]), Color(0.3, 0.45, 0.38))
-		c.draw_line(Vector2(1480, g + 6), Vector2(1660, g + 6), Color(0.2, 0.18, 0.18), 5.0)
+		c.draw_colored_polygon(PackedVector2Array([Vector2(1080, g), Vector2(1100, g - 50), Vector2(1200, g - 56), Vector2(1220, g)]), Color(0.3, 0.45, 0.38))
+		c.draw_line(Vector2(1060, g + 6), Vector2(1240, g + 6), Color(0.2, 0.18, 0.18), 5.0)
+		for k in 3:
+			c.draw_line(Vector2(1110 + k * 34, g - 50), Vector2(1104 + k * 38, g - 2), Color(0.2, 0.3, 0.26), 3.0)
 		# The company flag on its pole.
 		var pole := Vector2(2050, g - 6)
 		c.draw_line(pole, pole + Vector2(0, -260), Color(0.7, 0.72, 0.76), 4.0)
@@ -1131,8 +1174,8 @@ static func ice(parent: Node2D, length: float) -> Dictionary:
 	smoke(parent, Vector2(1886, g - 170), 14, Color(0.85, 0.88, 0.95, 0.5), 1, 1.0)
 	smoke(parent, Vector2(1746, g - 170), 12, Color(0.85, 0.88, 0.95, 0.45), 1, 1.0)
 	smoke(parent, Vector2(2377, g - 160), 18, Color(0.3, 0.3, 0.35, 0.5), 1, 1.2)
-	glow(parent, Vector2(2560, g - 300), 110.0, Color(1.0, 0.9, 0.6, 0.55), 3)
-	glow(parent, Vector2(2840, g - 240), 90.0, Color(1.0, 0.9, 0.6, 0.5), 3)
+	glow(parent, Vector2(2560, g - 300), 90.0, Color(1.0, 0.9, 0.6, 0.42), 3)
+	glow(parent, Vector2(2840, g - 240), 74.0, Color(1.0, 0.9, 0.6, 0.38), 3)
 	glow(parent, Vector2(1830, g - 60), 300.0, Color(1.0, 0.75, 0.45, 0.16), 3)
 	return {"maw": maw, "ground": g}
 

@@ -427,24 +427,24 @@ func _build_ice(stage: Node2D) -> Dictionary:
 	parts["cat"] = OpeningSets.snowcat(stage, Vector2(-700, OpeningSets.ICE_Y + 120))
 	parts["snow"] = OpeningSets.snow(stage, 260, 620.0)
 	# The crew at work as the truck comes in.
-	var marshal := _actor(stage, Vector2(OpeningSets.CAMP_PARK_X + 330.0, g + 40.0), 1.0, DIGGER)
+	var marshal := _actor(stage, Vector2(OpeningSets.CAMP_PARK_X + 290.0, g + 40.0), 1.0, DIGGER)
 	marshal.facing = -1
 	marshal.hands = ["work", "work"] as Array[String]
 	marshal.work = "wand"
 	marshal.props = ["wand", "wand"] as Array[String]
 	marshal.offset_t = 1.3
-	var mech := _actor(stage, Vector2(2240.0, g), 0.9, MECHANIC)
+	var mech := _actor(stage, Vector2(2300.0, g + 4.0), 0.9, MECHANIC)
 	mech.hands = ["work", "work"] as Array[String]
 	mech.work = "hammer"
 	mech.props = ["hammer", ""] as Array[String]
 	mech.offset_t = 0.4
-	var digger := _actor(stage, Vector2(2520.0, g + 6.0), 0.9, {"jacket": Color(0.55, 0.25, 0.22), "hat": "beanie", "hat_color": Color(0.85, 0.75, 0.3)})
+	var digger := _actor(stage, Vector2(2530.0, g + 8.0), 0.9, {"jacket": Color(0.55, 0.25, 0.22), "hat": "beanie", "hat_color": Color(0.85, 0.75, 0.3)})
 	digger.hands = ["work", "work"] as Array[String]
 	digger.work = "shovel"
 	digger.props = ["shovel", ""] as Array[String]
 	digger.facing = -1
 	digger.offset_t = 2.2
-	var boss := _actor(stage, Vector2(2650.0, g + 2.0), 0.9, BRAM)
+	var boss := _actor(stage, Vector2(2860.0, g + 2.0), 0.9, BRAM)
 	boss.hands = ["work", "work"] as Array[String]
 	boss.work = "write"
 	boss.props = ["", "clipboard"] as Array[String]
@@ -452,15 +452,15 @@ func _build_ice(stage: Node2D) -> Dictionary:
 	for a: CineActor in [marshal, mech, digger, boss]:
 		a.z_index = 4
 	# Someone carrying a crate along the camp, there and back.
-	var carrier := _actor(stage, Vector2(2080.0, g + 14.0), 0.95, {"jacket": Color(0.4, 0.42, 0.48), "hat": "helmet", "hat_color": Color(0.95, 0.5, 0.15)})
+	var carrier := _actor(stage, Vector2(1990.0, g + 14.0), 0.95, {"jacket": Color(0.4, 0.42, 0.48), "hat": "helmet", "hat_color": Color(0.95, 0.5, 0.15)})
 	carrier.hands = ["hold", "hold"] as Array[String]
 	carrier.hand_at = [Vector2(20, -64), Vector2(14, -62)] as Array[Vector2]
 	carrier.props = ["box", ""] as Array[String]
 	carrier.z_index = 4
 	carrier.max_speed = 70.0
 	carrier.arrived.connect(func() -> void:
-		carrier.walk_to(2480.0 if carrier.position.x < 2300.0 else 2080.0))
-	carrier.walk_to(2480.0)
+		carrier.walk_to(2200.0 if carrier.position.x < 2100.0 else 1990.0))
+	carrier.walk_to(2200.0)
 	parts["marshal"] = marshal
 	return parts
 
@@ -489,7 +489,7 @@ func _shot_ice() -> void:
 		cat.set_meta("moving", k < 0.985)
 		var c := clampf((t - 3.0) / 7.5, 0.0, 1.0)
 		c = c * c * (3.0 - 2.0 * c)
-		_camera.position = Vector2(lerpf(cat.position.x + 260.0, maw.x - 760.0, c), lerpf(-20.0, -90.0, c))
+		_camera.position = Vector2(lerpf(cat.position.x + 260.0, maw.x - 760.0, c), lerpf(110.0, 150.0, c))
 		_camera.zoom = Vector2.ONE * lerpf(1.08, 0.94, c)
 		snow.position = _camera.position
 		Sfx.set_loop_pitch("engine", 0.7 + 0.3 * (1.0 - e))
