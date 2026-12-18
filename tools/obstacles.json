@@ -12236,6 +12236,28 @@
     10068.75,
     2242.4
    ]
+  },
+  {
+   "id": "B08-S24-O01",
+   "biome": "B08",
+   "segment": "B08-S24",
+   "mechanics": [
+    "moving_platform",
+    "rhythm_gate",
+    "column_steps",
+    "hook_static"
+   ],
+   "modifiers": [],
+   "difficulty": 69,
+   "fall_cost_m": 10.0,
+   "layout_hash": "f24d1a4f8d638ee9",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    10052.35,
+    2239.3,
+    10068.75,
+    2254.6
+   ]
   }
  ],
  "built_biomes": [

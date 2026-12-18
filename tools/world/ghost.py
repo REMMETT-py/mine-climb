@@ -13,6 +13,7 @@ timed input (windows measured); must_fail blocks proving a room needs its
 skill. In the shaft, must_work blocks prove where a miss lands: always on the
 route below, never in a dead end. There is no help back up.
 """
+import math
 import os
 import sys
 
@@ -1655,7 +1656,63 @@ def build(world, t) -> list:
     t.go("", "vx<=", 0.0)
     done(L21, K23)
 
-    END = K23
+    # ================================================================ S24 The Gear Stair (set piece SP-1003)
+    room("B08-S24-O01", ["moving_platform", "rhythm_gate", "column_steps", "hook_static"], 1, 15.0, 267.0, 69, 10.0)
+    W.sign(X(16.8), Y(271.0), "B08_SIGN_GEAR")
+    # The Gear Stair: the shaft's old winding wheel still turns against the
+    # left wall, eight metres across, with four iron treads on its rim that
+    # stay level as it goes round. From a shelf on the right wall a red ring
+    # swings you over to it: let go as a tread comes up the near side, ride
+    # it over the top, and step off at the top onto the left wall's shelf.
+    R24 = rock(X(17.6), SR, Y(268.8))
+    G22 = W.hook(X(15.0), Y(273.6), 0.4, 1.5)
+    WC, WR, WT = (X(5.4), Y(273.0)), 4.0, 960
+    TEETH = []
+    for k in range(4):
+        u = k / 4.0
+        px = WC[0] + WR * math.cos(2 * math.pi * u)
+        py = WC[1] + WR * math.sin(2 * math.pi * u)
+        box = (round(px - 0.8, 3), round(py - 0.3, 3), round(px + 0.8, 3), round(py, 3))
+        W.machine("orbit", *box, IRON, center=[WC[0], WC[1]], r=WR, turn=u, period=WT, dir=1)
+        TEETH.append(box)
+    L23 = rock(SL, X(2.4), Y(279.2))
+    lamp(X(0.6), Y(279.2))
+    t.go("R", "x>=", K23[1] - 0.3)
+    t.go("", "vx<=", 0.0)
+    hop(1, K23[1], R24, off=0.3, what="up onto the right wall shelf", steps=(4, 60, 2))
+    t.go("R", "x>=", X(18.6))
+    t.go("", "vx<=", 0.0)
+    with nope("from the wall shelf the wheel is out of any jump", tag="g1", limit=900):
+        t.go("L", "x<=", R24[0] + 0.3)
+        t.go("LJ", "landed")
+        t.go("", "check", {"x": [X(0.6), X(10.2)], "y": [WC[1] - WR - 0.05, WC[1] + WR + 0.05]})
+    bottom = TEETH[3]
+    t.go("", "mach_y<=", [(bottom[0] + bottom[2]) / 2, bottom[3] - 0.1, WC[1] - WR + 0.02])
+    with t.choose(f"w{next(names)}", list(range(0, WT // 4, 6)), need=3, what="when to go for the ring, by the wheel's turn") as v:
+        t.go("", "steps", v)
+        t.go("L", "x<=", R24[0] + 0.3)
+        t.go("LJ", "steps", 8)
+        grab(G22, "LJ")
+        t.go("S", "dir", -1, ring_aim(G22))
+        t.go("S", "x<=", G22["at"][0] - 1.6, ring_aim(G22))
+        t.go("L", "landed")
+        t.go("", "check", {"x": [X(0.6), X(10.2)], "y": [WC[1] - WR - 0.05, WC[1] + WR + 0.05]})
+    with proof("riding the wheel round without stepping off: down its far side, onto the route below or round again", tag="g2", limit=2400):
+        t.go("", "steps", 1200)
+        t.go("", "check", {"y": [F - 0.05, WC[1] + WR + 0.05]})
+    t.go("", "y>=", WC[1] + WR - 0.05)
+    with t.choose(f"t{next(names)}", list(range(0, 120, 4)), need=3, what="when to step off the top of the wheel") as v:
+        t.go("", "steps", v)
+        t.go("LJ", "land", [L23[2], L23[0] - 0.3, L23[1] + 0.3])
+    with proof("a miss off the wall shelf drops onto the wheel or the route below", tag="g3", limit=2400):
+        t.go("R", "x>=", L23[1] + 0.6)
+        t.go("", "landed")
+        t.go("", "check", {"y": [F - 0.05, WC[1] + WR + 0.05], "grounded": True})
+    t.go("L", "x<=", X(1.0))
+    t.go("", "vx>=", 0.0)
+    done(K23, L23)
+
+    END = L23
     # (more rooms follow)
     top = END[2]
     stop(60)
