@@ -1186,7 +1186,7 @@ const STRIKE_DROP := 168.0                # the feet hang this far below a cryst
 const STRIKE_REACH := 128.0               # from the cable to where the steel lands, level
 const SWING_SECONDS := 2.4                # one swing out and back on the long cable
 const WORK_LEAN := 34.0                   # how far the miner pulls in to the wall to work
-const BUCKET_AT := Vector2(-23.0, -62.0)  # where the bucket clips to the belt, in the miner's own space
+const BUCKET_AT := Vector2(-9.0, -64.0)   # the snap hook on the belt the bucket hangs from, in the miner's own space
 
 var _sh: Dictionary = {}                  # the shaft's parts and live state while its shot runs
 
@@ -1220,7 +1220,7 @@ func _build_shaft(stage: Node2D) -> Dictionary:
 	var bucket := OpeningSets.paint(m, _draw_bucket, 1, true)
 	bucket.position = BUCKET_AT
 	parts["bucket"] = bucket
-	parts["bucket_glow"] = OpeningSets.glow(bucket, Vector2(0, 22), 40.0, Color(1.0, 0.62, 0.26, 0.0), 1)
+	parts["bucket_glow"] = OpeningSets.glow(bucket, Vector2(0, 26), 40.0, Color(1.0, 0.62, 0.26, 0.0), 1)
 	parts["lamp"] = OpeningSets.glow(stage, Vector2.ZERO, 320.0, Color(1.0, 0.85, 0.6, 0.22), 1)
 	parts["beam"] = OpeningSets.paint(stage, func(c: OpeningSets.Paint) -> void:
 		var dim: float = c.get_meta("dim", 1.0)
@@ -1345,38 +1345,98 @@ func _burst(stage: Node2D, amount: int, life: float, dir: Vector2, spread: float
 	return b
 
 
-## The pail on the miner's belt, in the miner's own space: a clip, a wire
-## bail, galvanised steel, and the stones heaped in it (`fill`, a count).
+## The pail on the miner's belt. Its origin is the snap hook on the belt; a
+## short strap runs down to the wire bail, and the pail hangs from that, the
+## stones (`fill`, a count) heaped inside it, their tops just over the rim.
+## The node's own rotation is its swing (set every frame by `_swing_bucket`);
 ## `kick` (0..1) rattles it.
 func _draw_bucket(c: OpeningSets.Paint) -> void:
 	var fill: int = c.get_meta("fill", 0)
 	var kick: float = c.get_meta("kick", 0.0)
-	c.draw_set_transform(Vector2.ZERO, sin(c.t * 1.9) * 0.05 + sin(c.t * 15.0) * 0.24 * kick)
 	var line := MinerView.COL_LINE
 	var steel := MinerView.COL_BUCKET
-	c.draw_line(Vector2(0, 0), Vector2(0, 7), line, 3.0)
-	c.draw_arc(Vector2(0, 19), 12.5, PI, TAU, 12, line, 2.8)
-	c.draw_arc(Vector2(0, 19), 12.5, PI, TAU, 12, steel.lightened(0.25), 1.2)
-	# The stones, heaped higher with each one.
-	var lumps: Array[Vector2] = [Vector2(-6, 19), Vector2(5, 18), Vector2(-1, 15), Vector2(-8, 14), Vector2(8, 13), Vector2(2, 10), Vector2(-4, 9), Vector2(5, 7)]
+	var hook := Color(0.72, 0.74, 0.8)
+	var strap := Color(0.24, 0.17, 0.12)
+	# The snap hook, round the belt, and the strap down from it.
+	c.draw_arc(Vector2(0, 2.5), 3.2, 0.0, TAU, 10, line, 3.4)
+	c.draw_arc(Vector2(0, 2.5), 3.2, 0.0, TAU, 10, hook, 1.6)
+	c.draw_line(Vector2(0, 5.5), Vector2(0, 12.0), line, 5.0)
+	c.draw_line(Vector2(0, 5.5), Vector2(0, 12.0), strap, 3.0)
+	c.draw_set_transform(Vector2(0, 12), sin(c.t * 15.0) * 0.12 * kick)
+	# From here on, the pail's space: the bail's top is at its origin.
+	const RIM := 12.0      # the rim, below the top of the bail
+	const BASE := 36.0     # the bottom
+	c.draw_arc(Vector2(0, RIM), 12.0, PI, TAU, 14, line, 3.0)
+	c.draw_arc(Vector2(0, RIM), 12.0, PI, TAU, 14, steel.lightened(0.3), 1.2)
+	c.draw_circle(Vector2.ZERO, 2.2, line)
+	# The dark inside, seen over the rim.
+	var mouth := PackedVector2Array()
+	for i in 12:
+		var a := TAU * i / 12.0
+		mouth.append(Vector2(cos(a) * 13.0, RIM + sin(a) * 3.6))
+	c.draw_colored_polygon(mouth, steel.darkened(0.7))
+	# The stones, inside, their tops over the rim; a few more heap them higher.
+	var lumps: Array[Vector2] = [Vector2(-6, RIM + 2), Vector2(5, RIM + 2), Vector2(-1, RIM + 1), Vector2(-8, RIM), Vector2(8, RIM), Vector2(2, RIM - 2), Vector2(-4, RIM - 2), Vector2(4, RIM - 3)]
 	for k in mini(fill, lumps.size()):
 		var at := lumps[k]
-		var gem := PackedVector2Array([at + Vector2(-5, 3), at + Vector2(-3, -4), at + Vector2(2, -6), at + Vector2(6, -1), at + Vector2(3, 4)])
+		var gem := PackedVector2Array([at + Vector2(-4.5, 4), at + Vector2(-3, -3), at + Vector2(1.5, -5), at + Vector2(5, -1), at + Vector2(3, 4)])
 		c.draw_colored_polygon(gem, Color(1.0, 0.64, 0.26))
 		c.draw_colored_polygon(PackedVector2Array([gem[1], gem[2], at]), Color(1.0, 0.92, 0.62))
 		gem.append(gem[0])
 		c.draw_polyline(gem, Color(0.3, 0.1, 0.04), 1.2)
-	var pail := PackedVector2Array([Vector2(-13, 19), Vector2(13, 19), Vector2(10, 44), Vector2(-10, 44)])
-	c.draw_colored_polygon(pail, steel)
-	c.draw_colored_polygon(PackedVector2Array([Vector2(-13, 19), Vector2(-6, 19), Vector2(-5, 44), Vector2(-10, 44)]), steel.darkened(0.25))
-	c.draw_line(Vector2(-13, 22.5), Vector2(13, 22.5), steel.lightened(0.3), 2.0)
-	c.draw_line(Vector2(-11.5, 34), Vector2(11.5, 34), steel.darkened(0.3), 1.5)
-	pail.append(pail[0])
-	c.draw_polyline(pail, line, 2.0)
+	# The front wall covers their lower halves.
+	var front := PackedVector2Array([Vector2(10, BASE)])
+	for i in 7:
+		var a := PI * i / 6.0
+		front.append(Vector2(cos(a) * 13.0, RIM + sin(a) * 3.6))
+	front.append(Vector2(-10, BASE))
+	c.draw_colored_polygon(front, steel)
+	c.draw_colored_polygon(PackedVector2Array([Vector2(-13, RIM), Vector2(-6, RIM + 3.3), Vector2(-5, BASE), Vector2(-10, BASE)]), steel.darkened(0.25))
+	c.draw_line(Vector2(-12.6, RIM + 3.5), Vector2(12.6, RIM + 3.5), steel.lightened(0.3), 1.6)
+	c.draw_line(Vector2(-11.3, RIM + 14.0), Vector2(11.3, RIM + 14.0), steel.darkened(0.3), 1.5)
+	var edge := PackedVector2Array([Vector2(-13, RIM), Vector2(-10, BASE), Vector2(10, BASE), Vector2(13, RIM)])
+	c.draw_polyline(edge, line, 2.0)
+	var lip := PackedVector2Array()
+	for i in 13:
+		var a := TAU * i / 12.0
+		lip.append(Vector2(cos(a) * 13.0, RIM + sin(a) * 3.6))
+	c.draw_polyline(lip, line, 1.8)
 	if fill > 0:
 		# Their light on the inside of the rim.
-		c.draw_line(Vector2(-11, 20.5), Vector2(11, 20.5), Color(1.0, 0.74, 0.34, minf(1.0, 0.3 * fill)), 2.0)
+		c.draw_arc(Vector2(0, RIM), 11.0, PI + 0.3, TAU - 0.3, 10, Color(1.0, 0.74, 0.34, minf(1.0, 0.3 * fill)), 1.6)
 	c.draw_set_transform(Vector2.ZERO)
+
+
+## The pail is a short pendulum from the belt: it hangs down whatever way the
+## body is turned, and the body's moves set it swinging a little, and settle.
+func _swing_bucket(bucket: Node2D, m: Node2D, delta: float) -> void:
+	const LENGTH := 40.0       # from the hook to the pail's middle, in screen pixels
+	const GRAVITY := 1800.0
+	var hook := bucket.global_position
+	var last: Vector2 = bucket.get_meta("last", hook)
+	var vel: Vector2 = bucket.get_meta("vel", Vector2.ZERO)
+	var ang: float = bucket.get_meta("ang", 0.0)
+	var spin: float = bucket.get_meta("spin", 0.0)
+	# A knock (a stone landing in it, a jolt of the cable) gives it a push.
+	var kick: float = bucket.get_meta("kick", 0.0)
+	if kick > float(bucket.get_meta("kick_seen", 0.0)) + 0.05:
+		spin += 2.2 * kick * (1.0 if sin(float(_sh.get("t", 0.0)) * 7.0) >= 0.0 else -1.0)
+	bucket.set_meta("kick_seen", kick)
+	if delta > 0.0:
+		var now := (hook - last) / delta
+		var acc := (now - vel) / delta
+		vel = now
+		var steps := maxi(1, ceili(delta / 0.006))
+		var h := delta / steps
+		for i in steps:
+			var a := -(GRAVITY / LENGTH) * sin(ang) - clampf(acc.x, -6000.0, 6000.0) / LENGTH * cos(ang) * 0.6 - 2.2 * spin
+			spin += a * h
+			ang = clampf(ang + spin * h, -0.8, 0.8)
+	bucket.set_meta("last", hook)
+	bucket.set_meta("vel", vel)
+	bucket.set_meta("ang", ang)
+	bucket.set_meta("spin", spin)
+	bucket.rotation = ang - m.global_rotation
 
 
 ## Every frame of the shaft's shot: the miner hangs where the shot has put
@@ -1424,6 +1484,7 @@ func _shaft_upkeep(delta: float) -> void:
 	harness.position = turned.origin
 	var bucket: Node2D = _sh["bucket"]
 	bucket.position = turned * BUCKET_AT
+	_swing_bucket(bucket, m, delta)
 	bucket.set_meta("kick", maxf(0.0, float(bucket.get_meta("kick", 0.0)) - delta * 1.4))
 	(_sh["bucket_glow"] as Sprite2D).modulate.a = minf(0.5, 0.075 * int(bucket.get_meta("fill", 0)))
 	var ring := m.to_global(turned * HARNESS)
@@ -1628,7 +1689,7 @@ func _to_bucket(from: Vector2) -> void:
 	_stage.add_child(piece)
 	var fly := create_tween()
 	fly.tween_method(func(u: float) -> void:
-		var to := bucket.global_position + Vector2(0, 26)
+		var to := bucket.to_global(Vector2(0, 22))
 		var over := Vector2((from.x + to.x) * 0.5, minf(from.y, to.y) - 90.0)
 		piece.position = from.lerp(over, u).lerp(over.lerp(to, u), u)
 		piece.rotation = u * 5.0
@@ -1947,7 +2008,7 @@ func _shot_shaft() -> void:
 	for key: String in ["chips", "sparks"]:
 		(p[key] as CPUParticles2D).position = pin
 		(p[key] as CPUParticles2D).restart()
-	(p["spill"] as CPUParticles2D).position = bucket.global_position + Vector2(0, 30)
+	(p["spill"] as CPUParticles2D).position = bucket.to_global(Vector2(0, 24))
 	(p["spill"] as CPUParticles2D).restart()
 	bucket.set_meta("fill", 2)
 	Sfx.play("rubble_break", 0.7, 1.3)
