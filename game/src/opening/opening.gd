@@ -29,7 +29,11 @@ const READ_PER_CHAR := 0.07
 const LINE_GAP := 0.35
 const FALL_SECONDS := 16.0
 const FALL_FROM_DEPTH := 320.0
-const FALL_TO_DEPTH := 5000.0
+const TAIL_LETS_GO := 0.6           # seconds into the fall when the cable's broken end comes off
+# The fall ends at the real depth of Rock Bottom: the height of the whole
+# world (the top of the last level, from biomes.json), read in _ready.
+var _fall_to := 4000.0
+var _depth_shown := 0.0             # the last depth the counter showed, in metres
 const PX_PER_M_FALL := 10.0
 const BAND := 1600.0
 const VOICE_HALDEN := 0.86
@@ -82,6 +86,7 @@ var _skip_ring: Control
 
 func _ready() -> void:
 	_biomes = (JSON.parse_string(FileAccess.get_file_as_string("res://data/biomes.json")) as Dictionary)["biomes"]
+	_fall_to = float((_biomes[_biomes.size() - 1] as Dictionary)["y1_m"])
 	for arg in OS.get_cmdline_user_args():
 		if OS.is_debug_build() and arg.begins_with("--opening-at="):
 			start_shot = int(arg.trim_prefix("--opening-at="))
@@ -1494,7 +1499,7 @@ func _shaft_upkeep(delta: float) -> void:
 	(_sh["beam"] as Node2D).position = m.position + Vector2(20, -196)
 	(_sh["motes"] as Node2D).position = Vector2(150, m.position.y - 700.0)
 	var metres := remap(at.position.y, OpeningSets.SHAFT_TOP_Y, ORE_Y, 40.0, OpeningSets.SHAFT_ORE_M)
-	_depth.text = "- " + tr("OP_DEPTH").format({"metres": "%d" % int(metres)})
+	_show_depth(metres)
 	# Broken pieces of crystal, falling.
 	var shards: Array = _sh["shards"]
 	for i in range(shards.size() - 1, -1, -1):
@@ -2470,14 +2475,14 @@ func _rim_after() -> void:
 # ------------------------------------------------------------------ 6. the fall
 
 func _build_fall(stage: Node2D) -> Dictionary:
-	var total := (FALL_TO_DEPTH - FALL_FROM_DEPTH) * PX_PER_M_FALL
+	var total := (_fall_to - FALL_FROM_DEPTH) * PX_PER_M_FALL
 	OpeningSets.paint(stage, func(c: CanvasItem) -> void:
 		c.draw_rect(Rect2(-3000, -2000, 6000, total + 4000), Color(0.015, 0.012, 0.02))
 	, -5)
 	for k in range(-1, int(total / BAND) + 2):
 		var depth := FALL_FROM_DEPTH + k * BAND / PX_PER_M_FALL
-		var biome := _biome_at(FALL_TO_DEPTH - depth)
-		var next := _biome_at(FALL_TO_DEPTH - depth - BAND / PX_PER_M_FALL)
+		var biome := _biome_at(_fall_to - depth)
+		var next := _biome_at(_fall_to - depth - BAND / PX_PER_M_FALL)
 		OpeningSets.fall_band(stage, k * BAND, BAND, biome, next, 500 + k)
 	var m := MinerView.new()
 	m.scale = Vector2.ONE * 1.5
@@ -2550,6 +2555,8 @@ func _shot_fall() -> void:
 	var lost: Array[Dictionary] = []
 	var spin := 2.1
 	var push := 0.0
+	var tail_free := {}
+	tail.visible = true
 	while t < FALL_SECONDS:
 		var delta := get_process_delta_time()
 		t += delta
@@ -2581,14 +2588,31 @@ func _shot_fall() -> void:
 			entry["x"] = float(entry["x"]) + float(entry["vx"]) * delta
 			var node: Node2D = entry["node"]
 			node.rotation += 5.0 * delta
-		var depth := lerpf(FALL_FROM_DEPTH, FALL_TO_DEPTH, k * k * (3.0 - 2.0 * k) * 0.35 + k * 0.65)
+		var depth := lerpf(FALL_FROM_DEPTH, _fall_to, k * k * (3.0 - 2.0 * k) * 0.35 + k * 0.65)
 		var y := (depth - FALL_FROM_DEPTH) * PX_PER_M_FALL
 		var centre := OpeningSets.fall_centre(y)
 		m.position = Vector2(centre + sin(t * 0.8) * 170.0 + push, y)
 		m.rotation += spin * delta
 		m.speed_y = -14.0
 		m.advance(delta, 0.0)
-		tail.points = PackedVector2Array([m.position + Vector2(0, -104).rotated(m.rotation) * 1.5, m.position + Vector2(sin(t * 7.0) * 60.0, -380.0) + Vector2(cos(t * 5.0) * 30.0, 0)])
+		# The broken end of the cable is still clipped on for a moment; then
+		# the clip lets go and it is left behind, up and out of the frame.
+		var ring := m.position + Vector2(0, -104).rotated(m.rotation) * 1.5
+		if t < TAIL_LETS_GO:
+			tail.points = PackedVector2Array([ring, m.position + Vector2(sin(t * 7.0) * 60.0, -380.0) + Vector2(cos(t * 5.0) * 30.0, 0)])
+		elif tail.visible:
+			if tail_free.is_empty():
+				Sfx.play("clink", 0.5, 1.4)
+				tail_free = {"a": ring - m.position, "b": tail.points[1] - m.position, "x": m.position.x, "lag": 0.0, "turn": 0.0}
+			var lag: float = float(tail_free["lag"]) + (420.0 + float(tail_free["lag"]) * 1.6) * delta
+			tail_free["lag"] = lag
+			tail_free["turn"] = float(tail_free["turn"]) + 1.4 * delta
+			var mid := Vector2(float(tail_free["x"]) - lag * 0.25, y - lag)
+			var half := ((tail_free["b"] as Vector2) - (tail_free["a"] as Vector2)) * 0.5
+			var centre_off := ((tail_free["a"] as Vector2) + (tail_free["b"] as Vector2)) * 0.5
+			half = half.rotated(float(tail_free["turn"]))
+			tail.points = PackedVector2Array([mid + centre_off - half, mid + centre_off + half])
+			tail.visible = lag < 2400.0
 		_camera.position = Vector2(lerpf(centre, m.position.x, 0.35), y + 60.0)
 		_camera.zoom = Vector2.ONE * (1.0 - 0.08 * sin(k * PI))
 		(p["streaks"] as Node2D).position = _camera.position + Vector2(0, 640)
@@ -2601,16 +2625,23 @@ func _shot_fall() -> void:
 		if not m.has_helmet and not lost.is_empty():
 			# The lamp was on the helmet: the light leaves with it.
 			(p["lamp"] as Node2D).position = (lost[0]["node"] as Node2D).position
-		_depth.text = "- " + tr("OP_DEPTH").format({"metres": "%d" % int(depth)})
+		# Never back up the counter at the cut from the shaft.
+		_show_depth(maxf(depth, _depth_shown))
 		Sfx.set_loop_pitch("fall", 0.85 + 0.5 * k)
 		_shake = maxf(_shake, 2.0 + 4.0 * k)
 		await get_tree().process_frame
-	# No impact is shown: black and quiet. The water at the bottom does the rest.
+	# No impact is shown: black and quiet. The water at the bottom does the
+	# rest. The counter reads the full depth for a moment, then goes.
 	_fade.color.a = 1.0
-	_depth.visible = false
+	_show_depth(_fall_to)
 	Sfx.stop_all_loops()
 	_shake = 0.0
-	await _wait(1.4)
+	await _wait(0.9)
+	var gone := create_tween()
+	gone.tween_property(_depth, "modulate:a", 0.0, 0.4)
+	await _wait(0.5)
+	_depth.visible = false
+	_depth.modulate.a = 1.0
 
 
 func _biome_at(height_m: float) -> Dictionary:
@@ -2704,13 +2735,21 @@ func _build_ui() -> void:
 	_line.size = Vector2(VIEW.x - 320, 80)
 	_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ui.add_child(_line)
-	_depth = Ui.heading("", 54)
-	_depth.position = Vector2(VIEW.x - 460, 130)
-	_depth.size = Vector2(360, 60)
+	# The depth counter: the in-game height counter's font, size and place
+	# (top right, on the letterbox bar), so it reads as the same instrument.
+	_depth = Ui.heading("", 40)
+	_depth.position = Vector2(VIEW.x - 360, 30)
+	_depth.size = Vector2(328, 48)
 	_depth.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_depth.visible = false
 	ui.add_child(_depth)
 	_build_skip(ui)
+
+
+## The depth counter: metres below the rim, as a minus height.
+func _show_depth(metres: float) -> void:
+	_depth_shown = metres
+	_depth.text = "-" + tr("OP_DEPTH").format({"metres": "%d" % roundi(metres)})
 
 
 ## How long a text needs to be read comfortably.
