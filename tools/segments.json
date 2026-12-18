@@ -4733,7 +4733,7 @@
    "novelty": [
     "landmark: the Kestrel mess room"
    ],
-   "idea": "Station Kestrel's mess room, cut into the wall: mugs on the table, a calendar stopped in 1974, a tape recorder."
+   "idea": "Station Kestrel's mess room, cut into the right wall: mugs on the table, a calendar stopped in 1974, a tape recorder."
   },
   {
    "id": "B08-S08",
@@ -4805,7 +4805,7 @@
    "secret": null,
    "landmark": null,
    "novelty": [],
-   "idea": "Ride under low beams: hop out onto a cap and back in as the skip passes beneath."
+   "idea": "Ride a skip under low beams, hopping each as it passes beneath; then a second skip, and a pale cap on a bracket by its rail throws you up beside the shelf."
   },
   {
    "id": "B08-S10",
@@ -4854,14 +4854,14 @@
    "uses": [
     "hook_crumbling",
     "timber_collapse",
-    "drip_timing"
+    "crumble_ledge"
    ],
    "teaches": [],
    "modifiers": [
     "combo",
     "crumble"
    ],
-   "signature": "hook_crumbling|drip_timing+timber_collapse|combo+crumble|",
+   "signature": "hook_crumbling|crumble_ledge+timber_collapse|combo+crumble|",
    "y0_m": 2110.0,
    "y1_m": 2122.0,
    "height_m": 12.0,
@@ -4878,7 +4878,7 @@
    "secret": "Kestrel foreman's locker in a side drift: a dead-end alcove with the last tape.",
    "landmark": null,
    "novelty": [],
-   "idea": "Bolts that pull out, planks that fall, water dripping from the timbers, and no time to stand on any of it."
+   "idea": "A board, a rotten bolt past it, a crust of ash back over the board, an old board, the wall: nothing holds, and no time to stand on any of it."
   },
   {
    "id": "B08-S12",
@@ -4890,12 +4890,12 @@
    "family": "machine",
    "uses": [
     "cart_ride",
-    "winch_counterweight",
+    "run_gap",
     "release_launch"
    ],
    "teaches": [],
    "modifiers": [],
-   "signature": "cart_ride|release_launch+winch_counterweight||SP-0902",
+   "signature": "cart_ride|release_launch+run_gap||SP-0902",
    "y0_m": 2122.0,
    "y1_m": 2136.5,
    "height_m": 14.5,
@@ -4914,7 +4914,7 @@
    "novelty": [
     "set piece"
    ],
-   "idea": "The Kestrel ore line zig-zags up both walls: switches, a lift, a jump between two skips, and a last launch off the top of the rail."
+   "idea": "Kestrel's ore line climbs out of the shaft on two skips. Ride the first out over the middle, jump across to the second before it rolls back, and its buffer throws you up onto the old loading bracket."
   },
   {
    "id": "B08-S13",
@@ -4927,7 +4927,6 @@
    "uses": [
     "timber_collapse",
     "winch_counterweight",
-    "cart_ride",
     "hook_shatter",
     "wet_slick"
    ],
@@ -4937,7 +4936,7 @@
     "chain",
     "rhythm"
    ],
-   "signature": "timber_collapse|cart_ride+hook_shatter+wet_slick+winch_counterweight|blind_start+chain+rhythm|",
+   "signature": "timber_collapse|hook_shatter+wet_slick+winch_counterweight|blind_start+chain+rhythm|",
    "y0_m": 2136.5,
    "y1_m": 2151.5,
    "height_m": 15.0,
@@ -4954,7 +4953,7 @@
    "secret": null,
    "landmark": null,
    "novelty": [],
-   "idea": "The main gallery, a ring of wet scaffolds around the shaft, half fallen in. Timber, winches, one skip and a crystal ring, thirty metres above the last ledge."
+   "idea": "The main gallery, wet scaffolds round the shaft, half fallen in. Strike the winch lever and go: a greased board, a crystal ring that breaks after one swing, the cage rising by the wall, and back across from its roof."
   },
   {
    "id": "B08-S14",
@@ -4965,12 +4964,13 @@
    "role": "test",
    "family": "hook",
    "uses": [
-    "hook_moving",
-    "winch_counterweight"
+    "hook_static",
+    "winch_counterweight",
+    "release_launch"
    ],
    "teaches": [],
    "modifiers": [],
-   "signature": "hook_moving|winch_counterweight||SP-0904",
+   "signature": "hook_static|release_launch+winch_counterweight||SP-0904",
    "y0_m": 2151.5,
    "y1_m": 2166.0,
    "height_m": 14.5,
@@ -4989,7 +4989,7 @@
    "novelty": [
     "set piece"
    ],
-   "idea": "The station's main lift, dead for fifty years. Hook the swinging breaker handle and it wakes, and carries you up past three levels of other people's lives."
+   "idea": "The station's main lift, dead for fifty years. Catch the ring on its breaker handle and it wakes, and carries you up past three levels of other people's lives cut into the far wall."
   },
   {
    "id": "B08-S15",
@@ -4998,13 +4998,12 @@
    "name": "The Deep Level",
    "purpose": "exam",
    "role": "exam",
-   "family": "hook",
+   "family": "lift",
    "uses": [
+    "ember_updraft",
     "hook_crumbling",
-    "cart_ride",
-    "lamp_platform",
-    "current_ride",
-    "hook_underwater"
+    "timber_collapse",
+    "edge_landing"
    ],
    "teaches": [],
    "modifiers": [
@@ -5012,7 +5011,7 @@
     "narrow",
     "wide"
    ],
-   "signature": "hook_crumbling|cart_ride+current_ride+hook_underwater+lamp_platform|chain+narrow+wide|",
+   "signature": "ember_updraft|edge_landing+hook_crumbling+timber_collapse|chain+narrow+wide|",
    "y0_m": 2166.0,
    "y1_m": 2181.0,
    "height_m": 15.0,
@@ -5029,7 +5028,7 @@
    "secret": null,
    "landmark": null,
    "novelty": [],
-   "idea": "The level Kestrel sealed, a flooded sump in the wall. A geyser pocket, rings under black water, glass that wakes in your lamp, bolts that will not hold, and one clean line up."
+   "idea": "The level Kestrel sealed. A broken main breathes on a slow beat under a grating: rise on its breath to a bolt that will not hold, and one sway to the wall."
   },
   {
    "id": "B08-S16",
@@ -5061,7 +5060,7 @@
    "novelty": [
     "landmark: a machine still running"
    ],
-   "idea": "Warm oil on the air, and from above a slow, patient knocking."
+   "idea": "A pump alcove cut into the right wall. Warm oil on the air, and from above a slow, patient knocking."
   },
   {
    "id": "B08-S17",
@@ -5110,13 +5109,13 @@
    "uses": [
     "rhythm_gate",
     "stair_rhythm",
-    "drip_timing"
+    "run_gap"
    ],
    "teaches": [],
    "modifiers": [
     "high"
    ],
-   "signature": "rhythm_gate|drip_timing+stair_rhythm|high|",
+   "signature": "rhythm_gate|run_gap+stair_rhythm|high|",
    "y0_m": 2197.5,
    "y1_m": 2209.0,
    "height_m": 11.5,
@@ -5133,7 +5132,7 @@
    "secret": null,
    "landmark": null,
    "novelty": [],
-   "idea": "A stair of stampers up the wall. Climb it on the beat and none of them touch you."
+   "idea": "Two iron steps out over the shaft, a stamper over the near end of each, half a beat apart. Jump in as each lifts."
   },
   {
    "id": "B08-S19",
@@ -5205,48 +5204,12 @@
    "secret": null,
    "landmark": null,
    "novelty": [],
-   "idea": "A belt along one wall throws you across the whole shaft to the other."
+   "idea": "A step in the left wall under the end of a fast belt. Run with it and the jump crosses the shaft to the right wall; ride it standing and it only drops you."
   },
   {
    "id": "B08-S21",
    "biome": "B08",
    "index": 21,
-   "name": "The Gear Stair",
-   "purpose": "set",
-   "role": "twist",
-   "family": "machine",
-   "uses": [
-    "moving_platform",
-    "rhythm_gate",
-    "column_steps"
-   ],
-   "teaches": [],
-   "modifiers": [],
-   "signature": "moving_platform|column_steps+rhythm_gate||SP-1003",
-   "y0_m": 2230.5,
-   "y1_m": 2245.0,
-   "height_m": 14.5,
-   "expected_min": 4.7,
-   "t0_min": 427.5,
-   "difficulty": 66,
-   "fall_cost_m": 21.0,
-   "big_drop": false,
-   "obstacles": 4,
-   "checkpoint": false,
-   "set_piece": "SP-1003",
-   "bible_seed": 21,
-   "shortcut": null,
-   "secret": null,
-   "landmark": null,
-   "novelty": [
-    "set piece"
-   ],
-   "idea": "A wheel thirty metres across turns slowly in the shaft. Its teeth are the stairs. Climb them as they come round."
-  },
-  {
-   "id": "B08-S22",
-   "biome": "B08",
-   "index": 22,
    "name": "Piston",
    "purpose": "teach",
    "role": "teach",
@@ -5259,12 +5222,12 @@
    ],
    "modifiers": [],
    "signature": "piston_launch|||",
-   "y0_m": 2245.0,
-   "y1_m": 2254.5,
+   "y0_m": 2230.5,
+   "y1_m": 2240.0,
    "height_m": 9.5,
    "expected_min": 2.9,
-   "t0_min": 432.2,
-   "difficulty": 61,
+   "t0_min": 427.5,
+   "difficulty": 60,
    "fall_cost_m": 9.0,
    "big_drop": false,
    "obstacles": 3,
@@ -5277,12 +5240,12 @@
    "novelty": [
     "teaches Piston launches"
    ],
-   "idea": "Step on at the bottom of the stroke. At the top it throws you straight up, the same height every time."
+   "idea": "A plate in the shelf knocks on a slow beat. Step on at the bottom of the stroke: at the top it throws you straight up, the same height every time."
   },
   {
-   "id": "B08-S23",
+   "id": "B08-S22",
    "biome": "B08",
-   "index": 23,
+   "index": 22,
    "name": "Belt to Piston",
    "purpose": "test",
    "role": "test",
@@ -5297,11 +5260,11 @@
     "fast"
    ],
    "signature": "piston_launch|bounce_cap+conveyor|fast|",
-   "y0_m": 2254.5,
-   "y1_m": 2266.0,
+   "y0_m": 2240.0,
+   "y1_m": 2251.5,
    "height_m": 11.5,
    "expected_min": 3.6,
-   "t0_min": 435.1,
+   "t0_min": 430.4,
    "difficulty": 65,
    "fall_cost_m": 17.5,
    "big_drop": false,
@@ -5316,9 +5279,9 @@
    "idea": "A belt delivers you to the piston, the piston to a cap. Arrive on the beat."
   },
   {
-   "id": "B08-S24",
+   "id": "B08-S23",
    "biome": "B08",
-   "index": 24,
+   "index": 23,
    "name": "Early Press",
    "purpose": "teach",
    "role": "teach",
@@ -5331,11 +5294,11 @@
    ],
    "modifiers": [],
    "signature": "bounce_buffer|||",
-   "y0_m": 2266.0,
-   "y1_m": 2275.5,
+   "y0_m": 2251.5,
+   "y1_m": 2261.0,
    "height_m": 9.5,
    "expected_min": 2.9,
-   "t0_min": 438.7,
+   "t0_min": 434.0,
    "difficulty": 61,
    "fall_cost_m": 9.0,
    "big_drop": false,
@@ -5343,13 +5306,49 @@
    "checkpoint": false,
    "set_piece": null,
    "bible_seed": null,
-   "shortcut": "A buffered piston launch reaches the upper catwalk and skips the second belt run. Saves about 35 seconds; too late and you land back on the piston.",
+   "shortcut": null,
    "secret": null,
    "landmark": null,
    "novelty": [
     "teaches Bounce buffering"
    ],
-   "idea": "Press Space a hair before the piston fires and it throws you higher. A brass plate above marks what that reaches."
+   "idea": "A ring swings you onto a catwalk with a piston at its end. Press jump a hair before the top of the stroke and it throws you higher: a brass plate on the wall marks what that reaches."
+  },
+  {
+   "id": "B08-S24",
+   "biome": "B08",
+   "index": 24,
+   "name": "The Gear Stair",
+   "purpose": "set",
+   "role": "twist",
+   "family": "machine",
+   "uses": [
+    "moving_platform",
+    "rhythm_gate",
+    "column_steps"
+   ],
+   "teaches": [],
+   "modifiers": [],
+   "signature": "moving_platform|column_steps+rhythm_gate||SP-1003",
+   "y0_m": 2261.0,
+   "y1_m": 2275.5,
+   "height_m": 14.5,
+   "expected_min": 4.7,
+   "t0_min": 436.9,
+   "difficulty": 67,
+   "fall_cost_m": 21.0,
+   "big_drop": false,
+   "obstacles": 4,
+   "checkpoint": false,
+   "set_piece": "SP-1003",
+   "bible_seed": 21,
+   "shortcut": null,
+   "secret": null,
+   "landmark": null,
+   "novelty": [
+    "set piece"
+   ],
+   "idea": "The shaft's old winding wheel, eight metres across, turns against the left wall with four level treads on its rim. A ring swings you onto a tread as it comes up; ride it over the top and step off."
   },
   {
    "id": "B08-S25",
@@ -5362,9 +5361,9 @@
    "uses": [
     "rhythm_gate",
     "conveyor",
-    "piston_launch",
     "timber_collapse",
-    "ember_updraft"
+    "ember_updraft",
+    "hook_crumbling"
    ],
    "teaches": [],
    "modifiers": [
@@ -5372,7 +5371,7 @@
     "low",
     "moving"
    ],
-   "signature": "rhythm_gate|conveyor+ember_updraft+piston_launch+timber_collapse|chain+low+moving|",
+   "signature": "rhythm_gate|conveyor+ember_updraft+hook_crumbling+timber_collapse|chain+low+moving|",
    "y0_m": 2275.5,
    "y1_m": 2290.5,
    "height_m": 15.0,
@@ -5389,7 +5388,7 @@
    "secret": null,
    "landmark": null,
    "novelty": [],
-   "idea": "The shaft full of machines, all of it moving, and the catwalks between them as rotten as the scaffolds below. Read the beat, ride the belt, take the launch."
+   "idea": "The shaft full of machines: a board under a stamper, a fast belt and the long leap to the wall; then a steam main breathing up to a rotten bolt, and one sway onto the gantry."
   },
   {
    "id": "B08-S26",
@@ -5417,9 +5416,11 @@
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
-   "landmark": null,
-   "novelty": [],
-   "idea": "A control gallery in the wall, with a window over the engines."
+   "landmark": "the control gallery",
+   "novelty": [
+    "landmark: the control gallery"
+   ],
+   "idea": "A control gallery cut into the left wall, a window over the engines."
   },
   {
    "id": "B08-S27",
@@ -5468,13 +5469,14 @@
    "uses": [
     "hook_gear",
     "release_launch",
-    "beam_redirect"
+    "beam_redirect",
+    "hook_underwater"
    ],
    "teaches": [],
    "modifiers": [
     "offset"
    ],
-   "signature": "hook_gear|beam_redirect+release_launch|offset|",
+   "signature": "hook_gear|beam_redirect+hook_underwater+release_launch|offset|",
    "y0_m": 2306.5,
    "y1_m": 2318.0,
    "height_m": 11.5,
@@ -5491,7 +5493,7 @@
    "secret": null,
    "landmark": null,
    "novelty": [],
-   "idea": "The gear decides your arc, and a prism on the far wall decides where you land. Choose the moment."
+   "idea": "The gear dips its ring through a flooded sump and lifts it out again: catch it under the water, ride it up, and a prism on the far wall decides where you land. Choose the moment."
   },
   {
    "id": "B08-S29",
@@ -5615,11 +5617,12 @@
    "uses": [
     "moving_platform",
     "hook_gear",
-    "piston_launch"
+    "piston_launch",
+    "cart_ride"
    ],
    "teaches": [],
    "modifiers": [],
-   "signature": "moving_platform|hook_gear+piston_launch||SP-1004",
+   "signature": "moving_platform|cart_ride+hook_gear+piston_launch||SP-1004",
    "y0_m": 2359.0,
    "y1_m": 2373.5,
    "height_m": 14.5,
@@ -5638,7 +5641,7 @@
    "novelty": [
     "set piece"
    ],
-   "idea": "A drum the size of a house turns in the shaft. Floor becomes wall becomes roof. Keep climbing what is, for now, the floor."
+   "idea": "A drum the size of a house turns in the shaft, and an ore skip rides a rail round its rim. Floor becomes wall becomes roof. Keep climbing what is, for now, the floor."
   },
   {
    "id": "B08-S33",

@@ -253,7 +253,7 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Post-processing:** warm grade, dust shafts, steam depth fog, soft vignette, light film grain
 - **Ambience and SFX:** creaking timber, a tape recorder's hiss, wind in the shaft, then a strict mechanical beat the music locks to: hiss, clank, chain rattle
 - **Music:** Weary strings and a detuned upright piano with tape hiss, giving way to metallic percussion and a mechanical groove.
-- **Set pieces (each used once in the whole game):** SP-0901 *The Plank Chute* (B08-S04); SP-0903 *The Counterweights* (B08-S10); SP-0902 *The Long Rail* (B08-S12); SP-0904 *The Kestrel Elevator* (B08-S14); SP-1003 *The Gear Stair* (B08-S21); SP-1001 *The Steam Slalom* (B08-S29); SP-1002 *The Bells* (B08-S30); SP-1004 *The Drum* (B08-S32).
+- **Set pieces (each used once in the whole game):** SP-0901 *The Plank Chute* (B08-S04); SP-0903 *The Counterweights* (B08-S10); SP-0902 *The Long Rail* (B08-S12); SP-0904 *The Kestrel Elevator* (B08-S14); SP-1003 *The Gear Stair* (B08-S24); SP-1001 *The Steam Slalom* (B08-S29); SP-1002 *The Bells* (B08-S30); SP-1004 *The Drum* (B08-S32).
 - **Blend into the next biome** (2356 m to 2404 m): Machines thin out and fall silent; lights end; magenta drains to black.
 
 ## 9. Pitch Black (Nuit Noire)

@@ -1412,7 +1412,7 @@ def build(world, t) -> list:
     # The First Stamper: up onto the catwalk, and along it to the left wall;
     # over the way a stamper rises and falls on a strict beat. It never
     # crushes: it shoves you back the way you came. Go under it as it lifts.
-    K16 = rock(X(15.8), X(17.6), Y(234.2), IRON)
+    K16 = rock(X(16.2), X(17.8), Y(234.2), IRON)
     K17 = rock(X(3.0), X(14.2), Y(235.4), IRON)
     W.prop("walkway", X(3.0), Y(235.4), w=11.2)
     ST1 = (X(9.0), Y(237.4), X(10.6), Y(238.0))
