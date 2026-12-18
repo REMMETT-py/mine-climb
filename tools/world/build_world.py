@@ -1041,8 +1041,8 @@ def build_all(world: World) -> float:
     keep += colonnade.build(world, t)
     keep += mossbed.build(world, t)
     keep += fungal.build(world, t)
-    keep += drip.build(world, t)
     keep += crystal.build(world, t)
+    keep += drip.build(world, t)
     t.finish(keep=keep)
     world.width = t.x
     return max(c.get("top", c["f"]) for c in t.cols) + 24.0

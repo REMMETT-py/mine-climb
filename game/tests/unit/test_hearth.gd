@@ -7,7 +7,7 @@ extends GutTest
 const WORLD := "res://data/world/index.json"
 const ROUTE := "res://data/replays/world_route"
 const BUILT := 7       # biomes with rooms so far, bottom up
-const COMPLETE := 6    # of which complete: level 7 (Singing Crystals) is still being built
+const COMPLETE := 6    # of which complete: level 7 (Deep Water) still gets its glass tube to the Sigh (D-070)
 
 var map: WorldMap
 

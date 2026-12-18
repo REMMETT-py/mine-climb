@@ -2092,7 +2092,7 @@
         "spacing": 3.0
       }
     ],
-    "B06-S01-O01": [
+    "B07-S01-O01": [
       {
         "var": "tk",
         "what": "the jump off the wet runway",
@@ -2108,7 +2108,7 @@
         "spacing": 0.0600000000004002
       }
     ],
-    "B06-S01-O02": [
+    "B07-S01-O02": [
       {
         "var": "n",
         "what": "how long to push to the brink",
@@ -2124,7 +2124,7 @@
         "spacing": 1.0
       }
     ],
-    "B06-S01-O03": [
+    "B07-S01-O03": [
       {
         "var": "n",
         "what": "how long to push onto the column",
@@ -2140,7 +2140,7 @@
         "spacing": 1.0
       }
     ],
-    "B06-S01-O04": [
+    "B07-S01-O04": [
       {
         "var": "tk",
         "what": "the jump off the top of the slope",
@@ -2156,7 +2156,7 @@
         "spacing": 0.0730000000003201
       }
     ],
-    "B06-S02-O01": [
+    "B07-S02-O01": [
       {
         "var": "tk",
         "what": "the jump off the far lip",
@@ -2172,7 +2172,7 @@
         "spacing": 0.0640000000003056
       }
     ],
-    "B06-S02-O02": [
+    "B07-S02-O02": [
       {
         "var": "tk",
         "what": "the jump onto the first stone",
@@ -2230,7 +2230,7 @@
         "spacing": 1.0
       }
     ],
-    "B06-S02-O03": [
+    "B07-S02-O03": [
       {
         "var": "tk",
         "what": "the leap off the wet shelf",
@@ -2260,7 +2260,7 @@
         "spacing": 0.100000000000364
       }
     ],
-    "B06-S02-O04": [
+    "B07-S02-O04": [
       {
         "var": "tk",
         "what": "the jump toward the cap, Space held from then on",
@@ -2276,7 +2276,7 @@
         "spacing": 0.199999999999818
       }
     ],
-    "B06-S02-O05": [
+    "B07-S02-O05": [
       {
         "var": "tk",
         "what": "the jump off the end of the chute",
@@ -2292,7 +2292,7 @@
         "spacing": 0.0760000000000218
       }
     ],
-    "B06-S03-O01": [
+    "B07-S03-O01": [
       {
         "var": "n",
         "what": "when to run, after a drop falls",
@@ -2308,7 +2308,7 @@
         "spacing": 6.0
       }
     ],
-    "B06-S03-O02": [
+    "B07-S03-O02": [
       {
         "var": "n",
         "what": "when to run, after a drop falls",
@@ -2324,7 +2324,7 @@
         "spacing": 6.0
       }
     ],
-    "B06-S03-O03": [
+    "B07-S03-O03": [
       {
         "var": "n",
         "what": "when to jump off, once the column is up",
@@ -2340,7 +2340,7 @@
         "spacing": 6.0
       }
     ],
-    "B06-S03-O04": [
+    "B07-S03-O04": [
       {
         "var": "n",
         "what": "when to start kicking, after a drop falls",
@@ -2356,7 +2356,7 @@
         "spacing": 6.0
       }
     ],
-    "B06-S04-O01": [
+    "B07-S04-O01": [
       {
         "var": "n1",
         "what": "when to run for the broad stalagmite, by the slow drip",
@@ -2386,7 +2386,7 @@
         "spacing": 8.0
       }
     ],
-    "B06-S04-O02": [
+    "B07-S04-O02": [
       {
         "var": "n1",
         "what": "when to go over the first ash",
@@ -2416,7 +2416,7 @@
         "spacing": 4.0
       }
     ],
-    "B06-S04-O03": [
+    "B07-S04-O03": [
       {
         "var": "n",
         "what": "when to run, by the first drip",
@@ -2432,7 +2432,7 @@
         "spacing": 4.0
       }
     ],
-    "B06-S04-O04": [
+    "B07-S04-O04": [
       {
         "var": "n",
         "what": "when to run for the ring, after a drop falls",
@@ -2448,7 +2448,7 @@
         "spacing": 4.0
       }
     ],
-    "B06-S04-O05": [
+    "B07-S04-O05": [
       {
         "var": "n",
         "what": "when to go into the warm air, after a drop falls",
@@ -2464,7 +2464,7 @@
         "spacing": 8.0
       }
     ],
-    "B06-S05-O01": [
+    "B07-S05-O01": [
       {
         "var": "n",
         "what": "when to start up the stairs, by the first drop",
@@ -2480,7 +2480,7 @@
         "spacing": 4.0
       }
     ],
-    "B06-S05-O02": [
+    "B07-S05-O02": [
       {
         "var": "n",
         "what": "when to set off over the wet treads",
@@ -2496,7 +2496,7 @@
         "spacing": 4.0
       }
     ],
-    "B06-S05-O03": [
+    "B07-S05-O03": [
       {
         "var": "n1",
         "what": "when to step up to the dry ledge",
@@ -2526,7 +2526,7 @@
         "spacing": 4.0
       }
     ],
-    "B06-S05-O04": [
+    "B07-S05-O04": [
       {
         "var": "n",
         "what": "when to set off over the ash",
@@ -2542,7 +2542,7 @@
         "spacing": 4.0
       }
     ],
-    "B06-S05-O05": [
+    "B07-S05-O05": [
       {
         "var": "d",
         "what": "when to run for the swinging ring",
@@ -2572,7 +2572,7 @@
         "spacing": 4.0
       }
     ],
-    "B06-S05-O06": [
+    "B07-S05-O06": [
       {
         "var": "n",
         "what": "when to set off up the wet slope",
@@ -2588,7 +2588,7 @@
         "spacing": 4.0
       }
     ],
-    "B06-S06-O01": [
+    "B07-S06-O01": [
       {
         "var": "hy",
         "what": "when to swing at the clay, by how far you have fallen",
@@ -2604,7 +2604,7 @@
         "spacing": 0.199999999999818
       }
     ],
-    "B06-S06-O02": [
+    "B07-S06-O02": [
       {
         "var": "hy",
         "what": "when to swing at the clay, by how far you have fallen",
@@ -2620,7 +2620,7 @@
         "spacing": 0.173000000000002
       }
     ],
-    "B06-S06-O03": [
+    "B07-S06-O03": [
       {
         "var": "hy",
         "what": "when to swing at the clay, by how far you have fallen",
@@ -2636,7 +2636,7 @@
         "spacing": 0.153999999999996
       }
     ],
-    "B06-S06-O04": [
+    "B07-S06-O04": [
       {
         "var": "rx",
         "what": "when to let go of the ring",
@@ -2666,7 +2666,7 @@
         "spacing": 0.145999999999958
       }
     ],
-    "B06-S07-O01": [
+    "B07-S07-O01": [
       {
         "var": "m",
         "what": "how long to hold back in the air, off the edge at a run (steps)",
@@ -2682,7 +2682,7 @@
         "spacing": 1.0
       }
     ],
-    "B06-S07-O02": [
+    "B07-S07-O02": [
       {
         "var": "rx",
         "what": "when to let go of the ring",
@@ -2698,7 +2698,7 @@
         "spacing": 0.100000000000364
       }
     ],
-    "B06-S07-O03": [
+    "B07-S07-O03": [
       {
         "var": "n",
         "what": "when to run for the jump, after the column starts up",
@@ -2714,7 +2714,7 @@
         "spacing": 4.0
       }
     ],
-    "B06-S07-O04": [
+    "B07-S07-O04": [
       {
         "var": "sx",
         "what": "where to sit down",
@@ -2730,7 +2730,7 @@
         "spacing": 0.17200000000048
       }
     ],
-    "B06-S08-O01": [
+    "B07-S08-O01": [
       {
         "var": "n",
         "what": "when to run, after a drop falls on the first stone",
@@ -2746,7 +2746,7 @@
         "spacing": 3.0
       }
     ],
-    "B06-S08-O02": [
+    "B07-S08-O02": [
       {
         "var": "rx",
         "what": "when to let go of the ring",
@@ -2762,7 +2762,7 @@
         "spacing": 0.100000000000364
       }
     ],
-    "B06-S08-O03": [
+    "B07-S08-O03": [
       {
         "var": "hx",
         "what": "where to swing, flying at the wall",
@@ -2778,7 +2778,7 @@
         "spacing": 0.100000000000364
       }
     ],
-    "B06-S08-O04": [
+    "B07-S08-O04": [
       {
         "var": "rx",
         "what": "when to let go of the ring",
@@ -2794,7 +2794,7 @@
         "spacing": 0.100000000000364
       }
     ],
-    "B06-S08-O05": [
+    "B07-S08-O05": [
       {
         "var": "n",
         "what": "when to go, after a drop falls",
@@ -2810,7 +2810,7 @@
         "spacing": 5.0
       }
     ],
-    "B06-S08-O06": [
+    "B07-S08-O06": [
       {
         "var": "n",
         "what": "when to start kicking, after a drop falls down the gulf",
@@ -2826,7 +2826,7 @@
         "spacing": 6.0
       }
     ],
-    "B06-S10-O01": [
+    "B07-S10-O01": [
       {
         "var": "r1",
         "what": "when to let go of the first ring",
@@ -2856,7 +2856,7 @@
         "spacing": 0.0999999999994543
       }
     ],
-    "B06-S10-O02": [
+    "B07-S10-O02": [
       {
         "var": "r1",
         "what": "when to let go of the first ring",
@@ -2886,7 +2886,7 @@
         "spacing": 0.0999999999994543
       }
     ],
-    "B06-S10-O03": [
+    "B07-S10-O03": [
       {
         "var": "r1",
         "what": "when to let go of the first ring",
@@ -2930,7 +2930,7 @@
         "spacing": 0.100000000000364
       }
     ],
-    "B06-S11-O01": [
+    "B07-S11-O01": [
       {
         "var": "r1",
         "what": "when to let go of the first ring",
@@ -2974,7 +2974,7 @@
         "spacing": 0.100000000000364
       }
     ],
-    "B06-S11-O02": [
+    "B07-S11-O02": [
       {
         "var": "r1",
         "what": "when to let go of the first ring",
@@ -3032,7 +3032,7 @@
         "spacing": 0.0999999999994543
       }
     ],
-    "B06-S11-O03": [
+    "B07-S11-O03": [
       {
         "var": "r1",
         "what": "when to let go of the first ring",
@@ -3062,7 +3062,7 @@
         "spacing": 0.100000000000364
       }
     ],
-    "B06-S11-O04": [
+    "B07-S11-O04": [
       {
         "var": "r1",
         "what": "when to let go of the ring",
@@ -3092,7 +3092,7 @@
         "spacing": 0.100000000000364
       }
     ],
-    "B06-S11-O05": [
+    "B07-S11-O05": [
       {
         "var": "r1",
         "what": "when to let go of the first ring",

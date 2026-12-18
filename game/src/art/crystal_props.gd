@@ -255,7 +255,7 @@ static func _cluster(view: Node, rng: RandomNumberGenerator, base: Vector2, h: f
 	return tips
 
 
-## The Geode Heart (B07-S09): a geode the size of a chapel, split open. Its
+## The Geode Heart (B06-S09): a geode the size of a chapel, split open. Its
 ## shell is the cave itself: crystal points all over the real roof and floor,
 ## every one turned in toward the hollow, lit from inside.
 static func geode_heart(view: PropView, entry: Dictionary) -> void:
@@ -291,7 +291,7 @@ static func geode_heart(view: PropView, entry: Dictionary) -> void:
 		_point(view, root, root + inward * (len + ROOT_IN), wid, Color(col, 0.42), 0.16)
 
 
-## A curtain of crystal needles hanging from the roof (B07-S02), catching the
+## A curtain of crystal needles hanging from the roof (B06-S02), catching the
 ## lamp in white points. Each needle hangs from the real roof over it.
 static func crystal_curtain(view: PropView, entry: Dictionary) -> void:
 	var g := Ground.new(entry)
@@ -315,7 +315,7 @@ static func crystal_curtain(view: PropView, entry: Dictionary) -> void:
 			Vector2(x - 1.5, tip)]), Color(WHITE, 0.7), true)
 
 
-## The crystal that hums your footsteps back to you (B07-S04): a tall cluster
+## The crystal that hums your footsteps back to you (B06-S04): a tall cluster
 ## standing on the floor, that brightens, slowly, when the miner walks past.
 static func echo_crystal(view: PropView, entry: Dictionary) -> void:
 	var g := Ground.new(entry)
@@ -331,7 +331,7 @@ static func echo_crystal(view: PropView, entry: Dictionary) -> void:
 		Vector2(5.0, 5.0) * M, Color(ROSE, 0.0)))
 
 
-## Heartglass grown through the crystal (B07-S05): two great clusters on the
+## Heartglass grown through the crystal (B06-S05): two great clusters on the
 ## floor, and a red thread, warm in the violet, running up inside their
 ## tallest points.
 static func heartglass_crystal(view: PropView, entry: Dictionary) -> void:
@@ -363,7 +363,7 @@ static func heartglass_crystal(view: PropView, entry: Dictionary) -> void:
 		CinderProps._sprite_glow(view, view._glow_tex, base + Vector2(0, -h * 0.35), Vector2(2.4, 2.4) * M, Color(0.95, 0.3, 0.2, 0.14))
 
 
-## Two shafts of light crossing high in the dark (B07-S08), dust drifting in
+## Two shafts of light crossing high in the dark (B06-S08), dust drifting in
 ## them, each falling from the real roof. Render only: no beam of the simulation.
 static func crossing_beams(view: PropView, entry: Dictionary) -> void:
 	var g := Ground.new(entry)
@@ -390,7 +390,7 @@ static func crossing_beams(view: PropView, entry: Dictionary) -> void:
 		_line(view, PackedVector2Array([a, a.lerp(b, 0.7)]), Color(BEAM, 0.22), 3.0, true)
 
 
-## Prism Rest (B07-S10): under the floor of clear quartz, the geode goes on
+## Prism Rest (B06-S10): under the floor of clear quartz, the geode goes on
 ## down: points of crystal far below, and a glow at the bottom.
 static func quartz_depths(view: PropView, width_m: float) -> void:
 	var rng := RandomNumberGenerator.new()
@@ -421,7 +421,7 @@ static func quartz_floor(view: PropView, width_m: float) -> void:
 		_line(view, PackedVector2Array([Vector2(x, 4.0), Vector2(x + rng.randf_range(10.0, 26.0), t - 4.0)]), Color(WHITE, 0.12), 2.0)
 
 
-## A frozen cascade of crystal (B07-S12): points pouring down from the roof,
+## A frozen cascade of crystal (B06-S12): points pouring down from the roof,
 ## longest in the middle, and a drift of them standing on the floor beneath.
 static func crystal_cascade(view: PropView, entry: Dictionary) -> void:
 	var g := Ground.new(entry)
@@ -445,7 +445,7 @@ static func crystal_cascade(view: PropView, entry: Dictionary) -> void:
 		_point(view, root, Vector2(x + rng.randf_range(-0.12, 0.12) * h, at + (h if hang else -h)), half, Color(col, 0.4), 0.14)
 
 
-## A pillar of crystal from the floor to the roof (B07-S14), banded where it
+## A pillar of crystal from the floor to the roof (B06-S14), banded where it
 ## rings. Where no roof is near it ends in a point.
 static func bell_pillar(view: PropView, entry: Dictionary) -> void:
 	var g := Ground.new(entry)
@@ -470,7 +470,7 @@ static func bell_pillar(view: PropView, entry: Dictionary) -> void:
 	view._glows.append(CinderProps._sprite_glow(view, view._glow_tex, Vector2(0, foot - h * 0.5), Vector2(r * 6.0, h * 0.8), Color(VIOLET, 0.0)))
 
 
-## Square cuts in a crystal face (B07-S16): somebody came here with a saw.
+## Square cuts in a crystal face (B06-S16): somebody came here with a saw.
 ## A great block of crystal stands on the floor between two clusters, a
 ## square lifted out of it, kerfs across its facets, a steel wedge left behind.
 static func cut_face(view: PropView, entry: Dictionary) -> void:
@@ -507,7 +507,7 @@ static func cut_face(view: PropView, entry: Dictionary) -> void:
 		_poly(view, PackedVector2Array([wedge, wedge + Vector2(0.45 * M, 0), wedge + Vector2(0.4 * M, -0.12 * M)]), Color(0.55, 0.5, 0.48, 0.9))
 
 
-## The Crystal Organ (B07-S13): pipes of crystal standing along the floor of
+## The Crystal Organ (B06-S13): pipes of crystal standing along the floor of
 ## the hall, each a different height, faintly ringing. Every pipe stands on
 ## the real floor under it, on a wide foot; where there is no floor there is
 ## no pipe. Kept dim: it is the back of the hall, never mistaken for a ledge.
@@ -541,7 +541,7 @@ static func crystal_organ(view: PropView, entry: Dictionary) -> void:
 			Vector2(x + r * 0.6, mouth + r * 0.7), Vector2(x - r * 0.6, mouth + r * 0.7)]), Color(0.03, 0.02, 0.06, 0.4))
 
 
-## The Prism Lift (B07-S15): the shaft's back wall, with the paths the light
+## The Prism Lift (B06-S15): the shaft's back wall, with the paths the light
 ## takes drawn faintly in the facets, and a great prism set at its foot.
 static func lift_shaft(view: PropView, entry: Dictionary) -> void:
 	var w := float(entry.get("w", 6.0)) * M
@@ -560,7 +560,7 @@ static func lift_shaft(view: PropView, entry: Dictionary) -> void:
 		CinderProps._sprite_glow(view, view._glow_tex, Vector2(w * (0.3 + 0.4 * float(k % 2)), y), Vector2(2.0, 2.0) * M, Color(BEAM, 0.07))
 
 
-## Timber in the Dark (B07-S17): a sawn beam wedged across the tunnel and
+## Timber in the Dark (B06-S17): a sawn beam wedged across the tunnel and
 ## a length of rusted rail, stamped KESTREL 1974.
 static func kestrel_rail(view: PropView, width_m: float) -> void:
 	var w := width_m * M

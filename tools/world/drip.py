@@ -1,6 +1,6 @@
-"""Biome 6, Endless Rain: the authored layout.
+"""Biome 7, Deep Water (the rain caverns, then the drowned galleries): the authored layout.
 
-Continues the tunnel from the top of level 5 into pale limestone that is wet
+Continues the tunnel from the top of level 6 (Singing Crystals) into pale limestone that is wet
 everywhere and bright in the lamp. What is new here, one idea at a time:
 wet limestone (it lets you run faster and does not let you stop: use its
 speed, or let go early); heavy drops that gather on a stalactite, tremble and
@@ -19,7 +19,7 @@ searches for every timed input (windows measured); must_fail blocks proving
 each room needs its skill; must_work blocks proving every pit has a way
 back. Pits are at least 2.8 m below anything ahead of them.
 
-Heights: the plan (tools/segments.json, B06-S01 to B06-S16) is followed as
+Heights: the plan (tools/segments.json, B07-S01 to B07-S16) is followed as
 height DIFFERENCES from wherever level 5 ends, never as absolute heights.
 """
 import math
@@ -104,8 +104,8 @@ def build(world, t) -> list:
     import json
     from pathlib import Path
     plan = json.loads((Path(__file__).resolve().parents[1] / "segments.json").read_text(encoding="utf-8"))
-    PLAN = {seg["id"]: seg["y0_m"] for seg in plan["segments"] if seg["biome"] == "B06"}
-    PLAN["end"] = max(seg["y1_m"] for seg in plan["segments"] if seg["biome"] == "B06")
+    PLAN = {seg["id"]: seg["y0_m"] for seg in plan["segments"] if seg["biome"] == "B07"}
+    PLAN["end"] = max(seg["y1_m"] for seg in plan["segments"] if seg["biome"] == "B07")
     W = world
     keep = []
     DEEP = 3.0
@@ -230,11 +230,19 @@ def build(world, t) -> list:
     # ================================================================ the level
     START = t.f
 
+    # The rain caverns were climbed to the plan of 0.7.3 (Deep Water as level
+    # 6, 435 m). Since D-070 the level's plan height also holds the glass tube,
+    # so its segments are taller on paper; the built rooms keep the heights they
+    # were proven at.
+    BUILT_AT = {"B07-S04": 37.0, "B07-S05": 51.0, "B07-S06": 68.0}
+
     def at(sid):
         """Where segment sid starts, relative to where this level starts."""
-        return START + PLAN[sid] - PLAN["B06-S01"]
+        if sid in BUILT_AT:
+            return START + BUILT_AT[sid]
+        return START + PLAN[sid] - PLAN["B07-S01"]
 
-    # Out of the glow: the caps thin out, the stone turns pale and starts to shine.
+    # Out of the crystal: the geode closes, the stone turns pale and starts to shine.
     paved(6.0, roof=8.0)
     W.prop("drip_start", t.x - 6.0, t.f, w=12.0)
     paved(4.0)
@@ -244,14 +252,14 @@ def build(world, t) -> list:
     W.prop("drip_pool", t.x - 6.0, t.f, w=8.0)
     t.run_to(t.x - 6.0)
     stop(40)
-    W.mark("B06", t.x - 5.6, t.f)
+    W.mark("B07", t.x - 5.6, t.f)
     paved(3.0)
 
     # ================================================================ S01 Shine (teach: wet_slick)
-    t.sign(0.0, "B06_SIGN_SHINE")
+    t.sign(0.0, "B07_SIGN_SHINE")
     paved(2.5)
 
-    t.begin("B06-S01-O01", ["wet_slick"], difficulty=25, fall_cost=3.0)
+    t.begin("B07-S01-O01", ["wet_slick"], difficulty=25, fall_cost=3.0)
     # Shine: a runway of wet limestone to the edge of a pit, the far ledge a
     # step higher and further than any jump from dry rock. The wet stone lets
     # you run faster: take the whole runway.
@@ -278,7 +286,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(a, f + up - 0.1, t.x, f + up + 3.0))
 
-    t.begin("B06-S01-O02", ["wet_slick", "edge_landing"], difficulty=26, fall_cost=4.0)
+    t.begin("B07-S01-O02", ["wet_slick", "edge_landing"], difficulty=26, fall_cost=4.0)
     # The Stepping Stone: a low passage floored with wet stone ends at a pit.
     # Just across stands a stone; past it, the way on is a step too high to
     # jump from the passage. The roof lets you jump only at the brink, and a
@@ -321,7 +329,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(ex, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B06-S01-O03", ["moving_platform", "wet_slick"], ["moving"], difficulty=27, fall_cost=3.3)
+    t.begin("B07-S01-O03", ["moving_platform", "wet_slick"], ["moving"], difficulty=27, fall_cost=3.3)
     # The Rising Shelf: a column topped with wet stone rises out of a pit to
     # the next ledge and sinks back. Step on while it is down and stand still
     # on it: run on, and it slides you off its far side.
@@ -373,7 +381,7 @@ def build(world, t) -> list:
         t.go("LJ", "steps", 20)
         t.go("", "land", [f, a - 0.3, b + 0.3])
 
-    t.begin("B06-S01-O04", ["wet_slick", "run_gap", "slope_slide"], ["high"], difficulty=28, fall_cost=3.0)
+    t.begin("B07-S01-O04", ["wet_slick", "run_gap", "slope_slide"], ["high"], difficulty=28, fall_cost=3.0)
     # The Shine Slope: wet stone runs up a slope to the edge of a pit. Up a
     # wet slope your legs are no use; what carries you up is the speed you
     # bring from the wet flat below. Stop at its foot and you crawl.
@@ -411,10 +419,10 @@ def build(world, t) -> list:
     t.end(area=(a, f + sr + up - 0.1, t.x, f + sr + up + 3.0))
 
     # ================================================================ S02 Long Slide Jump (test: wet_slick + run_gap + run_momentum)
-    seg_mark("B06S02")
+    seg_mark("B07S02")
     paved(2.0)
 
-    t.begin("B06-S02-O01", ["run_momentum", "wet_slick", "slope_slide", "run_gap"], ["wide"], difficulty=29, fall_cost=3.0)
+    t.begin("B07-S02-O01", ["run_momentum", "wet_slick", "slope_slide", "run_gap"], ["wide"], difficulty=29, fall_cost=3.0)
     # The Half-Pipe: up onto a shelf of wet stone that tips into a chute, a
     # wet hollow, and a wet slope up the far side to the edge of a pit. Sit
     # into the chute (S) and the speed carries you up the far side and over
@@ -456,7 +464,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(a, fe + up - 0.1, t.x, fe + up + 3.0))
 
-    t.begin("B06-S02-O02", ["wet_slick", "run_gap", "edge_landing"], ["chain"], difficulty=30, fall_cost=4.7)
+    t.begin("B07-S02-O02", ["wet_slick", "run_gap", "edge_landing"], ["chain"], difficulty=30, fall_cost=4.7)
     # Stepping Up Fast: three wet stones over a pit, each a step higher than
     # the last. Wet stone will not let you stop: land and go, land and go.
     paved(1.0)
@@ -498,7 +506,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(ex, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B06-S02-O03", ["run_momentum", "wet_slick", "ledge_hop", "hook_static", "release_launch"], ["mirror"], difficulty=30, fall_cost=7.0)
+    t.begin("B07-S02-O03", ["run_momentum", "wet_slick", "ledge_hop", "hook_static", "release_launch"], ["mirror"], difficulty=30, fall_cost=7.0)
     # The Turn: a wet floor runs into a wall; nothing stops you but the wall.
     # From its foot, up and back over your own head onto a wet shelf; run its
     # length, back the way you came, and leap to a ledge over the way in;
@@ -546,7 +554,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B06-S02-O04", ["momentum_stack", "wet_slick", "bounce_cap"], ["high"], difficulty=30, fall_cost=3.2)
+    t.begin("B07-S02-O04", ["momentum_stack", "wet_slick", "bounce_cap"], ["high"], difficulty=30, fall_cost=3.2)
     # The Cap at the End of the Shine: a cap grows out of the end of a wet
     # runway, the way on high across a pit. Come onto it at the speed only
     # wet stone gives, pushing on, Space held: it adds to your speed, and
@@ -608,7 +616,7 @@ def build(world, t) -> list:
             t.go(("L" if side > 0 else "R") + "J", "steps", 1)
             side = -side
 
-    t.begin("B06-S02-O05", ["slope_slide", "run_momentum", "wet_slick", "moss_wall"], ["drop_in", "wide"], difficulty=31, fall_cost=5.3)
+    t.begin("B07-S02-O05", ["slope_slide", "run_momentum", "wet_slick", "moss_wall"], ["drop_in", "wide"], difficulty=31, fall_cost=5.3)
     # The Long Slide Jump: off the shelf and down onto a wet chute, sitting
     # (S) as you land: the fall itself turns into speed, the fastest yet. It
     # carries you over a pit to a door in the far wall, too far for anything
@@ -666,11 +674,11 @@ def build(world, t) -> list:
     # clock that never changes: the same wait, every time. It shoves you back
     # the way the stone leans. Four rooms, four places it catches you: standing
     # in a slot, flying over a gap, riding a column, kicking up a chimney.
-    seg_mark("B06S03")
-    t.sign(0.0, "B06_SIGN_DRIP")
+    seg_mark("B07S03")
+    t.sign(0.0, "B07_SIGN_DRIP")
     paved(3.0)
 
-    t.begin("B06-S03-O01", ["drip_timing", "wet_slick"], difficulty=26, fall_cost=3.0)
+    t.begin("B07-S03-O01", ["drip_timing", "wet_slick"], difficulty=26, fall_cost=3.0)
     # The Ledge in the Rain: a wet ledge in the middle of a pit, a drip
     # falling on it. Land on it and go, as you must on wet stone; a drop that
     # meets you there shoves you off. Run when one has just fallen.
@@ -707,7 +715,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(ex, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B06-S03-O02", ["drip_timing", "run_gap"], ["high"], difficulty=27, fall_cost=3.0)
+    t.begin("B07-S03-O02", ["drip_timing", "run_gap"], ["high"], difficulty=27, fall_cost=3.0)
     # Rain on the Gap: a drip falls through the middle of a gap, down into the
     # pit. A drop that meets you in the air throws you down into it: run when
     # the last one has gone by.
@@ -738,7 +746,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(a, f + up - 0.1, t.x, f + up + 3.0))
 
-    t.begin("B06-S03-O03", ["moving_platform", "drip_timing"], ["moving"], difficulty=28, fall_cost=3.3)
+    t.begin("B07-S03-O03", ["moving_platform", "drip_timing"], ["moving"], difficulty=28, fall_cost=3.3)
     # Up through the Rain: a column rises out of a pit to the height of the
     # next ledge, and a drip falls past its far end into the pit, right where
     # you must jump. Ride it up, watch the drop go by, then go.
@@ -792,7 +800,7 @@ def build(world, t) -> list:
         t.go("LJ", "steps", 20)
         t.go("", "land", [f, a - 0.3, b + 0.3])
 
-    t.begin("B06-S03-O04", ["drip_timing", "moss_wall"], difficulty=28, fall_cost=3.6)
+    t.begin("B07-S03-O04", ["drip_timing", "moss_wall"], difficulty=28, fall_cost=3.6)
     # The Dripping Well: a well of moss to kick up out of, and a drip falling
     # down the middle of it. A drop on you mid-kick knocks you back down to
     # the floor: start kicking when one has just gone by.
@@ -824,8 +832,8 @@ def build(world, t) -> list:
     t.end(area=(x0, f + out - 0.1, t.x, f + out + 3.0))
 
     # ================================================================ S04 Between Drops (test: drip_timing + column_steps)
-    rise_to(at("B06-S04") - 3.0)
-    seg_mark("B06S04")
+    rise_to(at("B07-S04") - 3.0)
+    seg_mark("B07S04")
     paved(2.0)
 
     def fall_back(e, f, low, far, limit=1800, narrow=None, after=None):
@@ -865,7 +873,7 @@ def build(world, t) -> list:
             out.append((x_a, t.x, top, low, e))
         return out
 
-    t.begin("B06-S04-O01", ["column_steps", "drip_timing"], ["fast"], difficulty=31, fall_cost=3.0)
+    t.begin("B07-S04-O01", ["column_steps", "drip_timing"], ["fast"], difficulty=31, fall_cost=3.0)
     # Three Clocks: three stalagmites, a drip over each, each on its own
     # clock. The middle one is broad, its drip at the far end: the one dry
     # place to stand. Go in two runs, each between drops.
@@ -923,7 +931,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(ex, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B06-S04-O02", ["crumble_ledge", "drip_timing", "column_steps"], ["fast"], difficulty=32, fall_cost=3.0)
+    t.begin("B07-S04-O02", ["crumble_ledge", "drip_timing", "column_steps"], ["fast"], difficulty=32, fall_cost=3.0)
     # Crumbs in the Rain: stalagmites of firm rock and of crumbling ash, by
     # turns; the ash ones stand under drips. Wait on the rock, never on the
     # ash: it will not hold you, and the rain will not wait for you.
@@ -982,7 +990,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(ex, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B06-S04-O03", ["drip_timing", "column_steps", "ledge_hop"], ["fast", "high"], difficulty=32, fall_cost=3.6)
+    t.begin("B07-S04-O03", ["drip_timing", "column_steps", "ledge_hop"], ["fast", "high"], difficulty=32, fall_cost=3.6)
     # Quick Drops: two tall steps up over a pit, each a thin stalagmite under
     # a quick drip that hardly swells before it falls. No place to wait: one
     # run, started right.
@@ -1028,7 +1036,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(ex, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B06-S04-O04", ["hook_static", "drip_timing", "release_launch", "column_steps"], ["combo"], difficulty=33, fall_cost=3.0)
+    t.begin("B07-S04-O04", ["hook_static", "drip_timing", "release_launch", "column_steps"], ["combo"], difficulty=33, fall_cost=3.0)
     # The Ring in the Rain: a red ring over a pit, and two drips falling by
     # turns between the edge and the ring, right through the jump that catches it. Once you
     # hang from it the rain cannot touch you: the jump is the hard part. Let
@@ -1076,7 +1084,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(ex, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B06-S04-O05", ["ember_updraft", "drip_timing", "column_steps"], ["high"], difficulty=33, fall_cost=3.0)
+    t.begin("B07-S04-O05", ["ember_updraft", "drip_timing", "column_steps"], ["high"], difficulty=33, fall_cost=3.0)
     # Warm Air in the Rain: warm air rises from a pit beside a tall
     # stalagmite, and a drip falls down the same column of air. Ride the air
     # up (Space held) between two drops, and step across at the top.
@@ -1116,8 +1124,8 @@ def build(world, t) -> list:
     # A tall hall of pale stairs. Every drip in it keeps one slow clock, a
     # beat every 160 steps (the music keeps time with them): the drops fall
     # in patterns, and the way up is to climb on the beat.
-    rise_to(at("B06-S05") - 3.0)
-    seg_mark("B06S05")
+    rise_to(at("B07-S05") - 3.0)
+    seg_mark("B07S05")
     BEAT = 160
     HALL = 11.0
     paved(3.0, roof=HALL)
@@ -1137,7 +1145,7 @@ def build(world, t) -> list:
         """A drip of the hall: on the shared clock, falling `beat` steps into it."""
         return drip(x, top + height, top, BEAT, phase=(swell - beat) % BEAT, swell=swell, roof=top + HALL - 1.0)
 
-    t.begin("B06-S05-O01", ["drip_timing", "stair_rhythm"], difficulty=33, fall_cost=1.2)
+    t.begin("B07-S05-O01", ["drip_timing", "stair_rhythm"], difficulty=33, fall_cost=1.2)
     # The Downbeat: three tall steps, a drop landing where each jump comes
     # down, one after the other up the stairs. Start on the beat and keep it.
     paved(1.0, roof=HALL)
@@ -1165,7 +1173,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.0)
     t.end(area=(S[-1][0], S[-1][2] - 0.1, t.x, S[-1][2] + 3.0))
 
-    t.begin("B06-S05-O02", ["wet_slick", "drip_timing", "stair_rhythm"], ["chain"], difficulty=34, fall_cost=3.0)
+    t.begin("B07-S05-O02", ["wet_slick", "drip_timing", "stair_rhythm"], ["chain"], difficulty=34, fall_cost=3.0)
     # Wet Treads: three wet treads over a pit, each a step higher, a drop
     # on each, off the beat in turn. Wet stone will not let you wait: the
     # whole run is one phrase.
@@ -1212,7 +1220,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(ex, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B06-S05-O03", ["stair_rhythm", "drip_timing", "edge_landing"], ["rhythm"], difficulty=34, fall_cost=2.4)
+    t.begin("B07-S05-O03", ["stair_rhythm", "drip_timing", "edge_landing"], ["rhythm"], difficulty=34, fall_cost=2.4)
     # The Rest Bar: a step up onto a narrow dry ledge between two drops; hold
     # still there for a beat (wet stone in front and behind); then two quick
     # steps up while the next pair is still swelling.
@@ -1259,7 +1267,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.0)
     t.end(area=(S[-1][0], S[-1][2] - 0.1, t.x, S[-1][2] + 3.0))
 
-    t.begin("B06-S05-O04", ["crumble_ledge", "drip_timing", "stair_rhythm"], ["crumble"], difficulty=35, fall_cost=2.8)
+    t.begin("B07-S05-O04", ["crumble_ledge", "drip_timing", "stair_rhythm"], ["crumble"], difficulty=35, fall_cost=2.8)
     # Ash on the Beat: three crusts of ash hung over a pit, each a step
     # higher, a drop on each in the hall's rhythm. Ash will not wait for you
     # and the drops will not wait for the ash: go on the beat, without a stop.
@@ -1299,7 +1307,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(ex, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B06-S05-O05", ["hook_moving", "drip_timing", "release_launch"], ["slow"], difficulty=35, fall_cost=3.0)
+    t.begin("B07-S05-O05", ["hook_moving", "drip_timing", "release_launch"], ["slow"], difficulty=35, fall_cost=3.0)
     # The Swinging Weight: a ring on a long stalk swings across the hall
     # once every three beats, like the weight of a clock. The great drop by
     # the door falls once a bar, as it sets off. Catch it as it passes your
@@ -1339,7 +1347,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
-    t.begin("B06-S05-O06", ["run_momentum", "drip_timing", "wet_slick", "stair_rhythm"], ["fast"], difficulty=36, fall_cost=3.0)
+    t.begin("B07-S05-O06", ["run_momentum", "drip_timing", "wet_slick", "stair_rhythm"], ["fast"], difficulty=36, fall_cost=3.0)
     # Coda: the top of the hall. A wet slope up to the last gap, and three
     # drops falling down it in a quick run of notes. On wet stone you only
     # get up a slope at speed, so it is one run: start it on the right note.
@@ -1381,13 +1389,13 @@ def build(world, t) -> list:
     # Banks of wet clay. Swing the pickaxe into one as you fall (click, aimed
     # at it) and it bites: you stop dead, hang a moment while you pry it free,
     # then drop on from rest. Never a climb: only a pause in a fall.
-    rise_to(at("B06-S06") - 3.0)
-    seg_mark("B06S06")
-    t.sign(0.0, "B06_SIGN_BITE")
+    rise_to(at("B07-S06") - 3.0)
+    seg_mark("B07S06")
+    t.sign(0.0, "B07_SIGN_BITE")
     paved(3.0)
     AIM_L, AIM_R = 512, 0
 
-    t.begin("B06-S06-O01", ["pick_catch", "ember_updraft", "crumble_ledge"], difficulty=28, fall_cost=4.0)
+    t.begin("B07-S06-O01", ["pick_catch", "ember_updraft", "crumble_ledge"], difficulty=28, fall_cost=4.0)
     # Soft Landing: warm air carries you up a tall block. Past it, a deep shaft
     # drops onto a floor of crumbling ash, and the way on is a low door at its
     # foot. Dropped from the top, you land hard and the ash gives at once. Bite
@@ -1454,7 +1462,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.0)
     t.end(area=(xa, ya - 0.1, t.x, ya + 3.0))
 
-    t.begin("B06-S06-O02", ["pick_catch", "moving_platform"], ["moving"], difficulty=29, fall_cost=3.0)
+    t.begin("B07-S06-O02", ["pick_catch", "moving_platform"], ["moving"], difficulty=29, fall_cost=3.0)
     # The Set-Back Sill: a column lifts you to a high ledge; past it a narrow
     # shaft, and low in its far side a door whose sill is set back out of
     # reach of a fall. Dropping free you flash past it. Bite the clay on the
@@ -1522,7 +1530,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xl, yl - 0.1, t.x, yl + 3.0))
 
-    t.begin("B06-S06-O03", ["bounce_cap", "pick_catch", "crumble_ledge"], ["high"], difficulty=29, fall_cost=3.0)
+    t.begin("B07-S06-O03", ["bounce_cap", "pick_catch", "crumble_ledge"], ["high"], difficulty=29, fall_cost=3.0)
     # Caps Up, Bite Down: a cap, met at a run with Space held, throws you onto
     # a second cap up on a ledge, and that one onto the lip of a shaft. At its foot a crust of ash, and a ledge set back
     # up out of the far wall: the way on. Drop in free and the ash gives; bite
@@ -1602,7 +1610,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xe, yx - 0.1, t.x, yx + 3.0))
 
-    t.begin("B06-S06-O04", ["pick_catch", "ember_updraft", "hook_static", "release_launch"], ["combo"], difficulty=30, fall_cost=4.0)
+    t.begin("B07-S06-O04", ["pick_catch", "ember_updraft", "hook_static", "release_launch"], ["combo"], difficulty=30, fall_cost=4.0)
     # The Warm Catch: a ring flings you onto a pillar over a pit. Past it a
     # shaft, warm air rising in its lower part, and a door in the far wall at
     # the top of the warm air. Falling free you go straight through the warm
@@ -1665,11 +1673,11 @@ def build(world, t) -> list:
     # Two kinds of wall. Glossy flowstone ribs, wet and shining: a fast fall
     # into one is thrown back off it. Matte clay banks: a fall into one stops
     # dead and slides down its face. Read the wall before you jump at it.
-    seg_mark("B06S07")
-    t.sign(0.0, "B06_SIGN_RIB")
+    seg_mark("B07S07")
+    t.sign(0.0, "B07_SIGN_RIB")
     paved(3.0)
 
-    t.begin("B06-S07-O01", ["ricochet_read", "ember_updraft"], difficulty=30, fall_cost=4.0)
+    t.begin("B07-S07-O01", ["ricochet_read", "ember_updraft"], difficulty=30, fall_cost=4.0)
     # Soft Bank: warm air up to a high ledge. Across a gap, a wall: glossy
     # rib up high, a bank of clay lower down, and at its foot a narrow lip and
     # a low door. Run off at full speed and you meet the rib: it throws you off
@@ -1734,7 +1742,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.0)
     t.end(area=(B - 0.5, L - 0.1, t.x, L + 2.2))
 
-    t.begin("B06-S07-O02", ["ricochet_read", "hook_static", "swing_timing", "bounce_cap"], ["wide"], difficulty=31, fall_cost=9.0)
+    t.begin("B07-S07-O02", ["ricochet_read", "hook_static", "swing_timing", "bounce_cap"], ["wide"], difficulty=31, fall_cost=9.0)
     # The Early Wall: two caps throw you up to a high ledge. Off its end a
     # ring, then a gulf, and across it a wall that is glossy rib from top to
     # bottom, a narrow lip and a low door at its foot. Let go at the front of
@@ -1799,7 +1807,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.0)
     t.end(area=(B - 0.5, L - 0.1, t.x, L + 2.2))
 
-    t.begin("B06-S07-O03", ["moving_platform", "ricochet_read", "run_gap"], ["moving"], difficulty=32, fall_cost=10.0)
+    t.begin("B07-S07-O03", ["moving_platform", "ricochet_read", "run_gap"], ["moving"], difficulty=32, fall_cost=10.0)
     # Not the Top: a column rises past a wall across a gap too wide to reach
     # before a jump turns into a fall. Low in the wall a door, a bank of clay
     # over it; from there up, glossy rib. Ride to the top and jump, and you
@@ -1862,7 +1870,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.0)
     t.end(area=(B - 0.5, L - 0.1, t.x, L + 2.2))
 
-    t.begin("B06-S07-O04", ["slope_slide", "ricochet_read", "wet_slick", "ember_updraft"], ["fast"], difficulty=33, fall_cost=10.5)
+    t.begin("B07-S07-O04", ["slope_slide", "ricochet_read", "wet_slick", "ember_updraft"], ["fast"], difficulty=33, fall_cost=10.5)
     # Slide, Don't Run: warm air up to a high shelf; from it a wet slope runs
     # down to an edge, and across the gap stands a wall of glossy rib, a lip
     # and a low door far down at its foot. Run down the slope and you meet the
@@ -1932,10 +1940,10 @@ def build(world, t) -> list:
     # ================================================================ S08 The Flowstone (exam)
     # A frozen cascade of stone, slick and dripping, climbed tier by tier:
     # everything the rain has taught, two and three things at a time.
-    seg_mark("B06S08")
+    seg_mark("B07S08")
     paved(2.0)
 
-    t.begin("B06-S08-O01", ["wet_slick", "edge_landing", "drip_timing"], ["chain"], difficulty=34, fall_cost=4.6)
+    t.begin("B07-S08-O01", ["wet_slick", "edge_landing", "drip_timing"], ["chain"], difficulty=34, fall_cost=4.6)
     # Two Wet Stones: two bosses of wet stone climb across a pit to a ledge, a drip
     # over each, out of step. Nothing stops you on them: each landing is the next
     # jump. There is no waiting out the drop on the way; read its clock from
@@ -1987,7 +1995,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(ex, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B06-S08-O02", ["hook_static", "release_launch", "wet_slick", "edge_landing"], ["combo"], difficulty=35, fall_cost=7.0)
+    t.begin("B07-S08-O02", ["hook_static", "release_launch", "wet_slick", "edge_landing"], ["combo"], difficulty=35, fall_cost=7.0)
     # Wet Landing: a ring flings you onto the top of a pillar, and the top is
     # wet: you land sliding, with the far edge a moment away. The landing is
     # the next jump, up to the ledge beyond. Under the pillar a passage: both
@@ -2040,7 +2048,7 @@ def build(world, t) -> list:
         t.go("", "steps", 90)
         t.go("", "check", {"y": [H - 0.05, H + 0.05], "grounded": True})
 
-    t.begin("B06-S08-O03", ["slope_slide", "pick_catch", "crumble_ledge", "ember_updraft"], ["drop_in"], difficulty=36, fall_cost=12.0)
+    t.begin("B07-S08-O03", ["slope_slide", "pick_catch", "crumble_ledge", "ember_updraft"], ["drop_in"], difficulty=36, fall_cost=12.0)
     # Chute Catch: warm air lifts you to a shelf, and a wet chute throws you
     # off it across a gap at a wall of bare limestone with one patch of clay,
     # just where you meet it. Under the patch a crust of ash, too far down to
@@ -2116,7 +2124,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xe, yx - 0.1, t.x, yx + 3.0))
 
-    t.begin("B06-S08-O04", ["wet_slick", "hook_static", "edge_landing", "release_launch"], ["chain"], difficulty=36, fall_cost=8.2)
+    t.begin("B07-S08-O04", ["wet_slick", "hook_static", "edge_landing", "release_launch"], ["chain"], difficulty=36, fall_cost=8.2)
     # Stone, Ring, Ledge: the ring hangs out over the pit, out of reach of
     # the ledge. Between them one boss of wet stone: land on it and it is
     # already sliding you off, so the landing is the jump for the ring. Swing,
@@ -2159,7 +2167,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(p0, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B06-S08-O05", ["bounce_cap", "drip_timing", "edge_landing"], ["high", "rhythm"], difficulty=37, fall_cost=8.6)
+    t.begin("B07-S08-O05", ["bounce_cap", "drip_timing", "edge_landing"], ["high", "rhythm"], difficulty=37, fall_cost=8.6)
     # Rain on the Caps: a cap on the floor throws you up to a second cap on a
     # ledge, and that one to the top. A drip falls on each cap, out of step: a
     # drop that meets you over one knocks the bounce out of you. There is no
@@ -2220,7 +2228,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(ex, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B06-S08-O06", ["moss_wall", "wet_slick", "drip_timing", "edge_landing"], ["chain", "high"], difficulty=38, fall_cost=11.4)
+    t.begin("B07-S08-O06", ["moss_wall", "wet_slick", "drip_timing", "edge_landing"], ["chain", "high"], difficulty=38, fall_cost=11.4)
     # The Flowstone: a well of moss to kick up, and at its top a sill of wet
     # stone. You land on the sill sliding: no stopping, the landing is the
     # leap over the gulf beyond. A drip falls down the well and another down
@@ -2307,8 +2315,8 @@ def build(world, t) -> list:
     # From here on the rings come in lines with nothing under them. Let go of
     # one, and while you fly hold the button on the next: the pickaxe finds it.
     # Three rooms, three ways to pass: up, far, and back over your own head.
-    seg_mark("B06S10")
-    t.sign(0.0, "B06_SIGN_RINGS")
+    seg_mark("B07S10")
+    t.sign(0.0, "B07_SIGN_RINGS")
     paved(3.0)
 
     def catch(h, keys="RS"):
@@ -2317,7 +2325,7 @@ def build(world, t) -> list:
         t.go(keys, "mode", "HOOK", ring_aim(h))
         t.go("", "check", {"x": [h["at"][0] - 2.1, h["at"][0] + 2.1], "y": [h["at"][1] - 4.6, h["at"][1] - 0.4]})   # that ring, not another
 
-    t.begin("B06-S10-O01", ["swing_transfer", "hook_static", "release_launch"], difficulty=33, fall_cost=9.0)
+    t.begin("B07-S10-O01", ["swing_transfer", "hook_static", "release_launch"], difficulty=33, fall_cost=9.0)
     # Two Rings: the second hangs higher than the first and a little further
     # on. Let go of the first at the front of its swing, high, and hold the
     # button on the second as you rise to it. From the second, the fling
@@ -2355,7 +2363,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
-    t.begin("B06-S10-O02", ["swing_transfer", "bounce_cap", "hook_static"], ["wide"], difficulty=34, fall_cost=9.0)
+    t.begin("B07-S10-O02", ["swing_transfer", "bounce_cap", "hook_static"], ["wide"], difficulty=34, fall_cost=9.0)
     # The Long Pass: the first ring hangs too high for a jump; a cap under it
     # throws you up to it. The second hangs level with it, a long way on: let
     # go at the very front, and hold the button on the second all the way.
@@ -2416,7 +2424,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
-    t.begin("B06-S10-O03", ["swing_transfer", "swing_timing", "hook_static", "release_launch"], ["mirror"], difficulty=35, fall_cost=13.0)
+    t.begin("B07-S10-O03", ["swing_transfer", "swing_timing", "hook_static", "release_launch"], ["mirror"], difficulty=35, fall_cost=13.0)
     # Back Over Your Head: two rings lead out over the floor to nothing. The
     # way on is behind you: let go of the second ring on its swing BACK, at
     # the end of it, and the fling carries you up and back onto a gallery
@@ -2477,7 +2485,7 @@ def build(world, t) -> list:
     # Lines of rings, and every line asks for a different let-go: at the front
     # for the far ring, on the swing back for the one behind, at the bottom
     # for the one under the curtain.
-    seg_mark("B06S11")
+    seg_mark("B07S11")
     paved(2.0)
 
     def ring_from_floor(h, edge):
@@ -2486,7 +2494,7 @@ def build(world, t) -> list:
         t.go("RJS", "mode", "HOOK", ring_aim(h))
         t.go("S", "x<=", h["at"][0] - 0.5, ring_aim(h))
 
-    t.begin("B06-S11-O01", ["swing_timing", "swing_transfer", "hook_static"], ["chain"], difficulty=36, fall_cost=8.6)
+    t.begin("B07-S11-O01", ["swing_timing", "swing_transfer", "hook_static"], ["chain"], difficulty=36, fall_cost=8.6)
     # Three in a Row: three rings level over a pit, each further from the
     # last. The same let-go three times, later each time: the third pass
     # only goes from the very front of the swing.
@@ -2525,7 +2533,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
-    t.begin("B06-S11-O02", ["swing_transfer", "swing_timing", "hook_static"], ["mirror", "high"], difficulty=37, fall_cost=14.0)
+    t.begin("B07-S11-O02", ["swing_transfer", "swing_timing", "hook_static"], ["mirror", "high"], difficulty=37, fall_cost=14.0)
     # The Zigzag: four rings up a shaft, right, left, right. Each pass goes
     # the way the swing is going when you let go: off the front for the ring
     # up and ahead, off the swing back for the ring up and behind. A fall is
@@ -2576,7 +2584,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
-    t.begin("B06-S11-O03", ["swing_timing", "swing_transfer", "hook_static"], ["low"], difficulty=37, fall_cost=7.0)
+    t.begin("B07-S11-O03", ["swing_timing", "swing_transfer", "hook_static"], ["low"], difficulty=37, fall_cost=7.0)
     # Under the Curtain: a curtain of stone hangs across the line between two
     # rings, and the second ring hangs low behind it. The let-go that has
     # served so far, high off the front, flies into the curtain. Let go at the
@@ -2616,7 +2624,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
-    t.begin("B06-S11-O04", ["chain_grip", "swing_transfer", "swing_timing"], ["wide"], difficulty=38, fall_cost=11.0)
+    t.begin("B07-S11-O04", ["chain_grip", "swing_transfer", "swing_timing"], ["wide"], difficulty=38, fall_cost=11.0)
     # The Long Chain: past the ring, a chain hangs from high in the roof down
     # the middle of a gulf far too wide for a ring. Fly into it and the pick
     # grips it where you meet it: the lower you meet it, the longer the swing,
@@ -2657,7 +2665,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
-    t.begin("B06-S11-O05", ["moving_platform", "swing_transfer", "swing_timing"], ["moving", "slow"], difficulty=38, fall_cost=11.0)
+    t.begin("B07-S11-O05", ["moving_platform", "swing_transfer", "swing_timing"], ["moving", "slow"], difficulty=38, fall_cost=11.0)
     # Hang and Wait: two rings, and past the second a column that rises and
     # sinks. Only when it is down is its top below your fling; when it is up
     # its side is a wall. A ring is a place to wait: hang, watch the column go
@@ -2718,7 +2726,7 @@ def build(world, t) -> list:
     # A forest of stalactites as tall as towers, rings bolted to their tips,
     # some of them swaying on their long stalks. The floor is far below and
     # wet: the forest is crossed without touching it.
-    seg_mark("B06S12")
+    seg_mark("B07S12")
     paved(2.0)
 
     def dev(name):
@@ -2729,13 +2737,13 @@ def build(world, t) -> list:
         """The stalactite a ring is bolted to: drawn from the ring up to the roof."""
         W.prop("forest_stalk", h["at"][0], h["at"][1] + 0.2, len=round(top - h["at"][1] - 0.2, 3))
 
-    t.begin("B06-S12-O01", ["hook_moving", "swing_transfer", "wet_slick"], ["slow"], difficulty=38, fall_cost=10.0)
+    t.begin("B07-S12-O01", ["hook_moving", "swing_transfer", "wet_slick"], ["slow"], difficulty=38, fall_cost=10.0)
     # The Swaying Trunk: at the end of a wet runway a ring sways on a stalk
     # as long as a house. Run for it as it swings to you (the wet stone will
     # not let you wait at the edge), ride it forward, and let go into the
     # ring bolted higher on the next trunk. From there, up to the ledge.
     paved(1.0)
-    dev("B06S12a")
+    dev("B07S12a")
     f = t.f
     x0 = t.x
     paved(5.0, f, mat=LIME)
@@ -2785,13 +2793,13 @@ def build(world, t) -> list:
         t.go(keys, "mode", "HOOK", ring_aim(h))
         t.go("", "check", {"x": [h["at"][0] - 3.6, h["at"][0] + 3.6], "y": [h["at"][1] - 4.6, h["at"][1] + 1.6]})
 
-    t.begin("B06-S12-O02", ["swing_transfer", "hook_moving", "swing_timing"], ["wide"], difficulty=39, fall_cost=10.0)
+    t.begin("B07-S12-O02", ["swing_transfer", "hook_moving", "swing_timing"], ["wide"], difficulty=39, fall_cost=10.0)
     # Two Pendulums: past a fixed ring, two rings sway on their stalks, each
     # the other's mirror: when one swings out, the other swings back. Let go
     # of each as the next comes to meet you. A miss is the wet floor of the
     # forest, and the steps back.
     paved(1.0)
-    dev("B06S12b")
+    dev("B07S12b")
     f = t.f
     x0 = t.x
     paved(3.0, f)
@@ -2838,13 +2846,13 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
-    t.begin("B06-S12-O03", ["wet_slick", "swing_transfer", "edge_landing", "hook_moving"], ["chain"], difficulty=39, fall_cost=10.0)
+    t.begin("B07-S12-O03", ["wet_slick", "swing_transfer", "edge_landing", "hook_moving"], ["chain"], difficulty=39, fall_cost=10.0)
     # The Wet Tip: a boss of stone on a stalk stands up out of the pit, its
     # tip wet and no wider than a door. Let go of the ring onto it and you cannot stop: the
     # landing is the take-off. Jump the moment you touch it, for the ring
     # that sways beyond, and only when it is swinging to you.
     paved(1.0)
-    dev("B06S12c")
+    dev("B07S12c")
     f = t.f
     x0 = t.x
     paved(3.0, f)
@@ -2889,13 +2897,13 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
-    t.begin("B06-S12-O04", ["swing_timing", "hook_moving", "swing_transfer", "wet_slick"], ["high"], difficulty=40, fall_cost=12.0)
+    t.begin("B07-S12-O04", ["swing_timing", "hook_moving", "swing_transfer", "wet_slick"], ["high"], difficulty=40, fall_cost=12.0)
     # The Canopy: the forest's last trunks, climbing. A fixed ring, a ring
     # swaying on a stalk above it, a fixed ring higher still: three let-goes,
     # each one up, and the middle one only as the stalk swings forward. Under
     # it all the wet floor of the forest.
     paved(1.0)
-    dev("B06S12d")
+    dev("B07S12d")
     f = t.f
     x0 = t.x
     paved(3.0, f)
@@ -2947,15 +2955,15 @@ def build(world, t) -> list:
     # The rain finds the rings: drops fall through the line of the swing. A
     # ring is a place to wait (the drops never reach you there); leave it
     # between them.
-    seg_mark("B06S13")
+    seg_mark("B07S13")
     paved(2.0)
 
-    t.begin("B06-S13-O01", ["drip_timing", "swing_transfer", "slick_rock"], ["chain"], difficulty=39, fall_cost=10.0)
+    t.begin("B07-S13-O01", ["drip_timing", "swing_transfer", "slick_rock"], ["chain"], difficulty=39, fall_cost=10.0)
     # Two Drops Across the Line: three rings rising in a line, and over each
     # gap a drop that falls on its own beat, half a bar apart. Hang, watch the
     # drop go by, and let go behind it. The ledge at the end is wet rock.
     paved(1.0)
-    dev("B06S13a")
+    dev("B07S13a")
     f = t.f
     x0 = t.x
     paved(3.0, f)
@@ -3000,13 +3008,13 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
-    t.begin("B06-S13-O02", ["slick_rock", "drip_timing", "swing_transfer", "hook_static"], ["rhythm"], difficulty=40, fall_cost=10.0)
+    t.begin("B07-S13-O02", ["slick_rock", "drip_timing", "swing_transfer", "hook_static"], ["rhythm"], difficulty=40, fall_cost=10.0)
     # The Drip Ledge: let go of the ring onto a ledge of wet rock and brake
     # before its end; there, at its lip, a drop falls on a short beat. Wait at
     # the back of the ledge, run out behind a drop, and jump from the lip for
     # the ring above. The drop shoves whoever it meets off the lip.
     paved(1.0)
-    dev("B06S13b")
+    dev("B07S13b")
     f = t.f
     x0 = t.x
     paved(3.0, f)
@@ -3054,13 +3062,13 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
-    t.begin("B06-S13-O03", ["drip_timing", "slick_rock", "swing_transfer", "hook_static"], ["fast"], difficulty=41, fall_cost=10.0)
+    t.begin("B07-S13-O03", ["drip_timing", "slick_rock", "swing_transfer", "hook_static"], ["fast"], difficulty=41, fall_cost=10.0)
     # Jump Through the Rain: a ledge of wet rock to the brink, a drop on the
     # brink every beat and another over the pit every second beat. Stand at
     # the back, count, and run when both are clear: the wet rock gives no
     # second chance to stop. Two rings up and out.
     paved(1.0)
-    dev("B06S13c")
+    dev("B07S13c")
     f = t.f
     x0 = t.x
     paved(4.5, f, mat=WET)
@@ -3107,8 +3115,8 @@ def build(world, t) -> list:
     # The 1913 party strung a line of brass lanterns across this gulf, on hemp
     # ropes from the roof, with planks lashed between them. The ropes still
     # hang. The lanterns light, one by one, as you pass them.
-    seg_mark("B06S14")
-    t.sign(0.0, "B06_SIGN_LANTERNS")
+    seg_mark("B07S14")
+    t.sign(0.0, "B07_SIGN_LANTERNS")
     paved(2.0)
 
     def rope(x, y, length, kind="rope"):
@@ -3125,13 +3133,13 @@ def build(world, t) -> list:
         t.box(x0, y - 0.25, x1, y, "metal")
         W.prop("plank", x0, y, w=round(x1 - x0, 3))
 
-    t.begin("B06-S14-O01", ["chain_grip", "edge_landing", "swing_timing"], ["narrow"], difficulty=40, fall_cost=10.0)
+    t.begin("B07-S14-O01", ["chain_grip", "edge_landing", "swing_timing"], ["narrow"], difficulty=40, fall_cost=10.0)
     # The First Lantern: a rope over the gulf, and past it a plank no wider
     # than a stride, lashed to the next rope. Let go onto the plank and stop
     # on it; from a standstill, jump and bite the next rope, and let go of it
     # onto the far lip.
     paved(1.0)
-    dev("B06S14a")
+    dev("B07S14a")
     f = t.f
     x0 = t.x
     paved(3.0, f)
@@ -3179,13 +3187,13 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
-    t.begin("B06-S14-O02", ["ember_updraft", "chain_grip", "edge_landing"], ["high"], difficulty=40, fall_cost=10.0)
+    t.begin("B07-S14-O02", ["ember_updraft", "chain_grip", "edge_landing"], ["high"], difficulty=40, fall_cost=10.0)
     # The Warm Gulf: under the second lantern warm air breathes up out of the
     # gulf along a wet wall, and high on the wall a ledge no wider than a
     # boot. Swing on the rope, and let go into the breath only while it
     # blows: hold Space, ride it up, and step onto the lip.
     paved(1.0)
-    dev("B06S14b")
+    dev("B07S14b")
     f = t.f
     x0 = t.x
     paved(3.0, f)
@@ -3232,13 +3240,13 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(lip[1], f + up + 1.2, t.x, f + up + 4.3))
 
-    t.begin("B06-S14-O03", ["chain_grip", "hook_static", "edge_landing", "release_launch"], ["narrow", "chain"], difficulty=41, fall_cost=10.0)
+    t.begin("B07-S14-O03", ["chain_grip", "hook_static", "edge_landing", "release_launch"], ["narrow", "chain"], difficulty=41, fall_cost=10.0)
     # Rope to Ring: the third lantern hangs on a rope, and past it a red ring
     # higher up, bolted to the roof by the old party's iron. Let go of the
     # rope high, bite the ring, and let go of the ring onto a sill as wide as
     # your boots, under a step.
     paved(1.0)
-    dev("B06S14c")
+    dev("B07S14c")
     f = t.f
     x0 = t.x
     paved(3.0, f)
@@ -3281,13 +3289,13 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(sill[1], X[1] + 1.3, t.x, X[1] + 4.4))
 
-    t.begin("B06-S14-O04", ["swing_transfer", "chain_grip", "edge_landing", "swing_timing"], ["chain", "wide"], difficulty=41, fall_cost=10.0)
+    t.begin("B07-S14-O04", ["swing_transfer", "chain_grip", "edge_landing", "swing_timing"], ["chain", "wide"], difficulty=41, fall_cost=10.0)
     # The Lantern Line: three lantern ropes across the widest part of the
     # gulf, each a little higher than the last, and no plank between them.
     # Rope to rope in the air, each bitten as low as you meet it, and from
     # the last a lip under the far wall.
     paved(1.0)
-    dev("B06S14d")
+    dev("B07S14d")
     f = t.f
     x0 = t.x
     paved(3.0, f)
@@ -3336,16 +3344,16 @@ def build(world, t) -> list:
     # The great chamber of the rain caverns: a roof lost in the dark, rings
     # on stalks as long as a church is tall, ledges of wet stone, and under
     # them, for the first time, a fall that costs real time.
-    seg_mark("B06S15")
+    seg_mark("B07S15")
     paved(2.0)
 
-    t.begin("B06-S15-O01", ["hook_moving", "wet_slick", "release_launch"], ["slow", "wide"], difficulty=42, fall_cost=10.0)
+    t.begin("B07-S15-O01", ["hook_moving", "wet_slick", "release_launch"], ["slow", "wide"], difficulty=42, fall_cost=10.0)
     # The Slow Pendulum: a ring on a stalk eight metres long crosses the nave
     # once every seven seconds. Wait on the wet sill for it to come to you,
     # take it at the end of its sway, and ride it all the way over: let go as
     # it slows at the far end, before it turns.
     paved(1.0)
-    dev("B06S15a")
+    dev("B07S15a")
     f = t.f
     x0 = t.x
     paved(4.0, f, mat=LIME)
@@ -3378,13 +3386,13 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
-    t.begin("B06-S15-O02", ["scrape", "swing_transfer", "hook_static", "edge_landing"], ["wide", "high"], difficulty=42, fall_cost=16.0)
+    t.begin("B07-S15-O02", ["scrape", "swing_transfer", "hook_static", "edge_landing"], ["wide", "high"], difficulty=42, fall_cost=16.0)
     # The Long Fall: two rings out over a shaft that goes down and down, a
     # wall of moss on its near side. From the second ring, a sill on the far
     # wall. A miss is a long fall: lean the pick into the moss and it slows
     # you; at the bottom, a long stair back up.
     paved(1.0)
-    dev("B06S15b")
+    dev("B07S15b")
     f = t.f
     x0 = t.x
     paved(3.0, f)
@@ -3423,13 +3431,13 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(sill[1], X[1] + 1.1, t.x, X[1] + 4.2))
 
-    t.begin("B06-S15-O03", ["wet_slick", "hook_moving", "run_momentum", "swing_transfer"], ["fast", "chain"], difficulty=43, fall_cost=10.0)
+    t.begin("B07-S15-O03", ["wet_slick", "hook_moving", "run_momentum", "swing_transfer"], ["fast", "chain"], difficulty=43, fall_cost=10.0)
     # The Slick Aisle: a ring sways over the start of a long ledge of wet
     # stone. Let go of it onto the ledge running: the wet stone keeps the
     # speed of the fling, and only that speed carries the jump at its end to
     # the ring beyond. Land, keep running, jump at the very end.
     paved(1.0)
-    dev("B06S15c")
+    dev("B07S15c")
     f = t.f
     x0 = t.x
     paved(3.0, f)
@@ -3476,14 +3484,14 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
-    t.begin("B06-S15-O04", ["hook_moving", "swing_timing", "swing_transfer", "wet_slick"], ["mirror", "high"], difficulty=43, fall_cost=9.0)
+    t.begin("B07-S15-O04", ["hook_moving", "swing_timing", "swing_transfer", "wet_slick"], ["mirror", "high"], difficulty=43, fall_cost=9.0)
     # The Rood Screen: the way out of the cathedral is high over the way in.
     # A ring, and above and behind it a ring swaying on the tallest stalk of
     # all. Let go of the first on its swing back as the stalk swings to meet
     # you; ride the high one forward, and let go of it over the screen onto
     # the wet gallery. A miss is the floor of the nave.
     paved(1.0)
-    dev("B06S15d")
+    dev("B07S15d")
     f = t.f
     x0 = t.x
     e = x0 + 5.0
@@ -3536,8 +3544,8 @@ def build(world, t) -> list:
     # The drowned galleries: the old sea came up through the floor here and
     # stayed. Step in and the water holds you; you float with your head out.
     # There is no air to run out of and nothing down there to fear.
-    seg_mark("B06S17")
-    t.sign(0.0, "B06_SIGN_SWIM")
+    seg_mark("B07S17")
+    t.sign(0.0, "B07_SIGN_SWIM")
     paved(2.0)
 
     def pool(w, bottom, surface, roof=None, mat=CLAY, flow=(0.0, 0.0)):
@@ -3553,11 +3561,11 @@ def build(world, t) -> list:
         t.go("R", "x>=", x1 - 1.2)
         t.go(keys, "land", [top, x1 - 0.3, x1 + span])
 
-    t.begin("B06-S17-O01", ["swim"], difficulty=30, fall_cost=1.0)
+    t.begin("B07-S17-O01", ["swim"], difficulty=30, fall_cost=1.0)
     # Step In: a pool too wide for any jump, its far bank just over the water.
     # Walk in, float, swim across, and jump out where the bank meets you.
     paved(1.0)
-    dev("B06S17a")
+    dev("B07S17a")
     f = t.f
     x0 = t.x
     paved(3.0, f)
@@ -3579,13 +3587,13 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(b, surface, t.x, surface + 4.3))
 
-    t.begin("B06-S17-O02", ["swim", "short_hop"], ["low"], difficulty=31, fall_cost=1.0)
+    t.begin("B07-S17-O02", ["swim", "short_hop"], ["low"], difficulty=31, fall_cost=1.0)
     # Under the Curtain: a curtain of stone hangs down into the water, its
     # edge below where you float. Swim to it, hold S to go under, and let the
     # water bring you up on the far side. The roof over the near bank is low:
     # only a hop goes in without bumping it.
     paved(1.0)
-    dev("B06S17b")
+    dev("B07S17b")
     f = t.f
     x0 = t.x
     paved(3.0, f, roof=2.2)
@@ -3613,12 +3621,12 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(b, surface, t.x, surface + 4.4))
 
-    t.begin("B06-S17-O03", ["swim", "ledge_hop", "run_gap"], ["chain"], difficulty=31, fall_cost=1.5)
+    t.begin("B07-S17-O03", ["swim", "ledge_hop", "run_gap"], ["chain"], difficulty=31, fall_cost=1.5)
     # Two Pools: out of the first pool onto a shelf, a jump up to a second
     # shelf, and into a second pool higher than the first. Out of that one
     # where the bank is lowest.
     paved(1.0)
-    dev("B06S17c")
+    dev("B07S17c")
     f = t.f
     x0 = t.x
     paved(2.0, f)
@@ -3647,7 +3655,7 @@ def build(world, t) -> list:
     t.end(area=(b2, s2_, t.x, s2_ + 4.4))
 
     # ================================================================ S18 Pools and Shelves (test: ledge_hop + swim)
-    seg_mark("B06S18")
+    seg_mark("B07S18")
     paved(2.0)
 
     def swim_in(rest=60):
@@ -3655,13 +3663,13 @@ def build(world, t) -> list:
         t.go("R", "wet>=", 0.6)
         t.go("", "steps", rest)
 
-    t.begin("B06-S18-O01", ["ledge_hop", "swim", "wet_slick"], ["chain", "high"], difficulty=42, fall_cost=3.0)
+    t.begin("B07-S18-O01", ["ledge_hop", "swim", "wet_slick"], ["chain", "high"], difficulty=42, fall_cost=3.0)
     # The Terraces: three pools climb the gallery like rice terraces, each
     # walled from the next by a shelf of wet stone. Out of one pool onto the
     # shelf (it slides you into the wall), up the wall from it, and into the
     # next. A slip off the shelf is back into the pool below.
     paved(1.0)
-    dev("B06S18a")
+    dev("B07S18a")
     f = t.f
     x0 = t.x
     paved(2.0, f)
@@ -3700,12 +3708,12 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xs[2][2], lv[3] - 0.1, t.x, lv[3] + 3.0))
 
-    t.begin("B06-S18-O02", ["drip_timing", "swim", "ledge_hop"], ["rhythm"], difficulty=42, fall_cost=2.0)
+    t.begin("B07-S18-O02", ["drip_timing", "swim", "ledge_hop"], ["rhythm"], difficulty=42, fall_cost=2.0)
     # Rain on the Pool: the one low place to climb out of this pool is under
     # a drip, and a drop that meets you there knocks you back in. Float,
     # watch the bead, climb out behind a drop, and up the step before the next.
     paved(1.0)
-    dev("B06S18b")
+    dev("B07S18b")
     f = t.f
     x0 = t.x
     paved(2.0, f)
@@ -3733,12 +3741,12 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(bk, sfc + 1.9, t.x, sfc + 5.0))
 
-    t.begin("B06-S18-O03", ["crumble_ledge", "swim", "ledge_hop"], ["crumble"], difficulty=43, fall_cost=2.0)
+    t.begin("B07-S18-O03", ["crumble_ledge", "swim", "ledge_hop"], ["crumble"], difficulty=43, fall_cost=2.0)
     # The Ash Bank: the only bank of this pool is a crust of ash that the
     # damp has not reached, sagging over the water. Climb onto it and it
     # gives under you: keep moving, straight up the step behind it.
     paved(1.0)
-    dev("B06S18c")
+    dev("B07S18c")
     f = t.f
     x0 = t.x
     paved(2.0, f)
@@ -3770,8 +3778,8 @@ def build(world, t) -> list:
     # Hold S and you go down and down; let go and the water throws you back
     # up. Jump as you break the surface: the deeper the dive, the higher the
     # leap, exactly, and higher than any jump.
-    seg_mark("B06S19")
-    t.sign(0.0, "B06_SIGN_BREACH")
+    seg_mark("B07S19")
+    t.sign(0.0, "B07_SIGN_BREACH")
     paved(2.0)
 
     def dive_out(n, top, x_lo, x_hi, keys="RJ"):
@@ -3782,11 +3790,11 @@ def build(world, t) -> list:
         t.go("", "wet<=", 0.965)
         t.go(keys, "land", [top, x_lo, x_hi])
 
-    t.begin("B06-S19-O01", ["dive_breach", "swim"], difficulty=34, fall_cost=1.0)
+    t.begin("B07-S19-O01", ["dive_breach", "swim"], difficulty=34, fall_cost=1.0)
     # Breach: a pool walled all round, its only bank a step higher than any
     # jump from the water. Dive, turn, and let the water throw you out.
     paved(1.0)
-    dev("B06S19a")
+    dev("B07S19a")
     f = t.f
     x0 = t.x
     paved(2.0, f)
@@ -3805,12 +3813,12 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(b, top - 0.1, t.x, top + 3.0))
 
-    t.begin("B06-S19-O02", ["dive_breach", "edge_landing"], ["narrow", "high"], difficulty=35, fall_cost=1.5)
+    t.begin("B07-S19-O02", ["dive_breach", "edge_landing"], ["narrow", "high"], difficulty=35, fall_cost=1.5)
     # Deeper: the sill is higher still and no wider than your boots, under a
     # step. A short dive falls short; a dive to the bottom flies over it into
     # the step. Learn how deep.
     paved(1.0)
-    dev("B06S19b")
+    dev("B07S19b")
     f = t.f
     x0 = t.x
     paved(2.0, f)
@@ -3833,12 +3841,12 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(sill[1], top + 1.2, t.x, top + 4.3))
 
-    t.begin("B06-S19-O03", ["dive_breach", "hook_static", "release_launch"], ["combo"], difficulty=35, fall_cost=2.0)
+    t.begin("B07-S19-O03", ["dive_breach", "hook_static", "release_launch"], ["combo"], difficulty=35, fall_cost=2.0)
     # Breach to the Ring: a red ring hangs high over the pool, bolted under
     # the roof, by a wall higher than any breach. Only a deep dive throws you
     # up to the ring; from it, a fling onto the top of the wall.
     paved(1.0)
-    dev("B06S19c")
+    dev("B07S19c")
     f = t.f
     x0 = t.x
     paved(2.0, f)
@@ -3871,7 +3879,7 @@ def build(world, t) -> list:
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
     # ================================================================ S20 Breach to Lip (test: edge_landing + dive_breach)
-    seg_mark("B06S20")
+    seg_mark("B07S20")
     paved(2.0)
 
     def float_by(x, rest=120):
@@ -3879,13 +3887,13 @@ def build(world, t) -> list:
         t.go("R", "x>=", x)
         t.go("", "steps", rest)
 
-    t.begin("B06-S20-O01", ["edge_landing", "dive_breach", "swim"], ["narrow", "chain"], difficulty=43, fall_cost=2.5)
+    t.begin("B07-S20-O01", ["edge_landing", "dive_breach", "swim"], ["narrow", "chain"], difficulty=43, fall_cost=2.5)
     # Lip and Pool: a lip no wider than a stride halfway up the far wall,
     # an overhang beside it, and above it the rim of a second pool. Too shallow a
     # dive falls back into the water. From the lip, up and into the second
     # pool, and out of that one the same way, higher.
     paved(1.0)
-    dev("B06S20a")
+    dev("B07S20a")
     f = t.f
     x0 = t.x
     paved(2.0, f)
@@ -3922,13 +3930,13 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(lip2[1], top + 1.2, t.x, top + 4.3))
 
-    t.begin("B06-S20-O02", ["dive_breach", "wet_slick", "run_gap"], ["fast"], difficulty=44, fall_cost=3.0)
+    t.begin("B07-S20-O02", ["dive_breach", "wet_slick", "run_gap"], ["fast"], difficulty=44, fall_cost=3.0)
     # Breach and Run: the bank is a short shelf of wet stone at the brink of
     # a gap, higher than a jump from the water. Breach onto it running, and
     # let the wet stone carry you straight into the jump over the gap. A miss
     # is the water of the gap, and the swim back.
     paved(1.0)
-    dev("B06S20b")
+    dev("B07S20b")
     f = t.f
     x0 = t.x
     paved(2.0, f)
@@ -3960,12 +3968,12 @@ def build(world, t) -> list:
         t.go("", "steps", 120)
         dive_out(120, bank, br - 3.0, br + 0.3, keys="LJ")
 
-    t.begin("B06-S20-O03", ["dive_breach", "drip_timing", "edge_landing"], ["rhythm", "narrow"], difficulty=44, fall_cost=2.0)
+    t.begin("B07-S20-O03", ["dive_breach", "drip_timing", "edge_landing"], ["rhythm", "narrow"], difficulty=44, fall_cost=2.0)
     # The Dripping Lip: the lip over this pool lies under a drip, and a drop
     # that meets you on it knocks you back into the water. The dive takes
     # time: start it as a drop falls, and come up behind it.
     paved(1.0)
-    dev("B06S20c")
+    dev("B07S20c")
     f = t.f
     x0 = t.x
     paved(2.0, f)
@@ -3999,7 +4007,7 @@ def build(world, t) -> list:
     # A calm underground lake, its roof dipping into the water in curtains of
     # stone, with pockets of air between them. Swim down through blue light,
     # come up in a pocket, go on. Only quiet.
-    seg_mark("B06S21")
+    seg_mark("B07S21")
     paved(2.0)
 
     def under(cx, n=50):
@@ -4010,12 +4018,12 @@ def build(world, t) -> list:
         t.go("R", "wet<=", 0.8)
         t.go("", "steps", 150)
 
-    t.begin("B06-S21-O01", ["swim", "dive_breach"], ["chain", "low"], difficulty=44, fall_cost=1.0)
+    t.begin("B07-S21-O01", ["swim", "dive_breach"], ["chain", "low"], difficulty=44, fall_cost=1.0)
     # The Pockets: three curtains of stone hang into the lake, each a little
     # deeper than the last, with a pocket of air behind each. Under, up,
     # under again; the last pocket's bank is high: dive for it.
     paved(1.0)
-    dev("B06S21a")
+    dev("B07S21a")
     f = t.f
     x0 = t.x
     paved(2.0, f, roof=3.0)
@@ -4040,12 +4048,12 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(b, top - 0.1, t.x, top + 3.0))
 
-    t.begin("B06-S21-O02", ["dive_breach", "hook_static", "swim"], ["low", "combo"], difficulty=44, fall_cost=2.0)
+    t.begin("B07-S21-O02", ["dive_breach", "hook_static", "swim"], ["low", "combo"], difficulty=44, fall_cost=2.0)
     # The Bell: under the last curtain, a pocket opens into a chimney of air
     # with a ring in it, out of reach from the water. Dive, breach up the
     # chimney to the ring, and swing out of the chimney's mouth to the ledge.
     paved(1.0)
-    dev("B06S21b")
+    dev("B07S21b")
     f = t.f
     x0 = t.x
     paved(2.0, f, roof=3.0)
@@ -4078,13 +4086,13 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
-    t.begin("B06-S21-O03", ["moving_platform", "dive_breach", "swim"], ["moving", "slow"], difficulty=45, fall_cost=2.0)
+    t.begin("B07-S21-O03", ["moving_platform", "dive_breach", "swim"], ["moving", "slow"], difficulty=45, fall_cost=2.0)
     # The Drowned Column: a column stands in the lake, rising out of it and
     # sinking under it on the slow breath of the old gas. The bank beyond is
     # higher than any breach: dive and breach onto the column as it rises,
     # ride it up, and step off at the top.
     paved(1.0)
-    dev("B06S21c")
+    dev("B07S21c")
     f = t.f
     x0 = t.x
     paved(2.0, f)
@@ -4126,12 +4134,12 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
-    t.begin("B06-S21-O04", ["hook_moving", "dive_breach", "release_launch"], ["slow", "high"], difficulty=45, fall_cost=2.0)
+    t.begin("B07-S21-O04", ["hook_moving", "dive_breach", "release_launch"], ["slow", "high"], difficulty=45, fall_cost=2.0)
     # The Lake's End: a ring sways over the water on a stalk from the roof,
     # and the lake ends at a wall higher than any breach. Breach for the ring
     # as it swings to you, ride it, and let go onto the top of the wall.
     paved(1.0)
-    dev("B06S21d")
+    dev("B07S21d")
     f = t.f
     x0 = t.x
     paved(2.0, f)
@@ -4164,16 +4172,16 @@ def build(world, t) -> list:
     # ================================================================ S22 The Pull (teach: current_ride)
     # Water that moves: you see it by the silt it carries. It takes you with
     # it, faster than you can swim, and where it turns, it lets you go.
-    seg_mark("B06S22")
-    t.sign(0.0, "B06_SIGN_PULL")
+    seg_mark("B07S22")
+    t.sign(0.0, "B07_SIGN_PULL")
     paved(2.0)
 
-    t.begin("B06-S22-O01", ["current_ride"], ["low"], difficulty=36, fall_cost=1.0)
+    t.begin("B07-S22-O01", ["current_ride"], ["low"], difficulty=36, fall_cost=1.0)
     # The Spring: a low channel, the water in it running to the right, and
     # at its end the water turns and rises up a shaft as a spring. Let it
     # carry you along and up; at the top of the spring, out onto the ledge.
     paved(1.0)
-    dev("B06S22a")
+    dev("B07S22a")
     f = t.f
     x0 = t.x
     paved(2.0, f, roof=2.6)
@@ -4199,14 +4207,14 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
-    t.begin("B06-S22-O02", ["current_ride", "dive_breach", "run_gap"], ["fast", "wide"], difficulty=37, fall_cost=2.0)
+    t.begin("B07-S22-O02", ["current_ride", "dive_breach", "run_gap"], ["fast", "wide"], difficulty=37, fall_cost=2.0)
     # Leave Where It Turns: a fast current runs along a gallery and turns
     # down over a weir at its end. Beyond, a lip across a dry gap: dive in
     # the current, breach out of it at its speed, and the water's own speed
     # carries you over. Too early and you come down in the water; too late
     # and the weir is under you.
     paved(1.0)
-    dev("B06S22b")
+    dev("B07S22b")
     f = t.f
     x0 = t.x
     paved(2.0, f)
@@ -4239,16 +4247,16 @@ def build(world, t) -> list:
     # ================================================================ S23 Flume (twist: wet_slick + current_ride + dive_breach)
     # From here the galleries go down as much as up: drop into the water,
     # ride it, and leave it as high as you came in.
-    seg_mark("B06S23")
+    seg_mark("B07S23")
     paved(2.0)
 
-    t.begin("B06-S23-O01", ["current_ride", "wet_slick", "dive_breach", "run_gap"], ["fast", "drop_in"], difficulty=45, fall_cost=3.5)
+    t.begin("B07-S23-O01", ["current_ride", "wet_slick", "dive_breach", "run_gap"], ["fast", "drop_in"], difficulty=45, fall_cost=3.5)
     # The Flume: drop into a fast current, ride it the length of the gallery
     # and breach out of it at speed onto a shelf of wet stone. The wet stone
     # keeps the speed: run off its brink straight into the jump over the gap
     # to the way out, as high as the way in. A miss is a swim back.
     paved(1.0)
-    dev("B06S23a")
+    dev("B07S23a")
     f = t.f
     x0 = t.x
     paved(2.0, f)
@@ -4280,13 +4288,13 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
-    t.begin("B06-S23-O02", ["dive_breach", "current_ride", "swim"], ["mirror"], difficulty=45, fall_cost=3.0)
+    t.begin("B07-S23-O02", ["dive_breach", "current_ride", "swim"], ["mirror"], difficulty=45, fall_cost=3.0)
     # The Counter-Current: two currents meet in this pool. The near half runs
     # with you, the far half runs back at you faster than you can swim, and
     # the bank is beyond it. Ride the first, dive at the meeting, and breach
     # over the second onto the bank.
     paved(1.0)
-    dev("B06S23b")
+    dev("B07S23b")
     f = t.f
     x0 = t.x
     paved(2.0, f)
@@ -4320,7 +4328,7 @@ def build(world, t) -> list:
     # ================================================================ S24 The Sunken Gallery (exam: current_ride + swim + dive_breach + run_gap)
     # Drowned arches. Ride, dive, breach, run. And here, for the first time in
     # the galleries, gaps where the water does not catch you.
-    seg_mark("B06S24")
+    seg_mark("B07S24")
     paved(2.0)
 
     def dry_back(g0, rim, low, x_end, limit=3000, swim=False):
@@ -4345,13 +4353,13 @@ def build(world, t) -> list:
             t.go("L", "x<=", g0 + 0.5)
             t.go("LJ", "wet>=", 0.6)
 
-    t.begin("B06-S24-O01", ["current_ride", "dive_breach", "swim", "run_gap"], ["fast", "narrow"], difficulty=46, fall_cost=4.0)
+    t.begin("B07-S24-O01", ["current_ride", "dive_breach", "swim", "run_gap"], ["fast", "narrow"], difficulty=46, fall_cost=4.0)
     # The Drowned Arches: a current runs under two low arches to a high bank
     # of wet stone at a dry gap. Dive under each arch with the current, breach
     # out onto the bank at a run, and jump the gap. A miss is not caught by
     # water here, but by the stone floor of the gap.
     paved(1.0)
-    dev("B06S24a")
+    dev("B07S24a")
     f = t.f
     x0 = t.x
     paved(2.0, f, roof=3.0)
@@ -4387,13 +4395,13 @@ def build(world, t) -> list:
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
     dry_back(br, sh, low, X[0])
 
-    t.begin("B06-S24-O02", ["dive_breach", "run_gap", "swim", "current_ride"], ["high", "chain"], difficulty=47, fall_cost=4.5)
+    t.begin("B07-S24-O02", ["dive_breach", "run_gap", "swim", "current_ride"], ["high", "chain"], difficulty=47, fall_cost=4.5)
     # The Aqueduct: basins of still water on the tops of the old arches, each
     # higher than the last, with dry gaps between them. From each basin, dive
     # and breach over its rim and across the gap; the second basin's current
     # carries you to its far rim.
     paved(1.0)
-    dev("B06S24b")
+    dev("B07S24b")
     f = t.f
     x0 = t.x
     paved(2.0, f)
@@ -4441,13 +4449,13 @@ def build(world, t) -> list:
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
     dry_back(g2, rim3, low2, X[0])
 
-    t.begin("B06-S24-O03", ["dive_breach", "current_ride", "ember_updraft", "run_gap"], ["rhythm", "high"], difficulty=47, fall_cost=3.5)
+    t.begin("B07-S24-O03", ["dive_breach", "current_ride", "ember_updraft", "run_gap"], ["rhythm", "high"], difficulty=47, fall_cost=3.5)
     # The Steam Arch: the current pins you under a shelf too high to jump
     # to. Breach onto it, and wait there: beyond it warm air breathes up out
     # of a dry gap, on its own slow beat, along the wall of the way on. Run
     # and jump into it only while it blows, and ride it up onto the top.
     paved(1.0)
-    dev("B06S24c")
+    dev("B07S24c")
     f = t.f
     x0 = t.x
     paved(2.0, f)
@@ -4496,7 +4504,7 @@ def build(world, t) -> list:
     # A wide dry shelf above the water line, and on it a Calloway camp left in
     # a hurry: a stove gone cold, two bedrolls, and a meal still laid out on a
     # crate, as if they meant to be back by supper.
-    seg_mark("B06S25")
+    seg_mark("B07S25")
     paved(4.0)
     W.prop("tide_camp", t.x + 1.0, t.f, w=8.0)
     paved(10.0, roof=5.0)
@@ -4506,17 +4514,17 @@ def build(world, t) -> list:
     # A red ring under the surface. The pick bites it the same as in the air,
     # but the water makes the swing slow and heavy; let go and the water gives
     # the fling back: you come out of it as if you had let go in the air.
-    seg_mark("B06S26")
-    t.sign(0.0, "B06_SIGN_RING_BELOW")
+    seg_mark("B07S26")
+    t.sign(0.0, "B07_SIGN_RING_BELOW")
     paved(2.0)
 
-    t.begin("B06-S26-O01", ["hook_underwater", "swim"], difficulty=44, fall_cost=1.0)
+    t.begin("B07-S26-O01", ["hook_underwater", "swim"], difficulty=44, fall_cost=1.0)
     # The Sunken Ring: a ring deep under the water, and above the pool a
     # ledge higher than any breach. Dive to the ring, let it swing you, slow
     # and heavy, and let go at the front of the swing: the water throws you
     # out higher than any dive.
     paved(1.0)
-    dev("B06S26a")
+    dev("B07S26a")
     f = t.f
     x0 = t.x
     paved(2.0, f)
@@ -4543,13 +4551,13 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
-    t.begin("B06-S26-O02", ["hook_underwater", "swim", "dive_breach"], ["low", "high"], difficulty=44, fall_cost=1.0)
+    t.begin("B07-S26-O02", ["hook_underwater", "swim", "dive_breach"], ["low", "high"], difficulty=44, fall_cost=1.0)
     # The Sump: a well of water no wider than a swing, a ring at the bottom
     # of it and the way on above its far lip, higher than any breach. Dive
     # the length of the well to the ring; the swing knocks from wall to wall,
     # slow and heavy; let go going right and the water throws you up the well.
     paved(1.0)
-    dev("B06S26b")
+    dev("B07S26b")
     f = t.f
     x0 = t.x
     paved(2.0, f)
@@ -4576,13 +4584,13 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
-    t.begin("B06-S26-O03", ["hook_underwater", "chain_grip", "swim"], ["wide", "low"], difficulty=44, fall_cost=1.0)
+    t.begin("B07-S26-O03", ["hook_underwater", "chain_grip", "swim"], ["wide", "low"], difficulty=44, fall_cost=1.0)
     # The Long Chain: a ring just under the surface trails a long chain down
     # into the dark. Bite the chain low, as deep as you can dive, and the
     # swing is long and slow, and the water throws you out of it higher than
     # any breach, onto the ledge above the far wall.
     paved(1.0)
-    dev("B06S26c")
+    dev("B07S26c")
     f = t.f
     x0 = t.x
     paved(2.0, f)
@@ -4617,16 +4625,16 @@ def build(world, t) -> list:
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
     # ================================================================ S27 Against the Flow (test: hook_underwater + current_ride)
-    seg_mark("B06S27")
+    seg_mark("B07S27")
     paved(2.0)
 
-    t.begin("B06-S27-O01", ["current_ride", "hook_underwater", "swim"], ["mirror", "high"], difficulty=47, fall_cost=1.5)
+    t.begin("B07-S27-O01", ["current_ride", "hook_underwater", "swim"], ["mirror", "high"], difficulty=47, fall_cost=1.5)
     # Against the Flow: the whole pool runs back towards you, faster than you
     # can swim, and holds you against the near wall. A ring hangs deep by that
     # wall. Dive to it, and let the swing throw you out, over the current and
     # the length of the pool, onto the ledge above its far wall.
     paved(1.0)
-    dev("B06S27a")
+    dev("B07S27a")
     f = t.f
     x0 = t.x
     paved(2.0, f)
@@ -4655,13 +4663,13 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
-    t.begin("B06-S27-O02", ["hook_underwater", "current_ride", "swim"], ["chain", "offset"], difficulty=47, fall_cost=1.5)
+    t.begin("B07-S27-O02", ["hook_underwater", "current_ride", "swim"], ["chain", "offset"], difficulty=47, fall_cost=1.5)
     # The Double Sink: two pools side by side, a wall between them higher
     # than any breach. A ring deep in the first throws you over the wall into
     # the second, whose current runs back to that wall and holds you there,
     # over a second ring; and that one throws you out across the pool.
     paved(1.0)
-    dev("B06S27b")
+    dev("B07S27b")
     f = t.f
     x0 = t.x
     paved(2.0, f)
@@ -4703,13 +4711,13 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
-    t.begin("B06-S27-O03", ["current_ride", "hook_underwater", "dive_breach"], ["fast", "low"], difficulty=47, fall_cost=1.5)
+    t.begin("B07-S27-O03", ["current_ride", "hook_underwater", "dive_breach"], ["fast", "low"], difficulty=47, fall_cost=1.5)
     # The Race: a fast current under a roof that leaves only room to breathe,
     # running to a shaft that goes up out of the water to the way on. A ring
     # hangs deep in the race before the shaft. Dive as it comes, bite it as
     # you pass, and let the swing throw you up the shaft.
     paved(1.0)
-    dev("B06S27c")
+    dev("B07S27c")
     f = t.f
     x0 = t.x
     paved(2.0, f)
@@ -4745,16 +4753,16 @@ def build(world, t) -> list:
 
     # ================================================================ S29 Water to Air (twist: hook_underwater + bounce_cap)
     # (S28, the Ferry, is a set piece still to build.)
-    seg_mark("B06S29")
+    seg_mark("B07S29")
     paved(2.0)
 
-    t.begin("B06-S29-O01", ["hook_underwater", "bounce_cap", "edge_landing"], ["high", "combo"], difficulty=48, fall_cost=2.0)
+    t.begin("B07-S29-O01", ["hook_underwater", "bounce_cap", "edge_landing"], ["high", "combo"], difficulty=48, fall_cost=2.0)
     # Water to Air: a pale cap grows out of the far wall, high above the
     # water, higher than any breach; above it, the way on. A deep ring throws
     # you out onto the cap, and the cap, with Space held, onto the top of the
     # wall. Everything you miss falls back into the water.
     paved(1.0)
-    dev("B06S29a")
+    dev("B07S29a")
     f = t.f
     x0 = t.x
     paved(2.0, f)
@@ -4794,13 +4802,13 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
-    t.begin("B06-S29-O02", ["dive_breach", "bounce_cap", "hook_static", "release_launch"], ["chain", "high"], difficulty=48, fall_cost=2.5)
+    t.begin("B07-S29-O02", ["dive_breach", "bounce_cap", "hook_static", "release_launch"], ["chain", "high"], difficulty=48, fall_cost=2.5)
     # Cap in the Lake: a pale cap stands out of the lake on its stalk. Breach
     # onto it, keep Space held and it throws you up to a red ring under the
     # roof; from the ring, onto the ledge at the top of the far wall. Each
     # step alone falls short, and every miss is caught by the lake.
     paved(1.0)
-    dev("B06S29b")
+    dev("B07S29b")
     f = t.f
     x0 = t.x
     paved(2.0, f)
@@ -4854,14 +4862,14 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
-    t.begin("B06-S29-O03", ["dive_breach", "bounce_cap", "current_ride"], ["fast", "offset"], difficulty=48, fall_cost=1.5)
+    t.begin("B07-S29-O03", ["dive_breach", "bounce_cap", "current_ride"], ["fast", "offset"], difficulty=48, fall_cost=1.5)
     # The Drifting Cap: a current runs fast through this pool past a cap on
     # its stalk, and the way on is high on the far wall. Dive as the current
     # carries you, so the breach comes up under the open air beside the cap
     # and lands you on it; keep Space held, and it throws you up and over.
     # Too early or too late and the current takes you on to the wall.
     paved(1.0)
-    dev("B06S29c")
+    dev("B07S29c")
     f = t.f
     x0 = t.x
     paved(2.0, f)
@@ -4900,10 +4908,10 @@ def build(world, t) -> list:
     # ================================================================ S30 The Rising Column (set piece SP-0701)
     # A column of water flowing upward through the middle of a cavern, in
     # two reaches, tossing you from ledge to ledge. Trust it.
-    seg_mark("B06S30")
+    seg_mark("B07S30")
     paved(2.0)
 
-    t.begin("B06-S30-O01", ["current_ride", "dive_breach", "swim", "edge_landing"], ["high", "chain"], difficulty=49, fall_cost=1.0)
+    t.begin("B07-S30-O01", ["current_ride", "dive_breach", "swim", "edge_landing"], ["high", "chain"], difficulty=49, fall_cost=1.0)
     # The Rising Column: out of the lake a column of water stands up into the
     # dark, flowing upward, and beside it a stone pillar; past the pillar a
     # second reach of the column, higher, and above it the way on. Swim into
@@ -4911,7 +4919,7 @@ def build(world, t) -> list:
     # the second, dive in it against the flow and breach for the top. Every
     # miss falls back into water.
     paved(1.0)
-    dev("B06S30a")
+    dev("B07S30a")
     f = t.f
     x0 = t.x
     paved(2.0, f)
@@ -4953,14 +4961,14 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
-    t.begin("B06-S30-O02", ["current_ride", "hook_static", "release_launch", "swim"], ["high", "offset"], difficulty=49, fall_cost=1.5)
+    t.begin("B07-S30-O02", ["current_ride", "hook_static", "release_launch", "swim"], ["high", "offset"], difficulty=49, fall_cost=1.5)
     # The Column and the Ring: a third reach of the column stands out of a
     # pool against the left wall. A red ring hangs off its top, out over the
     # pool, and the way on is a ledge high on the far wall. Ride the column
     # up, jump out of its top for the ring, and swing out to the ledge. A miss
     # falls into the pool, which runs back to the column's foot.
     paved(1.0)
-    dev("B06S30b")
+    dev("B07S30b")
     f = t.f
     x0 = t.x
     paved(2.0, f)
@@ -5001,17 +5009,17 @@ def build(world, t) -> list:
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
     # ================================================================ S31 The Old Sea (exam: hook_underwater + current_ride + swing_transfer)
-    seg_mark("B06S31")
+    seg_mark("B07S31")
     paved(2.0)
 
-    t.begin("B06-S31-O01", ["hook_underwater", "current_ride", "swing_transfer", "release_launch"], ["high", "chain"], difficulty=49, fall_cost=3.0)
+    t.begin("B07-S31-O01", ["hook_underwater", "current_ride", "swing_transfer", "release_launch"], ["high", "chain"], difficulty=49, fall_cost=3.0)
     # The Old Sea: the last flooded hall. Above the water the walls fall
     # away; the drop into it is long, and marked at the edge. The current
     # takes you across the sea over a ring deep under it. Dive to it as you
     # pass; its throw carries you up to a ring in the air, and that ring onto
     # the ledge at the top of the far wall.
     paved(1.0)
-    dev("B06S31a")
+    dev("B07S31a")
     f = t.f
     x0 = t.x
     paved(2.0, f)
@@ -5055,13 +5063,13 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
-    t.begin("B06-S31-O02", ["swing_transfer", "current_ride", "hook_underwater", "release_launch"], ["chain", "fast"], difficulty=50, fall_cost=4.0)
+    t.begin("B07-S31-O02", ["swing_transfer", "current_ride", "hook_underwater", "release_launch"], ["chain", "fast"], difficulty=50, fall_cost=4.0)
     # The Far Shore: a red ring over a dry pit swings you out over the rim of
     # the sea and into its current. The current pins you to the far wall, over
     # a ring deep under the water; dive past it, catch it rising, and let it
     # throw you up the wall onto the far shore.
     paved(1.0)
-    dev("B06S31b")
+    dev("B07S31b")
     f = t.f
     x0 = t.x
     paved(3.0, f)
@@ -5106,7 +5114,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
-    t.begin("B06-S31-O03", ["ricochet_read", "current_ride", "hook_static", "release_launch"], ["high", "combo"], difficulty=50, fall_cost=6.0)
+    t.begin("B07-S31-O03", ["ricochet_read", "current_ride", "hook_static", "release_launch"], ["high", "combo"], difficulty=50, fall_cost=6.0)
     # The Rib over the Sea: the last of the Old Sea runs back into the foot
     # of a column of water that stands up to the roof of the hall. A red ring
     # hangs over the column's top, and across from it a wall of glossy rib,
@@ -5116,7 +5124,7 @@ def build(world, t) -> list:
     # fast: it throws you back into the sea, and the sea carries you round to
     # the column again.
     paved(1.0)
-    dev("B06S31c")
+    dev("B07S31c")
     f = t.f
     x0 = t.x
     paved(2.0, f)
@@ -5177,14 +5185,14 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.0)
     t.end(area=(B - 0.5, L - 0.1, t.x, L + 2.2))
 
-    t.begin("B06-S31-O04", ["current_ride", "hook_underwater", "swing_transfer", "swim"], ["chain", "low", "fast"], difficulty=50, fall_cost=3.0)
+    t.begin("B07-S31-O04", ["current_ride", "hook_underwater", "swing_transfer", "swim"], ["chain", "low", "fast"], difficulty=50, fall_cost=3.0)
     # The Last Swim: the Old Sea's last current runs under a curtain of
     # stone and on past a ring deep in it. Dive under the curtain and keep
     # diving: bite the ring as the current takes you by. Its throw carries
     # you up to a ring under the roof, and that one onto the way out of the
     # sea, at the top of the far wall.
     paved(1.0)
-    dev("B06S31d")
+    dev("B07S31d")
     f = t.f
     x0 = t.x
     paved(2.0, f, roof=3.0)
@@ -5234,7 +5242,7 @@ def build(world, t) -> list:
     # ================================================================ S32 First Glints (rest)
     # Points of colour in the rock, catching the lamp: the first crystals.
     # The water is behind you; the singing caves are ahead.
-    seg_mark("B06S32")
+    seg_mark("B07S32")
     paved(4.0)
     W.prop("first_glints", t.x, t.f, w=10.0)
     paved(10.0, roof=6.0)

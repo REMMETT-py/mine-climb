@@ -1,6 +1,6 @@
-"""Biome 7, Singing Crystals: the authored layout.
+"""Biome 6, Singing Crystals: the authored layout.
 
-Continues the tunnel from wherever level 6 ends, into the inside of vast
+Continues the tunnel from wherever level 5 ends, into the inside of vast
 geodes, violet and dark. What is new here, one idea at a time (D-065):
 clouded crystal that turns solid where the miner's lamp light falls (the
 lamp follows the aim: a triangle LAMP_RANGE long from the shoulder) and
@@ -17,8 +17,8 @@ blocks proving every pit has a way back. Pits are at least 2.8 m below
 anything ahead of them. Rooms that wait on timed things wait with route
 conditions, never on arrival time.
 
-Heights: the plan (tools/segments.json, B07-S01 to B07-S17) is followed as
-height DIFFERENCES from wherever level 6 ends, never as absolute heights.
+Heights: the plan (tools/segments.json, B06-S01 to B06-S17) is followed as
+height DIFFERENCES from wherever level 5 ends, never as absolute heights.
 """
 import math
 import os
@@ -30,7 +30,6 @@ QUARTZ = "quartz"        # the geode's floor: high grip, hard
 GLASS = "lamp_crystal"   # clouded crystal: solid only while light falls on it
 NOTE = "note_crystal"    # humming crystal: solid while its note sounds (2.5 s after a strike)
 DARK = "beam_crystal"    # dark crystal: solid only while a beam crosses it
-LIME = "limestone"       # wet limestone from level 6: slick and fast
 CLAY = "clay"
 MOSS = "moss"
 ASH = "crumble_ash"
@@ -51,15 +50,15 @@ def build(world, t) -> list:
     import json
     from pathlib import Path
     plan = json.loads((Path(__file__).resolve().parents[1] / "segments.json").read_text(encoding="utf-8"))
-    PLAN = {seg["id"]: seg["y0_m"] for seg in plan["segments"] if seg["biome"] == "B07"}
-    PLAN["end"] = max(seg["y1_m"] for seg in plan["segments"] if seg["biome"] == "B07")
+    PLAN = {seg["id"]: seg["y0_m"] for seg in plan["segments"] if seg["biome"] == "B06"}
+    PLAN["end"] = max(seg["y1_m"] for seg in plan["segments"] if seg["biome"] == "B06")
     W = world
     keep = []
     DEEP = 3.0
     cmd0 = len(W.commands)
 
-    # Every room starts with a mark named after it ("B07S02O06"), so one room
-    # can be recorded alone while it is written: record_route.sh --from=B07S02O06.
+    # Every room starts with a mark named after it ("B06S02O06"), so one room
+    # can be recorded alone while it is written: record_route.sh --from=B06S02O06.
     begin_room = t.begin
 
     def begin(oid, *args, **kwargs):
@@ -179,7 +178,7 @@ def build(world, t) -> list:
 
     def at(sid):
         """Where segment sid starts, relative to where this level starts."""
-        return START + PLAN[sid] - PLAN["B07-S01"]
+        return START + PLAN[sid] - PLAN["B06-S01"]
 
     # Out of the rain: the stone dries, glints of colour multiply in it, and
     # the tunnel opens into the first geode.
@@ -192,14 +191,14 @@ def build(world, t) -> list:
     W.prop("geode_vault", t.x - 12.0, t.f, w=12.0)
     t.run_to(t.x - 6.0)
     stop(40)
-    W.mark("B07", t.x - 5.6, t.f)
+    W.mark("B06", t.x - 5.6, t.f)
     paved(3.0)
 
     # ================================================================ S01 Wake the Glass (teach: lamp_platform)
-    t.sign(0.0, "B07_SIGN_LAMP")
+    t.sign(0.0, "B06_SIGN_LAMP")
     paved(2.5)
 
-    t.begin("B07-S01-O01", ["lamp_platform"], difficulty=40, fall_cost=5.5)
+    t.begin("B06-S01-O01", ["lamp_platform"], difficulty=40, fall_cost=5.5)
     # Wake the Glass: a pit, and over it three slabs of clouded crystal
     # rising to the far ledge. Point the lamp at a slab and it turns clear and
     # solid; jump on, light the next. With the lamp turned away they stay
@@ -243,7 +242,7 @@ def build(world, t) -> list:
         t.go("RJS", "mode", "HOOK", ring_aim(h))
         t.go("S", "x<=", h["at"][0] - 0.5, aim or ring_aim(h))
 
-    t.begin("B07-S01-O02", ["lamp_platform", "hook_static", "release_launch"], difficulty=41, fall_cost=5.0)
+    t.begin("B06-S01-O02", ["lamp_platform", "hook_static", "release_launch"], difficulty=41, fall_cost=5.0)
     # Light Your Landing: a red ring over a pit, and high past it a ledge of
     # clouded crystal against the wall. Swinging, the hands are on the
     # pickaxe but the lamp goes where you look: turn it on the ledge before
@@ -286,7 +285,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S01-O03", ["moving_platform", "lamp_platform"], ["moving"], difficulty=42, fall_cost=4.5)
+    t.begin("B06-S01-O03", ["moving_platform", "lamp_platform"], ["moving"], difficulty=42, fall_cost=4.5)
     # The Glass Lift: a column rises out of a hollow to a bridge of clouded
     # crystal and sinks again. Ride it up, light the bridge and walk off
     # onto it before the column takes you down. Turned away, the bridge is a
@@ -334,7 +333,7 @@ def build(world, t) -> list:
         t.go("", "top<=", [a + 1.0, f + 0.0005])
         t.go("LJ", "land", [f, a - 0.3, b + 0.3])
 
-    t.begin("B07-S01-O04", ["lamp_platform", "bounce_cap"], ["high"], difficulty=43, fall_cost=4.6)
+    t.begin("B06-S01-O04", ["lamp_platform", "bounce_cap"], ["high"], difficulty=43, fall_cost=4.6)
     # Cap to Glass: a pale cap grows in a hollow, and high over its far side a
     # ledge of clouded crystal stands out from the wall. Land on the cap with
     # Space held and it throws you higher than any jump: light the ledge on
@@ -375,7 +374,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S01-O05", ["lamp_platform", "ledge_hop"], ["mirror"], difficulty=44, fall_cost=5.0)
+    t.begin("B06-S01-O05", ["lamp_platform", "ledge_hop"], ["mirror"], difficulty=44, fall_cost=5.0)
     # The Glass Stair: three ledges of clouded crystal up a tall room, right,
     # left, right. On each one the lamp has to go ahead to the next: the
     # ledge behind fades a moment later, so you keep moving. A miss drops you
@@ -414,12 +413,12 @@ def build(world, t) -> list:
 
     # ================================================================ S02 Light Bridge (test: lamp_platform + run_gap)
     if os.environ.get("CRYSTAL_HEIGHTS"):
-        print(f"S02 plan {at('B07-S02') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
-    seg_mark("B07S02")
+        print(f"S02 plan {at('B06-S02') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
+    seg_mark("B06S02")
     W.prop("crystal_curtain", t.x - 4.0, t.f, w=16.0)      # landmark: needles of crystal hanging from the roof
     paved(2.0)
 
-    t.begin("B07-S02-O01", ["run_gap", "lamp_platform"], ["slow"], difficulty=45, fall_cost=6.5)
+    t.begin("B06-S02-O01", ["run_gap", "lamp_platform"], ["slow"], difficulty=45, fall_cost=6.5)
     # The Light Bridge: eight tiles of clouded crystal across a gulf, each a
     # hand higher than the last. Run, and carry the light ahead of you: the
     # bridge wakes in front and fades behind. At its end a running jump to
@@ -454,7 +453,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(a, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S02-O02", ["lamp_platform", "run_gap", "short_hop"], ["narrow"], difficulty=46, fall_cost=6.0)
+    t.begin("B06-S02-O02", ["lamp_platform", "run_gap", "short_hop"], ["narrow"], difficulty=46, fall_cost=6.0)
     # Under the Lintel: tiles of clouded crystal under a low roof of rock,
     # each a step higher, with gaps between them. A full jump strikes the roof
     # and drops you short; a tap of Space clears each gap under it. The light
@@ -525,7 +524,7 @@ def build(world, t) -> list:
                         "period": sw["period"], "on": sw["period"] // 2, "phase": sw["phase"]})
         return f"V{len(W.vents) - 1}"
 
-    t.begin("B07-S02-O03", ["hook_moving", "lamp_platform", "run_gap"], ["slow"], difficulty=46, fall_cost=7.0)
+    t.begin("B06-S02-O03", ["hook_moving", "lamp_platform", "run_gap"], ["slow"], difficulty=46, fall_cost=7.0)
     # Sway to the Glass: a ring on a long stalk sways over a gulf. Catch it
     # at your end, ride its sway, and while it carries you turn the lamp on
     # a narrow ledge of clouded crystal high across; let go onto it, then a
@@ -577,38 +576,38 @@ def build(world, t) -> list:
         t.go("L", "x<=", e + 0.5)
         t.go("LJ", "land", [f, e - 8.0, e + 0.3])
 
-    t.begin("B07-S02-O04", ["lamp_platform", "wet_slick", "run_gap"], ["wide"], difficulty=47, fall_cost=6.5)
-    # The Long Shine: a runway of wet limestone, the last of the rain, and a
-    # gulf too wide for a jump from dry stone. Across it, a ledge of clouded
-    # crystal: take the whole runway, jump at the brink and light the ledge
-    # before you come down on it. Then two short hops up the far wall.
+    t.begin("B06-S02-O04", ["lamp_platform", "run_momentum", "run_gap"], ["wide"], difficulty=47, fall_cost=6.5)
+    # The Long Run: a runway of quartz and a gulf too wide for a jump from a
+    # standing start. Across it, a ledge of clouded crystal: take the whole
+    # runway, jump at the brink and light the ledge before you come down on
+    # it. Then two short hops up the far wall.
     paved(2.0)
     f = t.f
     x0 = t.x
-    paved(6.0, f, mat=LIME)
+    paved(6.0, f)
     e = t.x
-    G1 = glass(e + 4.6, e + 6.6, f)
-    G2 = glass(e + 8.0, e + 10.2, f + 1.3)
+    G1 = glass(e + 3.5, e + 5.7, f)
+    G2 = glass(e + 7.1, e + 9.3, f + 1.3)
     xw = G2[1] + 1.0
     out = f + 2.6
     low = f - DEEP
     over(low, G1[2], out)
     floor(xw, low)
     paved(5.0, out)
-    with t.must_fail("from dry stone a metre back, walking: the jump falls short"):
-        t.go("R", "x>=", e - 1.3, mid(G1))
-        stop(60)
-        t.go("R", "x>=", e - 0.3, mid(G1))
+    with t.must_fail("from a standing start at the brink: the jump falls short"):
+        t.go("R", "x>=", e - 0.45, mid(G1))
+        t.go("", "vx<=", 0.0, mid(G1))
+        stop(30)
         t.go("RJ", "land", [G1[2], G1[0], G1[1]], mid(G1))
     with t.must_fail("the lamp on the far wall, not the ledge: it stays a ghost"):
         t.go("R", "x>=", e - 0.3, pt(e + 12.0, f + 6.0))
         t.go("RJ", "land", [G1[2], G1[0], G1[1]], pt(e + 12.0, f + 6.0))
     pit_back(e, f, low, aim=pt(e + 1.0, low - 9.0))
     t.go("R", "x>=", x0 - 1.5, mid(G1))
-    with t.choose("tk", spread(e - 1.5, e + 0.27, 30), need=3, what="the jump off the wet runway", unit="m") as tk:
+    with t.choose("tk", spread(e - 1.5, e + 0.27, 30), need=3, what="the jump off the runway", unit="m") as tk:
         t.go("R", "x>=", tk, mid(G1))
         t.go("RJ", "land", [G1[2], G1[0] - 0.25, G1[1] + 0.25], mid(G1))      # the thin lamp: on the ledge you land on
-    with t.choose("tk2", spread(G1[0], G1[1] + 0.27, 16), need=3, what="the jump on from the ledge, still sliding", unit="m") as tk2:
+    with t.choose("tk2", spread(G1[0], G1[1] + 0.27, 16), need=3, what="the jump on from the ledge", unit="m") as tk2:
         t.go("R", "x>=", tk2, mid(G2))
         t.go("RJ", "land", [G2[2], G2[0] - 0.25, G2[1] + 0.25], mid(G2))
     t.go("L", "x<=", G2[0] + 0.4, mid(G2))
@@ -618,17 +617,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    def drip(x, tip, floor_y, period, phase=0, swell=96, push=-1, roof=None):
-        """A heavy drop on a stalactite at (x, tip), falling to floor_y (level 6).
-        Returns its name for the route ("D<k>", patched to the game's number)."""
-        fall = math.ceil(math.sqrt(2.0 * (tip - floor_y) / 30.0) * 120)
-        if period <= swell + fall:
-            raise ValueError(f"a drip at x {x:.2f}: period {period} too short for a swell of {swell} and a fall of {fall} steps")
-        k = W.drip(x, tip, floor_y, period, phase, swell, push)
-        W.props[-1]["len"] = round((roof if roof is not None else tip + 1.0) - tip, 3)
-        return f"D{k}"
-
-    t.begin("B07-S02-O05", ["ember_updraft", "lamp_platform", "run_gap"], ["high"], difficulty=47, fall_cost=7.4)
+    t.begin("B06-S02-O05", ["ember_updraft", "lamp_platform", "run_gap"], ["high"], difficulty=47, fall_cost=7.4)
     # Warm Air, Cold Glass: warm air rises out of a pit beside a ledge of
     # clouded crystal far above the floor. Jump into the air with Space held
     # and it carries you up; at the top light the ledge and drift onto it.
@@ -668,46 +657,43 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S02-O06", ["lamp_platform", "drip_timing", "run_gap"], ["rhythm"], difficulty=48, fall_cost=6.0)
-    # Drops on the Glass: three tiles of clouded crystal climb over a pit,
-    # and over the middle one a heavy drop gathers and falls on its slow
-    # clock. Watch it fall, then go: light, jump, light, jump, before the
-    # next bead is heavy. Caught under it, it shoves you off into the pit.
+    t.begin("B06-S02-O06", ["lamp_platform", "crumble_ledge", "run_gap"], ["crumble"], difficulty=48, fall_cost=6.0)
+    # Glass and Ash: three tiles climb over a pit, clouded crystal, a crust of
+    # ash, clouded crystal. Light, jump, and do not stop on the ash: it gives
+    # way a beat after it takes your weight, and the pit is under it.
     paved(1.0)
     f = t.f
     x0 = t.x
     paved(3.0, f)
     e = t.x
-    # The middle tile is short: the drop's shove takes you off it (with the lamp
-    # held on the tile you land on, a longer one let you ride the shove out).
-    T = [glass(e + 2.6, e + 4.4, f + 0.8), glass(e + 7.3, e + 8.5, f + 1.6), glass(e + 11.4, e + 13.2, f + 2.4)]
+    T = [glass(e + 2.6, e + 4.4, f + 0.8), (e + 7.3, e + 8.5, f + 1.6), glass(e + 11.4, e + 13.2, f + 2.4)]
+    t.box(T[1][0], T[1][2] - 0.5, T[1][1], T[1][2], ASH)
     xw = T[2][1] + 2.0
     out = f + 3.2
     low = f - DEEP
     over(low, T[0][2], out)
     floor(xw, low, roof=8.0)
     paved(5.0, out)
-    D = drip((T[1][0] + T[1][1]) / 2, T[1][2] + 4.4, T[1][2], 300, phase=0, swell=90, push=-1, roof=T[1][2] + 7.5)
-    t.box((T[1][0] + T[1][1]) / 2 - 1.4, T[1][2] + 7.5, (T[1][0] + T[1][1]) / 2 + 1.4, T[1][2] + 14.0)    # the rock its stalactite hangs from
     pit_back(e, f, low, aim=pt(e + 1.0, low - 9.0))
 
-    def run_tiles():
-        t.go("R", "x>=", e - 0.3, mid(T[0]))
+    def run_tiles(wait=0, tk=None):
+        t.go("R", "x>=", e - 0.3 if tk is None else tk, mid(T[0]))
         t.go("RJ", "land", [T[0][2], T[0][0] - 0.25, T[0][1] + 0.25], mid(T[0]))
-        for k in (1, 2):
-            t.go("R", "x>=", T[k - 1][1] - 0.3, mid(T[k]))
-            t.go("RJ", "land", [T[k][2], T[k][0] - 0.25, T[k][1] + 0.25], mid(T[k]))      # the thin lamp stays on the tile you land on
+        t.go("R", "x>=", T[0][1] - 0.3, mid(T[2]))
+        t.go("RJ", "land", [T[1][2], T[1][0] - 0.25, T[1][1] + 0.25], mid(T[2]))
+        if wait:
+            t.go("", "vx<=", 0.0, mid(T[2]))
+            t.go("", "steps", wait, mid(T[2]))
+        t.go("R", "x>=", T[1][1] - 0.3, mid(T[2]))
+        t.go("RJ", "land", [T[2][2], T[2][0] - 0.25, T[2][1] + 0.25], mid(T[2]))      # the thin lamp stays on the tile you land on
         t.go("R", "x>=", T[2][1] - 0.3, pt(xw + 1.0, out - 0.4))
         t.go("RJ", "land", [out, xw - 0.25, xw + 5.0], pt(xw + 3.0, out - 0.4))
     t.go("R", "x>=", x0 - 0.5, mid(T[0]))
     stop(20)
-    t.go("", "drip_falls", D)
-    with t.must_fail("going as the next bead gathers: the drop meets you on the middle tile", limit=1200):
-        t.go("", "steps", 138)
-        run_tiles()
-    with t.choose("n", list(range(0, 300, 6)), need=3, what="when to go, after a drop falls") as n:
-        t.go("", "steps", n)
-        run_tiles()
+    with t.must_fail("a stop on the ash to read the next jump: it gives way", limit=1200):
+        run_tiles(wait=100)
+    with t.choose("tk", spread(e - 1.6, e + 0.27, 24), need=3, what="the jump onto the first tile", unit="m") as tk:
+        run_tiles(tk=tk)
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
@@ -718,12 +704,12 @@ def build(world, t) -> list:
 
     # ================================================================ S03 Ring It (teach: resonance_note)
     if os.environ.get("CRYSTAL_HEIGHTS"):
-        print(f"S03 plan {at('B07-S03') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
-    seg_mark("B07S03")
-    t.sign(0.0, "B07_SIGN_NOTE")
+        print(f"S03 plan {at('B06-S03') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
+    seg_mark("B06S03")
+    t.sign(0.0, "B06_SIGN_NOTE")
     paved(2.5)
 
-    t.begin("B07-S03-O01", ["resonance_note"], difficulty=46, fall_cost=2.9)
+    t.begin("B06-S03-O01", ["resonance_note"], difficulty=46, fall_cost=2.9)
     # Ring It: two shelves of humming crystal climb a wall, each a step
     # higher. Silent, they are ghosts of rose glass. Strike one with the pick
     # and it sings, clear and solid, for as long as the note lasts: strike,
@@ -759,7 +745,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S03-O02", ["resonance_note", "run_gap"], ["slow"], difficulty=47, fall_cost=4.6)
+    t.begin("B06-S03-O02", ["resonance_note", "run_gap"], ["slow"], difficulty=47, fall_cost=4.6)
     # The Singing Bridge: one long bridge of humming crystal over a pit,
     # its near end at the edge, chest high. Strike it, hop on and run: it
     # holds for as long as the note lasts, and the note is just long enough
@@ -801,7 +787,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(a, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S03-O03", ["moving_platform", "resonance_note"], ["moving"], difficulty=47, fall_cost=5.0)
+    t.begin("B06-S03-O03", ["moving_platform", "resonance_note"], ["moving"], difficulty=47, fall_cost=5.0)
     # The Bell Lift: a column rises out of the floor to the foot of a high
     # shelf of humming crystal and waits there, then sinks. Ride it up,
     # strike the shelf at the top, hop on while it sings and up to the ledge.
@@ -859,7 +845,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S03-O04", ["resonance_note", "ledge_hop"], ["high"], difficulty=48, fall_cost=4.5)
+    t.begin("B06-S03-O04", ["resonance_note", "ledge_hop"], ["high"], difficulty=48, fall_cost=4.5)
     # The Bell Shaft: a tall shaft with three shelves of humming crystal on
     # alternate walls, each a step above the last and just out of a jump.
     # Strike, hop, turn, strike the next across the shaft, hop, and up to
@@ -905,7 +891,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S03-O05", ["ember_updraft", "resonance_note"], ["rhythm"], difficulty=49, fall_cost=4.8)
+    t.begin("B06-S03-O05", ["ember_updraft", "resonance_note"], ["rhythm"], difficulty=49, fall_cost=4.8)
     # The Breathing Bell: warm air breathes out of a hollow on a slow beat,
     # and high over it a shelf of humming crystal stands out from the wall.
     # Wait for a breath, jump in with Space held, strike the shelf as you rise
@@ -963,8 +949,8 @@ def build(world, t) -> list:
 
     # ================================================================ S04 Sustain (test: resonance_note, crumble)
     if os.environ.get("CRYSTAL_HEIGHTS"):
-        print(f"S04 plan {at('B07-S04') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
-    seg_mark("B07S04")
+        print(f"S04 plan {at('B06-S04') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
+    seg_mark("B06S04")
     W.prop("echo_crystal", t.x - 3.0, t.f, w=3.0)          # landmark: a crystal that hums your footsteps back
     paved(2.5)
 
@@ -973,7 +959,7 @@ def build(world, t) -> list:
         t.box(x0, top - thick, x1, top, mat)
         return (x0, x1, top)
 
-    t.begin("B07-S04-O01", ["resonance_note", "column_steps"], ["slow"], difficulty=50, fall_cost=6.6)
+    t.begin("B06-S04-O01", ["resonance_note", "column_steps"], ["slow"], difficulty=50, fall_cost=6.6)
     # Hold the Note: a low bridge of humming crystal over a pit, and at its
     # far end a second shelf a step higher. Strike the bridge, cross it, and
     # strike the shelf from its end before the bridge's note dies under you.
@@ -1034,7 +1020,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S04-O02", ["crumble_ledge", "resonance_note", "column_steps"], ["crumble"], difficulty=51, fall_cost=6.4)
+    t.begin("B06-S04-O02", ["crumble_ledge", "resonance_note", "column_steps"], ["crumble"], difficulty=51, fall_cost=6.4)
     # Ash and Bells: ledges of crumbling ash and shelves of humming crystal
     # by turns, climbing over a pit. The ash drops a beat after you land:
     # land, strike the shelf ahead, hop on, before it goes. Linger and it
@@ -1088,7 +1074,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S04-O03", ["bounce_cap", "resonance_note"], ["high"], difficulty=51, fall_cost=4.5)
+    t.begin("B06-S04-O03", ["bounce_cap", "resonance_note"], ["high"], difficulty=51, fall_cost=4.5)
     # Ring, Then Bounce: a shelf of humming crystal juts from the ledge's
     # edge, just over a jump. Strike it from the edge, run off under it onto
     # the pale cap below with Space held, and drift back onto the shelf as
@@ -1145,7 +1131,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S04-O04", ["hook_static", "resonance_note", "release_launch"], difficulty=52, fall_cost=7.4)
+    t.begin("B06-S04-O04", ["hook_static", "resonance_note", "release_launch"], difficulty=52, fall_cost=7.4)
     # The Bell Perch: a red ring hangs high over a pit, out of reach from
     # the ledge. Under it on the near side, a shelf of humming crystal: strike
     # it, hop up, and leap for the ring from it before its note dies. Swing,
@@ -1195,12 +1181,10 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S04-O05", ["drip_timing", "resonance_note", "ledge_hop"], ["rhythm"], difficulty=52, fall_cost=6.0)
-    # Bells in the Rain: a low bridge of humming crystal over a pit, a higher
-    # shelf past its end, and over the bridge's end a heavy drop on its slow
-    # clock, just where you must stop to strike the shelf. Watch it fall,
-    # strike, run, strike again under the drip and hop up before the next
-    # bead is heavy, and before the bridge's note runs out.
+    t.begin("B06-S04-O05", ["resonance_note", "ledge_hop", "run_gap"], ["chain"], difficulty=52, fall_cost=6.0)
+    # Two Bells: a low bridge of humming crystal over a pit and a higher
+    # shelf past its end. Strike the bridge, run, stop at its end to strike
+    # the shelf and hop up before the bridge's note runs out.
     paved(1.0)
     f = t.f
     x0 = t.x
@@ -1214,11 +1198,9 @@ def build(world, t) -> list:
     over(low, N1[2], N2[2], out)
     floor(xw, low)
     paved(6.0, out)
-    D = drip(N1[1] - 0.45, N1[2] + 4.4, N1[2], 300, phase=0, swell=80, push=-1, roof=N1[2] + 7.0)
-    t.box(N1[1] - 1.85, N1[2] + 7.0, N1[1] + 0.95, N1[2] + 14.0)        # the rock its stalactite hangs from
     pit_back(e, f, low)
 
-    def run_it(n, k=40):
+    def run_it(n, k=40, wait=0):
         t.go("", "steps", n)
         strike(e + 0.6, N1[2] - 0.2, 18)
         t.go("RJ", "steps", 12)
@@ -1226,23 +1208,24 @@ def build(world, t) -> list:
         t.go("R", "x>=", N1[1] - 1.15)
         t.go("", "vx<=", 0.0)
         t.go("", "check", {"x": [N1[1] - 0.75, N2[0] - 0.3]})
+        if wait:
+            t.go("", "steps", wait)
         strike(N2[0] + 0.2, N2[2] - 0.2, 18)
         t.go("RJ", "steps", k)
         t.go("J", "land", [N2[2], N2[0] - 0.25, N2[1] + 0.25])
 
     t.go("R", "x>=", e - 0.9)
     t.go("", "vx<=", 0.0)
-    t.go("", "drip_falls", D)
-    with t.must_fail("going as the next bead gathers: the drop shoves you off the bridge's end", limit=900):
-        run_it(180)
-    with t.choose("n", list(range(0, 300, 4)), need=3, what="when to strike and go, after a drop falls") as n:
-        run_it(n)
+    with t.must_fail("a long look at the shelf before striking it: the bridge's note dies under you", limit=900):
+        run_it(0, wait=260)
+    with t.choose("k", list(range(12, 60, 2)), need=3, what="how long to hold the hop onto the shelf") as k:
+        run_it(0, k)
     t.go("R", "x>=", N2[1] - 0.3)
     t.go("RJ", "land", [out, xw - 0.3, xw + 5.0])
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S04-O06", ["resonance_note", "crumble_ledge", "ledge_hop"], ["crumble"], difficulty=53, fall_cost=6.4)
+    t.begin("B06-S04-O06", ["resonance_note", "crumble_ledge", "ledge_hop"], ["crumble"], difficulty=53, fall_cost=6.4)
     # The Falling Choir: a shelf of humming crystal, a ledge of ash over it,
     # a second shelf over that. Strike, hop, hop, strike, hop. Linger on the
     # ash and it drops you; if you are quick the first shelf is still singing
@@ -1303,8 +1286,8 @@ def build(world, t) -> list:
 
     # ================================================================ S05 Light and Note (twist: lamp_platform + resonance_note)
     if os.environ.get("CRYSTAL_HEIGHTS"):
-        print(f"S05 plan {at('B07-S05') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
-    seg_mark("B07S05")
+        print(f"S05 plan {at('B06-S05') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
+    seg_mark("B06S05")
     W.prop("heartglass_crystal", t.x - 5.0, t.f, w=9.0)    # landmark: heartglass grown through the crystal
     paved(2.5)
 
@@ -1314,7 +1297,7 @@ def build(world, t) -> list:
         t.go("S", "steps", 2, pt(N[0] + 0.2, N[2] - 0.2))
         t.go("", "steps", 18, keep or mid(G))
 
-    t.begin("B07-S05-O01", ["lamp_platform", "resonance_note", "edge_landing"], ["combo"], difficulty=52, fall_cost=7.4)
+    t.begin("B06-S05-O01", ["lamp_platform", "resonance_note", "edge_landing"], ["combo"], difficulty=52, fall_cost=7.4)
     # Light, Then Note: small slabs of clouded crystal and humming crystal by
     # turns, climbing over a pit. Light the glass, land, swing at the bell
     # beside you, and turn the lamp back down before the glass under you
@@ -1368,7 +1351,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S05-O02", ["resonance_note", "lamp_platform", "short_hop"], ["blind_start"], difficulty=53, fall_cost=6.3)
+    t.begin("B06-S05-O02", ["resonance_note", "lamp_platform", "short_hop"], ["blind_start"], difficulty=53, fall_cost=6.3)
     # The Low Door: the ledge ends under a low roof, over a pit. A bridge of
     # humming crystal runs out from under the roof just above your feet:
     # strike it, tap onto it, and run out into the open. At its end a ledge
@@ -1416,7 +1399,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S05-O03", ["moving_platform", "lamp_platform", "resonance_note"], ["combo"], difficulty=54, fall_cost=4.5)
+    t.begin("B06-S05-O03", ["moving_platform", "lamp_platform", "resonance_note"], ["combo"], difficulty=54, fall_cost=4.5)
     # The Sinking Light: a column lifts you to a slab of clouded crystal and
     # sinks again. Light the slab and step across; from it swing at the
     # humming shelf above, lamp straight back down, hop up, and on.
@@ -1473,7 +1456,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S05-O04", ["hook_static", "resonance_note", "lamp_platform", "release_launch"], ["combo"], difficulty=54, fall_cost=7.3)
+    t.begin("B06-S05-O04", ["hook_static", "resonance_note", "lamp_platform", "release_launch"], ["combo"], difficulty=54, fall_cost=7.3)
     # The Bell and the Lamp: a red ring high over a pit, out of reach from
     # the ledge. Strike the humming shelf under it and leap for the ring from
     # there; swinging, turn the lamp on the ledge of clouded crystal past it,
@@ -1524,7 +1507,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S05-O05", ["bounce_cap", "lamp_platform", "resonance_note"], ["high"], difficulty=55, fall_cost=6.4)
+    t.begin("B06-S05-O05", ["bounce_cap", "lamp_platform", "resonance_note"], ["high"], difficulty=55, fall_cost=6.4)
     # Cap, Glass, Bell: a pale cap in a hollow throws you up to a ledge of
     # clouded crystal; light it on the way up. On it, swing at the humming
     # shelf beside you and turn the lamp straight back down, then hop up and
@@ -1571,7 +1554,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S05-O06", ["ember_updraft", "lamp_platform", "resonance_note"], ["rhythm"], difficulty=56, fall_cost=5.9)
+    t.begin("B06-S05-O06", ["ember_updraft", "lamp_platform", "resonance_note"], ["rhythm"], difficulty=56, fall_cost=5.9)
     # The Breathing Lamp: warm air breathes out of a hollow on a slow beat,
     # and over its far side stands a ledge of clouded crystal. Wait for a
     # breath, ride it up with the lamp on the ledge, drift onto it; swing at
@@ -1628,13 +1611,13 @@ def build(world, t) -> list:
 
     # ================================================================ S06 The Hall of Reflections (set piece SP-0802: lamp_platform + moving_platform)
     if os.environ.get("CRYSTAL_HEIGHTS"):
-        print(f"S06 plan {at('B07-S06') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
-    seg_mark("B07S06")
+        print(f"S06 plan {at('B06-S06') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
+    seg_mark("B06S06")
     paved(2.0)
     W.prop("geode_vault", t.x - 2.0, t.f, w=16.0)
     paved(2.0)
 
-    t.begin("B07-S06-O01", ["lamp_platform", "ledge_hop"], ["mirror"], difficulty=55, fall_cost=2.8)
+    t.begin("B06-S06-O01", ["lamp_platform", "ledge_hop"], ["mirror"], difficulty=55, fall_cost=2.8)
     # The Mirror Shaft: a slab of clouded crystal on each wall of a shaft,
     # one over the other, twins across the gap. Only the one your lamp faces
     # is real: light the low one, hop, turn the lamp on its twin across the
@@ -1676,7 +1659,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S06-O02", ["moving_platform", "lamp_platform", "run_gap"], ["moving"], difficulty=55, fall_cost=8.6)
+    t.begin("B06-S06-O02", ["moving_platform", "lamp_platform", "run_gap"], ["moving"], difficulty=55, fall_cost=8.6)
     # Two Lifts, One Light: a column lifts you to a bridge of clouded
     # crystal over a pit; at its far end a second column rises and sinks out
     # of step with the first. Keep the light on the bridge while you wait
@@ -1734,7 +1717,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S06-O03", ["hook_moving", "lamp_platform", "resonance_note"], ["combo"], difficulty=56, fall_cost=7.7)
+    t.begin("B06-S06-O03", ["hook_moving", "lamp_platform", "resonance_note"], ["combo"], difficulty=56, fall_cost=7.7)
     # Swing to the Mirror: a ring on a long stalk sways over a pit. Catch
     # it, and while it carries you turn the lamp on the slab of clouded
     # crystal across; let go onto it, swing at the humming shelf beside it,
@@ -1775,7 +1758,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S06-O04", ["crumble_ledge", "lamp_platform", "short_hop"], ["rhythm"], difficulty=56, fall_cost=4.6)
+    t.begin("B06-S06-O04", ["crumble_ledge", "lamp_platform", "short_hop"], ["rhythm"], difficulty=56, fall_cost=4.6)
     # Ash and Glass: crumbling ash and clouded crystal by turns over a pit,
     # each a little higher. The ash will not wait and the glass will not hold
     # in the dark: tap from one to the next without stopping, the lamp always
@@ -1827,7 +1810,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S06-O05", ["lamp_platform", "column_steps", "edge_landing"], ["narrow"], difficulty=57, fall_cost=4.5)
+    t.begin("B06-S06-O05", ["lamp_platform", "column_steps", "edge_landing"], ["narrow"], difficulty=57, fall_cost=4.5)
     # Glass Needles: three thin needles of clouded crystal over a pit, each
     # a little higher. Land on one, turn the lamp on the next and go: the
     # one under you clouds half a second after the light leaves it.
@@ -1866,7 +1849,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S06-O06", ["hook_static", "lamp_platform", "release_launch"], ["chain"], difficulty=57, fall_cost=7.6)
+    t.begin("B06-S06-O06", ["hook_static", "lamp_platform", "release_launch"], ["chain"], difficulty=57, fall_cost=7.6)
     # Two Rings, Two Mirrors: a ring, a slab of clouded crystal, a second
     # ring, a second slab, over one long pit. Catch with the pick, turn the
     # lamp on the slab ahead as you swing, let go; run, catch, turn, let go.
@@ -1917,7 +1900,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S06-O07", ["moving_platform", "lamp_platform", "ledge_hop"], ["mirror"], difficulty=57, fall_cost=4.5)
+    t.begin("B06-S06-O07", ["moving_platform", "lamp_platform", "ledge_hop"], ["mirror"], difficulty=57, fall_cost=4.5)
     # The Mirror Lift: a column rises out of the floor, and high on the wall
     # behind you, over the way you came, hangs a slab of clouded crystal.
     # Ride up, turn round, light it and hop back onto it; then turn again
@@ -1966,7 +1949,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S06-O08", ["bounce_cap", "lamp_platform", "edge_landing"], ["chain"], difficulty=58, fall_cost=4.9)
+    t.begin("B06-S06-O08", ["bounce_cap", "lamp_platform", "edge_landing"], ["chain"], difficulty=58, fall_cost=4.9)
     # Mirror Caps: two pale caps in a long hollow, a needle of clouded
     # crystal high over the first and a second needle far past the second.
     # Cap, light, land; drop onto the next cap with Space held, light, land;
@@ -2029,17 +2012,17 @@ def build(world, t) -> list:
 
     # ================================================================ S07 Turn the Beam (teach: beam_redirect)
     if os.environ.get("CRYSTAL_HEIGHTS"):
-        print(f"S07 plan {at('B07-S07') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
-    seg_mark("B07S07")
-    t.sign(0.0, "B07_SIGN_BEAM")
+        print(f"S07 plan {at('B06-S07') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
+    seg_mark("B06S07")
+    t.sign(0.0, "B06_SIGN_BEAM")
     paved(2.5)
     DOWN, UP, RIGHT, LEFT = 768, 256, 0, 512
     # Rooms that prove their own pits with the light on: the prism is turned
     # from an island, or the lit bridge carries you over the first pit.
-    LIT_PIT_SKIP = {"B07-S15-O04", "B07-S15-O08"}
+    LIT_PIT_SKIP = {"B06-S15-O04", "B06-S15-O08"}
     # Rooms whose lit slab lies over the pit's step: there the proof waits out
     # the beam (held 3 s, fading 1 s, the slab lingering 0.5 s) before the climb.
-    LIT_PIT_WAIT = {"B07-S08-O01": 600}
+    LIT_PIT_WAIT = {"B06-S08-O01": 600}
 
     def dark(x0, x1, top, thick=0.5):
         """A slab of dark crystal: solid only while a beam crosses it."""
@@ -2078,7 +2061,7 @@ def build(world, t) -> list:
             else:
                 pit_back(**pits[oid], why="the beam turned: from the pit under the lit crystal, the steps still lead back up")
 
-    t.begin("B07-S07-O01", ["beam_redirect"], difficulty=48, fall_cost=4.5)
+    t.begin("B06-S07-O01", ["beam_redirect"], difficulty=48, fall_cost=4.5)
     # Turn the Beam: a shaft of light falls from a crack onto a prism at the
     # edge of a pit, and dies in the floor. Across the pit, two slabs of dark
     # crystal, too dark for the lamp. Strike the prism and it swings the
@@ -2130,7 +2113,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S07-O02", ["beam_redirect", "run_gap"], ["chain"], difficulty=49, fall_cost=4.6)
+    t.begin("B06-S07-O02", ["beam_redirect", "run_gap"], ["chain"], difficulty=49, fall_cost=4.6)
     # Two Prisms: the light falls on a prism at the edge and dies; turn it,
     # and it runs over a dark bridge to a second prism on an island, where it
     # dies again. Cross, turn the second, and the light climbs over the next
@@ -2190,7 +2173,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S07-O03", ["lamp_platform", "beam_redirect"], ["combo"], difficulty=50, fall_cost=6.0)
+    t.begin("B06-S07-O03", ["lamp_platform", "beam_redirect"], ["combo"], difficulty=50, fall_cost=6.0)
     # Beam Below, Lamp Above: turn the prism and the light runs low over a
     # dark bridge across the pit. At the bridge's end, slabs of clouded
     # crystal climb out of the beam's reach: your lamp takes over.
@@ -2240,7 +2223,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S07-O04", ["resonance_note", "beam_redirect"], ["combo"], difficulty=51, fall_cost=5.4)
+    t.begin("B06-S07-O04", ["resonance_note", "beam_redirect"], ["combo"], difficulty=51, fall_cost=5.4)
     # The Beam Holds: turn the prism and the light holds a dark slab over
     # the pit; it stays solid wherever you look. From it swing at the
     # humming shelf beside you, as long as you like, then hop up and out.
@@ -2280,12 +2263,12 @@ def build(world, t) -> list:
 
     # ================================================================ S08 Two Lights (test: beam_redirect + lamp_platform, rhythm)
     if os.environ.get("CRYSTAL_HEIGHTS"):
-        print(f"S08 plan {at('B07-S08') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
-    seg_mark("B07S08")
+        print(f"S08 plan {at('B06-S08') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
+    seg_mark("B06S08")
     W.prop("crossing_beams", t.x - 6.0, t.f, w=14.0)       # landmark: two shafts of light crossing in the dark
     paved(2.5)
 
-    t.begin("B07-S08-O01", ["beam_redirect", "run_gap"], ["rhythm"], difficulty=56, fall_cost=6.0)
+    t.begin("B06-S08-O01", ["beam_redirect", "run_gap"], ["rhythm"], difficulty=56, fall_cost=6.0)
     # Swap the Beam: a prism at the very edge sends the light down over a
     # low dark slab, or flat across onto a high one past it: never both.
     # Stand on the low slab, turn the prism behind you, and run: the slab
@@ -2333,7 +2316,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S08-O02", ["hook_static", "beam_redirect", "release_launch"], difficulty=56, fall_cost=7.4)
+    t.begin("B06-S08-O02", ["hook_static", "beam_redirect", "release_launch"], difficulty=56, fall_cost=7.4)
     # Light Before the Ring: past a red ring, high over the pit, a dark slab
     # no lamp can wake. Turn the prism at the edge first: the light climbs
     # across to the slab. Then the ring, the swing, and let go onto it.
@@ -2375,7 +2358,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S08-O03", ["lamp_platform", "beam_redirect", "ledge_hop"], ["chain"], difficulty=56, fall_cost=7.6)
+    t.begin("B06-S08-O03", ["lamp_platform", "beam_redirect", "ledge_hop"], ["chain"], difficulty=56, fall_cost=7.6)
     # Climb the Beam: turned, the prism throws its light up the cave at a
     # slant, through a dark slab low over the pit and a second one high
     # past it. Between them, a clouded step the beam passes over: that one
@@ -2432,7 +2415,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S08-O04", ["crumble_ledge", "beam_redirect", "run_gap"], ["rhythm"], difficulty=57, fall_cost=4.4)
+    t.begin("B06-S08-O04", ["crumble_ledge", "beam_redirect", "run_gap"], ["rhythm"], difficulty=57, fall_cost=4.4)
     # Ash Shadow: the last of the floor is a crust of ash, and a shaft of
     # light falls on it from the roof. Under the crust, on the pit floor, a
     # prism waits to throw that light up onto a dark slab across the gap.
@@ -2483,7 +2466,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S08-O05", ["bounce_cap", "beam_redirect", "edge_landing"], ["high"], difficulty=57, fall_cost=5.2)
+    t.begin("B06-S08-O05", ["bounce_cap", "beam_redirect", "edge_landing"], ["high"], difficulty=57, fall_cost=5.2)
     # Cap Into the Light: a pale cap in a hollow throws you high, up to a
     # short slab of dark crystal no lamp can wake. The prism behind you is
     # the key: turned, it lays the light along the slab, and the throw ends
@@ -2537,7 +2520,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S08-O06", ["beam_redirect", "lamp_platform", "short_hop"], ["mirror"], difficulty=58, fall_cost=7.0)
+    t.begin("B06-S08-O06", ["beam_redirect", "lamp_platform", "short_hop"], ["mirror"], difficulty=58, fall_cost=7.0)
     # Back Through the Light: the prism lays its light low across the pit
     # onto a dark slab. From it the way turns back: a clouded ledge hangs
     # high over the edge you came from, and past it, over the dark slab, a
@@ -2597,11 +2580,11 @@ def build(world, t) -> list:
 
     # ================================================================ S09 The Geode Heart (exam: lamp, note and beam together)
     if os.environ.get("CRYSTAL_HEIGHTS"):
-        print(f"S09 plan {at('B07-S09') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
-    seg_mark("B07S09")
+        print(f"S09 plan {at('B06-S09') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
+    seg_mark("B06S09")
     paved(2.5)
 
-    t.begin("B07-S09-O01", ["resonance_note", "beam_redirect", "lamp_platform"], ["chain"], difficulty=58, fall_cost=7.2)
+    t.begin("B06-S09-O01", ["resonance_note", "beam_redirect", "lamp_platform"], ["chain"], difficulty=58, fall_cost=7.2)
     # Three Voices: the prism wakes a dark slab low over the pit; from its
     # end the pick wakes a humming shelf above; from the shelf the lamp
     # wakes a clouded ledge higher still. Every light in the geode, in turn.
@@ -2662,7 +2645,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S09-O02", ["moving_platform", "beam_redirect", "lamp_platform"], ["moving"], difficulty=58, fall_cost=6.3)
+    t.begin("B06-S09-O02", ["moving_platform", "beam_redirect", "lamp_platform"], ["moving"], difficulty=58, fall_cost=6.3)
     # The Light Lift: a column rises out of the floor and waits at the top
     # beside a dark slab, while the prism at its foot can lay a slanting
     # light across the slab. Turn it, ride up, step across in the light, and
@@ -2747,7 +2730,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S09-O03", ["ember_updraft", "beam_redirect", "edge_landing"], ["wide"], difficulty=59, fall_cost=5.6)
+    t.begin("B06-S09-O03", ["ember_updraft", "beam_redirect", "edge_landing"], ["wide"], difficulty=59, fall_cost=5.6)
     # The Breathing Beam: a wide hollow breathes warm air on a slow beat,
     # and high over its far side hangs a short dark slab. Turn the prism at
     # the edge first and the light lies along the slab; then wait for a
@@ -2811,7 +2794,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S09-O04", ["beam_redirect", "column_steps", "short_hop"], ["narrow"], difficulty=59, fall_cost=6.2)
+    t.begin("B06-S09-O04", ["beam_redirect", "column_steps", "short_hop"], ["narrow"], difficulty=59, fall_cost=6.2)
     # The Lit Stair: three narrow posts of dark crystal climb out over the
     # pit, each a step above the last, all on one slanting line from the
     # prism at the edge. Turned, the light runs up the stair and every post
@@ -2858,7 +2841,7 @@ def build(world, t) -> list:
         """A mark at the start of a room, to record one room while writing it."""
         W.mark(name, t.x - 1.0, t.f)
 
-    t.begin("B07-S09-O05", ["resonance_note", "lamp_platform", "run_gap"], ["wide"], difficulty=60, fall_cost=5.6)
+    t.begin("B06-S09-O05", ["resonance_note", "lamp_platform", "run_gap"], ["wide"], difficulty=60, fall_cost=5.6)
     # The Long Note: out over the widest gulf of the geode, a step of
     # clouded crystal, and beside it the end of one long bar of humming
     # crystal spanning the whole gulf. One strike, one note, end to end:
@@ -2866,7 +2849,7 @@ def build(world, t) -> list:
     # half a second after the lamp leaves it for the bar, and the note dies
     # as you reach the far end: there is no pause anywhere in it.
     paved(1.0)
-    dev("B07S09e")
+    dev("B06S09e")
     f = t.f
     x0 = t.x
     paved(3.0)
@@ -2910,15 +2893,14 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S09-O06", ["drip_timing", "beam_redirect", "short_hop"], ["narrow"], difficulty=60, fall_cost=5.4)
-    # Drops in the Light: under a low roof of geode rock, four narrow posts
-    # of dark crystal step up across a pit, and a heavy drop gathers over
-    # the third. Turn the prism at the edge and the light runs along the
-    # posts. Then wait on the edge for a drop to fall, and go: short hops
-    # (a full jump strikes the roof and drops you short), all four before
-    # the next bead is heavy enough to fall.
+    t.begin("B06-S09-O06", ["beam_redirect", "short_hop", "edge_landing"], ["narrow", "low"], difficulty=60, fall_cost=5.4)
+    # Posts in the Light: under a low roof of geode rock, four narrow posts
+    # of dark crystal step up across a pit. Turn the prism at the edge and
+    # the light runs along the posts. Then go: short hops (a full jump
+    # strikes the roof and drops you short), all four before the prism
+    # swings back.
     paved(1.0)
-    dev("B07S09f")
+    dev("B06S09f")
     f = t.f
     x0 = t.x
     paved(3.0)
@@ -2937,7 +2919,6 @@ def build(world, t) -> list:
     floor(xw, low)
     paved(4.0, out, ceil=out + 2.6)
     paved(3.0, out)
-    D = drip((C[2][0] + C[2][1]) / 2, C[2][2] + head - 0.05, C[2][2], 330, phase=0, swell=90, push=-1, roof=C[2][2] + head)
     pit_back(e, f, low)
     t.go("R", "x>=", P[0] - 1.25)
     t.go("", "vx<=", 0.0)
@@ -2959,24 +2940,19 @@ def build(world, t) -> list:
     t.go("", "vx<=", 0.0)
     with t.must_fail("full jumps: the roof stops them and the posts are missed", limit=900):
         hops(full=True)
-    t.go("", "drip_falls", D)
-    with t.must_fail("going as the next bead gathers: the drop meets you on the third post", limit=1200):
-        t.go("", "steps", 170)
-        hops()
-    t.go("", "steps", 60)
     with t.choose("tk", spread(e - 1.3, e + 0.1, 19), need=3, what="the hop off the edge onto the first post", unit="m") as tk:
         hops(first=tk)
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S09-O07", ["swing_transfer", "hook_static", "beam_redirect"], ["chain"], difficulty=61, fall_cost=6.8)
+    t.begin("B06-S09-O07", ["release_launch", "hook_static", "beam_redirect"], ["chain"], difficulty=61, fall_cost=6.8)
     # Two Rings to the Light: past two red rings, high across the gulf, a
     # slab of dark crystal no lamp can wake. Turn the prism at the edge
     # first: its light climbs the gulf to the slab and lies along it. Then
     # the first ring, let go high, catch the second in the air, and let go
     # of it onto the lit slab.
     paved(1.0)
-    dev("B07S09g")
+    dev("B06S09g")
     f = t.f
     x0 = t.x
     paved(3.0, f, roof=8.0)
@@ -3034,7 +3010,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S09-O08", ["beam_redirect", "resonance_note", "lamp_platform", "hook_static"], ["high", "chain"], difficulty=62, fall_cost=7.6)
+    t.begin("B06-S09-O08", ["beam_redirect", "resonance_note", "lamp_platform", "hook_static"], ["high", "chain"], difficulty=62, fall_cost=7.6)
     # The Heart: the middle of the split geode, a shaft walled in crystal.
     # A crack low in its right wall sends a thread of light along the floor
     # to a prism: turned, it climbs to a slab of dark crystal on the right
@@ -3043,7 +3019,7 @@ def build(world, t) -> list:
     # red ring at the top of the shaft swings you out. Light, note, light,
     # ring, each a step higher, and the shaft floor under all of them.
     paved(2.0, roof=5.0)
-    dev("B07S09h")
+    dev("B06S09h")
     f = t.f
     s = t.x
     sw = 6.0
@@ -3115,8 +3091,8 @@ def build(world, t) -> list:
     # on down under your feet, points of crystal far below and a violet glow
     # at the bottom. Nothing to do here but look down, and breathe.
     if os.environ.get("CRYSTAL_HEIGHTS"):
-        print(f"S10 plan {at('B07-S10') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
-    seg_mark("B07S10")
+        print(f"S10 plan {at('B06-S10') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
+    seg_mark("B06S10")
     paved(3.0, roof=6.0)
     xq = t.x
     t.col(14.0, t.f, QUARTZ, fill=0.6, roof=6.5)        # the quartz floor, thin over the hollow
@@ -3131,18 +3107,18 @@ def build(world, t) -> list:
     # swing, out and back, and breaks the moment you let go or the swing
     # turns round the second time. It grows back whole after six seconds.
     if os.environ.get("CRYSTAL_HEIGHTS"):
-        print(f"S11 plan {at('B07-S11') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
-    seg_mark("B07S11")
-    t.sign(0.0, "B07_SIGN_SHATTER")
+        print(f"S11 plan {at('B06-S11') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
+    seg_mark("B06S11")
+    t.sign(0.0, "B06_SIGN_SHATTER")
     paved(2.5)
 
-    t.begin("B07-S11-O01", ["hook_shatter"], difficulty=46, fall_cost=3.4)
+    t.begin("B06-S11-O01", ["hook_shatter"], difficulty=46, fall_cost=3.4)
     # One Swing: a crystal ring over a gap. Swing out and let go for the far
     # ledge. Hang on and it rings, breaks at the back of the swing and drops
     # you onto the wide shelf waiting below it: hop back up, and by the time
     # you are at the edge again it has grown whole.
     paved(1.0)
-    dev("B07S11a")
+    dev("B06S11a")
     f = t.f
     x0 = t.x
     paved(3.0, f)
@@ -3192,7 +3168,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S11-O02", ["hook_shatter", "release_launch"], ["mirror"], difficulty=47, fall_cost=4.4)
+    t.begin("B06-S11-O02", ["hook_shatter", "release_launch"], ["mirror"], difficulty=47, fall_cost=4.4)
     # The Back Swing: the crystal ring hangs under the lip of a high floor,
     # and the wall past it is sheer. The way on is behind you: a shelf high
     # over the way you came in. Swing out, swing back, and let go on the way
@@ -3200,7 +3176,7 @@ def build(world, t) -> list:
     # fling carries you up onto the shelf. From it, a jump up onto the high
     # floor over the ring.
     paved(1.0)
-    dev("B07S11b")
+    dev("B06S11b")
     f = t.f
     x0 = t.x
     paved(2.5, f, ceil=f + 3.0)                         # a low passage: rock over it, the shelf's anchor
@@ -3253,13 +3229,13 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(lip, up - 0.1, t.x, up + 3.0))
 
-    t.begin("B07-S11-O03", ["hook_shatter", "swing_transfer", "hook_static"], ["chain"], difficulty=47, fall_cost=5.2)
+    t.begin("B06-S11-O03", ["hook_shatter", "release_launch", "hook_static"], ["chain"], difficulty=47, fall_cost=5.2)
     # Glass, Then Iron: a crystal ring, and high past it a ring on a bolted
     # plate. The crystal one gives one swing: let go high and catch the
     # bolted one in the air. That one holds as long as you like: hang there,
     # breathe, and let go for the far ledge when you are ready.
     paved(1.0)
-    dev("B07S11c")
+    dev("B06S11c")
     f = t.f
     x0 = t.x
     paved(3.0, f, roof=9.0)
@@ -3294,14 +3270,14 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S11-O04", ["moving_platform", "hook_shatter", "release_launch"], ["moving"], difficulty=48, fall_cost=4.4)
+    t.begin("B06-S11-O04", ["moving_platform", "hook_shatter", "release_launch"], ["moving"], difficulty=48, fall_cost=4.4)
     # The Lift and the Glass Ring: a column rises out of a hollow and waits
     # at the top. Over the far side of the hollow hangs a crystal ring. Ride
     # up, leap for the ring, one swing, and let go for the high ledge. A
     # miss drops you into the hollow, where the column comes back for you
     # and the ring has grown again by the time you are up.
     paved(2.0, roof=8.0)
-    dev("B07S11d")
+    dev("B06S11d")
     f = t.f
     a = t.x
     wd = 2.4
@@ -3364,18 +3340,18 @@ def build(world, t) -> list:
     # takes you once; come back and it has grown again, but slowly. Down
     # the wall beside the way, a cascade of crystal hangs frozen.
     if os.environ.get("CRYSTAL_HEIGHTS"):
-        print(f"S12 plan {at('B07-S12') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
-    seg_mark("B07S12")
+        print(f"S12 plan {at('B06-S12') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
+    seg_mark("B06S12")
     W.prop("crystal_cascade", t.x - 5.0, t.f, w=10.0)
     paved(2.0)
 
-    t.begin("B07-S12-O01", ["hook_shatter", "crumble_ledge", "release_launch"], ["high"], difficulty=60, fall_cost=8.0)
+    t.begin("B06-S12-O01", ["hook_shatter", "crumble_ledge", "release_launch"], ["high"], difficulty=60, fall_cost=8.0)
     # Ash Under Glass: the only way to the crystal ring is a ledge of
     # crumbling ash out over the drop. Land on it and go at once for the
     # ring: one swing, and let go for the lip high past it. Let go too soon
     # and a shelf under the lip may catch you; from it, back over the ash.
     paved(1.0)
-    dev("B07S12a")
+    dev("B06S12a")
     f = t.f
     x0 = t.x
     paved(3.0, f)
@@ -3429,13 +3405,13 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S12-O02", ["lamp_platform", "hook_shatter", "release_launch"], ["rhythm"], difficulty=60, fall_cost=7.0)
+    t.begin("B06-S12-O02", ["lamp_platform", "hook_shatter", "release_launch"], ["rhythm"], difficulty=60, fall_cost=7.0)
     # Glass Stair: past a crystal ring, two steps of clouded crystal climb
     # away over the drop. Light the first from the swing and land in the
     # light; then lamp ahead and hop, lamp ahead and hop. A step left in
     # the dark holds you half a second, no more.
     paved(1.0)
-    dev("B07S12b")
+    dev("B06S12b")
     f = t.f
     x0 = t.x
     paved(3.0, f)
@@ -3477,14 +3453,14 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S12-O03", ["bounce_cap", "hook_shatter", "release_launch"], ["high"], difficulty=61, fall_cost=6.5)
+    t.begin("B06-S12-O03", ["bounce_cap", "hook_shatter", "release_launch"], ["high"], difficulty=61, fall_cost=6.5)
     # Cap to Glass: a pale cap in a hollow, and high over the hollow's far
     # end a crystal ring no jump can reach. Drop onto the cap with Space
     # held, catch the ring at the top of the throw, and let go for the high
     # ledge. Miss, and the hollow lets you walk back to the cap; the ring
     # will have grown again by the time you are thrown up to it.
     paved(1.0)
-    dev("B07S12c")
+    dev("B06S12c")
     f = t.f
     x0 = t.x
     paved(3.0, f)
@@ -3539,13 +3515,13 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S12-O04", ["ember_updraft", "hook_shatter", "release_launch"], ["rhythm"], difficulty=61, fall_cost=7.0)
+    t.begin("B06-S12-O04", ["ember_updraft", "hook_shatter", "release_launch"], ["rhythm"], difficulty=61, fall_cost=7.0)
     # Breath Under Glass: past a crystal ring, warm air breathes up the face
     # of a ledge higher than the ring itself. Wait for the breath, then the
     # ring, the swing, and let go into it: hold Space and it carries you up
     # the face and over the top. Late, and the breath dies as you reach it.
     paved(1.0)
-    dev("B07S12d")
+    dev("B06S12d")
     f = t.f
     x0 = t.x
     paved(3.0, f)
@@ -3585,7 +3561,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S12-O05", ["hook_shatter", "beam_redirect", "release_launch"], ["mirror", "slow"], difficulty=62, fall_cost=6.0)
+    t.begin("B06-S12-O05", ["hook_shatter", "beam_redirect", "release_launch"], ["mirror", "slow"], difficulty=62, fall_cost=6.0)
     # Back Through the Light: a crystal ring under the lip of a high floor,
     # and no way up past it. Swing out to the ledge under the floor; on it a
     # prism waits in a beam from the far wall. Turn it, and the light runs
@@ -3593,7 +3569,7 @@ def build(world, t) -> list:
     # for the ring to grow again, swing back, let go onto the lit shelf, and
     # from it jump up onto the high floor.
     paved(1.0)
-    dev("B07S12e")
+    dev("B06S12e")
     f = t.f
     x0 = t.x
     paved(2.5, f, ceil=f + 3.0)                         # a low passage: rock over it, the shelf's anchor
@@ -3656,13 +3632,13 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(lip, up - 0.1, t.x, up + 3.0))
 
-    t.begin("B07-S12-O06", ["resonance_note", "hook_shatter", "release_launch"], ["high"], difficulty=62, fall_cost=8.0)
+    t.begin("B06-S12-O06", ["resonance_note", "hook_shatter", "release_launch"], ["high"], difficulty=62, fall_cost=8.0)
     # Two Bells to the Glass: two shelves of humming crystal climb out over
     # the drop, and high past the second a crystal ring. Strike, hop,
     # strike, hop, leap: the ring takes you once, and the lip is high. Hang
     # on and the ring breaks at the back of its swing, just past the bell.
     paved(1.0)
-    dev("B07S12f")
+    dev("B06S12f")
     f = t.f
     x0 = t.x
     paved(3.0, f)
@@ -3720,16 +3696,16 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    # ================================================================ S13 The Crystal Organ (set piece SP-0801: resonance_note + swing_transfer + hook_static)
+    # ================================================================ S13 The Crystal Organ (set piece SP-0801: resonance_note + release_launch + hook_static)
     # Down into a gallery where the wall is a row of crystal pipes, floor to
     # roof. Here the rings hang from bells of rose crystal: catch one and
     # its bell sings, and the humming crystal it is tuned to sings with it,
     # solid for as long as the note lasts. Ring after ring, the melody is
     # the way on.
     if os.environ.get("CRYSTAL_HEIGHTS"):
-        print(f"S13 plan {at('B07-S13') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
-    seg_mark("B07S13")
-    t.sign(0.0, "B07_SIGN_BELL")
+        print(f"S13 plan {at('B06-S13') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
+    seg_mark("B06S13")
+    t.sign(0.0, "B06_SIGN_BELL")
     slope(5.0, -2.0)
     paved(2.0, roof=9.0)
     slope(5.0, -2.0)
@@ -3740,14 +3716,14 @@ def build(world, t) -> list:
         """The rectangle a bell ring is tuned to: humming crystal n, nothing else."""
         return (n[0] - pad, n[2] - 0.6, n[1] + pad, n[2] + 0.1)
 
-    t.begin("B07-S13-O01", ["resonance_note", "hook_static", "release_launch"], difficulty=61, fall_cost=6.0)
+    t.begin("B06-S13-O01", ["resonance_note", "hook_static", "release_launch"], difficulty=61, fall_cost=6.0)
     # The First Bell: a red ring hung from a bell of rose crystal, and past it,
     # low over the drop, a shelf of humming crystal, silent. Catch the ring:
     # the bell sings and the shelf sings with it. Let go onto it and off it
     # to the ledge before the note dies. Hang there admiring it, and it is a
     # ghost again by the time you let go.
     paved(1.0)
-    dev("B07S13a")
+    dev("B06S13a")
     f = t.f
     x0 = t.x
     paved(3.0, f)
@@ -3781,13 +3757,13 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S13-O02", ["swing_transfer", "resonance_note", "hook_static"], ["chain"], difficulty=61, fall_cost=6.0)
+    t.begin("B06-S13-O02", ["release_launch", "resonance_note", "hook_static"], ["chain"], difficulty=61, fall_cost=6.0)
     # Bell, Then Iron: a bell ring, and four metres past it an iron ring on a
     # bolted plate. The bell is tuned to a shelf hanging under the iron ring:
     # let go and catch the iron ring in the air. Miss it, and the shelf, for
     # as long as it sings, catches you: from it, one leap for the ring.
     paved(1.0)
-    dev("B07S13b")
+    dev("B06S13b")
     f = t.f
     x0 = t.x
     paved(3.0, f, roof=9.0)
@@ -3824,13 +3800,13 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S13-O03", ["resonance_note", "swing_transfer", "hook_static"], ["chain"], difficulty=62, fall_cost=6.5)
+    t.begin("B06-S13-O03", ["resonance_note", "release_launch", "hook_static"], ["chain"], difficulty=62, fall_cost=6.5)
     # Three Bells: three bell rings in a row over the drop. The first is
     # tuned to a shelf under the second, the second to one under the third,
     # and the third to the last shelf before the ledge. Ring, ring, ring,
     # and let go onto the last note while it still sounds.
     paved(1.0)
-    dev("B07S13c")
+    dev("B06S13c")
     f = t.f
     x0 = t.x
     paved(3.0, f, roof=9.0)
@@ -3876,14 +3852,14 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S13-O04", ["resonance_note", "hook_static", "run_gap"], ["rhythm"], difficulty=62, fall_cost=6.0)
+    t.begin("B06-S13-O04", ["resonance_note", "hook_static", "run_gap"], ["rhythm"], difficulty=62, fall_cost=6.0)
     # The Bell Bridge: a bell ring, and past it one long bridge of humming
     # crystal over the drop, tuned to the bell. Catch the ring and the whole
     # bridge sings; let go onto it at once and run. The note lasts just the
     # length of the bridge: one more swing on the ring, and it dies under
     # your feet.
     paved(1.0)
-    dev("B07S13d")
+    dev("B06S13d")
     f = t.f
     x0 = t.x
     paved(3.0, f)
@@ -3922,13 +3898,13 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S13-O05", ["lamp_platform", "resonance_note", "swing_transfer"], ["combo"], difficulty=62, fall_cost=6.5)
+    t.begin("B06-S13-O05", ["lamp_platform", "resonance_note", "release_launch"], ["combo"], difficulty=62, fall_cost=6.5)
     # The Bell and the Lamp: a bell ring tuned to a shelf under an iron ring,
     # and past the iron ring a ledge of clouded crystal. Bell, iron ring, and
     # while you swing turn the lamp onto the ledge; let go and land in the
     # light.
     paved(1.0)
-    dev("B07S13e")
+    dev("B06S13e")
     f = t.f
     x0 = t.x
     paved(3.0, f, roof=9.0)
@@ -3965,13 +3941,13 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S13-O06", ["beam_redirect", "resonance_note", "hook_static"], ["chain"], difficulty=62, fall_cost=6.5)
+    t.begin("B06-S13-O06", ["beam_redirect", "resonance_note", "hook_static"], ["chain"], difficulty=62, fall_cost=6.5)
     # Light, Then the Bell: a prism at the edge, a bell ring, the shelf it is
     # tuned to, and past the shelf a slab of dark crystal. Turn the prism and
     # the light climbs over the drop onto the dark slab; then the bell, the
     # shelf while it sings, and the lit slab.
     paved(1.0)
-    dev("B07S13f")
+    dev("B06S13f")
     f = t.f
     x0 = t.x
     paved(3.0, f)
@@ -4016,12 +3992,12 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S13-O07", ["crumble_ledge", "swing_transfer", "resonance_note"], ["crumble"], difficulty=63, fall_cost=6.5)
+    t.begin("B06-S13-O07", ["crumble_ledge", "release_launch", "resonance_note"], ["crumble"], difficulty=63, fall_cost=6.5)
     # Ash, Bell, Iron: the bell ring is reached only from a ledge of
     # crumbling ash; the bell is tuned to a shelf under the iron ring past
     # it. Land on the ash and go at once: bell, iron ring, ledge.
     paved(1.0)
-    dev("B07S13g")
+    dev("B06S13g")
     f = t.f
     x0 = t.x
     paved(3.0, f)
@@ -4055,13 +4031,13 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S13-O08", ["resonance_note", "swing_transfer", "hook_static", "release_launch"], ["high", "chain"], difficulty=63, fall_cost=8.0)
+    t.begin("B06-S13-O08", ["resonance_note", "swing_timing", "hook_static", "release_launch"], ["high", "chain"], difficulty=63, fall_cost=8.0)
     # The Melody: the organ's last phrase. Strike the shelf at the edge and
     # hop on; leap for the first bell, tuned to a shelf high past it; let go
     # onto it while it sings, hop for the second bell, tuned to the last
     # shelf; let go onto that, and up. Pick, bell, bell: four notes, no rest.
     paved(1.0)
-    dev("B07S13h")
+    dev("B06S13h")
     f = t.f
     x0 = t.x
     paved(3.0, f)
@@ -4107,23 +4083,23 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    # ================================================================ S14 Glass Chain (twist: hook_shatter + swing_transfer + hook_moving)
+    # ================================================================ S14 Glass Chain (twist: hook_shatter + swing_timing + hook_moving)
     # Crystal rings in a row, each one gone behind you, some of them
     # swaying on long stalks of crystal. In the middle of the gallery a
     # single pillar of crystal runs from the floor to the roof.
     if os.environ.get("CRYSTAL_HEIGHTS"):
-        print(f"S14 plan {at('B07-S14') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
-    seg_mark("B07S14")
+        print(f"S14 plan {at('B06-S14') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
+    seg_mark("B06S14")
     paved(2.0, roof=10.0)
     W.prop("bell_pillar", t.x - 1.0, t.f, w=3.0)
     paved(3.0, roof=10.0)
 
-    t.begin("B07-S14-O01", ["hook_shatter", "swing_transfer"], ["chain"], difficulty=63, fall_cost=7.0)
+    t.begin("B06-S14-O01", ["hook_shatter", "release_launch"], ["chain"], difficulty=63, fall_cost=7.0)
     # Glass Chain: three crystal rings in a row over the gallery, each a
     # long reach from the last. Ring, ring, ring, ledge: each breaks as you
     # leave it, and there is no going back.
     paved(1.0)
-    dev("B07S14a")
+    dev("B06S14a")
     f = t.f
     x0 = t.x
     paved(3.0, f, roof=9.0)
@@ -4156,12 +4132,12 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S14-O02", ["hook_moving", "hook_shatter", "release_launch"], ["moving"], difficulty=63, fall_cost=7.0)
+    t.begin("B06-S14-O02", ["hook_moving", "hook_shatter", "release_launch"], ["moving"], difficulty=63, fall_cost=7.0)
     # The Swaying Glass: a crystal ring on a long stalk of crystal sways out
     # over the drop and back. Catch it as it comes to your edge, ride it out,
     # and let go for the ledge before your own swing turns the second time.
     paved(1.0)
-    dev("B07S14b")
+    dev("B06S14b")
     f = t.f
     x0 = t.x
     paved(3.0, f, roof=12.0)
@@ -4189,13 +4165,13 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S14-O03", ["hook_shatter", "hook_moving", "swing_transfer"], ["combo"], difficulty=64, fall_cost=7.5)
+    t.begin("B06-S14-O03", ["hook_shatter", "hook_moving", "release_launch"], ["combo"], difficulty=64, fall_cost=7.5)
     # Glass to the Sway: a crystal ring at the edge, and past it an iron
     # ring swaying on its stalk. Take the crystal ring as the iron one swings
     # toward you, let go, and catch it in the air; ride it, and let go for the
     # ledge. The crystal ring is gone behind you.
     paved(1.0)
-    dev("B07S14c")
+    dev("B06S14c")
     f = t.f
     x0 = t.x
     paved(3.0, f, roof=12.0)
@@ -4227,13 +4203,13 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S14-O04", ["resonance_note", "hook_shatter", "swing_transfer"], ["chain"], difficulty=64, fall_cost=7.0)
+    t.begin("B06-S14-O04", ["resonance_note", "hook_shatter", "release_launch"], ["chain"], difficulty=64, fall_cost=7.0)
     # Glass, Then the Bell: a crystal ring, and a long reach past it a bell
     # ring tuned to a shelf beyond. The crystal ring gives one swing to reach
     # the bell; the bell gives one note to land. Hang on the bell and the
     # shelf has died before you let go.
     paved(1.0)
-    dev("B07S14d")
+    dev("B06S14d")
     f = t.f
     x0 = t.x
     paved(3.0, f, roof=9.0)
@@ -4270,13 +4246,13 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S14-O05", ["moving_platform", "hook_shatter", "release_launch"], ["moving"], difficulty=64, fall_cost=7.0)
+    t.begin("B06-S14-O05", ["moving_platform", "hook_shatter", "release_launch"], ["moving"], difficulty=64, fall_cost=7.0)
     # The Column Between: a crystal ring, then a column that rises out of the
     # drop and sinks back, then a second crystal ring high past it. Let go
     # onto the column wherever it is, ride it to the top, and leap for the
     # second ring before it sinks again.
     paved(1.0)
-    dev("B07S14e")
+    dev("B06S14e")
     f = t.f
     x0 = t.x
     paved(3.0, f, roof=10.0)
@@ -4323,13 +4299,13 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S14-O06", ["lamp_platform", "hook_shatter", "swing_transfer"], ["combo"], difficulty=65, fall_cost=7.5)
+    t.begin("B06-S14-O06", ["lamp_platform", "hook_shatter", "release_launch"], ["combo"], difficulty=65, fall_cost=7.5)
     # Glass Between Glass: a crystal ring, a step of clouded crystal, a
     # second crystal ring. Swinging, light the step; land in the light and
     # leap at once for the next ring, lamp on it now: the step holds half a
     # second behind you, no more. Then the last ledge.
     paved(1.0)
-    dev("B07S14f")
+    dev("B06S14f")
     f = t.f
     x0 = t.x
     paved(3.0, f, roof=10.0)
@@ -4371,22 +4347,22 @@ def build(world, t) -> list:
     # falls through the whole shaft; prism after prism turns it onto sleeping
     # crystal, and the platforms wake one above another, all the way up.
     if os.environ.get("CRYSTAL_HEIGHTS"):
-        print(f"S15 plan {at('B07-S15') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
-    seg_mark("B07S15")
+        print(f"S15 plan {at('B06-S15') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
+    seg_mark("B06S15")
     paved(3.0, roof=12.0)
 
     def aim_dir(x0, y0, x1, y1):
         """The beam direction (aim units) from (x0, y0) toward (x1, y1)."""
         return int(round(math.atan2(y1 - y0, x1 - x0) / (2.0 * math.pi) * 1024.0)) % 1024
 
-    t.begin("B07-S15-O01", ["chain_grip", "beam_redirect", "release_launch"], ["wide"], difficulty=64, fall_cost=8.0)
+    t.begin("B06-S15-O01", ["chain_grip", "beam_redirect", "release_launch"], ["wide"], difficulty=64, fall_cost=8.0)
     # Into the Shaft: the tunnel ends at the lip of the lift shaft. A chain
     # hangs in it, and far across and below, a slab of dark crystal over the
     # foot. Turn the prism at the lip and the light falls across the shaft
     # onto the slab; then the chain, one long swing, and let go to drop onto
     # the lit slab. Too early and you fall short; too late and you go over.
     paved(1.0)
-    dev("B07S15a")
+    dev("B06S15a")
     f = t.f
     x0 = t.x
     paved(3.0, f, roof=14.0)
@@ -4444,14 +4420,14 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S15-O02", ["beam_redirect", "column_steps", "chain_grip"], ["high"], difficulty=64, fall_cost=7.5)
+    t.begin("B06-S15-O02", ["beam_redirect", "column_steps", "chain_grip"], ["high"], difficulty=64, fall_cost=7.5)
     # The Lift Wakes: the foot of the shaft. A crack in the far wall throws a
     # thread of light along the floor into a prism, and it dies there. Strike
     # the prism and the light stands up the shaft: two slabs of dark crystal
     # wake one above the other. Up them, and from the top one leap for the
     # chain hanging in the shaft, and swing out onto the high ledge.
     paved(1.0)
-    dev("B07S15b")
+    dev("B06S15b")
     f = t.f
     x0 = t.x
     paved(3.0, f)
@@ -4492,13 +4468,13 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S15-O03", ["chain_grip", "lamp_platform", "release_launch"], ["narrow"], difficulty=64, fall_cost=5.6)
+    t.begin("B06-S15-O03", ["chain_grip", "lamp_platform", "release_launch"], ["narrow"], difficulty=64, fall_cost=5.6)
     # Lamp off the Chain: a chain in the shaft, and across the drop two short
     # slabs of clouded crystal, the second a body higher than the first.
     # Swing with your light on the first, let go onto it, and turn the light
     # up to the second as you leap: the first clouds behind you.
     paved(1.0)
-    dev("B07S15c")
+    dev("B06S15c")
     f = t.f
     x0 = t.x
     paved(3.0, f, roof=12.0)
@@ -4547,13 +4523,13 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S15-O04", ["hook_static", "beam_redirect", "release_launch"], ["narrow"], difficulty=65, fall_cost=6.0)
+    t.begin("B06-S15-O04", ["hook_static", "beam_redirect", "release_launch"], ["narrow"], difficulty=65, fall_cost=6.0)
     # The Prism Island: a ring, and past it a pillar of rock with a prism on
     # its top, a thread of light falling on it from the shaft. Let go onto the
     # pillar, turn the prism, and the light runs on over two dark slabs to
     # the far ledge.
     paved(1.0)
-    dev("B07S15d")
+    dev("B06S15d")
     f = t.f
     x0 = t.x
     paved(3.0, f, roof=10.0)
@@ -4610,14 +4586,14 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S15-O05", ["beam_redirect", "lamp_platform", "run_gap"], ["fast"], difficulty=65, fall_cost=4.5)
+    t.begin("B06-S15-O05", ["beam_redirect", "lamp_platform", "run_gap"], ["fast"], difficulty=65, fall_cost=4.5)
     # Light on the Run: a prism at the edge, and over the drop a run of slabs,
     # dark and clouded by turns: the low dark ones lie along the line the
     # light will take, the clouded ones stand a little higher, out of it.
     # Turn the beam, then run it at full tilt, the lamp always on the next
     # clouded slab: no stopping anywhere.
     paved(1.0)
-    dev("B07S15e")
+    dev("B06S15e")
     f = t.f
     x0 = t.x
     paved(4.0, f, roof=10.0)
@@ -4659,13 +4635,13 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S15-O06", ["beam_redirect", "hook_static", "lamp_platform"], ["high"], difficulty=65, fall_cost=5.0)
+    t.begin("B06-S15-O06", ["beam_redirect", "hook_static", "lamp_platform"], ["high"], difficulty=65, fall_cost=5.0)
     # Down to the Light, Up by the Lamp: the prism at the edge sends the beam
     # down onto a dark slab in the drop. Down onto it, leap from it for a ring
     # far out over the shaft, and swing with your lamp on the clouded ledge
     # beyond: it is the only way up, and it wakes only in your light.
     paved(1.0)
-    dev("B07S15f")
+    dev("B06S15f")
     f = t.f
     x0 = t.x
     paved(3.0, f, roof=10.0)
@@ -4717,13 +4693,13 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(G[0], out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S15-O07", ["hook_moving", "lamp_platform", "release_launch"], ["moving", "narrow"], difficulty=65, fall_cost=4.8)
+    t.begin("B06-S15-O07", ["hook_moving", "lamp_platform", "release_launch"], ["moving", "narrow"], difficulty=65, fall_cost=4.8)
     # The Swaying Lamp: a ring on a long stalk sways out over the shaft and
     # back. Catch it as it comes to your edge; riding it out, turn your lamp
     # down onto a short clouded slab, let go onto it, and leap from it for
     # the ledge.
     paved(1.0)
-    dev("B07S15g")
+    dev("B06S15g")
     f = t.f
     x0 = t.x
     paved(3.0, f, roof=12.0)
@@ -4765,14 +4741,14 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S15-O08", ["beam_redirect", "lamp_platform", "column_steps"], ["chain"], difficulty=66, fall_cost=5.0)
+    t.begin("B06-S15-O08", ["beam_redirect", "lamp_platform", "column_steps"], ["chain"], difficulty=66, fall_cost=5.0)
     # Three Prisms: the top of the lift. One beam, three prisms. Turn the
     # first and the light runs down a dark bridge to an island; turn the one
     # on the island and it climbs a stair of dark slabs to a ledge; turn the
     # one on the ledge and it lays a last dark bridge, ending under a lip of
     # clouded crystal that only your own lamp can wake.
     paved(1.0)
-    dev("B07S15h")
+    dev("B06S15h")
     f = t.f
     x0 = t.x
     paved(3.0, f, roof=10.0)
@@ -4864,21 +4840,21 @@ def build(world, t) -> list:
     # fades as you use it: beams turned away from under you, notes, rings
     # that break.
     if os.environ.get("CRYSTAL_HEIGHTS"):
-        print(f"S16 plan {at('B07-S16') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
-    seg_mark("B07S16")
+        print(f"S16 plan {at('B06-S16') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
+    seg_mark("B06S16")
     paved(2.0, roof=10.0)
     for _ in range(6):
         paved(2.2, t.f - 1.5, roof=10.0)
     paved(4.0, roof=10.0)
     W.prop("cut_face", t.x - 2.0, t.f, w=8.0)              # stands on the gallery floor, not inside the stair
 
-    t.begin("B07-S16-O01", ["beam_redirect", "run_gap"], ["fast"], difficulty=66, fall_cost=4.0)
+    t.begin("B06-S16-O01", ["beam_redirect", "run_gap"], ["fast"], difficulty=66, fall_cost=4.0)
     # Turn It Away: a prism hangs over the edge in a shaft of light. Strike it
     # once and it lays the light on a dark slab below; jump down, and strike
     # it again from the slab: the light swings on to a far slab, and the one
     # under your feet holds half a second more. Run.
     paved(1.0)
-    dev("B07S16a")
+    dev("B06S16a")
     f = t.f
     x0 = t.x
     paved(3.0, f, roof=10.0)
@@ -4932,13 +4908,13 @@ def build(world, t) -> list:
             paved(2.2, t.f - min(1.5, t.f - y), roof=9.0)
         paved(2.0, roof=9.0)
 
-    t.begin("B07-S16-O02", ["hook_shatter", "resonance_note", "release_launch"], ["fast"], difficulty=66, fall_cost=6.0)
+    t.begin("B06-S16-O02", ["hook_shatter", "resonance_note", "release_launch"], ["fast"], difficulty=66, fall_cost=6.0)
     # The Glass Bell: a crystal ring hung from a bell. Catch it and the long
     # bar of humming crystal past it starts to sing: one swing, let go onto
     # the bar, and run its whole length before the note dies. The ring is
     # gone behind you either way.
     paved(1.0)
-    dev("B07S16b")
+    dev("B06S16b")
     f = t.f
     x0 = t.x
     paved(3.0, f, roof=10.0)
@@ -4971,12 +4947,12 @@ def build(world, t) -> list:
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
     down_to(f + 0.6)
 
-    t.begin("B07-S16-O03", ["beam_redirect", "hook_shatter", "swing_transfer"], ["chain"], difficulty=66, fall_cost=6.0)
+    t.begin("B06-S16-O03", ["beam_redirect", "hook_shatter", "release_launch"], ["chain"], difficulty=66, fall_cost=6.0)
     # Light for the Last Ring: turn the prism at the edge and the beam lays
     # itself on a dark ledge far out over the gallery. Two crystal rings lead
     # there, each breaking as you leave it: no second try at either.
     paved(1.0)
-    dev("B07S16c")
+    dev("B06S16c")
     f = t.f
     x0 = t.x
     paved(3.0, f, roof=10.0)
@@ -5029,13 +5005,13 @@ def build(world, t) -> list:
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
     down_to(f + 0.6)
 
-    t.begin("B07-S16-O04", ["resonance_note", "beam_redirect", "hook_static"], ["high"], difficulty=66, fall_cost=6.0)
+    t.begin("B06-S16-O04", ["resonance_note", "beam_redirect", "hook_static"], ["high"], difficulty=66, fall_cost=6.0)
     # Bell Below the Light: turn the prism and its beam lays a dark slab low
     # in the gallery. Down onto it, and from its end leap for a bell ring:
     # its note wakes a shelf high past it. Let go onto the shelf while it
     # sings, and leap from it for the ledge.
     paved(1.0)
-    dev("B07S16d")
+    dev("B06S16d")
     f = t.f
     x0 = t.x
     paved(3.0, f, roof=10.0)
@@ -5089,12 +5065,12 @@ def build(world, t) -> list:
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
     down_to(f + 0.4)
 
-    t.begin("B07-S16-O05", ["hook_shatter", "resonance_note", "swing_timing"], ["fast"], difficulty=67, fall_cost=6.0)
+    t.begin("B06-S16-O05", ["hook_shatter", "resonance_note", "swing_timing"], ["fast"], difficulty=67, fall_cost=6.0)
     # The Note Runs Out: strike the long low bar at the edge and run it; at
     # its end, a crystal ring. One swing to the ledge, and the bar is silent
     # behind you before you land. Dawdle anywhere and it is silent under you.
     paved(1.0)
-    dev("B07S16e")
+    dev("B06S16e")
     f = t.f
     x0 = t.x
     paved(3.0, f, roof=10.0)

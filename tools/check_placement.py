@@ -42,7 +42,7 @@ JUMP_SIDE = (1.2, 3.6)    # m to either side: where a jump at such a ring starts
 ANCHOR_TOL = 0.35         # m: how far from its anchor point a prop's rock may be
 BURIED = 0.3              # m: an anchor this deep inside rock on every side is buried
 GHOST = {"lamp_crystal", "note_crystal", "beam_crystal"}    # crystal you pass through unless it is lit or struck
-REPORT_ONLY = {"B01", "B02", "B03", "B04", "B05", "B06"}    # built before the check: warnings only
+REPORT_ONLY = {"B01", "B02", "B03", "B04", "B05", "B07"}    # built before the check (Deep Water is B07 since D-070): warnings only
 
 # Where each kind of prop holds on to the world. Kinds not listed are zones
 # (water, spore clouds, light, far views): they have no anchor to check.
