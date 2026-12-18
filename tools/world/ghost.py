@@ -858,7 +858,6 @@ def build(world, t) -> list:
             t.go(K, "x>=" if d > 0 else "x<=", edge + d * 0.6)
             t.go("", "steps", 300)
             t.go(steer or ("L" if d > 0 else "R"), "steps", 60)
-            t.go("", "landed")
             t.go("", "steps", 1200)
             t.go("", "check", {"y": [lo - 0.05, hi + 0.05], "grounded": True})
 
@@ -1474,12 +1473,40 @@ def build(world, t) -> list:
         t.go("RJ", "land", [K19[2], K19[0] - 0.4, K19[1]])
         t.go("R", "x>=", K19[1] - 0.3)
         t.go("RJ", "land", [R19[2], R19[0] - 0.3, R19[1] + 0.3])
-    drop_from(1, R19[1], F, L18[2], wait=0, tag="c2")
+    drop_from(-1, R19[0], F, L18[2], wait=0, tag="c2")
     t.go("R", "x>=", R19[1] - 0.8)
     t.go("", "vx<=", 0.0)
     done(L18, R19)
 
-    END = R19
+    # ================================================================ S19 Belts (teach: conveyor)
+    room("B08-S19-O01", ["conveyor"], -1, 17.0, 241.6, 66, 6.0)
+    W.sign(X(16.4), Y(243.8), "B08_SIGN_BELT")
+    # The First Belt: an ore belt runs left along a gantry across the shaft,
+    # still turning. Run with it and its speed is added to yours: the jump
+    # off its end clears a gap no run on rock could.
+    R20 = rock(X(18.2), SR, Y(243.6))
+    BT1 = (X(11.0), X(17.2), Y(245.8))
+    W.box(BT1[0], BT1[2] - 0.4, BT1[1], BT1[2], BELT_BACK)
+    W.box(BT1[0], BT1[2] - 0.8, BT1[1], BT1[2] - 0.4, IRON)
+    L19 = rock(SL, X(6.0), Y(245.8))
+    lamp(X(0.5), Y(245.6))
+    leap(1, R19[1], R20, lo=0.0, hi=1.2, n=13, what="up to the wall ledge")
+    t.go("R", "x>=", X(19.2))
+    t.go("", "vx<=", 0.0)
+    hop(-1, R20[0], BT1, off=0.3, what="up onto the belt", steps=(4, 60, 2))
+    with nope("standing on the belt to its end: it alone does not carry you over", tag="e1", limit=900):
+        t.go("", "steps", 140)
+        t.go("LJ", "land", [L19[2], L19[0] - 0.3, L19[1] + 0.3])
+    drop_from(-1, BT1[0], F, R19[2], wait=0, tag="e3", why="off the belt's end without a jump: down onto the route below")
+    with t.choose(f"s{next(names)}", spread(BT1[0] + 1.6, BT1[0] - 0.1, 12), need=3, what="where to jump off the belt", unit="m") as v:
+        t.go("L", "x<=", v)
+        t.go("LJ", "land", [L19[2], L19[0] - 0.3, L19[1] + 0.3])
+    drop_from(1, L19[1], F, ST2[3], wait=0, tag="e4", why="a miss off the shelf drops onto the stamper stair below (or a stamper head on it)")
+    t.go("L", "x<=", X(1.0))
+    t.go("", "vx>=", 0.0)
+    done(R19, L19)
+
+    END = L19
     # (more rooms follow)
     top = END[2]
     stop(60)

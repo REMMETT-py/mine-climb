@@ -12135,6 +12135,25 @@
     10070.15,
     2217.0
    ]
+  },
+  {
+   "id": "B08-S19-O01",
+   "biome": "B08",
+   "segment": "B08-S19",
+   "mechanics": [
+    "conveyor"
+   ],
+   "modifiers": [],
+   "difficulty": 66,
+   "fall_cost_m": 6.0,
+   "layout_hash": "da4edd85c7cdfa10",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    10052.35,
+    2213.9,
+    10070.15,
+    2221.2
+   ]
   }
  ],
  "built_biomes": [
