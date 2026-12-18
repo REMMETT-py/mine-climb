@@ -2585,6 +2585,78 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
+    t.begin("B07-S09-O02", ["moving_platform", "beam_redirect", "lamp_platform"], ["moving"], difficulty=58, fall_cost=6.3)
+    # The Light Lift: a column rises out of the floor and waits at the top
+    # beside a dark slab, while the prism at its foot can lay a slanting
+    # light across the slab. Turn it, ride up, step across in the light, and
+    # light the clouded ledge above with the lamp. Missed, you land on the
+    # floor under the slab and the column comes back for you.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0)
+    a = t.x
+    wd = 2.4
+    rise = 3.4
+    b = a + wd
+    P = prism_on_floor(a - 1.0, f, [DOWN, RIGHT + 111])
+    W.beam(P[0], f + 6.6, DOWN, 13.3)
+    W.mover(a, f - 12.0 - rise - 2.0, b, f, rise, 840, phase=0, hold=240)
+    t.cols.append({"x0": a, "x1": b, "f": f, "ceil": None, "roof": 7.0, "fill": 12.0})
+    t.x = b
+    up = f + rise
+    D = dark(b + 0.3, b + 2.3, up + 1.0)
+    G = glass(D[1] + 1.2, D[1] + 2.8, D[2] + 1.3)
+    xw = G[1] + 1.4
+    out = G[2] + 0.6
+    over(f, D[2], G[2], out)
+    paved(xw - t.x, f, roof=7.0)
+    paved(6.0, out)
+
+    def ride_up():
+        t.go("R", "x>=", a - 1.7)
+        stop(20)
+        t.go("", "top>=", [a + 1.0, f + 0.3])
+        t.go("", "top<=", [a + 1.0, f + 0.0005])
+        t.go("R", "x>=", a + 1.5)
+        t.go("", "vx<=", 0.0)
+        t.go("", "check", {"x": [a + 1.5, b - 0.3], "grounded": True})
+        t.go("", "top>=", [a + 1.0, up - 0.0005])
+
+    t.go("R", "x>=", P[0] - 1.25)
+    t.go("", "vx<=", 0.0)
+    with t.must_fail("riding up with the prism unturned: the dark slab lets you through", limit=2400):
+        ride_up()
+        t.go("RJ", "land", [D[2], D[0] - 0.25, D[1] + 0.25])
+    with t.must_work("dropped through to the floor, the column comes back down for you", limit=2400):
+        ride_up()
+        t.go("RJ", "landed")
+        t.go("", "check", {"y": [f - 0.05, f + 0.05], "x": [b, xw]})
+        t.go("", "top<=", [a + 1.0, f + 0.0005])
+        t.go("L", "x<=", b - 0.8)
+        t.go("", "vx>=", 0.0)
+        t.go("", "top>=", [a + 1.0, up - 0.0005])
+        t.go("", "check", {"y": [up - 0.05, up + 0.05], "grounded": True})
+    turn(P)
+    ride_up()
+    with t.choose("k", list(range(4, 60, 2)), need=3, what="how long to hold right on the hop across to the dark slab") as k:
+        t.go("RJ", "steps", k, mid(G))
+        t.go("J", "land", [D[2], D[0] - 0.25, D[1] + 0.25], mid(G))
+        t.go("", "vx<=", 0.0, mid(G))
+        t.go("", "check", {"x": [D[0], D[1] - 0.2]})
+    t.go("L", "x<=", D[1] - 0.4, mid(G))
+    t.go("", "vx>=", 0.0, mid(G))
+    with t.choose("k2", list(range(4, 80, 2)), need=3, what="how long to hold right on the hop to the clouded ledge") as k2:
+        t.go("RJ", "steps", k2, mid(G))
+        t.go("J", "land", [G[2], G[0] - 0.25, G[1] + 0.25], mid(G))
+        t.go("", "vx<=", 0.0, mid(G))
+        t.go("", "check", {"x": [G[0], G[1] - 0.2]})
+    t.go("L", "x<=", G[0] + 0.9, mid(G))
+    t.go("", "vx>=", 0.0, mid(G))
+    t.go("RJ", "land", [out, xw - 0.3, xw + 5.0], mid(G))
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)
     W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
