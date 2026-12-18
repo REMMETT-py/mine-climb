@@ -4657,6 +4657,66 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
+    t.begin("B06-S29-O02", ["dive_breach", "bounce_cap", "hook_static", "release_launch"], ["chain", "high"], difficulty=48, fall_cost=2.5)
+    # Cap in the Lake: a pale cap stands out of the lake on its stalk. Breach
+    # onto it, keep Space held and it throws you up to a red ring under the
+    # roof; from the ring, onto the ledge at the top of the far wall. Each
+    # step alone falls short, and every miss is caught by the lake.
+    paved(1.0)
+    dev("B06S29b")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.5
+    bot = sfc - 7.0
+    a, b = pool(9.0, bot, sfc, roof=6.0)
+    cx = round(a + 4.5, 2)
+    capy = sfc + 3.2
+    t.box(round(cx - 0.8, 2), capy - 0.45, round(cx + 0.8, 2), capy, CAP)
+    t.box(round(cx - 0.2, 2), bot, round(cx + 0.2, 2), capy - 0.45)   # its stalk, down to the lake floor
+    W.prop("cap", cx, capy, w=1.6, stem=round(capy - 0.45 - bot, 3), side=0, great=False)
+    B = W.hook(round(cx + 2.2, 2), sfc + 8.8, 0.4, 1.5)
+    X = (b, sfc + 7.8)                                        # higher than the cap throws you
+    paved(6.0, X[1], roof=4.0)
+    W.prop("still_lake", a, sfc, w=round(b - a, 2))
+    swim_in(90)
+    t.go("R", "x>=", cx - 2.4)
+    t.go("", "steps", 120)
+    with t.must_fail("a jump from floating, for the cap: it is too high", limit=600):
+        t.go("RJ", "y>=", capy + 0.3)
+    with t.must_fail("the deepest breach, for the ring: out of reach", limit=900):
+        t.go("D", "steps", 300)
+        t.go("", "vy>=", 0.3)
+        t.go("", "wet<=", 0.965)
+        t.go("J", "steps", 20)
+        t.go("RS", "mode", "HOOK", ring_aim(B))
+    with t.must_fail("onto the cap without Space: it throws you too low for the ring", limit=900):
+        t.go("D", "steps", 120)
+        t.go("", "vy>=", 0.3)
+        t.go("", "wet<=", 0.965)
+        t.go("RJ", "steps", 10)
+        t.go("RS", "mode", "HOOK", ring_aim(B))
+    with t.must_fail("the cap's throw with Space, without the ring: short of the ledge", limit=900):
+        t.go("D", "steps", 174)
+        t.go("", "vy>=", 0.3)
+        t.go("", "wet<=", 0.965)
+        t.go("RJ", "steps", 30)
+        t.go("RJ", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    with t.choose("n", list(range(30, 240, 6)), need=3, what="how long to dive, for the cap", limit=900) as n:
+        t.go("D", "steps", n)
+        t.go("", "vy>=", 0.3)
+        t.go("", "wet<=", 0.965)
+        t.go("RJ", "steps", 30)
+        t.go("RJS", "mode", "HOOK", ring_aim(B))
+    t.go("S", "dir", -1, ring_aim(B))
+    with t.choose("r", spread(B["at"][0] + 0.1, B["at"][0] + 1.6, 16), need=3, what="when to let go, for the ledge", unit="m", limit=900) as r:
+        t.go("S", "dir", 1, ring_aim(B))
+        t.go("S", "x>=", r, ring_aim(B))
+        t.go("R", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
     # ================================================================ S31 The Old Sea (exam: hook_underwater + current_ride + swing_transfer)
     # (S30, the Rising Column, is a set piece still to build.)
     seg_mark("B06S31")
