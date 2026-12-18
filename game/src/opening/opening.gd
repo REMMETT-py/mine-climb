@@ -532,21 +532,21 @@ func _build_rim(stage: Node2D) -> Dictionary:
 	ines.step_gain = 0.5
 	# Behind them the camp works on: a mechanic at the generator, someone
 	# digging out the drums, Tomas with his coffee by the fuel.
-	var mech := _actor(stage, Vector2(-650, y), 1.35, MECHANIC)
-	mech.facing = -1
+	var mech := _actor(stage, Vector2(-930, y), 1.35, MECHANIC)
+	mech.facing = 1
 	mech.hands = ["work", "work"] as Array[String]
 	mech.work = "hammer"
 	mech.work_sound = 0.12
 	mech.props = ["hammer", ""] as Array[String]
 	mech.offset_t = 0.5
-	var digger := _actor(stage, Vector2(-1180, y + 4), 1.3, DIGGER)
+	var digger := _actor(stage, Vector2(-1230, y + 4), 1.3, DIGGER)
 	digger.facing = -1
 	digger.hands = ["work", "work"] as Array[String]
 	digger.work = "shovel"
 	digger.work_sound = 0.1
 	digger.props = ["shovel", ""] as Array[String]
 	digger.offset_t = 2.0
-	var tomas := _actor(stage, Vector2(-960, y), 1.4, TOMAS)
+	var tomas := _actor(stage, Vector2(-1070, y), 1.4, TOMAS)
 	tomas.facing = -1
 	tomas.lean = -0.06
 	tomas.hands = ["hold", "pocket"] as Array[String]
@@ -603,17 +603,10 @@ func _build_rim(stage: Node2D) -> Dictionary:
 			sig.append(Vector2(-260 + k * 9.0, 270 + sin(k * 1.7) * 18.0 + cos(k * 0.6) * 8.0))
 		c.draw_polyline(sig, Color(0.1, 0.12, 0.3), 3.0)
 		# Bram's glove on the left of the board, ours on the right.
-		c.draw_set_transform(drift)
-		c.draw_colored_polygon(PackedVector2Array([Vector2(-640, 700), Vector2(-520, 120), Vector2(-330, 160), Vector2(-420, 700)]), Color(0.18, 0.3, 0.52))
-		c.draw_circle(Vector2(-370, 130), 70.0, CineActor.LINE)
-		c.draw_circle(Vector2(-370, 130), 64.0, CineActor.GLOVE)
-		c.draw_line(Vector2(-360, 90), Vector2(-280, 60), CineActor.LINE, 40.0)
-		c.draw_line(Vector2(-360, 90), Vector2(-280, 60), CineActor.GLOVE, 32.0)
-		c.draw_colored_polygon(PackedVector2Array([Vector2(640, 700), Vector2(520, 60), Vector2(330, 100), Vector2(420, 700)]), MinerView.COL_JACKET.darkened(0.1))
-		c.draw_circle(Vector2(370, 70), 70.0, CineActor.LINE)
-		c.draw_circle(Vector2(370, 70), 64.0, CineActor.GLOVE)
-		c.draw_line(Vector2(360, 30), Vector2(290, 0), CineActor.LINE, 40.0)
-		c.draw_line(Vector2(360, 30), Vector2(290, 0), CineActor.GLOVE, 32.0)
+		c.draw_set_transform(drift + Vector2(0, sin(c.t * 1.1) * 3.0))
+		_draw_mitt(c, Vector2(-340, 150), -1.0, Color(0.18, 0.3, 0.52), Color(0.95, 0.78, 0.2))
+		c.draw_set_transform(drift + Vector2(0, sin(c.t * 1.4 + 1.0) * 3.0))
+		_draw_mitt(c, Vector2(340, 70), 1.0, MinerView.COL_JACKET.darkened(0.1), Color(0.9, 0.92, 0.95))
 		c.draw_set_transform(Vector2.ZERO)
 		# Snow blowing across, close and soft.
 		for i in 26:
@@ -625,6 +618,42 @@ func _build_rim(stage: Node2D) -> Dictionary:
 	cert.visible = false
 	parts["cert"] = cert
 	return parts
+
+
+## A gloved hand gripping the board's edge at `edge`, its sleeve coming in from
+## below on `side` (-1 left, 1 right): knuckles wrapped round the edge, the
+## thumb on the paper, a cuff with a reflective band.
+func _draw_mitt(c: CanvasItem, edge: Vector2, side: float, sleeve: Color, band: Color) -> void:
+	var line := CineActor.LINE
+	var glove := CineActor.GLOVE
+	var wrist := edge + Vector2(side * 120.0, 70)
+	var arm := PackedVector2Array([wrist + Vector2(-side * 70.0, -30), wrist + Vector2(side * 80.0, -50), edge + Vector2(side * 330.0, 700), edge + Vector2(side * 60.0, 700)])
+	c.draw_colored_polygon(arm, line)
+	var inner := PackedVector2Array()
+	for p in arm:
+		inner.append(p + (wrist + Vector2(side * 30.0, 200) - p).normalized() * 6.0)
+	c.draw_colored_polygon(inner, sleeve)
+	c.draw_line(wrist + Vector2(-side * 50.0, 80), wrist + Vector2(side * 120.0, 60), band, 16.0)
+	# The cuff of the glove.
+	c.draw_line(wrist + Vector2(-side * 64.0, -14), wrist + Vector2(side * 70.0, -34), line, 50.0)
+	c.draw_line(wrist + Vector2(-side * 60.0, -14), wrist + Vector2(side * 66.0, -34), glove.lightened(0.08), 42.0)
+	# The back of the hand.
+	var hand := edge + Vector2(side * 70.0, 0)
+	c.draw_circle(hand, 66.0, line)
+	c.draw_circle(hand, 60.0, glove)
+	c.draw_arc(hand, 44.0, PI * 1.1, PI * 1.6, 8, glove.lightened(0.18), 5.0)
+	# Knuckles wrapped round the edge of the board.
+	for k in 4:
+		var at := edge + Vector2(side * 8.0, -54.0 + k * 34.0)
+		c.draw_circle(at, 22.0, line)
+		c.draw_circle(at, 17.0, glove.lightened(0.04))
+	# The thumb, lying on the paper.
+	var base := hand + Vector2(-side * 30.0, -40)
+	var tip := base + Vector2(-side * 76.0, -18)
+	c.draw_line(base, tip, line, 42.0)
+	c.draw_line(base, tip, glove, 34.0)
+	c.draw_circle(tip, 21.0, line)
+	c.draw_circle(tip, 17.0, glove)
 
 
 func _shot_rim() -> void:
@@ -645,7 +674,7 @@ func _shot_rim() -> void:
 	_cut(Vector2(-640, -70), 0.92)
 	_move(Vector2(-520, -40), 1.0, 6.0)
 	_fade_to(0.0, 1.0)
-	m.walk_to(-740.0, 150.0)
+	m.walk_to(-700.0, 160.0)
 	tomas.look_at = m
 	await _wait(2.0)
 	boss.work = ""
@@ -654,7 +683,7 @@ func _shot_rim() -> void:
 	boss.facing = -1
 	boss.look_at = m
 	await _wait(0.6)
-	boss.walk_to(-610.0, 80.0)
+	boss.walk_to(-585.0, 80.0)
 	await _arrive(m)
 	tomas.look_at = null
 	m.look_at = boss
@@ -670,8 +699,8 @@ func _shot_rim() -> void:
 	await _say("OP_NAME_MOREAU", "OP_L_CABLE_FIRST", VOICE_YOU, false, 0.4, m)
 	# To the drum. Bram follows.
 	m.hands = ["shoulder", "rest"] as Array[String]
-	m.walk_to(-410.0, 120.0)
-	boss.walk_to(-540.0, 100.0)
+	m.walk_to(-460.0, 120.0)
+	boss.walk_to(-575.0, 100.0)
 	boss.look_at = m
 	_move(Vector2(-420, 40), 1.75, 2.2)
 	await _arrive(m)
@@ -680,8 +709,8 @@ func _shot_rim() -> void:
 	m.hand_at[1] = OpeningSets.RIM_DRUM + Vector2(-30, -10)
 	await _wait(0.5)
 	# Close: the drum. One strand is not like the others. The tag says K-7.
-	_cut(OpeningSets.RIM_DRUM + Vector2(-10, 10), 3.0)
-	_move(OpeningSets.RIM_DRUM + Vector2(0, 16), 3.3, 3.0)
+	_cut(OpeningSets.RIM_DRUM + Vector2(-50, 10), 3.0)
+	_move(OpeningSets.RIM_DRUM + Vector2(-36, 16), 3.3, 3.0)
 	Sfx.play("clink", 0.2, 1.4)
 	await _wait(0.6)
 	await _say("OP_NAME_MOREAU", "OP_L_STRAND", VOICE_YOU, false, 0.5, m)
@@ -690,7 +719,7 @@ func _shot_rim() -> void:
 	m.hands = ["shoulder", "rest"] as Array[String]
 	m.look_at = boss
 	m.facing = -1
-	_cut(Vector2(-470, 10), 1.65)
+	_cut(Vector2(-500, 10), 1.65)
 	boss.props = ["clipboard", ""] as Array[String]
 	boss.hands = ["hold", "rest"] as Array[String]
 	boss.hand_at[0] = Vector2(30, -70)
