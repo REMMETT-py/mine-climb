@@ -261,7 +261,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S01-O03", ["lamp_platform", "moving_platform"], ["moving"], difficulty=42, fall_cost=4.5)
+    t.begin("B07-S01-O03", ["moving_platform", "lamp_platform"], ["moving"], difficulty=42, fall_cost=4.5)
     # The Glass Lift: a column rises out of a hollow to a bridge of clouded
     # crystal and sinks again. Ride it up, light the bridge and walk off
     # onto it before the column takes you down. Turned away, the bridge is a
@@ -393,7 +393,7 @@ def build(world, t) -> list:
     seg_mark("B07S02")
     paved(2.0)
 
-    t.begin("B07-S02-O01", ["lamp_platform", "run_gap"], ["slow"], difficulty=45, fall_cost=6.5)
+    t.begin("B07-S02-O01", ["run_gap", "lamp_platform"], ["slow"], difficulty=45, fall_cost=6.5)
     # The Light Bridge: eight tiles of clouded crystal across a gulf, each a
     # hand higher than the last. Run, and carry the light ahead of you: the
     # bridge wakes in front and fades behind. At its end a running jump to
@@ -499,7 +499,7 @@ def build(world, t) -> list:
                         "period": sw["period"], "on": sw["period"] // 2, "phase": sw["phase"]})
         return f"V{len(W.vents) - 1}"
 
-    t.begin("B07-S02-O03", ["lamp_platform", "hook_moving", "run_gap"], ["slow"], difficulty=46, fall_cost=7.0)
+    t.begin("B07-S02-O03", ["hook_moving", "lamp_platform", "run_gap"], ["slow"], difficulty=46, fall_cost=7.0)
     # Sway to the Glass: a ring on a long stalk sways over a gulf. Catch it
     # at your end, ride its sway, and while it carries you turn the lamp on
     # a narrow ledge of clouded crystal high across; let go onto it, then a
@@ -602,7 +602,7 @@ def build(world, t) -> list:
         W.props[-1]["len"] = round((roof if roof is not None else tip + 1.0) - tip, 3)
         return f"D{k}"
 
-    t.begin("B07-S02-O05", ["lamp_platform", "ember_updraft", "run_gap"], ["high"], difficulty=47, fall_cost=7.4)
+    t.begin("B07-S02-O05", ["ember_updraft", "lamp_platform", "run_gap"], ["high"], difficulty=47, fall_cost=7.4)
     # Warm Air, Cold Glass: warm air rises out of a pit beside a ledge of
     # clouded crystal far above the floor. Jump into the air with Space held
     # and it carries you up; at the top light the ledge and drift onto it.

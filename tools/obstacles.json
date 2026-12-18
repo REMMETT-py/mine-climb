@@ -8160,8 +8160,8 @@
    "biome": "B07",
    "segment": "B07-S01",
    "mechanics": [
-    "lamp_platform",
-    "moving_platform"
+    "moving_platform",
+    "lamp_platform"
    ],
    "modifiers": [
     "moving"
@@ -8226,8 +8226,8 @@
    "biome": "B07",
    "segment": "B07-S02",
    "mechanics": [
-    "lamp_platform",
-    "run_gap"
+    "run_gap",
+    "lamp_platform"
    ],
    "modifiers": [
     "slow"
@@ -8271,8 +8271,8 @@
    "biome": "B07",
    "segment": "B07-S02",
    "mechanics": [
-    "lamp_platform",
     "hook_moving",
+    "lamp_platform",
     "run_gap"
    ],
    "modifiers": [
@@ -8317,8 +8317,8 @@
    "biome": "B07",
    "segment": "B07-S02",
    "mechanics": [
-    "lamp_platform",
     "ember_updraft",
+    "lamp_platform",
     "run_gap"
    ],
    "modifiers": [
