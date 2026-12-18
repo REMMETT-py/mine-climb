@@ -4230,6 +4230,87 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(lip[0], lip[1] - 0.1, t.x, lip[1] + 3.0))
 
+    # ================================================================ S23 Flume (twist: wet_slick + current_ride + dive_breach)
+    # From here the galleries go down as much as up: drop into the water,
+    # ride it, and leave it as high as you came in.
+    seg_mark("B06S23")
+    paved(2.0)
+
+    t.begin("B06-S23-O01", ["current_ride", "wet_slick", "dive_breach", "run_gap"], ["fast", "drop_in"], difficulty=45, fall_cost=3.5)
+    # The Flume: drop into a fast current, ride it the length of the gallery
+    # and breach out of it at speed onto a shelf of wet stone. The wet stone
+    # keeps the speed: run off its brink straight into the jump over the gap
+    # to the way out, as high as the way in. A miss is a swim back.
+    paved(1.0)
+    dev("B06S23a")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 3.2
+    bot = sfc - 5.0
+    a, b = pool(12.0, bot, sfc, roof=9.0, flow=(5.0, 0.0))
+    sh = sfc + 1.6
+    paved(3.0, sh, mat=LIME)
+    br = t.x
+    X = (round(br + 3.6, 2), f)
+    W.water(br, sh - 7.0, X[0], sh - 3.2)
+    paved(X[0] - br, sh - 7.0, roof=8.0)
+    paved(6.0, X[1])
+    W.prop("silt", a, sfc, w=round(b - a, 2))
+    t.go("R", "wet>=", 0.6)
+    t.go("", "steps", 40)
+    with t.must_fail("carried to the end and climbing out without a dive: the shelf is too high", limit=600):
+        t.go("", "steps", 300)
+        t.go("RJ", "land", [sh, b - 0.3, br + 0.3])
+    with t.choose("xx", spread(a + 2.0, b - 1.0, 37), need=3, what="where to dive in the flume", unit="m", limit=900) as xx:
+        t.go("R", "x>=", xx)
+        t.go("RD", "steps", 50)
+        t.go("R", "vy>=", 0.3)
+        t.go("R", "wet<=", 0.965)
+        t.go("RJ", "land", [sh, b - 0.3, br + 0.3])
+        t.go("R", "x>=", br - 0.3)
+        t.go("RJ", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    t.begin("B06-S23-O02", ["current_ride", "dive_breach", "swim"], ["mirror"], difficulty=45, fall_cost=3.0)
+    # The Counter-Current: two currents meet in this pool. The near half runs
+    # with you, the far half runs back at you faster than you can swim, and
+    # the bank is beyond it. Ride the first, dive at the meeting, and breach
+    # over the second onto the bank.
+    paved(1.0)
+    dev("B06S23b")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 2.6
+    bot = sfc - 5.5
+    a = t.x
+    paved(6.0, bot, mat=CLAY, roof=8.0)
+    mid = t.x
+    paved(3.0, bot, mat=CLAY, roof=8.0)
+    b = t.x
+    W.water(a, bot, mid, sfc, flow=(3.5, 0.0))
+    W.water(mid, bot, b, sfc, flow=(-4.5, 0.0))
+    top = sfc + 2.0
+    paved(6.0, top)
+    W.prop("silt", a, sfc, w=round(b - a, 2))
+    t.go("R", "wet>=", 0.6)
+    t.go("", "steps", 40)
+    with t.must_fail("swimming on against the far current: it holds you back", limit=900):
+        t.go("R", "steps", 400)
+        t.go("", "check", {"x": [b - 1.5, b]})
+    with t.choose("xx", spread(a + 1.5, mid + 0.5, 21), need=3, what="where to dive, before the currents meet", unit="m", limit=900) as xx:
+        t.go("R", "x>=", xx)
+        t.go("RD", "steps", 60)
+        t.go("R", "vy>=", 0.3)
+        t.go("R", "wet<=", 0.965)
+        t.go("RJ", "land", [top, b - 0.3, b + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(b, top - 0.1, t.x, top + 3.0))
+
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)
     W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
