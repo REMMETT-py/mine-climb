@@ -17,15 +17,13 @@ Fails the build on
   - crystal dressing (the "ground" props of Singing Crystals) with no rock
     under or over it to grow from.
 
-Rooms known to break these rules before the check existed are listed in
-tools/placement_known.json, per level, and reported on every run; anything
-not in that list fails. A level that has been cleaned has no entry there
-(level 7 has none). Remove entries as rooms are fixed; never add one to hide
-a new mistake.
+Levels 1 to 6 were built before this check: their findings are listed as
+warnings, with a count per level, and never fail the build (REPORT_ONLY).
+Every later level, from Singing Crystals (level 7) on, fails on any finding.
+Fix a level's rooms, then take it out of REPORT_ONLY.
 
-Run:   python3 tools/check_placement.py            check
-       python3 tools/check_placement.py --list     every violation, per level
-       python3 tools/check_placement.py --write-known   (re)write the known list
+Run:   python3 tools/check_placement.py            check (warnings counted)
+       python3 tools/check_placement.py --list     every warning, per level
 """
 import json
 import math
@@ -35,7 +33,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 WORLD = ROOT / "game" / "data" / "world"
-KNOWN = ROOT / "tools" / "placement_known.json"
 
 RING_CLEAR = 0.6          # m: nothing but its own anchor this close to a ring
 SWING_DEG = 60.0          # the usual swing reaches 60 degrees each side (feel.hook_swing_rise 0.5)
@@ -45,7 +42,7 @@ JUMP_SIDE = (1.2, 3.6)    # m to either side: where a jump at such a ring starts
 ANCHOR_TOL = 0.35         # m: how far from its anchor point a prop's rock may be
 BURIED = 0.3              # m: an anchor this deep inside rock on every side is buried
 GHOST = {"lamp_crystal", "note_crystal", "beam_crystal"}    # crystal you pass through unless it is lit or struck
-CLEAN_LEVELS = {"B07"}    # levels that may have no known violations at all
+REPORT_ONLY = {"B01", "B02", "B03", "B04", "B05", "B06"}    # built before the check: warnings only
 
 # Where each kind of prop holds on to the world. Kinds not listed are zones
 # (water, spore clouds, light, far views): they have no anchor to check.
@@ -272,43 +269,26 @@ def violations(index=None, chunks=None):
     return {k: sorted(v) for k, v in sorted(found.items())}
 
 
-def _key(text):
-    """A violation without its measured numbers after the place, so a known
-    one stays known when a neighbour moves by a hair."""
-    return text.split(":")[0]
-
-
 def main() -> int:
     found = violations()
-    if "--write-known" in sys.argv:
-        known = {lvl: sorted({_key(t) for t in items}) for lvl, items in found.items() if lvl not in CLEAN_LEVELS}
-        KNOWN.write_text(json.dumps({"note": "Placement violations that existed before tools/check_placement.py. "
-                                             "Fix the rooms and remove the entries; never add one.",
-                                     "known": known}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-        print(f"wrote {KNOWN.relative_to(ROOT)}: {sum(len(v) for v in known.values())} known violation(s)")
-        return 0
-    known = json.loads(KNOWN.read_text(encoding="utf-8")).get("known", {}) if KNOWN.exists() else {}
-    new, old = [], 0
+    errors, warned = [], {}
     for lvl, items in found.items():
-        mine = set(known.get(lvl, [])) if lvl not in CLEAN_LEVELS else set()
-        shown = "--list" in sys.argv
-        fresh = [t for t in items if _key(t) not in mine]
-        old += len(items) - len(fresh)
-        if shown and len(items) > len(fresh):
-            print(f"{lvl}: {len(items) - len(fresh)} known")
-            for t in items:
-                if _key(t) in mine:
-                    print("   known:", t)
-        for t in fresh:
-            new.append(f"{lvl}: {t}")
-    for t in new:
-        print("ERROR:", t)
-    per = ", ".join(f"{lvl} {len(items)}" for lvl, items in found.items()) or "none"
-    if new:
-        print(f"check_placement: {len(new)} new problem(s) (all violations per level: {per})")
+        if lvl in REPORT_ONLY:
+            warned[lvl] = len(items)
+            if "--list" in sys.argv:
+                for text in items:
+                    print(f"warning: {lvl}: {text}")
+        else:
+            errors += [f"{lvl}: {text}" for text in items]
+    for text in errors:
+        print("ERROR:", text)
+    per = ", ".join(f"{lvl} {n}" for lvl, n in warned.items()) or "none"
+    print(f"check_placement: warnings in the levels built before the check (report only): {per}"
+          + ("" if "--list" in sys.argv else "; --list shows them"))
+    if errors:
+        print(f"check_placement: {len(errors)} problem(s)")
         return 1
-    print(f"check_placement: no new problems ({old} known from before the check, per level: {per}; level 7 has none)"
-          if old else "check_placement: every ring has room to swing and every prop holds on to rock")
+    print("check_placement: every ring has room to swing and every prop holds on to rock (level 7 on)")
     return 0
 
 

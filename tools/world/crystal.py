@@ -127,14 +127,19 @@ def build(world, t) -> list:
             raise ValueError(f"open ground too short at x {t.x:.2f}")
         paved(x_end - t.x, f, ceil=ceil, roof=roof, mat=mat)
 
-    def pit_back(e, f, low, keys_in="R", limit=1800, below=0.0, far=None, aim=None):
+    pits = {}            # room id -> its pit_back arguments, proven again once a prism is turned
+
+    def pit_back(e, f, low, keys_in="R", limit=1800, below=0.0, far=None, aim=None,
+                 why="from the pit, the steps lead back up", wait=60):
         """must_work: off the edge at e into the pit at low, and back up its steps to f."""
+        if len(W._stack) == 1 and W._open:
+            pits.setdefault(W._open["id"], dict(e=e, f=f, low=low, keys_in=keys_in, limit=limit, below=below, far=far, aim=aim))
         depth = f - low
         steps = math.ceil(depth / 1.7) - 1 if depth > 2.5 else 0
         into = e + 1.4 * steps + 0.5 if far is None else min(e + 1.4 * steps + 0.5, far - 0.3)
-        with t.must_work("from the pit, the steps lead back up", limit=limit):
+        with t.must_work(why, limit=limit):
             t.go(keys_in, "x>=", into, aim)
-            t.go("", "steps", 60, aim)
+            t.go("", "steps", wait, aim)
             t.go("", "check", {"y": [low - 0.05, low + 0.05]})
             for k in range(steps, 0, -1):
                 t.go("L", "x<=", e + 1.4 * k + 0.5, aim)
@@ -263,7 +268,12 @@ def build(world, t) -> list:
     paved(6.0, out)
     t.go("R", "x>=", x0 - 0.6)
     stop(20)
-    ring_from_floor(A, e)
+    # The take-off for the ring is measured: it must give a person more than
+    # the level's 100 ms (0.65 m at a run), wherever on the floor he jumps.
+    with t.choose("tk", spread(e - 2.2, e + 1.0, 33), need=7, what="the running jump for the ring", unit="m", limit=400) as tk:
+        t.go("R", "x>=", tk)
+        t.go("RJS", "mode", "HOOK", ring_aim(A))
+    t.go("S", "x<=", ax - 0.5, ring_aim(A))
     with t.must_fail("the lamp left on the ring: the ledge stays a ghost, and you fall past it", limit=700):
         t.go("S", "x>=", ax + 0.9, ring_aim(A))
         t.go("R", "land", [G[2], G[0], G[1]], ring_aim(A))
@@ -678,6 +688,7 @@ def build(world, t) -> list:
     floor(xw, low, roof=8.0)
     paved(5.0, out)
     D = drip((T[1][0] + T[1][1]) / 2, T[1][2] + 4.4, T[1][2], 300, phase=0, swell=90, push=-1, roof=T[1][2] + 7.5)
+    t.box((T[1][0] + T[1][1]) / 2 - 1.4, T[1][2] + 7.5, (T[1][0] + T[1][1]) / 2 + 1.4, T[1][2] + 14.0)    # the rock its stalactite hangs from
     pit_back(e, f, low, aim=pt(e + 1.0, low - 9.0))
 
     def run_tiles():
@@ -1204,6 +1215,7 @@ def build(world, t) -> list:
     floor(xw, low)
     paved(6.0, out)
     D = drip(N1[1] - 0.45, N1[2] + 4.4, N1[2], 300, phase=0, swell=80, push=-1, roof=N1[2] + 7.0)
+    t.box(N1[1] - 1.85, N1[2] + 7.0, N1[1] + 0.95, N1[2] + 14.0)        # the rock its stalactite hangs from
     pit_back(e, f, low)
 
     def run_it(n, k=40):
@@ -1385,6 +1397,10 @@ def build(world, t) -> list:
     t.go("", "vx<=", 0.0)
     t.go("", "check", {"x": [e - 0.5, e + 0.0]})
     strike(e + 0.4, f + 0.3, 18)
+    # The tap waits on where you stand, never on when you came: from wherever
+    # the stop left you, walk to the edge first (a whole climb once landed a
+    # hair short of the bridge from a stop 1 cm further back).
+    t.go("R", "x>=", e - 0.15)
     t.go("RJ", "steps", 3)
     t.go("R", "land", [N[2], N[0] - 0.25, N[1] + 0.25], mid(G))
     t.go("R", "x>=", N[1] - 1.05, mid(G))
@@ -1735,6 +1751,7 @@ def build(world, t) -> list:
     over(low, G[2], N[2], out)
     floor(xw, low, roof=8.0)
     paved(6.0, out)
+    pit_back(e, f, low)
     t.go("R", "x>=", e - 0.6)
     stop(30)
     t.go("", "vent_off", tick)
@@ -2017,6 +2034,7 @@ def build(world, t) -> list:
     t.sign(0.0, "B07_SIGN_BEAM")
     paved(2.5)
     DOWN, UP, RIGHT, LEFT = 768, 256, 0, 512
+    LIT_PIT_SKIP = set()     # rooms whose prism is turned from somewhere the pit is not entered from
 
     def dark(x0, x1, top, thick=0.5):
         """A slab of dark crystal: solid only while a beam crosses it."""
@@ -2028,9 +2046,28 @@ def build(world, t) -> list:
         W.prism(x, floor_y + 0.35, dirs, k)
         return (x, floor_y + 0.35)
 
+    lit_proven = set()
+
+    def needs_beam(D, stand_x):
+        """must_fail: the prism left alone and the lamp full on dark slab D,
+        from standing at stand_x, every hop: no lamp ever does a beam's work."""
+        with t.must_fail("the prism left alone, the lamp full on the dark slab: only a beam wakes it", limit=900):
+            t.go("R", "x>=", stand_x, mid(D))
+            t.go("", "vx<=", 0.0, mid(D))
+            with t.choose("kb", list(range(4, 80, 4)), need=1, what="any hop onto the dark slab, lamp on it") as kb:
+                t.go("RJ", "steps", kb, mid(D))
+                t.go("J", "land", [D[2], D[0] - 0.25, D[1] + 0.25], mid(D))
+
     def turn(p, wait=20):
-        """Swing the pick at prism p from beside it."""
+        """Swing the pick at prism p from beside it. The first time in a room,
+        the way out of its pit is proven again with the beam turned: a miner
+        too slow for the light falls in under lit slabs, and must still find
+        his way back up to try again (Ruben, 1,625 m)."""
         strike(p[0], p[1], wait)
+        oid = W._open["id"] if W._open else None
+        if len(W._stack) == 1 and oid in pits and oid not in lit_proven and oid not in LIT_PIT_SKIP:
+            lit_proven.add(oid)
+            pit_back(**pits[oid], why="the beam turned: from the pit under the lit crystal, the steps still lead back up")
 
     t.begin("B07-S07-O01", ["beam_redirect"], difficulty=48, fall_cost=4.5)
     # Turn the Beam: a shaft of light falls from a crack onto a prism at the
@@ -2045,8 +2082,12 @@ def build(world, t) -> list:
     rise = 20                                             # the turned beam climbs gently
     P = prism_on_floor(e - 1.2, f, [DOWN, RIGHT + rise])
     W.beam(P[0], f + 6.6, DOWN, 40.0)
-    D1 = dark(e + 0.5, e + 2.5, f + 0.5)
-    D2 = dark(e + 3.7, e + 5.7, f + 1.2)
+    # The slabs start past the pit's step: lit or dark, nothing hangs over the
+    # way back up, so a miner who falls in (too slow, the light gone from
+    # under him) climbs straight out and turns the prism again (Ruben, 1,625 m:
+    # stuck in the pit under two lit slabs).
+    D1 = dark(e + 2.2, e + 4.0, f + 0.5)
+    D2 = dark(e + 5.2, e + 7.0, f + 1.2)
     xw = D2[1] + 1.6
     out = D2[2] + 0.6
     low = f - DEEP
@@ -2056,18 +2097,19 @@ def build(world, t) -> list:
     pit_back(e, f, low)
     t.go("R", "x>=", x0 - 1.0)
     with t.must_fail("the lamp full on the dark slab: it is too weak to wake it"):
-        t.go("R", "x>=", e - 0.6, mid(D1))
-        t.go("RJ", "steps", 4, mid(D1))
-        t.go("R", "land", [D1[2], D1[0] - 0.25, D1[1] + 0.25], mid(D1))
+        t.go("R", "x>=", e - 0.4, mid(D1))
+        t.go("RJ", "land", [D1[2], D1[0] - 0.25, D1[1] + 0.25], mid(D1))
     t.go("R", "x>=", P[0] - 1.25)
     t.go("", "vx<=", 0.0)
     t.go("", "check", {"x": [P[0] - 1.0, P[0] - 0.5]})
-    turn(P)
+    turn(P)                                                # (and the way back from the pit, the slabs lit)
     t.go("R", "x>=", e - 0.6)
-    t.go("RJ", "steps", 4)
-    t.go("R", "land", [D1[2], D1[0] - 0.25, D1[1] + 0.25])
     t.go("", "vx<=", 0.0)
-    t.go("L", "x<=", D1[0] + 1.2)
+    with t.choose("k1", list(range(4, 80, 2)), need=3, what="how long to hold right on the hop to the first dark slab") as k1:
+        t.go("RJ", "steps", k1)
+        t.go("J", "land", [D1[2], D1[0] - 0.25, D1[1] + 0.25])
+    t.go("", "vx<=", 0.0)
+    t.go("L", "x<=", D1[0] + 1.0)
     t.go("", "vx>=", 0.0)
     with t.choose("k", list(range(4, 80, 2)), need=3, what="how long to hold right on the hop to the second dark slab") as k:
         t.go("RJ", "steps", k)
@@ -2162,6 +2204,7 @@ def build(world, t) -> list:
     pit_back(e, f, low, aim=pt(e - 20.0, f + 20.0))
     t.go("R", "x>=", P[0] - 1.25)
     t.go("", "vx<=", 0.0)
+    needs_beam(D, e - 1.1)
     turn(P)
     t.go("R", "x>=", e - 0.6, mid(G1))
     t.go("RJ", "steps", 4, mid(G1))
@@ -2210,6 +2253,7 @@ def build(world, t) -> list:
     pit_back(e, f, low)
     t.go("R", "x>=", P[0] - 1.25)
     t.go("", "vx<=", 0.0)
+    needs_beam(D, e - 1.1)
     turn(P)
     t.go("R", "x>=", e - 0.8)
     with t.choose("k", list(range(4, 80, 2)), need=3, what="how long to hold right on the hop to the dark slab") as k:
@@ -2346,6 +2390,7 @@ def build(world, t) -> list:
     pit_back(e, f, low, aim=pt(e - 20.0, f + 20.0))
     t.go("R", "x>=", P[0] - 1.25)
     t.go("", "vx<=", 0.0)
+    needs_beam(D1, e - 1.2)
     turn(P)
     t.go("R", "x>=", e - 1.2, mid(G))
     t.go("", "vx<=", 0.0, mid(G))
@@ -2412,6 +2457,7 @@ def build(world, t) -> list:
         t.go("R", "x>=", A[1] - 0.3)
         t.go("RJ", "steps", 6)
         t.go("R", "land", [D[2], D[0] - 0.25, D[1] + 0.25])
+    needs_beam(D, e - 0.6)
     t.go("R", "x>=", e - 0.15)
     t.go("", "vx<=", 0.0)
     t.go("", "check", {"x": [e + 0.1, e + 0.7], "y": [f - 0.05, f + 0.05]})
@@ -2506,6 +2552,7 @@ def build(world, t) -> list:
     pit_back(e, f, low)
     t.go("R", "x>=", P[0] - 1.25)
     t.go("", "vx<=", 0.0)
+    needs_beam(D, e - 1.1)
     turn(P)
     at_d = mid(D, -2.0)
     t.go("R", "x>=", e - 1.1, at_d)
@@ -2568,6 +2615,7 @@ def build(world, t) -> list:
     pit_back(e, f, low)
     t.go("R", "x>=", P[0] - 1.25)
     t.go("", "vx<=", 0.0)
+    needs_beam(D, e - 1.1)
     turn(P)
     t.go("R", "x>=", e - 1.1)
     t.go("", "vx<=", 0.0)
@@ -2908,11 +2956,13 @@ def build(world, t) -> list:
     x0 = t.x
     paved(3.0, f, roof=8.0)
     e = t.x
-    h1 = W.hook(e + 1.9, f + 5.8, 0.4, 1.5)
+    # Both rings and the slab hang 0.4 m lower than they were: the first ring
+    # at 5.8 m was at the very top of a jump (the 1,478 m ring, Ruben).
+    h1 = W.hook(e + 1.9, f + 5.4, 0.4, 1.5)
     h1x = h1["at"][0]
-    h2 = W.hook(round(h1x + 4.1, 2), f + 7.6, 0.4, 1.5)
+    h2 = W.hook(round(h1x + 4.1, 2), f + 7.2, 0.4, 1.5)
     h2x = h2["at"][0]
-    Dk = dark(round(h2x + 2.6, 2), round(h2x + 4.5, 2), f + 6.3)
+    Dk = dark(round(h2x + 2.6, 2), round(h2x + 4.5, 2), f + 5.9)
     P = prism_on_floor(e - 1.0, f, [DOWN, RIGHT + 82])
     W.beam(P[0], f + 6.6, DOWN, 40.0)
     xw = round(Dk[1] + 1.2, 2)
@@ -2978,7 +3028,7 @@ def build(world, t) -> list:
     Dk = dark(s + 3.2, s + 4.6, f + 1.2)
     N = note(s + 1.2, s + 2.6, f + 2.8)
     G = glass(s + 3.2, s + 4.4, f + 4.6)
-    R = W.hook(s + 1.8, f + 9.6, 0.4, 1.5)
+    R = W.hook(s + 2.15, f + 9.6, 0.4, 1.5)                # its swing clears the shaft's left wall
     rx = R["at"][0]
     xw = s + sw
     out = f + 8.1
@@ -3133,7 +3183,7 @@ def build(world, t) -> list:
     paved(3.6, f)
     e = t.x
     t.box(H[0], H[2] - 0.5, H[1], H[2], QUARTZ)        # the shelf, out of the rock over the passage
-    A = W.hook(e + 2.0, f + 5.7, 0.4, 1.5, kind="shatter")
+    A = W.hook(e + 2.0, f + 5.4, 0.4, 1.5, kind="shatter")    # 5.4 m: well inside a jump (5.7 was its very top)
     ax = A["at"][0]
     shelf = f - 0.8
     up = f + 6.6
@@ -3189,12 +3239,12 @@ def build(world, t) -> list:
     x0 = t.x
     paved(3.0, f, roof=9.0)
     e = t.x
-    A = W.hook(e + 2.0, f + 5.7, 0.4, 1.5, kind="shatter")
+    A = W.hook(e + 2.0, f + 5.4, 0.4, 1.5, kind="shatter")    # 5.4 m: well inside a jump (5.7 was its very top)
     ax = A["at"][0]
-    B = W.hook(round(ax + 4.0, 2), f + 7.4, 0.4, 1.5)
+    B = W.hook(round(ax + 4.0, 2), f + 7.1, 0.4, 1.5)
     bx = B["at"][0]
     xw = round(bx + 2.6, 2)
-    out = f + 6.3
+    out = f + 6.0
     low = f - DEEP
     over(low, out)
     floor(xw, low, roof=10.0)
@@ -3525,7 +3575,7 @@ def build(world, t) -> list:
     D = dark(t.x + 0.6, t.x + 3.2, f + 4.9)
     paved(3.6, f, roof=11.0)
     e = t.x
-    R = W.hook(e + 2.0, f + 5.7, 0.4, 1.5, kind="shatter")
+    R = W.hook(e + 2.0, f + 5.4, 0.4, 1.5, kind="shatter")    # 5.4 m: well inside a jump (5.7 was its very top)
     ax = R["at"][0]
     M = (round(ax + 3.0, 2), round(ax + 4.4, 2), f + 3.6)
     fw = round(ax + 5.6, 2)                             # the far wall, past a gap
@@ -4785,8 +4835,8 @@ def build(world, t) -> list:
     paved(2.0, roof=10.0)
     for _ in range(6):
         paved(2.2, t.f - 1.5, roof=10.0)
-    W.prop("cut_face", t.x - 6.0, t.f, w=8.0)
     paved(4.0, roof=10.0)
+    W.prop("cut_face", t.x - 2.0, t.f, w=8.0)              # stands on the gallery floor, not inside the stair
 
     t.begin("B07-S16-O01", ["beam_redirect", "run_gap"], ["fast"], difficulty=66, fall_cost=4.0)
     # Turn It Away: a prism hangs over the edge in a shaft of light. Strike it
