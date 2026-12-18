@@ -11987,6 +11987,28 @@
     10072.35,
     2148.2
    ]
+  },
+  {
+   "id": "B08-S11-O01",
+   "biome": "B08",
+   "segment": "B08-S11",
+   "mechanics": [
+    "timber_collapse",
+    "hook_crumbling",
+    "crumble_ledge",
+    "swing_timing"
+   ],
+   "modifiers": [],
+   "difficulty": 68,
+   "fall_cost_m": 11.0,
+   "layout_hash": "a5218530cc9d952d",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    10052.35,
+    2145.1,
+    10062.95,
+    2156.0
+   ]
   }
  ],
  "built_biomes": [

@@ -1164,7 +1164,41 @@ def build(world, t) -> list:
     t.go("", "vx>=", 0.0)
     done(R16, K11)
 
-    END = K11
+    # ================================================================ S11 Everything Gives (twist: hook_crumbling + timber_collapse + crumble_ledge)
+    room("B08-S11-O01", ["timber_collapse", "hook_crumbling", "crumble_ledge", "swing_timing"], 1, 8.6, 172.8, 68, 11.0)
+    # Everything Gives: a board, a rotten bolt past it, a crust of ash back
+    # over the board, an old board, the left wall. Nothing here holds, and
+    # there is no stop anywhere.
+    P12 = plank(X(12.4), X(14.6), Y(174.4))
+    G14 = W.hook(X(17.2), Y(178.6), 0.4, 1.5, kind="rotten")
+    A2 = plank(X(11.4), X(13.0), Y(177.0), ASH, thick=0.35)
+    P13 = plank(X(7.4), X(9.0), Y(178.8))
+    L16 = rock(SL, X(5.0), Y(180.6))
+    lamp(X(0.6), Y(180.6))
+    falls_to(F, R16[2], "the bolt missed: off the board, down onto the right shelf below", tag="w2",
+             pre=lambda: (t.go("R", "x>=", K11[1] - 0.3), t.go("RJ", "land", [P12[2], P12[0] - 0.3, P12[1] + 0.3]), t.go("R", "steps", 30)))
+    t.go("R", "x>=", K11[1] - 0.3)
+    t.go("RJ", "land", [P12[2], P12[0] - 0.3, P12[1] + 0.3])
+    with t.choose(f"g{next(names)}", spread(P12[1] - 0.8, P12[1] + 0.1, 8), need=2, what="off the board for the bolt", unit="m") as v:
+        t.go("R", "x>=", v)
+        t.go("RJ", "steps", 8)
+        grab(G14, "RJ")
+    fling(G14, -1, A2, lo=0.2, hi=2.8, n=18, what="when to let go of the bolt for the ash crust")
+    go_on(-1, P13, edge=A2[0], lo=-0.3, hi=0.5, n=9, what="off the crust before it breaks")
+    go_on(-1, L16, edge=P13[0], lo=-0.3, hi=0.5, n=9, what="off the board to the wall")
+    with proof("a miss off the left shelf drops onto the route below", tag="w3", limit=3000):
+        t.go("", "steps", 200)
+        t.go("R", "x>=", L16[1] + 0.6)
+        t.go("", "steps", 300)
+        t.go("L", "steps", 60)      # off any cap it bounces on
+        t.go("", "landed")
+        t.go("", "steps", 1200)
+        t.go("", "check", {"y": [F - 0.05, R16[2] + 0.05], "grounded": True})
+    t.go("L", "x<=", X(2.6))
+    t.go("", "vx>=", 0.0)
+    done(K11, L16)
+
+    END = L16
     # (more rooms follow)
     top = END[2]
     stop(60)
