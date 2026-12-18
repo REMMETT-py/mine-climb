@@ -4514,6 +4514,55 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
+    t.begin("B07-S15-O05", ["beam_redirect", "lamp_platform", "run_gap"], ["fast"], difficulty=65, fall_cost=4.5)
+    # Light on the Run: a prism at the edge, and over the drop a run of slabs,
+    # dark and clouded by turns: the low dark ones lie along the line the
+    # light will take, the clouded ones stand a little higher, out of it.
+    # Turn the beam, then run it at full tilt, the lamp always on the next
+    # clouded slab: no stopping anywhere.
+    paved(1.0)
+    dev("B07S15e")
+    f = t.f
+    x0 = t.x
+    paved(4.0, f, roof=10.0)
+    e = t.x
+    P = prism_on_floor(e - 0.4, f, [DOWN, RIGHT])
+    W.beam(P[0], f + 6.6, DOWN, 40.0)
+    D1 = dark(round(e + 4.5, 2), round(e + 5.9, 2), f + 0.6)
+    G2 = glass(round(D1[1] + 4.5, 2), round(D1[1] + 5.9, 2), f + 1.4)
+    D3 = dark(round(G2[1] + 5.1, 2), round(G2[1] + 6.5, 2), f + 0.6)
+    G4 = glass(round(D3[1] + 4.25, 2), round(D3[1] + 5.65, 2), f + 1.6)
+    xw = round(G4[1] + 4.6, 2)
+    out = f + 2.2
+    low = f - 4.0
+    over(low, D1[2], G2[2], D3[2], G4[2], out)
+    floor(xw, low, roof=10.0)
+    paved(6.0, out)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    with t.must_fail("the run with the prism unturned: the first slab is dark", limit=600):
+        t.go("R", "x>=", e - 0.3, mid(G2))
+        t.go("RJ", "land", [D1[2], D1[0] - 0.25, D1[1] + 0.25], mid(G2))
+    t.go("R", "x>=", P[0] - 1.25)
+    t.go("", "vx<=", 0.0)
+    turn(P)
+    t.go("L", "x<=", x0 - 0.2)
+    t.go("", "vx>=", 0.0)
+    slabs = [D1, G2, D3, G4]
+    looks = [mid(G2), mid(G2), mid(G4), mid(G4)]
+    prev = e
+    for k, S in enumerate(slabs):
+        with t.choose(f"t{k + 1}", spread(prev - 0.6, prev + 1.4, 41), need=3, what=f"the take-off for slab {k + 1}", unit="m", limit=600) as tk:
+            t.go("R", "x>=", tk, looks[k])
+            t.go("RJ", "land", [S[2], S[0] - 0.25, S[1] + 0.25], looks[k])
+        prev = S[1]
+    with t.choose("t5", spread(prev - 0.6, prev + 1.4, 41), need=3, what="the take-off for the ledge", unit="m", limit=600) as tk:
+        t.go("R", "x>=", tk, mid(G4))
+        t.go("RJ", "land", [out, xw - 0.3, xw + 5.0], mid(G4))
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
     # ================================================================ the end of what is built
     if os.environ.get("CRYSTAL_HEIGHTS"):
         print(f"end plan +350.0, built {t.f - START:+.1f}", file=sys.stderr)
