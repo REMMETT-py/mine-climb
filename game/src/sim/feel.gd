@@ -179,6 +179,9 @@ func jump_cut_speed() -> float:
 ## dead, the miner hangs while he prises it free, then drops from rest. Never
 ## a climb: there is no jump from a bite.
 @export var bite_time: float = 0.45
+## After it comes free the pick cannot bite again for this long: every new
+## bite is a little lower than the last, so a bank is never a place to wait.
+@export var bite_rest: float = 0.1
 
 
 func wall_kick_speed_up() -> float:

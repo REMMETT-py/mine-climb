@@ -46,6 +46,18 @@ func outside(x: float, y: float, slack := 0.02) -> bool:
 	return y >= _outline_hi[i] - slack or y <= _outline_lo[i] + slack
 
 
+## The mountain's own faces at x: (the lowest rock, the highest rock). The
+## mountain is solid under the first and over the second. Where there is no
+## cave at all the first is far above the second: everything is rock.
+func rock_span(x: float) -> Vector2:
+	if _outline_x.is_empty():
+		return Vector2(-INF, INF)
+	var i := _outline_x.bsearch(x, false) - 1
+	if i < 0:
+		return Vector2(INF, -INF)
+	return Vector2(_outline_lo[i], _outline_hi[i])
+
+
 static func load_path(path: String) -> WorldMap:
 	var data := _read(path)
 	var map := WorldMap.new()

@@ -34,6 +34,7 @@ REGISTRY = ROOT / "tools" / "obstacles.json"
 REPLAY = "game/data/replays/world_route.json"
 CHUNK = 32.0
 ROOF_HUNG = {"moss_start"}   # props whose hanging roots must reach the real roof
+SHAFT_HEAD_M = 5.0     # open air kept over a rising column at its highest (a jump, a body and a little more)
 MAX_CAVE_M = 26.0      # the tallest open space allowed between rock at one x (see _mountain)
 
 
@@ -329,6 +330,31 @@ class World:
         })
 
     # ---------------------------------------------------------------- the mountain
+    def _shaft(self, boxes, xa, xb, highest):
+        """The open shaft of a rising column over xa..xb, as (lowest rock,
+        where the mountain starts again above), or None when no column stands
+        there or real rock already roofs it. Columns are not in `boxes`: with
+        no rock of its own at that x, the mountain used to fill the whole strip,
+        so a solid-looking wall stood on every column. The shaft is open from
+        the column's top to the roof of the cave on either side of it (the
+        higher of the two), and never lower than a jump from the column at its
+        highest could reach."""
+        over = [m for m in self.movers if m["box"][0] <= xa + 1e-9 and m["box"][2] >= xb - 1e-9]
+        if not over:
+            return None
+        top = max(m["box"][3] + m["rise"] for m in over)
+        if highest is not None and highest > top + 0.01:
+            return None
+        x0 = min(m["box"][0] for m in over)
+        x1 = max(m["box"][2] for m in over)
+        roofs = []
+        for x in (x0 - 0.05, x1 + 0.05):
+            above = [b[1] for b in boxes if b[0] <= x <= b[2] and b[1] >= top - 0.01]
+            if above:
+                roofs.append(min(above))
+        roof = max(roofs) if roofs else top + 8.0
+        return (min(m["box"][1] + m["rise"] for m in over), max(roof, top + SHAFT_HEAD_M))
+
     def _mountain(self, boxes, n) -> dict:
         """Solid rock everywhere outside the cave, per chunk: [x0, y0, x1, y1].
         Drawn only, never collides. At every x it fills all that lies above the
@@ -336,7 +362,8 @@ class World:
         tunnel (free flight, a wide scene) never sees behind the set.
         The build fails if rock at one x leaves a gap taller than any cave:
         that would be a hole in the mountain that nothing fills."""
-        xs = sorted({b[0] for b in boxes} | {b[2] for b in boxes} | {-60.0, self.width + 60.0})
+        xs = sorted({b[0] for b in boxes} | {b[2] for b in boxes} | {-60.0, self.width + 60.0}
+                    | {m["box"][0] for m in self.movers} | {m["box"][2] for m in self.movers})
         by_start = sorted(boxes, key=lambda b: b[0])
         active, k, profile = [], 0, []
         for xa, xb in zip(xs, xs[1:]):
@@ -344,10 +371,18 @@ class World:
                 active.append(by_start[k])
                 k += 1
             active = [b for b in active if b[2] > xa + 1e-9]
+            spans = sorted((b[1], b[3]) for b in active)
+            shaft = self._shaft(boxes, xa, xb, spans[-1][1] if spans else None)
+            if shaft is not None:
+                # A rising column's own shaft: open air above it, up to the roof
+                # of the cave beside it. Never a wall of drawn rock standing on
+                # the column (Ruben: "big walls on top of the pillars that you
+                # can walk through").
+                profile.append((xa, xb, min([shaft[0]] + [a for a, _b in spans]), shaft[1]))
+                continue
             if not active:
                 profile.append((xa, xb, None, None))
                 continue
-            spans = sorted((b[1], b[3]) for b in active)
             reach = spans[0][1]
             for a, b in spans[1:]:
                 if a - reach > MAX_CAVE_M:

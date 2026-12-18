@@ -52,6 +52,12 @@ func keys_at(y: float) -> Array:
 	return [_biomes[0]["key"], _biomes[0]["key"], 0.0]
 
 
+## The biome a height belongs to: in a blend zone, the nearer of the two.
+func key_at(y: float) -> String:
+	var k := keys_at(y)
+	return str(k[1]) if float(k[2]) >= 0.5 else str(k[0])
+
+
 func at(y: float) -> Look:
 	var q := int(floor(y / QUANTUM_M))
 	if _cache.has(q):

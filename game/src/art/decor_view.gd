@@ -74,6 +74,8 @@ func build_some(budget_usec: int) -> bool:
 		_next += 1
 		if world.box_mat[b] != plain and world.box_mat[b] != packed:
 			continue
+		if world.mover_of[b] >= 0 or world.off[b] != 0:
+			continue     # a column that rises or a block that leaves: nothing drawn on it here stays with it
 		var x0 := world.boxes[b * 4]
 		var y0 := world.boxes[b * 4 + 1]
 		var x1 := world.boxes[b * 4 + 2]
@@ -90,7 +92,8 @@ func build_some(budget_usec: int) -> bool:
 					and not (map != null and map.outside(x, y1 + 0.05)):
 				var at := Vector2(Units.m(x), -Units.m(y1 - origin))
 				var roll := rng.randf()
-				var room := minf(x - x0, x1 - x) * Units.PX_PER_M - 6.0   # never past the ledge's own edge
+				# Never past the ledge's own edge, nor into a wall standing on it.
+				var room := _open_floor(world, x, y1, x0, x1, close) * Units.PX_PER_M - 6.0
 				if look.particles == "ash":
 					# The Cinder Terraces: cooling columns, slag and the last
 					# orange light in the cracks of the floor.
@@ -115,10 +118,25 @@ func build_some(budget_usec: int) -> bool:
 		while x < x1 - 0.2:
 			if rng.randf() < 0.7 and not world.rect_hits_box(x - 0.3, y0 - CLEAR_BELOW_M, x + 0.3, y0 - 0.05, close) \
 					and not (map != null and map.outside(x, y0 - 0.05)):
-				_stalactite(Vector2(Units.m(x), -Units.m(y0 - origin)), rng, dark, look.rim)
+				_stalactite(Vector2(Units.m(x), -Units.m(y0 - origin)), rng, dark, look.rim,
+					minf(x - x0, x1 - x) * Units.PX_PER_M - 2.0)   # never wider than the rock it hangs from
 			x += rng.randf_range(0.35, 1.1)
 	queue_redraw()
 	return true
+
+
+## How far the floor at height y runs clear either side of x, at most to the
+## box's own ends x0, x1 and at most 1.2 m: the smaller of the two, metres. A
+## wall or a step standing on the floor ends it.
+func _open_floor(world: SimWorld, x: float, y: float, x0: float, x1: float, close: PackedInt32Array) -> float:
+	var room := minf(x - x0, x1 - x)
+	var d := 0.1
+	while d < minf(room, 1.2):
+		if world.rect_hits_box(x - d - 0.05, y + 0.05, x - d + 0.05, y + 0.6, close) \
+				or world.rect_hits_box(x + d - 0.05, y + 0.05, x + d + 0.05, y + 0.6, close):
+			return d - 0.05
+		d += 0.1
+	return minf(room, 1.2)
 
 
 ## Nothing sits in or right beside a warm air vent: its mouth stays clear.
@@ -212,9 +230,9 @@ func _slag_lump(at: Vector2, rng: RandomNumberGenerator, color: Color, glow: Col
 	_lines.append([speck, speck + Vector2(2.5, 0.5), Color(glow, 0.9), 2.5])
 
 
-func _stalactite(at: Vector2, rng: RandomNumberGenerator, color: Color, rim: Color) -> void:
+func _stalactite(at: Vector2, rng: RandomNumberGenerator, color: Color, rim: Color, room := 20.0) -> void:
 	var long := rng.randf_range(14.0, 62.0) * (1.6 if rng.randf() < 0.15 else 1.0)
-	var w := clampf(long * rng.randf_range(0.22, 0.4), 6.0, 20.0)
+	var w := minf(clampf(long * rng.randf_range(0.22, 0.4), 6.0, 20.0), room)
 	var tip := at + Vector2(rng.randf_range(-3, 3), long)
 	var pts := PackedVector2Array([at + Vector2(-w, -2), at + Vector2(w, -2), tip])
 	_shapes.append([pts, PackedColorArray([color.lightened(0.08), color.lightened(0.08), color.darkened(0.35)])])

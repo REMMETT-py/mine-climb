@@ -565,11 +565,16 @@ func _edges(index: int) -> void:
 		if glass:
 			_glass_rim(span.x, span.y, rect.position.y)
 		elif kind == "moss":
-			_moss_top(span.x, span.y, rect.position.y, minf(rect.size.y, 22.0), index)
+			# Where the floor runs on level into other stone, the moss thins out
+			# to nothing instead of stopping in a straight line (Ruben).
+			_moss_top(span.x, span.y, rect.position.y, minf(rect.size.y, 22.0), index,
+				_runs_on(index, rect, span.x, -1, kind), _runs_on(index, rect, span.y, 1, kind))
 		elif kind == "wet_rock":
-			_wet_top(span.x, span.y, rect.position.y)
+			_wet_top(span.x, span.y, rect.position.y,
+				_runs_on(index, rect, span.x, -1, kind), _runs_on(index, rect, span.y, 1, kind))
 		else:
 			_rim(span.x, span.y, rect.position.y, minf(_look.rim_width, rect.size.y))
+	_undersides(index, rect, kind)
 	if kind == "moss" or kind == "wet_rock":
 		# The open sides: a wall you kick off is furred green; a wet one shines.
 		for side in [-1, 1]:
@@ -589,6 +594,247 @@ func _edges(index: int) -> void:
 					_moss_side(face_x, side, span.x, span.y, minf(rect.size.x * 0.5, 16.0), index)
 				else:
 					_wet_side(face_x, side, span.x, span.y, minf(rect.size.x * 0.5, 12.0))
+
+
+## True when the floor of box `index` runs on at the same height past its own
+## end at x (side -1 left, 1 right) into a box of another material: there a
+## coat of moss or a film of water must thin out, not end in a straight cut.
+func _runs_on(index: int, rect: Rect2, x: float, side: int, kind: String) -> bool:
+	var edge := rect.position.x if side < 0 else rect.end.x
+	if absf(x - edge) > 0.75:
+		return false                     # the span ends at a wall standing on the box, not at its own end
+	var y1 := _world.boxes[index * 4 + 3]
+	for j in _world.near(y1 - 0.1, y1 + 0.1):
+		if j == index or _world.mover_of[j] >= 0:
+			continue
+		var other := _box_rect(j)
+		if absf(other.position.y - rect.position.y) > 0.75:
+			continue
+		var meets := absf(other.end.x - edge) <= 0.75 if side < 0 else absf(other.position.x - edge) <= 0.75
+		if meets and SimWorld.material_name(_world.box_mat[j]) != kind:
+			return true
+	return false
+
+
+## True when the roof under box `index` runs on at the same height past its
+## own end (side -1 left, 1 right): the broken edge carries on, unthinned.
+func _roof_runs_on(index: int, rect: Rect2, x: float, side: int) -> bool:
+	var edge := rect.position.x if side < 0 else rect.end.x
+	if absf(x - edge) > 0.75:
+		return false
+	var y0 := _world.boxes[index * 4 + 1]
+	for j in _world.near(y0 - 0.1, y0 + 0.1):
+		if j == index or _world.mover_of[j] >= 0 or _world.crystal_of[j] != 0:
+			continue
+		var other := _box_rect(j)
+		if absf(other.end.y - rect.end.y) > 0.75:
+			continue
+		if (absf(other.end.x - edge) <= 0.75 if side < 0 else absf(other.position.x - edge) <= 0.75) \
+				and not (SimWorld.material_name(_world.box_mat[j]) in NO_UNDER):
+			return true
+	return false
+
+
+## Rock that has open air under it gets a drawn underside (Ruben: "the bottom
+## of something doesn't look weird from below"): see _under. Skipped where
+## other rock, the mountain or a drawn wedge lies under it, and for the things
+## that draw their own (crusts, glass, caps, jelly, crystal, rubble).
+const NO_UNDER := ["crumble_ash", "obsidian", "rubble", "cap", "cap_great", "stalk", "jelly", "column_tilt", "metal"]
+
+
+func _undersides(index: int, rect: Rect2, kind: String) -> void:
+	if kind in NO_UNDER or (index < _world.mover_of.size() and _world.mover_of[index] >= 0):
+		return
+	var eps := 0.5
+	var y0 := _world.boxes[index * 4 + 1]
+	var covers: Array[Vector2] = []
+	for j in _world.near(y0 - 0.1, y0 + 0.1):
+		if j == index:
+			continue
+		var other := _box_rect(j)
+		var x_from := maxf(rect.position.x, other.position.x)
+		var x_to := minf(rect.end.x, other.end.x)
+		if x_to > x_from and other.position.y <= rect.end.y + eps and other.end.y > rect.end.y + eps:
+			covers.append(Vector2(x_from, x_to))
+	for foot in _ramp_feet:
+		# A slope whose top passes this height under the box closes it there.
+		var lo := minf(foot.y, foot.w)
+		var hi := maxf(foot.y, foot.w)
+		if rect.end.y >= lo - eps and rect.end.y <= hi + eps:
+			covers.append(Vector2(maxf(rect.position.x, minf(foot.x, foot.z)), minf(rect.end.x, maxf(foot.x, foot.z))))
+	for f: Array in fills:
+		# A drawn wedge under a stepped roof: the underside is the wedge's.
+		var fx0 := INF
+		var fx1 := -INF
+		var fy0 := INF
+		var fy1 := -INF
+		for k in range(0, f.size() - 1, 2):
+			var px := Units.m(float(f[k]))
+			var py := -Units.m(float(f[k + 1]) - _origin)
+			fx0 = minf(fx0, px)
+			fx1 = maxf(fx1, px)
+			fy0 = minf(fy0, py)
+			fy1 = maxf(fy1, py)
+		if fy0 <= rect.end.y + eps and fy1 >= rect.end.y - eps and fx1 > rect.position.x and fx0 < rect.end.x:
+			covers.append(Vector2(maxf(rect.position.x, fx0), minf(rect.end.x, fx1)))
+	var style := kind if kind == "moss" else (_blend.key_at(y0) if _blend != null else "")
+	for span in _open(rect.position.x, rect.end.x, covers):
+		if span.y - span.x < 10.0:
+			continue
+		if map != null and map.outside(Units.to_m((span.x + span.y) * 0.5), y0 - 0.05):
+			continue
+		# Long roofs in pieces, so no one shape grows large.
+		var from := span.x
+		var piece := 0
+		while from < span.y - 0.5:
+			var to := minf(from + 640.0, span.y)
+			if span.y - to < 80.0:
+				to = span.y
+			_under(from, to, rect.end.y, rect.size.y, index * 31 + piece, style,
+				from == span.x and not _roof_runs_on(index, rect, span.x, -1),
+				to == span.y and not _roof_runs_on(index, rect, span.y, 1))
+			from = to
+			piece += 1
+
+
+## The underside of a floor, a ledge or a roof, between x0 and x1 at height y
+## (pixels): a shadowed lip inside the rock, and hanging just under it the
+## broken edge of that level's own stone: chipped basalt low down, soft
+## crumbs of ash, the snapped ends of columns, moss and rootlets, fine pale
+## threads under the fungus, small wet dripstones over the water. It is short
+## (a hand's breadth: it never changes what you can bump into), darker than
+## the rock above, and it thins to nothing at both ends of the span, so it
+## never stops dead at a block's edge. One shape; fixed seed.
+func _under(x0: float, x1: float, y: float, thick: float, salt: int, style: String, taper0: bool, taper1: bool) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4409 + salt * 7919 + int(x0)
+	var drop := 8.0
+	var step_lo := 6.0
+	var step_hi := 15.0
+	var flat := 0.22                      # the share of the edge left unbroken
+	var squared := false
+	match style:
+		"cinder":
+			drop = 5.0
+			step_lo = 4.0
+			step_hi = 10.0
+		"basalt":
+			drop = 8.0
+			step_lo = 12.0
+			step_hi = 26.0
+			squared = true
+		"mossbed", "moss":
+			drop = 7.0
+		"fungal":
+			drop = 7.0
+			flat = 0.3
+		"flooded":
+			drop = 10.0
+			step_lo = 7.0
+			step_hi = 16.0
+	var lip := minf(thick * 0.45, 16.0)
+	# The colour of the rock in its own shadow: clear of the dark behind it,
+	# never as bright as a floor.
+	var body := _look.rock_deep.lerp(_look.rock_top, 0.42)
+	var tips := _look.rock_deep.lerp(_look.rock_top, 0.2)
+	if style == "moss":
+		body = MOSS_DEEP.lerp(MOSS_MID, 0.5)
+		tips = MOSS_DEEP
+	var shade := Color(0.0, 0.0, 0.0, 0.5)
+	# Columns of the shape: x, and how far the stone hangs there.
+	var xs := PackedFloat32Array()
+	var ds := PackedFloat32Array()
+	var x := x0
+	var last := 0.0
+	while x < x1:
+		var d := 0.0 if rng.randf() < flat else rng.randf_range(drop * 0.25, drop)
+		if squared and rng.randf() < 0.5:
+			d = last
+		var ease := 1.0
+		if taper0:
+			ease = minf(ease, clampf((x - x0) / 22.0, 0.0, 1.0))
+		if taper1:
+			ease = minf(ease, clampf((x1 - x) / 22.0, 0.0, 1.0))
+		last = d
+		xs.append(x)
+		ds.append(d * ease)
+		var step := rng.randf_range(step_lo, step_hi)
+		if squared and x + step < x1:
+			# A column's snapped end: flat across, then a step to the next.
+			xs.append(x + step - 1.5)
+			ds.append(d * ease)
+		x += step
+	xs.append(x1)
+	ds.append(0.0 if taper1 else ds[ds.size() - 1])
+	var n := xs.size()
+	var points := PackedVector2Array()
+	var colours := PackedColorArray()
+	for k in n:                           # row 0: where the shadow starts, inside the rock
+		points.append(Vector2(xs[k], y - lip))
+		colours.append(Color(shade, 0.0))
+	for k in n:                           # row 1: the shadow at the edge
+		points.append(Vector2(xs[k], y))
+		colours.append(shade)
+	for k in n:                           # row 2: the hanging stone, where it leaves the rock
+		points.append(Vector2(xs[k], y - 1.0))
+		colours.append(body)
+	for k in n:                           # row 3: its broken lower edge
+		points.append(Vector2(xs[k], y + ds[k]))
+		colours.append(tips)
+	var quads: Array = []
+	for k in n - 1:
+		quads.append(PackedInt32Array([k, k + 1, n + k + 1, n + k]))
+		if ds[k] > 0.05 or ds[k + 1] > 0.05:
+			quads.append(PackedInt32Array([2 * n + k, 2 * n + k + 1, 3 * n + k + 1, 3 * n + k]))
+	# What grows or drips from it, every so often and never near the ends.
+	var accent := Color(0, 0, 0, 0)
+	var long := 0.0
+	var every := 0.0
+	match style:
+		"mossbed", "moss":
+			accent = MOSS_MID.darkened(0.25)
+			long = 16.0
+			every = 46.0
+		"fungal":
+			accent = Color(0.45, 0.8, 0.78, 0.55)
+			long = 20.0
+			every = 90.0
+		"flooded":
+			accent = Color(WET_SHINE, 0.55)
+			long = 0.0
+			every = 70.0
+	if every > 0.0:
+		var ax := x0 + 26.0 + rng.randf_range(0.0, every)
+		while ax < x1 - 26.0:
+			var at := Vector2(ax, y + _hang_at(xs, ds, ax))
+			var base := points.size()
+			if long > 0.0:
+				# A rootlet or a thread: a sliver drawn to a point.
+				var l := rng.randf_range(long * 0.4, long)
+				var sway := rng.randf_range(-3.0, 3.0)
+				points.append_array(PackedVector2Array([at + Vector2(-1.2, -1.0), at + Vector2(1.2, -1.0), at + Vector2(sway, l)]))
+				colours.append_array(PackedColorArray([accent, accent, Color(accent, 0.0)]))
+				quads.append(PackedInt32Array([base, base + 1, base + 2]))
+			else:
+				# A bead of water on the tip of a dripstone.
+				points.append_array(PackedVector2Array([at + Vector2(0, -1.5), at + Vector2(1.6, 0.6), at + Vector2(0, 2.6), at + Vector2(-1.6, 0.6)]))
+				colours.append_array(PackedColorArray([accent, accent, accent, accent]))
+				quads.append(PackedInt32Array([base, base + 1, base + 2, base + 3]))
+			ax += rng.randf_range(every * 0.6, every * 1.5)
+	var shape := Polygon2D.new()
+	shape.polygon = points
+	shape.vertex_colors = colours
+	shape.polygons = quads
+	_put(shape)
+
+
+## How far the broken edge hangs at x, between its columns.
+static func _hang_at(xs: PackedFloat32Array, ds: PackedFloat32Array, x: float) -> float:
+	for k in xs.size() - 1:
+		if x <= xs[k + 1]:
+			var span := maxf(xs[k + 1] - xs[k], 0.001)
+			return lerpf(ds[k], ds[k + 1], clampf((x - xs[k]) / span, 0.0, 1.0))
+	return 0.0
 
 
 ## The part of a box top [x0, x1] at height y (pixels, y down) that a ramp
@@ -641,33 +887,76 @@ const WET_FILM := Color(0.05, 0.12, 0.18)
 const WET_SHINE := Color(0.78, 0.92, 0.98)
 
 
-func _moss_top(x0: float, x1: float, y: float, depth: float, index: int) -> void:
+## One shape made of the quads between columns [x, top y, bottom y, top
+## colour, bottom colour], left to right. Columns closer than half a pixel
+## to the one before are dropped, so no quad is ever degenerate.
+func _strip(columns: Array) -> void:
+	var kept: Array = []
+	for c: Array in columns:
+		if kept.is_empty() or float(c[0]) - float(kept[kept.size() - 1][0]) >= 0.5:
+			kept.append(c)
+	var n := kept.size()
+	if n < 2:
+		return
+	var points := PackedVector2Array()
+	var colours := PackedColorArray()
+	for c: Array in kept:
+		points.append(Vector2(float(c[0]), float(c[1])))
+		colours.append(c[3])
+	for c: Array in kept:
+		points.append(Vector2(float(c[0]), maxf(float(c[2]), float(c[1]) + 0.6)))
+		colours.append(c[4])
+	var quads: Array = []
+	for k in n - 1:
+		quads.append(PackedInt32Array([k, k + 1, n + k + 1, n + k]))
+	var shape := Polygon2D.new()
+	shape.polygon = points
+	shape.vertex_colors = colours
+	shape.polygons = quads
+	_put(shape)
+
+
+func _moss_top(x0: float, x1: float, y: float, depth: float, index: int, thin0 := false, thin1 := false) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7103 + index * 131 + int(x0)
-	var pts := PackedVector2Array([Vector2(x0, y), Vector2(x1, y)])
-	var x := x1
-	while x > x0:
-		pts.append(Vector2(x, y + depth * rng.randf_range(0.55, 1.0)))
-		x -= rng.randf_range(10.0, 22.0)
-	pts.append(Vector2(x0, y + depth * 0.7))
-	var body := Polygon2D.new()
-	body.polygon = pts
-	body.color = MOSS_MID
-	_put(body)
-	var lit := Polygon2D.new()
-	lit.polygon = PackedVector2Array([Vector2(x0, y), Vector2(x1, y), Vector2(x1, y + depth * 0.45), Vector2(x0, y + depth * 0.45)])
-	lit.vertex_colors = PackedColorArray([MOSS_LIT, MOSS_LIT, Color(MOSS_LIT, 0.0), Color(MOSS_LIT, 0.0)])
-	_put(lit)
+	# thin0 / thin1: at that end the coat thins to nothing over a hand's
+	# breadth, where the floor runs on into bare stone.
+	var fade := minf(34.0, (x1 - x0) * 0.45)
+	var body: Array = []
+	var x := x0
+	while x < x1:
+		var deep := depth * (0.7 if x == x0 else rng.randf_range(0.55, 1.0)) * _thin(x, x0, x1, fade, thin0, thin1)
+		body.append([x, y, y + deep, MOSS_MID, MOSS_MID])
+		x += rng.randf_range(10.0, 22.0)
+	body.append([x1, y, y + depth * rng.randf_range(0.55, 1.0) * _thin(x1, x0, x1, fade, thin0, thin1), MOSS_MID, MOSS_MID])
+	_strip(body)
+	var a := x0 + (fade if thin0 else 0.0)
+	var b := x1 - (fade if thin1 else 0.0)
+	var low := y + depth * 0.45
+	var none := Color(MOSS_LIT, 0.0)
+	_strip([[x0, y, low, none if thin0 else MOSS_LIT, none], [a, y, low, MOSS_LIT, none],
+		[b, y, low, MOSS_LIT, none], [x1, y, low, none if thin1 else MOSS_LIT, none]])
 	# Little dark hollows between the cushions.
 	x = x0 + rng.randf_range(4.0, 14.0)
 	while x < x1 - 4.0:
-		var dot := Polygon2D.new()
 		var r := rng.randf_range(1.5, 3.0)
 		var cy := y + depth * rng.randf_range(0.35, 0.6)
-		dot.polygon = PackedVector2Array([Vector2(x - r, cy), Vector2(x, cy - r * 0.6), Vector2(x + r, cy), Vector2(x, cy + r * 0.6)])
-		dot.color = Color(MOSS_DEEP, 0.7)
-		_put(dot)
+		if _thin(x, x0, x1, fade, thin0, thin1) >= 0.9:
+			var dot := Polygon2D.new()
+			dot.polygon = PackedVector2Array([Vector2(x - r, cy), Vector2(x, cy - r * 0.6), Vector2(x + r, cy), Vector2(x, cy + r * 0.6)])
+			dot.color = Color(MOSS_DEEP, 0.7)
+			_put(dot)
 		x += rng.randf_range(12.0, 30.0)
+
+
+## 1 in the middle of [x0, x1], falling to 0 over `fade` at each end that thins.
+static func _thin(x: float, x0: float, x1: float, fade: float, thin0: bool, thin1: bool) -> float:
+	var k := 1.0
+	if thin0:
+		k = minf(k, clampf((x - x0) / maxf(fade, 1.0), 0.0, 1.0))
+	if thin1:
+		k = minf(k, clampf((x1 - x) / maxf(fade, 1.0), 0.0, 1.0))
+	return k
 
 
 func _moss_side(face_x: float, side: int, y0: float, y1: float, depth: float, index: int) -> void:
@@ -807,31 +1096,47 @@ func _fungus(rect: Rect2, kind: String, index: int) -> void:
 
 
 func _wet_face(rect: Rect2, index: int) -> void:
-	var film := Polygon2D.new()
-	film.polygon = _corners(rect)
-	film.color = Color(WET_FILM, 0.72)           # dark and slick: clearly rock, clearly not moss (Ruben, 579 m)
-	_put(film)
+	# Dark and slick: clearly rock, clearly not moss (Ruben, 579 m). Where the
+	# floor runs on level into dry stone the film fades out across a pace,
+	# instead of ending in a straight line down the rock (Ruben).
+	var thin0 := _runs_on(index, rect, rect.position.x, -1, "wet_rock")
+	var thin1 := _runs_on(index, rect, rect.end.x, 1, "wet_rock")
+	var fade := minf(44.0, rect.size.x * 0.4)
+	var a := rect.position.x + (fade if thin0 else 0.0)
+	var b := rect.end.x - (fade if thin1 else 0.0)
+	var wet := Color(WET_FILM, 0.72)
+	var dry := Color(WET_FILM, 0.0)
+	_strip([[rect.position.x, rect.position.y, rect.end.y, dry if thin0 else wet, dry if thin0 else wet],
+		[a, rect.position.y, rect.end.y, wet, wet], [b, rect.position.y, rect.end.y, wet, wet],
+		[rect.end.x, rect.position.y, rect.end.y, dry if thin1 else wet, dry if thin1 else wet]])
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5519 + index * 173
 	var x := rect.position.x + rng.randf_range(6.0, 20.0)
 	while x < rect.end.x - 3.0:
-		var run := Line2D.new()
 		var top := rect.position.y + rng.randf_range(2.0, 12.0)
 		var bottom := minf(rect.end.y - 2.0, top + rng.randf_range(0.5, 2.0) * Units.PX_PER_M)
-		run.points = PackedVector2Array([Vector2(x, top), Vector2(x + rng.randf_range(-2.0, 2.0), bottom)])
-		run.width = rng.randf_range(1.0, 2.0)
-		run.gradient = Gradient.new()
-		run.gradient.set_color(0, Color(WET_SHINE, 0.6))
-		run.gradient.set_color(1, Color(WET_SHINE, 0.0))
-		_put(run)
+		var lean := rng.randf_range(-2.0, 2.0)
+		var width := rng.randf_range(1.0, 2.0)
+		var strength := _thin(x, rect.position.x, rect.end.x, fade, thin0, thin1)
+		if strength > 0.05:
+			var run := Line2D.new()
+			run.points = PackedVector2Array([Vector2(x, top), Vector2(x + lean, bottom)])
+			run.width = width
+			run.gradient = Gradient.new()
+			run.gradient.set_color(0, Color(WET_SHINE, 0.6 * strength))
+			run.gradient.set_color(1, Color(WET_SHINE, 0.0))
+			_put(run)
 		x += rng.randf_range(9.0, 22.0)
 
 
-func _wet_top(x0: float, x1: float, y: float) -> void:
-	var strip := Polygon2D.new()
-	strip.polygon = PackedVector2Array([Vector2(x0, y), Vector2(x1, y), Vector2(x1, y + 8.0), Vector2(x0, y + 8.0)])
-	strip.vertex_colors = PackedColorArray([Color(WET_SHINE, 0.75), Color(WET_SHINE, 0.75), Color(WET_SHINE, 0.0), Color(WET_SHINE, 0.0)])
-	_put(strip)
+func _wet_top(x0: float, x1: float, y: float, thin0 := false, thin1 := false) -> void:
+	var fade := minf(44.0, (x1 - x0) * 0.4)
+	var a := x0 + (fade if thin0 else 0.0)
+	var b := x1 - (fade if thin1 else 0.0)
+	var shine := Color(WET_SHINE, 0.75)
+	var clear := Color(WET_SHINE, 0.0)
+	_strip([[x0, y, y + 8.0, clear if thin0 else shine, clear], [a, y, y + 8.0, shine, clear],
+		[b, y, y + 8.0, shine, clear], [x1, y, y + 8.0, clear if thin1 else shine, clear]])
 
 
 func _wet_side(face_x: float, side: int, y0: float, y1: float, depth: float) -> void:

@@ -34,6 +34,8 @@ var aim_angle := 0.0          # radians, 0 = right, counter-clockwise, y up
 var swing := -1.0             # 0..1 during a swing, -1 otherwise
 var swim := 0.0               # 0 dry .. 1 swimming under water
 var rope := Vector2.ZERO      # while hooked: from the grip to the ring, in pixels
+var bite := Vector2.INF       # while the pick is in clay: where it went in, from the feet, in pixels (INF: not)
+var bite_free := 0.0          # 0 just bitten .. 1 about to come free
 var has_helmet := true        # the opening starts without gear
 var has_pick := true
 var has_pack := true
@@ -71,8 +73,10 @@ func advance(delta: float, moved_m: float) -> void:
 		lean_target = 0.05 * speed_x / 6.5
 	_lean = lerpf(_lean, lean_target, 1.0 - exp(-12.0 * delta))
 	# Falling for real (not a jump's arc): let go with one hand and fight the air.
-	var falling := mode == PlayerSim.Mode.AIR and speed_y < -6.5 and swing < 0.0 and swim < 0.3
+	var falling := mode == PlayerSim.Mode.AIR and speed_y < -6.5 and swing < 0.0 and swim < 0.3 and bite == Vector2.INF
 	_flail = lerpf(_flail, 1.0 if falling else 0.0, 1.0 - exp(-(7.0 if falling else 12.0) * delta))
+	if bite != Vector2.INF:
+		_flail = 0.0            # both hands on the pick at once: the catch must read in one frame
 	_flail_t += delta * (0.6 + 0.4 * _flail)
 	var hang_target := 0.0
 	if mode == PlayerSim.Mode.HOOK and rope.length() > 1.0:
@@ -82,7 +86,9 @@ func advance(delta: float, moved_m: float) -> void:
 	# Arms ease toward the cursor instead of snapping: they should feel alive.
 	_aim_smooth = lerp_angle(_aim_smooth, aim_angle, 1.0 - exp(-22.0 * delta))
 	# Standing still or swinging, the miner faces the cursor; moving, the way they run.
-	if swing >= 0.0 and mode != PlayerSim.Mode.HOOK and absf(cos(aim_angle)) > 0.1:
+	if bite != Vector2.INF:
+		_look = 1 if bite.x >= 0.0 else -1            # hanging on the pick: turned to the clay
+	elif swing >= 0.0 and mode != PlayerSim.Mode.HOOK and absf(cos(aim_angle)) > 0.1:
 		_look = 1 if cos(aim_angle) > 0.0 else -1     # a strike turns the whole body to it
 	elif mode == PlayerSim.Mode.SLIDE or mode == PlayerSim.Mode.HOOK or absf(speed_x) > 1.0:
 		_look = facing
@@ -187,6 +193,21 @@ func _draw() -> void:
 		# A hand can only be where its arm can reach.
 		hand_front = _within(front_shoulder, hand_front, UPPER_ARM + FOREARM - 1.0)
 		hand_back = _within(back_shoulder, hand_back, UPPER_ARM + FOREARM - 1.0)
+		if bite != Vector2.INF:
+			# The pick is in the clay: its head where it went in, both hands on the
+			# handle, the body hanging from it. In the last third he works it loose.
+			var tip := bite
+			var from_shoulder := tip - (shoulder + Vector2(0, 2))
+			var work := smoothstep(0.62, 1.0, bite_free) * sin(Time.get_ticks_msec() * 0.045) * 0.1
+			pick_dir = (from_shoulder.normalized() if from_shoulder.length() > 1.0 else Vector2(f, 0.0)).rotated(work)
+			pick_from = tip - pick_dir * 62.0
+			hand_front = _within(front_shoulder, tip - pick_dir * 36.0, UPPER_ARM + FOREARM - 1.0)
+			hand_back = _within(back_shoulder, tip - pick_dir * 50.0, UPPER_ARM + FOREARM - 1.0)
+			side = f
+			# The legs hang, and swing a little under him from the stop.
+			var sway := sin(Time.get_ticks_msec() * 0.012) * 5.0 * (1.0 - bite_free)
+			foot_a = Vector2(-6.0 * f + sway, -3.0)
+			foot_b = Vector2(7.0 * f + sway * 1.3, -9.0)
 	elif mode == PlayerSim.Mode.GROUND:
 		var swing_arm := sin(_stride) * 12.0 * clampf(absf(speed_x) / 6.5, 0.0, 1.0)
 		hand_front.x -= swing_arm * f

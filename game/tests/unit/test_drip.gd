@@ -179,7 +179,8 @@ func test_worlds_without_rain_keep_their_snapshot() -> void:
 	w.add_box(-30.0, -1.0, 30.0, 0.0)
 	var s := PlayerSim.new(feel, w)
 	var with_rain := PlayerSim.new(feel, _rain())
-	assert_eq(with_rain.snapshot().size(), s.snapshot().size() + 2, "only worlds with drips or clay add their state")
+	# One drip's last hit, and the pick-catch: the bite, the pick still out, the rest after it.
+	assert_eq(with_rain.snapshot().size(), s.snapshot().size() + 4, "only worlds with drips or clay add their state")
 
 
 # ---------------------------------------------------------------- pick-catch
@@ -242,6 +243,133 @@ func test_no_bite_on_hard_rock_or_rising() -> void:
 	for i in 20:
 		r.step(J, AIM_RIGHT)
 		assert_false(r.ev_bite, "only a fall is caught")
+
+
+# The pick-catch made dependable (Ruben: "clicking on the clay to stop is pretty
+# buggy"): the same room shape as Bite the Clay (a band of clay low on the far
+# wall of a shaft), swung at early, with the cursor on the bank below, and held.
+
+## A block top at 7 m, a shaft, a band of clay from 3 to 5.5 m up its far wall.
+func _band_shaft(band_low := 3.0, band_high := 5.5) -> SimWorld:
+	var w := SimWorld.new()
+	w.add_box(-10.0, -1.0, 20.0, 0.0)
+	w.add_box(-10.0, 0.0, 0.0, 7.0)
+	w.add_box(2.2, 0.0, 3.4, band_low)
+	w.add_box(2.2, band_low, 2.8, band_high, CLAY)
+	w.add_box(2.2, band_high, 3.4, 14.0)
+	return w
+
+
+## Runs off the block, presses the button `click` steps into the fall for
+## `hold` steps with the given aim, and plays on. Returns the height of the
+## first bite (-1: none), and leaves the sim for more.
+func _run_off_and_swing(w: SimWorld, click: int, hold: int, aim: int, into: Array = []) -> float:
+	var s := PlayerSim.new(feel, w)
+	s.place(-0.3, 7.0)
+	var left := -1
+	var bit := -1.0
+	for i in 400:
+		if left < 0 and not s.is_grounded() and s.x > 0.0:
+			left = i
+		var keys := R
+		if left >= 0 and i - left >= click and i - left < click + hold:
+			keys |= HOLD
+		s.step(keys, aim)
+		if s.ev_bite and bit < 0.0:
+			bit = s.y
+			break
+	into.append(s)
+	return bit
+
+
+func test_a_swing_early_still_bites_when_the_clay_arrives() -> void:
+	# Clicked the moment he leaves the edge, 2.8 m above the band: the old rule
+	# tested one instant, 0.14 s later, and missed. The pick stays out for the
+	# rest of the swing.
+	var missed_before := _run_off_and_swing(_band_shaft(), 20, 2, AIM_RIGHT)
+	assert_gt(missed_before, -1.0, "a click a moment early is still a catch")
+	for click in range(4, 34, 2):
+		var y := _run_off_and_swing(_band_shaft(), click, 2, AIM_RIGHT)
+		assert_gt(y, -1.0, "click %d steps into the fall: it bites" % click)
+		assert_between(y + feel.shoulder_height, 3.0 - feel.pick_reach, 5.5 + feel.pick_reach, "and the pick is in the band")
+
+
+func test_the_cursor_on_the_bank_below_bites() -> void:
+	# "Clicking on the clay": the cursor sits on the bank, down and to the right.
+	# A thin aimed line met the bare wall above the band, or nothing. The arm
+	# reaches the clay beside him all the same.
+	for aim: int in [1024 - 200, 1024 - 128, 1024 - 60, 60]:
+		assert_gt(_run_off_and_swing(_band_shaft(), 14, 2, aim), -1.0, "aim %d: it bites" % aim)
+	assert_gt(_run_off_and_swing(_band_shaft(2.2, 3.0), 30, 2, 1024 - 128), -1.0, "even a band under a metre tall")
+
+
+func test_held_the_pick_bites_the_first_clay_it_meets() -> void:
+	for click in [0, 6, 12, 24, 34]:
+		var y := _run_off_and_swing(_band_shaft(), click, 400, AIM_RIGHT)
+		assert_gt(y, -1.0, "held from step %d of the fall: it bites" % click)
+	var y_low := _run_off_and_swing(_band_shaft(2.2, 3.0), 0, 400, 1024 - 128)
+	assert_gt(y_low, -1.0, "held from the top, a low thin band is caught too")
+
+
+func test_the_pick_only_looks_where_it_is_aimed() -> void:
+	assert_eq(_run_off_and_swing(_band_shaft(), 10, 400, AIM_LEFT), -1.0, "aimed away from the bank: no bite")
+	# Aimed steeply up, at a ring: the bank beside him is left alone, so a held
+	# catch for a ring is never stolen by clay.
+	assert_eq(_run_off_and_swing(_band_shaft(), 10, 400, AIM_UP), -1.0, "aimed up at a ring: no bite")
+	assert_eq(_run_off_and_swing(_band_shaft(), 10, 400, 256 + 40), -1.0, "aimed up and a little away: no bite")
+	# Out of reach is out of reach: a wider shaft, falling down its near side.
+	var w := SimWorld.new()
+	w.add_box(-10.0, -1.0, 20.0, 0.0)
+	w.add_box(3.0, 0.0, 3.6, 14.0, CLAY)
+	var s := PlayerSim.new(feel, w)
+	s.place(0.0, 9.0)
+	for i in 200:
+		s.step(HOLD if i > 2 else 0, AIM_RIGHT)
+		assert_false(s.ev_bite, "three metres away: the pick cannot reach")
+
+
+func test_one_click_is_one_bite_and_the_next_is_lower() -> void:
+	var into: Array = []
+	var first := _run_off_and_swing(_band_shaft(0.5, 6.5), 2, 400, AIM_RIGHT, into)
+	assert_gt(first, -1.0)
+	var s: PlayerSim = into[0]
+	# Still holding the button all through the hang and after: no second bite.
+	var again := false
+	for i in Sim.steps(feel.bite_time) + 20:
+		s.step(R | HOLD, AIM_RIGHT)
+		again = again or s.ev_bite
+	assert_false(again, "holding on does not bite again: one click, one bite")
+	assert_lt(s.y, first, "he is falling again")
+	# Let go and click again: caught again, lower down. Never a climb.
+	s.step(R, AIM_RIGHT)
+	var second := -1.0
+	for i in 60:
+		s.step(R | HOLD, AIM_RIGHT)
+		if s.ev_bite:
+			second = s.y
+			break
+	assert_gt(second, -1.0, "a new click bites again")
+	assert_lt(second, first - 0.05, "lower than the first: never higher, never a place to wait")
+
+
+func test_a_click_during_the_hang_takes_the_next_bite_lower() -> void:
+	var into: Array = []
+	var first := _run_off_and_swing(_band_shaft(0.5, 6.5), 2, 2, AIM_RIGHT, into)
+	var s: PlayerSim = into[0]
+	while s.bite_left > 1:
+		s.step(R, AIM_RIGHT)
+	# Pressed on the last step of the hang and held: it cannot bite at once.
+	var second := -1.0
+	var steps := 0
+	for i in 80:
+		s.step(R | HOLD, AIM_RIGHT)
+		steps += 1
+		if s.ev_bite:
+			second = s.y
+			break
+	assert_gt(second, -1.0)
+	assert_gt(steps, Sim.steps(feel.bite_rest), "not before the rest after coming free")
+	assert_lt(second, first - 0.05, "and lower than before")
 
 
 func test_a_bite_resets_the_fall() -> void:

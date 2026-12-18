@@ -34,6 +34,10 @@ var watch := Vector2.INF
 var mirror := {}
 var cloud := {}                # a spore cloud's entry (Glow Forest): its breathing schedule
 var drip_entry := {}           # a drip's entry (Endless Rain): its schedule
+# The real rock around this prop (set by the game before setup; null in a
+# bare test scene: then every prop falls back to what its entry assumes).
+var probe: RockProbe = null
+var at_m := Vector2.ZERO       # this prop's anchor in the world, metres
 var drip_ticked := false       # true for the frame a drip's bead starts to swell
 var drip_burst := false        # true for the frame its drop bursts on the floor
 
@@ -277,6 +281,8 @@ func _process(delta: float) -> void:
 			FungalProps.cloud_breath(self, cloud)
 		"drip":
 			DripProps.animate(self)
+		"clay_bank":
+			DripProps.clay_ready(self, delta)
 		"echo_crystal", "bell_pillar":
 			# Render only: it brightens, slowly, as the miner comes near, and
 			# fades again behind him, as if it were humming his steps back.
@@ -510,6 +516,62 @@ func _chute(entry: Dictionary) -> void:
 		mist.modulate = Color(0.6, 0.83, 1.0, 0.16)
 		mist.material = _unshaded(true)
 		add_child(mist)
+
+
+## Where the real roof is over the local point p (pixels, y down): the local
+## y of the rock to hang from, or INF when there is none within `reach_m`
+## (then the thing is not drawn: nothing hangs in the air). Without a probe,
+## `assumed` (what the entry says).
+func roof_y(p: Vector2, assumed: float, reach_m := 14.0) -> float:
+	if probe == null:
+		return assumed
+	var y := at_m.y - p.y / M
+	var face := probe.roof(at_m.x + p.x / M, y, reach_m)
+	return INF if face == INF else -(face - at_m.y) * M
+
+
+## The same for the floor under p: its local y, or INF when there is none.
+func ground_y(p: Vector2, assumed: float, reach_m := 14.0) -> float:
+	if probe == null:
+		return assumed
+	var face := probe.ground(at_m.x + p.x / M, at_m.y - p.y / M, reach_m)
+	return INF if face == -INF else -(face - at_m.y) * M
+
+
+## A thing `r` pixels wide either side of local x, sitting on the floor at
+## local height `face_y`: the half-width that fits on the real floor there,
+## never past its edge and never into a wall (Ruben: "bushes and decoration
+## that go off the edges of blocks"). 0 where there is no floor at all.
+func fit_on_floor(x: float, r: float, face_y := 0.0) -> float:
+	if probe == null:
+		return r
+	var room := floor_room(x, face_y, r / M + 0.1)
+	return minf(r, minf(room.x, room.y))
+
+
+## True where the local point p is inside the real rock (always, without a probe).
+func in_rock(p: Vector2) -> bool:
+	return probe == null or probe.solid(at_m.x + p.x / M, at_m.y - p.y / M)
+
+
+## How much flat roof there is either side of local x at the roof `face_y`
+## (local pixels): (room to the left, room to the right), in pixels. Without
+## a probe, as much as asked for.
+func roof_room(x: float, face_y: float, reach_m := 2.0) -> Vector2:
+	if probe == null:
+		return Vector2(reach_m, reach_m) * M
+	var wx := at_m.x + x / M
+	var run := probe.ceiling_run(wx, at_m.y - face_y / M, reach_m)
+	return Vector2(wx - run.x, run.y - wx) * M
+
+
+## The same for the floor at `face_y`.
+func floor_room(x: float, face_y: float, reach_m := 2.0) -> Vector2:
+	if probe == null:
+		return Vector2(reach_m, reach_m) * M
+	var wx := at_m.x + x / M
+	var run := probe.floor_run(wx, at_m.y - face_y / M, reach_m)
+	return Vector2(wx - run.x, run.y - wx) * M
 
 
 static func _unshaded(additive := false) -> CanvasItemMaterial:
