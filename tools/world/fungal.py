@@ -2645,7 +2645,7 @@ def build(world, t) -> list:
         t.go("R", "land", [X[1], X[0], X[0] + 6.0])
     # The swaying ring drives the swing (D-068): when you catch the first
     # decides when you can let go of it, so the two are searched together.
-    with t.choose("d", list(range(0, 480, 16)), need=2, what="when to run for the first ring", limit=1500) as d:
+    with t.choose("d", list(range(136, 280, 8)), need=3, what="when to run for the first ring", limit=1500) as d:
         t.go("", "steps", d)
         t.go("R", "x>=", e - 0.3)
         t.go("RJS", "mode", "HOOK", ring_aim(h1))
