@@ -56,6 +56,8 @@ var _grinding := false          # a moving column is grinding within earshot
 var _rope_line: Line2D
 var _hint: Node2D
 var _ghost: PlayerSim
+var _hint_step := -1      # the step of the simulation the release hint was last worked out at
+var _hint_every := 2      # ... and how many steps it waits before the next (more on a slow machine)
 var _last_input := 0
 var _stones := {}               # beacon index -> BeaconView (loaded chunks only)
 var _lit := {}                  # beacon index -> true once reached (kept while unloaded)
@@ -2236,9 +2238,23 @@ func _build_rope() -> void:
 ## the state the next step starts from, so the dots and the throw agree exactly
 ## (Ruben, 0.7.4: the dots promised a throw the miner never got). It stops
 ## where the copy would land.
+##
+## Running the copy ahead is the dearest thing a frame does while hanging
+## (Ruben, 0.7.6: "tons of performance issues when swinging"), so it runs at
+## most once per step of the simulation and, on a slow machine, every few
+## steps: the dots move a little less often, never wrongly.
 func _update_hint() -> void:
+	if sim.step_count - _hint_step < _hint_every and _hint_step >= 0 and sim.step_count >= _hint_step:
+		return
+	_hint_step = sim.step_count
 	var dots := _hint.get_child_count()
+	var t0 := Time.get_ticks_usec()
 	var path := sim.predict_release(_ghost, _last_input, sim.aim, dots, 7)
+	var took := Time.get_ticks_usec() - t0
+	if took > 5000:
+		_hint_every = mini(_hint_every + 1, 6)
+	elif took < 2000 and _hint_every > 2:
+		_hint_every -= 1
 	for i in dots:
 		var dot := _hint.get_child(i) as Polygon2D
 		dot.visible = path[i].z > 0.5
