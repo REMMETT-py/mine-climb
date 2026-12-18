@@ -9140,6 +9140,29 @@
     7565.05,
     1419.1
    ]
+  },
+  {
+   "id": "B07-S09-O01",
+   "biome": "B07",
+   "segment": "B07-S09",
+   "mechanics": [
+    "resonance_note",
+    "beam_redirect",
+    "lamp_platform"
+   ],
+   "modifiers": [
+    "chain"
+   ],
+   "difficulty": 58,
+   "fall_cost_m": 7.2,
+   "layout_hash": "e3574d7fc45730bd",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    7583.45,
+    1420.2,
+    7589.45,
+    1423.3
+   ]
   }
  ],
  "built_biomes": [

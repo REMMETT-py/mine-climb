@@ -2519,6 +2519,72 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
+    # ================================================================ S09 The Geode Heart (exam: lamp, note and beam together)
+    if os.environ.get("CRYSTAL_HEIGHTS"):
+        print(f"S09 plan {at('B07-S09') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
+    seg_mark("B07S09")
+    paved(2.5)
+
+    t.begin("B07-S09-O01", ["resonance_note", "beam_redirect", "lamp_platform"], ["chain"], difficulty=58, fall_cost=7.2)
+    # Three Voices: the prism wakes a dark slab low over the pit; from its
+    # end the pick wakes a humming shelf above; from the shelf the lamp
+    # wakes a clouded ledge higher still. Every light in the geode, in turn.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0)
+    e = t.x
+    P = prism_on_floor(e - 1.2, f, [DOWN, RIGHT + 32])
+    W.beam(P[0], f + 6.6, DOWN, 10.8)
+    D = dark(e + 0.8, e + 2.8, f + 1.0)
+    N = note(D[1] + 0.1, D[1] + 1.9, D[2] + 1.3)
+    G = glass(N[1] + 1.2, N[1] + 2.8, N[2] + 1.3)
+    xw = G[1] + 1.4
+    out = G[2] + 0.6
+    low = f - DEEP
+    over(low, D[2], N[2], G[2], out)
+    floor(xw, low, roof=8.0)
+    paved(6.0, out)
+    pit_back(e, f, low)
+    t.go("R", "x>=", P[0] - 1.25)
+    t.go("", "vx<=", 0.0)
+    turn(P)
+    t.go("R", "x>=", e - 1.1)
+    t.go("", "vx<=", 0.0)
+    with t.choose("k", list(range(4, 80, 2)), need=3, what="how long to hold right on the hop to the dark slab") as k:
+        t.go("RJ", "steps", k)
+        t.go("J", "land", [D[2], D[0] - 0.25, D[1] + 0.25])
+        t.go("", "vx<=", 0.0)
+        t.go("", "check", {"x": [D[0], D[1] - 0.3]})
+    t.go("R", "x>=", N[0] - 1.3)
+    t.go("", "vx<=", 0.0)
+    t.go("", "check", {"x": [D[0], N[0] - 0.3], "y": [D[2] - 0.05, D[2] + 0.05]})
+    with t.must_fail("up onto the shelf without a strike: silent, it lets you through", limit=600):
+        t.go("RJ", "land", [N[2], N[0] - 0.25, N[1] + 0.25])
+    strike(N[0] + 0.2, N[2] - 0.2, 18)
+    with t.choose("k2", list(range(4, 60, 2)), need=3, what="how long to hold right on the hop up to the humming shelf") as k2:
+        t.go("RJ", "steps", k2, mid(G))
+        t.go("J", "land", [N[2], N[0] - 0.25, N[1] + 0.25], mid(G))
+        t.go("", "vx<=", 0.0, mid(G))
+        t.go("", "check", {"x": [N[0], N[1] - 0.2]})
+    t.go("L", "x<=", N[0] + 0.6, mid(G))
+    t.go("", "vx>=", 0.0, mid(G))
+    with t.must_fail("the lamp turned back up the cave: the high ledge stays a ghost", limit=600):
+        back = pt(x0 - 20.0, f + 20.0)
+        with t.choose("kf", list(range(4, 80, 2)), need=1, what="any hold that lands with the lamp turned away") as kf:
+            t.go("RJ", "steps", kf, back)
+            t.go("J", "land", [G[2], G[0] - 0.25, G[1] + 0.25], back)
+    with t.choose("k3", list(range(4, 80, 2)), need=3, what="how long to hold right on the hop to the clouded ledge") as k3:
+        t.go("RJ", "steps", k3, mid(G))
+        t.go("J", "land", [G[2], G[0] - 0.25, G[1] + 0.25], mid(G))
+        t.go("", "vx<=", 0.0, mid(G))
+        t.go("", "check", {"x": [G[0], G[1] - 0.2]})
+    t.go("L", "x<=", G[0] + 0.9, mid(G))
+    t.go("", "vx>=", 0.0, mid(G))
+    t.go("RJ", "land", [out, xw - 0.3, xw + 5.0], mid(G))
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)
     W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
