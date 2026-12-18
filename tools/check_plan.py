@@ -79,8 +79,10 @@ def check(world, plan, curriculum, built=()):
         n_obs = sum(s["obstacles"] for s in own)
         if n_obs != b["obstacles_target"] or not OBSTACLES_PER_BIOME[0] <= n_obs <= OBSTACLES_PER_BIOME[1]:
             err(f"{b['id']}: {n_obs} obstacles planned (target {b['obstacles_target']}, allowed {OBSTACLES_PER_BIOME})")
-        if i and (b["height_m"] < biomes[i - 1]["height_m"] or b["time_target_min"] < biomes[i - 1]["time_target_min"]):
-            err(f"{b['id']}: each biome must be at least as tall and as long as the one below")
+        # Time never drops. Height may dip after a level whose rooms climb
+        # fast (Deep Water's breaches, D-066), by at most a quarter.
+        if i and (b["height_m"] < 0.75 * biomes[i - 1]["height_m"] or b["time_target_min"] < biomes[i - 1]["time_target_min"]):
+            err(f"{b['id']}: each biome must be at least as long as the one below, and at least three quarters as tall")
     prev_end = 0.0
     for i, s in enumerate(segs):
         if not re.fullmatch(r"B\d\d-S\d\d", s["id"]) or s["id"] in ids:

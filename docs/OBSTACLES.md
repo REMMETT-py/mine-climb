@@ -4,7 +4,7 @@
 
 Every built obstacle set-up, rendered from `tools/obstacles.json`. `tools/check_obstacles.py` **fails the build** if two obstacles share the same signature (mechanics + modifiers + layout hash), if one lacks a recorded solution replay, or if a biome marked as built has fewer obstacles than its target.
 
-**Registered: 369 of 1324 planned.** 
+**Registered: 422 of 1324 planned.** 
 
 | # | Biome | Target | Registered | Planned in segments |
 |---|---|---|---|---|
@@ -13,7 +13,7 @@ Every built obstacle set-up, rendered from `tools/obstacles.json`. `tools/check_
 | 3 | Gold Pillars | 65 | 66 | 65 |
 | 4 | Green Hollow | 60 | 60 | 60 |
 | 5 | Glow Forest | 68 | 68 | 68 |
-| 6 | Deep Water | 99 | 46 | 99 |
+| 6 | Deep Water | 99 | 99 | 99 |
 | 7 | Singing Crystals | 94 | 0 | 94 |
 | 8 | Ghost Mine | 96 | 0 | 96 |
 | 9 | Pitch Black | 98 | 0 | 98 |
@@ -397,3 +397,56 @@ Every built obstacle set-up, rendered from `tools/obstacles.json`. `tools/check_
 | B06-S11-O03 | B06-S11 | swing_timing, swing_transfer, hook_static | low | 37 | 7 | `b1b22cdadf797092` | `game/data/replays/world_route.json` |
 | B06-S11-O04 | B06-S11 | chain_grip, swing_transfer, swing_timing | wide | 38 | 11 | `258e94fa2fb96ff2` | `game/data/replays/world_route.json` |
 | B06-S11-O05 | B06-S11 | moving_platform, swing_transfer, swing_timing | moving, slow | 38 | 11 | `db9f18e082bb6b07` | `game/data/replays/world_route.json` |
+| B06-S12-O01 | B06-S12 | hook_moving, swing_transfer, wet_slick | slow | 38 | 10 | `ee52ff5bcb92f6cc` | `game/data/replays/world_route.json` |
+| B06-S12-O02 | B06-S12 | swing_transfer, hook_moving, swing_timing | wide | 39 | 10 | `619d0a945e06917f` | `game/data/replays/world_route.json` |
+| B06-S12-O03 | B06-S12 | wet_slick, swing_transfer, edge_landing, hook_moving | chain | 39 | 10 | `c0f205fe16342e52` | `game/data/replays/world_route.json` |
+| B06-S12-O04 | B06-S12 | swing_timing, hook_moving, swing_transfer, wet_slick | high | 40 | 12 | `b8f7d55cd7f99093` | `game/data/replays/world_route.json` |
+| B06-S13-O01 | B06-S13 | drip_timing, swing_transfer, slick_rock | chain | 39 | 10 | `42be867adbb6395d` | `game/data/replays/world_route.json` |
+| B06-S13-O02 | B06-S13 | slick_rock, drip_timing, swing_transfer, hook_static | rhythm | 40 | 10 | `8bbc5561d4427e56` | `game/data/replays/world_route.json` |
+| B06-S13-O03 | B06-S13 | drip_timing, slick_rock, swing_transfer, hook_static | fast | 41 | 10 | `64f32a2144d26f63` | `game/data/replays/world_route.json` |
+| B06-S14-O01 | B06-S14 | chain_grip, edge_landing, swing_timing | narrow | 40 | 10 | `0a67c7565195f823` | `game/data/replays/world_route.json` |
+| B06-S14-O02 | B06-S14 | ember_updraft, chain_grip, edge_landing | high | 40 | 10 | `db74be3b211ca552` | `game/data/replays/world_route.json` |
+| B06-S14-O03 | B06-S14 | chain_grip, hook_static, edge_landing, release_launch | narrow, chain | 41 | 10 | `90705ff3fa41a5b9` | `game/data/replays/world_route.json` |
+| B06-S14-O04 | B06-S14 | swing_transfer, chain_grip, edge_landing, swing_timing | chain, wide | 41 | 10 | `6358a4de11cbc030` | `game/data/replays/world_route.json` |
+| B06-S15-O01 | B06-S15 | hook_moving, wet_slick, release_launch | slow, wide | 42 | 10 | `38e4dcc9f7df5a64` | `game/data/replays/world_route.json` |
+| B06-S15-O02 | B06-S15 | scrape, swing_transfer, hook_static, edge_landing | wide, high | 42 | 16 | `c38c7fe4e808765a` | `game/data/replays/world_route.json` |
+| B06-S15-O03 | B06-S15 | wet_slick, hook_moving, run_momentum, swing_transfer | fast, chain | 43 | 10 | `e3180780e3669f55` | `game/data/replays/world_route.json` |
+| B06-S15-O04 | B06-S15 | hook_moving, swing_timing, swing_transfer, wet_slick | mirror, high | 43 | 9 | `f6bb7bb99a004d21` | `game/data/replays/world_route.json` |
+| B06-S17-O01 | B06-S17 | swim | none | 30 | 1 | `3ef5c9a850454121` | `game/data/replays/world_route.json` |
+| B06-S17-O02 | B06-S17 | swim, short_hop | low | 31 | 1 | `829bde659d26349f` | `game/data/replays/world_route.json` |
+| B06-S17-O03 | B06-S17 | swim, ledge_hop, run_gap | chain | 31 | 1.5 | `9c3dfadcf43a72ec` | `game/data/replays/world_route.json` |
+| B06-S18-O01 | B06-S18 | ledge_hop, swim, wet_slick | chain, high | 42 | 3 | `f7a16a655601a746` | `game/data/replays/world_route.json` |
+| B06-S18-O02 | B06-S18 | drip_timing, swim, ledge_hop | rhythm | 42 | 2 | `8c345625cdc5320b` | `game/data/replays/world_route.json` |
+| B06-S18-O03 | B06-S18 | crumble_ledge, swim, ledge_hop | crumble | 43 | 2 | `c04e80b6298e248a` | `game/data/replays/world_route.json` |
+| B06-S19-O01 | B06-S19 | dive_breach, swim | none | 34 | 1 | `dcfc90889d52a64f` | `game/data/replays/world_route.json` |
+| B06-S19-O02 | B06-S19 | dive_breach, edge_landing | narrow, high | 35 | 1.5 | `c88da883bca1a78f` | `game/data/replays/world_route.json` |
+| B06-S19-O03 | B06-S19 | dive_breach, hook_static, release_launch | combo | 35 | 2 | `119cffa005e336f9` | `game/data/replays/world_route.json` |
+| B06-S20-O01 | B06-S20 | edge_landing, dive_breach, swim | narrow, chain | 43 | 2.5 | `6e8d9376bc734f4f` | `game/data/replays/world_route.json` |
+| B06-S20-O02 | B06-S20 | dive_breach, wet_slick, run_gap | fast | 44 | 3 | `b2ea624c8959d1c2` | `game/data/replays/world_route.json` |
+| B06-S20-O03 | B06-S20 | dive_breach, drip_timing, edge_landing | rhythm, narrow | 44 | 2 | `7ca5e874c24a38b7` | `game/data/replays/world_route.json` |
+| B06-S21-O01 | B06-S21 | swim, dive_breach | chain, low | 44 | 1 | `8e4811b65be4af13` | `game/data/replays/world_route.json` |
+| B06-S21-O02 | B06-S21 | dive_breach, hook_static, swim | low, combo | 44 | 2 | `21a7b50949f3e7f2` | `game/data/replays/world_route.json` |
+| B06-S21-O03 | B06-S21 | moving_platform, dive_breach, swim | moving, slow | 45 | 2 | `502ec78af6ecd85e` | `game/data/replays/world_route.json` |
+| B06-S21-O04 | B06-S21 | hook_moving, dive_breach, release_launch | slow, high | 45 | 2 | `32ec23f756fbd3a8` | `game/data/replays/world_route.json` |
+| B06-S22-O01 | B06-S22 | current_ride | low | 36 | 1 | `32317209d212574f` | `game/data/replays/world_route.json` |
+| B06-S22-O02 | B06-S22 | current_ride, dive_breach, run_gap | fast, wide | 37 | 2 | `15b4bd211a23bf93` | `game/data/replays/world_route.json` |
+| B06-S23-O01 | B06-S23 | current_ride, wet_slick, dive_breach, run_gap | fast, drop_in | 45 | 3.5 | `80ede42fbe05044f` | `game/data/replays/world_route.json` |
+| B06-S23-O02 | B06-S23 | dive_breach, current_ride, swim | mirror | 45 | 3 | `54c9010bf1757ef1` | `game/data/replays/world_route.json` |
+| B06-S24-O01 | B06-S24 | current_ride, dive_breach, swim, run_gap | fast, narrow | 46 | 4 | `80061debade35e85` | `game/data/replays/world_route.json` |
+| B06-S24-O02 | B06-S24 | dive_breach, run_gap, swim, current_ride | high, chain | 47 | 4.5 | `dc74c4d6d7501f9f` | `game/data/replays/world_route.json` |
+| B06-S24-O03 | B06-S24 | dive_breach, current_ride, ember_updraft, run_gap | rhythm, high | 47 | 3.5 | `5462966bdc715c05` | `game/data/replays/world_route.json` |
+| B06-S26-O01 | B06-S26 | hook_underwater, swim | none | 44 | 1 | `8311fd13a5b267d2` | `game/data/replays/world_route.json` |
+| B06-S26-O02 | B06-S26 | hook_underwater, swim, dive_breach | low, high | 44 | 1 | `9ea95f2542c5a7aa` | `game/data/replays/world_route.json` |
+| B06-S26-O03 | B06-S26 | hook_underwater, chain_grip, swim | wide, low | 44 | 1 | `198da36fd16f3ede` | `game/data/replays/world_route.json` |
+| B06-S27-O01 | B06-S27 | current_ride, hook_underwater, swim | mirror, high | 47 | 1.5 | `b9a47b63e555025d` | `game/data/replays/world_route.json` |
+| B06-S27-O02 | B06-S27 | hook_underwater, current_ride, swim | chain, offset | 47 | 1.5 | `844fea92fb80c7c1` | `game/data/replays/world_route.json` |
+| B06-S27-O03 | B06-S27 | current_ride, hook_underwater, dive_breach | fast, low | 47 | 1.5 | `c710c57a0b8f2495` | `game/data/replays/world_route.json` |
+| B06-S29-O01 | B06-S29 | hook_underwater, bounce_cap, edge_landing | high, combo | 48 | 2 | `327e9d7c42377ebd` | `game/data/replays/world_route.json` |
+| B06-S29-O02 | B06-S29 | dive_breach, bounce_cap, hook_static, release_launch | chain, high | 48 | 2.5 | `9ec5941819cdd2e6` | `game/data/replays/world_route.json` |
+| B06-S29-O03 | B06-S29 | dive_breach, bounce_cap, current_ride | fast, offset | 48 | 1.5 | `62a628ea2e1975d4` | `game/data/replays/world_route.json` |
+| B06-S30-O01 | B06-S30 | current_ride, dive_breach, swim, edge_landing | high, chain | 49 | 1 | `1be59edae3806111` | `game/data/replays/world_route.json` |
+| B06-S30-O02 | B06-S30 | current_ride, hook_static, release_launch, swim | high, offset | 49 | 1.5 | `76f0362cb374913c` | `game/data/replays/world_route.json` |
+| B06-S31-O01 | B06-S31 | hook_underwater, current_ride, swing_transfer, release_launch | high, chain | 49 | 3 | `930d7b5c01696229` | `game/data/replays/world_route.json` |
+| B06-S31-O02 | B06-S31 | swing_transfer, current_ride, hook_underwater, release_launch | chain, fast | 50 | 4 | `d10f2ac3cede04ed` | `game/data/replays/world_route.json` |
+| B06-S31-O03 | B06-S31 | ricochet_read, current_ride, hook_static, release_launch | high, combo | 50 | 6 | `d5a1ab9f154cfb2c` | `game/data/replays/world_route.json` |
+| B06-S31-O04 | B06-S31 | current_ride, hook_underwater, swing_transfer, swim | chain, low, fast | 50 | 3 | `fa6db2bf1524383a` | `game/data/replays/world_route.json` |

@@ -27,6 +27,7 @@ import os
 import sys
 
 from cinder import reach, HOLD, VENT_LIFT  # noqa: F401
+from mossbed import bite, swing_land  # noqa: F401
 
 LIME = "limestone"       # wet limestone: slick (slip 0.15) and fast (top speed x1.25)
 FLOW = "flowstone"       # glossy flowstone: the same underfoot; as a wall it is hard and throws a fast fall back
@@ -2710,6 +2711,2532 @@ def build(world, t) -> list:
     t.go("R", "x>=", b + 1.5)
     t.run_to(t.x - 1.5)
     t.end(area=(b, down + up - 0.1, t.x, down + up + 3.0))
+
+    # ================================================================ S12 The Stone Forest (set: swing_transfer + hook_moving + wet_slick)
+    # A forest of stalactites as tall as towers, rings bolted to their tips,
+    # some of them swaying on their long stalks. The floor is far below and
+    # wet: the forest is crossed without touching it.
+    seg_mark("B06S12")
+    paved(2.0)
+
+    def dev(name):
+        """A mark at the start of a room, to record one room while writing it."""
+        W.mark(name, t.x - 1.0, t.f)
+
+    def stalk(h, top):
+        """The stalactite a ring is bolted to: drawn from the ring up to the roof."""
+        W.prop("forest_stalk", h["at"][0], h["at"][1] + 0.2, len=round(top - h["at"][1] - 0.2, 3))
+
+    t.begin("B06-S12-O01", ["hook_moving", "swing_transfer", "wet_slick"], ["slow"], difficulty=38, fall_cost=10.0)
+    # The Swaying Trunk: at the end of a wet runway a ring sways on a stalk
+    # as long as a house. Run for it as it swings to you (the wet stone will
+    # not let you wait at the edge), ride it forward, and let go into the
+    # ring bolted higher on the next trunk. From there, up to the ledge.
+    paved(1.0)
+    dev("B06S12a")
+    f = t.f
+    x0 = t.x
+    paved(5.0, f, mat=LIME)
+    e = t.x
+    bx = e + 6.0
+    B = sway(bx, f + 10.4, 6.0, 0.5, 480, phase=0)
+    C = W.hook(round(bx + 4.2, 2), f + 6.7, 0.4, 1.5)
+    cx = C["at"][0]
+    X = (round(cx + 2.6, 2), f + 5.4)
+    low = f - DEEP
+    over(low, X[1])
+    floor(X[0], low, roof=10.0)
+    paved(6.0, X[1], mat=LIME)
+    W.prop("forest_stalk", bx, f + 10.4, len=4.0)
+    stalk(C, f + 14.0)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("", "guard", f - 0.5)
+    t.go("", "ring_x>=", bx + 2.8, ring_aim(B))
+    with t.must_fail("running for the ring as it swings away: it is gone across the pit", limit=900):
+        t.go("", "steps", 300)
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(B))
+    with t.choose("d", list(range(0, 480, 6)), need=3, what="when to run for the swaying ring", limit=1500) as d:
+        t.go("", "steps", d)
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(B))
+    with t.must_fail("letting go as the ring swings back: the next ring is out of reach", limit=900):
+        t.go("S", "dir", -1, ring_aim(B))
+        t.go("S", "steps", 30, ring_aim(B))
+        catch(C)
+    with t.choose("k", list(range(0, 480, 4)), need=3, what="when to let go of the swaying ring", limit=1500) as k:
+        t.go("S", "steps", k, ring_aim(B))
+        catch(C)
+    t.go("S", "x<=", cx - 0.4, ring_aim(C))
+    with t.choose("r2", spread(cx + 0.1, cx + 1.5, 15), need=3, what="when to let go of the high ring", unit="m", limit=900) as r2:
+        t.go("S", "x>=", r2, ring_aim(C))
+        t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+    t.go("", "guard", None)
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    def catch_any(h, keys="RS"):
+        """In the air, the button held on ring h (one that may sway): until the pickaxe has it."""
+        t.go("", "steps", 2)
+        t.go(keys, "mode", "HOOK", ring_aim(h))
+        t.go("", "check", {"x": [h["at"][0] - 3.6, h["at"][0] + 3.6], "y": [h["at"][1] - 4.6, h["at"][1] + 1.6]})
+
+    t.begin("B06-S12-O02", ["swing_transfer", "hook_moving", "swing_timing"], ["wide"], difficulty=39, fall_cost=10.0)
+    # Two Pendulums: past a fixed ring, two rings sway on their stalks, each
+    # the other's mirror: when one swings out, the other swings back. Let go
+    # of each as the next comes to meet you. A miss is the wet floor of the
+    # forest, and the steps back.
+    paved(1.0)
+    dev("B06S12b")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    A = W.hook(e + 1.9, f + 5.8, 0.4, 1.5)
+    ax = A["at"][0]
+    bx = round(ax + 4.4, 2)
+    B = sway(bx, f + 13.4, 6.0, 0.42, 360, phase=0)
+    cx = round(bx + 5.4, 2)
+    C = sway(cx, f + 14.4, 6.0, 0.42, 360, phase=180)
+    X = (round(cx + 4.2, 2), f + 7.6)
+    low = f - DEEP
+    over(low, X[1])
+    floor(X[0], low, mat=LIME, roof=10.0)
+    paved(6.0, X[1], mat=LIME)
+    stalk(A, f + 13.0)
+    W.prop("forest_stalk", bx, f + 13.4, len=4.0)
+    W.prop("forest_stalk", cx, f + 14.4, len=3.0)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("", "guard", f - 0.5)
+    t.go("", "ring_x<=", bx - 2.2, ring_aim(B))              # read the stalk from the floor: back,
+    t.go("", "ring_x>=", bx + 2.2, ring_aim(B))              # then forward, whenever you arrived
+    with t.choose("d", list(range(0, 420, 4)), need=3, what="how long to wait on the floor, from the stalk's forward swing", limit=1800) as d:
+        t.go("", "steps", d)
+        ring_from_floor(A, e)
+        t.go("S", "dir", -1, ring_aim(A))
+        t.go("S", "dir", 1, ring_aim(A))
+        t.go("S", "x>=", ax + 0.9, ring_aim(A))
+        catch_any(B)
+    with t.must_fail("letting go of the second ring as the third swings away: it is out of reach", limit=900):
+        t.go("S", "ring_x>=", cx + 2.2, ring_aim(C))
+        t.go("S", "dir", 1, ring_aim(B))
+        t.go("S", "steps", 20, ring_aim(B))
+        catch_any(C)
+    with t.choose("k", list(range(0, 360, 3)), need=3, what="when to let go of the second ring", limit=1500) as k:
+        t.go("S", "steps", k, ring_aim(B))
+        catch_any(C)
+    with t.choose("k2", list(range(0, 360, 3)), need=3, what="when to let go of the third ring", limit=1500) as k2:
+        t.go("S", "steps", k2, ring_aim(C))
+        t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+    t.go("", "guard", None)
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    t.begin("B06-S12-O03", ["wet_slick", "swing_transfer", "edge_landing", "hook_moving"], ["chain"], difficulty=39, fall_cost=10.0)
+    # The Wet Tip: a boss of stone on a stalk stands up out of the pit, its
+    # tip wet and no wider than a door. Let go of the ring onto it and you cannot stop: the
+    # landing is the take-off. Jump the moment you touch it, for the ring
+    # that sways beyond, and only when it is swinging to you.
+    paved(1.0)
+    dev("B06S12c")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    A = W.hook(e + 1.9, f + 5.8, 0.4, 1.5)
+    ax = A["at"][0]
+    P = (round(ax + 3.2, 2), round(ax + 4.6, 2), f + 3.6)     # the tip
+    sx = round(P[1] + 3.6, 2)
+    S2 = sway(sx, f + 14.0, 5.6, 0.45, 420, phase=0)
+    X = (round(sx + 4.2, 2), f + 7.4)
+    low = f - DEEP
+    over(low, P[2], X[1])
+    floor(X[0], low, mat=CLAY, roof=10.0)
+    paved(6.0, X[1])
+    t.box(P[0], P[2] - 0.6, P[1], P[2], LIME)                # the tip: a boss of wet stone on its stalk; the pit runs under it
+    stalk(A, f + 13.0)
+    W.prop("forest_stalk", sx, f + 14.0, len=3.0)
+    pit_back(e, f, low, far=P[0])
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("", "guard", f - 0.5)
+    ring_from_floor(A, e)
+    with t.must_fail("landing on the wet tip and waiting there: it slides you off", limit=900):
+        t.go("S", "dir", -1, ring_aim(A))
+        t.go("S", "dir", 1, ring_aim(A))
+        t.go("S", "x>=", ax + 1.0, ring_aim(A))
+        t.go("", "land", [P[2], P[0] - 0.3, P[1] + 0.3])
+        t.go("", "steps", 90)
+        t.go("", "check", {"y": [P[2] - 0.05, P[2] + 0.05], "grounded": True})
+    t.go("S", "ring_x>=", sx + 2.4, ring_aim(S2))
+    with t.choose("d", list(range(0, 420, 6)), need=3, what="how long to hang before letting go for the tip", limit=1800) as d:
+        t.go("S", "steps", d, ring_aim(A))
+        t.go("S", "dir", -1, ring_aim(A))
+        t.go("S", "dir", 1, ring_aim(A))
+        t.go("S", "x>=", ax + 1.0, ring_aim(A))
+        t.go("R", "land", [P[2], P[0] - 0.3, P[1] + 0.3])
+        t.go("RJS", "mode", "HOOK", ring_aim(S2))
+    with t.choose("k", list(range(0, 420, 3)), need=3, what="when to let go of the swaying ring", limit=1500) as k:
+        t.go("S", "steps", k, ring_aim(S2))
+        t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+    t.go("", "guard", None)
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    t.begin("B06-S12-O04", ["swing_timing", "hook_moving", "swing_transfer", "wet_slick"], ["high"], difficulty=40, fall_cost=12.0)
+    # The Canopy: the forest's last trunks, climbing. A fixed ring, a ring
+    # swaying on a stalk above it, a fixed ring higher still: three let-goes,
+    # each one up, and the middle one only as the stalk swings forward. Under
+    # it all the wet floor of the forest.
+    paved(1.0)
+    dev("B06S12d")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    A = W.hook(e + 1.9, f + 5.8, 0.4, 1.5)
+    ax = A["at"][0]
+    bx = round(ax + 4.4, 2)
+    B = sway(bx, f + 13.8, 5.6, 0.4, 420, phase=0)
+    C = W.hook(round(bx + 4.4, 2), f + 10.4, 0.4, 1.5)
+    cx = C["at"][0]
+    X = (round(cx + 2.6, 2), f + 9.0)
+    low = f - DEEP
+    over(low, X[1])
+    floor(X[0], low, mat=LIME, roof=12.0)
+    paved(6.0, X[1], mat=LIME)
+    stalk(A, f + 13.0)
+    W.prop("forest_stalk", bx, f + 13.8, len=4.0)
+    stalk(C, f + 15.0)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("", "guard", f - 0.5)
+    # Read the stalk from the floor: back, then forward. The beat starts
+    # there, whenever you arrived.
+    t.go("", "ring_x<=", bx - 2.0, ring_aim(B))
+    t.go("", "ring_x>=", bx + 2.0, ring_aim(B))
+    with t.choose("d", list(range(0, 420, 4)), need=3, what="how long to wait on the floor, from the stalk's forward swing", limit=1800) as d:
+        t.go("", "steps", d)
+        ring_from_floor(A, e)
+        t.go("S", "dir", -1, ring_aim(A))
+        t.go("S", "dir", 1, ring_aim(A))
+        t.go("S", "x>=", ax + 1.2, ring_aim(A))
+        catch_any(B)
+    with t.must_fail("letting go a beat late, as the stalk carries the ring back: the high ring stays out of reach", limit=900):
+        t.go("S", "steps", 130, ring_aim(B))
+        catch_any(C)
+    with t.choose("k", list(range(0, 420, 3)), need=3, what="when to let go of the swaying ring", limit=1500) as k:
+        t.go("S", "steps", k, ring_aim(B))
+        catch_any(C)
+    t.go("S", "x<=", cx - 0.4, ring_aim(C))
+    with t.choose("r3", spread(cx + 0.1, cx + 1.5, 15), need=3, what="when to let go of the high ring", unit="m", limit=900) as r3:
+        t.go("S", "x>=", r3, ring_aim(C))
+        t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+    t.go("", "guard", None)
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    # ================================================================ S13 Wet Rings (twist: drip_timing + swing_transfer + slick_rock)
+    # The rain finds the rings: drops fall through the line of the swing. A
+    # ring is a place to wait (the drops never reach you there); leave it
+    # between them.
+    seg_mark("B06S13")
+    paved(2.0)
+
+    t.begin("B06-S13-O01", ["drip_timing", "swing_transfer", "slick_rock"], ["chain"], difficulty=39, fall_cost=10.0)
+    # Two Drops Across the Line: three rings rising in a line, and over each
+    # gap a drop that falls on its own beat, half a bar apart. Hang, watch the
+    # drop go by, and let go behind it. The ledge at the end is wet rock.
+    paved(1.0)
+    dev("B06S13a")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    A = W.hook(e + 1.9, f + 5.8, 0.4, 1.5)
+    ax = A["at"][0]
+    Bh = W.hook(round(ax + 5.0, 2), f + 6.6, 0.4, 1.5)
+    bx = Bh["at"][0]
+    C = W.hook(round(bx + 5.0, 2), f + 7.4, 0.4, 1.5)
+    cx = C["at"][0]
+    X = (round(cx + 2.6, 2), f + 6.0)
+    low = f - DEEP
+    over(low, X[1])
+    floor(X[0], low, roof=12.0)
+    paved(6.0, X[1], mat=WET)
+    D1 = drip(ax + 2.6, f + 10.4, low, 240, phase=0, swell=90, roof=f + 13.0)
+    D2 = drip(bx + 2.6, f + 11.2, low, 240, phase=120, swell=90, roof=f + 13.8)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("", "guard", f - 0.5)
+    ring_from_floor(A, e)
+    t.go("S", "drip_swells", D1, ring_aim(A))
+    with t.choose("d", list(range(0, 240, 3)), need=3, what="how long to hang, after the first drop starts to swell", limit=1800) as d:
+        t.go("S", "steps", d, ring_aim(A))
+        t.go("S", "dir", -1, ring_aim(A))
+        t.go("S", "dir", 1, ring_aim(A))
+        t.go("S", "x>=", ax + 1.0, ring_aim(A))
+        catch(Bh)
+    t.go("S", "drip_swells", D2, ring_aim(Bh))
+    with t.choose("d2", list(range(0, 240, 3)), need=3, what="how long to hang, after the second drop starts to swell", limit=1800) as d2:
+        t.go("S", "steps", d2, ring_aim(Bh))
+        t.go("S", "dir", -1, ring_aim(Bh))
+        t.go("S", "dir", 1, ring_aim(Bh))
+        t.go("S", "x>=", bx + 1.0, ring_aim(Bh))
+        catch(C)
+    t.go("S", "x<=", cx - 0.4, ring_aim(C))
+    with t.choose("r3", spread(cx + 0.1, cx + 1.5, 15), need=3, what="when to let go of the last ring", unit="m", limit=900) as r3:
+        t.go("S", "x>=", r3, ring_aim(C))
+        t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+    t.go("", "guard", None)
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    t.begin("B06-S13-O02", ["slick_rock", "drip_timing", "swing_transfer", "hook_static"], ["rhythm"], difficulty=40, fall_cost=10.0)
+    # The Drip Ledge: let go of the ring onto a ledge of wet rock and brake
+    # before its end; there, at its lip, a drop falls on a short beat. Wait at
+    # the back of the ledge, run out behind a drop, and jump from the lip for
+    # the ring above. The drop shoves whoever it meets off the lip.
+    paved(1.0)
+    dev("B06S13b")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    A = W.hook(e + 1.9, f + 5.8, 0.4, 1.5)
+    ax = A["at"][0]
+    L = (round(ax + 3.0, 2), round(ax + 8.0, 2), f + 4.2)       # the wet ledge, on its stalk
+    Bh = W.hook(round(L[1] + 1.9, 2), L[2] + 5.8, 0.4, 1.5)
+    bx = Bh["at"][0]
+    X = (round(bx + 2.6, 2), L[2] + 4.4)
+    low = f - DEEP
+    over(low, L[2], X[1])
+    floor(X[0], low, mat=CLAY, roof=12.0)
+    paved(6.0, X[1])
+    t.box(L[0], L[2] - 0.6, L[1], L[2], WET)
+    D = drip(L[1] - 0.6, L[2] + 4.6, L[2], 160, phase=0, swell=70, push=1, roof=L[2] + 7.0)
+    drip(L[1] - 1.9, L[2] + 4.9, L[2], 160, phase=100, swell=70, push=1, roof=L[2] + 7.0)
+    stalk(A, f + 12.0)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("", "guard", f - 0.5)
+    ring_from_floor(A, e)
+    t.go("S", "dir", 1, ring_aim(A))
+    with t.choose("r1", spread(ax - 0.2, ax + 1.7, 20), need=3, what="when to let go onto the wet ledge", unit="m", limit=900) as r1:
+        t.go("S", "x>=", r1, ring_aim(A))
+        t.go("", "land", [L[2], L[0], L[1]])
+        t.go("L", "vx<=", 0.0)
+        t.go("", "check", {"x": [L[0] + 0.3, L[1] - 2.5], "y": [L[2] - 0.05, L[2] + 0.05]})
+    stop(40)
+    t.go("", "drip_falls", D)
+    with t.must_fail("running out just before the drop reaches the ledge: it meets you at the lip", limit=900):
+        t.go("", "steps", 136)
+        t.go("R", "x>=", L[1] - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(Bh))
+    with t.choose("d", list(range(0, 160, 2)), need=3, what="when to run for the lip, after a drop falls", limit=1200) as d:
+        t.go("", "steps", d)
+        t.go("R", "x>=", L[1] - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(Bh))
+    t.go("S", "x<=", bx - 0.5, ring_aim(Bh))
+    with t.choose("r2", spread(bx + 0.1, bx + 1.5, 15), need=3, what="when to let go of the high ring", unit="m", limit=900) as r2:
+        t.go("S", "x>=", r2, ring_aim(Bh))
+        t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+    t.go("", "guard", None)
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    t.begin("B06-S13-O03", ["drip_timing", "slick_rock", "swing_transfer", "hook_static"], ["fast"], difficulty=41, fall_cost=10.0)
+    # Jump Through the Rain: a ledge of wet rock to the brink, a drop on the
+    # brink every beat and another over the pit every second beat. Stand at
+    # the back, count, and run when both are clear: the wet rock gives no
+    # second chance to stop. Two rings up and out.
+    paved(1.0)
+    dev("B06S13c")
+    f = t.f
+    x0 = t.x
+    paved(4.5, f, mat=WET)
+    e = t.x
+    A = W.hook(e + 1.9, f + 5.8, 0.4, 1.5)
+    ax = A["at"][0]
+    Bh = W.hook(round(ax + 3.6, 2), f + 7.9, 0.4, 1.5)
+    bx = Bh["at"][0]
+    X = (round(bx + 2.6, 2), f + 6.5)
+    low = f - DEEP
+    over(low, X[1])
+    floor(X[0], low, roof=12.0)
+    paved(6.0, X[1])
+    D1 = drip(e - 0.5, f + 5.0, f, 150, phase=0, swell=60, push=1, roof=f + 8.0)
+    D2 = drip(e + 1.1, f + 8.4, low, 300, phase=40, swell=70, push=1, roof=f + 11.0)
+    stalk(A, f + 12.0)
+    stalk(Bh, f + 13.0)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(30)
+    t.go("", "guard", f - 0.5)
+    t.go("", "drip_swells", D2)
+    with t.must_fail("running as the far drop starts to swell: it falls through the jump", limit=900):
+        t.go("", "steps", 70)
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(A))
+    with t.choose("d", list(range(0, 300, 3)), need=3, what="when to run, after the far drop starts to swell", limit=1200) as d:
+        t.go("", "steps", d)
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(A))
+    t.go("S", "x<=", ax - 0.5, ring_aim(A))
+    with t.choose("r1", spread(ax + 0.2, ax + 1.65, 16), need=3, what="when to let go of the first ring", unit="m", limit=700) as r1:
+        t.go("S", "x>=", r1, ring_aim(A))
+        catch(Bh)
+    t.go("S", "x<=", bx - 0.4, ring_aim(Bh))
+    with t.choose("r2", spread(bx + 0.1, bx + 1.5, 15), need=3, what="when to let go of the second ring", unit="m", limit=900) as r2:
+        t.go("S", "x>=", r2, ring_aim(Bh))
+        t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+    t.go("", "guard", None)
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    # ================================================================ S14 The Lantern Line (set: chain_grip + edge_landing)
+    # The 1913 party strung a line of brass lanterns across this gulf, on hemp
+    # ropes from the roof, with planks lashed between them. The ropes still
+    # hang. The lanterns light, one by one, as you pass them.
+    seg_mark("B06S14")
+    t.sign(0.0, "B06_SIGN_LANTERNS")
+    paved(2.0)
+
+    def rope(x, y, length, kind="rope"):
+        h = W.hook(x, y, 0.4, length, kind=kind)
+        W.prop("lantern", x, y - 0.3)
+        return h
+
+    def on_rope(hx, hy, d):
+        """Aim at a point d below the top of a rope (to bite it there)."""
+        return f"@{round(hx, 4)},{round(hy - d, 4)}"
+
+    def plank(x0, x1, y):
+        """A plank of the 1913 line, lashed to its ropes: a narrow lip."""
+        t.box(x0, y - 0.25, x1, y, "metal")
+        W.prop("plank", x0, y, w=round(x1 - x0, 3))
+
+    t.begin("B06-S14-O01", ["chain_grip", "edge_landing", "swing_timing"], ["narrow"], difficulty=40, fall_cost=10.0)
+    # The First Lantern: a rope over the gulf, and past it a plank no wider
+    # than a stride, lashed to the next rope. Let go onto the plank and stop
+    # on it; from a standstill, jump and bite the next rope, and let go of it
+    # onto the far lip.
+    paved(1.0)
+    dev("B06S14a")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    hx, hy = e + 2.4, f + 6.5
+    d1 = bite(6.5)
+    R1 = rope(hx, hy, round(d1 + 1.0, 2))
+    land = swing_land(d1, 0.85, 0.6)
+    P = (round(hx + land - 0.5, 2), round(hx + land + 0.6, 2), f + 2.7)
+    h2x, h2y = round(P[1] + 1.3, 2), P[2] + 6.2
+    R2 = rope(h2x, h2y, 4.6)
+    X = (round(h2x + 4.6, 2), P[2] + 2.2)
+    low = f - DEEP
+    over(low, P[2], X[1])
+    floor(X[0], low, roof=10.0)
+    paved(6.0, X[1])
+    plank(P[0], P[1], P[2])
+    pit_back(e, f, low, far=P[0])
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("", "guard", f - 0.5)
+    t.go("R", "x>=", e - 0.3)
+    t.go("RJ", "steps", 1)
+    t.go("RJS", "mode", "HOOK", on_rope(hx, hy, d1 * 0.6))
+    t.go("S", "dir", -1, on_rope(hx, hy, 0))
+    with t.choose("r1", spread(hx + 0.6, hx + 2.6, 21), need=3, what="when to let go of the first rope", unit="m", limit=900) as r1:
+        t.go("S", "dir", 1, on_rope(hx, hy, 0))
+        t.go("S", "x>=", r1, on_rope(hx, hy, 0))
+        t.go("", "land", [P[2], P[0] - 0.3, P[1] + 0.3])
+        t.go("L", "vx<=", 0.0)
+        stop(30)
+        t.go("", "check", {"x": [P[0] - 0.25, P[1] + 0.25], "y": [P[2] - 0.05, P[2] + 0.05], "grounded": True})
+    t.go("", "guard", P[2] - 0.5)
+    with t.must_fail("a jump for the far lip from the plank, without the rope", limit=600):
+        t.go("R", "x>=", P[1] - 0.25)
+        t.go("RJ", "land", [X[1], X[0], X[0] + 6.0])
+    t.go("RJ", "steps", 1)
+    t.go("RJS", "mode", "HOOK", on_rope(h2x, h2y, 2.8))
+    t.go("S", "dir", -1, on_rope(h2x, h2y, 0))
+    with t.choose("r2", spread(h2x + 0.4, h2x + 2.8, 25), need=3, what="when to let go of the second rope", unit="m", limit=900) as r2:
+        t.go("S", "dir", 1, on_rope(h2x, h2y, 0))
+        t.go("S", "x>=", r2, on_rope(h2x, h2y, 0))
+        t.go("", "land", [X[1], X[0], X[0] + 6.0])
+    t.go("", "guard", None)
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    t.begin("B06-S14-O02", ["ember_updraft", "chain_grip", "edge_landing"], ["high"], difficulty=40, fall_cost=10.0)
+    # The Warm Gulf: under the second lantern warm air breathes up out of the
+    # gulf along a wet wall, and high on the wall a ledge no wider than a
+    # boot. Swing on the rope, and let go into the breath only while it
+    # blows: hold Space, ride it up, and step onto the lip.
+    paved(1.0)
+    dev("B06S14b")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    pit = DEEP
+    up = 5.4
+    hx, hy = e + 2.4, f + 6.5
+    d = bite(6.5)
+    rope(hx, hy, round(d + 1.0, 2))
+    rel = round(hx + 0.85 * 0.866 * d, 3)
+    v0, v1 = hx + 3.2, hx + 5.0                         # out of reach of any jump from the edge
+    low = f - pit
+    over(low, f + up)
+    floor(v1, low, roof=10.0)
+    xr = t.x
+    t.box(xr, low, xr + 0.6, f + up - 0.3, WET)
+    paved(0.9, f + up)                                  # the lip
+    lip = (xr, t.x)
+    paved(5.0, f + up + 1.3)                            # a step up from it: the way on
+    V = W.vent((v0 + v1) / 2, f + 0.5, w=v1 - v0, h=up + 0.9, lift=VENT_LIFT, period=600, on=380, phase=0)   # above any jump from the pit
+    t.go("", "vent_off", f"V{V}")
+    pit_back(e, f, low, far=v0 - 0.6)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("", "guard", f - 0.5)
+    with t.must_fail("a running jump for the warm air, without the rope", limit=600):
+        t.go("", "vent_on", f"V{V}")
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJ", "y>=", f + up + 0.6)
+    t.go("R", "x>=", e - 0.3)
+    t.go("RJ", "steps", 1)
+    t.go("RJS", "mode", "HOOK", on_rope(hx, hy, d * 0.6))
+    t.go("S", "vent_off", f"V{V}", on_rope(hx, hy, 0))
+    t.go("S", "vent_on", f"V{V}", on_rope(hx, hy, 0))
+    with t.choose("dd", list(range(0, 600, 6)), need=3, what="how long to swing after the warm air starts to blow", limit=1500) as dd:
+        t.go("S", "steps", dd, on_rope(hx, hy, 0))
+        t.go("S", "dir", -1, on_rope(hx, hy, 0))
+        t.go("S", "dir", 1, on_rope(hx, hy, 0))
+        t.go("S", "x>=", rel, on_rope(hx, hy, 0))
+        t.go("RJ", "land", [f + up, lip[0], lip[1] + 0.3])
+    t.go("", "guard", None)
+    t.go("R", "x>=", lip[1] - 0.3)
+    t.go("RJ", "land", [f + up + 1.3, lip[1], lip[1] + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(lip[1], f + up + 1.2, t.x, f + up + 4.3))
+
+    t.begin("B06-S14-O03", ["chain_grip", "hook_static", "edge_landing", "release_launch"], ["narrow", "chain"], difficulty=41, fall_cost=10.0)
+    # Rope to Ring: the third lantern hangs on a rope, and past it a red ring
+    # higher up, bolted to the roof by the old party's iron. Let go of the
+    # rope high, bite the ring, and let go of the ring onto a sill as wide as
+    # your boots, under a step.
+    paved(1.0)
+    dev("B06S14c")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    hx, hy = e + 2.4, f + 6.5
+    d = bite(6.5)
+    rope(hx, hy, round(d + 1.0, 2))
+    A = W.hook(round(hx + 4.4, 2), f + 7.4, 0.4, 1.5)
+    ax = A["at"][0]
+    X = (round(ax + 2.5, 2), f + 6.0)
+    low = f - DEEP
+    over(low, X[1])
+    floor(X[0], low, roof=10.0)
+    paved(1.0, X[1])                                     # the sill
+    sill = (X[0], t.x)
+    paved(5.0, X[1] + 1.4)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("", "guard", f - 0.5)
+    t.go("R", "x>=", e - 0.3)
+    t.go("RJ", "steps", 1)
+    t.go("RJS", "mode", "HOOK", on_rope(hx, hy, d * 0.6))
+    t.go("S", "dir", -1, on_rope(hx, hy, 0))
+    with t.choose("r1", spread(hx + 0.4, hx + 2.6, 23), need=3, what="when to let go of the rope", unit="m", limit=900) as r1:
+        t.go("S", "dir", 1, on_rope(hx, hy, 0))
+        t.go("S", "x>=", r1, on_rope(hx, hy, 0))
+        catch(A)
+    t.go("S", "x<=", ax - 0.4, ring_aim(A))
+    with t.must_fail("letting go of the ring at the very front: over the sill and into the step", limit=900):
+        t.go("S", "x>=", ax + 1.55, ring_aim(A))
+        t.go("R", "land", [X[1], sill[0] - 0.3, sill[1] + 0.3])
+    with t.choose("r2", spread(ax - 0.3, ax + 1.5, 19), need=3, what="when to let go of the ring", unit="m", limit=900) as r2:
+        t.go("S", "x>=", r2, ring_aim(A))
+        t.go("", "land", [X[1], sill[0] - 0.3, sill[1] + 0.3])
+    t.go("", "guard", None)
+    stop(20)
+    t.go("R", "x>=", sill[1] - 0.3)
+    t.go("RJ", "land", [X[1] + 1.4, sill[1], sill[1] + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(sill[1], X[1] + 1.3, t.x, X[1] + 4.4))
+
+    t.begin("B06-S14-O04", ["swing_transfer", "chain_grip", "edge_landing", "swing_timing"], ["chain", "wide"], difficulty=41, fall_cost=10.0)
+    # The Lantern Line: three lantern ropes across the widest part of the
+    # gulf, each a little higher than the last, and no plank between them.
+    # Rope to rope in the air, each bitten as low as you meet it, and from
+    # the last a lip under the far wall.
+    paved(1.0)
+    dev("B06S14d")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    hx, hy = e + 2.4, f + 6.5
+    d1 = bite(6.5)
+    rope(hx, hy, round(d1 + 1.0, 2))
+    h2x, h2y = round(hx + 3.9, 2), f + 7.3
+    rope(h2x, h2y, 4.6)
+    h3x, h3y = round(h2x + 3.9, 2), f + 8.1
+    rope(h3x, h3y, 5.0)
+    X = (round(h3x + 2.4, 2), f + 3.4)
+    low = f - DEEP
+    over(low, X[1])
+    floor(X[0], low, roof=10.0)
+    paved(6.0, X[1])
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("", "guard", f - 0.5)
+    t.go("R", "x>=", e - 0.3)
+    t.go("RJ", "steps", 1)
+    t.go("RJS", "mode", "HOOK", on_rope(hx, hy, d1 * 0.6))
+    t.go("S", "dir", -1, on_rope(hx, hy, 0))
+    with t.choose("r1", spread(hx + 0.4, hx + 2.6, 23), need=3, what="when to let go of the first rope", unit="m", limit=900) as r1:
+        t.go("S", "dir", 1, on_rope(hx, hy, 0))
+        t.go("S", "x>=", r1, on_rope(hx, hy, 0))
+        t.go("", "steps", 2)
+        t.go("S", "mode", "HOOK", on_rope(h2x, h2y, 2.6))
+    t.go("S", "dir", -1, on_rope(h2x, h2y, 0))
+    with t.choose("r2", spread(h2x + 0.4, h2x + 2.6, 23), need=3, what="when to let go of the second rope", unit="m", limit=900) as r2:
+        t.go("S", "dir", 1, on_rope(h2x, h2y, 0))
+        t.go("S", "x>=", r2, on_rope(h2x, h2y, 0))
+        t.go("", "steps", 2)
+        t.go("S", "mode", "HOOK", on_rope(h3x, h3y, 2.6))
+    t.go("S", "dir", -1, on_rope(h3x, h3y, 0))
+    with t.choose("r3", spread(h3x - 0.6, h3x + 2.6, 33), need=3, what="when to let go of the last rope", unit="m", limit=900) as r3:
+        t.go("S", "dir", 1, on_rope(h3x, h3y, 0))
+        t.go("S", "x>=", r3, on_rope(h3x, h3y, 0))
+        t.go("", "land", [X[1], X[0], X[0] + 6.0])
+    t.go("", "guard", None)
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    # ================================================================ S15 Cathedral of Slow Time (exam)
+    # The great chamber of the rain caverns: a roof lost in the dark, rings
+    # on stalks as long as a church is tall, ledges of wet stone, and under
+    # them, for the first time, a fall that costs real time.
+    seg_mark("B06S15")
+    paved(2.0)
+
+    t.begin("B06-S15-O01", ["hook_moving", "wet_slick", "release_launch"], ["slow", "wide"], difficulty=42, fall_cost=10.0)
+    # The Slow Pendulum: a ring on a stalk eight metres long crosses the nave
+    # once every seven seconds. Wait on the wet sill for it to come to you,
+    # take it at the end of its sway, and ride it all the way over: let go as
+    # it slows at the far end, before it turns.
+    paved(1.0)
+    dev("B06S15a")
+    f = t.f
+    x0 = t.x
+    paved(4.0, f, mat=LIME)
+    e = t.x
+    px, py = e + 4.6, f + 12.6
+    P = sway(px, py, 8.0, 0.55, 840, phase=0)
+    X = (round(px + 8.0 * math.sin(0.55) + 3.2, 2), f + 4.2)
+    low = f - DEEP
+    over(low, X[1])
+    floor(X[0], low, roof=12.0)
+    paved(6.0, X[1], mat=LIME)
+    W.prop("forest_stalk", px, py, len=3.0)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("", "guard", f - 0.5)
+    t.go("", "ring_x>=", px + 4.0, ring_aim(P))
+    with t.choose("d", list(range(0, 840, 6)), need=3, what="when to jump for the slow ring", limit=1500) as d:
+        t.go("", "steps", d)
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(P))
+    with t.must_fail("letting go as it swings through the bottom: the far ledge is out of reach", limit=900):
+        t.go("S", "ring_x>=", px, ring_aim(P))
+        catch_any(P)
+        t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+    with t.choose("k", list(range(0, 840, 6)), need=3, what="when to let go of the slow ring", limit=1500) as k:
+        t.go("S", "steps", k, ring_aim(P))
+        t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+    t.go("", "guard", None)
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    t.begin("B06-S15-O02", ["scrape", "swing_transfer", "hook_static", "edge_landing"], ["wide", "high"], difficulty=42, fall_cost=16.0)
+    # The Long Fall: two rings out over a shaft that goes down and down, a
+    # wall of moss on its near side. From the second ring, a sill on the far
+    # wall. A miss is a long fall: lean the pick into the moss and it slows
+    # you; at the bottom, a long stair back up.
+    paved(1.0)
+    dev("B06S15b")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    A = W.hook(e + 1.9, f + 5.8, 0.4, 1.5)
+    ax = A["at"][0]
+    Bh = W.hook(round(ax + 3.6, 2), f + 7.9, 0.4, 1.5)
+    bx = Bh["at"][0]
+    X = (round(bx + 2.6, 2), f + 6.5)
+    deep = 9.0
+    low = f - deep
+    over(low, X[1])
+    floor(X[0], low, roof=8.5, mat=MOSS)
+    paved(1.2, X[1])                                       # the sill
+    sill = (X[0], t.x)
+    paved(5.0, X[1] + 1.2)
+    pit_back(e, f, low, limit=3000)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("", "guard", f - 0.5)
+    ring_from_floor(A, e)
+    with t.choose("r1", spread(ax + 0.2, ax + 1.65, 16), need=3, what="when to let go of the first ring", unit="m", limit=700) as r1:
+        t.go("S", "x>=", r1, ring_aim(A))
+        catch(Bh)
+    t.go("S", "x<=", bx - 0.4, ring_aim(Bh))
+    with t.must_fail("letting go of the second ring at the very front: over the sill into the step", limit=900):
+        t.go("S", "x>=", bx + 1.6, ring_aim(Bh))
+        t.go("R", "land", [X[1], sill[0] - 0.3, sill[1] + 0.3])
+    with t.choose("r2", spread(bx - 0.3, bx + 1.5, 19), need=3, what="when to let go of the second ring", unit="m", limit=900) as r2:
+        t.go("S", "x>=", r2, ring_aim(Bh))
+        t.go("", "land", [X[1], sill[0] - 0.3, sill[1] + 0.3])
+    t.go("", "guard", None)
+    stop(20)
+    t.go("R", "x>=", sill[1] - 0.3)
+    t.go("RJ", "land", [X[1] + 1.2, sill[1], sill[1] + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(sill[1], X[1] + 1.1, t.x, X[1] + 4.2))
+
+    t.begin("B06-S15-O03", ["wet_slick", "hook_moving", "run_momentum", "swing_transfer"], ["fast", "chain"], difficulty=43, fall_cost=10.0)
+    # The Slick Aisle: a ring sways over the start of a long ledge of wet
+    # stone. Let go of it onto the ledge running: the wet stone keeps the
+    # speed of the fling, and only that speed carries the jump at its end to
+    # the ring beyond. Land, keep running, jump at the very end.
+    paved(1.0)
+    dev("B06S15c")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    sx = round(e + 3.0, 2)
+    S1 = sway(sx, f + 10.8, 6.0, 0.4, 480, phase=0)
+    L = (round(sx + 3.6, 2), round(sx + 9.6, 2), f + 2.6)          # the wet aisle
+    A = W.hook(round(L[1] + 2.9, 2), L[2] + 5.6, 0.4, 1.5)
+    ax = A["at"][0]
+    X = (round(ax + 2.6, 2), L[2] + 4.2)
+    low = f - DEEP
+    over(low, L[2], X[1])
+    floor(L[0], low, roof=12.0)
+    paved(L[1] - L[0], L[2], mat=LIME)
+    floor(X[0], L[2] - DEEP, roof=12.0)
+    paved(6.0, X[1])
+    W.prop("forest_stalk", sx, f + 10.8, len=3.0)
+    pit_back(e, f, low, far=L[0])
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("", "guard", f - 0.5)
+    t.go("", "ring_x<=", sx - 2.0, ring_aim(S1))
+    with t.choose("d", list(range(0, 480, 4)), need=3, what="when to run for the swaying ring", limit=1500) as d:
+        t.go("", "steps", d)
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(S1))
+    with t.must_fail("landing on the aisle and stopping: from a short run the jump falls short of the ring", limit=1200):
+        t.go("S", "steps", 60, ring_aim(S1))
+        t.go("", "land", [L[2], L[0], L[1]])
+        t.go("L", "vx<=", 0.0)
+        t.go("", "steps", 30)
+        t.go("R", "x>=", L[1] - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(A))
+    with t.choose("k", list(range(0, 480, 4)), need=3, what="when to let go onto the aisle", limit=1500) as k:
+        t.go("S", "steps", k, ring_aim(S1))
+        t.go("R", "land", [L[2], L[0], L[1]])
+        t.go("R", "x>=", L[1] - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(A))
+    t.go("S", "x<=", ax - 0.4, ring_aim(A))
+    with t.choose("r2", spread(ax + 0.1, ax + 1.5, 15), need=3, what="when to let go of the last ring", unit="m", limit=900) as r2:
+        t.go("S", "x>=", r2, ring_aim(A))
+        t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+    t.go("", "guard", None)
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    t.begin("B06-S15-O04", ["hook_moving", "swing_timing", "swing_transfer", "wet_slick"], ["mirror", "high"], difficulty=43, fall_cost=9.0)
+    # The Rood Screen: the way out of the cathedral is high over the way in.
+    # A ring, and above and behind it a ring swaying on the tallest stalk of
+    # all. Let go of the first on its swing back as the stalk swings to meet
+    # you; ride the high one forward, and let go of it over the screen onto
+    # the wet gallery. A miss is the floor of the nave.
+    paved(1.0)
+    dev("B06S15d")
+    f = t.f
+    x0 = t.x
+    e = x0 + 5.0
+    A = W.hook(e + 1.9, f + 5.8, 0.4, 1.5)
+    ax = A["at"][0]
+    bx = round(ax - 2.4, 2)
+    B = sway(bx, f + 13.7, 6.4, 0.42, 420, phase=0)
+    X = (round(ax + 3.0, 2), f + 6.6)
+    over(f, X[1])
+    paved(e + 0.4 - x0, f, roof=9.0)                     # the nave floor, under all of it: dry at the run-up,
+    paved(X[0] - t.x, f, mat=LIME, roof=9.0)             # wet beyond
+    paved(6.0, X[1], mat=LIME)
+    stalk(A, f + 12.0)
+    W.prop("forest_stalk", bx, f + 13.7, len=2.0)
+    t.go("R", "x>=", x0 + 1.0)
+    stop(20)
+    t.go("R", "x>=", e - 0.3)
+    t.go("RJS", "mode", "HOOK", ring_aim(A))
+    t.go("S", "ring_x<=", bx - 2.4, ring_aim(B))
+    with t.choose("d", list(range(0, 420, 4)), need=3, what="how long to hang before letting go backward", limit=1500) as d:
+        t.go("S", "steps", d, ring_aim(A))
+        t.go("S", "dir", 1, ring_aim(A))
+        t.go("S", "dir", -1, ring_aim(A))
+        t.go("S", "x<=", ax - 1.3, ring_aim(A))
+        catch_any(B, "LS")
+    with t.must_work("letting go of the high ring on its swing back: down to the nave floor, and a walk back", limit=1500):
+        t.go("S", "dir", -1, ring_aim(B))
+        t.go("S", "steps", 30, ring_aim(B))
+        t.go("L", "landed")
+        t.go("", "check", {"y": [f - 0.05, f + 0.05]})
+        t.go("L", "x<=", x0 + 1.5)
+        t.go("", "steps", 60)
+        t.go("", "check", {"y": [f - 0.05, f + 0.05]})
+    with t.choose("k", list(range(0, 420, 3)), need=3, what="when to let go of the high ring", limit=1500) as k:
+        t.go("S", "steps", k, ring_aim(B))
+        t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    # ================================================================ S16 Still Water (rest)
+    # The drips gather into a pool so still it holds the lamp like a second
+    # one: the first standing water. Below the rain caverns, the drowned
+    # galleries begin.
+    paved(4.0)
+    W.prop("still_pool", t.x, t.f, w=7.0)
+    paved(8.0, roof=5.0)
+    paved(6.0)
+
+    # ================================================================ S17 Buoyant (teach: swim)
+    # The drowned galleries: the old sea came up through the floor here and
+    # stayed. Step in and the water holds you; you float with your head out.
+    # There is no air to run out of and nothing down there to fear.
+    seg_mark("B06S17")
+    t.sign(0.0, "B06_SIGN_SWIM")
+    paved(2.0)
+
+    def pool(w, bottom, surface, roof=None, mat=CLAY, flow=(0.0, 0.0)):
+        """A pool from t.x, w wide: its floor at `bottom`, its surface at `surface`.
+        Returns its two ends."""
+        x0 = t.x
+        paved(w, bottom, roof=roof, mat=mat)
+        W.water(x0, bottom, t.x, surface, flow=flow)
+        return x0, t.x
+
+    def out_of(x1, top, keys="RJ", span=5.0):
+        """From floating, swim to the far bank of a pool and jump out onto it."""
+        t.go("R", "x>=", x1 - 1.2)
+        t.go(keys, "land", [top, x1 - 0.3, x1 + span])
+
+    t.begin("B06-S17-O01", ["swim"], difficulty=30, fall_cost=1.0)
+    # Step In: a pool too wide for any jump, its far bank just over the water.
+    # Walk in, float, swim across, and jump out where the bank meets you.
+    paved(1.0)
+    dev("B06S17a")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    surface = f - 0.6
+    a, b = pool(7.5, f - 3.4, surface, roof=6.0)
+    paved(3.0, surface + 0.1)
+    s1 = t.x
+    paved(5.0, surface + 1.3)
+    with t.must_fail("a running jump: the far bank is out of reach", limit=600):
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJ", "land", [surface + 0.1, b - 0.3, b + 3.0])
+    t.go("R", "wet>=", 0.6)
+    t.go("", "steps", 90)
+    t.go("", "check", {"grounded": False, "y": [surface - 1.3, surface - 0.9]})
+    out_of(b, surface + 0.1, span=3.0)
+    t.go("R", "x>=", s1 - 0.4)
+    t.go("RJ", "land", [surface + 1.3, s1, s1 + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(b, surface, t.x, surface + 4.3))
+
+    t.begin("B06-S17-O02", ["swim", "short_hop"], ["low"], difficulty=31, fall_cost=1.0)
+    # Under the Curtain: a curtain of stone hangs down into the water, its
+    # edge below where you float. Swim to it, hold S to go under, and let the
+    # water bring you up on the far side. The roof over the near bank is low:
+    # only a hop goes in without bumping it.
+    paved(1.0)
+    dev("B06S17b")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f, roof=2.2)
+    e = t.x
+    surface = f - 0.3
+    a, b = pool(8.0, f - 4.0, surface, roof=5.0)
+    cx = a + 3.6
+    t.box(cx, surface - 1.9, cx + 0.8, surface + 6.0)               # the curtain, down into the water
+    paved(3.0, surface + 0.1)
+    s1 = t.x
+    paved(5.0, surface + 1.4)
+    t.go("R", "wet>=", 0.6)
+    t.go("", "steps", 60)
+    with t.must_fail("swimming along the surface: the curtain stops you", limit=600):
+        t.go("R", "x>=", cx + 1.0)
+    t.go("R", "x>=", cx - 0.9)
+    with t.choose("n", list(range(10, 120, 4)), need=3, what="how long to dive before swimming under", limit=900) as n:
+        t.go("D", "steps", n)
+        t.go("RD", "x>=", cx + 1.1)
+        t.go("R", "wet<=", 0.8)
+    t.go("", "steps", 150)
+    out_of(b, surface + 0.1, span=3.0)
+    t.go("R", "x>=", s1 - 0.4)
+    t.go("RJ", "land", [surface + 1.4, s1, s1 + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(b, surface, t.x, surface + 4.4))
+
+    t.begin("B06-S17-O03", ["swim", "ledge_hop", "run_gap"], ["chain"], difficulty=31, fall_cost=1.5)
+    # Two Pools: out of the first pool onto a shelf, a jump up to a second
+    # shelf, and into a second pool higher than the first. Out of that one
+    # where the bank is lowest.
+    paved(1.0)
+    dev("B06S17c")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    s1_ = f - 0.5
+    a, b = pool(6.0, f - 3.6, s1_, roof=6.0)
+    paved(1.6, s1_ + 0.1)                                        # the shelf between
+    sh = t.x
+    paved(1.6, s1_ + 1.6)
+    s2_ = s1_ + 1.5
+    a2, b2 = pool(6.5, s2_ - 3.2, s2_, roof=6.0)
+    paved(3.0, s2_ + 0.1)
+    s3 = t.x
+    paved(5.0, s2_ + 1.4)
+    t.go("R", "wet>=", 0.6)
+    t.go("", "steps", 60)
+    out_of(b, s1_ + 0.1, span=1.6)
+    t.go("R", "x>=", sh - 0.35)
+    t.go("RJ", "land", [s1_ + 1.6, sh, sh + 1.7])
+    t.go("R", "wet>=", 0.6)
+    t.go("", "steps", 60)
+    out_of(b2, s2_ + 0.1, span=3.0)
+    t.go("R", "x>=", s3 - 0.4)
+    t.go("RJ", "land", [s2_ + 1.4, s3, s3 + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(b2, s2_, t.x, s2_ + 4.4))
+
+    # ================================================================ S18 Pools and Shelves (test: ledge_hop + swim)
+    seg_mark("B06S18")
+    paved(2.0)
+
+    def swim_in(rest=60):
+        """Walk off the bank into the water, and float."""
+        t.go("R", "wet>=", 0.6)
+        t.go("", "steps", rest)
+
+    t.begin("B06-S18-O01", ["ledge_hop", "swim", "wet_slick"], ["chain", "high"], difficulty=42, fall_cost=3.0)
+    # The Terraces: three pools climb the gallery like rice terraces, each
+    # walled from the next by a shelf of wet stone. Out of one pool onto the
+    # shelf (it slides you into the wall), up the wall from it, and into the
+    # next. A slip off the shelf is back into the pool below.
+    paved(1.0)
+    dev("B06S18a")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    lv = [f - 0.5]
+    for k in range(3):
+        sfc = lv[-1]
+        a, b = pool(5.0, sfc - 3.0, sfc, roof=7.0)
+        paved(1.2, sfc + 0.1, mat=LIME)                       # the wet shelf
+        sh = t.x
+        lv.append(sfc + 2.1)
+        if k < 2:
+            paved(0.8, sfc + 2.1)                             # the next pool's rim
+    paved(4.0, lv[-1] - 0.0)
+    t.go("R", "wet>=", 0.6)
+    t.go("", "steps", 60)
+    # the route, pool by pool
+    xs = []
+    xx = e
+    for k in range(3):
+        xs.append((xx, xx + 5.0, xx + 6.2))                   # pool start, pool end, shelf end
+        xx += 7.0 if k < 2 else 0.0
+    for k in range(3):
+        a, b, she = xs[k]
+        sfc = lv[k]
+        if k > 0:
+            t.go("R", "wet>=", 0.6)
+            t.go("", "steps", 60)
+        t.go("R", "x>=", b - 1.2)
+        if k == 0:
+            with t.must_fail("out of the water straight for the next rim: the shelf is the only way", limit=600):
+                t.go("RJ", "land", [sfc + 2.1, she - 0.3, she + 1.0])
+        t.go("RJ", "land", [sfc + 0.1, b - 0.3, she + 0.3])
+        t.go("R", "steps", 2)
+        t.go("RJ", "land", [sfc + 2.1, she - 0.3, she + 4.5])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xs[2][2], lv[3] - 0.1, t.x, lv[3] + 3.0))
+
+    t.begin("B06-S18-O02", ["drip_timing", "swim", "ledge_hop"], ["rhythm"], difficulty=42, fall_cost=2.0)
+    # Rain on the Pool: the one low place to climb out of this pool is under
+    # a drip, and a drop that meets you there knocks you back in. Float,
+    # watch the bead, climb out behind a drop, and up the step before the next.
+    paved(1.0)
+    dev("B06S18b")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.5
+    a, b = pool(6.0, sfc - 3.2, sfc, roof=7.0)
+    paved(1.4, sfc + 0.1)                                     # the low bank
+    bk = t.x
+    paved(5.0, sfc + 2.0)
+    D = drip(b + 0.6, sfc + 5.6, sfc + 0.1, 150, phase=0, swell=60, push=-1, roof=sfc + 7.5)
+    swim_in()
+    t.go("R", "x>=", b - 1.2)
+    t.go("", "steps", 40)
+    t.go("", "drip_falls", D)
+    with t.must_fail("climbing out as the drop falls: it knocks you back into the pool", limit=600):
+        t.go("", "steps", 6)
+        t.go("RJ", "land", [sfc + 0.1, b - 0.3, bk + 0.3])
+        t.go("R", "steps", 2)
+        t.go("RJ", "land", [sfc + 2.0, bk - 0.3, bk + 5.0])
+    with t.choose("d", list(range(0, 150, 2)), need=3, what="when to climb out, after a drop falls", limit=900) as d:
+        t.go("", "steps", d)
+        t.go("RJ", "land", [sfc + 0.1, b - 0.3, bk + 0.3])
+        t.go("R", "steps", 2)
+        t.go("RJ", "land", [sfc + 2.0, bk - 0.3, bk + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(bk, sfc + 1.9, t.x, sfc + 5.0))
+
+    t.begin("B06-S18-O03", ["crumble_ledge", "swim", "ledge_hop"], ["crumble"], difficulty=43, fall_cost=2.0)
+    # The Ash Bank: the only bank of this pool is a crust of ash that the
+    # damp has not reached, sagging over the water. Climb onto it and it
+    # gives under you: keep moving, straight up the step behind it.
+    paved(1.0)
+    dev("B06S18c")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.4
+    a, b = pool(6.0, sfc - 3.4, sfc, roof=7.0)
+    t.box(b, sfc - 0.4, b + 1.6, sfc + 0.1, ASH)              # the crust, over the water's edge
+    W.water(b, sfc - 3.4, b + 1.6, sfc)
+    t.cols.append({"x0": b, "x1": b + 1.6, "f": sfc - 3.4, "ceil": None, "roof": 7.0, "fill": 12.0})
+    t.box(b, sfc - 3.4 - 12.0, b + 1.6, sfc - 3.4)
+    t.x = b + 1.6
+    bk = t.x
+    paved(5.0, sfc + 2.1)
+    swim_in()
+    t.go("R", "x>=", b - 1.2)
+    t.go("", "steps", 60)
+    with t.must_fail("climbing onto the ash and stopping: it lets go and drops you back in", limit=600):
+        t.go("RJ", "land", [sfc + 0.1, b - 0.3, bk + 0.3])
+        t.go("", "steps", 150)
+        t.go("", "check", {"y": [sfc + 0.05, sfc + 0.15], "grounded": True})
+    t.go("RJ", "land", [sfc + 0.1, b - 0.3, bk + 0.3])
+    with t.choose("n", list(range(1, 80, 2)), need=3, what="how long to wait on the ash before jumping", limit=900) as n:
+        t.go("R", "steps", n)
+        t.go("RJ", "land", [sfc + 2.1, bk - 0.3, bk + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(bk, sfc + 2.0, t.x, sfc + 5.1))
+
+    # ================================================================ S19 Breach (teach: dive_breach)
+    # Hold S and you go down and down; let go and the water throws you back
+    # up. Jump as you break the surface: the deeper the dive, the higher the
+    # leap, exactly, and higher than any jump.
+    seg_mark("B06S19")
+    t.sign(0.0, "B06_SIGN_BREACH")
+    paved(2.0)
+
+    def dive_out(n, top, x_lo, x_hi, keys="RJ"):
+        """From floating by the far wall: dive n steps, rise, and jump out as
+        the head breaks the surface."""
+        t.go("D", "steps", n)
+        t.go("", "vy>=", 0.3)
+        t.go("", "wet<=", 0.965)
+        t.go(keys, "land", [top, x_lo, x_hi])
+
+    t.begin("B06-S19-O01", ["dive_breach", "swim"], difficulty=34, fall_cost=1.0)
+    # Breach: a pool walled all round, its only bank a step higher than any
+    # jump from the water. Dive, turn, and let the water throw you out.
+    paved(1.0)
+    dev("B06S19a")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.5
+    a, b = pool(6.5, sfc - 5.0, sfc, roof=8.0)
+    top = sfc + 1.9
+    paved(5.0, top)
+    swim_in(150)
+    t.go("R", "x>=", b - 0.9)
+    t.go("", "steps", 120)
+    with t.must_fail("a jump from floating: the bank is too high", limit=600):
+        t.go("RJ", "land", [top, b - 0.3, b + 5.0])
+    with t.choose("n", list(range(4, 200, 4)), need=3, what="how long to dive", limit=900) as n:
+        dive_out(n, top, b - 0.3, b + 5.0)
+    t.run_to(t.x - 1.5)
+    t.end(area=(b, top - 0.1, t.x, top + 3.0))
+
+    t.begin("B06-S19-O02", ["dive_breach", "edge_landing"], ["narrow", "high"], difficulty=35, fall_cost=1.5)
+    # Deeper: the sill is higher still and no wider than your boots, under a
+    # step. A short dive falls short; a dive to the bottom flies over it into
+    # the step. Learn how deep.
+    paved(1.0)
+    dev("B06S19b")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.3
+    a, b = pool(6.5, sfc - 6.0, sfc, roof=9.0)
+    top = sfc + 3.1
+    paved(1.0, top)                                           # the sill
+    sill = (b, t.x)
+    paved(5.0, top + 1.3)
+    swim_in(150)
+    t.go("R", "x>=", b - 0.9)
+    t.go("", "steps", 120)
+    with t.must_fail("a short dive: the sill is out of reach", limit=900):
+        dive_out(40, top, sill[0] - 0.3, sill[1] + 0.3)
+    with t.choose("n", list(range(4, 240, 4)), need=3, what="how long to dive", limit=900) as n:
+        dive_out(n, top, sill[0] - 0.3, sill[1] + 0.3)
+    t.go("R", "x>=", sill[1] - 0.3)
+    t.go("RJ", "land", [top + 1.3, sill[1], sill[1] + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(sill[1], top + 1.2, t.x, top + 4.3))
+
+    t.begin("B06-S19-O03", ["dive_breach", "hook_static", "release_launch"], ["combo"], difficulty=35, fall_cost=2.0)
+    # Breach to the Ring: a red ring hangs high over the pool, bolted under
+    # the roof, by a wall higher than any breach. Only a deep dive throws you
+    # up to the ring; from it, a fling onto the top of the wall.
+    paved(1.0)
+    dev("B06S19c")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.4
+    a, b = pool(7.0, sfc - 6.0, sfc, roof=10.0)
+    R = W.hook(round(b - 1.4, 2), sfc + 6.6, 0.4, 1.5)
+    rx = R["at"][0]
+    X = (b, sfc + 4.7)                                        # higher than any breach
+    paved(6.0, X[1])
+    swim_in(150)
+    t.go("R", "x>=", rx - 0.4)
+    t.go("", "steps", 120)
+    with t.must_fail("a jump from floating, for the ring: out of reach", limit=600):
+        t.go("JS", "mode", "HOOK", ring_aim(R))
+    with t.must_fail("the deepest breach, for the top of the wall: it is higher still", limit=900):
+        t.go("R", "x>=", b - 0.8)
+        dive_out(300, X[1], X[0] - 0.3, X[0] + 6.0)
+    with t.choose("n", list(range(4, 240, 4)), need=3, what="how long to dive for the ring", limit=900) as n:
+        t.go("D", "steps", n)
+        t.go("", "vy>=", 0.3)
+        t.go("", "wet<=", 0.965)
+        t.go("JS", "mode", "HOOK", ring_aim(R))
+    t.go("S", "dir", -1, ring_aim(R))
+    with t.choose("r", spread(rx + 0.1, rx + 1.6, 16), need=3, what="when to let go of the ring", unit="m", limit=900) as r:
+        t.go("S", "dir", 1, ring_aim(R))
+        t.go("S", "x>=", r, ring_aim(R))
+        t.go("R", "land", [X[1], X[0], X[0] + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    # ================================================================ S20 Breach to Lip (test: edge_landing + dive_breach)
+    seg_mark("B06S20")
+    paved(2.0)
+
+    def float_by(x, rest=120):
+        """Swim to x and float there until the water is still."""
+        t.go("R", "x>=", x)
+        t.go("", "steps", rest)
+
+    t.begin("B06-S20-O01", ["edge_landing", "dive_breach", "swim"], ["narrow", "chain"], difficulty=43, fall_cost=2.5)
+    # Lip and Pool: a lip no wider than a stride halfway up the far wall,
+    # an overhang beside it, and above it the rim of a second pool. Too shallow a
+    # dive falls back into the water. From the lip, up and into the second
+    # pool, and out of that one the same way, higher.
+    paved(1.0)
+    dev("B06S20a")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    s1_ = f - 0.5
+    a, b = pool(6.0, s1_ - 6.0, s1_, roof=9.0)
+    lip = (b, round(b + 0.9, 2), s1_ + 2.5)
+    paved(0.9, lip[2])
+    t.box(lip[0] - 1.8, lip[2] + 2.0, lip[0], lip[2] + 9.0)    # an overhang over the water by the lip: no breach goes higher
+    s2_ = lip[2] + 1.0
+    paved(0.9, lip[2] + 1.3)                                  # the rim
+    rim = t.x
+    a2, b2 = pool(6.0, s2_ - 6.0, s2_, roof=8.0)
+    top = s2_ + 3.0
+    paved(0.9, top)                                           # the last lip, under a step
+    lip2 = (b2, t.x)
+    paved(5.0, top + 1.3)
+    swim_in(150)
+    float_by(b - 0.9)
+    with t.must_fail("a short dive: the lip is out of reach", limit=900):
+        dive_out(16, lip[2], lip[0] - 0.3, lip[1] + 0.3)
+    with t.choose("n", list(range(4, 240, 3)), need=3, what="how long to dive for the lip", limit=900) as n:
+        dive_out(n, lip[2], lip[0] - 0.3, lip[1] + 0.3)
+    stop(20)
+    t.go("R", "x>=", lip[1] - 0.3)
+    t.go("RJ", "wet>=", 0.6)                                 # over the rim and into the second pool
+    t.go("", "steps", 150)
+    float_by(b2 - 0.9)
+    with t.choose("n2", list(range(4, 240, 3)), need=3, what="how long to dive for the last lip", limit=900) as n2:
+        dive_out(n2, top, lip2[0] - 0.3, lip2[1] + 0.3)
+    stop(20)
+    t.go("R", "x>=", lip2[1] - 0.3)
+    t.go("RJ", "land", [top + 1.3, lip2[1], lip2[1] + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(lip2[1], top + 1.2, t.x, top + 4.3))
+
+    t.begin("B06-S20-O02", ["dive_breach", "wet_slick", "run_gap"], ["fast"], difficulty=44, fall_cost=3.0)
+    # Breach and Run: the bank is a short shelf of wet stone at the brink of
+    # a gap, higher than a jump from the water. Breach onto it running, and
+    # let the wet stone carry you straight into the jump over the gap. A miss
+    # is the water of the gap, and the swim back.
+    paved(1.0)
+    dev("B06S20b")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.5
+    a, b = pool(6.0, sfc - 6.0, sfc, roof=8.0)
+    bank = sfc + 1.6
+    paved(3.0, bank, mat=LIME)
+    br = t.x
+    X = (round(br + 3.8, 2), bank + 0.6)
+    W.water(br, bank - 6.0, X[0], bank - 3.0)                 # the gap is water: a miss swims back
+    paved(X[0] - br, bank - 6.0, roof=8.0)
+    paved(6.0, X[1])
+    swim_in(150)
+    float_by(b - 0.9)
+    with t.must_fail("a jump from floating: the bank is too high", limit=900):
+        t.go("RJ", "land", [bank, b - 0.3, br + 0.3])
+    with t.choose("n", list(range(4, 240, 3)), need=3, what="how long to dive, to land running", limit=900) as n:
+        dive_out(n, bank, b - 0.3, br + 0.3)
+        t.go("R", "x>=", br - 0.3)
+        t.go("RJ", "land", [X[1], X[0], X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+    with t.must_work("from the water of the gap, back to the pool and the bank", limit=2400):
+        t.go("L", "x<=", X[0] - 0.4)
+        t.go("", "wet>=", 0.6)
+        t.go("", "steps", 150)
+        t.go("L", "x<=", br + 0.9)
+        t.go("", "steps", 120)
+        dive_out(120, bank, br - 3.0, br + 0.3, keys="LJ")
+
+    t.begin("B06-S20-O03", ["dive_breach", "drip_timing", "edge_landing"], ["rhythm", "narrow"], difficulty=44, fall_cost=2.0)
+    # The Dripping Lip: the lip over this pool lies under a drip, and a drop
+    # that meets you on it knocks you back into the water. The dive takes
+    # time: start it as a drop falls, and come up behind it.
+    paved(1.0)
+    dev("B06S20c")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.5
+    a, b = pool(6.0, sfc - 6.0, sfc, roof=9.0)
+    top = sfc + 2.6
+    paved(1.0, top)
+    lip = (b, t.x)
+    paved(5.0, top + 1.3)
+    D = drip(b + 0.5, top + 4.4, top, 200, phase=0, swell=70, push=-1, roof=top + 6.0)
+    swim_in(150)
+    float_by(b - 0.9)
+    t.go("", "drip_falls", D)
+    with t.must_fail("diving late: the next drop meets you on the lip", limit=900):
+        t.go("", "steps", 120)
+        dive_out(110, top, lip[0] - 0.3, lip[1] + 0.3)
+        t.go("", "steps", 30)
+        t.go("R", "x>=", lip[1] - 0.3)
+        t.go("RJ", "land", [top + 1.3, lip[1], lip[1] + 5.0])
+    with t.choose("d", list(range(0, 200, 3)), need=3, what="when to dive, after a drop falls", limit=900) as d:
+        t.go("", "steps", d)
+        dive_out(110, top, lip[0] - 0.3, lip[1] + 0.3)
+        t.go("", "steps", 30)
+        t.go("R", "x>=", lip[1] - 0.3)
+        t.go("RJ", "land", [top + 1.3, lip[1], lip[1] + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(lip[1], top + 1.2, t.x, top + 4.3))
+
+    # ================================================================ S21 The Still Lake (set: swim + dive_breach)
+    # A calm underground lake, its roof dipping into the water in curtains of
+    # stone, with pockets of air between them. Swim down through blue light,
+    # come up in a pocket, go on. Only quiet.
+    seg_mark("B06S21")
+    paved(2.0)
+
+    def under(cx, n=50):
+        """Dive under a curtain at cx and come up beyond it."""
+        t.go("R", "x>=", cx - 0.9)
+        t.go("D", "steps", n)
+        t.go("RD", "x>=", cx + 1.0)
+        t.go("R", "wet<=", 0.8)
+        t.go("", "steps", 150)
+
+    t.begin("B06-S21-O01", ["swim", "dive_breach"], ["chain", "low"], difficulty=44, fall_cost=1.0)
+    # The Pockets: three curtains of stone hang into the lake, each a little
+    # deeper than the last, with a pocket of air behind each. Under, up,
+    # under again; the last pocket's bank is high: dive for it.
+    paved(1.0)
+    dev("B06S21a")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f, roof=3.0)
+    e = t.x
+    sfc = f - 0.4
+    a, b = pool(16.0, sfc - 6.5, sfc, roof=3.2)
+    curtains = [(round(a + 3.4, 2), 1.4), (round(a + 7.6, 2), 1.9), (round(a + 11.8, 2), 2.4)]
+    for cx, dip in curtains:
+        t.box(cx, sfc - dip, cx + 0.8, sfc + 8.0)
+        W.prop("lake_curtain", cx, sfc - dip, w=0.8)
+    top = sfc + 1.9
+    paved(5.0, top, roof=4.0)
+    W.prop("still_lake", a, sfc, w=round(b - a, 2))
+    swim_in(120)
+    with t.must_fail("swimming along the surface: the first curtain stops you", limit=600):
+        t.go("R", "x>=", curtains[0][0] + 1.0)
+    for i, (cx, dip) in enumerate(curtains):
+        under(cx, 40 + 20 * i)
+    float_by(b - 0.9)
+    with t.choose("n2", list(range(4, 240, 3)), need=3, what="how long to dive for the high bank", limit=900) as n2:
+        dive_out(n2, top, b - 0.3, b + 5.0)
+    t.run_to(t.x - 1.5)
+    t.end(area=(b, top - 0.1, t.x, top + 3.0))
+
+    t.begin("B06-S21-O02", ["dive_breach", "hook_static", "swim"], ["low", "combo"], difficulty=44, fall_cost=2.0)
+    # The Bell: under the last curtain, a pocket opens into a chimney of air
+    # with a ring in it, out of reach from the water. Dive, breach up the
+    # chimney to the ring, and swing out of the chimney's mouth to the ledge.
+    paved(1.0)
+    dev("B06S21b")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f, roof=3.0)
+    e = t.x
+    sfc = f - 0.4
+    a, b = pool(9.0, sfc - 6.5, sfc, roof=3.0)
+    cx = round(a + 3.0, 2)
+    t.box(cx, sfc - 1.6, cx + 0.8, sfc + 9.0)                  # the curtain
+    W.prop("lake_curtain", cx, sfc - 1.6, w=0.8)
+    R = W.hook(round(b - 1.6, 2), sfc + 6.8, 0.4, 1.5)
+    rx = R["at"][0]
+    X = (b, sfc + 5.2)
+    paved(6.0, X[1])
+    t.box(cx + 0.8, sfc + 3.2, round(b - 3.6, 2), sfc + 12.0)   # the chimney's left wall, down to the pocket
+    swim_in(120)
+    under(cx, 60)
+    float_by(rx - 0.4)
+    with t.must_fail("a jump from floating, for the ring: out of reach", limit=600):
+        t.go("JS", "mode", "HOOK", ring_aim(R))
+    with t.choose("n", list(range(4, 240, 4)), need=3, what="how long to dive for the ring", limit=900) as n:
+        t.go("D", "steps", n)
+        t.go("", "vy>=", 0.3)
+        t.go("", "wet<=", 0.965)
+        t.go("JS", "mode", "HOOK", ring_aim(R))
+    t.go("S", "dir", -1, ring_aim(R))
+    with t.choose("r", spread(rx + 0.1, rx + 1.6, 16), need=3, what="when to let go of the ring", unit="m", limit=900) as r:
+        t.go("S", "dir", 1, ring_aim(R))
+        t.go("S", "x>=", r, ring_aim(R))
+        t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    t.begin("B06-S21-O03", ["moving_platform", "dive_breach", "swim"], ["moving", "slow"], difficulty=45, fall_cost=2.0)
+    # The Drowned Column: a column stands in the lake, rising out of it and
+    # sinking under it on the slow breath of the old gas. The bank beyond is
+    # higher than any breach: dive and breach onto the column as it rises,
+    # ride it up, and step off at the top.
+    paved(1.0)
+    dev("B06S21c")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.4
+    a, b = pool(5.0, sfc - 6.5, sfc, roof=9.0)
+    c0, c1 = b, round(b + 2.0, 2)
+    down = sfc - 1.4                                          # the column's top when it is down: under water
+    rise = 6.0
+    W.mover(c0, down - 7.0, c1, down, rise, 960, phase=0, hold=240)
+    t.box(c0, down - 20.0, c1, down - 7.0)                      # the column's sleeve, in the rock under the lake
+    W.water(c0, sfc - 6.5, c1, sfc)
+    t.cols.append({"x0": c0, "x1": c1, "f": down, "ceil": None, "roof": rise + 4.0, "fill": 12.0})
+    t.x = c1
+    a2, b2 = pool(3.0, sfc - 6.5, sfc, roof=9.0)
+    X = (b2, down + rise + 0.3)
+    paved(6.0, X[1])
+    m = (c0 + c1) / 2
+    swim_in(120)
+    float_by(b - 1.2)
+    with t.must_fail("the deepest breach for the bank, past the column: it is higher still", limit=900):
+        t.go("", "top<=", [m, down + 0.0005])
+        t.go("R", "x>=", b2 - 0.9)
+        dive_out(300, X[1], X[0] - 0.3, X[0] + 6.0)
+    t.go("L", "x<=", b - 1.0)
+    t.go("", "top<=", [m, down + 0.0005])
+    with t.choose("d", list(range(0, 960, 6)), need=3, what="when to dive for the rising column", limit=1500) as d:
+        t.go("", "steps", d)
+        t.go("D", "steps", 110)
+        t.go("", "vy>=", 0.3)
+        t.go("", "wet<=", 0.965)
+        t.go("RJ", "landed")
+        t.go("", "check", {"x": [c0 - 0.25, c1 + 0.25], "y": [down + 0.2, down + rise + 0.05]})
+        t.go("L", "vx<=", 0.0)
+        t.go("", "top>=", [m, down + rise - 0.0005])
+        t.go("", "check", {"x": [c0 - 0.2, c1 + 0.2], "grounded": True})
+    t.go("R", "x>=", c1 - 0.3)
+    t.go("RJ", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    t.begin("B06-S21-O04", ["hook_moving", "dive_breach", "release_launch"], ["slow", "high"], difficulty=45, fall_cost=2.0)
+    # The Lake's End: a ring sways over the water on a stalk from the roof,
+    # and the lake ends at a wall higher than any breach. Breach for the ring
+    # as it swings to you, ride it, and let go onto the top of the wall.
+    paved(1.0)
+    dev("B06S21d")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.4
+    a, b = pool(12.0, sfc - 6.5, sfc, roof=10.0)
+    px = round(a + 6.4, 2)
+    P = sway(px, sfc + 12.4, 6.4, 0.5, 600, phase=0)
+    X = (b, sfc + 5.4)                                        # higher than any breach
+    paved(6.0, X[1])
+    W.prop("forest_stalk", px, sfc + 12.4, len=2.0)
+    swim_in(120)
+    with t.must_fail("the deepest breach, for the top of the wall: it is higher still", limit=900):
+        float_by(b - 0.9)
+        dive_out(300, X[1], X[0] - 0.3, X[0] + 6.0)
+    float_by(px - 2.6)
+    t.go("", "ring_x>=", px + 3.0, ring_aim(P))
+    with t.choose("d", list(range(0, 600, 6)), need=3, what="when to dive for the swaying ring", limit=1500) as d:
+        t.go("", "steps", d)
+        t.go("D", "steps", 120)
+        t.go("", "vy>=", 0.3)
+        t.go("", "wet<=", 0.965)
+        t.go("JS", "mode", "HOOK", ring_aim(P))
+    with t.choose("k", list(range(0, 600, 4)), need=3, what="when to let go of the swaying ring", limit=1500) as k:
+        t.go("S", "steps", k, ring_aim(P))
+        t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    # ================================================================ S22 The Pull (teach: current_ride)
+    # Water that moves: you see it by the silt it carries. It takes you with
+    # it, faster than you can swim, and where it turns, it lets you go.
+    seg_mark("B06S22")
+    t.sign(0.0, "B06_SIGN_PULL")
+    paved(2.0)
+
+    t.begin("B06-S22-O01", ["current_ride"], ["low"], difficulty=36, fall_cost=1.0)
+    # The Spring: a low channel, the water in it running to the right, and
+    # at its end the water turns and rises up a shaft as a spring. Let it
+    # carry you along and up; at the top of the spring, out onto the ledge.
+    paved(1.0)
+    dev("B06S22a")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f, roof=2.6)
+    e = t.x
+    sfc = f - 0.4
+    bot = sfc - 3.0
+    a = t.x
+    paved(12.0, bot, roof=None, mat=CLAY, ceil=sfc + 2.3)          # the channel, under a low roof
+    b = t.x
+    W.water(a, bot, b, sfc, flow=(3.0, 0.0))
+    top = sfc + 4.2
+    paved(2.2, bot, mat=CLAY, roof=8.0)                            # the spring's shaft
+    sh = t.x
+    W.water(b, bot, sh, top, flow=(0.0, 4.0))
+    X = (sh, top + 0.6)
+    paved(6.0, X[1])
+    W.prop("silt", a, sfc, w=round(sh - a, 2))
+    t.go("R", "wet>=", 0.6)
+    t.go("", "steps", 40)
+    t.go("", "x>=", b + 0.3)
+    t.go("", "wet<=", 0.965)
+    t.go("RJ", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    t.begin("B06-S22-O02", ["current_ride", "dive_breach", "run_gap"], ["fast", "wide"], difficulty=37, fall_cost=2.0)
+    # Leave Where It Turns: a fast current runs along a gallery and turns
+    # down over a weir at its end. Beyond, a lip across a dry gap: dive in
+    # the current, breach out of it at its speed, and the water's own speed
+    # carries you over. Too early and you come down in the water; too late
+    # and the weir is under you.
+    paved(1.0)
+    dev("B06S22b")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.4
+    bot = sfc - 5.0
+    a, b = pool(11.0, bot, sfc, roof=7.0, flow=(4.5, 0.0))
+    t.box(b - 0.6, bot, b, sfc - 0.3)                              # the weir where it turns down, just under the surface
+    gap = 2.6
+    lip = (round(b + gap, 2), sfc + 0.1)
+    paved(gap, sfc - 3.0)                                          # the gap: a dry pit, steps back to the water
+    paved(6.0, lip[1])
+    W.prop("silt", a, sfc, w=round(b - a, 2))
+    t.go("R", "wet>=", 0.6)
+    t.go("", "steps", 40)
+    with t.must_fail("swimming against the current and jumping out at the end: no speed, short of the lip", limit=900):
+        t.go("L", "steps", 120)
+        t.go("", "x>=", b - 2.4)
+        t.go("LJ", "steps", 2)
+        t.go("", "land", [lip[1], lip[0] - 0.3, lip[0] + 6.0])
+    with t.choose("xx", spread(a + 1.0, b - 1.5, 31), need=3, what="where to dive in the current", unit="m", limit=900) as xx:
+        t.go("R", "x>=", xx)
+        t.go("RD", "steps", 40)
+        t.go("R", "vy>=", 0.3)
+        t.go("R", "wet<=", 0.965)
+        t.go("RJ", "land", [lip[1], lip[0] - 0.3, lip[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(lip[0], lip[1] - 0.1, t.x, lip[1] + 3.0))
+
+    # ================================================================ S23 Flume (twist: wet_slick + current_ride + dive_breach)
+    # From here the galleries go down as much as up: drop into the water,
+    # ride it, and leave it as high as you came in.
+    seg_mark("B06S23")
+    paved(2.0)
+
+    t.begin("B06-S23-O01", ["current_ride", "wet_slick", "dive_breach", "run_gap"], ["fast", "drop_in"], difficulty=45, fall_cost=3.5)
+    # The Flume: drop into a fast current, ride it the length of the gallery
+    # and breach out of it at speed onto a shelf of wet stone. The wet stone
+    # keeps the speed: run off its brink straight into the jump over the gap
+    # to the way out, as high as the way in. A miss is a swim back.
+    paved(1.0)
+    dev("B06S23a")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 3.2
+    bot = sfc - 5.0
+    a, b = pool(12.0, bot, sfc, roof=9.0, flow=(5.0, 0.0))
+    sh = sfc + 1.6
+    paved(3.0, sh, mat=LIME)
+    br = t.x
+    X = (round(br + 3.6, 2), f)
+    W.water(br, sh - 7.0, X[0], sh - 3.2)
+    paved(X[0] - br, sh - 7.0, roof=8.0)
+    paved(6.0, X[1])
+    W.prop("silt", a, sfc, w=round(b - a, 2))
+    t.go("R", "wet>=", 0.6)
+    t.go("", "steps", 40)
+    with t.must_fail("carried to the end and climbing out without a dive: the shelf is too high", limit=600):
+        t.go("", "steps", 300)
+        t.go("RJ", "land", [sh, b - 0.3, br + 0.3])
+    with t.choose("xx", spread(a + 2.0, b - 1.0, 37), need=3, what="where to dive in the flume", unit="m", limit=900) as xx:
+        t.go("R", "x>=", xx)
+        t.go("RD", "steps", 50)
+        t.go("R", "vy>=", 0.3)
+        t.go("R", "wet<=", 0.965)
+        t.go("RJ", "land", [sh, b - 0.3, br + 0.3])
+        t.go("R", "x>=", br - 0.3)
+        t.go("RJ", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    t.begin("B06-S23-O02", ["dive_breach", "current_ride", "swim"], ["mirror"], difficulty=45, fall_cost=3.0)
+    # The Counter-Current: two currents meet in this pool. The near half runs
+    # with you, the far half runs back at you faster than you can swim, and
+    # the bank is beyond it. Ride the first, dive at the meeting, and breach
+    # over the second onto the bank.
+    paved(1.0)
+    dev("B06S23b")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 2.6
+    bot = sfc - 5.5
+    a = t.x
+    paved(6.0, bot, mat=CLAY, roof=8.0)
+    mid = t.x
+    paved(3.0, bot, mat=CLAY, roof=8.0)
+    b = t.x
+    W.water(a, bot, mid, sfc, flow=(3.5, 0.0))
+    W.water(mid, bot, b, sfc, flow=(-4.5, 0.0))
+    top = sfc + 2.0
+    paved(6.0, top)
+    W.prop("silt", a, sfc, w=round(b - a, 2))
+    t.go("R", "wet>=", 0.6)
+    t.go("", "steps", 40)
+    with t.must_fail("swimming on against the far current: it holds you back", limit=900):
+        t.go("R", "steps", 400)
+        t.go("", "check", {"x": [b - 1.5, b]})
+    with t.choose("xx", spread(a + 1.5, mid + 0.5, 21), need=3, what="where to dive, before the currents meet", unit="m", limit=900) as xx:
+        t.go("R", "x>=", xx)
+        t.go("RD", "steps", 60)
+        t.go("R", "vy>=", 0.3)
+        t.go("R", "wet<=", 0.965)
+        t.go("RJ", "land", [top, b - 0.3, b + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(b, top - 0.1, t.x, top + 3.0))
+
+    # ================================================================ S24 The Sunken Gallery (exam: current_ride + swim + dive_breach + run_gap)
+    # Drowned arches. Ride, dive, breach, run. And here, for the first time in
+    # the galleries, gaps where the water does not catch you.
+    seg_mark("B06S24")
+    paved(2.0)
+
+    def dry_back(g0, rim, low, x_end, limit=3000, swim=False):
+        """must_work, from the far side of a dry gap that starts at g0 by a rim
+        of stone at `rim` with water behind it: down into the gap, up its step
+        to the rim, and back into the water, where the try began. `swim`: the
+        far side is water, so leave it with a dive to the left."""
+        with t.must_work("from the dry gap: up its step, and back into the water", limit=limit):
+            if swim:
+                t.go("L", "x<=", x_end + 1.1)
+                t.go("LD", "steps", 100)
+                t.go("L", "vy>=", 0.3)
+                t.go("L", "wet<=", 0.965)
+                t.go("LJ", "steps", 10)
+            t.go("L", "x<=", x_end - 0.4)
+            t.go("", "steps", 90)
+            t.go("R", "x>=", x_end - 0.6)
+            t.go("", "steps", 70)
+            t.go("", "check", {"y": [low - 0.05, low + 0.05]})
+            t.go("L", "x<=", g0 + 1.9)
+            t.go("LJ", "land", [rim - (rim - low) / 2.0, g0 - 0.3, g0 + 1.7])
+            t.go("L", "x<=", g0 + 0.5)
+            t.go("LJ", "wet>=", 0.6)
+
+    t.begin("B06-S24-O01", ["current_ride", "dive_breach", "swim", "run_gap"], ["fast", "narrow"], difficulty=46, fall_cost=4.0)
+    # The Drowned Arches: a current runs under two low arches to a high bank
+    # of wet stone at a dry gap. Dive under each arch with the current, breach
+    # out onto the bank at a run, and jump the gap. A miss is not caught by
+    # water here, but by the stone floor of the gap.
+    paved(1.0)
+    dev("B06S24a")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f, roof=3.0)
+    e = t.x
+    sfc = f - 0.6
+    a, b = pool(15.0, sfc - 6.0, sfc, roof=3.2, flow=(2.5, 0.0))
+    arches = [(round(a + 4.0, 2), 1.5), (round(a + 9.0, 2), 2.0)]
+    for cx, dip in arches:
+        t.box(cx, sfc - dip, cx + 0.8, sfc + 8.0)
+        W.prop("lake_curtain", cx, sfc - dip, w=0.8)
+    sh = sfc + 2.3
+    paved(2.6, sh, mat=LIME, roof=4.0)
+    br = t.x
+    low = sh - DEEP
+    X = (round(br + 3.8, 2), sh + 0.5)
+    floor(X[0], low, roof=8.0)
+    paved(6.0, X[1])
+    W.prop("silt", a, sfc, w=round(b - a, 2))
+    swim_in(120)
+    with t.must_fail("riding along the surface: the first arch stops you", limit=600):
+        t.go("", "x>=", arches[0][0] + 1.0)
+    for i, (cx, dip) in enumerate(arches):
+        under(cx, 40 + 20 * i)
+    t.go("R", "x>=", b - 0.9)
+    t.go("", "steps", 120)
+    with t.must_fail("a jump from floating: the bank is too high", limit=900):
+        t.go("RJ", "land", [sh, b - 0.3, br + 0.3])
+    with t.choose("n", list(range(4, 200, 3)), need=3, what="how long to dive, to land running", limit=900) as n:
+        dive_out(n, sh, b - 0.3, br + 0.3)
+        t.go("R", "x>=", br - 0.3)
+        t.go("RJ", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+    dry_back(br, sh, low, X[0])
+
+    t.begin("B06-S24-O02", ["dive_breach", "run_gap", "swim", "current_ride"], ["high", "chain"], difficulty=47, fall_cost=4.5)
+    # The Aqueduct: basins of still water on the tops of the old arches, each
+    # higher than the last, with dry gaps between them. From each basin, dive
+    # and breach over its rim and across the gap; the second basin's current
+    # carries you to its far rim.
+    paved(1.0)
+    dev("B06S24b")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    s1 = f - 0.5
+    a1, b1 = pool(5.0, s1 - 5.0, s1, roof=9.0)
+    rim1 = s1 + 0.4
+    paved(0.6, rim1)
+    g1 = t.x
+    low1 = rim1 - DEEP
+    floor(round(g1 + 2.6, 2), low1, roof=9.0)
+    rim2 = s1 + 2.5                                           # higher than a jump from the water
+    paved(0.6, rim2)
+    s2 = rim2 - 0.3
+    a2, b2 = pool(5.0, s2 - 5.0, s2, roof=9.0, flow=(2.0, 0.0))
+    rim3 = s2 + 0.4
+    paved(0.6, rim3)
+    g2 = t.x
+    low2 = rim3 - DEEP
+    X = (round(g2 + 2.6, 2), s2 + 2.4)
+    floor(X[0], low2, roof=9.0)
+    paved(6.0, X[1])
+    swim_in(120)
+    t.go("R", "x>=", b1 - 0.9)
+    t.go("", "steps", 120)
+    with t.must_fail("a jump from floating: the next rim is too high", limit=900):
+        t.go("RJ", "x>=", a2 + 0.3)
+        t.go("", "wet>=", 0.6)
+    with t.choose("n1", list(range(4, 200, 4)), need=3, what="how long to dive, to clear the first gap", limit=900) as n1:
+        t.go("D", "steps", n1)
+        t.go("", "vy>=", 0.3)
+        t.go("", "wet<=", 0.965)
+        t.go("RJ", "x>=", a2 + 0.3)
+        t.go("", "wet>=", 0.6)
+    t.go("", "steps", 150)
+    dry_back(g1, rim1, low1, a2 - 0.6, swim=True)
+    with t.must_fail("a jump from floating: the far ledge is too high", limit=900):
+        t.go("RJ", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    with t.choose("n2", list(range(4, 200, 4)), need=3, what="how long to dive, to clear the second gap", limit=900) as n2:
+        t.go("D", "steps", n2)
+        t.go("", "vy>=", 0.3)
+        t.go("", "wet<=", 0.965)
+        t.go("RJ", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+    dry_back(g2, rim3, low2, X[0])
+
+    t.begin("B06-S24-O03", ["dive_breach", "current_ride", "ember_updraft", "run_gap"], ["rhythm", "high"], difficulty=47, fall_cost=3.5)
+    # The Steam Arch: the current pins you under a shelf too high to jump
+    # to. Breach onto it, and wait there: beyond it warm air breathes up out
+    # of a dry gap, on its own slow beat, along the wall of the way on. Run
+    # and jump into it only while it blows, and ride it up onto the top.
+    paved(1.0)
+    dev("B06S24c")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.5
+    a, b = pool(6.0, sfc - 6.0, sfc, roof=7.0, flow=(2.5, 0.0))
+    sh = sfc + 2.4                                            # higher than a jump from the water
+    paved(2.6, sh)
+    br = t.x
+    up = 4.0
+    v0, v1 = round(br + 1.2, 2), round(br + 3.0, 2)
+    low = sh - DEEP
+    over(low, sh + up)
+    floor(v1, low, roof=10.0)
+    paved(6.0, sh + up)
+    X = (v1, sh + up)
+    V = W.vent((v0 + v1) / 2, sh + 0.5, w=v1 - v0, h=up + 0.9, lift=VENT_LIFT, period=600, on=300, phase=0)
+    W.prop("silt", a, sfc, w=round(b - a, 2))
+    swim_in(90)
+    t.go("R", "x>=", b - 0.9)
+    t.go("", "steps", 120)
+    with t.must_fail("a jump from floating: the shelf is too high", limit=600):
+        t.go("RJ", "land", [sh, b - 0.3, br + 0.3])
+    with t.choose("n", list(range(4, 200, 6)), need=3, what="how long to dive, for the shelf", limit=900) as n:
+        dive_out(n, sh, b - 0.3, br + 0.3)
+    stop(30)
+    t.go("L", "x<=", b + 0.8)
+    stop(30)
+    pit_back(br, sh, low, far=v0 - 0.6)
+    t.go("", "vent_off", f"V{V}")
+    with t.must_fail("a running jump for the top while the air is still", limit=600):
+        t.go("R", "x>=", br - 0.3)
+        t.go("RJ", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.go("", "vent_on", f"V{V}")
+    t.go("", "guard", sh - 0.5)
+    with t.choose("dd", list(range(0, 300, 5)), need=3, what="how long to wait once the warm air blows", limit=900) as dd:
+        t.go("", "steps", dd)
+        t.go("R", "x>=", br - 0.3)
+        t.go("RJ", "y>=", X[1] + 0.3)
+        t.go("RJ", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.go("", "guard", None)
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    # ================================================================ S25 Tide Rest (rest)
+    # A wide dry shelf above the water line, and on it a Calloway camp left in
+    # a hurry: a stove gone cold, two bedrolls, and a meal still laid out on a
+    # crate, as if they meant to be back by supper.
+    seg_mark("B06S25")
+    paved(4.0)
+    W.prop("tide_camp", t.x + 1.0, t.f, w=8.0)
+    paved(10.0, roof=5.0)
+    paved(5.0)
+
+    # ================================================================ S26 Ring Below (teach: hook_underwater)
+    # A red ring under the surface. The pick bites it the same as in the air,
+    # but the water makes the swing slow and heavy; let go and the water gives
+    # the fling back: you come out of it as if you had let go in the air.
+    seg_mark("B06S26")
+    t.sign(0.0, "B06_SIGN_RING_BELOW")
+    paved(2.0)
+
+    t.begin("B06-S26-O01", ["hook_underwater", "swim"], difficulty=44, fall_cost=1.0)
+    # The Sunken Ring: a ring deep under the water, and above the pool a
+    # ledge higher than any breach. Dive to the ring, let it swing you, slow
+    # and heavy, and let go at the front of the swing: the water throws you
+    # out higher than any dive.
+    paved(1.0)
+    dev("B06S26a")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.5
+    a, b = pool(8.5, sfc - 8.0, sfc, roof=10.0)
+    R = W.hook(round(b - 3.6, 2), sfc - 2.0, 0.4, 1.5)
+    rx = R["at"][0]
+    X = (b, sfc + 4.8)                                        # higher than any breach
+    paved(6.0, X[1])
+    W.prop("still_lake", a, sfc, w=round(b - a, 2))
+    swim_in(120)
+    t.go("R", "x>=", rx - 0.3)
+    t.go("", "steps", 120)
+    with t.must_fail("the deepest breach, for the ledge: it is higher still", limit=900):
+        t.go("R", "x>=", b - 0.9)
+        dive_out(300, X[1], X[0] - 0.3, X[0] + 6.0)
+    t.go("DS", "mode", "HOOK", ring_aim(R))
+    t.go("S", "dir", -1, ring_aim(R))
+    with t.choose("r", spread(rx + 0.1, rx + 1.6, 16), need=3, what="when to let go of the ring below", unit="m", limit=900) as r:
+        t.go("S", "dir", 1, ring_aim(R))
+        t.go("S", "x>=", r, ring_aim(R))
+        t.go("R", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    t.begin("B06-S26-O02", ["hook_underwater", "swim", "dive_breach"], ["low", "high"], difficulty=44, fall_cost=1.0)
+    # The Sump: a well of water no wider than a swing, a ring at the bottom
+    # of it and the way on above its far lip, higher than any breach. Dive
+    # the length of the well to the ring; the swing knocks from wall to wall,
+    # slow and heavy; let go going right and the water throws you up the well.
+    paved(1.0)
+    dev("B06S26b")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.5
+    a, b = pool(3.0, sfc - 9.0, sfc, roof=7.0)
+    R = W.hook(round(a + 1.4, 2), sfc - 5.0, 0.4, 1.5)
+    rx = R["at"][0]
+    X = (b, sfc + 4.9)                                        # higher than any breach
+    paved(6.0, X[1])
+    W.prop("still_pool", a, sfc, w=round(b - a, 2))
+    swim_in(120)
+    t.go("R", "x>=", rx - 0.2)
+    t.go("", "steps", 90)
+    with t.must_fail("the deepest breach up the well: the lip is higher still", limit=900):
+        dive_out(300, X[1], X[0] - 0.3, X[0] + 6.0)
+    t.go("D", "y<=", round(R["at"][1] - 3.6, 2))               # down past the ring: catch it on the way up
+    t.go("S", "mode", "HOOK", ring_aim(R))
+    t.go("S", "dir", -1, ring_aim(R))
+    with t.choose("r", spread(rx + 0.3, rx + 1.3, 21), need=3, what="when to let go, up the well", unit="m", limit=900) as r:
+        t.go("S", "dir", 1, ring_aim(R))
+        t.go("S", "x>=", r, ring_aim(R))
+        t.go("R", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    t.begin("B06-S26-O03", ["hook_underwater", "chain_grip", "swim"], ["wide", "low"], difficulty=44, fall_cost=1.0)
+    # The Long Chain: a ring just under the surface trails a long chain down
+    # into the dark. Bite the chain low, as deep as you can dive, and the
+    # swing is long and slow, and the water throws you out of it higher than
+    # any breach, onto the ledge above the far wall.
+    paved(1.0)
+    dev("B06S26c")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.5
+    a, b = pool(9.0, sfc - 9.0, sfc, roof=7.0)
+    R = W.hook(round(b - 4.0, 2), sfc - 0.8, 0.4, 3.0)
+    rx = R["at"][0]
+    X = (b, sfc + 4.9)                                        # higher than any breach
+    paved(6.0, X[1])
+    W.prop("still_lake", a, sfc, w=round(b - a, 2))
+    swim_in(120)
+    t.go("R", "x>=", rx - 0.3)
+    t.go("", "steps", 120)
+    with t.must_fail("the deepest breach, by the far wall: the ledge is higher still", limit=900):
+        t.go("R", "x>=", b - 0.9)
+        dive_out(300, X[1], X[0] - 0.3, X[0] + 6.0)
+    with t.must_fail("biting the ring at the surface: the swing is short and shallow", limit=900):
+        t.go("S", "mode", "HOOK", ring_aim(R))
+        t.go("S", "dir", -1, ring_aim(R))
+        t.go("S", "dir", 1, ring_aim(R))
+        t.go("S", "x>=", rx + 0.8, ring_aim(R))
+        t.go("R", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.go("D", "y<=", round(R["at"][1] - 4.6, 2))               # down the chain, deep
+    t.go("S", "mode", "HOOK", ring_aim(R))
+    t.go("S", "dir", -1, ring_aim(R))
+    with t.choose("r", spread(rx + 0.5, rx + 3.2, 28), need=3, what="when to let go of the long chain", unit="m", limit=900) as r:
+        t.go("S", "dir", 1, ring_aim(R))
+        t.go("S", "x>=", r, ring_aim(R))
+        t.go("R", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    # ================================================================ S27 Against the Flow (test: hook_underwater + current_ride)
+    seg_mark("B06S27")
+    paved(2.0)
+
+    t.begin("B06-S27-O01", ["current_ride", "hook_underwater", "swim"], ["mirror", "high"], difficulty=47, fall_cost=1.5)
+    # Against the Flow: the whole pool runs back towards you, faster than you
+    # can swim, and holds you against the near wall. A ring hangs deep by that
+    # wall. Dive to it, and let the swing throw you out, over the current and
+    # the length of the pool, onto the ledge above its far wall.
+    paved(1.0)
+    dev("B06S27a")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.6
+    a, b = pool(6.5, sfc - 8.0, sfc, roof=10.0, flow=(-4.5, 0.0))
+    R = W.hook(round(a + 1.0, 2), sfc - 2.2, 0.4, 1.5)
+    rx = R["at"][0]
+    X = (b, sfc + 4.4)
+    paved(6.0, X[1])
+    W.prop("silt", a, sfc, w=round(b - a, 2))
+    t.go("R", "wet>=", 0.6)
+    t.go("", "steps", 120)
+    with t.must_fail("swimming for the far wall: the current holds you back", limit=900):
+        t.go("R", "steps", 400)
+        t.go("", "check", {"x": [b - 2.5, b]})
+    with t.must_fail("the deepest breach, by the near wall: the ledge is higher and too far", limit=900):
+        dive_out(300, X[1], X[0] - 0.3, X[0] + 6.0)
+    t.go("D", "steps", 150)
+    t.go("S", "mode", "HOOK", ring_aim(R))
+    t.go("S", "dir", -1, ring_aim(R))
+    with t.choose("r", spread(rx + 0.1, rx + 1.6, 16), need=3, what="when to let go, against the flow", unit="m", limit=900) as r:
+        t.go("S", "dir", 1, ring_aim(R))
+        t.go("S", "x>=", r, ring_aim(R))
+        t.go("R", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    t.begin("B06-S27-O02", ["hook_underwater", "current_ride", "swim"], ["chain", "offset"], difficulty=47, fall_cost=1.5)
+    # The Double Sink: two pools side by side, a wall between them higher
+    # than any breach. A ring deep in the first throws you over the wall into
+    # the second, whose current runs back to that wall and holds you there,
+    # over a second ring; and that one throws you out across the pool.
+    paved(1.0)
+    dev("B06S27b")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.5
+    a1, b1 = pool(6.0, sfc - 8.0, sfc, roof=7.0)
+    R1 = W.hook(round(a1 + 2.4, 2), sfc - 2.2, 0.4, 1.5)
+    r1x = R1["at"][0]
+    paved(0.8, sfc + 4.6)                                     # the wall between, higher than any breach
+    a2 = t.x
+    _, b2 = pool(6.5, sfc - 8.0, sfc, roof=7.0, flow=(-4.5, 0.0))
+    R2 = W.hook(round(a2 + 1.0, 2), sfc - 2.2, 0.4, 1.5)
+    X = (b2, sfc + 4.4)
+    paved(6.0, X[1])
+    W.prop("still_lake", a1, sfc, w=round(b1 - a1, 2))
+    W.prop("silt", a2, sfc, w=round(b2 - a2, 2))
+    swim_in(120)
+    t.go("R", "x>=", r1x - 0.4)
+    t.go("", "steps", 120)
+    with t.must_fail("the deepest breach, by the wall: it is higher still", limit=900):
+        t.go("R", "x>=", b1 - 0.9)
+        dive_out(300, sfc + 4.6, b1 - 0.3, b1 + 0.8)
+    t.go("D", "steps", 150)
+    t.go("S", "mode", "HOOK", ring_aim(R1))
+    t.go("S", "dir", -1, ring_aim(R1))
+    with t.choose("r", spread(r1x + 0.1, r1x + 1.6, 16), need=3, what="when to let go, over the wall", unit="m", limit=900) as r:
+        t.go("S", "dir", 1, ring_aim(R1))
+        t.go("S", "x>=", r, ring_aim(R1))
+        t.go("R", "x>=", a2 + 0.5)
+        t.go("", "wet>=", 0.6)
+    t.go("", "steps", 200)
+    t.go("D", "steps", 150)
+    t.go("S", "mode", "HOOK", ring_aim(R2))
+    t.go("S", "dir", -1, ring_aim(R2))
+    with t.choose("r2", spread(R2["at"][0] + 0.1, R2["at"][0] + 1.6, 16), need=3, what="when to let go, across the pool", unit="m", limit=900) as r2:
+        t.go("S", "dir", 1, ring_aim(R2))
+        t.go("S", "x>=", r2, ring_aim(R2))
+        t.go("R", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    t.begin("B06-S27-O03", ["current_ride", "hook_underwater", "dive_breach"], ["fast", "low"], difficulty=47, fall_cost=1.5)
+    # The Race: a fast current under a roof that leaves only room to breathe,
+    # running to a shaft that goes up out of the water to the way on. A ring
+    # hangs deep in the race before the shaft. Dive as it comes, bite it as
+    # you pass, and let the swing throw you up the shaft.
+    paved(1.0)
+    dev("B06S27c")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.5
+    bot = sfc - 6.0
+    a = t.x
+    paved(1.2, bot, mat=CLAY, roof=8.0)                       # open water to step into
+    paved(8.0, bot, mat=CLAY, ceil=sfc + 0.7)                 # the race, under its roof
+    paved(3.0, bot, mat=CLAY, roof=8.0)                       # the shaft
+    b = t.x
+    W.water(a, bot, b, sfc, flow=(5.0, 0.0))
+    R = W.hook(round(b - 4.6, 2), sfc - 2.2, 0.4, 1.5)
+    rx = R["at"][0]
+    X = (b, sfc + 4.9)                                        # higher than any breach
+    paved(6.0, X[1])
+    W.prop("silt", a, sfc, w=round(b - a, 2))
+    t.go("R", "wet>=", 0.6)
+    with t.must_fail("carried to the end of the race, the deepest breach up the shaft: higher still", limit=1200):
+        t.go("", "x>=", b - 0.6)
+        t.go("", "steps", 60)
+        dive_out(300, X[1], X[0] - 0.3, X[0] + 6.0)
+    with t.choose("xx", spread(a + 1.0, rx - 0.5, 16), need=3, what="where to dive for the ring in the race", unit="m", limit=900) as xx:
+        t.go("", "x>=", xx)
+        t.go("DS", "mode", "HOOK", ring_aim(R))
+    t.go("S", "dir", -1, ring_aim(R))
+    with t.choose("r", spread(rx + 0.4, rx + 1.9, 16), need=3, what="when to let go, up the shaft", unit="m", limit=900) as r:
+        t.go("S", "dir", 1, ring_aim(R))
+        t.go("S", "x>=", r, ring_aim(R))
+        t.go("R", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    # ================================================================ S29 Water to Air (twist: hook_underwater + bounce_cap)
+    # (S28, the Ferry, is a set piece still to build.)
+    seg_mark("B06S29")
+    paved(2.0)
+
+    t.begin("B06-S29-O01", ["hook_underwater", "bounce_cap", "edge_landing"], ["high", "combo"], difficulty=48, fall_cost=2.0)
+    # Water to Air: a pale cap grows out of the far wall, high above the
+    # water, higher than any breach; above it, the way on. A deep ring throws
+    # you out onto the cap, and the cap, with Space held, onto the top of the
+    # wall. Everything you miss falls back into the water.
+    paved(1.0)
+    dev("B06S29a")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.5
+    a, b = pool(10.0, sfc - 8.0, sfc, roof=6.0)
+    R = W.hook(round(a + 1.6, 2), sfc - 2.2, 0.4, 1.5)
+    rx = R["at"][0]
+    capy = sfc + 4.6                                          # higher than any breach
+    t.box(round(b - 2.0, 2), capy - 0.45, b, capy, CAP)
+    W.prop("cap", round(b - 1.0, 2), capy, w=2.0, stem=0.0, side=1, great=False)
+    X = (b, sfc + 7.6)                                        # higher than the ring's throw
+    paved(6.0, X[1])
+    W.prop("still_lake", a, sfc, w=round(b - a, 2))
+    swim_in(120)
+    with t.must_fail("the deepest breach, beside the cap: it is higher still", limit=900):
+        t.go("R", "x>=", b - 3.0)
+        t.go("", "steps", 120)
+        t.go("D", "steps", 300)
+        t.go("", "vy>=", 0.3)
+        t.go("", "wet<=", 0.965)
+        t.go("RJ", "y>=", capy + 0.05)
+    t.go("R", "x>=", rx - 0.4)
+    t.go("", "steps", 120)
+    t.go("D", "steps", 150)
+    t.go("S", "mode", "HOOK", ring_aim(R))
+    t.go("S", "dir", -1, ring_aim(R))
+    with t.must_fail("the ring's throw, and the cap without Space: short of the top", limit=900):
+        t.go("S", "dir", 1, ring_aim(R))
+        t.go("S", "x>=", rx + 1.0, ring_aim(R))
+        t.go("R", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    with t.choose("r", spread(rx + 0.1, rx + 1.6, 16), need=3, what="when to let go, for the cap", unit="m", limit=900) as r:
+        t.go("S", "dir", 1, ring_aim(R))
+        t.go("S", "x>=", r, ring_aim(R))
+        t.go("R", "steps", 20)
+        t.go("RJ", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    t.begin("B06-S29-O02", ["dive_breach", "bounce_cap", "hook_static", "release_launch"], ["chain", "high"], difficulty=48, fall_cost=2.5)
+    # Cap in the Lake: a pale cap stands out of the lake on its stalk. Breach
+    # onto it, keep Space held and it throws you up to a red ring under the
+    # roof; from the ring, onto the ledge at the top of the far wall. Each
+    # step alone falls short, and every miss is caught by the lake.
+    paved(1.0)
+    dev("B06S29b")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.5
+    bot = sfc - 7.0
+    a, b = pool(9.0, bot, sfc, roof=6.0)
+    cx = round(a + 4.5, 2)
+    capy = sfc + 3.2
+    t.box(round(cx - 0.8, 2), capy - 0.45, round(cx + 0.8, 2), capy, CAP)
+    t.box(round(cx - 0.2, 2), bot, round(cx + 0.2, 2), capy - 0.45)   # its stalk, down to the lake floor
+    W.prop("cap", cx, capy, w=1.6, stem=round(capy - 0.45 - bot, 3), side=0, great=False)
+    B = W.hook(round(cx + 2.2, 2), sfc + 8.8, 0.4, 1.5)
+    X = (b, sfc + 7.8)                                        # higher than the cap throws you
+    paved(6.0, X[1], roof=4.0)
+    W.prop("still_lake", a, sfc, w=round(b - a, 2))
+    swim_in(90)
+    t.go("R", "x>=", cx - 2.4)
+    t.go("", "steps", 120)
+    with t.must_fail("a jump from floating, for the cap: it is too high", limit=600):
+        t.go("RJ", "y>=", capy + 0.3)
+    with t.must_fail("the deepest breach, for the ring: out of reach", limit=900):
+        t.go("D", "steps", 300)
+        t.go("", "vy>=", 0.3)
+        t.go("", "wet<=", 0.965)
+        t.go("J", "steps", 20)
+        t.go("RS", "mode", "HOOK", ring_aim(B))
+    with t.must_fail("onto the cap without Space: it throws you too low for the ring", limit=900):
+        t.go("D", "steps", 120)
+        t.go("", "vy>=", 0.3)
+        t.go("", "wet<=", 0.965)
+        t.go("RJ", "steps", 10)
+        t.go("RS", "mode", "HOOK", ring_aim(B))
+    with t.must_fail("the cap's throw with Space, without the ring: short of the ledge", limit=900):
+        t.go("D", "steps", 174)
+        t.go("", "vy>=", 0.3)
+        t.go("", "wet<=", 0.965)
+        t.go("RJ", "steps", 30)
+        t.go("RJ", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    with t.choose("n", list(range(30, 240, 6)), need=3, what="how long to dive, for the cap", limit=900) as n:
+        t.go("D", "steps", n)
+        t.go("", "vy>=", 0.3)
+        t.go("", "wet<=", 0.965)
+        t.go("RJ", "steps", 30)
+        t.go("RJS", "mode", "HOOK", ring_aim(B))
+    t.go("S", "dir", -1, ring_aim(B))
+    with t.choose("r", spread(B["at"][0] + 0.1, B["at"][0] + 1.6, 16), need=3, what="when to let go, for the ledge", unit="m", limit=900) as r:
+        t.go("S", "dir", 1, ring_aim(B))
+        t.go("S", "x>=", r, ring_aim(B))
+        t.go("R", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    t.begin("B06-S29-O03", ["dive_breach", "bounce_cap", "current_ride"], ["fast", "offset"], difficulty=48, fall_cost=1.5)
+    # The Drifting Cap: a current runs fast through this pool past a cap on
+    # its stalk, and the way on is high on the far wall. Dive as the current
+    # carries you, so the breach comes up under the open air beside the cap
+    # and lands you on it; keep Space held, and it throws you up and over.
+    # Too early or too late and the current takes you on to the wall.
+    paved(1.0)
+    dev("B06S29c")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.5
+    bot = sfc - 7.0
+    a, b = pool(9.0, bot, sfc, roof=7.0, flow=(3.0, 0.0))
+    cx = round(a + 5.6, 2)
+    capy = sfc + 3.2                                          # higher than a jump from the water
+    t.box(round(cx - 0.8, 2), capy - 0.45, round(cx + 0.8, 2), capy, CAP)
+    t.box(round(cx - 0.2, 2), bot, round(cx + 0.2, 2), capy - 0.45)   # its stalk
+    W.prop("cap", cx, capy, w=1.6, stem=round(capy - 0.45 - bot, 3), side=0, great=False)
+    X = (b, capy + 3.4)                                       # higher than any breach
+    paved(6.0, X[1], roof=4.0)
+    W.prop("silt", a, sfc, w=round(b - a, 2))
+    t.go("R", "wet>=", 0.6)
+    with t.must_fail("carried to the far wall, the deepest breach: the way on is higher", limit=1200):
+        t.go("", "x>=", b - 0.6)
+        t.go("", "steps", 60)
+        dive_out(300, X[1], X[0] - 0.3, X[0] + 6.0)
+    t.go("L", "x<=", round(cx - 2.2, 2))                     # hold your place against the current
+    with t.must_fail("onto the cap without Space: too low for the way on", limit=900):
+        t.go("LD", "steps", 40)
+        t.go("L", "vy>=", 0.3)
+        t.go("L", "wet<=", 0.965)
+        t.go("RJ", "steps", 1)
+        t.go("R", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    with t.choose("n", list(range(4, 160, 4)), need=3, what="how long to dive, holding against the current, for the cap", limit=900) as n:
+        t.go("LD", "steps", n)
+        t.go("L", "vy>=", 0.3)
+        t.go("L", "wet<=", 0.965)
+        t.go("RJ", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    # ================================================================ S30 The Rising Column (set piece SP-0701)
+    # A column of water flowing upward through the middle of a cavern, in
+    # two reaches, tossing you from ledge to ledge. Trust it.
+    seg_mark("B06S30")
+    paved(2.0)
+
+    t.begin("B06-S30-O01", ["current_ride", "dive_breach", "swim", "edge_landing"], ["high", "chain"], difficulty=49, fall_cost=1.0)
+    # The Rising Column: out of the lake a column of water stands up into the
+    # dark, flowing upward, and beside it a stone pillar; past the pillar a
+    # second reach of the column, higher, and above it the way on. Swim into
+    # the first and it carries you up; breach onto the pillar, step off into
+    # the second, dive in it against the flow and breach for the top. Every
+    # miss falls back into water.
+    paved(1.0)
+    dev("B06S30a")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.5
+    bot = sfc - 4.0
+    a = t.x
+    c1 = (round(a + 2.0, 2), round(a + 4.0, 2), sfc + 4.0)    # the first reach: x0, x1, its top
+    P1 = (round(a + 4.6, 2), round(a + 6.0, 2), sfc + 4.5)    # the pillar
+    c2 = (round(a + 6.6, 2), round(a + 8.6, 2), sfc + 8.5)    # the second reach
+    W.water(c1[0], bot, c1[1], c1[2], flow=(0.0, 4.0))        # first, so it wins over the lake
+    W.water(c2[0], sfc + 3.5, c2[1], c2[2], flow=(0.0, 4.0))
+    _, b = pool(9.2, bot, sfc, roof=6.0)
+    t.box(P1[0], bot, P1[1], P1[2])
+    t.box(round(a + 1.5, 2), sfc + 7.0, round(a + 6.3, 2), sfc + 20.0)   # the overhang: no breach goes past the pillar
+    X = (b, sfc + 10.0)
+    paved(6.0, X[1], roof=4.0)
+    W.prop("rising_column", c1[0], c1[2], w=2.0, h=round(c1[2] - sfc, 2))
+    W.prop("rising_column", c2[0], c2[2], w=2.0, h=5.0)
+    t.go("R", "wet>=", 0.6)
+    t.go("", "steps", 40)
+    t.go("R", "x>=", c1[0] + 0.6)
+    t.go("", "steps", 300)
+    t.go("", "check", {"y": [c1[2] - 1.6, c1[2]]})
+    with t.choose("n", list(range(0, 150, 6)), need=3, what="how long to dive in the first reach, for the pillar", limit=900) as n:
+        t.go("D", "steps", n)
+        t.go("", "vy>=", 0.3)
+        t.go("", "wet<=", 0.965)
+        t.go("RJ", "land", [P1[2], P1[0] - 0.3, P1[1] + 0.3])
+    t.go("R", "x>=", P1[1] - 0.4)
+    t.go("R", "x>=", P1[1] + 0.3)
+    t.go("", "wet>=", 0.6)
+    with t.must_fail("carried to the top and floating there, a jump out: the way on is higher", limit=900):
+        t.go("", "steps", 300)
+        t.go("RJ", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    with t.choose("d", list(range(0, 160, 2)), need=3, what="when to jump, as the column throws you out of its top", limit=900) as d:
+        t.go("", "steps", d)
+        t.go("RJ", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    t.begin("B06-S30-O02", ["current_ride", "hook_static", "release_launch", "swim"], ["high", "offset"], difficulty=49, fall_cost=1.5)
+    # The Column and the Ring: a third reach of the column stands out of a
+    # pool against the left wall. A red ring hangs off its top, out over the
+    # pool, and the way on is a ledge high on the far wall. Ride the column
+    # up, jump out of its top for the ring, and swing out to the ledge. A miss
+    # falls into the pool, which runs back to the column's foot.
+    paved(1.0)
+    dev("B06S30b")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.5
+    bot = sfc - 4.0
+    a = t.x
+    C = (a, round(a + 1.8, 2), sfc + 7.0)
+    W.water(C[0], bot, C[1], C[2], flow=(0.0, 4.0))
+    paved(8.0, bot, mat=CLAY, roof=10.0)
+    b = t.x
+    W.water(C[1], bot, b, sfc, flow=(-3.5, 0.0))
+    R = W.hook(round(C[1] + 1.6, 2), C[2] + 2.6, 0.4, 1.5)
+    X = (b, C[2] + 1.6)                                       # higher than the column throws you, and far
+    paved(6.0, X[1])
+    W.prop("rising_column", C[0], C[2], w=1.8, h=round(C[2] - sfc, 2))
+    W.prop("silt", C[1], sfc, w=round(b - C[1], 2))
+    t.go("R", "wet>=", 0.6)
+    t.go("", "steps", 360)
+    t.go("", "check", {"y": [C[2] - 1.6, C[2]]})
+    with t.must_work("a miss falls into the pool: it runs back to the column, and up", limit=3000):
+        t.go("R", "x>=", C[1] + 0.4)
+        t.go("", "wet>=", 0.6)
+        t.go("", "steps", 900)
+        t.go("", "check", {"y": [C[2] - 1.6, C[2]], "x": [C[0], C[1]]})
+    with t.must_fail("out of the column's top, for the ledge without the ring: too far", limit=900):
+        t.go("RJ", "steps", 30)
+        t.go("R", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    with t.choose("w", list(range(0, 120, 4)), need=3, what="when to jump out of the column for the ring", limit=900) as w:
+        t.go("", "steps", w)
+        t.go("RJS", "mode", "HOOK", ring_aim(R))
+    t.go("S", "dir", -1, ring_aim(R))
+    with t.choose("r", spread(R["at"][0] + 0.1, R["at"][0] + 1.6, 16), need=3, what="when to let go, for the far ledge", unit="m", limit=900) as r:
+        t.go("S", "dir", 1, ring_aim(R))
+        t.go("S", "x>=", r, ring_aim(R))
+        t.go("R", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    # ================================================================ S31 The Old Sea (exam: hook_underwater + current_ride + swing_transfer)
+    seg_mark("B06S31")
+    paved(2.0)
+
+    t.begin("B06-S31-O01", ["hook_underwater", "current_ride", "swing_transfer", "release_launch"], ["high", "chain"], difficulty=49, fall_cost=3.0)
+    # The Old Sea: the last flooded hall. Above the water the walls fall
+    # away; the drop into it is long, and marked at the edge. The current
+    # takes you across the sea over a ring deep under it. Dive to it as you
+    # pass; its throw carries you up to a ring in the air, and that ring onto
+    # the ledge at the top of the far wall.
+    paved(1.0)
+    dev("B06S31a")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    W.prop("drop_mark", round(e - 0.4, 2), f)
+    sfc = f - 6.0                                             # the marked drop
+    a, b = pool(12.0, sfc - 8.0, sfc, roof=7.0, flow=(2.0, 0.0))
+    A = W.hook(round(b - 4.5, 2), sfc - 2.2, 0.4, 1.5)
+    ax = A["at"][0]
+    B = W.hook(round(b - 1.6, 2), sfc + 7.4, 0.4, 1.5)
+    X = (b, sfc + 6.1)                                        # higher than the deep ring's throw
+    paved(6.0, X[1], roof=4.0)
+    W.prop("old_sea", a, sfc, w=round(b - a, 2))
+    t.go("R", "wet>=", 0.6)
+    t.go("", "steps", 30)
+    with t.must_fail("carried to the far wall, the deepest breach: the ledge is far higher", limit=1500):
+        t.go("", "x>=", b - 0.6)
+        t.go("", "steps", 60)
+        t.go("D", "steps", 300)
+        t.go("", "vy>=", 0.3)
+        t.go("", "wet<=", 0.965)
+        t.go("RJ", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.go("", "x>=", ax - 3.0)
+    t.go("D", "steps", 150)
+    t.go("S", "mode", "HOOK", ring_aim(A))
+    t.go("S", "dir", -1, ring_aim(A))
+    with t.must_fail("the deep ring's throw alone, for the ledge: short of it", limit=900):
+        t.go("S", "dir", 1, ring_aim(A))
+        t.go("S", "x>=", ax + 1.2, ring_aim(A))
+        t.go("R", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    with t.choose("r", spread(ax + 0.1, ax + 1.6, 16), need=3, what="when to let go of the deep ring, for the high one", unit="m", limit=900) as r:
+        t.go("S", "dir", 1, ring_aim(A))
+        t.go("S", "x>=", r, ring_aim(A))
+        t.go("R", "steps", 26)
+        t.go("RS", "mode", "HOOK", ring_aim(B))
+    t.go("S", "dir", -1, ring_aim(B))
+    with t.choose("r2", spread(B["at"][0] + 0.7, B["at"][0] + 1.35, 14), need=3, what="when to let go of the high ring", unit="m", limit=900) as r2:
+        t.go("S", "dir", 1, ring_aim(B))
+        t.go("S", "x>=", r2, ring_aim(B))
+        t.go("R", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    t.begin("B06-S31-O02", ["swing_transfer", "current_ride", "hook_underwater", "release_launch"], ["chain", "fast"], difficulty=50, fall_cost=4.0)
+    # The Far Shore: a red ring over a dry pit swings you out over the rim of
+    # the sea and into its current. The current pins you to the far wall, over
+    # a ring deep under the water; dive past it, catch it rising, and let it
+    # throw you up the wall onto the far shore.
+    paved(1.0)
+    dev("B06S31b")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    H1 = W.hook(round(e + 2.2, 2), f + 3.3, 0.4, 1.5)
+    sfc = f - 0.6
+    rim = sfc + 0.4
+    low = f - DEEP
+    floor(round(e + 6.4, 2), low, roof=6.0)
+    paved(0.6, rim)
+    a, b = pool(11.0, sfc - 8.0, sfc, roof=6.0, flow=(3.0, 0.0))
+    A = W.hook(round(b - 1.6, 2), sfc - 3.0, 0.4, 1.5)
+    ax = A["at"][0]
+    X = (b, sfc + 4.9)                                        # higher than any breach
+    paved(6.0, X[1])
+    W.prop("silt", a, sfc, w=round(b - a, 2))
+    t.go("R", "x>=", x0 + 0.5)
+    stop(20)
+    pit_back(e, f, low)
+    with t.must_fail("a running jump for the sea: the pit takes it", limit=600):
+        t.go("R", "x>=", e - 0.1)
+        t.go("RJ", "x>=", a + 0.3)
+        t.go("", "wet>=", 0.6)
+    with t.choose("tk", spread(e - 1.6, e - 0.05, 16), need=3, what="the jump for the ring over the pit", unit="m", limit=600) as tk:
+        t.go("R", "x>=", tk)
+        t.go("RJS", "mode", "HOOK", ring_aim(H1))
+    with t.choose("k", spread(H1["at"][0] - 0.3, H1["at"][0] + 1.6, 20), need=3, what="where to let go, for the sea", unit="m", limit=900) as k:
+        t.go("S", "x>=", k, ring_aim(H1))
+        t.go("R", "x>=", a + 0.3)
+        t.go("", "wet>=", 0.6)
+    t.go("", "x>=", b - 0.4)
+    t.go("", "steps", 60)
+    with t.must_fail("pinned to the far wall, the deepest breach: the shore is higher still", limit=900):
+        dive_out(300, X[1], X[0] - 0.3, X[0] + 6.0)
+    t.go("D", "y<=", round(A["at"][1] - 2.8, 2))               # down past the ring: catch it rising
+    t.go("S", "mode", "HOOK", ring_aim(A))
+    t.go("S", "dir", -1, ring_aim(A))
+    with t.choose("r", spread(ax + 0.3, ax + 1.3, 21), need=3, what="when to let go, up the wall", unit="m", limit=900) as r:
+        t.go("S", "dir", 1, ring_aim(A))
+        t.go("S", "x>=", r, ring_aim(A))
+        t.go("R", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    t.begin("B06-S31-O03", ["ricochet_read", "current_ride", "hook_static", "release_launch"], ["high", "combo"], difficulty=50, fall_cost=6.0)
+    # The Rib over the Sea: the last of the Old Sea runs back into the foot
+    # of a column of water that stands up to the roof of the hall. A red ring
+    # hangs over the column's top, and across from it a wall of glossy rib,
+    # a lip and a low door at its foot. Let go at the front of the swing,
+    # high and fast, and you meet the rib before the fall has any speed: you
+    # slide down it to the lip. Let go low and you meet it late, falling
+    # fast: it throws you back into the sea, and the sea carries you round to
+    # the column again.
+    paved(1.0)
+    dev("B06S31c")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.5
+    bot = sfc - 4.0
+    a = t.x
+    hy = sfc + 12.6
+    C = (a, round(a + 2.0, 2), hy - 3.0)                      # the column: x0, x1, its top
+    hx = round(C[1] + 0.6, 2)
+    B = round(hx + 4.9, 2)                                    # the wall of rib
+    L = hy - 7.8                                              # the lip and the door: higher than any breach
+    W.water(C[0], bot, C[1], C[2], flow=(0.0, 4.0))
+    paved(round(B - 0.25 - a, 2), bot, mat=CLAY, roof=13.0)
+    W.water(C[1], bot, round(B - 0.25, 2), sfc, flow=(-4.5, 0.0))   # the sea runs into the column's foot
+    t.col(0.25, L, roof=13.0)                                 # the lip at the wall's foot
+    t.col(4.0, L, roof=2.2)                                   # the door, under the wall
+    t.box(B, L + 2.2, B + 1.2, hy + 8.0, FLOW)
+    h = W.hook(hx, hy, 0.4, 1.5)
+    W.prop("rising_column", C[0], C[2], w=2.0, h=round(C[2] - sfc, 2))
+    W.prop("silt", C[1], sfc, w=round(B - 0.25 - C[1], 2))
+    paved(3.0, L)
+    t.go("R", "wet>=", 0.6)
+    t.go("", "steps", 400)
+    t.go("", "check", {"y": [C[2] - 1.6, C[2]]})
+    with t.must_work("thrown back into the sea: the current carries you round to the column, and up", limit=3000):
+        t.go("R", "x>=", C[1] + 0.4)
+        t.go("", "wet>=", 0.6)
+        t.go("", "steps", 900)
+        t.go("", "check", {"y": [C[2] - 1.6, C[2]], "x": [C[0], C[1]]})
+    with t.must_fail("from the sea, for the lip: the current carries you away from the wall", limit=900):
+        t.go("R", "x>=", C[1] + 0.4)
+        t.go("", "wet>=", 0.6)
+        t.go("R", "steps", 200)
+        t.go("RD", "steps", 120)
+        t.go("R", "vy>=", 0.3)
+        t.go("R", "wet<=", 0.965)
+        t.go("RJ", "land", [L, B - 0.6, B + 4.0])
+    with t.must_fail("out of the column's top, for the lip without the ring: too far", limit=900):
+        t.go("RJ", "steps", 30)
+        t.go("R", "land", [L, B - 0.6, B + 4.0])
+    t.go("JS", "mode", "HOOK", ring_aim(h))
+    t.go("S", "x<=", hx - 0.5, ring_aim(h))
+    with t.must_fail("letting go low, as the swing passes under the ring: you meet the rib late and fast", limit=900):
+        t.go("S", "x>=", hx + 0.35, ring_aim(h))
+        t.go("R", "landed")
+        t.go("", "check", {"y": [L - 0.05, L + 0.05]})
+    with t.must_work("letting go low: the rib throws you back off the wall, over the sea", limit=900):
+        t.go("S", "x>=", hx + 0.35, ring_aim(h))
+        t.go("R", "x>=", B - 0.6)
+        t.go("R", "vx<=", -0.5)
+        t.go("", "check", {"y": [L + 0.5, hy]})
+    with t.choose("rx", spread(hx - 0.2, hx + 1.7, 20), need=3, what="when to let go, to meet the rib slow", unit="m", limit=900) as rx:
+        t.go("S", "x>=", rx, ring_aim(h))
+        t.go("R", "landed")
+        t.go("", "check", {"y": [L - 0.05, L + 0.05]})
+    t.go("R", "x>=", B + 1.5)
+    t.run_to(t.x - 1.0)
+    t.end(area=(B - 0.5, L - 0.1, t.x, L + 2.2))
+
+    t.begin("B06-S31-O04", ["current_ride", "hook_underwater", "swing_transfer", "swim"], ["chain", "low", "fast"], difficulty=50, fall_cost=3.0)
+    # The Last Swim: the Old Sea's last current runs under a curtain of
+    # stone and on past a ring deep in it. Dive under the curtain and keep
+    # diving: bite the ring as the current takes you by. Its throw carries
+    # you up to a ring under the roof, and that one onto the way out of the
+    # sea, at the top of the far wall.
+    paved(1.0)
+    dev("B06S31d")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f, roof=3.0)
+    e = t.x
+    sfc = f - 0.5
+    a, b = pool(12.0, sfc - 8.0, sfc, roof=7.0, flow=(3.0, 0.0))
+    A = W.hook(round(b - 4.5, 2), sfc - 2.2, 0.4, 1.5)
+    ax = A["at"][0]
+    cx = round(ax - 3.4, 2)
+    t.box(cx, sfc - 1.6, cx + 0.8, sfc + 9.0)                  # the curtain
+    W.prop("lake_curtain", cx, sfc - 1.6, w=0.8)
+    B = W.hook(round(b - 1.6, 2), sfc + 7.4, 0.4, 1.5)
+    X = (b, sfc + 6.1)                                        # higher than the deep ring's throw
+    paved(6.0, X[1], roof=4.0)
+    W.prop("silt", a, sfc, w=round(b - a, 2))
+    t.go("R", "wet>=", 0.6)
+    with t.must_fail("riding the current at the surface: the curtain stops you", limit=600):
+        t.go("", "x>=", cx + 1.0)
+    t.go("R", "x>=", cx - 0.9)
+    t.go("D", "steps", 50)
+    t.go("RD", "x>=", cx + 1.0)
+    with t.must_fail("carried on to the far wall, the deepest breach: the way out is far higher", limit=1500):
+        t.go("", "x>=", b - 0.6)
+        t.go("", "steps", 60)
+        dive_out(300, X[1], X[0] - 0.3, X[0] + 6.0)
+    with t.choose("m", list(range(0, 90, 3)), need=3, what="how long to swim on under the water before biting for the ring", limit=900) as m:
+        t.go("D", "steps", m)
+        t.go("DS", "mode", "HOOK", ring_aim(A))
+    t.go("S", "dir", -1, ring_aim(A))
+    with t.must_fail("the deep ring's throw alone, for the way out: short of it", limit=900):
+        t.go("S", "dir", 1, ring_aim(A))
+        t.go("S", "x>=", ax + 1.2, ring_aim(A))
+        t.go("R", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    with t.choose("r", spread(ax + 0.1, ax + 1.6, 16), need=3, what="when to let go of the deep ring, for the high one", unit="m", limit=900) as r:
+        t.go("S", "dir", 1, ring_aim(A))
+        t.go("S", "x>=", r, ring_aim(A))
+        t.go("R", "steps", 26)
+        t.go("RS", "mode", "HOOK", ring_aim(B))
+    t.go("S", "dir", -1, ring_aim(B))
+    with t.choose("r2", spread(B["at"][0] + 0.7, B["at"][0] + 1.35, 14), need=3, what="when to let go of the high ring", unit="m", limit=900) as r2:
+        t.go("S", "dir", 1, ring_aim(B))
+        t.go("S", "x>=", r2, ring_aim(B))
+        t.go("R", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    # ================================================================ S32 First Glints (rest)
+    # Points of colour in the rock, catching the lamp: the first crystals.
+    # The water is behind you; the singing caves are ahead.
+    seg_mark("B06S32")
+    paved(4.0)
+    W.prop("first_glints", t.x, t.f, w=10.0)
+    paved(10.0, roof=6.0)
+    paved(4.0)
 
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)

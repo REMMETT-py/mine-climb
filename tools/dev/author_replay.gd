@@ -17,6 +17,9 @@ extends SceneTree
 ##     | "wall" side (a wall of moss stands against that side) | "dir" d (the sway is going that way)
 ##     | "drip_swells" i / "drip_falls" i (drip number i starts to swell / its drop leaves the tip, on the next step)
 ##     | "bitten" (the pickaxe is in the clay: the fall has stopped)
+##     | "ring_x>=" x / "ring_x<=" x (the ring the command aims at, "@k", will be at or right of /
+##       at or left of x on the next step: waits on a swaying ring wherever the route starts)
+##     | "wet>=" v / "wet<=" v (the share of the body under water)
 ##     | "check" {"x": [a, b], "y": [a, b], "grounded": true, "mode": "HOOK"} (takes no step: fails unless all hold)
 ##     | "guard" y (takes no step: from here on, dropping below y fails at once; null clears it)
 ##
@@ -328,6 +331,10 @@ func _do(command: Array, env: Dictionary) -> bool:
 			"drip_swells": done = sim.world.drip_phase(int(value), sim.step_count + 1) == 0
 			"drip_falls": done = sim.world.drip_phase(int(value), sim.step_count + 1) == int(sim.world.drips[int(value) * SimWorld.DRIP_STRIDE + 5])
 			"bitten": done = sim.bite_left > 0
+			"ring_x>=": done = aim_hook >= 0 and sim.world.hook_at(aim_hook, sim.step_count + 1).x >= float(value)
+			"ring_x<=": done = aim_hook >= 0 and sim.world.hook_at(aim_hook, sim.step_count + 1).x <= float(value)
+			"wet>=": done = sim.wet >= float(value)
+			"wet<=": done = sim.wet <= float(value)
 			"top>=": done = _mover_top(sim.world, float(value[0]), sim.step_count + 1) >= float(value[1])
 			"top<=": done = _mover_top(sim.world, float(value[0]), sim.step_count + 1) <= float(value[1])
 		if done:

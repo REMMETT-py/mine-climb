@@ -111,11 +111,13 @@ func jump_cut_speed() -> float:
 @export var buoyancy := 16.0           # m/s^2 up when fully under
 @export var water_damp := 3.0          # 1/s: still water takes speed away
 @export var water_drag := 0.45         # 1/m: and takes it faster the faster you go (stops a fall)
-@export var swim_dive := 15.0          # m/s^2 down while S is held
+@export var swim_dive := 24.0          # m/s^2 down while S is held: more than buoyancy, so a dive goes down and down
 @export var swim_stroke := 3.4         # m/s one stroke adds under water
 @export var swim_stroke_time := 0.34   # s between strokes
 @export var breach_speed := 9.6        # m/s: Space at the surface throws you out of the water
 @export var breach_carry := 1.2        # times your rising speed added to it (dive, rise, jump: higher)
+@export var breach_depth_gain := 2.2   # m/s more for every metre the dive went under the float line (Deep Water)
+@export var breach_depth_max := 3.0    # metres of dive that count: deeper than this adds nothing
 @export var wade_slow := 0.55          # share of run speed lost when wading at the float line
 
 @export_group("Wall kick")
@@ -142,6 +144,7 @@ func jump_cut_speed() -> float:
 @export var hook_fling_speed: float = 7.0     ## letting go flings you this fast in the swing's direction
 @export var hook_fling_up_min: float = 6.5    ## upward speed when letting go at the back of the swing
 @export var hook_fling_up_max: float = 12.5   ## ... and at the front, high on the upswing (about a full jump)
+@export var hook_water_slow: float = 0.55    ## a ring under water (Deep Water): the swing runs at this share of its speed, slow and heavy
 @export var hook_regrab_time: float = 0.2     ## after letting go, another hook can be caught this soon; the same one only after landing
 
 

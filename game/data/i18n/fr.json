@@ -151,6 +151,11 @@
   "B06_SIGN_BITE": "[{pick}] dans l'argile en tombant : stop",
   "B06_SIGN_RIB": "La roche qui brille te renvoie",
   "B06_SIGN_RINGS": "Lâche, puis [{pick}] l'anneau suivant",
+  "B06_SIGN_LANTERNS": "Arrête-toi sur la planche, puis la corde",
+  "B06_SIGN_SWIM": "L'eau te porte : [{jump}] pour sortir",
+  "B06_SIGN_BREACH": "Garde [{down}] pour plonger : plus tu descends, plus tu sautes haut",
+  "B06_SIGN_PULL": "L'eau qui coule t'emporte",
+  "B06_SIGN_RING_BELOW": "Un anneau sous l'eau : lâche, et tu jaillis",
   "FLY_LEVEL": "Niveau {n}",
   "MENU_FLY": "Vitesse de vol",
   "OPENING_HOLD_SKIP": "Maintenir pour passer"

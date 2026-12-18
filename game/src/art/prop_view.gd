@@ -199,6 +199,30 @@ func setup(entry: Dictionary, look: Look, glow_texture: Texture2D) -> void:
 			DripProps.hall_top(self, width_m)
 		"clay_bank":
 			DripProps.clay_bank(self, entry)
+		"forest_stalk":
+			FloodProps.forest_stalk(self, entry)
+		"lantern":
+			FloodProps.lantern(self)
+		"plank":
+			FloodProps.plank(self, width_m)
+		"still_pool":
+			FloodProps.still_pool(self, width_m)
+		"still_lake":
+			FloodProps.still_lake(self, width_m)
+		"silt":
+			FloodProps.silt(self, width_m)
+		"lake_curtain":
+			FloodProps.lake_curtain(self, entry)
+		"tide_camp":
+			FloodProps.tide_camp(self, width_m)
+		"drop_mark":
+			FloodProps.drop_mark(self)
+		"old_sea":
+			FloodProps.old_sea(self, width_m)
+		"rising_column":
+			FloodProps.rising_column(self, entry)
+		"first_glints":
+			FloodProps.first_glints(self, width_m)
 		_:
 			pass   # "vista" is a camera zone, read by the playground
 

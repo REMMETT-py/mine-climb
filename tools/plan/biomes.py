@@ -18,7 +18,7 @@ GLOBAL_LANGUAGE = {
 
 # Per-biome budgets. Index 0 is biome 1. 5,000 m (Ruben, D-057) in 15 levels
 # (Ruben, 17 Dec 2026, D-063): from level 6 on each level is longer and packed.
-HEIGHT_M = [185, 200, 210, 215, 230, 340, 355, 370, 385, 395, 405, 415, 425, 430, 440]
+HEIGHT_M = [185, 200, 210, 215, 230, 435, 350, 360, 370, 385, 395, 405, 415, 420, 425]
 TIME_MIN = [37, 41, 43, 47, 51, 80, 85, 89, 92, 94, 96, 98, 101, 105, 109]
 OBSTACLES = [62, 64, 65, 60, 68, 99, 94, 96, 98, 100, 101, 102, 103, 105, 107]
 # Largest height a normal mistake may cost in the biome (metres), and the cap

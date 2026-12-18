@@ -58,6 +58,7 @@ var wet: float = 0.0        # share of the body under water: 0 dry .. 1 under
 var water: int = -1         # the water the body is in, or -1
 var stroke: int = 0         # steps until the next stroke under water
 var breaching: bool = false # jumping out of the water, until the jump is over
+var dive_depth: float = 0.0 # how far under the float line the feet have gone on this dive (the breach's strength)
 var stagger: int = 0          # steps of stagger left after a hard landing
 var down_ago: int = 10000     # steps since S was last pressed (soft landing)
 var gone := PackedByteArray()          # per box: 1 while crumbled away
@@ -129,6 +130,7 @@ var _vent_cap: float = 0.0
 var _drip_lock_steps: int
 var _bite_steps: int
 var _rain := false                     # the world has drips or clay: their state joins the snapshot
+var _sea := false                      # the world has water: the dive's depth joins the snapshot
 const SETTLE_M := 0.01                 # settle(): how far a floor may be off
 var _near := PackedInt32Array()        # boxes close enough to matter this step (ascending)
 
@@ -158,6 +160,7 @@ func _init(p_feel: Feel, p_world: SimWorld) -> void:
 	drip_hit.resize(world.drip_count())
 	drip_hit.fill(-1000000000)
 	_rain = world.drip_count() > 0
+	_sea = world.water_count() > 0
 	for b in world.box_count():
 		_rain = _rain or world.mat(b, SimWorld.M_BITE) > 0.0
 	reset_progress()
@@ -221,6 +224,7 @@ func place(px: float, py: float) -> void:
 	water = -1
 	stroke = 0
 	breaching = false
+	dive_depth = 0.0
 	kick_side = 0
 	wall_side = 0
 	wall_ago = 10000
@@ -569,6 +573,16 @@ func _update_water() -> void:
 	if wet > 0.0 and was == 0.0 and vy < -2.0:
 		ev_splash = true
 		ev_splash_speed = -vy
+	if wet > 0.0:
+		# The deepest point of this dive, under where the body floats at rest.
+		# It is spent once you float at rest again, or leave the water.
+		var under := world.waters[water * SimWorld.WATER_STRIDE + 3] - _h * feel.float_line - y
+		if under > dive_depth:
+			dive_depth = under
+		elif under <= 0.05 and vy <= 0.0:
+			dive_depth = 0.0
+	else:
+		dive_depth = 0.0
 	if wet == 0.0 or vy <= 0.0:
 		breaching = false
 	if stroke > 0:
@@ -592,7 +606,10 @@ func _swim_velocity(dir: int) -> void:
 	kick_lock = 0
 	if buffer > 0:
 		if wet < 0.97:
-			vy = feel.breach_speed + maxf(vy, 0.0) * feel.breach_carry
+			# The deeper the dive this rise comes from, the higher the leap: exactly.
+			vy = feel.breach_speed + maxf(vy, 0.0) * feel.breach_carry \
+					+ feel.breach_depth_gain * clampf(dive_depth, 0.0, feel.breach_depth_max)
+			dive_depth = 0.0
 			breaching = true
 			buffer = 0
 			ev_breach = true
@@ -1157,11 +1174,21 @@ func _set_swing_speed() -> void:
 	var d := maxf(sqrt(gx * gx + gy * gy), 0.0001)
 	var above_lowest := gy + rope
 	var speed := sqrt(maxf(2.0 * feel.hook_gravity * (swing_top - above_lowest), 0.0))
+	if _ring_under_water() >= 0:
+		speed *= feel.hook_water_slow   # under water the swing is slow and heavy: the same arc, taken slower
 	# Tangent pointing in the swing's direction (counter-clockwise for +x at the bottom).
 	var tx := -gy / d
 	var ty := gx / d
 	vx = swing_dir * tx * speed
 	vy = swing_dir * ty * speed
+
+
+## The water the hanging miner's ring is in (-1 if its ring is in the air).
+func _ring_under_water() -> int:
+	if hook < 0 or world.waters.is_empty():
+		return -1
+	var o := hook * SimWorld.HOOK_STRIDE
+	return world.water_at(world.hooks[o], world.hooks[o + 1], 0.0)
 
 
 ## Letting go: a fling in the swing's direction, higher the further forward
@@ -1182,6 +1209,20 @@ func _release() -> void:
 		var carried := vx + feel.sway_carry * world.hook_speed_x(hook, step_count)
 		vx = swing_dir * maxf(swing_dir * carried, feel.hook_fling_speed * 0.5)
 	vy = lerpf(feel.hook_fling_up_min, feel.hook_fling_up_max, (forward + 1.0) * 0.5)
+	var sea := _ring_under_water()
+	if sea >= 0 and wet > 0.0:
+		# Let go under water: the water throws you out as a dive does. The
+		# miner leaves the surface as fast as a release in the open air, plus
+		# what a dive that deep adds to a breach: from a deep ring, higher
+		# than any breach.
+		var surface := world.waters[sea * SimWorld.WATER_STRIDE + 3]
+		var depth := maxf(surface - y, 0.0)
+		var under := clampf(surface - _h * feel.float_line - y, 0.0, feel.breach_depth_max)
+		var out := vy + feel.breach_depth_gain * under
+		vy = sqrt(out * out + 2.0 * _g_up * depth)
+		breaching = true
+		dive_depth = 0.0
+		ev_breach = true
 	last_hook = hook
 	regrab = _regrab_steps
 	hook = -1
@@ -1311,6 +1352,7 @@ func copy_from(other: PlayerSim) -> void:
 	water = other.water
 	stroke = other.stroke
 	breaching = other.breaching
+	dive_depth = other.dive_depth
 	gone = other.gone.duplicate()
 	crumble_left = other.crumble_left.duplicate()
 	regrow_left = other.regrow_left.duplicate()
@@ -1452,6 +1494,8 @@ func snapshot() -> PackedFloat64Array:
 		state.append(left)
 	for left in rubble_left:
 		state.append(left)
+	if _sea:
+		state.append(dive_depth)
 	if _rain:
 		state.append(bite_left)
 		for hit in drip_hit:
