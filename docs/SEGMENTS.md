@@ -92,9 +92,9 @@ The tunnel divided into **306 planning segments**, each holding one idea. Segmen
 
 | Id | Name | Purpose | Height (m) | Min | Diff | Fall | Obst | Uses | Modifiers | The idea |
 |---|---|---|---|---|---|---|---|---|---|---|
-| B05-S01 | First Cap **CP** | teach | 814.0-826.5 | 2.5 | 34 | 4.5 | 4 | **Bounce caps** | none | A broad fungal cap throws you up. Hold Space and it throws you higher. At the entrance stands the biome's pylon. A ring of small caps around a stone that glows teal. |
+| B05-S01 | First Cap **CP** | teach | 814.0-826.5 | 2.5 | 34 | 4.5 | 4 | **Bounce caps**, Crumbling ledges | none | A broad fungal cap throws you up. Hold Space and it throws you higher. In the shaft of brackets one is a crust of ash that throws nothing and will not wait. At the entrance stands the biome's pylon. A ring of small caps around a stone that glows teal. |
 | B05-S02 | Cap to Lip | test | 826.5-841.0 | 3.1 | 38 | 9 | 5 | Bounce caps, Edge-landing precision | moving | Bounce and land on a narrow shelf. The cap always gives the same height. |
-| B05-S03 | Drifting | teach | 841.0-853.5 | 2.5 | 35 | 4.5 | 3 | **Spore drift** | none | A slow cloud of spores pushes you sideways in the air. Steer into it. |
+| B05-S03 | Drifting | teach | 841.0-853.5 | 2.5 | 35 | 4.5 | 3 | **Spore drift**, Slope slide | none | A slow cloud of spores pushes you sideways in the air. Steer into it. The last cloud hangs high over a wide gap: only a slide down wet stone gets a jump up into it. |
 | B05-S04 | Lean into the Drift | test | 853.5-868.0 | 3.1 | 39 | 9 | 5 | Spore drift, Running jump | low | Gaps where the cloud helps one way and hinders the other. |
 | B05-S05 | The Great Cap | set (twist) | 868.0-886.0 | 4.1 | 41 | 17 | 6 | Bounce caps, Wall-jump | none | *SP-0503.* A mushroom the size of a tower, in tiers. Bounce from tier to tier, kicking off its stalk. Nothing catches a miss off the crown: it drops you to the foot of the tower. |
 | B05-S06 | Carry It | teach | 886.0-898.5 | 2.5 | 35 | 5 | 3 | **Momentum stacking** | none | A row of caps on a gentle slope. Arrive fast and every bounce is longer than the last. A gold spore marks the far ledge only speed can reach. *Shortcut:* Stacked bounces clear the middle terrace entirely. Saves about 30 seconds; missing drops you to the terrace start. |

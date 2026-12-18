@@ -2141,13 +2141,14 @@
    "role": "teach",
    "family": "bounce",
    "uses": [
-    "bounce_cap"
+    "bounce_cap",
+    "crumble_ledge"
    ],
    "teaches": [
     "bounce_cap"
    ],
    "modifiers": [],
-   "signature": "bounce_cap|||",
+   "signature": "bounce_cap|crumble_ledge||",
    "y0_m": 814.0,
    "y1_m": 826.5,
    "height_m": 12.5,
@@ -2167,7 +2168,7 @@
     "teaches Bounce caps",
     "checkpoint stone"
    ],
-   "idea": "A broad fungal cap throws you up. Hold Space and it throws you higher. At the entrance stands the biome's pylon. A ring of small caps around a stone that glows teal."
+   "idea": "A broad fungal cap throws you up. Hold Space and it throws you higher. In the shaft of brackets one is a crust of ash that throws nothing and will not wait. At the entrance stands the biome's pylon. A ring of small caps around a stone that glows teal."
   },
   {
    "id": "B05-S02",
@@ -2215,13 +2216,14 @@
    "role": "teach",
    "family": "gust",
    "uses": [
-    "spore_drift"
+    "spore_drift",
+    "slope_slide"
    ],
    "teaches": [
     "spore_drift"
    ],
    "modifiers": [],
-   "signature": "spore_drift|||",
+   "signature": "spore_drift|slope_slide||",
    "y0_m": 841.0,
    "y1_m": 853.5,
    "height_m": 12.5,
@@ -2240,7 +2242,7 @@
    "novelty": [
     "teaches Spore drift"
    ],
-   "idea": "A slow cloud of spores pushes you sideways in the air. Steer into it."
+   "idea": "A slow cloud of spores pushes you sideways in the air. Steer into it. The last cloud hangs high over a wide gap: only a slide down wet stone gets a jump up into it."
   },
   {
    "id": "B05-S04",

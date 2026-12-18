@@ -39,9 +39,9 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 
 | Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
 |---|---|---|---|---|---|---|---|
-| **Crumbling ledges** | mechanic | Ash shelves sag, then drop a beat after you land: commit or leave. | B02-S01 | B02-S02, B02-S06 (+3) | B02-S04, B02-S12 (+4) | B02-S07, B02-S14 (+1) | B03, B08, B09, B10 |
+| **Crumbling ledges** | mechanic | Ash shelves sag, then drop a beat after you land: commit or leave. | B02-S01 | B02-S02, B02-S06 (+3) | B02-S04, B02-S12 (+4) | B02-S07, B02-S14 (+1) | B03, B05, B08, B09, B10 |
 | **Edge-landing precision** | move | Land on narrow lips and corners; corner correction is generous but honest. | B02-S03 | B02-S06, B02-S11 (+12) | B02-S13, B06-S05 (+1) | B02-S07, B02-S14 (+5) | B03, B04, B05, B06, B07, B08, B09, B10, B11, B12 |
-| **Slope slide** | move | Hold S on a slope to slide and carry the speed into a jump. | B02-S05 | B02-S06, B02-S10 (+2) | B02-S13, B08-S04 | B02-S14, B11-S27 | B03, B08, B11 |
+| **Slope slide** | move | Hold S on a slope to slide and carry the speed into a jump. | B02-S05 | B02-S06, B02-S10 (+2) | B02-S13, B08-S04 | B02-S14, B11-S27 | B03, B05, B08, B11 |
 | **Ember updrafts** | mechanic | Small warm vents lengthen a held jump. | B02-S09 | B02-S10, B02-S11 (+1) | B02-S12, B05-S07 (+2) | B02-S14, B08-S15 (+1) | B05, B08, B10 |
 
 ### 3. Gold Pillars

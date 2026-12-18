@@ -48,6 +48,7 @@ RUN = 6.5
 ACC = RUN / 0.22
 DEC = RUN / 0.16
 JV = 2 * 2.3 / 0.36
+SLIDE_V = 9.0          # m/s a gap is cut for after a wet slope: the slide gives about 8.3 at the lip, the drift the rest (B05-S03-O03)
 GUP = JV / 0.36
 GDN = GUP * 1.6
 CUT = math.sqrt(2 * GUP * max(0.9 - JV * DT, 0.05))   # a tapped hop: its rise speed once Space is let go
@@ -709,31 +710,40 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(e + gap, f - 0.1, t.x, f + 3.0))
 
-    t.begin("B05-S03-O03", ["spore_drift", "ledge_hop"], ["high"], difficulty=24, fall_cost=3.0)
-    # The High Side: the far side is higher and further than a jump. Lean into
-    # the cloud all the way: let go of the keys and it drops you short.
+    t.begin("B05-S03-O03", ["spore_drift", "slope_slide"], ["fast", "wide"], difficulty=24, fall_cost=3.3)
+    # Slide into the Drift (Ruben: "more mechanic mix ups"): a slope of wet
+    # stone runs down to the lip of a wide gap, and high over its far half the
+    # spores drift across. Sit down and slide: only that speed carries a jump
+    # up into the drift, and the drift carries you over. Run it, and you drop
+    # short under the cloud.
     paved(1.5)
+    slope(6.0, -2.6, WET)
+    paved(1.6, mat=WET)
     e, f = t.x, t.f
-    low = f - DEEP
-    up = 1.4
-    c = (e, e + 5.6, f - 0.4, f + 4.2, 3.6, 10.0)
-    land = leap_x(e - 0.3, f, up, [c])
-    gap = round(land - 0.7 - e, 2)
-    assert leap_x(e - 0.3, f, up) is None or leap_x(e - 0.3, f, up) < e + gap - 0.4
-    over(low, f + up)
+    far = f - 0.5
+    low = far - 2.8
+    c = (e + 3.0, e + 11.0, f + 1.2, f + 4.6, 6.0, 18.0)
+    land = leap_x(e - 0.3, f, -0.5, [c], vx=SLIDE_V)
+    gap = round(land - 0.8 - e, 2)
+    assert leap_x(e - 0.3, f, -0.5, [c]) < e + gap - 0.6, "a running jump must drop short"
+    over(low, f, far)
     floor(e + gap, low)
     cloud(*c)
-    paved(5.0, f + up)
-    with t.must_fail("letting go of the keys in the cloud falls short of the high side"):
-        t.go("R", "x>=", e - 0.3)
-        t.go("RJ", "steps", 6)
-        t.go("J", "land", [f + up, e + gap, e + gap + 5.0])
+    paved(5.0, far)
+    with t.must_fail("running, not sliding: even off the very lip the jump drops short under the drift"):
+        t.go("R", "x>=", e - 0.05)
+        t.go("RJ", "land", [far, e + gap, e + gap + 5.0])
+    with t.must_fail("sliding, then letting go of the keys in the drift: it drops you short"):
+        t.go("RD", "x>=", e - 0.3)
+        t.go("RDJ", "steps", 6)
+        t.go("J", "land", [far, e + gap, e + gap + 5.0])
     pit_back(e, f, low)
-    with t.choose("tk", spread(e - 1.0, e - 0.02, 25), need=4, what="the early jump", unit="m") as tk:
-        t.go("R", "x>=", tk)
-        t.go("RJ", "land", [f + up, e + gap, e + gap + 5.0])
+    t.go("RD", "x>=", e - 1.6)
+    with t.choose("tk", spread(e - 1.0, e - 0.02, 25), need=4, what="the jump off the slide", unit="m") as tk:
+        t.go("RD", "x>=", tk)
+        t.go("RJ", "land", [far, e + gap, e + gap + 5.0])
     t.run_to(t.x - 1.5)
-    t.end(area=(e + gap, f + up - 0.1, t.x, f + up + 3.0))
+    t.end(area=(e + gap, far - 0.1, t.x, far + 3.0))
 
     # ================================================================ S04 Lean into the Drift (test: spore_drift + run_gap)
     rise_to(at("B05-S04"))

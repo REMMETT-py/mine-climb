@@ -88,9 +88,9 @@ BEATS = {
         ("rest", "", "Spores on the Air", "Pale motes drift down from above, each with its own small light.", {"landmark": "the first glowing spores"}),
     ],
     5: [  # Fungal Gardens
-        ("teach", "bounce_cap", "First Cap", "A broad fungal cap throws you up. Hold Space and it throws you higher. At the entrance stands the biome's pylon. A ring of small caps around a stone that glows teal.", {"cp": True}),
+        ("teach", "bounce_cap+crumble_ledge", "First Cap", "A broad fungal cap throws you up. Hold Space and it throws you higher. In the shaft of brackets one is a crust of ash that throws nothing and will not wait. At the entrance stands the biome's pylon. A ring of small caps around a stone that glows teal.", {"cp": True}),
         ("test", "bounce_cap+edge_landing", "Cap to Lip", "Bounce and land on a narrow shelf. The cap always gives the same height.", {"landmark": "an old lamp grown over with tiny caps"}),
-        ("teach", "spore_drift", "Drifting", "A slow cloud of spores pushes you sideways in the air. Steer into it.", {}),
+        ("teach", "spore_drift+slope_slide", "Drifting", "A slow cloud of spores pushes you sideways in the air. Steer into it. The last cloud hangs high over a wide gap: only a slide down wet stone gets a jump up into it.", {}),
         ("test", "spore_drift+run_gap", "Lean into the Drift", "Gaps where the cloud helps one way and hinders the other.", {"landmark": "a slow curtain of falling teal spores"}),
         ("set", "bounce_cap+moss_wall", "The Great Cap", "A mushroom the size of a tower, in tiers. Bounce from tier to tier, kicking off its stalk. Nothing catches a miss off the crown: it drops you to the foot of the tower.", {"sp": "SP-0503", "role": "twist", "fall": 17}),
         ("teach", "momentum_stack", "Carry It", "A row of caps on a gentle slope. Arrive fast and every bounce is longer than the last. A gold spore marks the far ledge only speed can reach.", {"shortcut": "Stacked bounces clear the middle terrace entirely. Saves about 30 seconds; missing drops you to the terrace start.", "fall": 5}),
