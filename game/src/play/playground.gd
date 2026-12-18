@@ -1399,7 +1399,7 @@ func _build_chunk_some(c: int, budget_usec: int) -> bool:
 		elif stage == 2:
 			var movers: PackedInt32Array = chunk.get("movers", PackedInt32Array())
 			if not movers.is_empty():
-				# Rising and sinking columns: drawn like the rest of the rock, moved every frame.
+				# Rising and sinking columns, moved every frame.
 				var list := PackedInt32Array()
 				var lifts := PackedFloat64Array()
 				for m in movers:
@@ -1409,8 +1409,9 @@ func _build_chunk_some(c: int, budget_usec: int) -> bool:
 				var moving := LevelView.new()
 				moving.visible = false
 				_rock_layer.add_child(moving)
+				# Each drawn as a lift in its level's own material, with its guides.
+				moving.lifts = true
 				moving.build(world, _look, list, PackedInt32Array(), o, _rock_material, _blend)
-				moving.outline_moving((_blend.at(world.boxes[list[0] * 4 + 3]) if _blend != null else _look).rim)
 				moving.mask.visible = false
 				_mask_root.add_child(moving.mask)
 				job["moving"] = moving

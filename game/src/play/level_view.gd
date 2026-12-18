@@ -21,6 +21,7 @@ var mask: Node2D                       # this chunk's solids for the shading mas
 var mountain: Array = []               # [[x0, y0, x1, y1], ...] metres: solid rock outside the cave, drawn only (set before begin)
 var fills: Array = []                  # [[x, y, x, y, ...], ...] metres: thin wedges of rock that are drawn only (a sloped roof)
 var map: WorldMap = null               # knows where the rock only meets more mountain (set before begin; may be null)
+var lifts := false                     # true: rising and sinking columns are drawn as lifts (set before begin)
 
 
 func _put(node: Node) -> void:
@@ -78,8 +79,11 @@ func _drift_px(i: int, dy: float) -> float:
 
 
 ## Rising and sinking columns stand apart from the fixed rock: both their
-## edges catch the light down to below the floor they rise from.
+## edges catch the light down to below the floor they rise from. (Lifts draw
+## their own edges.)
 func outline_moving(rim: Color) -> void:
+	if lifts:
+		return
 	for i: int in _holders:
 		if SimWorld.material_name(_world.box_mat[i]) == "jelly":
 			continue
@@ -200,7 +204,9 @@ func build_some(budget_usec: int) -> bool:
 				shape.polygon = _corners(_rects[i])
 				shape.color = Color(1.0, 1.0 if soft else 0.0, 0.0)
 				twin.add_child(shape)
-			if world.crystal_of[i] != 0:
+			if _is_lift(i):
+				_lift(_rects[i], i)
+			elif world.crystal_of[i] != 0:
 				CrystalProps.slab(holder, _rects[i], i, world.crystal_of[i] == 2, world.crystal_of[i] == 3)
 			elif kind in MineProps.KINDS:
 				MineProps.box(holder, _rects[i], i, kind)
@@ -264,9 +270,10 @@ func build_some(budget_usec: int) -> bool:
 			_next += 1
 			if _blend != null:
 				_look = _blend.at(world.boxes[i * 4 + 3])
-			_holder = _holders[i]
-			_edges(i)
-			_holder = null
+			if not _is_lift(i):
+				_holder = _holders[i]
+				_edges(i)
+				_holder = null
 		else:
 			for k in _ramp_polys.size():
 				var ramp := _ramp_polys[k]
@@ -1208,3 +1215,218 @@ func _rim_slope(from: Vector2, to: Vector2) -> void:
 	var clear := Color(_look.rim, 0.0)
 	strip.vertex_colors = PackedColorArray([_look.rim, _look.rim, clear, clear])
 	add_child(strip)
+
+
+# ------------------------------------------------------------------ lifts
+# Ruben, build 0.7.4: the rising and sinking columns were drawn with the cave
+# wall's grainy rock, so they read as a strange bright pillar. A lift is made,
+# not grown: a clean block in its level's own material (cut stone, timber or
+# crystal), a lit top and a darker underside, running between two guides that
+# stand on the floor beside it. Everything solid stays inside the box.
+
+const LIFT_STYLE := {"basalt": "stone", "flooded": "stone", "mossbed": "timber", "fungal": "timber", "crystal": "crystal"}
+static var _biome_keys: Array = []       # [[y0_m, y1_m, key], ...] from biomes.json
+
+
+func _is_lift(i: int) -> bool:
+	if not lifts or i >= _world.mover_of.size() or _world.mover_of[i] < 0:
+		return false
+	var kind := SimWorld.material_name(_world.box_mat[i])
+	return kind != "jelly" and not kind in MineProps.KINDS
+
+
+## Which level's style a lift at height y (metres) is built in.
+static func lift_style(y: float) -> String:
+	if _biome_keys.is_empty():
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/biomes.json"))
+		if typeof(parsed) == TYPE_DICTIONARY:
+			for b: Dictionary in (parsed as Dictionary).get("biomes", []):
+				_biome_keys.append([float(b["y0_m"]), float(b["y1_m"]), str(b["key"])])
+	for b: Array in _biome_keys:
+		if y >= float(b[0]) and y < float(b[1]):
+			return str(LIFT_STYLE.get(str(b[2]), "stone"))
+	return "stone"
+
+
+func _lift(rect: Rect2, index: int) -> void:
+	var o := _world.mover_of[index] * SimWorld.MOVER_STRIDE
+	var low_top := _world.movers[o + 6]                  # its top at its lowest, metres
+	var rise := _world.movers[o + 1]
+	var style := lift_style(low_top)
+	if _blend != null:
+		_look = _blend.at(low_top)        # its own level's colours, not those at its buried foot
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 9161 + index * 7717
+	var x0 := rect.position.x
+	var x1 := rect.end.x
+	var w := rect.size.x
+	var top := rect.position.y
+	var low := rect.end.y
+	var rim := _look.rim
+	var line := Color(0.03, 0.025, 0.035)
+	var body: Color
+	var cap: Color
+	match style:
+		"timber":
+			body = Color(0.3, 0.2, 0.12).lerp(_look.rock_top, 0.12)
+			cap = Color(0.48, 0.34, 0.2).lerp(_look.cap, 0.15)
+		"crystal":
+			body = _look.rock_top.lerp(_look.glow, 0.2).darkened(0.4)
+			cap = _look.cap.darkened(0.08)
+		_:
+			body = _look.rock_top.darkened(0.4)
+			cap = _look.cap.darkened(0.2)
+	var deep := _look.rock_deep.darkened(0.2)
+	# The body: lit near the top, darker as it goes down into its socket.
+	var fade := minf(rect.size.y, Units.m(3.5))
+	_shade_quad(Rect2(x0, top, w, fade), body, body.lerp(deep, 0.55))
+	if rect.size.y > fade:
+		_shade_quad(Rect2(x0, top + fade, w, rect.size.y - fade), body.lerp(deep, 0.55), deep)
+	match style:
+		"timber":
+			# Planks standing side by side, held by iron straps.
+			var n := maxi(2, int(round(w / 22.0)))
+			for k in range(1, n):
+				_lift_line([Vector2(x0 + w * k / n, top + 22.0), Vector2(x0 + w * k / n, low)], Color(0, 0, 0, 0.35), 2.0)
+			var y := top + 22.0 + rng.randf_range(50.0, 70.0)
+			while y < low - 10.0:
+				_lift_line([Vector2(x0 + 1.0, y), Vector2(x1 - 1.0, y)], Color(0.12, 0.11, 0.12), 5.0)
+				_lift_line([Vector2(x0 + 1.0, y - 2.0), Vector2(x1 - 1.0, y - 2.0)], Color(rim, 0.18), 1.0)
+				for bx: float in [x0 + 7.0, x1 - 7.0]:
+					var bolt := Polygon2D.new()
+					bolt.polygon = LevelView._dot(Vector2(bx, y), 2.0)
+					bolt.color = Color(rim, 0.35)
+					_put(bolt)
+				y += rng.randf_range(90.0, 120.0)
+		"crystal":
+			# Three faces of a cut prism: the middle one catches the light.
+			var a := x0 + w * 0.22
+			var b := x1 - w * 0.22
+			var face := Polygon2D.new()
+			face.polygon = PackedVector2Array([Vector2(a, top), Vector2(b, top), Vector2(b, low), Vector2(a, low)])
+			face.vertex_colors = PackedColorArray([Color(cap, 0.22), Color(cap, 0.22), Color(cap, 0.0), Color(cap, 0.0)])
+			_put(face)
+			var shade := Polygon2D.new()
+			shade.polygon = PackedVector2Array([Vector2(b, top), Vector2(x1, top), Vector2(x1, low), Vector2(b, low)])
+			shade.color = Color(0, 0, 0, 0.25)
+			_put(shade)
+			for fx: float in [a, b]:
+				_lift_line([Vector2(fx, top + 6.0), Vector2(fx, low)], Color(cap, 0.3), 1.5)
+			# A seam of light deep in the stone.
+			_lift_line([Vector2(a + (b - a) * 0.35, top + 30.0), Vector2(a + (b - a) * 0.55, top + fade)], Color(_look.glow, 0.25), 2.0)
+		_:
+			# Dressed stone: courses with a joint every metre or so, the joints
+			# staggered, each course's top edge catching a little light.
+			var y := top + 24.0 + rng.randf_range(60.0, 90.0)
+			var course := 0
+			while y < low - 10.0:
+				_lift_line([Vector2(x0 + 1.0, y), Vector2(x1 - 1.0, y)], Color(0, 0, 0, 0.42), 2.0)
+				_lift_line([Vector2(x0 + 2.0, y + 2.0), Vector2(x1 - 2.0, y + 2.0)], Color(rim, 0.1), 1.0)
+				if w > Units.m(1.4):
+					var jx := x0 + w * (0.38 if course % 2 == 0 else 0.62)
+					var next := minf(y + 90.0, low)
+					_lift_line([Vector2(jx, y), Vector2(jx, next)], Color(0, 0, 0, 0.35), 2.0)
+				course += 1
+				y += rng.randf_range(76.0, 96.0)
+			# A chamfer down each side.
+			_lift_line([Vector2(x0 + 4.0, top + 24.0), Vector2(x0 + 4.0, low)], Color(rim, 0.14), 2.0)
+			_lift_line([Vector2(x1 - 4.0, top + 24.0), Vector2(x1 - 4.0, low)], Color(0, 0, 0, 0.3), 3.0)
+	# The cap: the slab you stand on, lighter, with a crisp lit edge and a
+	# shadow under its lip.
+	var cap_h := 22.0 if style == "timber" else 24.0
+	_shade_quad(Rect2(x0, top, w, cap_h), cap, cap.lerp(body, 0.5))
+	if style == "timber":
+		var n2 := maxi(2, int(round(w / 30.0)))
+		for k in range(1, n2):
+			_lift_line([Vector2(x0 + w * k / n2, top + 3.0), Vector2(x0 + w * k / n2, top + cap_h)], Color(0, 0, 0, 0.3), 1.5)
+	var under := Polygon2D.new()
+	under.polygon = PackedVector2Array([Vector2(x0, top + cap_h), Vector2(x1, top + cap_h), Vector2(x1, top + cap_h + 10.0), Vector2(x0, top + cap_h + 10.0)])
+	under.vertex_colors = PackedColorArray([Color(0, 0, 0, 0.5), Color(0, 0, 0, 0.5), Color(0, 0, 0, 0.0), Color(0, 0, 0, 0.0)])
+	_put(under)
+	_lift_line([Vector2(x0, top + cap_h), Vector2(x1, top + cap_h)], Color(0, 0, 0, 0.55), 2.0)
+	_lift_line([Vector2(x0 + 1.5, top + 1.5), Vector2(x1 - 1.5, top + 1.5)], Color(rim, 0.9), 3.0)
+	# A clean outline, so it reads as one made thing.
+	_lift_line([Vector2(x0 + 1.0, low), Vector2(x0 + 1.0, top + 1.0), Vector2(x1 - 1.0, top + 1.0), Vector2(x1 - 1.0, low)], line, 2.0)
+	# The shoes that ride the guides, near the top on each side.
+	for side: float in [-1.0, 1.0]:
+		var sx := x0 if side < 0.0 else x1 - 8.0
+		var shoe := Polygon2D.new()
+		shoe.polygon = PackedVector2Array([Vector2(sx, top + cap_h + 8.0), Vector2(sx + 8.0, top + cap_h + 8.0),
+			Vector2(sx + 8.0, top + cap_h + 26.0), Vector2(sx, top + cap_h + 26.0)])
+		shoe.color = Color(0.13, 0.12, 0.13)
+		_put(shoe)
+		_lift_line([Vector2(sx, top + cap_h + 9.0), Vector2(sx + 8.0, top + cap_h + 9.0)], Color(rim, 0.35), 1.0)
+	# The guides stand still: they belong to the level, not to the holder.
+	var keep := _holder
+	_holder = null
+	_lift_guides(index, rect, low_top, rise, style)
+	_holder = keep
+
+
+## Two posts on the floor beside the lift, as high as it goes, with a
+## collar where the block comes out of the floor. A side with rock in the way
+## (a wall it runs against) gets no post: the wall is its guide.
+func _lift_guides(index: int, rect: Rect2, low_top: float, rise: float, style: String) -> void:
+	var floor_y := -Units.m(low_top - _origin)
+	var high_y := -Units.m(low_top + rise - _origin) - 14.0
+	var post := Color(0.3, 0.2, 0.12) if style == "timber" else Color(0.16, 0.15, 0.17)
+	for side: int in [-1, 1]:
+		var px := rect.position.x - 9.0 if side < 0 else rect.end.x + 1.0
+		if _lift_blocked(index, Units.to_m(px), Units.to_m(px + 8.0), low_top + 0.05, low_top + rise + 0.2):
+			continue
+		var r := Rect2(px, high_y, 8.0, floor_y - high_y + 6.0)
+		var p := Polygon2D.new()
+		p.polygon = LevelView._corners(r)
+		p.color = post
+		_put(p)
+		# Its face towards the lamp catches a line of light; a dark edge behind.
+		_lift_line([Vector2(px + 2.0, high_y + 2.0), Vector2(px + 2.0, floor_y)], Color(_look.rim, 0.45), 1.5)
+		_lift_line([Vector2(px + 7.0, high_y + 2.0), Vector2(px + 7.0, floor_y)], Color(0, 0, 0, 0.4), 1.5)
+		# A bracket at its head, and a foot plate on the floor.
+		var head := Polygon2D.new()
+		head.polygon = LevelView._corners(Rect2(px - 2.0, high_y - 6.0, 10.0, 8.0))
+		head.color = post.darkened(0.2)
+		_put(head)
+		var foot := Polygon2D.new()
+		foot.polygon = LevelView._corners(Rect2(px - 4.0, floor_y - 4.0, 14.0, 6.0))
+		foot.color = post.darkened(0.25)
+		_put(foot)
+	# The collar: a dark slot round the block where it goes into the floor.
+	var collar := Polygon2D.new()
+	collar.polygon = PackedVector2Array([Vector2(rect.position.x - 3.0, floor_y), Vector2(rect.end.x + 3.0, floor_y),
+		Vector2(rect.end.x + 3.0, floor_y + 10.0), Vector2(rect.position.x - 3.0, floor_y + 10.0)])
+	collar.vertex_colors = PackedColorArray([Color(0, 0, 0, 0.6), Color(0, 0, 0, 0.6), Color(0, 0, 0, 0.0), Color(0, 0, 0, 0.0)])
+	collar.z_index = 1
+	_put(collar)
+
+
+## True when a fixed box (not a lift) fills any of x0..x1, y0..y1 (metres).
+func _lift_blocked(index: int, x0: float, x1: float, y0: float, y1: float) -> bool:
+	for j in _world.near(y0, y1):
+		if j == index or (j < _world.mover_of.size() and _world.mover_of[j] >= 0):
+			continue
+		if _world.boxes[j * 4] < x1 and _world.boxes[j * 4 + 2] > x0 and _world.boxes[j * 4 + 1] < y1 and _world.boxes[j * 4 + 3] > y0:
+			return true
+	return false
+
+
+func _shade_quad(r: Rect2, top_col: Color, bottom_col: Color) -> void:
+	var q := Polygon2D.new()
+	q.polygon = LevelView._corners(r)
+	q.vertex_colors = PackedColorArray([top_col, top_col, bottom_col, bottom_col])
+	_put(q)
+
+
+func _lift_line(points: Array, col: Color, width: float) -> void:
+	var l := Line2D.new()
+	l.points = PackedVector2Array(points)
+	l.width = width
+	l.default_color = col
+	_put(l)
+
+
+static func _dot(at: Vector2, r: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for k in 8:
+		pts.append(at + Vector2.from_angle(TAU * k / 8.0) * r)
+	return pts
