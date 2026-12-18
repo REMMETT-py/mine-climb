@@ -74,6 +74,8 @@ func build_some(budget_usec: int) -> bool:
 		_next += 1
 		if world.box_mat[b] != plain and world.box_mat[b] != packed:
 			continue
+		if world.mover_of[b] >= 0 or world.off[b] != 0:
+			continue     # a column that rises or a block that leaves: nothing drawn on it here stays with it
 		var x0 := world.boxes[b * 4]
 		var y0 := world.boxes[b * 4 + 1]
 		var x1 := world.boxes[b * 4 + 2]
@@ -90,7 +92,8 @@ func build_some(budget_usec: int) -> bool:
 					and not (map != null and map.outside(x, y1 + 0.05)):
 				var at := Vector2(Units.m(x), -Units.m(y1 - origin))
 				var roll := rng.randf()
-				var room := minf(x - x0, x1 - x) * Units.PX_PER_M - 6.0   # never past the ledge's own edge
+				# Never past the ledge's own edge, nor into a wall standing on it.
+				var room := _open_floor(world, x, y1, x0, x1, close) * Units.PX_PER_M - 6.0
 				if look.particles == "ash":
 					# The Cinder Terraces: cooling columns, slag and the last
 					# orange light in the cracks of the floor.
@@ -120,6 +123,20 @@ func build_some(budget_usec: int) -> bool:
 			x += rng.randf_range(0.35, 1.1)
 	queue_redraw()
 	return true
+
+
+## How far the floor at height y runs clear either side of x, at most to the
+## box's own ends x0, x1 and at most 1.2 m: the smaller of the two, metres. A
+## wall or a step standing on the floor ends it.
+func _open_floor(world: SimWorld, x: float, y: float, x0: float, x1: float, close: PackedInt32Array) -> float:
+	var room := minf(x - x0, x1 - x)
+	var d := 0.1
+	while d < minf(room, 1.2):
+		if world.rect_hits_box(x - d - 0.05, y + 0.05, x - d + 0.05, y + 0.6, close) \
+				or world.rect_hits_box(x + d - 0.05, y + 0.05, x + d + 0.05, y + 0.6, close):
+			return d - 0.05
+		d += 0.1
+	return minf(room, 1.2)
 
 
 ## Nothing sits in or right beside a warm air vent: its mouth stays clear.

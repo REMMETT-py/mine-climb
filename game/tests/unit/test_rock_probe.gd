@@ -67,3 +67,27 @@ func test_every_drip_in_the_climb_hangs_from_real_rock() -> void:
 		var roof := probe.roof(at.x, at.y + 0.05, 16.0)
 		assert_ne(roof, INF, "the drip at %.1f, %.1f has rock over it to hang from" % [at.x, at.y])
 	assert_gt(drips, 20, "the climb has its drips")
+
+
+## The cave's own dressing (DecorView) follows the same rule: nothing is
+## drawn on or under a rising column (it would be left hanging in the air
+## when the column moves), and the pebbles and drifts on a floor stop short
+## of a wall standing on it.
+func test_decor_leaves_moving_columns_bare_and_stops_at_walls() -> void:
+	var basalt := SimWorld.material_index("basalt")
+	var w := SimWorld.new()
+	w.add_box(0.0, 10.0, 6.0, 12.0, basalt)
+	w.add_mover(0, 2.0, 600, 0, 60)
+	var decor := DecorView.new()
+	decor.build(w, Look.new(), PackedInt32Array([0]), 0.0, 1)
+	assert_eq(decor._shapes.size() + decor._lines.size(), 0, "nothing drawn on a column that moves")
+	decor.free()
+	var room := SimWorld.new()
+	room.add_box(0.0, 0.0, 20.0, 1.0, basalt)
+	room.add_box(5.0, 1.0, 6.0, 4.0, basalt)          # a wall standing on the floor
+	var d2 := DecorView.new()
+	d2.begin(room, Look.new(), PackedInt32Array([0, 1]), 0.0, 1)
+	var close := room.near(-1.0, 6.0)
+	assert_almost_eq(d2._open_floor(room, 4.5, 1.0, 0.0, 20.0, close), 0.45, 0.06, "the floor runs clear only to the wall")
+	assert_almost_eq(d2._open_floor(room, 10.0, 1.0, 0.0, 20.0, close), 1.2, 0.001, "an open floor: as far as is ever needed")
+	d2.free()
