@@ -12250,13 +12250,56 @@
    "modifiers": [],
    "difficulty": 69,
    "fall_cost_m": 10.0,
-   "layout_hash": "f24d1a4f8d638ee9",
+   "layout_hash": "8ead71e5be09c2a9",
    "replay": "game/data/replays/world_route.json",
    "area": [
     10052.35,
     2239.3,
     10068.75,
     2254.6
+   ]
+  },
+  {
+   "id": "B08-S25-O01",
+   "biome": "B08",
+   "segment": "B08-S25",
+   "mechanics": [
+    "timber_collapse",
+    "conveyor",
+    "rhythm_gate",
+    "run_gap"
+   ],
+   "modifiers": [],
+   "difficulty": 72,
+   "fall_cost_m": 12.0,
+   "layout_hash": "6cd0a2eea6e45bf8",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    10052.35,
+    2251.5,
+    10072.35,
+    2256.8
+   ]
+  },
+  {
+   "id": "B08-S25-O02",
+   "biome": "B08",
+   "segment": "B08-S25",
+   "mechanics": [
+    "ember_updraft",
+    "hook_crumbling",
+    "swing_timing"
+   ],
+   "modifiers": [],
+   "difficulty": 73,
+   "fall_cost_m": 12.0,
+   "layout_hash": "95186ccfcf2a10b1",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    10062.15,
+    2253.7,
+    10072.35,
+    2262.8
    ]
   }
  ],

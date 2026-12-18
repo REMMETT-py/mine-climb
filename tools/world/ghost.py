@@ -1676,7 +1676,7 @@ def build(world, t) -> list:
         box = (round(px - 0.8, 3), round(py - 0.3, 3), round(px + 0.8, 3), round(py, 3))
         W.machine("orbit", *box, IRON, center=[WC[0], WC[1]], r=WR, turn=u, period=WT, dir=1)
         TEETH.append(box)
-    L23 = rock(SL, X(2.4), Y(279.2))
+    L23 = rock(SL, X(3.0), Y(279.2))
     lamp(X(0.6), Y(279.2))
     t.go("R", "x>=", K23[1] - 0.3)
     t.go("", "vx<=", 0.0)
@@ -1713,7 +1713,83 @@ def build(world, t) -> list:
     t.go("", "vx>=", 0.0)
     done(K23, L23)
 
-    END = L23
+    # ================================================================ S25 The Engine Hall (exam: rhythm_gate + conveyor + piston_launch + timber_collapse + ember_updraft)
+    room("B08-S25-O01", ["timber_collapse", "conveyor", "rhythm_gate", "run_gap"], 1, 1.0, 279.2, 72, 12.0)
+    # The Engine Hall, the floor: an old board off the wall shelf with a
+    # stamper knocking over it, a fast ore belt, and the right wall far
+    # beyond the belt's end. The board falls a second after it takes you and
+    # the stamper shoves you off it: go as it lifts, cross, run with the
+    # belt and off its end.
+    P20 = plank(X(6.4), X(8.6), Y(279.8))
+    BT5 = (X(9.4), X(14.0), Y(280.8))
+    W.box(BT5[0], BT5[2] - 0.4, BT5[1], BT5[2], BELT_FAST)
+    W.box(BT5[0], BT5[2] - 0.8, BT5[1], BT5[2] - 0.4, IRON)
+    ST5 = (X(6.9), Y(283.2), X(8.3), Y(286.2))
+    W.machine("clock", *ST5, IRON, rise=-3.4, period=240, phase=0, go=20, hold=40, back=60, shove=-1)
+    st5 = [ST5[0] + 0.7, ST5[3] - 0.1]
+    R25 = rock(X(18.8), SR, Y(281.4))
+    W.prop("wall_pipes", X(1.0), Y(281.0), h=8.0, n=3)
+    lamp(X(19.4), Y(281.2))
+    t.go("R", "x>=", L23[1] - 0.4)
+    t.go("", "vx<=", 0.0)
+    def engine_run(v):
+        t.go("", "steps", v)
+        t.go("R", "x>=", L23[1] - 0.3)
+        t.go("RJ", "land", [P20[2], P20[0] - 0.3, P20[1] + 0.3])
+        t.go("R", "x>=", P20[1] - 0.3)
+        t.go("RJ", "land", [BT5[2], BT5[0] - 0.3, BT5[1] + 0.3])
+        t.go("R", "x>=", BT5[1] - 0.4)
+        t.go("RJ", "land", [R25[2], R25[0] - 0.3, R25[1] + 0.3])
+
+    with nope("onto the board as the stamper comes down: shoved off it", tag="h1", limit=1200):
+        t.go("", "mach_y<=", st5 + [ST5[3] - 3.39])
+        engine_run(140)
+    t.go("", "mach_y<=", st5 + [ST5[3] - 3.39])
+    with t.choose(f"b{next(names)}", list(range(0, 240, 4)), need=4, what="when to go for the board, by the stamper's beat") as v:
+        engine_run(v)
+    with proof("a miss off the right shelf drops onto the route below", tag="h2", limit=2400):
+        t.go("L", "x<=", R25[0] - 0.6)
+        t.go("", "landed")
+        t.go("", "check", {"y": [F - 0.05, BT5[2] + 0.05], "grounded": True})
+    t.go("R", "x>=", X(19.4))
+    t.go("", "vx<=", 0.0)
+    done(L23, R25)
+
+    # ---------------------------------------------------------------- O02 the Engine Hall, the breathing main
+    room("B08-S25-O02", ["ember_updraft", "hook_crumbling", "swing_timing"], -1, 19.4, 281.4, 73, 12.0)
+    # A cracked steam main under the right shelf breathes on a slow beat.
+    # Step off into it while it blows, rise to a rotten bolt, and one sway
+    # onto the gantry over the belt before the bolt pulls out.
+    V25 = W.vent(X(18.4), Y(281.4), w=1.4, h=7.2, lift=VENT_LIFT, period=480, on=240, phase=120)
+    G23 = W.hook(X(16.0), Y(288.4), 0.4, 1.5, kind="rotten")
+    K26 = rock(X(9.8), X(13.0), Y(287.4), IRON)
+    W.prop("scaffold", K26[0], K26[2], w=3.2, low=Y(286.2))
+    t.go("", "vent_off", V25)
+    with nope("the main not breathing: off the shelf and down", tag="h3", limit=900):
+        t.go("L", "x<=", R25[0] - 0.4)
+        t.go("LJ", "steps", 30)
+        t.go("LJS", "mode", "HOOK", ring_aim(G23))
+        t.go("", "check", {"y": [G23["at"][1] - 5.0, G23["at"][1]]})
+    t.go("L", "x<=", R25[0] + 0.3)
+    t.go("", "vx>=", 0.0)
+    t.go("", "vent_on", V25)
+    with t.choose(f"v{next(names)}", list(range(0, 200, 6)), need=3, what="how long into the breath to step off") as v:
+        t.go("", "steps", v)
+        t.go("L", "steps", 14)
+        t.go("J", "y>=", Y(285.6))
+        t.go("LJ", "steps", 6)
+        grab(G23, "LJ")
+    fling(G23, -1, K26, lo=0.0, hi=2.6, n=18, what="when to let go of the rotten bolt for the gantry")
+    with proof("a miss off the gantry drops onto the belt, a stamper or the route below", tag="h4", limit=2400):
+        t.go("", "steps", 60)
+        t.go("R", "x>=", K26[1] + 0.6)
+        t.go("", "landed")
+        t.go("", "check", {"y": [F - 0.05, BT5[2] + 0.05], "grounded": True})
+    t.go("L", "x<=", K26[0] + 0.8)
+    t.go("", "vx>=", 0.0)
+    done(R25, K26)
+
+    END = K26
     # (more rooms follow)
     top = END[2]
     stop(60)
