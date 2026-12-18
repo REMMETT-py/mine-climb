@@ -1,9 +1,12 @@
 extends Node2D
 ## The opening: a true cutscene. It plays by itself from the first frame to the
-## impact, cannot be skipped, and asks nothing of the player. Six scenes, all
-## built before the first frame is shown so no cut ever stalls:
-## the hut, the cab of the snow truck, the ice, the rim of the Sigh, the descent
-## to the ore, the fall.
+## fall, and asks nothing of the player. Six scenes, all built before the first
+## frame is shown so no cut ever stalls:
+## the bunk hut before dawn (the radio, the son's drawing, the helmet), the
+## cab of the snow truck, the camp at the edge of the Sigh, the rim (the crew
+## at work, the cable, the certificate, the harness), the descent through ice
+## and rock to the glowing ore while the cable gives strand by strand, and the
+## fall down the winding shaft through every level's colours.
 ## Waking at the bottom happens in the real world (Playground.play_intro).
 ## Holding jump (Space, or the controller's jump button) for five seconds
 ## skips it (Ruben, 18 Dec 2026, D-064): a small ring fills in the corner while
@@ -15,16 +18,24 @@ signal finished
 const VIEW := Vector2(1920, 1080)
 const BAR := 150.0                  # letterbox height: subtitles sit on the lower bar
 const TYPE_RATE := 34.0             # subtitle letters per second
-const FALL_SECONDS := 15.0
+const FALL_SECONDS := 16.0
 const FALL_FROM_DEPTH := 320.0
 const FALL_TO_DEPTH := 5000.0
 const PX_PER_M_FALL := 10.0
 const BAND := 1600.0
-const VOICE_RADIO := 0.86
-const VOICE_BOSS := 0.68
+const VOICE_HALDEN := 0.86
+const VOICE_BRAM := 0.68
 const VOICE_YOU := 1.08
-const VOICE_CREW := 0.95
-const INSERT := Vector2(4000.0, 0.0)   # where the close-up of the cable is painted, off to the side
+const VOICE_INES := 1.2
+const VOICE_TOMAS := 0.78
+const INSERT := Vector2(4000.0, 0.0)   # where close-ups (drawing, certificate, cable) are painted, off to the side
+
+# How the cast look. The miner's colours are the ones the player wears.
+const BRAM := {"jacket": Color(0.22, 0.38, 0.66), "hat_color": Color(0.93, 0.93, 0.9), "beard": true, "bulk": 1.15, "hair": Color(0.45, 0.42, 0.4)}
+const INES := {"jacket": Color(0.62, 0.22, 0.3), "hat": "beanie", "hat_color": Color(0.15, 0.55, 0.55), "harness": true, "skin": Color(0.82, 0.62, 0.5), "hair": Color(0.2, 0.13, 0.1), "tall": 0.95}
+const TOMAS := {"jacket": Color(0.32, 0.36, 0.26), "hat": "beanie", "hat_color": Color(0.7, 0.18, 0.16), "beard": true, "hair": Color(0.3, 0.2, 0.14)}
+const MECHANIC := {"jacket": Color(0.85, 0.68, 0.2), "hat": "hood", "skin": Color(0.7, 0.5, 0.38)}
+const DIGGER := {"jacket": Color(0.3, 0.45, 0.62), "hat": "beanie", "hat_color": Color(0.5, 0.5, 0.55), "scarf": Color(0.8, 0.3, 0.2)}
 
 var start_shot := 0
 var _stages: Array[Node2D] = []
@@ -38,10 +49,15 @@ var _name: Label
 var _line: Label
 var _depth: Label
 var _say_id := 0
+var _talker: Node = null
 var _shake := 0.0
 var _biomes: Array = []
-var _steps := 0.0
 var _preview_insert := -1
+var _cam_tween: Tween
+var _track: Node2D = null
+var _track_offset := Vector2.ZERO
+var _track_rate := 2.5
+var _track_clamp := Vector2(-INF, INF)
 const SKIP_HOLD := 5.0              # seconds of jump held to skip the opening
 var _skip_held := 0.0
 var _done := false
@@ -58,8 +74,6 @@ func _ready() -> void:
 			Engine.time_scale = float(arg.trim_prefix("--speed="))
 		if OS.is_debug_build() and arg.begins_with("--opening-insert="):
 			_preview_insert = int(arg.trim_prefix("--opening-insert="))
-		if OS.is_debug_build() and arg == "--opening-ore":
-			_preview_insert = 99
 	_camera = Camera2D.new()
 	add_child(_camera)
 	_camera.make_current()
@@ -74,20 +88,6 @@ func _ready() -> void:
 		_stages.append(stage)
 		_parts.append(build.call(stage))
 		_show_layers(stage, false)
-	if _preview_insert == 99:
-		# Development: hold on the miner at the ore, as at the first strike.
-		_enter(4)
-		_fade.color.a = 0.0
-		var pm: MinerView = _parts[4]["miner"]
-		pm.mode = PlayerSim.Mode.AIR
-		pm.position = Vector2(CABLE_X, ORE_Y + 120.0)
-		pm.aim_angle = 0.25
-		pm.swing = 0.9
-		var pc: Line2D = _parts[4]["cable"]
-		pc.points = PackedVector2Array([Vector2(CABLE_X, pm.position.y - 2600.0), pm.position + Vector2(0, -160)])
-		_camera.position = Vector2(150, ORE_Y + 120.0 - 190.0)
-		_camera.zoom = Vector2.ONE * 1.3
-		return
 	if _preview_insert >= 0:
 		# Development: hold on the cable close-up with N strands broken.
 		_enter(4)
@@ -107,6 +107,8 @@ func _run() -> void:
 	for i in range(start_shot, shots.size()):
 		_enter(i)
 		await shots[i].call()
+		if _done:
+			return
 	_finish()
 
 
@@ -127,8 +129,7 @@ func _enter(i: int) -> void:
 	_stage.visible = true
 	_show_layers(_stage, true)
 	_stage.process_mode = Node.PROCESS_MODE_INHERIT
-	_camera.position = Vector2.ZERO
-	_camera.zoom = Vector2.ONE
+	_cut(Vector2.ZERO, 1.0)
 	_camera.offset = Vector2.ZERO
 
 
@@ -143,149 +144,320 @@ func _process(delta: float) -> void:
 	_hold_to_skip(delta)
 	_shake = maxf(0.0, _shake - delta * 14.0)
 	_camera.offset = Vector2(sin(Time.get_ticks_msec() * 0.09), cos(Time.get_ticks_msec() * 0.13)) * _shake
+	if _track != null and is_instance_valid(_track):
+		_camera.position = _camera.position.lerp(_track.position + _track_offset, 1.0 - exp(-_track_rate * delta))
+		_camera.position.x = clampf(_camera.position.x, _track_clamp.x, _track_clamp.y)
+
+
+# ------------------------------------------------------------------ camera
+
+## A hard cut to a framing.
+func _cut(pos: Vector2, zoom: float) -> void:
+	if _cam_tween != null:
+		_cam_tween.kill()
+	_track = null
+	_camera.position = pos
+	_camera.zoom = Vector2.ONE * zoom
+
+
+## A slow, eased move (a push, a pan, a pull back).
+func _move(pos: Vector2, zoom: float, seconds: float) -> Tween:
+	if _cam_tween != null:
+		_cam_tween.kill()
+	_track = null
+	_cam_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_cam_tween.tween_property(_camera, "position", pos, seconds)
+	_cam_tween.parallel().tween_property(_camera, "zoom", Vector2.ONE * zoom, seconds)
+	return _cam_tween
+
+
+## The camera drifts after someone, a little behind, the way an operator follows.
+func _follow(node: Node2D, offset: Vector2, rate := 2.5, zoom := -1.0, zoom_seconds := 1.5, clamp_x := Vector2(-INF, INF)) -> void:
+	if _cam_tween != null:
+		_cam_tween.kill()
+	_track_clamp = clamp_x
+	_track = node
+	_track_offset = offset
+	_track_rate = rate
+	if zoom > 0.0:
+		_cam_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		_cam_tween.tween_property(_camera, "zoom", Vector2.ONE * zoom, zoom_seconds)
+
+
+func _actor(stage: Node2D, at: Vector2, size: float, look: Dictionary = {}) -> CineActor:
+	var a := CineActor.new()
+	a.position = at
+	a.scale = Vector2.ONE * size
+	for key: String in look:
+		a.set(key, look[key])
+	a.z_index = 3
+	stage.add_child(a)
+	return a
+
+
+## Waits until an actor has walked to where it was sent.
+func _arrive(a: CineActor) -> void:
+	if not is_nan(a.goal_x):
+		await a.arrived
+
+
+## Turns a cab head smoothly (from behind: -1 left .. +1 right).
+func _turn_head(head: Node, to: float, seconds: float) -> void:
+	var from: float = head.get_meta("turn", 0.0)
+	create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).tween_method(func(v: float) -> void: head.set_meta("turn", v), from, to, seconds)
 
 
 # ------------------------------------------------------------------ 1. the hut
 
-func _miner(stage: Node2D, at: Vector2, size: float, geared := true) -> MinerView:
-	var m := MinerView.new()
-	m.position = at
-	m.scale = Vector2.ONE * size
-	m.has_helmet = geared
-	m.has_pick = geared
-	m.has_pack = false
-	m.aim_angle = -0.95
-	m.z_index = 3
-	stage.add_child(m)
-	return m
-
-
 func _build_hut(stage: Node2D) -> Dictionary:
 	var parts := OpeningSets.hut(stage)
-	var m := _miner(stage, Vector2(-452, 224), 2.4, false)
+	# In the lower bunk, on their back, under the blanket.
+	var m := _actor(stage, Vector2(-560, 204), 2.4, {"parka": false, "hat": "none", "cold": false, "eyes_closed": true, "jacket": Color(0.46, 0.5, 0.56)})
 	m.rotation = -PI * 0.5
+	m.hands = ["rest", "rest"] as Array[String]
 	parts["miner"] = m
+	# The drawing, close, in both hands.
+	var insert := OpeningSets.paint(stage, func(c: OpeningSets.Paint) -> void:
+		var breath := Vector2(sin(c.t * 1.1) * 3.0, sin(c.t * 1.9) * 4.0)
+		OpeningSets.grad(c, Rect2(-1100, -700, 2200, 1400), Color(0.1, 0.06, 0.05), Color(0.22, 0.12, 0.08))
+		OpeningSets.radial(c, Vector2(700, 300), 900.0, Color(1.0, 0.5, 0.2, 0.22 + 0.04 * sin(c.t * 9.0)))
+		OpeningSets.radial(c, Vector2(-600, -400), 600.0, Color(0.4, 0.5, 0.9, 0.12))
+		c.draw_set_transform(breath, sin(c.t * 0.8) * 0.01)
+		c.draw_rect(Rect2(-388, -398, 776, 706), Color(0, 0, 0, 0.35))
+		OpeningSets.draw_son_drawing(c, Rect2(-380, -410, 760, 691), c.t, true)
+		# Two hands holding it at the bottom corners, sleeves of the work sweater.
+		for side: float in [-1.0, 1.0]:
+			var h := Vector2(side * 380.0, 250.0)
+			c.draw_colored_polygon(PackedVector2Array([h + Vector2(side * 30, 60), h + Vector2(side * 260, 260), h + Vector2(side * 420, 120), h + Vector2(side * 120, -40)]), Color(0.36, 0.38, 0.44))
+			c.draw_circle(h + Vector2(side * 30, 20), 66.0, CineActor.LINE)
+			c.draw_circle(h + Vector2(side * 30, 20), 60.0, MinerView.COL_SKIN)
+			c.draw_line(h + Vector2(-side * 20, -18), h + Vector2(-side * 70, -50), CineActor.LINE, 34.0)
+			c.draw_line(h + Vector2(-side * 20, -18), h + Vector2(-side * 70, -50), MinerView.COL_SKIN, 26.0)
+			c.draw_line(h + Vector2(-side * 50, 40), h + Vector2(side * 10, 70), MinerView.COL_SKIN.darkened(0.2), 3.0)
+		c.draw_set_transform(Vector2.ZERO)
+		OpeningSets.grad(c, Rect2(-1100, -700, 2200, 300), Color(0, 0, 0, 0.6), Color(0, 0, 0, 0))
+	, 9, true)
+	insert.position = INSERT
+	insert.visible = false
+	parts["insert"] = insert
 	return parts
 
 
 func _shot_hut() -> void:
 	var p: Dictionary = _parts[0]
-	var m: MinerView = p["miner"]
+	var m: CineActor = p["miner"]
+	var lamp: Node = p["radio_lamp"]
 	Sfx.loop("wind", 0.25)
-	_camera.position = Vector2(-330, 20)
-	_camera.zoom = Vector2.ONE * 1.35
-	var cam := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	cam.tween_property(_camera, "zoom", Vector2.ONE, 5.0)
-	cam.parallel().tween_property(_camera, "position", Vector2.ZERO, 5.0)
-	await _fade_to(0.0, 1.6)
+	# Close on a face in the bunk, the bulb swinging above, the wind outside.
+	_cut(Vector2(-820, 150), 2.2)
+	_move(Vector2(-790, 165), 2.45, 7.0)
+	await _fade_to(0.0, 1.8)
 	_show_caption("OP_CAP_CAMP")
-	await _wait(1.6)
-	(p["radio_lamp"] as Node).set_meta("on", true)
-	await _say("OP_NAME_RADIO", "OP_L_WAKE", VOICE_RADIO, true)
-	(p["radio_lamp"] as Node).set_meta("on", false)
-	# Up and out of bed.
-	var blanket: Node2D = p["blanket"]
-	var up := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	up.tween_property(blanket, "position", Vector2(-70, 44), 0.7)
-	up.parallel().tween_property(blanket, "scale", Vector2(0.75, 1.0), 0.7)
-	up.tween_property(m, "rotation", -0.9, 0.7)
-	up.tween_interval(0.35)
-	up.tween_property(m, "rotation", 0.0, 0.7)
-	up.parallel().tween_property(m, "position", Vector2(-360, OpeningSets.HUT_FLOOR), 0.7)
-	await up.finished
-	Sfx.play("step_a")
-	await _wait(0.3)
-	# Helmet.
-	await _walk(m, 400.0, 300.0)
-	var helmet: Node2D = p["helmet"]
-	var lift := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	lift.tween_property(helmet, "position", m.position + Vector2(8, -128.0 * 2.4), 0.45)
-	await lift.finished
-	helmet.visible = false
-	m.has_helmet = true
-	m.queue_redraw()
-	Sfx.play("pickup", 0.6)
-	await _wait(0.35)
-	# The son's drawing: the reason to come back.
-	await _walk(m, 520.0, 200.0)
+	await _wait(0.8)
+	lamp.set_meta("on", true)
+	await _say("OP_NAME_HALDEN", "OP_L_MORNING", VOICE_HALDEN, true, 0.6)
+	lamp.set_meta("on", false)
+	m.eyes_closed = false
+	m.look_at = OpeningSets.HUT_RADIO
+	await _wait(1.0)
+	# Cut wide: sitting on the edge of the bunk, rubbing a face that slept badly.
+	(p["blanket"] as Node).set_meta("up", 1.0)
+	m.rotation = 0.0
+	m.position = Vector2(-500, OpeningSets.HUT_FLOOR)
+	m.sit = 1.0
 	m.facing = 1
-	var look := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	look.tween_property(_camera, "position", Vector2(500, -120), 1.2)
-	look.parallel().tween_property(_camera, "zoom", Vector2.ONE * 1.7, 1.2)
-	await _wait(1.0)
-	await _say("OP_NAME_YOU", "OP_L_LOU", VOICE_YOU)
-	var back := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	back.tween_property(_camera, "position", Vector2(120, 0), 1.2)
-	back.parallel().tween_property(_camera, "zoom", Vector2.ONE, 1.2)
-	# Pickaxe.
-	await _walk(m, 620.0, 240.0)
-	(p["pick"] as Node2D).visible = false
-	m.has_pick = true
-	m.queue_redraw()
-	Sfx.play("clink", 0.35, 0.7)
-	await _wait(0.4)
-	# The door, and the cold.
-	_walk(m, 930.0, 260.0)
+	m.look_at = null
+	m.nod = 0.3
+	m.hands = ["face", "face"] as Array[String]
+	m.snap()
+	_cut(Vector2(-300, 20), 1.3)
+	_move(Vector2(-260, 10), 1.22, 4.5)
+	Sfx.play("rustle", 0.5)
+	await _wait(1.5)
+	m.hands = ["stretch", "stretch"] as Array[String]
+	m.nod = -0.2
+	await _wait(1.1)
+	m.hands = ["rest", "rest"] as Array[String]
+	m.nod = 0.0
+	m.sit = 0.0
+	Sfx.play("step_a", 0.6)
+	await _wait(0.6)
+	# One step to the drawing pinned by the bunk; take it down.
+	m.step_gain = 0.7
+	m.walk_to(-440.0, 140.0)
+	m.look_at = OpeningSets.HUT_DRAWING
+	await _arrive(m)
+	m.hands[0] = "reach"
+	m.hand_at[0] = OpeningSets.HUT_DRAWING
 	await _wait(0.5)
+	(p["drawing"] as Node2D).visible = false
+	Sfx.play("rustle", 0.4, 1.4)
+	m.props[1] = "paper"
+	m.hands[0] = "hold"
+	m.hand_at[0] = Vector2(30, -72)
+	m.hands[1] = "hold"
+	m.hand_at[1] = Vector2(26, -80)
+	m.look_at = null
+	m.nod = 0.4
+	await _wait(0.7)
+	# Close: the drawing. A sun too big for the mountain, and his words.
+	var insert: Node2D = p["insert"]
+	insert.visible = true
+	_cut(INSERT, 1.0)
+	_move(INSERT + Vector2(0, -20), 1.06, 4.0)
+	await _wait(1.3)
+	await _say("OP_NAME_MOREAU", "OP_L_HOME", VOICE_YOU, false, 0.9)
+	insert.visible = false
+	# Back: coat, then the helmet, and the drawing goes into its lining.
+	m.nod = 0.0
+	_cut(Vector2(-330, -10), 1.5)
+	m.walk_to(-320.0, 150.0)
+	_move(Vector2(-250, -20), 1.55, 2.0)
+	await _arrive(m)
+	m.hands[0] = "reach"
+	m.hand_at[0] = OpeningSets.HUT_HOOK + Vector2(-80, 40)
+	m.look_at = OpeningSets.HUT_HOOK
+	await _wait(0.45)
+	(p["coat"] as Node2D).visible = false
+	Sfx.play("rustle", 0.7, 0.9)
+	m.parka = true
+	m.jacket = MinerView.COL_JACKET
+	m.hands = ["stretch", "hold"] as Array[String]
+	m.hand_at[1] = Vector2(20, -70)
+	await _wait(0.35)
+	m.hands[0] = "reach"
+	m.hand_at[0] = OpeningSets.HUT_HOOK + Vector2(80, 26)
+	await _wait(0.45)
+	(p["helmet"] as Node2D).visible = false
+	Sfx.play("pickup", 0.5)
+	m.props[0] = "helmet"
+	m.hands[0] = "hold"
+	m.hand_at[0] = Vector2(26, -66)
+	m.look_at = null
+	m.nod = 0.45
+	await _wait(0.5)
+	m.hand_at[1] = Vector2(26, -72)
+	await _wait(0.45)
+	m.props[1] = ""
+	Sfx.play("rustle", 0.3, 1.6)
+	lamp.set_meta("on", true)
+	_say("OP_NAME_HALDEN", "OP_L_RADIO_ON", VOICE_HALDEN, true, 1.0)
+	await _wait(0.6)
+	m.hands = ["helmet", "helmet"] as Array[String]
+	m.nod = 0.0
+	await _wait(0.4)
+	m.props[0] = ""
+	m.hat = "helmet"
+	Sfx.play("clink", 0.3, 1.3)
+	m.look_at = OpeningSets.HUT_RADIO
+	await _wait(0.6)
+	m.hands = ["helmet", "rest"] as Array[String]
+	await _wait(0.6)
+	lamp.set_meta("on", false)
+	m.look_at = null
+	m.hands = ["rest", "rest"] as Array[String]
+	# Across the room for the pickaxe, then the door, and the cold.
+	_follow(m, Vector2(220, -30), 1.6, 1.15, 2.0, Vector2(-600, 380))
+	m.walk_to(OpeningSets.HUT_PICK_X - 60.0, 190.0)
+	await _arrive(m)
+	m.hands[0] = "reach"
+	m.hand_at[0] = Vector2(OpeningSets.HUT_PICK_X + 20.0, 120.0)
+	await _wait(0.4)
+	(p["pick"] as Node2D).visible = false
+	Sfx.play("clink", 0.35, 0.7)
+	m.props[0] = "shoulder_pick"
+	m.hands[0] = "shoulder"
+	await _wait(0.3)
+	m.walk_to(OpeningSets.HUT_DOOR.position.x + 40.0, 170.0)
+	await _wait(0.6)
 	var open := create_tween()
-	open.tween_property(p["day"], "modulate:a", 1.0, 0.5)
-	open.parallel().tween_property(p["day_glow"], "modulate:a", 0.55, 0.8)
+	open.tween_property(p["day"], "modulate:a", 1.0, 0.6)
+	open.parallel().tween_property(p["day_glow"], "modulate:a", 0.55, 0.9)
+	(p["gust"] as CPUParticles2D).emitting = true
+	Sfx.play("whoosh", 0.4, 0.6)
 	Sfx.loop("wind", 0.7)
-	await _wait(1.0)
+	await _arrive(m)
+	m.hunch = 1.0
+	m.walk_to(OpeningSets.HUT_DOOR.end.x + 140.0, 150.0)
+	await _wait(0.9)
 	await _fade_to(1.0, 0.9)
 
 
-## Walks a miner to x at a speed in pixels per second, with footsteps.
-func _walk(m: MinerView, to_x: float, speed: float) -> void:
-	m.mode = PlayerSim.Mode.GROUND
-	var dir := signf(to_x - m.position.x)
-	m.facing = int(dir)
-	m.aim_angle = -0.95 if dir > 0.0 else PI + 0.95
-	while absf(to_x - m.position.x) > 1.0 and is_instance_valid(m):
-		var delta := get_process_delta_time()
-		var move := minf(speed * delta, absf(to_x - m.position.x))
-		m.position.x += dir * move
-		m.speed_x = dir * 3.0
-		m.advance(delta, move / (Units.PX_PER_M * m.scale.x))
-		_steps += move / (Units.PX_PER_M * m.scale.x)
-		if _steps > 0.75:
-			_steps = 0.0
-			Sfx.play("step_a" if randi() % 2 == 0 else "step_b", 0.8)
-		await get_tree().process_frame
-	if is_instance_valid(m):
-		m.speed_x = 0.0
-		m.advance(0.016, 0.0)
-
-
-# ------------------------------------------------------------------ 2. the ice
-
-const ICE_LENGTH := 3400.0
+# ------------------------------------------------------------------ 2. the cab
 
 func _build_cab(stage: Node2D) -> Dictionary:
 	return OpeningSets.cab(stage)
 
 
-## Inside the snow truck, on the way: two lines, and what the job is.
+## In the truck at first light: Tomas and Inès, and what the hole is called.
 func _shot_cab() -> void:
+	var p: Dictionary = _parts[1]
+	var tomas: Node = p["tomas"]
+	var ines: Node = p["ines"]
 	Sfx.loop("engine", 0.3)
 	Sfx.loop("wind", 0.3)
-	_camera.zoom = Vector2.ONE * 1.0
-	var push := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	push.tween_property(_camera, "zoom", Vector2.ONE * 1.08, 9.0)
+	_cut(Vector2(0, -10), 1.02)
+	_move(Vector2(0, 10), 1.1, 12.0)
 	_fade_to(0.0, 1.0)
-	await _wait(2.2)
-	await _say("OP_NAME_BOSS", "OP_L_BOTTOM", VOICE_BOSS, false, 1.2)
-	await _wait(0.5)
-	await _say("OP_NAME_YOU", "OP_L_IWILL", VOICE_YOU, false, 1.3)
+	await _wait(1.4)
+	_turn_head(ines, -0.85, 0.7)
+	await _wait(0.4)
+	await _say("OP_NAME_INES", "OP_L_BREATHES", VOICE_INES, false, 0.6, ines)
+	_turn_head(tomas, 0.75, 0.5)
+	await _wait(0.3)
+	await _say("OP_NAME_TOMAS", "OP_L_SIGHS", VOICE_TOMAS, false, 0.9, tomas)
+	_turn_head(tomas, 0.0, 0.6)
+	_turn_head(ines, 0.0, 1.2)
+	await _wait(1.2)
 	_fade_to(1.0, 0.9)
 	await _wait(1.0)
-	push.kill()
 
+
+# ------------------------------------------------------------------ 3. the camp
+
+const ICE_LENGTH := 3400.0
 
 func _build_ice(stage: Node2D) -> Dictionary:
 	var parts := OpeningSets.ice(stage, ICE_LENGTH)
+	var g: float = parts["ground"]
 	parts["cat"] = OpeningSets.snowcat(stage, Vector2(-700, OpeningSets.ICE_Y + 120))
 	parts["snow"] = OpeningSets.snow(stage, 260, 620.0)
+	# The crew at work as the truck comes in.
+	var marshal := _actor(stage, Vector2(OpeningSets.CAMP_PARK_X + 330.0, g + 40.0), 1.0, DIGGER)
+	marshal.facing = -1
+	marshal.hands = ["work", "work"] as Array[String]
+	marshal.work = "wand"
+	marshal.props = ["wand", "wand"] as Array[String]
+	marshal.offset_t = 1.3
+	var mech := _actor(stage, Vector2(2240.0, g), 0.9, MECHANIC)
+	mech.hands = ["work", "work"] as Array[String]
+	mech.work = "hammer"
+	mech.props = ["hammer", ""] as Array[String]
+	mech.offset_t = 0.4
+	var digger := _actor(stage, Vector2(2520.0, g + 6.0), 0.9, {"jacket": Color(0.55, 0.25, 0.22), "hat": "beanie", "hat_color": Color(0.85, 0.75, 0.3)})
+	digger.hands = ["work", "work"] as Array[String]
+	digger.work = "shovel"
+	digger.props = ["shovel", ""] as Array[String]
+	digger.facing = -1
+	digger.offset_t = 2.2
+	var boss := _actor(stage, Vector2(2650.0, g + 2.0), 0.9, BRAM)
+	boss.hands = ["work", "work"] as Array[String]
+	boss.work = "write"
+	boss.props = ["", "clipboard"] as Array[String]
+	boss.facing = -1
+	for a: CineActor in [marshal, mech, digger, boss]:
+		a.z_index = 4
+	# Someone carrying a crate along the camp, there and back.
+	var carrier := _actor(stage, Vector2(2080.0, g + 14.0), 0.95, {"jacket": Color(0.4, 0.42, 0.48), "hat": "helmet", "hat_color": Color(0.95, 0.5, 0.15)})
+	carrier.hands = ["hold", "hold"] as Array[String]
+	carrier.hand_at = [Vector2(20, -64), Vector2(14, -62)] as Array[Vector2]
+	carrier.props = ["box", ""] as Array[String]
+	carrier.z_index = 4
+	carrier.max_speed = 70.0
+	carrier.arrived.connect(func() -> void:
+		carrier.walk_to(2480.0 if carrier.position.x < 2300.0 else 2080.0))
+	carrier.walk_to(2480.0)
+	parts["marshal"] = marshal
 	return parts
 
 
@@ -294,204 +466,365 @@ func _shot_ice() -> void:
 	var cat: Node2D = p["cat"]
 	var snow: Node2D = p["snow"]
 	var maw: Vector2 = p["maw"]
+	var marshal: CineActor = p["marshal"]
 	Sfx.loop("engine", 0.45)
 	Sfx.loop("wind", 0.6)
 	# A lambda cannot change a captured local, so the clock lives in a dictionary.
 	var clock := {"t": 0.0}
 	var start_x := cat.position.x
-	# The truck drives, slows, and parks short of the camp; the camera runs on
-	# ahead to the tower and the hole.
+	var park := OpeningSets.CAMP_PARK_X
+	# The truck comes up the track and is waved in; the camera rises and runs
+	# on over the camp to the rig and the hole.
 	var drive := func(delta: float) -> void:
 		clock["t"] += delta
 		var t: float = clock["t"]
-		var moved := 300.0 * minf(t, 7.4)
-		if t > 7.4:
-			var d := minf(t - 7.4, 2.9)
-			moved += 300.0 * (d - d * d / 5.8)
-		cat.position.x = start_x + moved
-		var k := clampf((t - 3.5) / 6.0, 0.0, 1.0)
-		k = k * k * (3.0 - 2.0 * k)
-		_camera.position = Vector2(lerpf(cat.position.x + 260.0, maw.x - 760.0, k), -40.0)
+		var total := park - start_x
+		var k := clampf(t / 9.5, 0.0, 1.0)
+		var e := 1.0 - pow(1.0 - k, 2.2)
+		cat.position.x = start_x + total * minf(e * 1.0, 1.0)
+		cat.set_meta("moving", k < 0.985)
+		var c := clampf((t - 3.0) / 7.5, 0.0, 1.0)
+		c = c * c * (3.0 - 2.0 * c)
+		_camera.position = Vector2(lerpf(cat.position.x + 260.0, maw.x - 760.0, c), lerpf(-20.0, -90.0, c))
+		_camera.zoom = Vector2.ONE * lerpf(1.08, 0.94, c)
 		snow.position = _camera.position
-		Sfx.set_loop_pitch("engine", 0.75 + 0.25 * clampf(1.0 - (t - 7.4) / 2.9, 0.0, 1.0))
+		Sfx.set_loop_pitch("engine", 0.7 + 0.3 * (1.0 - e))
+		if k >= 0.985 and marshal.work == "wand":
+			marshal.work = ""
+			marshal.hands = ["wave", "rest"] as Array[String]
 	drive.call(0.0)
 	_fade_to(0.0, 1.0)
-	await _during(4.2, drive)
+	await _during(4.4, drive)
 	_show_caption("OP_CAP_MAW")
-	await _during(6.6, drive)
+	await _during(3.0, drive)
+	_say("OP_NAME_INES", "OP_L_SURVEY", VOICE_INES, false, 0.4)
+	await _during(3.2, drive)
+	_say("OP_NAME_TOMAS", "OP_L_ALL", VOICE_TOMAS, false, 1.2)
+	Sfx.stop_loop("engine")
+	await _during(2.4, drive)
 	_fade_to(1.0, 0.9)
 	await _during(0.9, drive)
-	Sfx.stop_loop("engine")
 
 
-# ------------------------------------------------------------------ 3. the rim
+# ------------------------------------------------------------------ 4. the rim
 
 func _build_rim(stage: Node2D) -> Dictionary:
 	var parts := OpeningSets.rim(stage)
 	var y := OpeningSets.RIM_Y
-	var boss := _miner(stage, Vector2(-250, y), 1.5, false)
-	boss.jacket = Color(0.22, 0.38, 0.66)
-	boss.helmet = Color(0.92, 0.92, 0.9)
-	boss.has_helmet = true
-	boss.facing = -1
-	boss.aim_angle = PI
-	var op := _miner(stage, Vector2(-430, y), 1.5, false)
-	op.jacket = Color(0.3, 0.52, 0.32)
-	op.has_helmet = true
-	op.aim_angle = 0.0
-	parts["miner"] = _miner(stage, Vector2(-1000, y), 1.5)
+	var m := _actor(stage, Vector2(-1300, y), 1.5, {"harness": true, "step_gain": 0.6})
+	m.props = ["shoulder_pick", ""] as Array[String]
+	m.hands = ["shoulder", "rest"] as Array[String]
+	var boss := _actor(stage, Vector2(-560, y), 1.5, BRAM)
+	boss.hands = ["work", "work"] as Array[String]
+	boss.work = "write"
+	boss.props = ["", "clipboard"] as Array[String]
+	boss.facing = 1
+	boss.step_gain = 0.5
+	var ines := _actor(stage, Vector2(-244, y), 1.5, INES)
+	ines.hands = ["work", "work"] as Array[String]
+	ines.work = "lever"
+	ines.work_rate = 0.3
+	ines.offset_t = 0.8
+	ines.step_gain = 0.5
+	# Behind them the camp works on: a mechanic at the generator, someone
+	# digging out the drums, Tomas with his coffee by the fuel.
+	var mech := _actor(stage, Vector2(-650, y), 1.35, MECHANIC)
+	mech.facing = -1
+	mech.hands = ["work", "work"] as Array[String]
+	mech.work = "hammer"
+	mech.work_sound = 0.12
+	mech.props = ["hammer", ""] as Array[String]
+	mech.offset_t = 0.5
+	var digger := _actor(stage, Vector2(-1180, y + 4), 1.3, DIGGER)
+	digger.facing = -1
+	digger.hands = ["work", "work"] as Array[String]
+	digger.work = "shovel"
+	digger.work_sound = 0.1
+	digger.props = ["shovel", ""] as Array[String]
+	digger.offset_t = 2.0
+	var tomas := _actor(stage, Vector2(-960, y), 1.4, TOMAS)
+	tomas.facing = -1
+	tomas.lean = -0.06
+	tomas.hands = ["hold", "pocket"] as Array[String]
+	tomas.hand_at = [Vector2(22, -84), Vector2.ZERO] as Array[Vector2]
+	tomas.props = ["mug", ""] as Array[String]
+	tomas.offset_t = 3.1
+	for a: CineActor in [mech, digger, tomas]:
+		a.z_index = 2
+	parts["miner"] = m
 	parts["boss"] = boss
-	parts["op"] = op
-	_background_crew(stage, y)
+	parts["ines"] = ines
+	parts["tomas"] = tomas
 	parts["snow"] = OpeningSets.snow(stage, 200, 520.0)
+	var near_snow := OpeningSets.snow(stage, 40, 900.0, 7)
+	near_snow.scale_amount_min = 6.0
+	near_snow.scale_amount_max = 11.0
+	near_snow.color = Color(0.95, 0.97, 1.0, 0.45)
+	parts["near_snow"] = near_snow
 	parts["clip"] = OpeningSets.glow(stage, Vector2.ZERO, 60.0, Color(1.0, 0.9, 0.6, 0.0), 6)
+	OpeningSets.deep_glimpses(stage, _biomes, 640.0, 1500.0, 2200.0, 1.0, -1)
+	# The certificate, close, held between two gloves.
+	var cert := OpeningSets.paint(stage, func(c: OpeningSets.Paint) -> void:
+		OpeningSets.grad(c, Rect2(-1100, -700, 2200, 1400), Color(0.2, 0.24, 0.38), Color(0.5, 0.54, 0.7))
+		OpeningSets.radial(c, Vector2(-700, -420), 700.0, Color(1.0, 0.9, 0.6, 0.25))
+		var drift := Vector2(sin(c.t * 0.9) * 4.0, sin(c.t * 1.3) * 3.0)
+		c.draw_set_transform(drift, -0.03 + sin(c.t * 0.7) * 0.008)
+		c.draw_rect(Rect2(-350, -440, 700, 860), Color(0.08, 0.06, 0.06))
+		c.draw_rect(Rect2(-340, -430, 680, 840), Color(0.5, 0.36, 0.22))
+		c.draw_rect(Rect2(-300, -380, 600, 770), Color(0.95, 0.93, 0.87))
+		c.draw_rect(Rect2(-110, -460, 220, 70), Color(0.62, 0.64, 0.7))
+		c.draw_rect(Rect2(-110, -460, 220, 70), Color(0.3, 0.3, 0.34), false, 4.0)
+		var head := Ui.font(Ui.FONT_HEAD)
+		# Letterhead: the company's mark, the title.
+		c.draw_circle(Vector2(-230, -300), 40.0, Color(0.15, 0.3, 0.6))
+		c.draw_arc(Vector2(-230, -300), 30.0, PI * 0.6, PI * 1.4, 16, Color(1, 1, 1), 6.0)
+		c.draw_line(Vector2(-230, -340), Vector2(-230, -260), Color(1, 1, 1), 5.0)
+		c.draw_string(head, Vector2(-170, -284), tr("OP_CERT_TITLE"), HORIZONTAL_ALIGNMENT_LEFT, 440, 44, Color(0.12, 0.12, 0.18))
+		c.draw_line(Vector2(-270, -240), Vector2(270, -240), Color(0.15, 0.3, 0.6), 4.0)
+		c.draw_string(head, Vector2(-270, -180), tr("OP_CERT_LOT"), HORIZONTAL_ALIGNMENT_LEFT, 540, 38, Color(0.1, 0.1, 0.12))
+		# Rows of small print and ticked boxes.
+		for k in 6:
+			var ry := -120.0 + k * 52.0
+			c.draw_rect(Rect2(-270, ry - 18, 22, 22), Color(0.2, 0.2, 0.26), false, 2.5)
+			c.draw_polyline(PackedVector2Array([Vector2(-266, ry - 8), Vector2(-258, ry), Vector2(-244, ry - 20)]), Color(0.15, 0.25, 0.6), 4.0)
+			c.draw_line(Vector2(-230, ry - 6), Vector2(120 - (k % 3) * 60, ry - 6), Color(0.45, 0.45, 0.5), 7.0)
+			c.draw_line(Vector2(160, ry - 6), Vector2(250, ry - 6), Color(0.45, 0.45, 0.5), 7.0)
+		# The stamp, a little crooked, and a quick signature.
+		c.draw_set_transform(drift + Vector2(120, 250), -0.22)
+		c.draw_rect(Rect2(-130, -46, 260, 92), Color(0.12, 0.5, 0.25, 0.75), false, 7.0)
+		c.draw_string(head, Vector2(-112, 22), tr("OP_CERT_PASS"), HORIZONTAL_ALIGNMENT_CENTER, 224, 54, Color(0.12, 0.5, 0.25, 0.8))
+		c.draw_set_transform(drift, -0.03 + sin(c.t * 0.7) * 0.008)
+		var sig := PackedVector2Array()
+		for k in 24:
+			sig.append(Vector2(-260 + k * 9.0, 270 + sin(k * 1.7) * 18.0 + cos(k * 0.6) * 8.0))
+		c.draw_polyline(sig, Color(0.1, 0.12, 0.3), 3.0)
+		# Bram's glove on the left of the board, ours on the right.
+		c.draw_set_transform(drift)
+		c.draw_colored_polygon(PackedVector2Array([Vector2(-640, 700), Vector2(-520, 120), Vector2(-330, 160), Vector2(-420, 700)]), Color(0.18, 0.3, 0.52))
+		c.draw_circle(Vector2(-370, 130), 70.0, CineActor.LINE)
+		c.draw_circle(Vector2(-370, 130), 64.0, CineActor.GLOVE)
+		c.draw_line(Vector2(-360, 90), Vector2(-280, 60), CineActor.LINE, 40.0)
+		c.draw_line(Vector2(-360, 90), Vector2(-280, 60), CineActor.GLOVE, 32.0)
+		c.draw_colored_polygon(PackedVector2Array([Vector2(640, 700), Vector2(520, 60), Vector2(330, 100), Vector2(420, 700)]), MinerView.COL_JACKET.darkened(0.1))
+		c.draw_circle(Vector2(370, 70), 70.0, CineActor.LINE)
+		c.draw_circle(Vector2(370, 70), 64.0, CineActor.GLOVE)
+		c.draw_line(Vector2(360, 30), Vector2(290, 0), CineActor.LINE, 40.0)
+		c.draw_line(Vector2(360, 30), Vector2(290, 0), CineActor.GLOVE, 32.0)
+		c.draw_set_transform(Vector2.ZERO)
+		# Snow blowing across, close and soft.
+		for i in 26:
+			var sx := fposmod(i * 173.0 - c.t * (300.0 + (i % 4) * 80.0), 2200.0) - 1100.0
+			var sy := fposmod(i * 97.0 + c.t * (60.0 + (i % 3) * 30.0), 1400.0) - 700.0
+			c.draw_circle(Vector2(sx, sy), 4.0 + (i % 3) * 3.0, Color(1, 1, 1, 0.35))
+	, 9, true)
+	cert.position = INSERT
+	cert.visible = false
+	parts["cert"] = cert
 	return parts
-
-
-## The site is busy: further back, smaller and bluer in the night air, a
-## worker breaks ice under the lamp, one carries gear to the hut and back,
-## one leans on the rail and looks down into the hole.
-func _background_crew(stage: Node2D, y: float) -> void:
-	var far := Color(0.6, 0.65, 0.82)
-	var digger := _miner(stage, Vector2(-760, y + 2), 1.2)
-	digger.jacket = Color(0.78, 0.66, 0.2)
-	digger.facing = 1
-	digger.aim_angle = -0.6
-	var carrier := _miner(stage, Vector2(-1180, y + 2), 1.15, false)
-	carrier.jacket = Color(0.55, 0.22, 0.2)
-	carrier.has_helmet = true
-	carrier.has_pack = true
-	var watcher := _miner(stage, Vector2(430, y + 2), 1.15, false)
-	watcher.jacket = Color(0.42, 0.44, 0.5)
-	watcher.has_helmet = true
-	watcher.facing = 1
-	for w: MinerView in [digger, carrier, watcher]:
-		w.modulate = far
-		w.z_index = 1
-	var state := {"x": -1180.0, "dir": 1.0}
-	OpeningSets.paint(stage, func(c: OpeningSets.Paint) -> void:
-		var dt := c.get_process_delta_time()
-		# Two blows of the pick, a breath, again.
-		var beat := fmod(c.t, 2.6)
-		digger.swing = beat / 0.55 if beat < 0.55 else ((beat - 1.0) / 0.55 if beat > 1.0 and beat < 1.55 else -1.0)
-		digger.advance(dt, 0.0)
-		# There and back along the snow, pausing at each end.
-		var walking := fmod(c.t, 9.0) < 7.0
-		var moved := 0.0
-		if walking:
-			moved = 70.0 * dt
-			state["x"] = float(state["x"]) + moved * float(state["dir"])
-			if float(state["x"]) > -880.0 or float(state["x"]) < -1220.0:
-				state["dir"] = -float(state["dir"])
-		carrier.position.x = float(state["x"])
-		carrier.facing = 1 if float(state["dir"]) > 0.0 else -1
-		carrier.speed_x = 1.2 * float(state["dir"]) if walking else 0.0
-		carrier.advance(dt, moved / 120.0)
-		watcher.advance(dt, 0.0)
-	, 0, true)
 
 
 func _shot_rim() -> void:
 	var p: Dictionary = _parts[3]
-	var m: MinerView = p["miner"]
-	var boss: MinerView = p["boss"]
-	var op: MinerView = p["op"]
+	var m: CineActor = p["miner"]
+	var boss: CineActor = p["boss"]
+	var ines: CineActor = p["ines"]
+	var tomas: CineActor = p["tomas"]
 	var cable: Line2D = p["cable"]
 	var gate: Node2D = p["gate"]
+	var rig: Node = p["rig"]
+	var winch: Node = p["winch"]
 	var y := OpeningSets.RIM_Y
-	Sfx.loop("wind", 0.65)
-	_camera.position = Vector2(-300, -80)
+	Sfx.loop("wind", 0.6)
+	Sfx.loop("engine", 0.12)
+	Sfx.set_loop_pitch("engine", 0.55)
+	# Wide: the rig against the dawn, the crew at work, Moreau walking in.
+	_cut(Vector2(-640, -70), 0.92)
+	_move(Vector2(-520, -40), 1.0, 6.0)
 	_fade_to(0.0, 1.0)
-	await _walk(m, -150.0, 330.0)
-	boss.facing = 1
-	boss.aim_angle = 0.0
-	boss.advance(0.016, 0.0)
-	await _say("OP_NAME_BOSS", "OP_L_COMPANY", VOICE_BOSS, false, 1.0)
-	op.facing = 1
-	op.advance(0.016, 0.0)
-	await _say("OP_NAME_CREW", "OP_L_CREW", VOICE_CREW, false, 1.0)
-	m.facing = -1
-	m.aim_angle = PI
-	m.advance(0.016, 0.0)
-	await _say("OP_NAME_YOU", "OP_L_CHECKCABLE", VOICE_YOU, false, 0.6)
-	# Close on the drum: one strand is not like the others. The tag says K-7.
-	var close := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	close.tween_property(_camera, "position", OpeningSets.RIM_DRUM + Vector2(0, 14), 1.4)
-	close.parallel().tween_property(_camera, "zoom", Vector2.ONE * 3.2, 1.4)
-	await close.finished
+	m.walk_to(-740.0, 150.0)
+	tomas.look_at = m
+	await _wait(2.4)
+	boss.work = ""
+	boss.hands = ["rest", "hold"] as Array[String]
+	boss.hand_at[1] = Vector2(10, -60)
+	boss.facing = -1
+	boss.look_at = m
+	await _wait(0.8)
+	boss.walk_to(-610.0, 80.0)
+	await _arrive(m)
+	tomas.look_at = null
+	m.look_at = boss
+	# Two-shot: the foreman and the miner.
+	_cut(Vector2(-660, 10), 1.6)
+	_move(Vector2(-650, 0), 1.66, 6.0)
+	boss.hands = ["gesture", "hold"] as Array[String]
+	await _say("OP_NAME_BRAM", "OP_L_GLOW", VOICE_BRAM, false, 0.7, boss)
+	boss.hands = ["hip", "hold"] as Array[String]
+	m.hands = ["shoulder", "point"] as Array[String]
+	m.hand_at[1] = OpeningSets.RIM_DRUM
+	m.look_at = OpeningSets.RIM_DRUM
+	await _say("OP_NAME_MOREAU", "OP_L_CABLE_FIRST", VOICE_YOU, false, 0.4, m)
+	# To the drum. Bram follows.
+	m.hands = ["shoulder", "rest"] as Array[String]
+	m.walk_to(-410.0, 120.0)
+	boss.walk_to(-540.0, 100.0)
+	boss.look_at = m
+	_move(Vector2(-420, 40), 1.75, 2.2)
+	await _arrive(m)
+	m.lean = 0.22
+	m.hands = ["shoulder", "reach"] as Array[String]
+	m.hand_at[1] = OpeningSets.RIM_DRUM + Vector2(-30, -10)
 	await _wait(0.5)
-	await _say("OP_NAME_YOU", "OP_L_STRAND", VOICE_YOU, false, 0.9)
-	await _say("OP_NAME_BOSS", "OP_L_DYE", VOICE_BOSS, false, 1.2)
-	var wide := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	wide.tween_property(_camera, "position", Vector2(-160, -80), 1.4)
-	wide.parallel().tween_property(_camera, "zoom", Vector2.ONE, 1.4)
-	await wide.finished
-	await _wait(0.4)
-	await _say("OP_NAME_YOU", "OP_L_SAYSO", VOICE_YOU, false, 0.8)
-	# Out along the gangway, through the gate, to the cable.
-	m.facing = 1
-	m.aim_angle = -0.95
-	var pan := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	pan.tween_property(_camera, "position", Vector2(80, -80), 2.6)
-	await _walk(m, OpeningSets.RIM_GATE_X - 50.0, 280.0)
+	# Close: the drum. One strand is not like the others. The tag says K-7.
+	_cut(OpeningSets.RIM_DRUM + Vector2(-10, 10), 3.0)
+	_move(OpeningSets.RIM_DRUM + Vector2(0, 16), 3.3, 3.0)
+	Sfx.play("clink", 0.2, 1.4)
+	await _wait(0.6)
+	await _say("OP_NAME_MOREAU", "OP_L_STRAND", VOICE_YOU, false, 0.5, m)
+	# Bram, kindly: the sheet says it's fine. He holds it out.
+	m.lean = 0.0
+	m.hands = ["shoulder", "rest"] as Array[String]
+	m.look_at = boss
+	m.facing = -1
+	_cut(Vector2(-470, 10), 1.65)
+	boss.props = ["clipboard", ""] as Array[String]
+	boss.hands = ["hold", "rest"] as Array[String]
+	boss.hand_at[0] = Vector2(30, -70)
+	await _say("OP_NAME_BRAM", "OP_L_DYE", VOICE_BRAM, false, 0.3, boss)
+	m.hands = ["shoulder", "reach"] as Array[String]
+	m.hand_at[1] = boss.to_global(Vector2(-30, -70))
+	await _wait(0.5)
+	boss.props = ["", ""] as Array[String]
+	boss.hands = ["hip", "hip"] as Array[String]
+	m.props = ["shoulder_pick", "clipboard"] as Array[String]
+	m.hands = ["shoulder", "hold"] as Array[String]
+	m.hand_at[1] = Vector2(22, -72)
+	m.look_at = null
+	m.nod = 0.45
+	Sfx.play("rustle", 0.4, 1.3)
+	await _wait(0.6)
+	# Close: the certificate. Lot K-7, passed, signed.
+	var cert: Node2D = p["cert"]
+	cert.visible = true
+	_cut(INSERT, 1.0)
+	_move(INSERT + Vector2(-20, 30), 1.08, 3.2)
+	await _wait(3.0)
+	cert.visible = false
+	m.nod = 0.0
+	m.look_at = boss
+	_cut(Vector2(-480, 0), 1.7)
+	await _wait(0.3)
+	await _say("OP_NAME_MOREAU", "OP_L_SAYSO", VOICE_YOU, false, 0.3, m)
+	m.hands = ["shoulder", "reach"] as Array[String]
+	m.hand_at[1] = boss.to_global(Vector2(-26, -70))
+	await _wait(0.45)
+	m.props = ["shoulder_pick", ""] as Array[String]
+	m.hands = ["shoulder", "rest"] as Array[String]
+	boss.props = ["", "clipboard"] as Array[String]
+	boss.hands = ["rest", "hold"] as Array[String]
+	boss.hand_at[1] = Vector2(10, -60)
+	await _wait(0.3)
+	# Out along the gangway; Inès leaves the winch to clip the harness on.
+	m.look_at = null
+	m.walk_to(OpeningSets.RIM_GATE_X - 46.0, 140.0)
+	_follow(m, Vector2(160, -60), 1.8, 1.25, 2.0)
+	await _wait(0.6)
+	ines.work = ""
+	ines.hands = ["rest", "rest"] as Array[String]
+	ines.walk_to(OpeningSets.RIM_GATE_X - 130.0, 130.0)
+	await _arrive(m)
 	Sfx.play("clink", 0.5, 0.6)
 	var swing_open := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	swing_open.tween_property(gate, "scale:x", 0.1, 0.5)
 	await swing_open.finished
-	await _walk(m, OpeningSets.RIM_CABLE_X - 26.0, 200.0)
-	var chest := Vector2(OpeningSets.RIM_CABLE_X, y - 150.0)
+	m.walk_to(OpeningSets.RIM_CABLE_X - 20.0, 110.0)
+	ines.walk_to(OpeningSets.RIM_GATE_X - 30.0, 110.0)
+	await _arrive(m)
+	m.facing = -1
+	m.look_at = ines
+	var hook := Vector2(OpeningSets.RIM_CABLE_X - 20.0, y - 98.0)
 	var drop := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	drop.tween_method(func(v: float) -> void: cable.points = PackedVector2Array([OpeningSets.RIM_PULLEY, Vector2(OpeningSets.RIM_CABLE_X, v)]), y - 250.0, chest.y, 0.8)
-	await drop.finished
-	Sfx.play("clink", 0.7, 0.8)
-	var clip: Sprite2D = p["clip"]
-	clip.position = chest
-	clip.modulate.a = 0.9
-	create_tween().tween_property(clip, "modulate:a", 0.0, 0.6)
+	drop.tween_method(func(v: float) -> void: cable.points = PackedVector2Array([OpeningSets.RIM_PULLEY, Vector2(OpeningSets.RIM_CABLE_X, v)]), y - 300.0, hook.y - 30.0, 1.0)
+	_move(Vector2(OpeningSets.RIM_CABLE_X - 90.0, y - 110.0), 2.0, 1.4)
+	await _arrive(ines)
+	ines.look_at = m
+	ines.hands = ["reach", "reach"] as Array[String]
+	ines.hand_at = [Vector2(OpeningSets.RIM_CABLE_X - 6.0, hook.y - 20.0), hook + Vector2(4, 2)] as Array[Vector2]
 	await _wait(0.6)
-	# A look down the hole before going in.
-	var down := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	down.tween_property(_camera, "position", Vector2(OpeningSets.RIM_CABLE_X + 40.0, y + 620.0), 2.6)
-	await _wait(1.6)
+	Sfx.play("clink", 0.8, 0.8)
+	var clip: Sprite2D = p["clip"]
+	clip.position = hook
+	clip.modulate.a = 0.8
+	create_tween().tween_property(clip, "modulate:a", 0.0, 0.6)
+	cable.points = PackedVector2Array([OpeningSets.RIM_PULLEY, hook + Vector2(20, 0)])
+	# A tug on the harness to be sure.
+	ines.hand_at[0] = hook + Vector2(-14, 10)
+	var tug := create_tween()
+	tug.tween_property(m, "position:x", m.position.x - 5.0, 0.12)
+	tug.tween_property(m, "position:x", m.position.x, 0.25)
+	await _wait(0.3)
+	ines.hands = ["gesture", "rest"] as Array[String]
+	await _say("OP_NAME_INES", "OP_L_CLIPPED", VOICE_INES, false, 0.4, ines)
+	m.hands = ["shoulder", "helmet"] as Array[String]
+	await _wait(0.9)
+	m.hands = ["shoulder", "rest"] as Array[String]
+	# A look down the hole: ice, then dark, and far below, faint colours.
+	ines.look_at = null
+	ines.hands = ["rest", "rest"] as Array[String]
+	ines.walk_to(-244.0, 140.0)
+	_move(Vector2(OpeningSets.RIM_CABLE_X + 240.0, y + 1300.0), 0.8, 3.2)
+	await _wait(1.8)
 	_show_caption("OP_CAP_DEPTH")
-	await _wait(3.6)
-	var back := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	back.tween_property(_camera, "position", Vector2(120, -80), 1.8)
-	await back.finished
-	await _say("OP_NAME_RADIO", "OP_L_LOWER", VOICE_RADIO, true)
-	# Off the end of the deck: the cable takes the weight.
-	m.mode = PlayerSim.Mode.AIR
-	m.aim_angle = -0.5
+	await _wait(3.0)
+	_move(Vector2(OpeningSets.RIM_CABLE_X - 120.0, y - 90.0), 1.35, 2.2)
+	await _wait(2.2)
+	ines.facing = 1
+	ines.hands = ["work", "work"] as Array[String]
+	ines.work = "lever"
+	ines.work_rate = 0.0
+	(p["tomas"] as CineActor).look_at = m
+	boss.look_at = m
+	await _say("OP_NAME_HALDEN", "OP_L_LOWER", VOICE_HALDEN, true, 0.5)
+	# The lever goes over, the drum turns, the cable takes the weight.
+	create_tween().tween_method(func(v: float) -> void: winch.set_meta("lever", v), 0.0, 1.0, 0.5)
+	m.facing = 1
+	m.look_at = null
+	m.props = ["shoulder_pick", ""] as Array[String]
+	m.hands = ["shoulder", "reach"] as Array[String]
 	var step := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	step.tween_property(m, "position", Vector2(OpeningSets.RIM_CABLE_X, y + 40.0), 0.9)
-	step.parallel().tween_property(m, "rotation", 0.12, 0.45)
+	step.tween_property(m, "position", Vector2(OpeningSets.RIM_CABLE_X, y + 30.0), 0.9)
+	step.parallel().tween_property(m, "rotation", 0.1, 0.45)
 	step.tween_property(m, "rotation", 0.0, 0.6)
 	Sfx.loop("winch", 0.5)
-	await _during(0.9, func(d: float) -> void:
-		m.advance(d, 0.0)
-		cable.points = PackedVector2Array([OpeningSets.RIM_PULLEY, m.position + Vector2(0, -150)]))
+	rig.set_meta("turning", 2.5)
+	winch.set_meta("turning", 1.2)
+	var hold_cable := func(_d: float) -> void:
+		var grip := m.position + Vector2(0, -150)
+		m.hand_at[1] = grip + Vector2(4, 0)
+		cable.points = PackedVector2Array([OpeningSets.RIM_PULLEY, grip])
+	await _during(0.9, hold_cable)
+	_follow(m, Vector2(-60, -200), 2.0)
 	var speed := 0.0
 	var t := 0.0
-	_fade_to(1.0, 3.6)
-	while t < 3.6:
+	_fade_to(1.0, 3.4)
+	while t < 3.4:
 		var delta := get_process_delta_time()
 		t += delta
-		speed = minf(speed + 120.0 * delta, 160.0)
+		speed = minf(speed + 120.0 * delta, 170.0)
 		m.position.y += speed * delta
-		m.speed_y = -1.0
-		m.advance(delta, 0.0)
-		cable.points = PackedVector2Array([OpeningSets.RIM_PULLEY, m.position + Vector2(0, -150)])
-		_camera.position.y = lerpf(_camera.position.y, m.position.y - 220.0, 1.0 - exp(-2.0 * delta))
+		hold_cable.call(delta)
 		await get_tree().process_frame
+	Sfx.stop_loop("engine")
 
 
-# ------------------------------------------------------------------ 4. the shaft
+# ------------------------------------------------------------------ 5. the shaft
 
 const ORE_Y := 2500.0
 const CABLE_X := 30.0
+const SHAFT_HEIGHT := 3200.0
 
 func _build_shaft(stage: Node2D) -> Dictionary:
-	var parts := OpeningSets.shaft(stage, 3200.0, ORE_Y)
+	var parts := OpeningSets.shaft(stage, SHAFT_HEIGHT, ORE_Y, _biomes)
 	var views: Array[VeinView] = []
 	for at: Vector2 in parts["veins"]:
 		var v := VeinView.new()
@@ -502,8 +835,28 @@ func _build_shaft(stage: Node2D) -> Dictionary:
 		views.append(v)
 	parts["views"] = views
 	parts["cable"] = OpeningSets.line(stage, PackedVector2Array([Vector2(CABLE_X, -2000), Vector2(CABLE_X, 0)]), Color(0.62, 0.62, 0.68), 5.0, 1)
-	parts["miner"] = _miner(stage, Vector2(CABLE_X, -300), 1.6)
-	parts["lamp"] = OpeningSets.glow(stage, Vector2.ZERO, 300.0, Color(1.0, 0.85, 0.6, 0.22), 1)
+	var m := MinerView.new()
+	m.position = Vector2(CABLE_X, -300)
+	m.scale = Vector2.ONE * 1.6
+	m.has_pack = false
+	m.aim_angle = -0.5
+	m.z_index = 3
+	stage.add_child(m)
+	parts["miner"] = m
+	# The harness: straps and the ring the cable is clipped to.
+	parts["harness"] = OpeningSets.paint(m, func(c: CanvasItem) -> void:
+		var steel := Color(0.2, 0.2, 0.24)
+		c.draw_line(Vector2(-8, -100), Vector2(10, -70), steel, 3.5)
+		c.draw_line(Vector2(8, -100), Vector2(-8, -70), steel, 3.5)
+		c.draw_line(Vector2(-13, -66), Vector2(13, -66), steel, 4.0)
+		c.draw_arc(Vector2(0, -104), 5.0, 0.0, TAU, 12, Color(0.75, 0.77, 0.82), 2.5)
+	, 1)
+	parts["lamp"] = OpeningSets.glow(stage, Vector2.ZERO, 320.0, Color(1.0, 0.85, 0.6, 0.22), 1)
+	parts["beam"] = OpeningSets.paint(stage, func(c: OpeningSets.Paint) -> void:
+		var dim: float = c.get_meta("dim", 1.0)
+		c.draw_polygon(PackedVector2Array([Vector2(0, -8), Vector2(0, 8), Vector2(420, 170), Vector2(420, -90)]),
+			PackedColorArray([Color(1, 0.92, 0.7, 0.22 * dim), Color(1, 0.92, 0.7, 0.22 * dim), Color(1, 0.92, 0.7, 0.0), Color(1, 0.92, 0.7, 0.0)]))
+	, 2, true)
 	parts["fray"] = OpeningSets.paint(stage, func(c: CanvasItem) -> void:
 		for i in 5:
 			c.draw_line(Vector2.ZERO, Vector2.from_angle(-PI * 0.5 + (i - 2) * 0.55) * 22.0, Color(0.95, 0.95, 1.0), 2.0)
@@ -526,6 +879,24 @@ func _build_shaft(stage: Node2D) -> Dictionary:
 	sparks.z_index = 5
 	stage.add_child(sparks)
 	parts["sparks"] = sparks
+	# Grit and drips falling past in the lamp light: the shaft is alive.
+	var motes := CPUParticles2D.new()
+	motes.amount = 40
+	motes.lifetime = 2.5
+	motes.preprocess = 2.5
+	motes.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	motes.emission_rect_extents = Vector2(700, 40)
+	motes.direction = Vector2(0, 1)
+	motes.spread = 5.0
+	motes.gravity = Vector2(0, 260)
+	motes.initial_velocity_min = 60.0
+	motes.initial_velocity_max = 160.0
+	motes.scale_amount_min = 1.5
+	motes.scale_amount_max = 3.0
+	motes.color = Color(0.85, 0.9, 1.0, 0.45)
+	motes.z_index = 4
+	stage.add_child(motes)
+	parts["motes"] = motes
 	# The cable, close, high above the miner: six strands, one off-colour.
 	var strands: Array = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]   # 0 whole, >0 seconds since it broke
 	parts["strands"] = strands
@@ -543,47 +914,77 @@ func _shot_shaft() -> void:
 	var m: MinerView = p["miner"]
 	var cable: Line2D = p["cable"]
 	var lamp: Sprite2D = p["lamp"]
+	var beam: Node2D = p["beam"]
+	var motes: Node2D = p["motes"]
 	var views: Array[VeinView] = p["views"]
 	var halo: Sprite2D = p["halo"]
 	var stop_y := ORE_Y + 120.0
 	Sfx.stop_loop("wind")
 	Sfx.loop("cave", 0.5)
 	Sfx.loop("winch", 0.45)
+	Sfx.loop("wind", 0.15)
 	m.mode = PlayerSim.Mode.AIR
 	m.aim_angle = -0.5
 	m.facing = 1
 	_depth.visible = true
+	var look := {"x": 0.0}
 	var place := func(delta: float) -> void:
 		m.advance(delta, 0.0)
-		cable.points = PackedVector2Array([Vector2(CABLE_X, m.position.y - 2600.0), m.position + Vector2(0, -160)])
+		cable.points = PackedVector2Array([Vector2(CABLE_X, m.position.y - 2600.0), m.position + Vector2(0, -166)])
 		lamp.position = m.position + Vector2(26, -190)
-		_camera.position = Vector2(150, m.position.y - 150.0)
+		beam.position = m.position + Vector2(20, -196)
+		motes.position = Vector2(150, m.position.y - 700.0)
+		_camera.position = Vector2(150.0 + float(look["x"]), m.position.y - 150.0)
 		for v in views:
 			v.nearness = clampf(1.0 - (v.position.distance_to(m.position + Vector2(0, -150)) - 120.0) / 500.0, 0.0, 1.0)
-		_depth.text = "- " + tr("OP_DEPTH").format({"metres": "%d" % int(remap(m.position.y, -300.0, stop_y, 40.0, 320.0))})
+		var metres := remap(m.position.y, OpeningSets.SHAFT_TOP_Y, ORE_Y, 40.0, OpeningSets.SHAFT_ORE_M)
+		_depth.text = "- " + tr("OP_DEPTH").format({"metres": "%d" % int(metres)})
+		# The daylight from above fades out as the shaft takes over.
+		Sfx.set_loop_pitch("wind", 1.0)
 	place.call(0.0)
+	_cut(Vector2(150, m.position.y - 150.0), 1.0)
 	_fade_to(0.0, 1.2)
 	var said := 0
 	var jolted := false
-	var creak_at := 620.0
+	var creak_at := 400.0
 	var sway := 0.0
+	var at_view := OpeningSets.shaft_y(55.0, ORE_Y)
+	var at_rope := OpeningSets.shaft_y(168.0, ORE_Y)
+	var at_slip := OpeningSets.shaft_y(214.0, ORE_Y)
+	var at_stop := OpeningSets.shaft_y(282.0, ORE_Y)
 	while m.position.y < stop_y:
 		var delta := get_process_delta_time()
 		var left := stop_y - m.position.y
-		m.position.y += clampf(left * 0.7 + 18.0, 18.0, 160.0) * delta
+		m.position.y += clampf(left * 0.7 + 18.0, 18.0, 175.0) * delta
 		m.speed_y = -1.0
 		# The cable is long now: the miner turns and sways a little on it.
 		sway += delta
 		m.position.x = CABLE_X + sin(sway * 0.9) * 7.0
 		m.rotation = sin(sway * 0.9 + 0.6) * 0.035
-		lamp.modulate.a = 0.22 * (0.4 if fposmod(sway, 5.3) < 0.07 or (fposmod(sway, 5.3) > 0.16 and fposmod(sway, 5.3) < 0.2) else 1.0)
+		# Head and lamp turn to what's on the wall.
+		var near_rope := clampf(1.0 - absf(m.position.y - at_rope) / 380.0, 0.0, 1.0)
+		look["x"] = lerpf(float(look["x"]), 130.0 * near_rope, 1.0 - exp(-2.0 * delta))
+		m.aim_angle = lerpf(-0.5, 0.05, near_rope)
+		var flick := fposmod(sway, 6.3)
+		var dim := 0.7 if (flick > 3.0 and flick < 3.08) else 1.0
+		lamp.modulate.a = 0.22 * dim
+		beam.set_meta("dim", dim)
 		place.call(delta)
 		if m.position.y > creak_at:
-			creak_at += 560.0
-			Sfx.play("creak", 0.3, 1.2)
-			_shake = 3.0
-		if not jolted and m.position.y > 1250.0:
-			# The winch slips: a drop, a stop, and nothing but the dark for a moment.
+			creak_at += 620.0
+			Sfx.play("creak", 0.25, 1.2)
+			_shake = 2.5
+		if said == 0 and m.position.y > at_view:
+			said = 1
+			_say("OP_NAME_HALDEN", "OP_L_VIEW", VOICE_HALDEN, true, 0.8)
+		elif said == 1 and m.position.y > at_rope - 160.0:
+			said = 2
+			_say("OP_NAME_MOREAU", "OP_L_ROPE", VOICE_YOU, false, 0.8)
+		elif said == 2 and m.position.y > at_stop:
+			said = 3
+			_say("OP_NAME_MOREAU", "OP_L_STOP", VOICE_YOU, false, 1.0)
+		if not jolted and m.position.y > at_slip:
+			# The winch slips: a drop, a stop, the lamp dims, nothing but the dark for a moment.
 			jolted = true
 			Sfx.stop_loop("winch")
 			Sfx.play("creak", 0.9, 0.9, 0.0)
@@ -594,30 +995,24 @@ func _shot_shaft() -> void:
 			slip.tween_property(m, "position:y", from + 70.0, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 			slip.tween_property(m, "position:y", from + 52.0, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 			await _during(0.7, func(d: float) -> void: place.call(d))
-			lamp.modulate.a = 0.06
+			lamp.modulate.a = 0.08
+			beam.set_meta("dim", 0.3)
 			await _during(0.5, func(d: float) -> void: place.call(d))
 			lamp.modulate.a = 0.22
-			await _during(0.9, func(d: float) -> void: place.call(d))
-			await _say("OP_NAME_RADIO", "OP_L_STEADY", VOICE_RADIO, true, 0.7)
+			beam.set_meta("dim", 1.0)
+			await _during(0.6, func(d: float) -> void: place.call(d))
+			await _say("OP_NAME_HALDEN", "OP_L_SLIP", VOICE_HALDEN, true, 0.5)
 			Sfx.loop("winch", 0.45)
-		if said == 0 and m.position.y > 500.0:
-			said = 1
-			_say("OP_NAME_RADIO", "OP_L_CHECK", VOICE_RADIO, true)
-		elif said == 1 and m.position.y > stop_y - 620.0:
-			said = 2
-			_say("OP_NAME_YOU", "OP_L_STOP", VOICE_YOU)
 		await get_tree().process_frame
 	Sfx.stop_loop("winch")
 	m.speed_y = 0.0
 	m.rotation = 0.0
 	m.position.x = CABLE_X
 	# Closer: the miner, the ore, the cable above.
-	var push := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	push.tween_property(_camera, "position", Vector2(150, stop_y - 190.0), 1.6)
-	push.parallel().tween_property(_camera, "zoom", Vector2.ONE * 1.3, 1.6)
+	_move(Vector2(150, stop_y - 190.0), 1.3, 1.6)
 	var aim := create_tween().set_trans(Tween.TRANS_SINE)
 	aim.tween_property(m, "aim_angle", 0.25, 0.8)
-	await _during(1.9, func(delta: float) -> void: m.advance(delta, 0.0))
+	await _during(1.9, func(delta: float) -> void: m.advance(delta, 0.0); lamp.position = m.position + Vector2(26, -190); beam.position = m.position + Vector2(20, -196))
 	var insert: OpeningSets.Paint = p["insert"]
 	var strands: Array = p["strands"]
 	for hit in 3:
@@ -650,9 +1045,9 @@ func _shot_shaft() -> void:
 		if hit == 0:
 			await _wait(0.9)
 			# Cut to the cable above: the off-colour strand gives.
-			await _cable_insert(insert, strands, [0], 1.6)
-			await _say("OP_NAME_RADIO", "OP_L_REDSNAP", VOICE_RADIO, true, 0.6)
-			await _say("OP_NAME_BOSS", "OP_L_GRAB", VOICE_BOSS, true, 0.7)
+			await _cable_insert(insert, strands, [0], 1.4)
+			await _say("OP_NAME_INES", "OP_L_REDSNAP", VOICE_INES, true, 0.5)
+			await _say("OP_NAME_BRAM", "OP_L_HOLD", VOICE_BRAM, true, 0.6)
 		elif hit == 1:
 			Sfx.play("creak", 1.0, 1.0, 0.0)
 			var jolt := create_tween()
@@ -660,12 +1055,15 @@ func _shot_shaft() -> void:
 			jolt.tween_property(m, "position:y", stop_y + 8.0, 0.3)
 			_shake = 10.0
 			await _during(0.5, func(delta: float) -> void: place.call(delta); _camera.position = Vector2(150, stop_y - 190.0))
-			await _say("OP_NAME_RADIO", "OP_L_CABLE", VOICE_RADIO, true, 0.5)
-			await _say("OP_NAME_YOU", "OP_L_ONEMORE", VOICE_YOU, false, 0.5)
-			await _wait(0.6)
+			# Two more strands go while nobody is looking.
+			strands[1] = 0.6
+			strands[2] = 0.6
+			await _say("OP_NAME_HALDEN", "OP_L_COMEUP", VOICE_HALDEN, true, 0.4)
+			await _say("OP_NAME_MOREAU", "OP_L_ONEMORE", VOICE_YOU, false, 0.5)
+			await _wait(0.5)
 		else:
 			# The rest go, one after another.
-			await _cable_insert(insert, strands, [1, 2, 3, 4, 5], 0.9)
+			await _cable_insert(insert, strands, [3, 4, 5], 0.8)
 	_camera.position = Vector2(150, stop_y - 190.0)
 	_camera.zoom = Vector2.ONE * 1.3
 	_depth.visible = true
@@ -678,12 +1076,12 @@ func _shot_shaft() -> void:
 	_shake = 22.0
 	cable.points = PackedVector2Array([Vector2(CABLE_X, stop_y - 2600.0), fray.position + Vector2(0, -60)])
 	fray.position += Vector2(0, -60)
-	var tail := OpeningSets.line(_stage, PackedVector2Array([m.position + Vector2(0, -160), fray.position + Vector2(0, 80)]), Color(0.62, 0.62, 0.68), 5.0, 1)
+	var tail := OpeningSets.line(_stage, PackedVector2Array([m.position + Vector2(0, -166), fray.position + Vector2(0, 80)]), Color(0.62, 0.62, 0.68), 5.0, 1)
 	# One held breath: the miner looks up.
 	create_tween().tween_property(_camera, "zoom", Vector2.ONE * 1.5, 1.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	create_tween().tween_property(m, "aim_angle", 1.3, 0.5)
 	await _during(1.5, func(d: float) -> void: m.advance(d, 0.0))
-	_say("OP_NAME_RADIO", "OP_L_HELLO", VOICE_RADIO, true, 1.0)
+	_say("OP_NAME_HALDEN", "OP_L_HELLO", VOICE_HALDEN, true, 1.0)
 	Sfx.loop("fall", 0.5)
 	var speed := 0.0
 	var t2 := 0.0
@@ -695,8 +1093,9 @@ func _shot_shaft() -> void:
 		m.rotation += delta * 1.4
 		m.speed_y = -10.0
 		m.advance(delta, 0.0)
-		tail.points = PackedVector2Array([m.position + Vector2(0, -160).rotated(m.rotation), m.position + Vector2(40, -420)])
+		tail.points = PackedVector2Array([m.position + Vector2(0, -166).rotated(m.rotation), m.position + Vector2(40, -420)])
 		lamp.position = m.position + Vector2(26, -190)
+		beam.position = m.position + Vector2(20, -196)
 		if t2 > 0.8:
 			_fade.color.a = clampf((t2 - 0.8) / 0.4, 0.0, 1.0)
 		await get_tree().process_frame
@@ -859,7 +1258,8 @@ func _cable_insert(insert: OpeningSets.Paint, strands: Array, which: Array, hold
 	_depth.visible = true
 
 
-# ------------------------------------------------------------------ 5. the fall
+
+# ------------------------------------------------------------------ 6. the fall
 
 func _build_fall(stage: Node2D) -> Dictionary:
 	var total := (FALL_TO_DEPTH - FALL_FROM_DEPTH) * PX_PER_M_FALL
@@ -870,10 +1270,15 @@ func _build_fall(stage: Node2D) -> Dictionary:
 		var depth := FALL_FROM_DEPTH + k * BAND / PX_PER_M_FALL
 		var biome := _biome_at(FALL_TO_DEPTH - depth)
 		var next := _biome_at(FALL_TO_DEPTH - depth - BAND / PX_PER_M_FALL)
-		OpeningSets.fall_band(stage, k * BAND, BAND, biome, next, -1.0, 500 + k)
-		OpeningSets.fall_band(stage, k * BAND, BAND, biome, next, 1.0, 900 + k)
-	var m := _miner(stage, Vector2.ZERO, 1.5)
+		OpeningSets.fall_band(stage, k * BAND, BAND, biome, next, 500 + k)
+	var m := MinerView.new()
+	m.scale = Vector2.ONE * 1.5
+	m.has_pack = false
 	m.mode = PlayerSim.Mode.AIR
+	m.z_index = 3
+	stage.add_child(m)
+	# The cable's broken end, still clipped on, whipping above the miner.
+	var tail := OpeningSets.line(stage, PackedVector2Array([Vector2.ZERO, Vector2(0, -200)]), Color(0.62, 0.62, 0.68), 4.0, 2)
 	var streaks := CPUParticles2D.new()
 	streaks.amount = 70
 	streaks.lifetime = 0.5
@@ -889,26 +1294,61 @@ func _build_fall(stage: Node2D) -> Dictionary:
 	streaks.color = Color(1, 1, 1, 0.22)
 	streaks.z_index = 6
 	stage.add_child(streaks)
-	return {"miner": m, "streaks": streaks, "lamp": OpeningSets.glow(stage, Vector2.ZERO, 260.0, Color(1.0, 0.85, 0.6, 0.2), 4)}
+	# Stones and grit falling with the miner, turning.
+	var debris := OpeningSets.paint(stage, func(c: OpeningSets.Paint) -> void:
+		for i in 9:
+			var at := Vector2(sin(c.t * (0.6 + i * 0.13) + i * 2.0) * (160.0 + i * 40.0), -300.0 + i * 70.0 + sin(c.t * 1.3 + i) * 40.0)
+			c.draw_set_transform(at, c.t * (1.0 + i * 0.4))
+			var s := 6.0 + (i % 4) * 5.0
+			c.draw_colored_polygon(PackedVector2Array([Vector2(-s, -s * 0.6), Vector2(s * 0.4, -s), Vector2(s, s * 0.3), Vector2(-s * 0.3, s)]), Color(0.25, 0.22, 0.24))
+			c.draw_line(Vector2(-s, -s * 0.6), Vector2(s * 0.4, -s), Color(0.6, 0.55, 0.55, 0.6), 2.0)
+		c.draw_set_transform(Vector2.ZERO)
+	, 5, true)
+	var burst := CPUParticles2D.new()
+	burst.emitting = false
+	burst.one_shot = true
+	burst.explosiveness = 0.9
+	burst.amount = 40
+	burst.lifetime = 0.7
+	burst.spread = 180.0
+	burst.initial_velocity_min = 200.0
+	burst.initial_velocity_max = 700.0
+	burst.gravity = Vector2(0, -1600)
+	burst.scale_amount_min = 3.0
+	burst.scale_amount_max = 8.0
+	burst.color = Color(0.85, 0.8, 0.75, 0.8)
+	burst.z_index = 5
+	stage.add_child(burst)
+	# The red of Rock Bottom, rising to meet the fall.
+	var hearth: Dictionary = _biomes[0]
+	var red := Color(str((hearth["palette"] as Dictionary)["glow"]))
+	var under := OpeningSets.glow(stage, Vector2.ZERO, 1400.0, Color(red.r, red.g, red.b, 0.0), 1)
+	return {"miner": m, "streaks": streaks, "lamp": OpeningSets.glow(stage, Vector2.ZERO, 260.0, Color(1.0, 0.85, 0.6, 0.2), 4),
+		"tail": tail, "debris": debris, "burst": burst, "under": under}
 
 
 func _shot_fall() -> void:
 	var p: Dictionary = _parts[5]
 	var m: MinerView = p["miner"]
+	var tail: Line2D = p["tail"]
+	var burst: CPUParticles2D = p["burst"]
+	var under: Sprite2D = p["under"]
 	Sfx.loop("fall", 0.85)
 	_depth.visible = true
 	_fade_to(0.0, 0.5)
 	var t := 0.0
-	# The fall takes the helmet, then the pickaxe, then the boots.
-	var losses := [[0.2, "helmet", -260.0], [0.47, "pick", 300.0], [0.72, "boots", -180.0]]
+	# Glancing blows off the walls tear the gear away: helmet, pickaxe, boots.
+	var hits := [[0.24, "helmet", -260.0], [0.5, "pick", 300.0], [0.74, "boots", -180.0]]
 	var lost: Array[Dictionary] = []
+	var spin := 2.1
+	var push := 0.0
 	while t < FALL_SECONDS:
 		var delta := get_process_delta_time()
 		t += delta
 		var k := t / FALL_SECONDS
-		if not losses.is_empty() and k >= float(losses[0][0]):
-			var loss: Array = losses.pop_front()
-			var kind := str(loss[1])
+		if not hits.is_empty() and k >= float(hits[0][0]):
+			var hit: Array = hits.pop_front()
+			var kind := str(hit[1])
 			match kind:
 				"helmet":
 					m.has_helmet = false
@@ -918,8 +1358,16 @@ func _shot_fall() -> void:
 					m.has_boots = false
 			var item := OpeningSets.paint(_stage, func(c: CanvasItem) -> void: OpeningSets.draw_gear(c, kind), 3)
 			item.scale = Vector2.ONE * 1.5
-			lost.append({"node": item, "vx": float(loss[2]), "lag": 60.0, "x": m.position.x})
-			Sfx.play("whoosh", 0.7, 0.8)
+			lost.append({"node": item, "vx": float(hit[2]), "lag": 60.0, "x": m.position.x})
+			Sfx.play("thud", 0.8, 0.8)
+			Sfx.play("crumble", 0.6, 0.9)
+			Sfx.play("whoosh", 0.6, 0.8)
+			burst.position = m.position + Vector2(0, -80)
+			burst.restart()
+			_shake = 16.0
+			spin = -spin * 1.15
+			push = signf(float(hit[2])) * -220.0
+		push = lerpf(push, 0.0, 1.0 - exp(-2.0 * delta))
 		for entry in lost:
 			entry["lag"] = float(entry["lag"]) + (260.0 + float(entry["lag"]) * 0.9) * delta
 			entry["x"] = float(entry["x"]) + float(entry["vx"]) * delta
@@ -927,13 +1375,19 @@ func _shot_fall() -> void:
 			node.rotation += 5.0 * delta
 		var depth := lerpf(FALL_FROM_DEPTH, FALL_TO_DEPTH, k * k * (3.0 - 2.0 * k) * 0.35 + k * 0.65)
 		var y := (depth - FALL_FROM_DEPTH) * PX_PER_M_FALL
-		m.position = Vector2(sin(t * 0.8) * 190.0, y)
-		m.rotation = t * 2.1
+		var centre := OpeningSets.fall_centre(y)
+		m.position = Vector2(centre + sin(t * 0.8) * 170.0 + push, y)
+		m.rotation += spin * delta
 		m.speed_y = -14.0
 		m.advance(delta, 0.0)
-		_camera.position = Vector2(m.position.x * 0.3, y + 60.0)
+		tail.points = PackedVector2Array([m.position + Vector2(0, -104).rotated(m.rotation) * 1.5, m.position + Vector2(sin(t * 7.0) * 60.0, -380.0) + Vector2(cos(t * 5.0) * 30.0, 0)])
+		_camera.position = Vector2(lerpf(centre, m.position.x, 0.35), y + 60.0)
+		_camera.zoom = Vector2.ONE * (1.0 - 0.08 * sin(k * PI))
 		(p["streaks"] as Node2D).position = _camera.position + Vector2(0, 640)
+		(p["debris"] as Node2D).position = m.position
 		(p["lamp"] as Node2D).position = m.position
+		under.position = Vector2(_camera.position.x, y + 900.0)
+		under.modulate.a = 0.55 * clampf((k - 0.82) / 0.18, 0.0, 1.0)
 		for entry in lost:
 			(entry["node"] as Node2D).position = Vector2(float(entry["x"]), y - float(entry["lag"]))
 		if not m.has_helmet and not lost.is_empty():
@@ -941,7 +1395,7 @@ func _shot_fall() -> void:
 			(p["lamp"] as Node2D).position = (lost[0]["node"] as Node2D).position
 		_depth.text = "- " + tr("OP_DEPTH").format({"metres": "%d" % int(depth)})
 		Sfx.set_loop_pitch("fall", 0.85 + 0.5 * k)
-		_shake = 2.0 + 5.0 * k
+		_shake = maxf(_shake, 2.0 + 4.0 * k)
 		await get_tree().process_frame
 	# No impact is shown: black and quiet. The water at the bottom does the rest.
 	_fade.color.a = 1.0
@@ -952,13 +1406,10 @@ func _shot_fall() -> void:
 
 
 func _biome_at(height_m: float) -> Dictionary:
-	var marks := {"crystal": "crystal", "flooded": "water", "drip": "water", "workings": "bridge", "engines": "lights"}
 	for b: Dictionary in _biomes:
 		if height_m >= float(b["y0_m"]) and height_m < float(b["y1_m"]):
-			var copy := b.duplicate()
-			copy["fall_mark"] = marks.get(str(b["key"]), "glow")
-			return copy
-	return _biomes[0]
+			return b
+	return _biomes[0] if height_m < 0.0 else _biomes[_biomes.size() - 1]
 
 
 # ------------------------------------------------------------------ hold to skip
@@ -1067,10 +1518,15 @@ func _show_caption(key: String) -> void:
 	t.parallel().tween_property(_caption_rule, "modulate:a", 0.0, 0.8)
 
 
-## One spoken line: the name, the words typed out with a mumbling voice, a hold.
-func _say(who: String, key: String, voice: float, radio := false, hold := 1.5) -> void:
+## One spoken line: the name, the words typed out with a mumbling voice, a
+## hold. `actor`, if given, talks while the words come (a CineActor moves its
+## mouth and head; a cab head painter gets its "talk" meta).
+func _say(who: String, key: String, voice: float, radio := false, hold := 1.5, actor: Node = null) -> void:
 	_say_id += 1
 	var id := _say_id
+	_set_talking(_talker, false)
+	_talker = actor
+	_set_talking(actor, true)
 	if radio:
 		Sfx.play("radio")
 	_name.text = tr(who)
@@ -1089,6 +1545,8 @@ func _say(who: String, key: String, voice: float, radio := false, hold := 1.5) -
 				Sfx.mumble(voice, radio)
 		await get_tree().process_frame
 	_line.visible_characters = -1
+	if id == _say_id:
+		_set_talking(actor, false)
 	var held := 0.0
 	while held < hold and id == _say_id:
 		held += get_process_delta_time()
@@ -1098,6 +1556,15 @@ func _say(who: String, key: String, voice: float, radio := false, hold := 1.5) -
 		t.tween_property(_line, "modulate:a", 0.0, 0.3)
 		t.parallel().tween_property(_name, "modulate:a", 0.0, 0.3)
 		await t.finished
+
+
+func _set_talking(actor: Node, on: bool) -> void:
+	if actor == null or not is_instance_valid(actor):
+		return
+	if actor is CineActor:
+		(actor as CineActor).talking = on
+	else:
+		actor.set_meta("talk", on)
 
 
 func _wait(seconds: float) -> void:

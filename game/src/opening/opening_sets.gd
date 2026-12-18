@@ -94,25 +94,6 @@ static func _circle(at: Vector2, r: float, sides := 16) -> PackedVector2Array:
 	return pts
 
 
-static func snow(parent: Node2D, amount: int, speed: float, z := 5) -> CPUParticles2D:
-	var s := CPUParticles2D.new()
-	s.amount = amount
-	s.lifetime = 5.0
-	s.preprocess = 5.0
-	s.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	s.emission_rect_extents = Vector2(1300, 700)
-	s.direction = Vector2(-1.0, 0.35)
-	s.spread = 12.0
-	s.gravity = Vector2.ZERO
-	s.initial_velocity_min = speed * 0.6
-	s.initial_velocity_max = speed
-	s.scale_amount_min = 1.5
-	s.scale_amount_max = 4.5
-	s.color = Color(0.92, 0.96, 1.0, 0.7)
-	s.z_index = z
-	parent.add_child(s)
-	return s
-
 
 ## A piece of the miner's gear on its own: lying at the bottom, or torn off in the fall.
 static func draw_gear(c: CanvasItem, kind: String) -> void:
@@ -148,327 +129,1016 @@ static func draw_gear(c: CanvasItem, kind: String) -> void:
 			c.draw_polyline(steel, MinerView.COL_STEEL, 5.0)
 
 
-# ------------------------------------------------------------------ 1b. the cab
 
-## Inside the snow truck, looking forward over two shoulders: the dark cab, the
-## lit dashboard, snow rushing at the glass in the headlights.
-static func cab(parent: Node2D) -> Dictionary:
-	paint(parent, func(c: Paint) -> void:
-		# Outside: night, the ice, the beams.
-		grad(c, Rect2(-1000, -560, 2000, 600), Color(0.03, 0.04, 0.11), Color(0.16, 0.22, 0.4))
-		grad(c, Rect2(-1000, 40, 2000, 300), Color(0.5, 0.58, 0.74), Color(0.2, 0.26, 0.42))
-		c.draw_polygon(PackedVector2Array([Vector2(-90, 44), Vector2(90, 44), Vector2(760, 340), Vector2(-760, 340)]),
-			PackedColorArray([Color(1, 0.95, 0.75, 0.0), Color(1, 0.95, 0.75, 0.0), Color(1, 0.95, 0.8, 0.5), Color(1, 0.95, 0.8, 0.5)]))
-		c.draw_line(Vector2(-1000, 40), Vector2(1000, 40), Color(0.7, 0.78, 0.92, 0.5), 2.0)
-		# Snow, coming straight at the glass.
-		var away := Vector2(0, 30)
-		for i in 130:
-			var angle := fposmod(i * 2.399, TAU)
-			var age := fposmod(c.t * (0.55 + 0.3 * fposmod(i * 0.37, 1.0)) + i * 0.173, 1.0)
-			var dir := Vector2.from_angle(angle)
-			var near := age * age
-			var a := away + dir * (40.0 + 1100.0 * near)
-			c.draw_line(a, a + dir * (6.0 + 90.0 * near), Color(0.95, 0.97, 1.0, 0.15 + 0.6 * near), 1.5 + 3.0 * near)
-	, -2, true)
-	var inside := paint(parent, func(c: Paint) -> void:
-		var bob := sin(c.t * 9.0) * 2.0 + sin(c.t * 2.3) * 3.0
-		c.draw_set_transform(Vector2(0, bob))
-		var dark := Color(0.035, 0.03, 0.045)
-		# Roof, pillars, dashboard: the glass is what is left.
-		c.draw_rect(Rect2(-1100, -700, 2200, 430), dark)
-		c.draw_colored_polygon(PackedVector2Array([Vector2(-1100, -300), Vector2(-760, -300), Vector2(-860, 260), Vector2(-1100, 260)]), dark)
-		c.draw_colored_polygon(PackedVector2Array([Vector2(1100, -300), Vector2(760, -300), Vector2(860, 260), Vector2(1100, 260)]), dark)
-		c.draw_colored_polygon(PackedVector2Array([Vector2(-14, -300), Vector2(14, -300), Vector2(20, 220), Vector2(-20, 220)]), dark)
-		c.draw_line(Vector2(-760, -300), Vector2(-860, 260), Color(0.3, 0.36, 0.5, 0.5), 3.0)
-		c.draw_line(Vector2(760, -300), Vector2(860, 260), Color(0.3, 0.36, 0.5, 0.5), 3.0)
-		# Wipers.
-		for side: float in [-1.0, 1.0]:
-			var pivot := Vector2(side * 380.0, 214.0)
-			var sweep := -PI * 0.5 + side * 0.25 + sin(c.t * 2.6) * 0.75
-			c.draw_line(pivot, pivot + Vector2.from_angle(sweep) * 300.0, dark, 6.0)
-		var dash := PackedVector2Array([Vector2(-1100, 230), Vector2(-500, 196), Vector2(500, 196), Vector2(1100, 230), Vector2(1100, 700), Vector2(-1100, 700)])
-		c.draw_colored_polygon(dash, Color(0.06, 0.05, 0.07))
-		c.draw_polyline(PackedVector2Array([Vector2(-1100, 230), Vector2(-500, 196), Vector2(500, 196), Vector2(1100, 230)]), Color(0.36, 0.42, 0.56, 0.6), 3.0)
-		# Dials and the radio.
-		for i in 3:
-			var at := Vector2(-470.0 + i * 96.0, 262.0)
-			c.draw_circle(at, 34.0, Color(0.02, 0.02, 0.03))
-			c.draw_arc(at, 30.0, PI * 0.8, PI * 2.2, 24, Color(1.0, 0.7, 0.3, 0.8), 3.0, true)
-			c.draw_line(at, at + Vector2.from_angle(PI * (1.2 + 0.25 * i) + sin(c.t * 1.3 + i) * 0.08) * 24.0, Color(1.0, 0.85, 0.6), 3.0)
-		c.draw_rect(Rect2(60, 236, 210, 60), Color(0.02, 0.02, 0.03))
-		c.draw_rect(Rect2(72, 248, 110, 20), Color(0.35, 0.9, 0.55, 0.75))
-		c.draw_circle(Vector2(240, 266), 7.0, Color(1.0, 0.35, 0.25, 0.6 + 0.4 * sin(c.t * 4.0)))
-		# The wheel, in the driver's hands.
-		c.draw_arc(Vector2(-420, 400), 150.0, PI, TAU, 40, Color(0.02, 0.02, 0.03), 26.0, true)
-		c.draw_arc(Vector2(-420, 400), 162.0, PI * 1.1, PI * 1.9, 32, Color(0.4, 0.46, 0.6, 0.5), 2.5, true)
-	, 1, true)
-	inside.name = "Inside"
-	# Two people from behind: the boss at the wheel, you beside him.
-	for who in 2:
-		var x := -420.0 if who == 0 else 400.0
-		var helmet := Color(0.92, 0.92, 0.9) if who == 0 else MinerView.COL_HELMET
-		var jacket := Color(0.22, 0.38, 0.66) if who == 0 else MinerView.COL_JACKET
-		paint(parent, func(c: Paint) -> void:
-			var bob := sin(c.t * 9.0 + who) * 2.0 + sin(c.t * 2.3 + who * 1.7) * 4.0
-			c.draw_set_transform(Vector2(x, 330.0 + bob))
-			var shade := Color(0.05, 0.04, 0.06)
-			# Seat, shoulders, head, helmet: dark shapes with a rim of light from the glass.
-			c.draw_colored_polygon(PackedVector2Array([Vector2(-190, 400), Vector2(-170, 10), Vector2(-120, -40), Vector2(120, -40), Vector2(170, 10), Vector2(190, 400)]), Color(0.03, 0.025, 0.04))
-			var body := PackedVector2Array([Vector2(-230, 400), Vector2(-210, 40), Vector2(-150, -20), Vector2(-60, -50), Vector2(60, -50), Vector2(150, -20), Vector2(210, 40), Vector2(230, 400)])
-			c.draw_colored_polygon(body, jacket.darkened(0.78))
-			c.draw_polyline(PackedVector2Array([Vector2(-210, 40), Vector2(-150, -20), Vector2(-60, -50), Vector2(60, -50), Vector2(150, -20), Vector2(210, 40)]), jacket.darkened(0.2), 4.0)
-			c.draw_rect(Rect2(-34, -90, 68, 50), shade)
-			c.draw_circle(Vector2(0, -130), 70.0, shade)
-			var dome := PackedVector2Array()
-			for k in 17:
-				var a := PI + PI * k / 16.0
-				dome.append(Vector2(cos(a) * 82.0, -128.0 + sin(a) * 80.0))
-			c.draw_colored_polygon(dome, helmet.darkened(0.72))
-			c.draw_polyline(dome, helmet.darkened(0.1), 4.0)
-			c.draw_line(Vector2(-90, -128), Vector2(90, -128), helmet.darkened(0.5), 8.0)
-		, 2, true)
-	glow(parent, Vector2(-380, 300), 520.0, Color(1.0, 0.6, 0.25, 0.1), 3)
-	return {}
+## A soft blob of light drawn straight into a painter (no node): for lamps that move with a part.
+static func soft(c: CanvasItem, at: Vector2, r: float, col: Color) -> void:
+	radial(c, at, r, col, 28)
+
+
+## Snow blowing through a scene. `wind` leans it; `speed` is how fast it falls.
+static func snow(parent: Node2D, amount: int, speed: float, z := 5, wind := -1.0, extent := Vector2(1300, 700)) -> CPUParticles2D:
+	var s := CPUParticles2D.new()
+	s.amount = amount
+	s.lifetime = 5.0
+	s.preprocess = 5.0
+	s.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	s.emission_rect_extents = extent
+	s.direction = Vector2(wind, 0.35).normalized()
+	s.spread = 14.0
+	s.gravity = Vector2(0, 30)
+	s.initial_velocity_min = speed * 0.6
+	s.initial_velocity_max = speed
+	s.scale_amount_min = 1.5
+	s.scale_amount_max = 4.5
+	s.color = Color(0.92, 0.96, 1.0, 0.7)
+	s.z_index = z
+	parent.add_child(s)
+	return s
+
+
+## Smoke or steam rising from a point and drifting with the wind.
+static func smoke(parent: Node2D, at: Vector2, amount: int, col: Color, z := 0, size := 1.0, drift := -60.0) -> CPUParticles2D:
+	var s := CPUParticles2D.new()
+	s.position = at
+	s.amount = amount
+	s.lifetime = 3.2
+	s.preprocess = 3.0
+	s.direction = Vector2(0, -1)
+	s.spread = 12.0
+	s.gravity = Vector2(drift, -12)
+	s.initial_velocity_min = 30.0 * size
+	s.initial_velocity_max = 60.0 * size
+	s.scale_amount_min = 8.0 * size
+	s.scale_amount_max = 18.0 * size
+	var curve := Curve.new()
+	curve.add_point(Vector2(0, 0.4))
+	curve.add_point(Vector2(1, 1.6))
+	s.scale_amount_curve = curve
+	var fade := Gradient.new()
+	fade.set_color(0, Color(col, col.a))
+	fade.set_color(1, Color(col, 0.0))
+	s.color_ramp = fade
+	s.texture = Backdrop.soft_dot(64)
+	s.z_index = z
+	parent.add_child(s)
+	return s
+
+
+## A hanging cord or cable that sags between two points.
+static func sag(c: CanvasItem, a: Vector2, b: Vector2, droop: float, col: Color, width: float, steps := 12) -> void:
+	var pts := PackedVector2Array()
+	for i in steps + 1:
+		var k := float(i) / steps
+		pts.append(a.lerp(b, k) + Vector2(0, droop * 4.0 * k * (1.0 - k)))
+	c.draw_polyline(pts, col, width, true)
+
+
+## A lit window: warm glass, a frame, a silhouette of a curtain.
+static func lit_window(c: CanvasItem, r: Rect2, warm := Color(1.0, 0.82, 0.5), flicker := 1.0) -> void:
+	c.draw_rect(r.grow(3), Color(0.08, 0.07, 0.09))
+	c.draw_rect(r, Color(warm.r, warm.g * flicker, warm.b * flicker))
+	c.draw_line(Vector2(r.get_center().x, r.position.y), Vector2(r.get_center().x, r.end.y), Color(0.08, 0.07, 0.09), 2.0)
+	c.draw_rect(Rect2(r.position, Vector2(r.size.x * 0.3, r.size.y)), Color(warm.darkened(0.35), 0.8))
+
+
+## A steel drum, standing.
+static func drum(c: CanvasItem, at: Vector2, col: Color, s := 1.0) -> void:
+	var r := Rect2(at + Vector2(-16, -46) * s, Vector2(32, 46) * s)
+	c.draw_rect(r.grow(2), Color(0.06, 0.05, 0.07))
+	c.draw_rect(r, col)
+	c.draw_rect(Rect2(r.position, Vector2(r.size.x * 0.3, r.size.y)), col.darkened(0.25))
+	for k in 2:
+		c.draw_line(Vector2(r.position.x, r.position.y + r.size.y * (0.33 + k * 0.33)), Vector2(r.end.x, r.position.y + r.size.y * (0.33 + k * 0.33)), col.darkened(0.4), 2.0 * s)
+	c.draw_line(r.position, Vector2(r.end.x, r.position.y), Color(1, 1, 1, 0.55), 3.0 * s)
+
+
+## A wooden crate with its boards and a stencilled mark.
+static func crate(c: CanvasItem, r: Rect2, col := Color(0.52, 0.38, 0.24)) -> void:
+	c.draw_rect(r.grow(2), Color(0.06, 0.05, 0.07))
+	c.draw_rect(r, col)
+	c.draw_rect(Rect2(r.position, Vector2(r.size.x, 5)), col.lightened(0.15))
+	c.draw_line(r.position, r.end, col.darkened(0.25), 4.0)
+	c.draw_line(Vector2(r.position.x, r.end.y), Vector2(r.end.x, r.position.y), col.darkened(0.25), 4.0)
+	c.draw_rect(Rect2(r.position + Vector2(4, 4), r.size - Vector2(8, 8)), col.darkened(0.3), false, 2.0)
+	c.draw_rect(Rect2(r.position + Vector2(0, -3), Vector2(r.size.x, 4)), Color(0.95, 0.97, 1.0, 0.9))
+
+
+## A floodlight on a pole, its beam soft in the snow.
+static func floodlight(c: CanvasItem, foot: Vector2, height: float, aim: Vector2, reach: float, spread: float) -> void:
+	var top := foot + Vector2(0, -height)
+	var steel := Color(0.12, 0.12, 0.16)
+	c.draw_line(foot, top, steel, 7.0)
+	c.draw_line(foot + Vector2(-26, 0), top + Vector2(0, height * 0.35), steel, 3.0)
+	c.draw_line(foot + Vector2(26, 0), top + Vector2(0, height * 0.35), steel, 3.0)
+	var dir := aim.normalized()
+	var across := Vector2(-dir.y, dir.x)
+	c.draw_colored_polygon(PackedVector2Array([top - across * 16.0, top + across * 16.0, top + across * 16.0 + dir * 18.0, top - across * 16.0 + dir * 18.0]), steel)
+	c.draw_polygon(PackedVector2Array([top + dir * 18.0 - across * 12.0, top + dir * 18.0 + across * 12.0, top + dir * reach + across * spread, top + dir * reach - across * spread]),
+		PackedColorArray([Color(1, 0.93, 0.75, 0.32), Color(1, 0.93, 0.75, 0.32), Color(1, 0.93, 0.75, 0.0), Color(1, 0.93, 0.75, 0.0)]))
+	c.draw_line(top + dir * 18.0 - across * 13.0, top + dir * 18.0 + across * 13.0, Color(1.0, 0.97, 0.85), 4.0)
+
+
+## A pennant or flag that ripples in the wind on its pole.
+static func flag(c: Paint, top: Vector2, size: Vector2, col: Color, stripe: Color, phase := 0.0) -> void:
+	var pts := PackedVector2Array()
+	var lower := PackedVector2Array()
+	for i in 9:
+		var k := i / 8.0
+		var wave := sin(c.t * 7.0 + phase - k * 5.0) * 6.0 * k
+		pts.append(top + Vector2(-size.x * k, wave))
+		lower.append(top + Vector2(-size.x * k, size.y * (1.0 - 0.25 * k) + wave))
+	var shape := pts.duplicate()
+	for i in range(lower.size() - 1, -1, -1):
+		shape.append(lower[i])
+	c.draw_colored_polygon(shape, col)
+	var mid := PackedVector2Array()
+	for i in 9:
+		mid.append(pts[i].lerp(lower[i], 0.5))
+	c.draw_polyline(mid, stripe, size.y * 0.18)
+
+
+## A blinking warning lamp: a slow soft pulse, never a flash.
+static func beacon(c: Paint, at: Vector2, col: Color, rate := 1.1, phase := 0.0) -> void:
+	var k := 0.5 + 0.5 * sin(c.t * rate * TAU + phase)
+	k = k * k
+	c.draw_circle(at, 5.0, col.darkened(0.5 - 0.5 * k))
+	radial(c, at, 34.0, Color(col, 0.45 * k), 20)
+
+
+## A distant figure: a dark shape that walks, works or stands, for depth far back.
+static func far_figure(c: CanvasItem, at: Vector2, h: float, col: Color, t: float, walking: bool) -> void:
+	var step := sin(t * 7.0) if walking else 0.0
+	c.draw_line(at + Vector2(-h * 0.08 + step * h * 0.08, 0), at + Vector2(0, -h * 0.45), col, h * 0.11)
+	c.draw_line(at + Vector2(h * 0.08 - step * h * 0.08, 0), at + Vector2(0, -h * 0.45), col, h * 0.11)
+	c.draw_line(at + Vector2(0, -h * 0.45), at + Vector2(0, -h * 0.82), col, h * 0.26)
+	c.draw_circle(at + Vector2(0, -h * 0.9), h * 0.11, col)
 
 
 # ------------------------------------------------------------------ 1. the hut
 
 const HUT_FLOOR := 330.0
+const HUT_DRAWING := Vector2(-352.0, 30.0)
+const HUT_HOOK := Vector2(-90.0, -120.0)
+const HUT_PICK_X := 640.0
+const HUT_DOOR := Rect2(780, -170, 190, 500)
+const HUT_RADIO := Vector2(200.0, 146.0)
 
-## A small warm hut before dawn. Returns the moving parts by name.
+## The bunk hut before dawn: two bunks (someone still asleep up top), the
+## stove and its kettle, socks drying, the radio on the table, a bulb swinging
+## on its cord, the window onto the camp (lights, the rig, someone crossing
+## with a lantern), the son's drawing pinned by the bunk, the coat and helmet
+## on their hooks, the pickaxe by the door.
 static func hut(parent: Node2D) -> Dictionary:
 	var out := {}
-	paint(parent, func(c: CanvasItem) -> void:
-		# Back wall: warm planks, darker toward the corners.
-		grad(c, Rect2(-1100, -640, 2200, 970), Color(0.16, 0.1, 0.08), Color(0.27, 0.17, 0.12))
-		for i in 19:
-			var x := -1080.0 + i * 120.0
-			c.draw_line(Vector2(x, -640), Vector2(x, HUT_FLOOR), Color(0.1, 0.06, 0.05, 0.55), 3.0)
-			c.draw_line(Vector2(x + 4, -640), Vector2(x + 4, HUT_FLOOR), Color(0.4, 0.26, 0.18, 0.12), 2.0)
-		# Floor boards.
-		grad(c, Rect2(-1100, HUT_FLOOR, 2200, 300), Color(0.2, 0.13, 0.1), Color(0.08, 0.05, 0.05))
-		c.draw_line(Vector2(-1100, HUT_FLOOR), Vector2(1100, HUT_FLOOR), Color(0.5, 0.33, 0.22, 0.7), 4.0)
-		for i in 5:
-			c.draw_line(Vector2(-1100, HUT_FLOOR + 30 + i * 44), Vector2(1100, HUT_FLOOR + 30 + i * 44), Color(0.05, 0.03, 0.03, 0.5), 2.0)
-		# Window: blue before-dawn sky, a far ridge, a wooden frame.
-		var w := Rect2(-330, -230, 250, 210)
-		c.draw_rect(w.grow(14), Color(0.11, 0.07, 0.06))
-		grad(c, w, Color(0.07, 0.1, 0.22), Color(0.32, 0.42, 0.6))
-		c.draw_polygon(PackedVector2Array([Vector2(w.position.x, w.end.y - 40), Vector2(w.position.x + 70, w.end.y - 78),
-			Vector2(w.position.x + 150, w.end.y - 50), Vector2(w.end.x, w.end.y - 92), w.end, Vector2(w.position.x, w.end.y)]),
-			PackedColorArray([Color(0.55, 0.65, 0.8), Color(0.62, 0.72, 0.86), Color(0.55, 0.65, 0.8), Color(0.62, 0.72, 0.86), Color(0.75, 0.82, 0.92), Color(0.75, 0.82, 0.92)]))
-		c.draw_line(Vector2(w.get_center().x, w.position.y), Vector2(w.get_center().x, w.end.y), Color(0.11, 0.07, 0.06), 8.0)
-		c.draw_line(Vector2(w.position.x, w.get_center().y), Vector2(w.end.x, w.get_center().y), Color(0.11, 0.07, 0.06), 8.0)
-		c.draw_rect(Rect2(w.position.x - 24, w.end.y + 12, w.size.x + 48, 14), Color(0.34, 0.22, 0.15))
-		# Shelf with the radio.
-		c.draw_rect(Rect2(-700, -120, 300, 14), Color(0.36, 0.24, 0.16))
-		c.draw_rect(Rect2(-640, -196, 150, 76), Color(0.2, 0.22, 0.2))
-		c.draw_rect(Rect2(-630, -186, 80, 50), Color(0.1, 0.11, 0.1))
-		for i in 4:
-			c.draw_line(Vector2(-624, -176 + i * 11), Vector2(-556, -176 + i * 11), Color(0.25, 0.28, 0.25), 3.0)
-		c.draw_line(Vector2(-500, -196), Vector2(-470, -290), Color(0.5, 0.5, 0.5), 3.0)
-		c.draw_circle(Vector2(-520, -150), 12.0, Color(0.32, 0.34, 0.32))
-		# Bed: frame, mattress, pillow.
-		c.draw_rect(Rect2(-860, 190, 28, 140), Color(0.3, 0.2, 0.14))
-		c.draw_rect(Rect2(-420, 230, 24, 100), Color(0.3, 0.2, 0.14))
-		c.draw_rect(Rect2(-850, 262, 440, 30), Color(0.24, 0.16, 0.11))
-		grad(c, Rect2(-838, 222, 420, 44), Color(0.74, 0.7, 0.62), Color(0.5, 0.46, 0.42))
-		c.draw_rect(Rect2(-830, 196, 96, 30), Color(0.9, 0.88, 0.82))
-		# Stove with its pipe.
-		c.draw_rect(Rect2(140, -640, 34, 800), Color(0.13, 0.12, 0.13))
-		c.draw_rect(Rect2(90, 150, 140, 180), Color(0.16, 0.14, 0.15))
-		c.draw_rect(Rect2(80, 140, 160, 16), Color(0.24, 0.22, 0.23))
-		c.draw_rect(Rect2(118, 210, 84, 60), Color(0.05, 0.03, 0.03))
-		# Coat pegs and the gear board.
-		c.draw_rect(Rect2(380, -150, 330, 16), Color(0.36, 0.24, 0.16))
-		for x in [420.0, 545.0, 670.0]:
-			c.draw_rect(Rect2(x - 5, -138, 10, 30), Color(0.55, 0.5, 0.45))
-		# Door, closed.
-		c.draw_rect(Rect2(790, -150, 190, 480), Color(0.12, 0.08, 0.06))
-		grad(c, Rect2(802, -138, 166, 468), Color(0.3, 0.2, 0.14), Color(0.22, 0.14, 0.1))
-		c.draw_circle(Vector2(826, 110), 9.0, Color(0.75, 0.65, 0.4))
-	)
-	# Fire in the stove: flickers.
+	var win := Rect2(64, -270, 300, 230)
+	# Outside, through the window: it moves, so it is its own painter.
 	paint(parent, func(c: Paint) -> void:
+		grad(c, Rect2(win.position, Vector2(win.size.x, win.size.y * 0.75)), Color(0.07, 0.09, 0.22), Color(0.5, 0.48, 0.66))
+		grad(c, Rect2(win.position + Vector2(0, win.size.y * 0.75), Vector2(win.size.x, win.size.y * 0.25)), Color(0.5, 0.48, 0.66), Color(0.86, 0.66, 0.6))
+		var base := win.end.y - 46.0
+		c.draw_colored_polygon(PackedVector2Array([Vector2(win.position.x, base), Vector2(win.position.x + 60, base - 40), Vector2(win.position.x + 130, base - 18),
+			Vector2(win.position.x + 210, base - 58), Vector2(win.end.x, base - 26), Vector2(win.end.x, base + 4), Vector2(win.position.x, base + 4)]), Color(0.3, 0.36, 0.54))
+		c.draw_rect(Rect2(win.position.x, base, win.size.x, 46), Color(0.66, 0.74, 0.88))
+		# The rig against the dawn, its red light breathing.
+		var rig := Vector2(win.position.x + 210, base + 2)
+		for k in 6:
+			var y0 := rig.y - k * 22.0
+			c.draw_line(Vector2(rig.x - 22 + k * 2.4, y0), Vector2(rig.x + 22 - k * 2.4, y0 - 22), Color(0.1, 0.1, 0.16), 2.0)
+			c.draw_line(Vector2(rig.x + 22 - k * 2.4, y0), Vector2(rig.x - 22 + k * 2.4, y0 - 22), Color(0.1, 0.1, 0.16), 2.0)
+		c.draw_line(rig + Vector2(-24, 0), rig + Vector2(-8, -136), Color(0.1, 0.1, 0.16), 3.0)
+		c.draw_line(rig + Vector2(24, 0), rig + Vector2(8, -136), Color(0.1, 0.1, 0.16), 3.0)
+		beacon(c, rig + Vector2(0, -140), Color(1.0, 0.3, 0.25), 0.6)
+		# A hut across the snow with a lit window and a chimney.
+		c.draw_rect(Rect2(win.position.x + 30, base - 26, 70, 30), Color(0.55, 0.24, 0.18))
+		c.draw_rect(Rect2(win.position.x + 44, base - 18, 14, 10), Color(1.0, 0.82, 0.5))
+		c.draw_rect(Rect2(win.position.x + 84, base - 40, 7, 16), Color(0.12, 0.1, 0.12))
+		for n in 4:
+			var k := fposmod(c.t * 0.25 + n * 0.25, 1.0)
+			c.draw_circle(Vector2(win.position.x + 88 - 30 * k, base - 44 - 40 * k), 4.0 + 8.0 * k, Color(0.8, 0.82, 0.9, 0.35 * (1.0 - k)))
+		# Someone crosses the snow with a lantern, every so often.
+		var walk := fposmod(c.t * 0.07 + 0.35, 1.0)
+		var who := Vector2(win.end.x + 20 - (win.size.x + 40) * walk, base + 22)
+		if who.x > win.position.x + 6 and who.x < win.end.x - 6:
+			far_figure(c, who, 26.0, Color(0.12, 0.12, 0.18), c.t, true)
+			radial(c, who + Vector2(-6, -9), 18.0, Color(1.0, 0.8, 0.45, 0.7), 16)
+		# Snow drifting past the glass.
+		for i in 38:
+			var sx := fposmod(i * 47.3 - c.t * (24.0 + (i % 5) * 7.0), win.size.x)
+			var sy := fposmod(i * 29.1 + c.t * (40.0 + (i % 3) * 16.0), win.size.y)
+			c.draw_circle(win.position + Vector2(sx, sy), 1.2 + (i % 3) * 0.7, Color(1, 1, 1, 0.75))
+	, -1, true)
+	# The room itself.
+	paint(parent, func(c: CanvasItem) -> void:
+		var r := RandomNumberGenerator.new()
+		r.seed = 211
+		# Planked walls, each board a slightly different brown, with grain and a knot or two.
+		for i in 29:
+			var x := -1500.0 + i * 104.0
+			var tone := r.randf_range(-0.03, 0.03)
+			grad(c, Rect2(x, -660, 104, HUT_FLOOR + 660), Color(0.2 + tone, 0.13 + tone, 0.1 + tone), Color(0.3 + tone, 0.19 + tone, 0.13 + tone))
+			c.draw_line(Vector2(x, -660), Vector2(x, HUT_FLOOR), Color(0.08, 0.05, 0.04, 0.7), 3.0)
+			c.draw_line(Vector2(x + 3, -660), Vector2(x + 3, HUT_FLOOR), Color(0.45, 0.3, 0.2, 0.18), 2.0)
+			for g in 3:
+				var gx := x + r.randf_range(18, 86)
+				c.draw_line(Vector2(gx, -660), Vector2(gx + r.randf_range(-6, 6), HUT_FLOOR), Color(0.1, 0.06, 0.05, 0.18), 1.5)
+			if r.randf() < 0.6:
+				var k := Vector2(x + r.randf_range(25, 80), r.randf_range(-500, 280))
+				c.draw_set_transform(k, 0.0, Vector2(1.0, 1.8))
+				c.draw_circle(Vector2.ZERO, 5.0, Color(0.12, 0.07, 0.05, 0.6))
+				c.draw_arc(Vector2.ZERO, 8.0, 0.0, TAU, 16, Color(0.12, 0.07, 0.05, 0.3), 1.5)
+				c.draw_set_transform(Vector2.ZERO)
+		# Ceiling joists.
+		c.draw_rect(Rect2(-1500, -470, 3000, 34), Color(0.14, 0.09, 0.07))
+		c.draw_line(Vector2(-1500, -436), Vector2(1500, -436), Color(0.4, 0.27, 0.18, 0.5), 2.0)
+		# Floor boards, a rug.
+		grad(c, Rect2(-1500, HUT_FLOOR, 3000, 320), Color(0.24, 0.15, 0.11), Color(0.07, 0.05, 0.04))
+		c.draw_line(Vector2(-1500, HUT_FLOOR), Vector2(1500, HUT_FLOOR), Color(0.55, 0.36, 0.24, 0.8), 4.0)
+		for i in 6:
+			c.draw_line(Vector2(-1500, HUT_FLOOR + 26 + i * 40), Vector2(1500, HUT_FLOOR + 26 + i * 40), Color(0.04, 0.03, 0.03, 0.5), 2.0)
+		c.draw_set_transform(Vector2(-140, HUT_FLOOR + 40), 0.0, Vector2(1.0, 0.18))
+		c.draw_circle(Vector2.ZERO, 250.0, Color(0.42, 0.16, 0.14))
+		c.draw_arc(Vector2.ZERO, 225.0, 0.0, TAU, 48, Color(0.8, 0.62, 0.3), 9.0)
+		c.draw_arc(Vector2.ZERO, 180.0, 0.0, TAU, 48, Color(0.25, 0.32, 0.45), 7.0)
+		c.draw_set_transform(Vector2.ZERO)
+		# The window: frame, frost in its corners, a sill with a tin can of pencils.
+		c.draw_rect(win.grow(16), Color(0.12, 0.08, 0.06))
+		c.draw_rect(win.grow(16), Color(0.38, 0.26, 0.17), false, 4.0)
+		c.draw_rect(Rect2(win.position.x - 30, win.end.y + 14, win.size.x + 60, 14), Color(0.38, 0.25, 0.17))
+		c.draw_rect(Rect2(win.position.x + 230, win.end.y - 6, 18, 20), Color(0.55, 0.57, 0.6))
+		for k in 3:
+			c.draw_line(Vector2(win.position.x + 233 + k * 5, win.end.y - 6), Vector2(win.position.x + 230 + k * 7, win.end.y - 26), [Color(0.9, 0.3, 0.2), Color(0.2, 0.5, 0.9), Color(1.0, 0.8, 0.2)][k], 3.0)
+		# Calendar with the days crossed out; a safety notice; a photograph.
+		var cal := Rect2(-640, -260, 120, 140)
+		c.draw_rect(cal.grow(2), Color(0.1, 0.07, 0.06))
+		c.draw_rect(cal, Color(0.92, 0.9, 0.84))
+		c.draw_rect(Rect2(cal.position, Vector2(cal.size.x, 26)), Color(0.75, 0.25, 0.2))
+		for d in 28:
+			var cell := cal.position + Vector2(8 + (d % 7) * 15.5, 34 + int(d / 7.0) * 24.0)
+			if d < 19:
+				c.draw_line(cell, cell + Vector2(10, 12), Color(0.15, 0.15, 0.3), 1.5)
+				c.draw_line(cell + Vector2(10, 0), cell + Vector2(0, 12), Color(0.15, 0.15, 0.3), 1.5)
+			else:
+				c.draw_rect(Rect2(cell, Vector2(10, 12)), Color(0.4, 0.4, 0.45, 0.4), false, 1.0)
+		var tri := Vector2(-470, -300)
+		c.draw_colored_polygon(PackedVector2Array([tri + Vector2(0, -36), tri + Vector2(34, 24), tri + Vector2(-34, 24)]), Color(0.95, 0.78, 0.2))
+		c.draw_polyline(PackedVector2Array([tri + Vector2(0, -36), tri + Vector2(34, 24), tri + Vector2(-34, 24), tri + Vector2(0, -36)]), Color(0.1, 0.08, 0.06), 3.0)
+		c.draw_line(tri + Vector2(0, -16), tri + Vector2(0, 6), Color(0.1, 0.08, 0.06), 5.0)
+		c.draw_circle(tri + Vector2(0, 14), 3.0, Color(0.1, 0.08, 0.06))
+		# Shelf: tins, a thermos, books.
+		c.draw_rect(Rect2(380, -230, 300, 12), Color(0.38, 0.25, 0.17))
+		for k in 4:
+			c.draw_rect(Rect2(392 + k * 36, -270, 28, 40), [Color(0.6, 0.2, 0.18), Color(0.25, 0.4, 0.55), Color(0.7, 0.62, 0.3), Color(0.35, 0.5, 0.32)][k])
+			c.draw_line(Vector2(392 + k * 36, -262), Vector2(420 + k * 36, -262), Color(1, 1, 1, 0.3), 2.0)
+		c.draw_rect(Rect2(548, -300, 26, 70), Color(0.3, 0.45, 0.4))
+		c.draw_rect(Rect2(548, -308, 26, 10), Color(0.15, 0.15, 0.17))
+		for k in 5:
+			c.draw_rect(Rect2(590 + k * 15, -282 + (k % 2) * 6, 13, 52 - (k % 2) * 6), [Color(0.5, 0.2, 0.15), Color(0.2, 0.25, 0.4), Color(0.55, 0.45, 0.2)][k % 3])
+		# The bunks: posts, ladder, the upper bunk with someone asleep, the lower one (yours).
+		var wood := Color(0.34, 0.22, 0.15)
+		for px in [-920.0, -430.0]:
+			c.draw_rect(Rect2(px, -150, 26, HUT_FLOOR + 150), wood)
+			c.draw_line(Vector2(px + 4, -150), Vector2(px + 4, HUT_FLOOR), wood.lightened(0.2), 2.0)
+		c.draw_rect(Rect2(-910, -40, 500, 26), wood)
+		grad(c, Rect2(-900, -78, 470, 40), Color(0.7, 0.66, 0.6), Color(0.48, 0.44, 0.4))
+		c.draw_rect(Rect2(-910, 262, 500, 28), wood)
+		grad(c, Rect2(-900, 224, 470, 40), Color(0.72, 0.68, 0.6), Color(0.5, 0.46, 0.42))
+		c.draw_rect(Rect2(-890, 196, 100, 32), Color(0.9, 0.88, 0.82))
+		c.draw_line(Vector2(-890, 212), Vector2(-790, 212), Color(0.75, 0.72, 0.66), 2.0)
+		for k in 5:
+			c.draw_line(Vector2(-424, -10 + k * 60), Vector2(-398, -10 + k * 60), wood.lightened(0.1), 6.0)
+		c.draw_line(Vector2(-398, -40), Vector2(-398, HUT_FLOOR), wood, 8.0)
+		# Under the bunk: a duffel bag and boots.
+		c.draw_colored_polygon(PackedVector2Array([Vector2(-860, HUT_FLOOR), Vector2(-850, 300), Vector2(-700, 296), Vector2(-680, HUT_FLOOR)]), Color(0.25, 0.32, 0.26))
+		c.draw_line(Vector2(-840, 304), Vector2(-700, 300), Color(0.15, 0.2, 0.16), 3.0)
+		# The table under the window, a chair, cards, a map.
+		c.draw_rect(Rect2(40, 170, 350, 16), Color(0.42, 0.28, 0.18))
+		c.draw_rect(Rect2(56, 186, 14, HUT_FLOOR - 186), Color(0.32, 0.21, 0.14))
+		c.draw_rect(Rect2(360, 186, 14, HUT_FLOOR - 186), Color(0.32, 0.21, 0.14))
+		c.draw_rect(Rect2(60, 150, 90, 20), Color(0.86, 0.82, 0.68))
+		c.draw_line(Vector2(70, 156), Vector2(140, 162), Color(0.4, 0.5, 0.7), 2.0)
+		c.draw_line(Vector2(90, 152), Vector2(110, 168), Color(0.7, 0.3, 0.25), 2.0)
+		for k in 3:
+			c.draw_set_transform(Vector2(330 + k * 12, 166), 0.15 * (k - 1))
+			c.draw_rect(Rect2(-9, -4, 18, 4), Color(0.95, 0.95, 0.92))
+			c.draw_set_transform(Vector2.ZERO)
+		# The radio: a field set with a handset on a hook.
+		var rd := HUT_RADIO
+		c.draw_rect(Rect2(rd + Vector2(-60, -64), Vector2(120, 64)), Color(0.2, 0.23, 0.2))
+		c.draw_rect(Rect2(rd + Vector2(-54, -58), Vector2(62, 40)), Color(0.08, 0.09, 0.08))
+		for k in 5:
+			c.draw_line(rd + Vector2(-50, -52 + k * 8), rd + Vector2(4, -52 + k * 8), Color(0.24, 0.27, 0.24), 3.0)
+		c.draw_circle(rd + Vector2(28, -44), 10.0, Color(0.34, 0.36, 0.34))
+		c.draw_line(rd + Vector2(28, -44), rd + Vector2(34, -50), Color(0.1, 0.1, 0.1), 2.0)
+		c.draw_line(rd + Vector2(40, -64), rd + Vector2(70, -170), Color(0.55, 0.55, 0.58), 3.0)
+		c.draw_rect(Rect2(rd + Vector2(64, -36), Vector2(16, 34)), Color(0.15, 0.16, 0.15))
+		sag(c, rd + Vector2(72, -2), rd + Vector2(56, -6), 20.0, Color(0.1, 0.1, 0.1), 2.0)
+		# A stool by the table.
+		c.draw_rect(Rect2(410, 236, 90, 12), Color(0.36, 0.24, 0.16))
+		c.draw_line(Vector2(418, 248), Vector2(406, HUT_FLOOR), Color(0.3, 0.2, 0.13), 8.0)
+		c.draw_line(Vector2(492, 248), Vector2(504, HUT_FLOOR), Color(0.3, 0.2, 0.13), 8.0)
+		# The stove: iron, legs, a door that glows, the pipe up through the roof.
+		var st := Vector2(560, HUT_FLOOR)
+		c.draw_rect(Rect2(st + Vector2(-20, -1000), Vector2(30, 830)), Color(0.12, 0.11, 0.12))
+		c.draw_line(st + Vector2(-16, -1000), st + Vector2(-16, -170), Color(0.3, 0.28, 0.3, 0.6), 2.0)
+		c.draw_rect(Rect2(st + Vector2(-80, -180), Vector2(150, 160)), Color(0.14, 0.13, 0.14))
+		c.draw_rect(Rect2(st + Vector2(-90, -190), Vector2(170, 16)), Color(0.22, 0.21, 0.22))
+		c.draw_rect(Rect2(st + Vector2(-70, -20), Vector2(14, 20)), Color(0.14, 0.13, 0.14))
+		c.draw_rect(Rect2(st + Vector2(46, -20), Vector2(14, 20)), Color(0.14, 0.13, 0.14))
+		c.draw_rect(Rect2(st + Vector2(-50, -130), Vector2(90, 72)), Color(0.05, 0.03, 0.03))
+		# Firewood stacked beside it.
+		for k in 6:
+			var lg := st + Vector2(110 + (k % 3) * 34, -16 - int(k / 3.0) * 30)
+			c.draw_circle(lg, 15.0, Color(0.36, 0.24, 0.15))
+			c.draw_circle(lg, 10.0, Color(0.6, 0.45, 0.3))
+			c.draw_arc(lg, 5.0, 0.0, TAU, 10, Color(0.4, 0.28, 0.18), 1.5)
+		# Hooks: the board, the empty pegs.
+		c.draw_rect(Rect2(HUT_HOOK + Vector2(-110, -14), Vector2(220, 14)), Color(0.38, 0.25, 0.17))
+		for k in 3:
+			c.draw_rect(Rect2(HUT_HOOK + Vector2(-80 + k * 80, 0), Vector2(8, 16)), Color(0.6, 0.55, 0.45))
+		# The door: planks, a bar, frost round its edges, light under it.
+		var d := HUT_DOOR
+		c.draw_rect(d.grow(10), Color(0.12, 0.08, 0.06))
+		for k in 4:
+			grad(c, Rect2(d.position.x + k * d.size.x / 4.0, d.position.y, d.size.x / 4.0 - 3, d.size.y), Color(0.33, 0.22, 0.15), Color(0.24, 0.15, 0.1))
+		c.draw_rect(Rect2(d.position.x, d.position.y + 90, d.size.x, 18), Color(0.2, 0.13, 0.09))
+		c.draw_rect(Rect2(d.position.x, d.end.y - 130, d.size.x, 18), Color(0.2, 0.13, 0.09))
+		c.draw_circle(d.position + Vector2(28, 250), 9.0, Color(0.75, 0.65, 0.4))
+		c.draw_rect(Rect2(d.position.x, d.end.y - 4, d.size.x, 4), Color(0.6, 0.72, 0.95, 0.7))
+		for k in 14:
+			var fy := 20.0 + fposmod(k * 137.0, d.size.y - 40.0)
+			c.draw_circle(d.position + Vector2(2.0 + float((k * 7) % 9), fy), 3.0 + float(k % 4), Color(0.86, 0.92, 1.0, 0.16))
+			c.draw_circle(Vector2(d.end.x - 2.0 - float((k * 5) % 8), d.position.y + fy), 2.0 + float(k % 3), Color(0.86, 0.92, 1.0, 0.12))
+	, -2)
+	# Steam from the kettle; the fire behind its door; the light it throws.
+	paint(parent, func(c: Paint) -> void:
+		var st := Vector2(560, HUT_FLOOR)
 		var f := 0.75 + 0.15 * sin(c.t * 9.0) + 0.1 * sin(c.t * 23.0)
-		c.draw_rect(Rect2(122, 214, 76, 52), Color(1.0, 0.45 * f, 0.1, 0.95))
-		c.draw_rect(Rect2(136, 232, 48, 34), Color(1.0, 0.8 * f, 0.3, 0.9))
+		c.draw_rect(Rect2(st + Vector2(-46, -124), Vector2(82, 62)), Color(1.0, 0.42 * f, 0.1, 0.95))
+		c.draw_rect(Rect2(st + Vector2(-32, -100), Vector2(54, 38)), Color(1.0, 0.78 * f, 0.3, 0.95))
 		for i in 4:
-			c.draw_line(Vector2(134 + i * 17, 210), Vector2(134 + i * 17, 270), Color(0.05, 0.03, 0.03), 5.0)
+			c.draw_line(st + Vector2(-38 + i * 20, -130), st + Vector2(-38 + i * 20, -58), Color(0.06, 0.04, 0.04), 6.0)
+		# The kettle.
+		var k0 := st + Vector2(-10, -190)
+		c.draw_colored_polygon(PackedVector2Array([k0 + Vector2(-34, 0), k0 + Vector2(34, 0), k0 + Vector2(26, -44), k0 + Vector2(-26, -44)]), Color(0.32, 0.36, 0.4))
+		c.draw_line(k0 + Vector2(30, -30), k0 + Vector2(56, -54), Color(0.32, 0.36, 0.4), 8.0)
+		c.draw_arc(k0 + Vector2(0, -44), 24.0, PI, TAU, 16, Color(0.2, 0.2, 0.22), 4.0)
+		for n in 5:
+			var a := fposmod(c.t * 0.45 + n * 0.2, 1.0)
+			c.draw_circle(k0 + Vector2(58 + 20 * a + sin(c.t * 2.0 + n) * 6.0, -58 - 90 * a), 6.0 + 16.0 * a, Color(1, 1, 1, 0.22 * (1.0 - a)))
+		# Socks and a towel drying on a line over the stove.
+		var a := Vector2(300, -110)
+		var b := Vector2(840, -150)
+		sag(c, a, b, 26.0, Color(0.7, 0.66, 0.6), 2.0)
+		for n in 4:
+			var k := 0.2 + n * 0.19
+			var at := a.lerp(b, k) + Vector2(0, 26.0 * 4.0 * k * (1.0 - k))
+			var sw := sin(c.t * 1.3 + n * 1.7) * 0.06
+			c.draw_set_transform(at, sw)
+			if n == 2:
+				c.draw_rect(Rect2(-30, 0, 60, 90), Color(0.3, 0.45, 0.6))
+				c.draw_line(Vector2(-30, 74), Vector2(30, 74), Color(0.9, 0.9, 0.85), 5.0)
+			else:
+				var sock := PackedVector2Array([Vector2(-9, 0), Vector2(9, 0), Vector2(9, 52), Vector2(26, 62), Vector2(24, 76), Vector2(-9, 70)])
+				c.draw_colored_polygon(sock, [Color(0.6, 0.18, 0.16), Color(0.5, 0.5, 0.52), Color(0, 0, 0), Color(0.75, 0.62, 0.3)][n])
+				c.draw_line(Vector2(-9, 10), Vector2(9, 10), Color(1, 1, 1, 0.4), 4.0)
+			c.draw_circle(Vector2(0, 0), 3.0, Color(0.7, 0.6, 0.4))
+			c.draw_set_transform(Vector2.ZERO)
 	, 1, true)
-	out["fire"] = glow(parent, Vector2(160, 240), 420.0, Color(1.0, 0.5, 0.2, 0.3), 2)
-	glow(parent, Vector2(-205, -60), 380.0, Color(0.35, 0.5, 0.9, 0.16), 2)
+	out["fire"] = glow(parent, Vector2(560, 230), 520.0, Color(1.0, 0.5, 0.2, 0.32), 2)
+	glow(parent, win.get_center() + Vector2(0, 60), 420.0, Color(0.4, 0.5, 0.95, 0.14), 2)
+	# The bulb, swinging a little on its cord: its light swings with it.
+	var bulb := paint(parent, func(c: Paint) -> void:
+		var sw := sin(c.t * 0.9) * 0.05
+		var tip := Vector2(0, 250).rotated(-sw)
+		c.draw_line(Vector2.ZERO, tip, Color(0.08, 0.06, 0.06), 3.0)
+		c.draw_colored_polygon(PackedVector2Array([tip + Vector2(-26, 22), tip + Vector2(26, 22), tip + Vector2(10, 0), tip + Vector2(-10, 0)]), Color(0.22, 0.24, 0.22))
+		c.draw_circle(tip + Vector2(0, 28), 11.0, Color(1.0, 0.92, 0.7))
+		soft(c, tip + Vector2(0, 30), 120.0, Color(1.0, 0.85, 0.55, 0.25))
+		# Dust turning slowly in its light.
+		for i in 14:
+			var p := Vector2(sin(c.t * 0.13 + i * 1.7) * 160.0, 120.0 + fposmod(i * 37.0 + c.t * 9.0, 300.0))
+			c.draw_circle(tip + p, 1.4, Color(1.0, 0.92, 0.75, 0.35 * (1.0 - absf(p.x) / 170.0)))
+	, 3, true)
+	bulb.position = Vector2(-260, -440)
+	# Up top, a crewmate sleeps on: the blanket rises and falls.
+	paint(parent, func(c: Paint) -> void:
+		var br := 1.0 + 0.04 * sin(c.t * 1.4)
+		var pts := PackedVector2Array()
+		for i in 13:
+			var k := i / 12.0
+			pts.append(Vector2(-880 + 440 * k, -78 - (26.0 + 22.0 * sin(k * PI) + 8.0 * sin(k * 9.0)) * br))
+		pts.append(Vector2(-440, -40))
+		pts.append(Vector2(-880, -40))
+		c.draw_colored_polygon(pts, Color(0.3, 0.38, 0.5))
+		c.draw_polyline(pts.slice(0, 13), Color(0.42, 0.52, 0.66), 3.0)
+		c.draw_circle(Vector2(-866, -104), 17.0, Color(0.36, 0.24, 0.16))
+		c.draw_rect(Rect2(-450, -100, 26, 24), Color(0.8, 0.78, 0.74))
+	, 4, true)
 	# The radio's lamp: red asleep, green when it talks.
 	var lamp := paint(parent, func(c: Paint) -> void:
 		var on: bool = c.get_meta("on", false)
 		var col := Color(0.4, 1.0, 0.5) if on else Color(0.8, 0.25, 0.2)
-		c.draw_circle(Vector2(-520, -150), 6.0, Color(col, 0.6 + 0.4 * sin(c.t * (14.0 if on else 2.0))))
+		var at := HUT_RADIO + Vector2(28, -16)
+		c.draw_circle(at, 5.0, Color(col, 0.6 + 0.4 * sin(c.t * (14.0 if on else 2.0))))
+		soft(c, at, 26.0, Color(col, 0.35))
 	, 3, true)
 	out["radio_lamp"] = lamp
-	# The son's drawing, taped to the gear board: a sun, a house, two figures.
+	# A mug on the table, still steaming.
+	paint(parent, func(c: Paint) -> void:
+		var m := Vector2(300, 170)
+		c.draw_rect(Rect2(m + Vector2(-12, -30), Vector2(24, 30)), Color(0.08, 0.06, 0.06))
+		c.draw_rect(Rect2(m + Vector2(-10, -28), Vector2(20, 26)), Color(0.85, 0.85, 0.82))
+		c.draw_arc(m + Vector2(12, -16), 8.0, -PI * 0.5, PI * 0.5, 10, Color(0.85, 0.85, 0.82), 4.0)
+		for n in 3:
+			var k := fposmod(c.t * 0.4 + n * 0.33, 1.0)
+			c.draw_circle(m + Vector2(sin(c.t * 2.0 + n * 2.0) * 5.0, -36 - 50 * k), 3.0 + 7.0 * k, Color(1, 1, 1, 0.2 * (1.0 - k)))
+	, 2, true)
+	# The son's drawing, pinned by the bunk: taken during the scene.
 	out["drawing"] = paint(parent, func(c: CanvasItem) -> void:
-		c.draw_set_transform(Vector2(545, -250), -0.06)
-		c.draw_rect(Rect2(-62, -48, 124, 96), Color(0.95, 0.93, 0.86))
-		c.draw_circle(Vector2(36, -24), 13.0, Color(1.0, 0.78, 0.2))
-		c.draw_rect(Rect2(-44, -4, 34, 30), Color(0.85, 0.3, 0.25))
-		c.draw_polygon(PackedVector2Array([Vector2(-50, -4), Vector2(-27, -26), Vector2(-4, -4)]), PackedColorArray([Color(0.4, 0.3, 0.6)]))
-		for x in [8.0, 30.0]:
-			var tall := 30.0 if x < 20.0 else 20.0
-			c.draw_line(Vector2(x, 30), Vector2(x, 30 - tall), Color(0.2, 0.3, 0.7), 4.0)
-			c.draw_circle(Vector2(x, 24 - tall), 6.0, Color(0.95, 0.75, 0.6))
-		c.draw_line(Vector2(-56, 32), Vector2(56, 32), Color(0.3, 0.6, 0.3), 4.0)
-		c.draw_rect(Rect2(-16, -56, 32, 12), Color(0.8, 0.78, 0.6, 0.8))
+		c.draw_set_transform(HUT_DRAWING, -0.05)
+		c.draw_rect(Rect2(-46, -36, 92, 72), Color(0.12, 0.08, 0.06, 0.4))
+		draw_son_drawing(c, Rect2(-44, -38, 88, 70), 0.0, false)
+		c.draw_circle(Vector2(0, -34), 4.0, Color(0.85, 0.2, 0.2))
 	, 1)
-	# The helmet on its peg and the pickaxe leaning on the wall: taken during the scene.
+	# The parka and the helmet on their hooks, the pickaxe by the door.
+	out["coat"] = paint(parent, func(c: CanvasItem) -> void:
+		var h := HUT_HOOK + Vector2(-80, 8)
+		var coat := PackedVector2Array([h + Vector2(-10, 0), h + Vector2(10, 0), h + Vector2(60, 40), h + Vector2(70, 250), h + Vector2(-70, 250), h + Vector2(-60, 40)])
+		c.draw_colored_polygon(coat, MinerView.COL_JACKET.darkened(0.1))
+		c.draw_polyline(coat + PackedVector2Array([coat[0]]), Color(0.09, 0.06, 0.08), 3.0)
+		c.draw_line(h + Vector2(-66, 200), h + Vector2(66, 200), MinerView.COL_STRIPE, 8.0)
+		for k in 7:
+			c.draw_circle(h + Vector2(-30 + k * 10, 8 + absf(k - 3) * 4.0), 8.0, CineActor.FUR)
+		c.draw_line(h + Vector2(0, 40), h + Vector2(2, 240), Color(0.09, 0.06, 0.08, 0.5), 2.0)
+	, 1)
 	out["helmet"] = paint(parent, func(c: CanvasItem) -> void:
-		c.draw_circle(Vector2(0, 0), 34.0, Color(0.09, 0.06, 0.08))
-		c.draw_circle(Vector2(0, 0), 29.0, MinerView.COL_HELMET)
-		c.draw_rect(Rect2(-36, 0, 72, 36), Color(0.16, 0.1, 0.08))
-		c.draw_rect(Rect2(-40, -4, 86, 12), Color(0.09, 0.06, 0.08))
-		c.draw_rect(Rect2(-37, -1, 80, 7), MinerView.COL_HELMET.darkened(0.15))
-		c.draw_circle(Vector2(24, -14), 9.0, MinerView.COL_LAMP)
-	, 2)
-	(out["helmet"] as Node2D).position = Vector2(420, -96)
+		var h := HUT_HOOK + Vector2(80, 26)
+		var dome := PackedVector2Array()
+		for k in 13:
+			var a := PI + PI * k / 12.0
+			dome.append(h + Vector2(cos(a) * 36.0, sin(a) * 33.0))
+		c.draw_colored_polygon(dome, MinerView.COL_HELMET)
+		c.draw_polyline(dome, Color(0.09, 0.06, 0.08), 3.0)
+		c.draw_line(h + Vector2(-42, 0), h + Vector2(42, 0), MinerView.COL_HELMET.darkened(0.18), 9.0)
+		c.draw_circle(h + Vector2(24, -18), 9.0, Color(0.09, 0.06, 0.08))
+		c.draw_circle(h + Vector2(24, -18), 7.0, MinerView.COL_LAMP.darkened(0.3))
+		c.draw_line(h + Vector2(-8, -30), h + Vector2(-14, -6), MinerView.COL_HELMET.lightened(0.3), 4.0)
+	, 1)
 	out["pick"] = paint(parent, func(c: CanvasItem) -> void:
 		c.draw_line(Vector2(0, 0), Vector2(46, -250), Color(0.09, 0.06, 0.08), 16.0)
 		c.draw_line(Vector2(0, 0), Vector2(46, -250), MinerView.COL_HANDLE, 10.0)
 		c.draw_polyline(PackedVector2Array([Vector2(-34, -214), Vector2(8, -252), Vector2(60, -262), Vector2(112, -240)]), Color(0.09, 0.06, 0.08), 18.0)
 		c.draw_polyline(PackedVector2Array([Vector2(-34, -214), Vector2(8, -252), Vector2(60, -262), Vector2(112, -240)]), MinerView.COL_STEEL, 11.0)
-	, 2)
-	(out["pick"] as Node2D).position = Vector2(655, HUT_FLOOR)
-	# The blanket, pulled back when the miner gets up.
-	out["blanket"] = poly(parent, PackedVector2Array([Vector2(-760, 196), Vector2(-430, 204), Vector2(-420, 268), Vector2(-770, 268)]), Color(0.55, 0.2, 0.18), 4)
-	paint(parent, func(c: CanvasItem) -> void:
-		c.draw_rect(Rect2(-850, 262, 440, 30), Color(0.24, 0.16, 0.11))
-		grad(c, Rect2(-832, 292, 412, 38), Color(0.05, 0.03, 0.03), Color(0.09, 0.06, 0.05))
-		c.draw_rect(Rect2(-420, 230, 24, 100), Color(0.3, 0.2, 0.14))
-	, 4)
-	# Daylight behind the door, shown when it opens.
-	var day := paint(parent, func(c: CanvasItem) -> void:
-		grad(c, Rect2(802, -138, 166, 468), Color(0.55, 0.68, 0.9), Color(0.9, 0.94, 1.0))
 	, 1)
+	(out["pick"] as Node2D).position = Vector2(HUT_PICK_X, HUT_FLOOR)
+	# The blanket on the lower bunk, pulled back when the miner gets up.
+	out["blanket"] = paint(parent, func(c: Paint) -> void:
+		var up: float = c.get_meta("up", 0.0)
+		var br := sin(c.t * 1.2) * 4.0 * (1.0 - up)
+		var flat := PackedVector2Array([Vector2(-780, 200 - br), Vector2(-560, 190 - br * 1.4), Vector2(-440, 204), Vector2(-430, 262), Vector2(-790, 262)])
+		var heap := PackedVector2Array([Vector2(-770, 160), Vector2(-690, 150), Vector2(-620, 196), Vector2(-610, 262), Vector2(-790, 262)])
+		var pts := PackedVector2Array()
+		for i in flat.size():
+			pts.append(flat[i].lerp(heap[i], up))
+		c.draw_colored_polygon(pts, Color(0.58, 0.2, 0.18))
+		c.draw_polyline(pts.slice(0, 3), Color(0.72, 0.32, 0.26), 4.0)
+		for k in 3:
+			var x := lerpf(-740.0 + k * 90.0, -760.0 + k * 50.0, up)
+			c.draw_line(Vector2(x, lerpf(200.0, 170.0, up) - br + k * 2), Vector2(x, 262), Color(0.45, 0.14, 0.12), 3.0)
+	, 4, true)
+	# Daylight behind the door, shown when it opens; snow blowing in.
+	var day := paint(parent, func(c: Paint) -> void:
+		var d := HUT_DOOR
+		grad(c, d, Color(0.55, 0.66, 0.9), Color(0.94, 0.86, 0.84))
+		c.draw_rect(Rect2(d.position.x, d.end.y - 70, d.size.x, 70), Color(0.85, 0.9, 1.0))
+		far_figure(c, d.position + Vector2(130, d.size.y - 60), 70.0, Color(0.2, 0.24, 0.36), c.t, false)
+	, 0, true)
 	day.modulate.a = 0.0
 	out["day"] = day
-	out["day_glow"] = glow(parent, Vector2(880, 100), 700.0, Color(0.6, 0.75, 1.0, 0.0), 6)
+	out["day_glow"] = glow(parent, Vector2(870, 120), 760.0, Color(0.6, 0.75, 1.0, 0.0), 6)
+	var gust := snow(parent, 90, 520.0, 7, -1.0, Vector2(40, 240))
+	gust.position = Vector2(860, 80)
+	gust.emitting = false
+	out["gust"] = gust
 	# Soft dark corners.
 	paint(parent, func(c: CanvasItem) -> void:
-		grad(c, Rect2(-1100, -640, 2200, 260), Color(0, 0, 0, 0.75), Color(0, 0, 0, 0))
-		c.draw_polygon(PackedVector2Array([Vector2(-1100, -640), Vector2(-700, -640), Vector2(-700, 640), Vector2(-1100, 640)]),
-			PackedColorArray([Color(0, 0, 0, 0.7), Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0, 0, 0, 0.7)]))
+		grad(c, Rect2(-1120, -660, 2240, 300), Color(0, 0, 0, 0.75), Color(0, 0, 0, 0))
+		c.draw_polygon(PackedVector2Array([Vector2(-1120, -660), Vector2(-760, -660), Vector2(-760, 660), Vector2(-1120, 660)]),
+			PackedColorArray([Color(0, 0, 0, 0.6), Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0, 0, 0, 0.6)]))
 	, 8)
 	return out
 
 
-# ------------------------------------------------------------------ 2. the ice
+## The son's drawing: a yellow sun over a mountain in crayon, the words under
+## it in a child's hand, one letter turned the wrong way. `wobble` animates
+## the crayon lines a little when it is held.
+static func draw_son_drawing(c: CanvasItem, r: Rect2, t: float, words: bool) -> void:
+	c.draw_rect(r, Color(0.97, 0.95, 0.88))
+	c.draw_rect(r, Color(0.8, 0.76, 0.66), false, 1.0)
+	var s := r.size.x / 88.0
+	var o := r.position
+	# The mountain, scribbled.
+	var peak := o + Vector2(44, 30) * s
+	var mtn := PackedVector2Array([o + Vector2(6, 60) * s, o + Vector2(24, 40) * s, peak, o + Vector2(62, 42) * s, o + Vector2(82, 60) * s])
+	c.draw_colored_polygon(mtn, Color(0.42, 0.42, 0.66, 0.5))
+	c.draw_polyline(mtn, Color(0.3, 0.3, 0.55), 2.2 * s)
+	c.draw_polyline(PackedVector2Array([peak + Vector2(-8, 8) * s, peak, peak + Vector2(9, 9) * s, peak + Vector2(4, 10) * s, peak + Vector2(-3, 9) * s]), Color(1, 1, 1), 2.0 * s)
+	# The sun, with rays all round, too big, the way it should be.
+	var sun := o + Vector2(44, 20) * s
+	for k in 12:
+		var a := TAU * k / 12.0 + sin(t * 0.7) * 0.02
+		c.draw_line(sun + Vector2.from_angle(a) * 12.0 * s, sun + Vector2.from_angle(a) * (17.0 + (k % 2) * 3.0) * s, Color(1.0, 0.6, 0.15), 2.0 * s)
+	c.draw_circle(sun, 10.0 * s, Color(1.0, 0.8, 0.22))
+	c.draw_arc(sun, 10.0 * s, 0.0, TAU, 20, Color(1.0, 0.58, 0.12), 1.6 * s)
+	# A little figure on the slope, holding up something orange.
+	var fig := o + Vector2(24, 44) * s
+	c.draw_line(fig, fig + Vector2(0, -8) * s, Color(0.2, 0.25, 0.6), 1.6 * s)
+	c.draw_circle(fig + Vector2(0, -10) * s, 2.2 * s, Color(0.95, 0.7, 0.55))
+	c.draw_line(fig + Vector2(0, -6) * s, fig + Vector2(4, -10) * s, Color(0.2, 0.25, 0.6), 1.4 * s)
+	c.draw_circle(fig + Vector2(4, -12) * s, 1.6 * s, Color(1.0, 0.55, 0.15))
+	c.draw_line(o + Vector2(4, 61) * s, o + Vector2(84, 61) * s, Color(0.3, 0.6, 0.3), 2.0 * s)
+	if words:
+		var text := String(TranslationServer.translate("OP_DRAWING_WORDS"))
+		var font := Ui.font(Ui.FONT_HEAD)
+		var size := int(9.0 * s)
+		var wide := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x * 1.08
+		if wide > 78.0 * s:
+			size = int(size * 78.0 * s / wide)
+			wide = 78.0 * s
+		var x := o.x + (r.size.x - wide) * 0.5
+		var y := o.y + 75.0 * s
+		var turned := text.length() / 3
+		for i in text.length():
+			var ch := text[i]
+			var adv := font.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+			var jig := Vector2(0, sin(i * 2.3) * 1.2 * s)
+			var col := Color(0.86, 0.32, 0.2) if i % 7 != 3 else Color(0.25, 0.35, 0.75)
+			if i == turned and ch != " ":
+				# The letter he always writes backwards.
+				c.draw_set_transform(Vector2(x + adv, y) + jig, 0.0, Vector2(-1, 1))
+				c.draw_string(font, Vector2.ZERO, ch, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
+				c.draw_set_transform(Vector2.ZERO)
+			else:
+				c.draw_string(font, Vector2(x, y) + jig, ch, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
+			x += adv * 1.08
+
+
+# ------------------------------------------------------------------ 2. the cab
+
+## Inside the snow truck, from the back seat: Tomas driving, Inès beside him,
+## marker poles coming out of the dark in the headlights, the camp's lights
+## on the horizon, a charm swinging from the mirror, the helmet on our knees
+## with the corner of the drawing showing in its lining.
+## Returns the two heads' painters: set_meta("turn", -1..1) turns a head
+## (+1 to the right), set_meta("talk", true) moves the jaw and hands.
+static func cab(parent: Node2D) -> Dictionary:
+	var out := {}
+	paint(parent, func(c: Paint) -> void:
+		# Outside: the last of the night above a pink line of dawn.
+		grad(c, Rect2(-1000, -560, 2000, 460), Color(0.03, 0.04, 0.12), Color(0.18, 0.2, 0.38))
+		grad(c, Rect2(-1000, -100, 2000, 140), Color(0.18, 0.2, 0.38), Color(0.62, 0.46, 0.55))
+		var r := RandomNumberGenerator.new()
+		r.seed = 33
+		for i in 60:
+			var at := Vector2(r.randf_range(-1000, 1000), r.randf_range(-560, -120))
+			c.draw_circle(at, r.randf_range(0.8, 1.8), Color(1, 1, 1, r.randf_range(0.2, 0.6)))
+		c.draw_colored_polygon(PackedVector2Array([Vector2(-1000, 40), Vector2(-700, -10), Vector2(-420, 20), Vector2(-160, -24), Vector2(120, 16), Vector2(420, -30), Vector2(760, 12), Vector2(1000, -6), Vector2(1000, 40)]), Color(0.2, 0.22, 0.36))
+		# The ground, lit ahead by the beams.
+		grad(c, Rect2(-1000, 40, 2000, 320), Color(0.42, 0.48, 0.66), Color(0.16, 0.2, 0.34))
+		c.draw_polygon(PackedVector2Array([Vector2(-60, 42), Vector2(60, 42), Vector2(820, 340), Vector2(-820, 340)]),
+			PackedColorArray([Color(1, 0.95, 0.75, 0.05), Color(1, 0.95, 0.75, 0.05), Color(1, 0.95, 0.8, 0.5), Color(1, 0.95, 0.8, 0.5)]))
+		# The track, two ruts running to the horizon.
+		for side: float in [-1.0, 1.0]:
+			c.draw_line(Vector2(side * 14.0, 42), Vector2(side * 330.0, 340), Color(0.3, 0.36, 0.55, 0.5), 6.0)
+		# The camp, still far: a red light breathing on the rig, a few warm windows.
+		var camp := Vector2(170, 36)
+		for k in 4:
+			c.draw_circle(camp + Vector2(-30 + k * 16, 0), 2.0, Color(1.0, 0.82, 0.5))
+		c.draw_line(camp + Vector2(40, 2), camp + Vector2(46, -30), Color(0.1, 0.1, 0.16), 2.0)
+		beacon(c, camp + Vector2(46, -32), Color(1.0, 0.3, 0.25), 0.6)
+		radial(c, camp, 90.0, Color(1.0, 0.8, 0.5, 0.18))
+		# Marker poles with flags, coming out of the dark along the track.
+		for i in 6:
+			var age := fposmod(c.t * 0.32 + i / 6.0, 1.0)
+			var near := pow(age, 2.6)
+			for side: float in [-1.0, 1.0]:
+				var base := Vector2(side * (36.0 + 1150.0 * near), 44.0 + 330.0 * near)
+				var h := 8.0 + 520.0 * near
+				var a := clampf(age * 3.0, 0.0, 1.0)
+				c.draw_line(base, base + Vector2(0, -h), Color(0.08, 0.08, 0.12, a), 1.0 + 12.0 * near)
+				var top := base + Vector2(0, -h)
+				var wv := sin(c.t * 8.0 + i) * 0.2
+				c.draw_colored_polygon(PackedVector2Array([top, top + Vector2(-side * (6.0 + 90.0 * near), (3.0 + 30.0 * near) * (1.0 + wv)), top + Vector2(0, 6.0 + 60.0 * near)]), Color(1.0, 0.45, 0.18, a))
+		# Snow coming straight at the glass.
+		var away := Vector2(0, 30)
+		for i in 140:
+			var angle := fposmod(i * 2.399, TAU)
+			var age := fposmod(c.t * (0.55 + 0.3 * fposmod(i * 0.37, 1.0)) + i * 0.173, 1.0)
+			var dir := Vector2.from_angle(angle)
+			var near := age * age
+			var at := away + dir * (40.0 + 1100.0 * near)
+			c.draw_line(at, at + dir * (6.0 + 90.0 * near), Color(0.95, 0.97, 1.0, 0.15 + 0.6 * near), 1.5 + 3.0 * near)
+	, -2, true)
+	var inside := paint(parent, func(c: Paint) -> void:
+		var bob := sin(c.t * 9.0) * 2.0 + sin(c.t * 2.3) * 3.0
+		c.draw_set_transform(Vector2(0, bob))
+		var dark := Color(0.04, 0.035, 0.05)
+		# Frost creeping in at the corners of the glass.
+		for k in 16:
+			var side := -1.0 if k < 8 else 1.0
+			var j := k % 8
+			c.draw_circle(Vector2(side * (720.0 - j * 22.0), -280.0 + j * 9.0), 30.0 - j * 2.5, Color(0.85, 0.92, 1.0, 0.16))
+			c.draw_circle(Vector2(side * (790.0 - j * 6.0), 150.0 - j * 40.0), 26.0 - j, Color(0.85, 0.92, 1.0, 0.12))
+		# Roof, pillars, the middle bar.
+		c.draw_rect(Rect2(-1100, -700, 2200, 420), dark)
+		c.draw_colored_polygon(PackedVector2Array([Vector2(-1100, -300), Vector2(-760, -300), Vector2(-860, 260), Vector2(-1100, 260)]), dark)
+		c.draw_colored_polygon(PackedVector2Array([Vector2(1100, -300), Vector2(760, -300), Vector2(860, 260), Vector2(1100, 260)]), dark)
+		c.draw_line(Vector2(-760, -300), Vector2(-860, 260), Color(0.3, 0.36, 0.5, 0.5), 3.0)
+		c.draw_line(Vector2(760, -300), Vector2(860, 260), Color(0.3, 0.36, 0.5, 0.5), 3.0)
+		c.draw_line(Vector2(-760, -292), Vector2(760, -292), Color(0.3, 0.36, 0.5, 0.35), 2.0)
+		# Sun visor with a photo tucked in it; a map in the roof net.
+		c.draw_rect(Rect2(-700, -300, 380, 60), Color(0.08, 0.07, 0.09))
+		c.draw_set_transform(Vector2(-560, -240 + bob), 0.08)
+		c.draw_rect(Rect2(-36, -10, 72, 54), Color(0.9, 0.88, 0.82))
+		grad(c, Rect2(-31, -5, 62, 30), Color(0.4, 0.6, 0.85), Color(0.85, 0.85, 0.8))
+		c.draw_circle(Vector2(-10, 26), 7.0, Color(0.85, 0.5, 0.35))
+		c.draw_circle(Vector2(12, 28), 5.0, Color(0.3, 0.45, 0.7))
+		c.draw_set_transform(Vector2(0, bob))
+		# The mirror and the charm Tomas keeps: a little carved bear on a string.
+		c.draw_rect(Rect2(-90, -300, 180, 46), Color(0.06, 0.06, 0.08))
+		grad(c, Rect2(-82, -294, 164, 34), Color(0.26, 0.3, 0.46), Color(0.5, 0.44, 0.55))
+		var sw := sin(c.t * 2.1) * 0.32 + sin(c.t * 9.0) * 0.05
+		var string_end := Vector2(0, -254) + Vector2(0, 110).rotated(-sw)
+		c.draw_line(Vector2(0, -254), string_end, Color(0.8, 0.2, 0.2), 2.0)
+		c.draw_set_transform(Vector2(0, bob) + string_end, -sw)
+		c.draw_circle(Vector2(0, 8), 13.0, Color(0.55, 0.38, 0.22))
+		c.draw_circle(Vector2(0, -6), 9.0, Color(0.6, 0.42, 0.25))
+		c.draw_circle(Vector2(-6, -13), 3.5, Color(0.6, 0.42, 0.25))
+		c.draw_circle(Vector2(6, -13), 3.5, Color(0.6, 0.42, 0.25))
+		c.draw_circle(Vector2(-3, -7), 1.4, Color(0.1, 0.06, 0.04))
+		c.draw_circle(Vector2(3, -7), 1.4, Color(0.1, 0.06, 0.04))
+		c.draw_set_transform(Vector2(0, bob))
+		# Wipers.
+		for side: float in [-1.0, 1.0]:
+			var pivot := Vector2(side * 380.0, 214.0)
+			var sweep := -PI * 0.5 + side * 0.25 + sin(c.t * 2.6) * 0.75
+			c.draw_line(pivot, pivot + Vector2.from_angle(sweep) * 300.0, dark, 7.0)
+			c.draw_line(pivot + Vector2.from_angle(sweep) * 40.0, pivot + Vector2.from_angle(sweep) * 296.0, Color(0.2, 0.22, 0.28), 2.0)
+		# Dashboard: dials, the radio's green window, switches, a thermos, a clipboard.
+		var dash := PackedVector2Array([Vector2(-1100, 230), Vector2(-500, 196), Vector2(500, 196), Vector2(1100, 230), Vector2(1100, 700), Vector2(-1100, 700)])
+		c.draw_colored_polygon(dash, Color(0.07, 0.06, 0.08))
+		c.draw_polyline(PackedVector2Array([Vector2(-1100, 230), Vector2(-500, 196), Vector2(500, 196), Vector2(1100, 230)]), Color(0.36, 0.42, 0.56, 0.6), 3.0)
+		for i in 3:
+			var at := Vector2(-470.0 + i * 96.0, 262.0)
+			c.draw_circle(at, 34.0, Color(0.02, 0.02, 0.03))
+			c.draw_arc(at, 30.0, PI * 0.8, PI * 2.2, 24, Color(1.0, 0.7, 0.3, 0.8), 3.0, true)
+			for tk in 7:
+				var a := PI * 0.8 + PI * 1.4 * tk / 6.0
+				c.draw_line(at + Vector2.from_angle(a) * 22.0, at + Vector2.from_angle(a) * 28.0, Color(1.0, 0.8, 0.5, 0.6), 1.5)
+			c.draw_line(at, at + Vector2.from_angle(PI * (1.2 + 0.25 * i) + sin(c.t * 1.3 + i) * 0.08) * 24.0, Color(1.0, 0.85, 0.6), 3.0)
+		c.draw_rect(Rect2(40, 232, 230, 64), Color(0.02, 0.02, 0.03))
+		c.draw_rect(Rect2(52, 244, 120, 22), Color(0.35, 0.9, 0.55, 0.7))
+		for k in 8:
+			c.draw_line(Vector2(58 + k * 14, 262), Vector2(58 + k * 14, 262 - 4.0 - 8.0 * absf(sin(c.t * 5.0 + k))), Color(0.1, 0.3, 0.15), 3.0)
+		c.draw_circle(Vector2(240, 264), 7.0, Color(1.0, 0.35, 0.25, 0.6 + 0.3 * sin(c.t * 4.0)))
+		for k in 4:
+			c.draw_rect(Rect2(-160 + k * 34, 250, 14, 26), Color(0.2, 0.2, 0.24))
+			c.draw_rect(Rect2(-158 + k * 34, 252 + (k % 2) * 12, 10, 10), Color(0.45, 0.45, 0.5))
+		c.draw_rect(Rect2(560, 140, 36, 70), Color(0.25, 0.4, 0.36))
+		c.draw_rect(Rect2(560, 130, 36, 12), Color(0.12, 0.12, 0.14))
+		c.draw_set_transform(Vector2(700, 196 + bob), -0.1)
+		c.draw_rect(Rect2(-60, -14, 130, 16), Color(0.5, 0.36, 0.22))
+		c.draw_rect(Rect2(-54, -12, 118, 8), Color(0.92, 0.9, 0.84))
+		c.draw_set_transform(Vector2(0, bob))
+		# The wheel.
+		c.draw_arc(Vector2(-420, 410), 150.0, PI, TAU, 40, Color(0.02, 0.02, 0.03), 26.0, true)
+		c.draw_arc(Vector2(-420, 410), 162.0, PI * 1.1, PI * 1.9, 32, Color(0.4, 0.46, 0.6, 0.5), 2.5, true)
+	, 1, true)
+	inside.name = "Inside"
+	# The two in front, from behind: each head can turn to the other.
+	var people := [
+		{"x": -420.0, "hat": Color(0.7, 0.18, 0.16), "jacket": Color(0.32, 0.36, 0.26), "beard": true, "driver": true},
+		{"x": 380.0, "hat": Color(0.15, 0.55, 0.55), "jacket": Color(0.6, 0.22, 0.3), "beard": false, "driver": false},
+	]
+	var heads: Array = []
+	for who in 2:
+		var spec: Dictionary = people[who]
+		var x: float = spec["x"]
+		var hat: Color = spec["hat"]
+		var jacket: Color = spec["jacket"]
+		var bearded: bool = spec["beard"]
+		var driver: bool = spec["driver"]
+		var h := paint(parent, func(c: Paint) -> void:
+			var turn: float = c.get_meta("turn", 0.0)
+			var talk: bool = c.get_meta("talk", false)
+			var bob := sin(c.t * 9.0 + who) * 2.0 + sin(c.t * 2.3 + who * 1.7) * 4.0
+			c.draw_set_transform(Vector2(x, 330.0 + bob))
+			var shade := Color(0.05, 0.04, 0.06)
+			var lit := Color(0.55, 0.5, 0.62)
+			# Seat back, shoulders with a rim of dawn light.
+			c.draw_colored_polygon(PackedVector2Array([Vector2(-190, 400), Vector2(-170, 10), Vector2(-120, -40), Vector2(120, -40), Vector2(170, 10), Vector2(190, 400)]), Color(0.03, 0.025, 0.04))
+			var body := PackedVector2Array([Vector2(-230, 400), Vector2(-210, 40), Vector2(-150, -20), Vector2(-60, -50), Vector2(60, -50), Vector2(150, -20), Vector2(210, 40), Vector2(230, 400)])
+			c.draw_colored_polygon(body, jacket.darkened(0.78))
+			c.draw_polyline(PackedVector2Array([Vector2(-210, 40), Vector2(-150, -20), Vector2(-60, -50), Vector2(60, -50), Vector2(150, -20), Vector2(210, 40)]), jacket.darkened(0.15), 4.0)
+			# Fur of the hood, down on the shoulders.
+			for k in 9:
+				c.draw_circle(Vector2(-80 + k * 20, -50 + absf(k - 4) * 3.0), 16.0, Color(0.3, 0.27, 0.24))
+			if driver:
+				# Arms out to the wheel, hands moving it a little.
+				var steer := sin(c.t * 0.7) * 14.0
+				for side: float in [-1.0, 1.0]:
+					c.draw_line(Vector2(side * 170, 30), Vector2(side * 120 + steer, 120), jacket.darkened(0.7), 46.0)
+					c.draw_circle(Vector2(side * 120 + steer, 120), 26.0, Color(0.1, 0.09, 0.1))
+			elif talk:
+				# Her hand comes up as she talks.
+				var g := Vector2(-150 + sin(c.t * 5.0) * 14.0, -40 + sin(c.t * 7.0) * 10.0)
+				c.draw_line(Vector2(-170, 60), g, jacket.darkened(0.7), 42.0)
+				c.draw_circle(g, 26.0, Color(0.12, 0.1, 0.12))
+			# The head, turned by `turn`: a cheek, a nose, an eye come round into the light.
+			var hx := turn * 10.0
+			c.draw_rect(Rect2(-34 + hx * 0.5, -90, 68, 50), shade)
+			c.draw_circle(Vector2(hx, -130), 70.0, shade)
+			if absf(turn) > 0.05:
+				var s := signf(turn)
+				var k := absf(turn)
+				var cheek := PackedVector2Array()
+				for i in 12:
+					var a := -PI * 0.5 + PI * i / 11.0
+					cheek.append(Vector2(hx + s * 70.0 * cos(a) * (0.25 + 0.75 * k), -130 + 70.0 * sin(a)))
+				cheek.append(Vector2(hx + s * 10.0, -60))
+				c.draw_colored_polygon(cheek, Color(0.36, 0.27, 0.26).lerp(Color(0.62, 0.45, 0.4), k * 0.6))
+				var nose := Vector2(hx + s * (40.0 + 34.0 * k), -132)
+				c.draw_colored_polygon(PackedVector2Array([nose + Vector2(-s * 12.0, -18), nose + Vector2(s * 12.0 * k, 6), nose + Vector2(-s * 10.0, 14)]), Color(0.6, 0.44, 0.38))
+				c.draw_circle(Vector2(hx + s * (22.0 + 28.0 * k), -146), 5.0, Color(0.06, 0.04, 0.05))
+				if bearded:
+					c.draw_colored_polygon(PackedVector2Array([Vector2(hx - s * 30.0, -110), Vector2(hx + s * (40.0 + 26.0 * k), -112), Vector2(hx + s * (34.0 + 22.0 * k), -70), Vector2(hx - s * 10.0, -58)]), Color(0.3, 0.2, 0.14))
+				if talk and fposmod(c.t * 7.0, 1.0) < 0.5:
+					c.draw_circle(Vector2(hx + s * (44.0 + 20.0 * k), -98), 6.0, Color(0.08, 0.04, 0.04))
+			# A knitted hat with a fold and a pompom; dawn on its rim.
+			var dome := PackedVector2Array()
+			for k in 17:
+				var a := PI + PI * k / 16.0
+				dome.append(Vector2(hx + cos(a) * 76.0, -150.0 + sin(a) * 70.0))
+			c.draw_colored_polygon(dome, hat.darkened(0.55))
+			c.draw_polyline(dome, hat.lerp(lit, 0.3), 4.0)
+			c.draw_rect(Rect2(hx - 78, -158, 156, 26), hat.darkened(0.65))
+			for k in 9:
+				c.draw_line(Vector2(hx - 60 + k * 15, -164), Vector2(hx - 60 + k * 15, -200 + absf(k - 4) * 6.0), hat.darkened(0.7), 3.0)
+			c.draw_circle(Vector2(hx - turn * 8.0, -226), 22.0, hat.darkened(0.4))
+			if not driver:
+				# Her braid, down the back of her coat.
+				for k in 5:
+					c.draw_circle(Vector2(hx * 0.4 - 10 + sin(c.t * 2.0 + k) * 2.0, -88 + k * 24), 13.0 - k, Color(0.22, 0.14, 0.1))
+		, 2, true)
+		heads.append(h)
+	out["tomas"] = heads[0]
+	out["ines"] = heads[1]
+	# On our knees: the helmet, the corner of the drawing in its lining, gloves.
+	paint(parent, func(c: Paint) -> void:
+		var bob := sin(c.t * 9.0 + 2.0) * 2.0 + sin(c.t * 2.3 + 0.7) * 3.0
+		c.draw_set_transform(Vector2(760, 470 + bob), -0.12)
+		var dome := PackedVector2Array()
+		for k in 17:
+			var a := PI + PI * k / 16.0
+			dome.append(Vector2(cos(a) * 150.0, sin(a) * 120.0))
+		c.draw_colored_polygon(dome, MinerView.COL_HELMET.darkened(0.45))
+		c.draw_polyline(dome, MinerView.COL_HELMET.darkened(0.1), 5.0)
+		c.draw_line(Vector2(-170, 0), Vector2(170, 0), MinerView.COL_HELMET.darkened(0.55), 18.0)
+		c.draw_circle(Vector2(90, -70), 24.0, Color(0.08, 0.06, 0.08))
+		c.draw_circle(Vector2(90, -70), 18.0, MinerView.COL_LAMP.darkened(0.5))
+		# The drawing's corner, tucked under the strap.
+		c.draw_colored_polygon(PackedVector2Array([Vector2(-60, -6), Vector2(-10, -60), Vector2(20, -40), Vector2(-20, -6)]), Color(0.85, 0.82, 0.74))
+		c.draw_line(Vector2(-40, -20), Vector2(-14, -46), Color(1.0, 0.65, 0.2), 4.0)
+		c.draw_line(Vector2(-90, -40), Vector2(80, -40), Color(0.12, 0.12, 0.14), 10.0)
+		for side: float in [-1.0, 1.0]:
+			c.draw_circle(Vector2(side * 150.0, 10), 40.0, Color(0.12, 0.1, 0.11))
+			c.draw_circle(Vector2(side * 150.0 - 8, 0), 30.0, Color(0.16, 0.14, 0.15))
+	, 3, true)
+	glow(parent, Vector2(-380, 300), 520.0, Color(1.0, 0.6, 0.25, 0.1), 4)
+	glow(parent, Vector2(140, 260), 240.0, Color(0.3, 1.0, 0.5, 0.06), 4)
+	return out
+
+
+# ------------------------------------------------------------------ 3. the camp
 
 const ICE_Y := 260.0
+const CAMP_PARK_X := 1990.0
 
-## The plain at dawn, `length` pixels long, with the Sigh at the far end.
+## The plain at dawn, `length` pixels long, the camp at the end of the track
+## and the Sigh beyond it, breathing mist. Returns the maw's centre.
 static func ice(parent: Node2D, length: float) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 51
 	var sky := CanvasLayer.new()
 	sky.layer = -5
 	parent.add_child(sky)
-	paint(sky, func(c: CanvasItem) -> void:
+	paint(sky, func(c: Paint) -> void:
 		c.draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(1920, 0), Vector2(1920, 520), Vector2(0, 520)]),
-			PackedColorArray([Color(0.05, 0.07, 0.18), Color(0.07, 0.09, 0.22), Color(0.42, 0.5, 0.68), Color(0.36, 0.46, 0.66)]))
-		grad(c, Rect2(0, 520, 1920, 290), Color(0.42, 0.5, 0.68), Color(0.98, 0.72, 0.55))
+			PackedColorArray([Color(0.04, 0.06, 0.16), Color(0.07, 0.09, 0.22), Color(0.45, 0.48, 0.66), Color(0.38, 0.46, 0.66)]))
+		grad(c, Rect2(0, 520, 1920, 290), Color(0.45, 0.48, 0.66), Color(1.0, 0.72, 0.55))
 		var r := RandomNumberGenerator.new()
 		r.seed = 9
-		for i in 90:
+		for i in 110:
 			var at := Vector2(r.randf_range(0, 1920), r.randf_range(0, 420))
-			c.draw_circle(at, r.randf_range(0.8, 2.2), Color(1, 1, 1, r.randf_range(0.2, 0.8) * (1.0 - at.y / 460.0)))
-	)
-	glow(sky, Vector2(1500, 800), 700.0, Color(1.0, 0.6, 0.35, 0.35))
+			var tw := 0.75 + 0.25 * sin(c.t * r.randf_range(1.0, 3.0) + i)
+			c.draw_circle(at, r.randf_range(0.8, 2.2), Color(1, 1, 1, r.randf_range(0.2, 0.8) * (1.0 - at.y / 460.0) * tw))
+		# Long thin clouds lit pink from below.
+		for k in 4:
+			var y := 470.0 + k * 46.0
+			var x0 := fposmod(200.0 + k * 530.0 + c.t * (6.0 + k * 2.0), 2600.0) - 400.0
+			c.draw_line(Vector2(x0, y), Vector2(x0 + 380 + k * 60, y + 6), Color(1.0, 0.7, 0.7, 0.22), 10.0 - k)
+			c.draw_line(Vector2(x0 + 40, y + 6), Vector2(x0 + 300, y + 9), Color(0.4, 0.38, 0.55, 0.3), 5.0)
+	, 0, true)
+	glow(sky, Vector2(1450, 800), 760.0, Color(1.0, 0.6, 0.35, 0.4))
 	# Far mountains, slower than the ground.
-	for layer in 2:
+	for layer in 3:
 		var far := ParallaxLayerLike.new()
-		far.rate = 0.08 + layer * 0.12
+		far.rate = 0.06 + layer * 0.12
 		parent.add_child(far)
-		var tint := Color(0.3, 0.38, 0.58).lerp(Color(0.5, 0.6, 0.78), layer * 0.6)
-		var base := ICE_Y - 10.0
-		var pts := PackedVector2Array([Vector2(-1400, base)])
-		var x := -1400.0
-		while x < length:
-			pts.append(Vector2(x, base - rng.randf_range(60, 240 - layer * 90)))
-			x += rng.randf_range(120, 300)
+		var tint := Color(0.26, 0.32, 0.52).lerp(Color(0.52, 0.6, 0.78), layer * 0.45)
+		var base := ICE_Y - 6.0
+		var pts := PackedVector2Array([Vector2(-1600, base)])
+		var x := -1600.0
+		while x < length + 1600.0:
+			pts.append(Vector2(x, base - rng.randf_range(50, 260 - layer * 70)))
+			x += rng.randf_range(110, 320)
 		pts.append(Vector2(x, base))
 		poly(far, pts, tint, -3 + layer)
+		# Snow on the peaks, lit by the dawn.
+		var caps := paint(far, func(c: CanvasItem) -> void:
+			for i in range(1, pts.size() - 2):
+				var p := pts[i]
+				if p.y < pts[i - 1].y and p.y < pts[i + 1].y:
+					c.draw_colored_polygon(PackedVector2Array([p, p.lerp(pts[i + 1], 0.3), p.lerp(pts[i - 1], 0.3)]), Color(1.0, 0.86, 0.82, 0.55 - layer * 0.12))
+		, -3 + layer)
+		caps.name = "Caps"
+	# The ice: sastrugi (ridges the wind carves) and long blue shadows.
 	paint(parent, func(c: CanvasItem) -> void:
-		grad(c, Rect2(-1400, ICE_Y, length + 2800, 420), Color(0.8, 0.87, 0.96), Color(0.46, 0.58, 0.8))
-		c.draw_line(Vector2(-1400, ICE_Y), Vector2(length + 1400, ICE_Y), Color(1, 1, 1, 0.9), 3.0)
+		grad(c, Rect2(-1600, ICE_Y, length + 3200, 440), Color(0.84, 0.88, 0.97), Color(0.46, 0.56, 0.8))
+		c.draw_line(Vector2(-1600, ICE_Y), Vector2(length + 1600, ICE_Y), Color(1, 0.95, 0.92, 0.9), 3.0)
 		var r := RandomNumberGenerator.new()
 		r.seed = 13
-		for i in int(length / 40.0):
-			var at := Vector2(r.randf_range(-1400, length + 1400), ICE_Y + r.randf_range(14, 330))
-			var w := r.randf_range(40, 220)
-			c.draw_line(at, at + Vector2(w, 0), Color(1, 1, 1, 0.35), 3.0)
-			c.draw_line(at + Vector2(8, 5), at + Vector2(w - 6, 5), Color(0.3, 0.42, 0.7, 0.25), 3.0)
+		for i in int(length / 26.0):
+			var at := Vector2(r.randf_range(-1600, length + 1600), ICE_Y + r.randf_range(10, 400))
+			var w := r.randf_range(40, 260) * (0.5 + (at.y - ICE_Y) / 400.0)
+			c.draw_line(at, at + Vector2(w, -2), Color(1, 1, 1, 0.4), 3.0)
+			c.draw_line(at + Vector2(8, 5), at + Vector2(w - 6, 5), Color(0.3, 0.42, 0.72, 0.3), 3.0)
+		# The track the trucks have worn.
+		c.draw_line(Vector2(-1600, ICE_Y + 136), Vector2(CAMP_PARK_X + 200, ICE_Y + 136), Color(0.55, 0.62, 0.82, 0.6), 12.0)
+		c.draw_line(Vector2(-1600, ICE_Y + 112), Vector2(CAMP_PARK_X + 200, ICE_Y + 112), Color(0.6, 0.66, 0.84, 0.5), 8.0)
+		# Marker poles along it.
+		var px := -1500.0
+		while px < CAMP_PARK_X:
+			c.draw_line(Vector2(px, ICE_Y + 96), Vector2(px, ICE_Y + 30), Color(0.12, 0.12, 0.16), 4.0)
+			c.draw_colored_polygon(PackedVector2Array([Vector2(px, ICE_Y + 30), Vector2(px - 26, ICE_Y + 38), Vector2(px, ICE_Y + 46)]), Color(1.0, 0.45, 0.18))
+			px += 420.0
 	, 0)
-	# The Sigh: a black wound in the ice, the camp's tower and lights at its edge.
 	var maw := Vector2(length, ICE_Y + 110.0)
+	# The Sigh: a black wound in the ice with a blue lip.
 	paint(parent, func(c: CanvasItem) -> void:
 		c.draw_set_transform(maw, 0.0, Vector2(1.0, 0.22))
-		c.draw_circle(Vector2.ZERO, 760.0, Color(0.62, 0.72, 0.88))
-		c.draw_circle(Vector2(0, 26), 720.0, Color(0.16, 0.2, 0.34))
-		c.draw_circle(Vector2(0, 70), 690.0, Color(0.02, 0.02, 0.05))
+		c.draw_circle(Vector2.ZERO, 780.0, Color(0.68, 0.78, 0.92))
+		c.draw_circle(Vector2(0, 26), 740.0, Color(0.2, 0.3, 0.5))
+		c.draw_circle(Vector2(0, 60), 712.0, Color(0.07, 0.09, 0.18))
+		c.draw_circle(Vector2(0, 110), 690.0, Color(0.01, 0.01, 0.03))
+		for k in 22:
+			var a := PI + PI * k / 21.0
+			c.draw_line(Vector2.from_angle(a) * 742.0, Vector2.from_angle(a) * 700.0, Color(0.5, 0.7, 0.95, 0.5), 6.0)
 		c.draw_set_transform(Vector2.ZERO)
-		var foot := maw + Vector2(-800, -70)
-		for k in 9:
-			var y0 := foot.y - k * 44.0
-			c.draw_line(Vector2(foot.x - 44 + k * 3, y0), Vector2(foot.x + 44 - k * 3, y0 - 44), Color(0.1, 0.1, 0.14), 5.0)
-			c.draw_line(Vector2(foot.x + 44 - k * 3, y0), Vector2(foot.x - 44 + k * 3, y0 - 44), Color(0.1, 0.1, 0.14), 5.0)
-		c.draw_line(foot + Vector2(-46, 0), foot + Vector2(-16, -400), Color(0.1, 0.1, 0.14), 8.0)
-		c.draw_line(foot + Vector2(46, 0), foot + Vector2(16, -400), Color(0.1, 0.1, 0.14), 8.0)
-		c.draw_line(foot + Vector2(0, -400), foot + Vector2(240, -360), Color(0.1, 0.1, 0.14), 8.0)
-		c.draw_line(foot + Vector2(240, -360), foot + Vector2(240, 40), Color(0.1, 0.1, 0.14, 0.8), 3.0)
-		for hx in [-260.0, -180.0]:
-			c.draw_rect(Rect2(foot.x + hx, foot.y - 50, 64, 50), Color(0.72, 0.3, 0.2))
-			c.draw_rect(Rect2(foot.x + hx + 12, foot.y - 36, 16, 14), Color(1.0, 0.85, 0.5))
 	, 1)
-	glow(parent, maw + Vector2(-800, -470), 90.0, Color(1.0, 0.3, 0.2, 0.8), 2)
-	glow(parent, maw + Vector2(-1010, -100), 160.0, Color(1.0, 0.8, 0.5, 0.35), 2)
-	return {"maw": maw}
+	# Mist breathing out of the hole.
+	smoke(parent, maw + Vector2(120, -30), 26, Color(0.75, 0.82, 0.95, 0.22), 2, 5.0, -18.0)
+	smoke(parent, maw + Vector2(-260, -20), 18, Color(0.75, 0.82, 0.95, 0.18), 2, 4.0, -24.0)
+	# The camp: huts, the generator shed, the radio mast, fuel, crates, the rig.
+	var g := ICE_Y + 60.0
+	paint(parent, func(c: Paint) -> void:
+		var steel := Color(0.1, 0.1, 0.15)
+		# Radio mast and its guy wires.
+		var mast := Vector2(1660, g - 10)
+		c.draw_line(mast, mast + Vector2(0, -420), steel, 5.0)
+		for k in 8:
+			c.draw_line(mast + Vector2(-8, -k * 52), mast + Vector2(8, -k * 52 - 26), steel, 2.0)
+		for s2: float in [-1.0, 1.0]:
+			c.draw_line(mast + Vector2(0, -400), mast + Vector2(s2 * 160, 8), Color(0.1, 0.1, 0.15, 0.6), 1.5)
+		beacon(c, mast + Vector2(0, -424), Color(1.0, 0.3, 0.25), 0.6, 1.0)
+		# Huts: red, with lit windows and snow on the roofs.
+		for hx: float in [1760.0, 1900.0]:
+			var r := Rect2(hx - 60, g - 120, 120, 110)
+			c.draw_rect(r.grow(3), Color(0.08, 0.06, 0.08))
+			c.draw_rect(r, Color(0.72, 0.28, 0.2))
+			c.draw_rect(Rect2(r.position, Vector2(36, r.size.y)), Color(0.58, 0.22, 0.16))
+			c.draw_colored_polygon(PackedVector2Array([r.position + Vector2(-10, 4), r.position + Vector2(60, -30), Vector2(r.end.x + 10, r.position.y + 4)]), Color(0.92, 0.95, 1.0))
+			lit_window(c, Rect2(r.position + Vector2(52, 32), Vector2(34, 28)), Color(1.0, 0.82, 0.5), 0.9 + 0.1 * sin(c.t * 3.0 + hx))
+			c.draw_rect(Rect2(r.end.x - 26, r.position.y - 40, 12, 30), Color(0.15, 0.14, 0.16))
+		# The generator shed with its exhaust stack, and the cables out of it.
+		var gen := Rect2(2250, g - 90, 150, 80)
+		c.draw_rect(gen.grow(3), Color(0.08, 0.07, 0.09))
+		c.draw_rect(gen, Color(0.38, 0.42, 0.36))
+		for k in 6:
+			c.draw_line(gen.position + Vector2(20 + k * 18, 14), gen.position + Vector2(20 + k * 18, 50), Color(0.2, 0.22, 0.2), 4.0)
+		c.draw_rect(Rect2(gen.end.x - 30, gen.position.y - 60, 14, 60), Color(0.15, 0.14, 0.16))
+		var hum := sin(c.t * 40.0) * 1.0
+		c.draw_rect(Rect2(gen.position + Vector2(100, 20 + hum), Vector2(30, 20)), Color(0.9, 0.7, 0.2))
+		sag(c, Vector2(gen.end.x, g - 30), Vector2(2690, g - 20), 18.0, Color(0.08, 0.08, 0.1), 3.0)
+		# Fuel drums, a stack of crates, a sled with a tarp.
+		for k in 5:
+			drum(c, Vector2(2440 + k * 30, g - 4 + (k % 2) * 4), Color(0.2, 0.36, 0.55) if k % 2 == 0 else Color(0.75, 0.3, 0.18), 0.9)
+		crate(c, Rect2(2120, g - 64, 70, 60))
+		crate(c, Rect2(2140, g - 118, 56, 52), Color(0.46, 0.34, 0.22))
+		c.draw_colored_polygon(PackedVector2Array([Vector2(1500, g), Vector2(1520, g - 50), Vector2(1620, g - 56), Vector2(1640, g)]), Color(0.3, 0.45, 0.38))
+		c.draw_line(Vector2(1480, g + 6), Vector2(1660, g + 6), Color(0.2, 0.18, 0.18), 5.0)
+		# The company flag on its pole.
+		var pole := Vector2(2050, g - 6)
+		c.draw_line(pole, pole + Vector2(0, -260), Color(0.7, 0.72, 0.76), 4.0)
+		flag(c, pole + Vector2(0, -256), Vector2(96, 56), Color(0.15, 0.3, 0.6), Color(0.95, 0.95, 1.0), 0.0)
+		# The rig over the lip of the hole: an A-frame, its sheave, the cable down.
+		var a := Vector2(2600, g)
+		var b := Vector2(2780, g + 10)
+		var top := Vector2(2700, g - 470)
+		c.draw_line(a, top, steel, 12.0)
+		c.draw_line(b, top, steel, 12.0)
+		for k in 7:
+			var t0 := k / 7.0
+			var t1 := (k + 1) / 7.0
+			c.draw_line(a.lerp(top, t0), b.lerp(top, t1), steel, 4.0)
+			c.draw_line(b.lerp(top, t0), a.lerp(top, t1), steel, 4.0)
+		var sheave := top + Vector2(230, 20)
+		c.draw_line(top, sheave, steel, 12.0)
+		c.draw_line(top + Vector2(0, 90), sheave, steel, 5.0)
+		c.draw_line(top, Vector2(2420, g), Color(0.1, 0.1, 0.15, 0.8), 3.0)
+		c.draw_circle(sheave, 22.0, steel)
+		c.draw_arc(sheave, 16.0, c.t * 0.5, c.t * 0.5 + 4.0, 10, Color(0.5, 0.52, 0.58), 3.0)
+		c.draw_line(sheave + Vector2(18, 0), sheave + Vector2(18, 560), Color(0.55, 0.56, 0.62), 2.0)
+		beacon(c, top + Vector2(0, -8), Color(1.0, 0.3, 0.25), 0.6, 2.0)
+		# Floodlights into the hole.
+		floodlight(c, Vector2(2560, g), 300.0, Vector2(1.0, 0.7), 640.0, 180.0)
+		floodlight(c, Vector2(2840, g - 10), 230.0, Vector2(0.5, 1.0), 420.0, 140.0)
+	, 2, true)
+	smoke(parent, Vector2(1886, g - 170), 14, Color(0.85, 0.88, 0.95, 0.5), 1, 1.0)
+	smoke(parent, Vector2(1746, g - 170), 12, Color(0.85, 0.88, 0.95, 0.45), 1, 1.0)
+	smoke(parent, Vector2(2377, g - 160), 18, Color(0.3, 0.3, 0.35, 0.5), 1, 1.2)
+	glow(parent, Vector2(2560, g - 300), 110.0, Color(1.0, 0.9, 0.6, 0.55), 3)
+	glow(parent, Vector2(2840, g - 240), 90.0, Color(1.0, 0.9, 0.6, 0.5), 3)
+	glow(parent, Vector2(1830, g - 60), 300.0, Color(1.0, 0.75, 0.45, 0.16), 3)
+	return {"maw": maw, "ground": g}
 
 
-## A child whose x follows the camera by a rate, for cheap depth.
+## A child whose x follows the camera by a rate, for cheap depth (and y by `rate_y`).
 class ParallaxLayerLike extends Node2D:
 	var rate := 0.5
+	var rate_y := 1.0
 
 	func _process(_delta: float) -> void:
 		var cam := get_viewport().get_camera_2d()
 		if cam != null:
 			position.x = cam.global_position.x * (1.0 - rate)
+			position.y = cam.global_position.y * (1.0 - rate_y)
 
 
 ## The tracked snow truck. Returns the node; its headlight and tracks animate by themselves.
 static func snowcat(parent: Node2D, at: Vector2) -> Node2D:
 	var cat := paint(parent, func(c: Paint) -> void:
-		var bob := sin(c.t * 11.0) * 2.0
+		var moving: bool = c.get_meta("moving", true)
+		var bob := sin(c.t * 11.0) * 2.0 if moving else sin(c.t * 2.0) * 0.6
+		var roll := c.t * 180.0 if moving else float(c.get_meta("roll", 0.0))
+		if moving:
+			c.set_meta("roll", roll)
 		# Tracks.
-		c.draw_rect(Rect2(-150, -44, 300, 44), Color(0.09, 0.08, 0.1))
+		c.draw_rect(Rect2(-160, -48, 320, 48), Color(0.09, 0.08, 0.1))
 		for i in 6:
-			c.draw_circle(Vector2(-125 + i * 50, -22), 17.0, Color(0.2, 0.2, 0.24))
-			c.draw_circle(Vector2(-125 + i * 50, -22), 7.0, Color(0.5, 0.5, 0.55))
-		for i in 10:
-			var x := fposmod(i * 32.0 - c.t * 180.0, 300.0) - 150.0
+			var wc := Vector2(-130 + i * 52, -24)
+			c.draw_circle(wc, 18.0, Color(0.22, 0.22, 0.26))
+			c.draw_circle(wc, 7.0, Color(0.5, 0.5, 0.55))
+			c.draw_line(wc, wc + Vector2.from_angle(roll * 0.02 + i) * 14.0, Color(0.1, 0.1, 0.12), 3.0)
+		for i in 11:
+			var x := fposmod(i * 30.0 - roll, 320.0) - 160.0
 			c.draw_line(Vector2(x, -2), Vector2(x + 12, -2), Color(0.35, 0.35, 0.4), 5.0)
-		# Body and cab.
+			c.draw_line(Vector2(x, -46), Vector2(x + 12, -46), Color(0.3, 0.3, 0.35), 4.0)
+		# Body and cab, roof rack with jerrycans, a light bar, the driver inside.
 		c.draw_set_transform(Vector2(0, bob))
-		c.draw_rect(Rect2(-160, -150, 320, 110), Color(0.09, 0.06, 0.08))
-		c.draw_rect(Rect2(-154, -144, 308, 98), Color(0.86, 0.36, 0.18))
-		c.draw_rect(Rect2(-154, -74, 308, 28), Color(0.66, 0.24, 0.13))
-		c.draw_rect(Rect2(20, -236, 146, 96), Color(0.09, 0.06, 0.08))
-		c.draw_rect(Rect2(26, -230, 134, 86), Color(0.86, 0.36, 0.18))
-		c.draw_rect(Rect2(46, -216, 100, 56), Color(1.0, 0.86, 0.55))
-		c.draw_circle(Vector2(84, -176), 15.0, Color(0.25, 0.16, 0.12))
-		c.draw_rect(Rect2(68, -166, 34, 12), Color(0.25, 0.16, 0.12))
-		c.draw_rect(Rect2(-140, -128, 130, 44), Color(0.6, 0.22, 0.12))
-		c.draw_rect(Rect2(150, -112, 18, 22), Color(1.0, 0.95, 0.7))
-		c.draw_rect(Rect2(-120, -180, 14, 40), Color(0.15, 0.14, 0.16))
+		c.draw_rect(Rect2(-170, -156, 340, 114), Color(0.09, 0.06, 0.08))
+		c.draw_rect(Rect2(-164, -150, 328, 102), Color(0.86, 0.36, 0.18))
+		c.draw_rect(Rect2(-164, -78, 328, 30), Color(0.66, 0.24, 0.13))
+		c.draw_line(Vector2(-164, -112), Vector2(164, -112), Color(0.95, 0.9, 0.85), 4.0)
+		c.draw_rect(Rect2(10, -246, 160, 96), Color(0.09, 0.06, 0.08))
+		c.draw_rect(Rect2(16, -240, 148, 88), Color(0.86, 0.36, 0.18))
+		c.draw_rect(Rect2(40, -226, 110, 58), Color(1.0, 0.86, 0.55))
+		c.draw_circle(Vector2(84, -186), 15.0, Color(0.25, 0.16, 0.12))
+		c.draw_rect(Rect2(68, -176, 34, 12), Color(0.25, 0.16, 0.12))
+		c.draw_circle(Vector2(84, -200), 13.0, Color(0.7, 0.18, 0.16))
+		c.draw_rect(Rect2(-150, -134, 130, 44), Color(0.6, 0.22, 0.12))
+		c.draw_rect(Rect2(-140, -126, 52, 28), Color(0.55, 0.65, 0.8))
+		c.draw_rect(Rect2(160, -118, 18, 22), Color(1.0, 0.95, 0.7))
+		c.draw_rect(Rect2(-130, -192, 14, 42), Color(0.15, 0.14, 0.16))
+		c.draw_rect(Rect2(-150, -176, 120, 6), Color(0.15, 0.14, 0.16))
+		for k in 3:
+			c.draw_rect(Rect2(-100 + k * 30, -206, 24, 30), Color(0.3, 0.5, 0.3) if k != 1 else Color(0.7, 0.2, 0.15))
+		c.draw_rect(Rect2(30, -256, 120, 10), Color(0.15, 0.14, 0.16))
+		for k in 4:
+			c.draw_circle(Vector2(46 + k * 30, -260), 6.0, Color(1.0, 0.85, 0.4))
+		c.draw_string(Ui.font(Ui.FONT_HEAD), Vector2(-60, -84), "M-03", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(0.95, 0.9, 0.85))
 		# Headlight beam.
-		c.draw_polygon(PackedVector2Array([Vector2(166, -108), Vector2(760, -200), Vector2(760, 10), Vector2(166, -94)]),
+		c.draw_polygon(PackedVector2Array([Vector2(176, -114), Vector2(780, -210), Vector2(780, 10), Vector2(176, -100)]),
 			PackedColorArray([Color(1, 0.95, 0.7, 0.4), Color(1, 0.95, 0.7, 0.0), Color(1, 0.95, 0.7, 0.0), Color(1, 0.95, 0.7, 0.4)]))
 	, 3, true)
 	cat.position = at
@@ -485,178 +1155,593 @@ static func snowcat(parent: Node2D, at: Vector2) -> Node2D:
 	plume.scale_amount_max = 11.0
 	plume.color = Color(1, 1, 1, 0.5)
 	plume.z_index = -1
+	plume.name = "Plume"
 	cat.add_child(plume)
+	var exhaust := smoke(cat, Vector2(-123, -196), 10, Color(0.35, 0.35, 0.4, 0.4), 0, 0.6, -40.0)
+	exhaust.name = "Exhaust"
 	return cat
 
 
-# ------------------------------------------------------------------ 3. the rim
+# ------------------------------------------------------------------ 4. the rim
 
 const RIM_Y := 200.0
 const RIM_EDGE := 140.0
 const RIM_CABLE_X := 420.0
-const RIM_PULLEY := Vector2(420.0, -330.0)
+const RIM_PULLEY := Vector2(420.0, -360.0)
+const RIM_TOWER_TOP := Vector2(-20.0, -420.0)
 const RIM_GATE_X := 330.0
-const RIM_DRUM := Vector2(-330.0, 154.0)
+const RIM_DRUM := Vector2(-330.0, 124.0)
+const RIM_LEVER := Vector2(-196.0, 120.0)
+const RIM_FAR_X := 1180.0
 
-## The edge of the Sigh: the winch tower, a gangway over the drop, a floodlight.
+## The edge of the Sigh at dawn: the A-frame over the hole with its sheave,
+## the winch and its drum of cable, the gangway out over the drop, the
+## generator thumping, floodlights with snow in their beams, fuel, crates,
+## the tent, a windsock; across the hole the far ice cliff, and down it the
+## first walls of the shaft. Moving parts read metas on the returned painters.
 static func rim(parent: Node2D) -> Dictionary:
-	paint(parent, func(c: CanvasItem) -> void:
-		grad(c, Rect2(-1700, -640, 3400, 700), Color(0.05, 0.07, 0.17), Color(0.34, 0.42, 0.62))
-		grad(c, Rect2(-1700, 60, 3400, 3000), Color(0.34, 0.42, 0.62), Color(0.0, 0.0, 0.02))
+	var out := {}
+	var sky := CanvasLayer.new()
+	sky.layer = -5
+	parent.add_child(sky)
+	paint(sky, func(c: Paint) -> void:
+		c.draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(1920, 0), Vector2(1920, 760), Vector2(0, 760)]),
+			PackedColorArray([Color(0.06, 0.08, 0.2), Color(0.1, 0.11, 0.26), Color(0.92, 0.66, 0.6), Color(0.62, 0.52, 0.66)]))
 		var r := RandomNumberGenerator.new()
 		r.seed = 5
-		for i in 60:
-			var at := Vector2(r.randf_range(-1600, 1200), r.randf_range(-540, -150))
-			c.draw_circle(at, r.randf_range(0.8, 2.0), Color(1, 1, 1, r.randf_range(0.2, 0.7)))
-		# The far wall of the hole, lost in mist.
-		var far := PackedVector2Array([Vector2(700, 90), Vector2(820, 60), Vector2(1500, 40), Vector2(1500, 3000), Vector2(640, 3000), Vector2(700, 600)])
-		c.draw_polygon(far, PackedColorArray([Color(0.4, 0.48, 0.66), Color(0.5, 0.58, 0.74), Color(0.5, 0.58, 0.74), Color(0.01, 0.01, 0.03), Color(0.01, 0.01, 0.03), Color(0.12, 0.15, 0.26)]))
-		# The hole itself: black.
-		grad(c, Rect2(RIM_EDGE, RIM_Y + 40, 560, 2900), Color(0.03, 0.04, 0.09), Color(0, 0, 0))
-	, -2)
+		for i in 70:
+			var at := Vector2(r.randf_range(0, 1920), r.randf_range(0, 380))
+			c.draw_circle(at, r.randf_range(0.8, 2.0), Color(1, 1, 1, r.randf_range(0.15, 0.6) * (1.0 - at.y / 420.0)))
+	)
+	glow(sky, Vector2(1600, 760), 900.0, Color(1.0, 0.62, 0.4, 0.35))
+	# Far ridges, behind the far side of the hole.
+	var ridge := ParallaxLayerLike.new()
+	ridge.rate = 0.25
+	ridge.rate_y = 0.6
+	parent.add_child(ridge)
+	paint(ridge, func(c: CanvasItem) -> void:
+		var pts := PackedVector2Array([Vector2(-2400, 120)])
+		var r := RandomNumberGenerator.new()
+		r.seed = 71
+		var x := -2400.0
+		while x < 2600.0:
+			pts.append(Vector2(x, 120 - r.randf_range(40, 200)))
+			x += r.randf_range(140, 300)
+		pts.append(Vector2(x, 120))
+		pts.append(Vector2(x, 400))
+		pts.append(Vector2(-2400, 400))
+		c.draw_colored_polygon(pts, Color(0.36, 0.4, 0.6))
+	, -4)
 	paint(parent, func(c: CanvasItem) -> void:
-		# The ice shelf and its cliff into the hole.
-		var edge := PackedVector2Array([Vector2(-1700, RIM_Y), Vector2(RIM_EDGE, RIM_Y), Vector2(RIM_EDGE + 26, RIM_Y + 90), Vector2(RIM_EDGE - 10, RIM_Y + 300),
-			Vector2(RIM_EDGE + 30, RIM_Y + 700), Vector2(RIM_EDGE, 3000), Vector2(-1700, 3000)])
-		c.draw_polygon(edge, PackedColorArray([Color(0.8, 0.87, 0.96), Color(0.8, 0.87, 0.96), Color(0.5, 0.62, 0.84), Color(0.28, 0.36, 0.56), Color(0.1, 0.13, 0.24), Color(0.0, 0.0, 0.02), Color(0.05, 0.07, 0.14)]))
-		c.draw_line(Vector2(-1700, RIM_Y), Vector2(RIM_EDGE, RIM_Y), Color(1, 1, 1), 4.0)
-		for i in 7:
-			c.draw_line(Vector2(RIM_EDGE - 4 - i * 9, RIM_Y + 60 + i * 70), Vector2(RIM_EDGE - 60 - i * 20, RIM_Y + 130 + i * 110), Color(0.2, 0.28, 0.5, 0.5), 3.0)
-		# Gangway out over the drop: the deck runs past the cable; the rail stops
-		# at a gate (drawn as its own part so it can swing open).
-		var deck_end := RIM_CABLE_X + 50.0
-		c.draw_rect(Rect2(RIM_EDGE - 120, RIM_Y, deck_end - RIM_EDGE + 120, 12), Color(0.16, 0.16, 0.2))
-		c.draw_line(Vector2(RIM_EDGE - 120, RIM_Y), Vector2(deck_end, RIM_Y), Color(0.42, 0.44, 0.52), 2.0)
-		var n := int((deck_end - RIM_EDGE + 110) / 50.0)
-		for i in n:
-			c.draw_line(Vector2(RIM_EDGE - 110 + i * 50, RIM_Y + 12), Vector2(RIM_EDGE - 85 + i * 50, RIM_Y + 36), Color(0.12, 0.12, 0.16), 4.0)
-		c.draw_line(Vector2(RIM_EDGE - 110, RIM_Y + 36), Vector2(deck_end - 10, RIM_Y + 36), Color(0.12, 0.12, 0.16), 4.0)
-		c.draw_line(Vector2(RIM_EDGE - 120, RIM_Y - 90), Vector2(RIM_GATE_X, RIM_Y - 90), Color(0.9, 0.75, 0.2), 5.0)
-		for px in [RIM_EDGE - 120.0, RIM_EDGE + 20.0, RIM_GATE_X]:
-			c.draw_line(Vector2(px, RIM_Y - 90), Vector2(px, RIM_Y), Color(0.9, 0.75, 0.2), 5.0)
-		# Winch tower: two legs, cross braces, the arm out to the pulley.
-		var steel := Color(0.14, 0.15, 0.2)
-		var a := Vector2(-200, RIM_Y)
-		var b := Vector2(20, RIM_Y)
-		var top := Vector2(-80, -400)
+		# Inside the hole: the walls fall away into the dark; the first ice
+		# bands, then rock; far down, faint colours from levels no one has seen.
+		grad(c, Rect2(RIM_EDGE, RIM_Y, RIM_FAR_X - RIM_EDGE, 3400), Color(0.08, 0.1, 0.2), Color(0.0, 0.0, 0.01))
+		var r := RandomNumberGenerator.new()
+		r.seed = 17
+		for i in 40:
+			var y := RIM_Y + 40.0 + i * 70.0 + r.randf_range(-20, 20)
+			var k := clampf(i / 30.0, 0.0, 1.0)
+			c.draw_line(Vector2(RIM_EDGE + 40, y), Vector2(RIM_FAR_X - 40, y + r.randf_range(-10, 10)), Color(0.4, 0.55, 0.8, 0.08 * (1.0 - k)), 3.0)
+		# The far wall of the hole: an ice cliff, lit pink at its lip.
+		var far := PackedVector2Array([Vector2(RIM_FAR_X - 20, RIM_Y - 70), Vector2(RIM_FAR_X + 60, RIM_Y - 110), Vector2(2400, RIM_Y - 120), Vector2(2400, 3600), Vector2(RIM_FAR_X - 60, 3600),
+			Vector2(RIM_FAR_X - 110, RIM_Y + 1200), Vector2(RIM_FAR_X - 50, RIM_Y + 500), Vector2(RIM_FAR_X - 90, RIM_Y + 160)])
+		c.draw_polygon(far, PackedColorArray([Color(0.92, 0.86, 0.9), Color(0.95, 0.88, 0.9), Color(0.85, 0.82, 0.9), Color(0.0, 0.0, 0.02), Color(0.0, 0.0, 0.02),
+			Color(0.06, 0.08, 0.16), Color(0.24, 0.32, 0.5), Color(0.56, 0.66, 0.84)]))
+		for i in 14:
+			var y := RIM_Y - 40 + i * 60.0
+			c.draw_line(Vector2(RIM_FAR_X - 70 + sin(i * 1.3) * 20.0, y), Vector2(RIM_FAR_X + 400, y + 30), Color(0.3, 0.42, 0.7, 0.25 * (1.0 - i / 14.0)), 3.0)
+		# Icicles off the far lip.
+		for i in 12:
+			var x := RIM_FAR_X - 70 + i * 26.0
+			c.draw_colored_polygon(PackedVector2Array([Vector2(x - 6, RIM_Y - 74), Vector2(x + 6, RIM_Y - 74), Vector2(x, RIM_Y - 74 + 20 + (i * 37) % 50)]), Color(0.8, 0.9, 1.0, 0.8))
+		# Our side: the ice shelf and its cliff into the hole.
+		var edge := PackedVector2Array([Vector2(-2400, RIM_Y), Vector2(RIM_EDGE, RIM_Y), Vector2(RIM_EDGE + 26, RIM_Y + 90), Vector2(RIM_EDGE - 10, RIM_Y + 300),
+			Vector2(RIM_EDGE + 40, RIM_Y + 700), Vector2(RIM_EDGE + 10, RIM_Y + 1400), Vector2(RIM_EDGE + 60, 3600), Vector2(-2400, 3600)])
+		c.draw_polygon(edge, PackedColorArray([Color(0.82, 0.88, 0.97), Color(0.82, 0.88, 0.97), Color(0.52, 0.64, 0.86), Color(0.3, 0.38, 0.6), Color(0.12, 0.15, 0.27),
+			Color(0.04, 0.05, 0.1), Color(0.0, 0.0, 0.02), Color(0.04, 0.05, 0.1)]))
+		c.draw_line(Vector2(-2400, RIM_Y), Vector2(RIM_EDGE, RIM_Y), Color(1, 1, 1), 4.0)
+		for i in 9:
+			c.draw_line(Vector2(RIM_EDGE - 4 - i * 9, RIM_Y + 60 + i * 80), Vector2(RIM_EDGE - 60 - i * 20, RIM_Y + 130 + i * 120), Color(0.2, 0.28, 0.5, 0.5), 3.0)
+		# Snow drifts along the ground, blue in their shadows.
+		for i in 26:
+			var x := -2300.0 + i * 95.0 + r.randf_range(-30, 30)
+			if x > RIM_EDGE - 60:
+				continue
+			var w := r.randf_range(60, 160)
+			c.draw_colored_polygon(PackedVector2Array([Vector2(x - w, RIM_Y + 2), Vector2(x, RIM_Y - r.randf_range(6, 22)), Vector2(x + w * 0.6, RIM_Y + 2)]), Color(0.9, 0.94, 1.0))
+		for i in 30:
+			var at := Vector2(r.randf_range(-2300, RIM_EDGE - 30), RIM_Y + r.randf_range(14, 320))
+			c.draw_line(at, at + Vector2(r.randf_range(40, 200), 0), Color(0.35, 0.45, 0.72, 0.3), 3.0)
+	, -2)
+	# The camp behind: tent, fuel, crates, the generator, floodlights, a windsock.
+	paint(parent, func(c: Paint) -> void:
+		var g := RIM_Y
+		var steel := Color(0.12, 0.12, 0.16)
+		# Tent: a curved shell with a lit doorway.
+		var tent := Vector2(-1300, g)
+		var shell := PackedVector2Array()
+		for k in 17:
+			var a := PI + PI * k / 16.0
+			shell.append(tent + Vector2(cos(a) * 170.0, sin(a) * 130.0))
+		c.draw_colored_polygon(shell, Color(0.75, 0.3, 0.2))
+		for k in 5:
+			var x := -120.0 + k * 60.0
+			c.draw_line(tent + Vector2(x, 0), tent + Vector2(x * 0.7, -sqrt(maxf(0.0, 1.0 - (x / 170.0) * (x / 170.0))) * 130.0), Color(0.55, 0.2, 0.14), 3.0)
+		c.draw_colored_polygon(PackedVector2Array([tent + Vector2(-40, 0), tent + Vector2(-30, -80), tent + Vector2(30, -80), tent + Vector2(40, 0)]), Color(1.0, 0.8, 0.48, 0.9 + 0.1 * sin(c.t * 2.0)))
+		c.draw_colored_polygon(PackedVector2Array([tent + Vector2(-150, -50), tent + Vector2(0, -132), tent + Vector2(150, -50), tent + Vector2(0, -116)]), Color(0.92, 0.95, 1.0, 0.9))
+		# Windsock on its pole.
+		var sock := Vector2(-1520, g - 300)
+		c.draw_line(Vector2(-1520, g), sock, steel, 5.0)
+		var pts := PackedVector2Array()
+		var low := PackedVector2Array()
+		for k in 7:
+			var u := k / 6.0
+			var wave := sin(c.t * 6.0 - u * 4.0) * 6.0 * u
+			pts.append(sock + Vector2(-u * 120.0, wave + u * 8.0))
+			low.append(sock + Vector2(-u * 120.0, 34.0 - u * 18.0 + wave + u * 8.0))
+		for k in 6:
+			var quad := PackedVector2Array([pts[k], pts[k + 1], low[k + 1], low[k]])
+			c.draw_colored_polygon(quad, Color(1.0, 0.45, 0.15) if k % 2 == 0 else Color(0.95, 0.95, 0.95))
+		# Fuel drums, crates, a cable reel on its side.
+		for k in 4:
+			drum(c, Vector2(-1110 + k * 34, g + (k % 2) * 3), Color(0.2, 0.36, 0.55) if k != 2 else Color(0.78, 0.3, 0.18))
+		drum(c, Vector2(-1076, g - 48), Color(0.2, 0.36, 0.55))
+		crate(c, Rect2(-1010, g - 70, 84, 70))
+		crate(c, Rect2(-996, g - 128, 64, 56), Color(0.47, 0.35, 0.22))
+		var reel := Vector2(-1180, g - 70)
+		c.draw_circle(reel, 70.0, Color(0.1, 0.08, 0.08))
+		c.draw_circle(reel, 64.0, Color(0.5, 0.36, 0.24))
+		for k in 5:
+			c.draw_arc(reel, 50.0 - k * 7.0, 0.0, TAU, 32, Color(0.35, 0.36, 0.4), 4.0)
+		c.draw_circle(reel, 14.0, Color(0.2, 0.15, 0.1))
+		# The generator on its skids, shaking a little, its panel lights.
+		var gen := Rect2(-880, g - 110, 190, 106)
+		var hum := Vector2(sin(c.t * 47.0), cos(c.t * 39.0)) * 0.9
+		c.draw_rect(Rect2(gen.position.x - 14, g - 8, gen.size.x + 28, 8), steel)
+		c.draw_set_transform(hum)
+		c.draw_rect(gen.grow(3), Color(0.07, 0.07, 0.09))
+		c.draw_rect(gen, Color(0.86, 0.68, 0.18))
+		c.draw_rect(Rect2(gen.position, Vector2(gen.size.x, 18)), Color(0.72, 0.55, 0.12))
+		for k in 7:
+			c.draw_line(gen.position + Vector2(18 + k * 16, 34), gen.position + Vector2(18 + k * 16, 76), Color(0.5, 0.4, 0.1), 5.0)
+		c.draw_rect(Rect2(gen.end.x - 54, gen.position.y + 30, 40, 34), Color(0.15, 0.15, 0.17))
+		c.draw_circle(gen.end - Vector2(44, 64), 4.0, Color(0.3, 1.0, 0.4))
+		c.draw_circle(gen.end - Vector2(30, 64), 4.0, Color(1.0, 0.7, 0.2, 0.5 + 0.5 * sin(c.t * 3.0)))
+		c.draw_rect(Rect2(gen.position.x + 20, gen.position.y - 70, 18, 72), Color(0.16, 0.15, 0.17))
+		c.draw_set_transform(Vector2.ZERO)
+		# Its cable along the snow to the winch.
+		sag(c, Vector2(gen.end.x, g - 20), Vector2(-450, g - 16), 14.0, Color(0.06, 0.06, 0.08), 4.0)
+		# A floodlight on a pole aimed at the work.
+		floodlight(c, Vector2(-620, g), 400.0, Vector2(1.0, 0.55), 720.0, 220.0)
+	, -1, true)
+	smoke(parent, Vector2(-851, RIM_Y - 186), 16, Color(0.3, 0.3, 0.34, 0.45), -1, 1.0, -50.0)
+	glow(parent, Vector2(-600, RIM_Y - 404), 130.0, Color(1.0, 0.9, 0.6, 0.6), 1)
+	glow(parent, Vector2(-1300, RIM_Y - 30), 220.0, Color(1.0, 0.75, 0.45, 0.2), 1)
+	# The rig: the A-frame, its boom, the sheave; the gangway with its gate.
+	var rig := paint(parent, func(c: Paint) -> void:
+		var turning: float = c.get_meta("turning", 0.0)
+		var spin: float = c.get_meta("spin", 0.0) + turning * c.get_process_delta_time()
+		c.set_meta("spin", spin)
+		var steel := Color(0.13, 0.14, 0.19)
+		var a := Vector2(-140, RIM_Y)
+		var b := Vector2(90, RIM_Y)
+		var top := RIM_TOWER_TOP
 		c.draw_line(a, top, steel, 14.0)
 		c.draw_line(b, top, steel, 14.0)
-		for k in 6:
-			var t0 := k / 6.0
-			var t1 := (k + 1) / 6.0
+		for k in 7:
+			var t0 := k / 7.0
+			var t1 := (k + 1) / 7.0
 			c.draw_line(a.lerp(top, t0), b.lerp(top, t1), steel, 5.0)
 			c.draw_line(b.lerp(top, t0), a.lerp(top, t1), steel, 5.0)
+			c.draw_line(a.lerp(top, t0), b.lerp(top, t0), steel, 4.0)
+		# A ladder up the near leg, warning stripes at the foot.
+		for k in 10:
+			var p := b.lerp(top, k / 10.0)
+			c.draw_line(p + Vector2(-8, 0), p + Vector2(14, 0), Color(0.3, 0.3, 0.36), 3.0)
+		for k in 4:
+			c.draw_line(a + Vector2(-8, -10 - k * 16), a + Vector2(8, -18 - k * 16), Color(0.95, 0.8, 0.15) if k % 2 == 0 else Color(0.1, 0.1, 0.1), 8.0)
 		c.draw_line(top, RIM_PULLEY, steel, 14.0)
-		c.draw_line(top + Vector2(0, 90), RIM_PULLEY, steel, 6.0)
-		c.draw_line(top, Vector2(-560, RIM_Y - 30), Color(0.3, 0.3, 0.35), 4.0)
-		c.draw_circle(RIM_PULLEY, 30.0, steel)
-		c.draw_circle(RIM_PULLEY, 20.0, Color(0.4, 0.42, 0.5))
-		# The winch house and its drum.
-		c.draw_rect(Rect2(-640, RIM_Y - 150, 260, 150), Color(0.09, 0.06, 0.08))
-		c.draw_rect(Rect2(-634, RIM_Y - 144, 248, 144), Color(0.72, 0.3, 0.2))
-		c.draw_rect(Rect2(-634, RIM_Y - 44, 248, 44), Color(0.55, 0.2, 0.13))
-		c.draw_rect(Rect2(-600, RIM_Y - 124, 70, 50), Color(1.0, 0.86, 0.55))
-		
-		c.draw_line(RIM_DRUM + Vector2(0, -46), top, Color(0.6, 0.6, 0.64), 3.0)
-		# Floodlight pole.
-		c.draw_line(Vector2(-760, RIM_Y), Vector2(-760, RIM_Y - 420), steel, 8.0)
-		c.draw_rect(Rect2(-790, RIM_Y - 440, 70, 30), steel)
-		c.draw_polygon(PackedVector2Array([Vector2(-740, RIM_Y - 420), Vector2(-100, RIM_Y), Vector2(-700, RIM_Y)]),
-			PackedColorArray([Color(1, 0.9, 0.6, 0.35), Color(1, 0.9, 0.6, 0.0), Color(1, 0.9, 0.6, 0.0)]))
-	, 0)
-	glow(parent, Vector2(-740, RIM_Y - 425), 150.0, Color(1.0, 0.9, 0.6, 0.6), 1)
-	glow(parent, Vector2(-80, -410), 60.0, Color(1.0, 0.25, 0.2, 0.8), 1)
-	var cable := line(parent, PackedVector2Array([RIM_PULLEY, Vector2(RIM_CABLE_X, RIM_Y - 250)]), Color(0.62, 0.62, 0.68), 4.0, 2)
-	# The winch drum: wound cable, one strand a different colour, the lot tag.
-	paint(parent, func(c: Paint) -> void:
+		c.draw_line(top + Vector2(0, 100), RIM_PULLEY + Vector2(-30, 10), steel, 6.0)
+		for k in 5:
+			var p := top.lerp(RIM_PULLEY, (k + 0.5) / 5.0)
+			var q := (top + Vector2(0, 100)).lerp(RIM_PULLEY + Vector2(-30, 10), (k + 1.0) / 5.0)
+			c.draw_line(p, q, steel, 3.0)
+		c.draw_line(top, Vector2(-560, RIM_Y), Color(0.2, 0.2, 0.25), 4.0)
+		# The sheaves at the top and at the end of the boom: they turn as the cable runs.
+		for at: Vector2 in [top + Vector2(0, -6), RIM_PULLEY]:
+			c.draw_circle(at, 30.0, steel)
+			c.draw_circle(at, 22.0, Color(0.4, 0.42, 0.5))
+			for k in 4:
+				c.draw_line(at, at + Vector2.from_angle(spin + k * PI * 0.5) * 20.0, steel, 4.0)
+			c.draw_circle(at, 6.0, Color(0.7, 0.72, 0.78))
+		# The cable from the drum up to the top, then along the boom.
+		c.draw_line(RIM_DRUM + Vector2(0, -50), top + Vector2(-26, -10), Color(0.6, 0.6, 0.66), 3.0)
+		c.draw_line(top + Vector2(0, -34), RIM_PULLEY + Vector2(0, -30), Color(0.6, 0.6, 0.66), 3.0)
+		# The gangway: deck, braces under it, yellow rails, the warning sign.
+		var deck_end := RIM_CABLE_X + 60.0
+		c.draw_rect(Rect2(RIM_EDGE - 140, RIM_Y, deck_end - RIM_EDGE + 140, 12), Color(0.18, 0.18, 0.22))
+		c.draw_line(Vector2(RIM_EDGE - 140, RIM_Y), Vector2(deck_end, RIM_Y), Color(0.45, 0.47, 0.55), 2.0)
+		for i in int((deck_end - RIM_EDGE + 130) / 40.0):
+			c.draw_line(Vector2(RIM_EDGE - 130 + i * 40, RIM_Y + 2), Vector2(RIM_EDGE - 130 + i * 40, RIM_Y + 10), Color(0.1, 0.1, 0.12), 2.0)
+		c.draw_line(Vector2(RIM_EDGE, RIM_Y + 12), Vector2(deck_end - 20, RIM_Y + 12), steel, 6.0)
+		c.draw_line(Vector2(RIM_EDGE - 2, RIM_Y + 110), Vector2(deck_end - 40, RIM_Y + 14), steel, 6.0)
+		c.draw_line(Vector2(RIM_EDGE + 10, RIM_Y + 60), Vector2(deck_end - 120, RIM_Y + 14), steel, 4.0)
+		c.draw_line(Vector2(RIM_EDGE - 140, RIM_Y - 90), Vector2(RIM_GATE_X, RIM_Y - 90), Color(0.95, 0.78, 0.2), 6.0)
+		c.draw_line(Vector2(RIM_EDGE - 140, RIM_Y - 46), Vector2(RIM_GATE_X, RIM_Y - 46), Color(0.95, 0.78, 0.2), 4.0)
+		for px in [RIM_EDGE - 140.0, RIM_EDGE + 30.0, RIM_GATE_X]:
+			c.draw_line(Vector2(px, RIM_Y - 92), Vector2(px, RIM_Y), Color(0.95, 0.78, 0.2), 6.0)
+		var warn := Vector2(RIM_EDGE - 60, RIM_Y - 68)
+		c.draw_colored_polygon(PackedVector2Array([warn + Vector2(0, -20), warn + Vector2(20, 14), warn + Vector2(-20, 14)]), Color(0.98, 0.8, 0.15))
+		c.draw_polyline(PackedVector2Array([warn + Vector2(0, -20), warn + Vector2(20, 14), warn + Vector2(-20, 14), warn + Vector2(0, -20)]), Color(0.1, 0.08, 0.06), 2.5)
+		c.draw_line(warn + Vector2(0, -8), warn + Vector2(0, 4), Color(0.1, 0.08, 0.06), 3.5)
+		c.draw_circle(warn + Vector2(0, 9), 2.0, Color(0.1, 0.08, 0.06))
+		# The tower's own floodlight, down into the hole.
+		var lamp := top + Vector2(60, 30)
+		c.draw_rect(Rect2(lamp + Vector2(-16, -12), Vector2(32, 24)), steel)
+		c.draw_polygon(PackedVector2Array([lamp + Vector2(-10, 12), lamp + Vector2(10, 12), lamp + Vector2(420, 900), lamp + Vector2(120, 900)]),
+			PackedColorArray([Color(1, 0.93, 0.75, 0.3), Color(1, 0.93, 0.75, 0.3), Color(1, 0.93, 0.75, 0.0), Color(1, 0.93, 0.75, 0.0)]))
+		beacon(c, top + Vector2(0, -40), Color(1.0, 0.3, 0.25), 0.6, 2.0)
+	, 0, true)
+	out["rig"] = rig
+	glow(parent, RIM_TOWER_TOP + Vector2(60, 40), 90.0, Color(1.0, 0.9, 0.6, 0.6), 1)
+	# The winch: its frame on skids, the drum of cable (one strand off-colour,
+	# the lot tag), the brake, the control stand with its lever.
+	var winch := paint(parent, func(c: Paint) -> void:
+		var turning: float = c.get_meta("turning", 0.0)
+		var roll: float = c.get_meta("roll", 0.0) + turning * c.get_process_delta_time()
+		c.set_meta("roll", roll)
+		var lever: float = c.get_meta("lever", 0.0)
 		var steel := Color(0.14, 0.15, 0.2)
-		c.draw_set_transform(RIM_DRUM)
-		c.draw_rect(Rect2(-50, -52, 100, 104), steel)
-		c.draw_rect(Rect2(-44, -46, 88, 92), Color(0.36, 0.37, 0.42))
-		for row in 15:
-			var y := -42.0 + row * 6.0
-			for k in 8:
-				var x := -42.0 + k * 11.0
-				var strand := Color(0.66, 0.67, 0.72) if (row + k) % 2 == 0 else Color(0.5, 0.51, 0.56)
+		var d := RIM_DRUM
+		c.draw_rect(Rect2(d + Vector2(-110, 70), Vector2(220, 10)), steel)
+		c.draw_colored_polygon(PackedVector2Array([d + Vector2(-90, 70), d + Vector2(-60, -64), d + Vector2(-46, -64), d + Vector2(-70, 70)]), steel)
+		c.draw_colored_polygon(PackedVector2Array([d + Vector2(90, 70), d + Vector2(60, -64), d + Vector2(46, -64), d + Vector2(70, 70)]), steel)
+		c.draw_rect(Rect2(d + Vector2(-50, -56), Vector2(100, 112)), steel)
+		c.draw_rect(Rect2(d + Vector2(-44, -50), Vector2(88, 100)), Color(0.36, 0.37, 0.42))
+		# Wound cable: rows of strands that slide as the drum turns.
+		for row in 16:
+			var y := -46.0 + row * 6.0
+			for k in 9:
+				var x := -44.0 + fposmod(k * 11.0 + roll * 30.0 + (row % 2) * 5.5, 99.0)
+				if x > 34.0:
+					continue
+				var strand := Color(0.68, 0.69, 0.74) if (row + k) % 2 == 0 else Color(0.5, 0.51, 0.56)
 				if k == 5:
-					strand = Color(0.62, 0.28, 0.16)   # the off-colour strand
-				c.draw_line(Vector2(x, y), Vector2(x + 10.0, y + 5.0), strand, 3.0)
-		c.draw_rect(Rect2(-56, -60, 112, 10), steel)
-		c.draw_rect(Rect2(-56, 50, 112, 10), steel)
+					strand = Color(0.66, 0.3, 0.17)   # the off-colour strand
+				c.draw_line(d + Vector2(x, y), d + Vector2(x + 10.0, y + 5.0), strand, 3.0)
+		c.draw_line(d + Vector2(-50, -56), d + Vector2(50, -56), Color(0.75, 0.76, 0.8, 0.6), 2.0)
+		c.draw_rect(Rect2(d + Vector2(-58, -64), Vector2(116, 10)), steel)
+		c.draw_rect(Rect2(d + Vector2(-58, 52), Vector2(116, 10)), steel)
+		# The brake band and its arm.
+		c.draw_arc(d + Vector2(60, 0), 20.0, -PI * 0.5, PI * 0.5, 10, Color(0.2, 0.2, 0.24), 6.0)
 		# The lot tag, riveted to the frame.
-		c.draw_rect(Rect2(-24, 62, 48, 22), Color(0.82, 0.8, 0.72))
-		c.draw_rect(Rect2(-24, 62, 48, 22), Color(0.2, 0.2, 0.22), false, 2.0)
-		c.draw_string(Ui.font(Ui.FONT_HEAD), Vector2(-17, 80), "K-7", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.14, 0.12, 0.14))
-	, 1)
+		c.draw_rect(Rect2(d + Vector2(-26, 62), Vector2(52, 24)), Color(0.82, 0.8, 0.72))
+		c.draw_rect(Rect2(d + Vector2(-26, 62), Vector2(52, 24)), Color(0.2, 0.2, 0.22), false, 2.0)
+		c.draw_circle(d + Vector2(-21, 67), 1.8, Color(0.3, 0.3, 0.32))
+		c.draw_circle(d + Vector2(21, 67), 1.8, Color(0.3, 0.3, 0.32))
+		c.draw_string(Ui.font(Ui.FONT_HEAD), d + Vector2(-16, 82), "K-7", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color(0.14, 0.12, 0.14))
+		# The control stand: a box, two lamps, the lever.
+		var st := RIM_LEVER
+		c.draw_rect(Rect2(st + Vector2(-20, -20), Vector2(40, 100)), steel)
+		c.draw_rect(Rect2(st + Vector2(-26, -28), Vector2(52, 12)), Color(0.2, 0.2, 0.26))
+		c.draw_circle(st + Vector2(-10, -4), 4.0, Color(0.3, 1.0, 0.4) if turning != 0.0 else Color(0.15, 0.3, 0.18))
+		c.draw_circle(st + Vector2(8, -4), 4.0, Color(1.0, 0.3, 0.2, 0.4 + 0.4 * sin(c.t * 2.0)))
+		var handle := st + Vector2(0, -28) + Vector2(0, -46).rotated(-0.45 + 0.9 * lever)
+		c.draw_line(st + Vector2(0, -28), handle, Color(0.08, 0.08, 0.1), 7.0)
+		c.draw_line(st + Vector2(0, -28), handle, Color(0.6, 0.62, 0.68), 4.0)
+		c.draw_circle(handle, 7.0, Color(0.85, 0.2, 0.15))
+	, 1, true)
+	out["winch"] = winch
+	var cable := line(parent, PackedVector2Array([RIM_PULLEY, Vector2(RIM_CABLE_X, RIM_Y - 250)]), Color(0.62, 0.62, 0.68), 4.0, 2)
 	var gate := paint(parent, func(c: Paint) -> void:
-		c.draw_line(Vector2.ZERO, Vector2(80, 0), Color(0.9, 0.75, 0.2), 5.0)
-		c.draw_line(Vector2(0, 80), Vector2(80, 80), Color(0.9, 0.75, 0.2), 4.0)
-		c.draw_line(Vector2(80, 0), Vector2(80, 86), Color(0.9, 0.75, 0.2), 5.0)
-		c.draw_line(Vector2(0, 0), Vector2(80, 80), Color(0.9, 0.75, 0.2, 0.7), 3.0)
+		c.draw_line(Vector2.ZERO, Vector2(80, 0), Color(0.95, 0.78, 0.2), 6.0)
+		c.draw_line(Vector2(0, 44), Vector2(80, 44), Color(0.95, 0.78, 0.2), 4.0)
+		c.draw_line(Vector2(80, 0), Vector2(80, 90), Color(0.95, 0.78, 0.2), 6.0)
+		c.draw_line(Vector2(0, 0), Vector2(80, 44), Color(0.95, 0.78, 0.2, 0.7), 3.0)
+		c.draw_rect(Rect2(68, 20, 16, 16), Color(0.3, 0.3, 0.34))
 	, 1)
 	gate.position = Vector2(RIM_GATE_X, RIM_Y - 90)
-	return {"cable": cable, "gate": gate}
+	out["cable"] = cable
+	out["gate"] = gate
+	return out
 
 
-# ------------------------------------------------------------------ 4. the shaft
+## Seen from the rim or from the cable: deep below, faint lights in the
+## colours of the levels the climb will pass through, deepest the red of
+## Rock Bottom. A far layer, so they creep slowly as the camera moves.
+static func deep_glimpses(parent: Node2D, biomes: Array, centre_x: float, top_y: float, span: float, rate_y: float, z := -3) -> Node2D:
+	var layer := ParallaxLayerLike.new()
+	layer.rate = 1.0
+	layer.rate_y = rate_y
+	layer.z_index = z
+	parent.add_child(layer)
+	var count := biomes.size()
+	for i in count:
+		var b: Dictionary = biomes[count - 1 - i]
+		var col := Color(str((b["palette"] as Dictionary)["glow"]))
+		var k := float(i) / (count - 1)
+		var at := Vector2(centre_x + sin(i * 2.1) * 140.0, top_y + span * k)
+		var g := glow(layer, at, 160.0 - 60.0 * k, Color(col.r, col.g, col.b, 0.1 + 0.12 * k))
+		g.z_index = z
+	var hearth: Dictionary = biomes[0]
+	var red := Color(str((hearth["palette"] as Dictionary)["glow"]))
+	var g2 := glow(layer, Vector2(centre_x, top_y + span * 1.08), 300.0, Color(red.r, red.g, red.b, 0.3))
+	g2.z_index = z
+	return layer
+
+
+# ------------------------------------------------------------------ 5. the shaft
 
 const SHAFT_WALL_X := 250.0
+const SHAFT_TOP_Y := -300.0
+const SHAFT_ORE_M := 308.0
 
-## The wall of the Sigh seen from the cable. Returns the positions of small
-## veins, and the big glowing ore at `ore_y`.
-static func shaft(parent: Node2D, height: float, ore_y: float) -> Dictionary:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 404
-	var edge := PackedVector2Array()
-	var y := -900.0
-	while y < height + 900.0:
-		edge.append(Vector2(SHAFT_WALL_X + rng.randf_range(-36, 36), y))
-		y += rng.randf_range(80, 170)
-	# Pull the wall in a little around the ore so it sits proud and close.
-	for i in edge.size():
-		if absf(edge[i].y - ore_y) < 260.0:
-			edge[i].x = SHAFT_WALL_X - 30.0
+## Where a depth in metres sits on the shaft set (the descent from 40 m at
+## y -300 to 320 m just below the ore).
+static func shaft_y(metres: float, ore_y: float) -> float:
+	return SHAFT_TOP_Y + (metres - 40.0) / (SHAFT_ORE_M - 40.0) * (ore_y - SHAFT_TOP_Y)
+
+
+## The near wall's edge at a height: it bulges and recedes, and comes in close by the ore.
+static func shaft_edge(y: float, ore_y: float) -> float:
+	var x := SHAFT_WALL_X + 34.0 * sin(y * 0.0041 + 0.7) + 16.0 * sin(y * 0.013 + 2.0) + 7.0 * sin(y * 0.041)
+	var near := clampf(1.0 - absf(y - ore_y) / 320.0, 0.0, 1.0)
+	return lerpf(x, SHAFT_WALL_X - 34.0, near * near * (3.0 - 2.0 * near))
+
+
+## What the wall is made of at a depth: glacier ice, then ice full of
+## gravel, then layered rock (sandstone, shale, limestone), then warm red
+## rock around the heartglass.
+static func stratum(metres: float, band: int) -> Color:
+	if metres < 92.0:
+		var k := clampf((metres - 30.0) / 62.0, 0.0, 1.0)
+		var ice := Color(0.62, 0.76, 0.92).lerp(Color(0.3, 0.42, 0.62), k)
+		return ice.darkened(0.06 * (band % 3))
+	if metres < 125.0:
+		var k := (metres - 92.0) / 33.0
+		return Color(0.32, 0.4, 0.55).lerp(Color(0.3, 0.27, 0.27), k).darkened(0.05 * (band % 2))
+	if metres < 265.0:
+		var rock: Array[Color] = [Color(0.4, 0.31, 0.25), Color(0.21, 0.19, 0.22), Color(0.46, 0.43, 0.4), Color(0.3, 0.26, 0.25), Color(0.36, 0.3, 0.27), Color(0.24, 0.23, 0.27)]
+		var k := clampf((metres - 125.0) / 140.0, 0.0, 1.0)
+		return rock[band % rock.size()].darkened(0.2 * k)
+	var k := clampf((metres - 265.0) / 50.0, 0.0, 1.0)
+	return Color(0.3, 0.22, 0.22).lerp(Color(0.32, 0.15, 0.12), k).darkened(0.06 * (band % 2))
+
+
+## The wall of the Sigh seen from the cable, from glacier ice down through
+## real strata to the heartglass: ledges, the 1913 rope line with its
+## lantern, the survey team's tape, a water seep, veins of quartz, fossils.
+## Returns the heartglass vein positions, the ore and its halo, and the
+## animated parts.
+static func shaft(parent: Node2D, height: float, ore_y: float, biomes: Array) -> Dictionary:
+	var top := -1000.0
+	var bottom := height + 1000.0
+	# The far side of the hole and the dark between.
 	paint(parent, func(c: CanvasItem) -> void:
-		grad(c, Rect2(-1100, -900, 2200, height + 1800), Color(0.03, 0.04, 0.09), Color(0.02, 0.012, 0.02))
-		# The far side of the hole: barely there.
+		grad(c, Rect2(-1400, top, 2800, 1400), Color(0.12, 0.17, 0.3), Color(0.03, 0.04, 0.08))
+		grad(c, Rect2(-1400, top + 1400, 2800, bottom - top - 1400), Color(0.03, 0.04, 0.08), Color(0.015, 0.01, 0.015))
+		# Daylight from far above, a pale column fading with depth.
+		c.draw_polygon(PackedVector2Array([Vector2(-420, top), Vector2(160, top), Vector2(60, 900), Vector2(-260, 900)]),
+			PackedColorArray([Color(0.6, 0.75, 1.0, 0.16), Color(0.6, 0.75, 1.0, 0.16), Color(0.6, 0.75, 1.0, 0.0), Color(0.6, 0.75, 1.0, 0.0)]))
+	, -5)
+	paint(parent, func(c: CanvasItem) -> void:
 		var r := RandomNumberGenerator.new()
 		r.seed = 77
-		var fy := -900.0
 		var far := PackedVector2Array()
-		while fy < height + 900.0:
-			far.append(Vector2(-620 + r.randf_range(-60, 60), fy))
-			fy += r.randf_range(120, 260)
+		var fy := top
+		while fy < bottom:
+			far.append(Vector2(-640 + 50.0 * sin(fy * 0.003) + r.randf_range(-40, 40), fy))
+			fy += r.randf_range(90, 200)
 		var shape := far.duplicate()
-		shape.append(Vector2(-1100, height + 900))
-		shape.append(Vector2(-1100, -900))
-		c.draw_colored_polygon(shape, Color(0.07, 0.07, 0.12))
-		c.draw_polyline(far, Color(0.16, 0.16, 0.24), 4.0)
-	, -3)
+		shape.append(Vector2(-1500, bottom))
+		shape.append(Vector2(-1500, top))
+		c.draw_colored_polygon(shape, Color(0.07, 0.08, 0.12))
+		# Its strata, faint, the same as ours across the gap.
+		var y := top
+		var band := 0
+		while y < bottom:
+			var m := 40.0 + (y - SHAFT_TOP_Y) / (ore_y - SHAFT_TOP_Y) * (SHAFT_ORE_M - 40.0)
+			var col := stratum(m, band).darkened(0.62)
+			var h := r.randf_range(24, 70)
+			c.draw_colored_polygon(PackedVector2Array([Vector2(-1500, y), Vector2(-700, y + 4), Vector2(-640, y + 10), Vector2(-640, y + h + 10), Vector2(-700, y + h + 4), Vector2(-1500, y + h)]), col)
+			y += h
+			band += 1
+		c.draw_polyline(far, Color(0.2, 0.22, 0.3), 4.0)
+		# Ledges on the far side, with a little snow or a glint of water.
+		for i in 9:
+			var ly := top + 300.0 + i * (bottom - top - 600.0) / 9.0 + r.randf_range(-80, 80)
+			var lx := -640.0 + 50.0 * sin(ly * 0.003)
+			var depth_m := 40.0 + (ly - SHAFT_TOP_Y) / (ore_y - SHAFT_TOP_Y) * (SHAFT_ORE_M - 40.0)
+			var w := r.randf_range(60, 150)
+			c.draw_colored_polygon(PackedVector2Array([Vector2(lx - 20, ly), Vector2(lx + w, ly + 6), Vector2(lx + w * 0.7, ly + 22), Vector2(lx - 20, ly + 40)]), Color(0.09, 0.1, 0.15))
+			c.draw_line(Vector2(lx - 20, ly), Vector2(lx + w, ly + 6), Color(0.75, 0.82, 0.95, 0.35) if depth_m < 110.0 else Color(0.35, 0.36, 0.42, 0.35), 3.0)
+		# An old steel cable hangs down the far side, its end frayed.
+		var cx := -560.0
+		c.draw_line(Vector2(cx, top), Vector2(cx + 30, ore_y - 700), Color(0.24, 0.24, 0.28), 4.0)
+		for k in 5:
+			c.draw_line(Vector2(cx + 30, ore_y - 700), Vector2(cx + 30, ore_y - 700) + Vector2.from_angle(PI * 0.5 + (k - 2) * 0.3) * 26.0, Color(0.3, 0.3, 0.34), 2.0)
+	, -4)
+	deep_glimpses(parent, biomes, -330.0, height * 0.45, height * 1.1, 0.72, -4)
+	# The near wall: band after band, each with its own grain.
 	paint(parent, func(c: CanvasItem) -> void:
-		var face := edge.duplicate()
-		face.append(Vector2(1500, height + 900))
-		face.append(Vector2(1500, -900))
-		c.draw_colored_polygon(face, Color(0.15, 0.11, 0.13))
 		var r := RandomNumberGenerator.new()
 		r.seed = 31
-		# Strata and cracks give the rock a grain.
-		for i in int(height / 60.0):
-			var cy := r.randf_range(-900, height + 900)
-			var cx := r.randf_range(300, 1250)
-			c.draw_line(Vector2(cx, cy), Vector2(cx + r.randf_range(80, 380), cy + r.randf_range(-14, 14)), Color(0.22, 0.16, 0.18, 0.6), 3.0)
-		for i in int(height / 110.0):
-			var cy := r.randf_range(-900, height + 900)
-			var cx := r.randf_range(290, 900)
-			c.draw_polyline(PackedVector2Array([Vector2(cx, cy), Vector2(cx + r.randf_range(-40, 40), cy + 70), Vector2(cx + r.randf_range(-60, 60), cy + 160)]), Color(0.07, 0.05, 0.06), 3.0)
-		c.draw_polyline(edge, Color(0.46, 0.34, 0.34), 6.0)
+		var y := top
+		var band := 0
+		while y < bottom:
+			var m := 40.0 + (y - SHAFT_TOP_Y) / (ore_y - SHAFT_TOP_Y) * (SHAFT_ORE_M - 40.0)
+			var h := r.randf_range(14, 34) if m < 92.0 else r.randf_range(22, 80)
+			var col := stratum(m, band)
+			var tilt := 0.05 if m > 125.0 else 0.0
+			var top_pts := PackedVector2Array()
+			var bot_pts := PackedVector2Array()
+			var x0 := shaft_edge(y, ore_y)
+			var x1 := shaft_edge(y + h, ore_y)
+			for i in 9:
+				var u := i / 8.0
+				var xa := lerpf(x0, 1500.0, u)
+				var xb := lerpf(x1, 1500.0, u)
+				top_pts.append(Vector2(xa, y + (xa - SHAFT_WALL_X) * tilt + sin(xa * 0.011 + band) * 4.0))
+				bot_pts.append(Vector2(xb, y + h + (xb - SHAFT_WALL_X) * tilt + sin(xb * 0.011 + band + 1) * 4.0))
+			var strip := top_pts.duplicate()
+			for i in range(bot_pts.size() - 1, -1, -1):
+				strip.append(bot_pts[i])
+			c.draw_colored_polygon(strip, col)
+			# Grain: layer lines in ice, cracks and joints in rock.
+			if m < 92.0:
+				c.draw_polyline(top_pts, Color(0.85, 0.93, 1.0, 0.35), 2.0)
+				for k in 3:
+					var at := Vector2(r.randf_range(x0 + 20, 1300), y + r.randf_range(2, h - 2))
+					c.draw_circle(at, r.randf_range(1.5, 3.5), Color(0.9, 0.96, 1.0, 0.45))
+				if r.randf() < 0.25:
+					var at := Vector2(r.randf_range(x0 + 60, 1100), y + h * 0.5)
+					c.draw_set_transform(at, r.randf_range(-0.4, 0.4), Vector2(1.0, 0.6))
+					c.draw_circle(Vector2.ZERO, r.randf_range(6, 14), Color(0.2, 0.2, 0.26, 0.8))
+					c.draw_set_transform(Vector2.ZERO)
+			elif m < 125.0:
+				c.draw_polyline(top_pts, col.darkened(0.3), 2.0)
+				for k in 10:
+					var at := Vector2(r.randf_range(x0 + 10, 1400), y + r.randf_range(0, h))
+					var s := r.randf_range(3, 16) if k > 0 else r.randf_range(14, 30)
+					c.draw_circle(at, s, Color(0.2, 0.18, 0.2).lerp(Color(0.45, 0.42, 0.42), r.randf()))
+					c.draw_arc(at, s, PI * 1.1, PI * 1.7, 6, Color(0.7, 0.75, 0.85, 0.4), 2.0)
+			else:
+				c.draw_polyline(top_pts, col.darkened(0.35), 2.5)
+				c.draw_polyline(top_pts, col.lightened(0.12), 1.0)
+				for k in 4:
+					var jx := r.randf_range(x0 + 30, 1400)
+					c.draw_line(Vector2(jx, y + 3 + (jx - SHAFT_WALL_X) * tilt), Vector2(jx + r.randf_range(-6, 6), y + h - 3 + (jx - SHAFT_WALL_X) * tilt), col.darkened(0.4), 2.0)
+				if band % 6 == 2 and r.randf() < 0.5:
+					# A fossil shell in the limestone.
+					var at := Vector2(r.randf_range(x0 + 60, 900), y + h * 0.5 + (r.randf_range(x0 + 60, 900) - SHAFT_WALL_X) * tilt * 0.0)
+					for q in 18:
+						var a0 := q * 0.6
+						c.draw_line(at + Vector2.from_angle(a0) * (2.0 + q * 0.7), at + Vector2.from_angle(a0 + 0.6) * (2.0 + (q + 1) * 0.7), col.darkened(0.35), 2.0)
+			y += h
+			band += 1
+		# Quartz veins zig-zagging across the rock; rust where iron seeps out.
+		for v in 9:
+			var vy := shaft_y(130.0 + v * 15.0, ore_y)
+			var vx := shaft_edge(vy, ore_y) + 10.0
+			var pts := PackedVector2Array([Vector2(vx, vy)])
+			for k in 7:
+				pts.append(pts[k] + Vector2(r.randf_range(50, 110), r.randf_range(-40, 60)))
+			c.draw_polyline(pts, Color(0.86, 0.84, 0.8, 0.7), r.randf_range(2.5, 5.0))
+			c.draw_polyline(pts, Color(1, 1, 1, 0.3), 1.0)
+		for v in 6:
+			var vy := shaft_y(140.0 + v * 22.0, ore_y)
+			var vx := shaft_edge(vy, ore_y) + r.randf_range(40, 300)
+			c.draw_polygon(PackedVector2Array([Vector2(vx, vy), Vector2(vx + 18, vy), Vector2(vx + 10, vy + 160), Vector2(vx + 4, vy + 160)]),
+				PackedColorArray([Color(0.6, 0.3, 0.12, 0.45), Color(0.6, 0.3, 0.12, 0.45), Color(0.6, 0.3, 0.12, 0.0), Color(0.6, 0.3, 0.12, 0.0)]))
+		# The edge itself, rim-lit: cold at the top, warm near the ore.
+		var edge := PackedVector2Array()
+		var ey := top
+		while ey <= bottom:
+			edge.append(Vector2(shaft_edge(ey, ore_y), ey))
+			ey += 24.0
 		for i in edge.size() - 1:
-			c.draw_line(edge[i] + Vector2(10, 0), edge[i + 1] + Vector2(10, 0), Color(0.3, 0.22, 0.23, 0.5), 10.0)
+			var m := 40.0 + (edge[i].y - SHAFT_TOP_Y) / (ore_y - SHAFT_TOP_Y) * (SHAFT_ORE_M - 40.0)
+			var rim := Color(0.8, 0.9, 1.0, 0.8) if m < 92.0 else (Color(0.62, 0.55, 0.52, 0.7) if m < 260.0 else Color(0.95, 0.6, 0.4, 0.8))
+			c.draw_line(edge[i], edge[i + 1], rim, 5.0)
+			c.draw_line(edge[i] + Vector2(9, 0), edge[i + 1] + Vector2(9, 0), Color(rim, 0.18), 12.0)
+		# Frost on the upper rock, thinning out with depth.
+		for i in 160:
+			var fy2 := r.randf_range(shaft_y(88.0, ore_y), shaft_y(150.0, ore_y))
+			var k := (fy2 - shaft_y(88.0, ore_y)) / (shaft_y(150.0, ore_y) - shaft_y(88.0, ore_y))
+			if r.randf() < k:
+				continue
+			c.draw_circle(Vector2(shaft_edge(fy2, ore_y) + r.randf_range(4, 260), fy2), r.randf_range(1.0, 2.6), Color(0.9, 0.95, 1.0, 0.5))
+		# Ledges: ice with icicles; rock with snow; a wet shelf near the bottom.
+		for spec: Array in [[66.0, 150.0, "ice"], [112.0, 120.0, "ice"], [158.0, 170.0, "rock"], [204.0, 130.0, "survey"], [246.0, 150.0, "wet"]]:
+			var ly := shaft_y(float(spec[0]), ore_y)
+			var lx := shaft_edge(ly, ore_y)
+			var w := float(spec[1])
+			var kind := str(spec[2])
+			var col := stratum(float(spec[0]), 1).darkened(0.1)
+			var shelf := PackedVector2Array([Vector2(lx + 30, ly - 10), Vector2(lx - w, ly), Vector2(lx - w + 16, ly + 18), Vector2(lx - w * 0.4, ly + 34), Vector2(lx + 30, ly + 60)])
+			c.draw_colored_polygon(shelf, col)
+			c.draw_line(Vector2(lx + 30, ly - 10), Vector2(lx - w, ly), Color(0.95, 0.97, 1.0, 0.9) if kind == "ice" else col.lightened(0.35), 4.0)
+			c.draw_polyline(PackedVector2Array([Vector2(lx - w, ly), Vector2(lx - w + 16, ly + 18), Vector2(lx - w * 0.4, ly + 34), Vector2(lx + 30, ly + 60)]), col.darkened(0.5), 3.0)
+			match kind:
+				"ice":
+					for k in 9:
+						var ix := lx - w + 14.0 + k * (w / 9.0)
+						var len := 20.0 + float((k * 37) % 70)
+						c.draw_colored_polygon(PackedVector2Array([Vector2(ix - 5, ly + 14 + k * 2), Vector2(ix + 5, ly + 14 + k * 2), Vector2(ix, ly + 14 + k * 2 + len)]), Color(0.82, 0.92, 1.0, 0.85))
+				"rock":
+					c.draw_colored_polygon(PackedVector2Array([Vector2(lx - w, ly), Vector2(lx - w * 0.5, ly - 10), Vector2(lx + 20, ly - 14), Vector2(lx + 30, ly - 10)]), Color(0.9, 0.94, 1.0, 0.8))
+				"survey":
+					# Last year's survey team was here: a bolt and a tag of orange tape.
+					c.draw_circle(Vector2(lx - 30, ly - 40), 5.0, Color(0.7, 0.72, 0.76))
+					c.draw_circle(Vector2(lx - 30, ly - 40), 2.0, Color(0.3, 0.3, 0.34))
+					c.draw_rect(Rect2(lx - 70, ly - 4, 30, 6), Color(0.5, 0.5, 0.55))
+				"wet":
+					c.draw_line(Vector2(lx - w + 10, ly - 2), Vector2(lx + 20, ly - 6), Color(0.5, 0.75, 0.95, 0.7), 3.0)
 	, -1)
+	# The 1913 rope line: hemp rope pegged down the rock, a lantern still on it.
+	var rope_top := shaft_y(124.0, ore_y)
+	var rope_end := shaft_y(232.0, ore_y)
+	var rope := PackedVector2Array()
+	var ry := rope_top
+	while ry < rope_end:
+		rope.append(Vector2(shaft_edge(ry, ore_y) + 42.0 + 10.0 * sin(ry * 0.01), ry))
+		ry += 30.0
+	paint(parent, func(c: CanvasItem) -> void:
+		c.draw_polyline(rope, Color(0.1, 0.08, 0.06), 7.0)
+		c.draw_polyline(rope, Color(0.55, 0.44, 0.28), 4.0)
+		for i in range(0, rope.size(), 4):
+			c.draw_line(rope[i] + Vector2(-2, -2), rope[i] + Vector2(18, 4), Color(0.12, 0.08, 0.06), 6.0)
+			c.draw_line(rope[i] + Vector2(-2, -2), rope[i] + Vector2(18, 4), Color(0.45, 0.25, 0.15), 3.0)
+		for i in range(1, rope.size(), 3):
+			c.draw_line(rope[i] + Vector2(-5, -3), rope[i] + Vector2(5, 3), Color(0.35, 0.26, 0.16), 2.0)
+		# The frayed end, hanging loose.
+		var e := rope[rope.size() - 1]
+		for k in 4:
+			c.draw_line(e, e + Vector2.from_angle(PI * 0.5 + (k - 1.5) * 0.25) * 18.0, Color(0.55, 0.44, 0.28), 2.0)
+		# The lantern, rusted, its glass cracked.
+		var ln := rope[int(rope.size() * 0.38)] + Vector2(-26, 0)
+		c.draw_line(ln + Vector2(26, -6), ln + Vector2(0, -30), Color(0.2, 0.16, 0.12), 2.0)
+		c.draw_rect(Rect2(ln + Vector2(-14, -30), Vector2(28, 8)), Color(0.32, 0.2, 0.14))
+		c.draw_rect(Rect2(ln + Vector2(-12, -22), Vector2(24, 34)), Color(0.12, 0.09, 0.08))
+		c.draw_rect(Rect2(ln + Vector2(-9, -19), Vector2(18, 28)), Color(0.5, 0.48, 0.4, 0.5))
+		c.draw_line(ln + Vector2(-8, -16), ln + Vector2(6, 6), Color(0.85, 0.85, 0.8, 0.6), 1.2)
+		c.draw_rect(Rect2(ln + Vector2(-14, 12), Vector2(28, 7)), Color(0.32, 0.2, 0.14))
+		c.draw_arc(ln + Vector2(0, -30), 9.0, PI, TAU, 8, Color(0.25, 0.18, 0.12), 2.0)
+	, 0)
+	# Moving parts on the wall: the survey tape in the draught, water seeping
+	# and dripping off the wet shelf, a trickle of grit now and then.
+	var survey_y := shaft_y(204.0, ore_y)
+	var wet_y := shaft_y(246.0, ore_y)
+	paint(parent, func(c: Paint) -> void:
+		var sx := shaft_edge(survey_y, ore_y) - 30.0
+		var tape := PackedVector2Array()
+		for k in 7:
+			var u := k / 6.0
+			tape.append(Vector2(sx, survey_y - 40) + Vector2(-u * 56.0, u * 20.0 + sin(c.t * 5.0 - u * 4.0) * 7.0 * u))
+		c.draw_polyline(tape, Color(1.0, 0.45, 0.12), 6.0)
+		# The seep: a dark wet streak that shines as it moves, then drops.
+		var wx := shaft_edge(wet_y, ore_y) + 120.0
+		var seep_top := wet_y - 420.0
+		for k in 3:
+			var x := wx + k * 14.0 + sin(c.t * 0.8 + k) * 2.0
+			c.draw_line(Vector2(x, seep_top), Vector2(x - 6, wet_y - 6), Color(0.05, 0.06, 0.1, 0.5), 10.0)
+			var sh := fposmod(c.t * 0.35 + k * 0.3, 1.0)
+			c.draw_line(Vector2(x, seep_top + sh * 380.0), Vector2(x - 1, seep_top + sh * 380.0 + 30.0), Color(0.6, 0.8, 1.0, 0.5), 2.0)
+		for k in 4:
+			var age := fposmod(c.t * 0.6 + k * 0.27, 1.0)
+			var dx := shaft_edge(wet_y, ore_y) - 30.0 - k * 26.0
+			c.draw_circle(Vector2(dx, wet_y + 20 + age * age * 700.0), 3.0, Color(0.65, 0.85, 1.0, 0.8 * (1.0 - age)))
+		# Grit trickling from a crack high in the ice.
+		var gy := shaft_y(100.0, ore_y)
+		for k in 8:
+			var age := fposmod(c.t * 0.5 + k * 0.125, 1.0)
+			c.draw_circle(Vector2(shaft_edge(gy, ore_y) - 6.0 - age * 20.0, gy + age * age * 500.0), 2.0, Color(0.6, 0.6, 0.65, 0.6 * (1.0 - age)))
+	, 1, true)
+	# Heartglass threads near the bottom, and the big ore.
 	var veins: Array[Vector2] = []
-	for k in 5:
-		veins.append(Vector2(SHAFT_WALL_X + 70 + (k % 2) * 60, 500 + k * 330.0))
-	# The big ore: long faceted crystals growing out of a socket in the wall,
-	# lit from inside. Soft light only: no hard discs.
+	for k in 6:
+		var vy := shaft_y(262.0 + k * 8.0, ore_y)
+		veins.append(Vector2(shaft_edge(vy, ore_y) + 60 + (k % 2) * 70, vy))
 	var ore := Node2D.new()
 	ore.position = Vector2(SHAFT_WALL_X - 20, ore_y)
 	ore.z_index = 2
@@ -666,6 +1751,13 @@ static func shaft(parent: Node2D, height: float, ore_y: float) -> Dictionary:
 	var add := CanvasItemMaterial.new()
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	core.material = add
+	_ore_cluster(ore)
+	return {"veins": veins, "ore": ore, "halo": halo}
+
+
+## The big ore: long faceted crystals growing out of a socket in the wall,
+## lit from inside. Soft light only: no hard discs.
+static func _ore_cluster(ore: Node2D) -> void:
 	var specs: Array[Array] = []
 	var r := RandomNumberGenerator.new()
 	r.seed = 8
@@ -738,80 +1830,262 @@ static func shaft(parent: Node2D, height: float, ore_y: float) -> Dictionary:
 			c.draw_line(at - Vector2(s2, 0), at + Vector2(s2, 0), Color(1, 0.97, 0.85, tw), 2.0)
 			c.draw_line(at - Vector2(0, s2), at + Vector2(0, s2), Color(1, 0.97, 0.85, tw), 2.0)
 	, 0, true)
-	return {"veins": veins, "ore": ore, "halo": halo}
 
 
-# ------------------------------------------------------------------ 5. the fall
+# ------------------------------------------------------------------ 6. the fall
 
-## One wall of the fall shaft, tinted to the biome at that depth.
-static func fall_band(parent: Node2D, y0: float, band: float, biome: Dictionary, next_biome: Dictionary, side: float, seed_value: int) -> void:
+## The shaft winds: its centre drifts from side to side with depth.
+static func fall_centre(y: float) -> float:
+	return 300.0 * sin(y / 5200.0) + 130.0 * sin(y / 1900.0 + 1.0)
+
+
+static func fall_half(y: float) -> float:
+	return 560.0 + 90.0 * sin(y / 3100.0 + 2.0)
+
+
+## What each level shows of itself as you fall past it.
+static func fall_kind(key: String) -> String:
+	var kinds := {"whiteout": "ice", "fracture": "slabs", "glacier": "ice", "pale": "salt", "magnetite": "magnet",
+		"wind": "wind", "quiet": "threads", "workings": "mine", "crystal": "crystal", "flooded": "water",
+		"fungal": "fungus", "mossbed": "moss", "basalt": "columns", "cinder": "ash", "hearth": "lava"}
+	return str(kinds.get(key, "ice"))
+
+
+## One stretch of the fall: both walls of the winding shaft in this level's
+## colours (blending into the next), rim-lit, with its strata, ledges and
+## the things this level is made of, big enough to read at speed.
+static func fall_band(parent: Node2D, y0: float, band: float, biome: Dictionary, next_biome: Dictionary, seed_value: int) -> void:
 	var pal: Dictionary = biome["palette"]
 	var solid := Color(str(pal["solid"]))
 	var rim := Color(str(pal["rim"]))
-	var solid_next := Color(str((next_biome["palette"] as Dictionary)["solid"]))
-	var rim_next := Color(str((next_biome["palette"] as Dictionary)["rim"]))
 	var glow_c := Color(str(pal["glow"]))
+	var stone := Color(str(pal["stone"]))
+	var far_c := Color(str(pal["far"]))
+	var npal: Dictionary = next_biome["palette"]
+	var solid_next := Color(str(npal["solid"]))
+	var rim_next := Color(str(npal["rim"]))
+	var kind := fall_kind(str(biome["key"]))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
-	var edge := PackedVector2Array()
-	var y := y0
-	while y < y0 + band - 60.0:
-		edge.append(Vector2(side * (520.0 + rng.randf_range(-90, 120)), y))
-		y += rng.randf_range(60, 160)
-	# Both ends of every band meet at the same place, so the walls never show a seam.
-	edge[0] = Vector2(side * 540.0, y0)
-	edge.append(Vector2(side * 540.0, y0 + band))
-	var kind := str(biome.get("fall_mark", "glow"))
-	var marks: Array[Vector2] = []
-	for k in 3:
-		marks.append(Vector2(side * rng.randf_range(600, 800), y0 + rng.randf_range(100, band - 100)))
-	var lines_seed := seed_value * 7 + 1
+	# Ledges and feature spots, decided once.
+	var spots: Array = []
+	for side: float in [-1.0, 1.0]:
+		for k in 3:
+			var y := y0 + band * (k + 0.2 + rng.randf_range(0.0, 0.6)) / 3.0
+			spots.append([side, y, rng.randf_range(90, 220), rng.randi()])
+	var glows: Array = []
 	paint(parent, func(c: CanvasItem) -> void:
-		# Far wall behind, then the near wall lit at its lip and dark away from it.
-		var back := PackedVector2Array()
-		for q in edge:
-			back.append(Vector2(q.x * 0.62, q.y))
-		back.append(Vector2(side * 2600.0, y0 + band))
-		back.append(Vector2(side * 2600.0, y0))
-		c.draw_polygon(PackedVector2Array([Vector2(side * 200.0, y0), Vector2(side * 2600.0, y0), Vector2(side * 2600.0, y0 + band), Vector2(side * 200.0, y0 + band)]),
-			PackedColorArray([solid.darkened(0.72), solid.darkened(0.72), solid_next.darkened(0.72), solid_next.darkened(0.72)]))
-		var void_shape := PackedVector2Array([Vector2(0.0, y0), Vector2(0.0, y0 + band)])
-		for i in range(back.size() - 3, -1, -1):
-			void_shape.append(back[i])
-		c.draw_colored_polygon(void_shape, Color(0.015, 0.012, 0.02))
-		for i in edge.size() - 1:
-			var a := edge[i]
-			var b := edge[i + 1]
-			var ca := solid.lerp(solid_next, (a.y - y0) / band)
-			var cb := solid.lerp(solid_next, (b.y - y0) / band)
-			var ra := rim.lerp(rim_next, (a.y - y0) / band)
-			c.draw_polygon(PackedVector2Array([a, b, Vector2(side * 2600.0, b.y), Vector2(side * 2600.0, a.y)]),
-				PackedColorArray([ca, cb, cb.darkened(0.8), ca.darkened(0.8)]))
-			c.draw_polygon(PackedVector2Array([a, b, b + Vector2(side * 70.0, 0), a + Vector2(side * 70.0, 0)]),
-				PackedColorArray([Color(ra, 0.45), Color(ra, 0.45), Color(ra, 0.0), Color(ra, 0.0)]))
-			c.draw_line(a, b, ra.darkened(0.1), 5.0)
 		var r := RandomNumberGenerator.new()
-		r.seed = lines_seed
-		for i in 16:
-			var at := Vector2(side * r.randf_range(600, 1300), y0 + r.randf_range(0, band))
-			c.draw_line(at, at + Vector2(side * r.randf_range(80, 320), r.randf_range(-20, 20)), Color(solid.darkened(0.45), 0.8), 4.0)
+		r.seed = seed_value * 3 + 1
+		# The far wall behind the fall, faint, in the level's own colour.
+		var mid := PackedVector2Array()
+		var steps := 12
+		for i in steps + 1:
+			var y := y0 + band * i / steps
+			mid.append(Vector2(fall_centre(y), y))
+		for i in steps:
+			var a := mid[i]
+			var b := mid[i + 1]
+			var w := fall_half(a.y) * 0.9
+			var k := float(i) / steps
+			var fc := far_c.lerp(Color(str(npal["far"])), k)
+			c.draw_rect(Rect2(a.x - w, a.y, w * 2.0, b.y - a.y + 1.0), fc.darkened(0.25))
 		for i in 7:
-			var at := Vector2(side * r.randf_range(580, 1100), y0 + r.randf_range(0, band))
-			c.draw_polyline(PackedVector2Array([at, at + Vector2(r.randf_range(-40, 40), 70), at + Vector2(r.randf_range(-60, 60), 170)]), Color(0, 0, 0, 0.35), 3.0)
-		for at in marks:
-			match kind:
-				"crystal":
-					for n in 3:
-						var tip := at + Vector2(-side * (60.0 + n * 40.0), (n - 1) * 46.0)
-						c.draw_polygon(PackedVector2Array([at + Vector2(0, -16), tip, at + Vector2(0, 16)]),
-							PackedColorArray([glow_c.darkened(0.3), glow_c.lightened(0.5), glow_c.darkened(0.5)]))
-				"water":
-					c.draw_line(at, at + Vector2(0, 520), Color(glow_c.lightened(0.4), 0.5), 7.0)
-				"bridge":
-					c.draw_line(at, Vector2(-at.x, at.y + 30.0), Color(0.3, 0.22, 0.17), 9.0)
-				"lights":
-					for n in 4:
-						c.draw_circle(at + Vector2(side * n * 30.0, 0), 6.0, Color(1.0, 0.85, 0.5))
+			var y := y0 + r.randf_range(0, band)
+			var cx := fall_centre(y)
+			c.draw_line(Vector2(cx - 500, y), Vector2(cx + 500, y + r.randf_range(-30, 30)), Color(far_c.lightened(0.15), 0.5), r.randf_range(2, 6))
+		# Both near walls.
+		for side: float in [-1.0, 1.0]:
+			var edge := PackedVector2Array()
+			var y := y0
+			while y < y0 + band:
+				var jag := r.randf_range(-50, 60)
+				if kind == "columns":
+					jag = float(int(jag / 40.0)) * 40.0
+				edge.append(Vector2(fall_centre(y) + side * (fall_half(y) + jag), y))
+				y += r.randf_range(50, 130) if kind != "columns" else 80.0
+			edge.append(Vector2(fall_centre(y0 + band) + side * fall_half(y0 + band), y0 + band))
+			edge[0] = Vector2(fall_centre(y0) + side * fall_half(y0), y0)
+			for i in edge.size() - 1:
+				var a := edge[i]
+				var b := edge[i + 1]
+				var ka := (a.y - y0) / band
+				var kb := (b.y - y0) / band
+				var ca := solid.lerp(solid_next, ka)
+				var cb := solid.lerp(solid_next, kb)
+				var ra := rim.lerp(rim_next, ka)
+				c.draw_polygon(PackedVector2Array([a, b, Vector2(b.x + side * 1500.0, b.y), Vector2(a.x + side * 1500.0, a.y)]),
+					PackedColorArray([ca, cb, cb.darkened(0.82), ca.darkened(0.82)]))
+				c.draw_polygon(PackedVector2Array([a, b, b + Vector2(side * 80.0, 0), a + Vector2(side * 80.0, 0)]),
+					PackedColorArray([Color(ra, 0.4), Color(ra, 0.4), Color(ra, 0.0), Color(ra, 0.0)]))
+				c.draw_line(a, b, ra, 4.0)
+			# Strata across the wall.
+			for i in 14:
+				var sy := y0 + r.randf_range(0, band)
+				var sx := fall_centre(sy) + side * (fall_half(sy) + r.randf_range(80, 160))
+				c.draw_line(Vector2(sx, sy), Vector2(sx + side * r.randf_range(200, 700), sy + r.randf_range(-24, 24)), Color(solid.darkened(0.45), 0.75), r.randf_range(3, 9))
+		# Ledges and what grows, hangs or stands on them.
+		for spot: Array in spots:
+			var side: float = spot[0]
+			var ly: float = spot[1]
+			var w: float = spot[2]
+			var lx := fall_centre(ly) + side * (fall_half(ly) - 10.0)
+			var tip := Vector2(lx - side * w, ly + 6)
+			var col := solid.lerp(solid_next, (ly - y0) / band)
+			var shelf := PackedVector2Array([Vector2(lx + side * 60, ly - 14), tip, tip + Vector2(side * 30, 26), Vector2(lx + side * 60, ly + 60)])
+			c.draw_colored_polygon(shelf, col.darkened(0.1))
+			c.draw_line(Vector2(lx + side * 60, ly - 14), tip, rim, 5.0)
+			_fall_feature(c, kind, Vector2(lx, ly), tip, side, w, glow_c, stone, rim, col, int(spot[3]))
 	, 0)
-	for at in marks:
-		glow(parent, at, 150.0 if kind == "glow" else 80.0, Color(glow_c.r, glow_c.g, glow_c.b, 0.3), 2)
+	# Glowing features carry soft light.
+	if kind in ["crystal", "fungus", "lava", "ash", "mine", "threads", "water", "magnet", "columns"]:
+		for spot: Array in spots:
+			var side: float = spot[0]
+			var ly: float = spot[1]
+			var lx := fall_centre(ly) + side * (fall_half(ly) - 10.0 - float(spot[2]) * 0.5)
+			var strength := 0.42 if kind == "lava" else 0.26
+			glows.append(glow(parent, Vector2(lx, ly - 30), 220.0 if kind == "lava" else 160.0, Color(glow_c.r, glow_c.g, glow_c.b, strength), 2))
+
+
+static func _fall_feature(c: CanvasItem, kind: String, root: Vector2, tip: Vector2, side: float, w: float, glow_c: Color, stone: Color, rim: Color, col: Color, seed_value: int) -> void:
+	var r := RandomNumberGenerator.new()
+	r.seed = seed_value
+	var inward := -side
+	match kind:
+		"ice", "slabs":
+			for k in 7:
+				var x := lerpf(root.x, tip.x, (k + 0.5) / 7.0)
+				var len := r.randf_range(40, 150)
+				c.draw_colored_polygon(PackedVector2Array([Vector2(x - 8, root.y + 18), Vector2(x + 8, root.y + 18), Vector2(x, root.y + 18 + len)]), Color(0.85, 0.94, 1.0, 0.9))
+			c.draw_colored_polygon(PackedVector2Array([Vector2(root.x, root.y - 16), tip + Vector2(0, -10), tip + Vector2(side * 20, -24), Vector2(root.x, root.y - 30)]), Color(0.97, 0.98, 1.0))
+			if kind == "slabs":
+				for k in 3:
+					var at := root + Vector2(inward * r.randf_range(10, w * 0.7), r.randf_range(-260, -60))
+					var s := r.randf_range(60, 130)
+					var poly := PackedVector2Array([at, at + Vector2(inward * s, -s * 0.3), at + Vector2(inward * s * 0.7, s * 0.4), at + Vector2(side * 20, s * 0.5)])
+					c.draw_colored_polygon(poly, Color(0.72, 0.84, 0.95))
+					c.draw_line(poly[0], poly[1], Color(1, 1, 1), 4.0)
+					c.draw_line(poly[1], poly[2], Color(0.4, 0.6, 0.85), 3.0)
+		"salt":
+			for k in 5:
+				var at := tip.lerp(root, r.randf_range(0.1, 0.9)) + Vector2(0, -r.randf_range(10, 30))
+				var s := r.randf_range(18, 40)
+				c.draw_rect(Rect2(at - Vector2(s, s) * 0.5, Vector2(s, s)), Color(0.95, 0.94, 0.9))
+				c.draw_rect(Rect2(at - Vector2(s, s) * 0.5, Vector2(s, s * 0.3)), Color(1, 1, 1))
+				c.draw_rect(Rect2(at - Vector2(s, s) * 0.5, Vector2(s, s)), Color(0.6, 0.58, 0.55), false, 2.0)
+			# A great rib, arching out of the wall.
+			var base := root + Vector2(0, -200)
+			var pts := PackedVector2Array()
+			for k in 9:
+				var u := k / 8.0
+				pts.append(base + Vector2(inward * w * 1.3 * sin(u * PI * 0.9), -120.0 * u + 160.0 * u * u))
+			c.draw_polyline(pts, Color(0.35, 0.33, 0.3), 26.0)
+			c.draw_polyline(pts, Color(0.9, 0.87, 0.8), 18.0)
+		"magnet":
+			for k in 4:
+				var at := root + Vector2(inward * r.randf_range(0, w * 0.6), -r.randf_range(20, 240))
+				var s := r.randf_range(50, 120)
+				var spike := PackedVector2Array([at + Vector2(0, -s * 0.25), at + Vector2(inward * s, r.randf_range(-20, 20)), at + Vector2(0, s * 0.25)])
+				c.draw_colored_polygon(spike, Color(0.22, 0.2, 0.26))
+				c.draw_line(spike[0], spike[1], rim, 3.0)
+				c.draw_line(at, at + (spike[1] - at) * 0.8, glow_c, 2.5)
+		"wind":
+			for k in 2:
+				var at := root + Vector2(side * r.randf_range(80, 220), -r.randf_range(80, 300))
+				c.draw_set_transform(at, 0.0, Vector2(0.7, 1.0))
+				c.draw_circle(Vector2.ZERO, r.randf_range(40, 70), Color(0.05, 0.04, 0.05))
+				c.draw_arc(Vector2.ZERO, 70.0, PI * 0.9, PI * 1.9, 16, rim, 4.0)
+				c.draw_set_transform(Vector2.ZERO)
+			for k in 4:
+				var y := root.y - r.randf_range(0, 400)
+				var x := root.x + inward * r.randf_range(100, 500)
+				c.draw_line(Vector2(x, y), Vector2(x + inward * r.randf_range(200, 500), y + r.randf_range(-12, 12)), Color(glow_c, 0.35), 3.0)
+		"threads":
+			for k in 3:
+				var x := root.x + side * r.randf_range(30, 160)
+				var pts := PackedVector2Array()
+				for q in 10:
+					pts.append(Vector2(x + sin(q * 0.9 + k) * 18.0, root.y + 200 - q * 80.0))
+				c.draw_polyline(pts, Color(glow_c, 0.9), 3.0)
+				c.draw_polyline(pts, Color(glow_c, 0.25), 10.0)
+		"mine":
+			# A timber frame on the ledge, a lantern hung from it, a rail sticking out.
+			var p1 := tip + Vector2(side * 30, 0)
+			var p2 := root + Vector2(-side * 10, 0)
+			for p: Vector2 in [p1, p2]:
+				c.draw_line(p, p + Vector2(0, -190), Color(0.12, 0.08, 0.05), 16.0)
+				c.draw_line(p, p + Vector2(0, -190), Color(0.5, 0.34, 0.2), 11.0)
+			c.draw_line(p1 + Vector2(-side * 30, -190), p2 + Vector2(side * 30, -190), Color(0.12, 0.08, 0.05), 18.0)
+			c.draw_line(p1 + Vector2(-side * 30, -190), p2 + Vector2(side * 30, -190), Color(0.55, 0.38, 0.22), 12.0)
+			var ln := p1 + Vector2(side * 30, -150)
+			c.draw_line(ln + Vector2(0, -40), ln, Color(0.1, 0.1, 0.1), 2.0)
+			c.draw_rect(Rect2(ln + Vector2(-9, 0), Vector2(18, 24)), Color(1.0, 0.8, 0.45))
+			c.draw_rect(Rect2(ln + Vector2(-9, 0), Vector2(18, 24)), Color(0.15, 0.1, 0.08), false, 3.0)
+			c.draw_line(tip + Vector2(0, -6), tip + Vector2(inward * 90, -2), Color(0.45, 0.42, 0.45), 6.0)
+		"crystal":
+			for k in 5:
+				var at := tip.lerp(root, r.randf_range(0.0, 0.7))
+				var a := -PI * 0.5 + inward * r.randf_range(0.1, 0.9)
+				var len := r.randf_range(70, 190)
+				var dir := Vector2.from_angle(a)
+				var across := Vector2(-dir.y, dir.x) * r.randf_range(14, 26)
+				var gem := PackedVector2Array([at - across, at + dir * len * 0.8 - across, at + dir * len, at + dir * len * 0.8 + across, at + across])
+				c.draw_colored_polygon(gem, glow_c.darkened(0.25))
+				c.draw_colored_polygon(PackedVector2Array([at, at + dir * len * 0.8, at + dir * len, at + dir * len * 0.8 + across, at + across]), glow_c.lightened(0.3))
+				c.draw_polyline(gem, glow_c.darkened(0.6), 2.0)
+		"water":
+			var x := root.x + side * r.randf_range(10, 60)
+			c.draw_line(Vector2(x, root.y - 400), Vector2(x + inward * 10, root.y + 600), Color(rim, 0.45), r.randf_range(20, 40))
+			c.draw_line(Vector2(x, root.y - 400), Vector2(x + inward * 10, root.y + 600), Color(1, 1, 1, 0.35), 4.0)
+			c.draw_colored_polygon(PackedVector2Array([tip + Vector2(side * 10, -4), root + Vector2(0, -4), root + Vector2(0, 8), tip + Vector2(side * 20, 8)]), Color(glow_c, 0.7))
+		"fungus":
+			for k in 3:
+				var at := tip.lerp(root, r.randf_range(0.1, 0.8))
+				var h := r.randf_range(60, 150)
+				var cap := r.randf_range(40, 80)
+				c.draw_line(at, at + Vector2(inward * 10, -h), Color(0.75, 0.82, 0.78), 12.0)
+				var ctr := at + Vector2(inward * 10, -h)
+				var dome := PackedVector2Array()
+				for q in 11:
+					var a := PI + PI * q / 10.0
+					dome.append(ctr + Vector2(cos(a) * cap, sin(a) * cap * 0.55))
+				c.draw_colored_polygon(dome, stone.darkened(0.2))
+				c.draw_line(ctr + Vector2(-cap, 0), ctr + Vector2(cap, 0), glow_c.lightened(0.3), 6.0)
+				for q in 4:
+					c.draw_circle(ctr + Vector2(-cap * 0.5 + q * cap * 0.33, -cap * 0.25), 5.0, glow_c.lightened(0.5))
+		"moss":
+			for k in 6:
+				var x := lerpf(root.x, tip.x, (k + 0.5) / 6.0)
+				var len := r.randf_range(80, 260)
+				var pts := PackedVector2Array()
+				for q in 8:
+					pts.append(Vector2(x + sin(q * 0.8 + k) * 8.0, root.y + 10 + len * q / 7.0))
+				c.draw_polyline(pts, Color(0.22, 0.45, 0.22), 5.0)
+				for q in range(1, 8, 2):
+					c.draw_circle(pts[q] + Vector2(6, 0), 6.0, glow_c.darkened(0.35))
+			c.draw_line(Vector2(root.x, root.y - 14), tip + Vector2(0, -8), Color(0.3, 0.6, 0.28), 14.0)
+		"columns":
+			for k in 4:
+				var x := tip.x + side * (k * 52.0 + 10.0)
+				var h := 60.0 + k * 50.0 + r.randf_range(0, 30)
+				var top := Vector2(x, root.y - h)
+				c.draw_rect(Rect2(Vector2(x - 26, top.y), Vector2(52, h + 60)), col.lightened(0.05 * k))
+				c.draw_line(Vector2(x - 26, top.y), Vector2(x + 26, top.y), rim, 5.0)
+				c.draw_line(Vector2(x - 26, top.y), Vector2(x - 26, top.y + h + 60), col.darkened(0.4), 3.0)
+				c.draw_line(Vector2(x - 14, top.y + 4), Vector2(x + 14, top.y + 4), glow_c, 2.0)
+		"ash":
+			for k in 4:
+				var at := tip.lerp(root, r.randf_range(0.0, 0.9)) + Vector2(0, r.randf_range(-6, 30))
+				c.draw_line(at, at + Vector2(side * r.randf_range(20, 60), r.randf_range(10, 40)), glow_c, 3.0)
+			for k in 10:
+				var at := root + Vector2(inward * r.randf_range(0, w * 1.5), -r.randf_range(0, 400))
+				c.draw_circle(at, r.randf_range(2, 4), Color(1.0, 0.6, 0.25, 0.8))
+		"lava":
+			for k in 3:
+				var at := tip.lerp(root, r.randf_range(0.0, 0.8)) + Vector2(0, 10)
+				var pts := PackedVector2Array([at])
+				for q in 5:
+					pts.append(pts[q] + Vector2(r.randf_range(-30, 30), r.randf_range(30, 70)))
+				c.draw_polyline(pts, Color(1.0, 0.45, 0.12), 6.0)
+				c.draw_polyline(pts, Color(1.0, 0.85, 0.5), 2.0)
+			c.draw_line(Vector2(root.x, root.y - 12), tip + Vector2(0, -6), Color(1.0, 0.5, 0.2), 6.0)
