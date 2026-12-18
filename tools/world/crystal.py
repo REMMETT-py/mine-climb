@@ -422,38 +422,38 @@ def build(world, t) -> list:
     W.prop("crystal_curtain", t.x - 4.0, t.f, w=16.0)      # landmark: needles of crystal hanging from the roof
     paved(2.0)
 
-    t.begin("B06-S02-O01", ["run_gap", "lamp_platform"], ["slow"], difficulty=45, fall_cost=6.5)
-    # The Light Bridge: eight tiles of clouded crystal across a gulf, each a
-    # hand higher than the last. Run, and carry the light ahead of you: the
-    # bridge wakes in front and fades behind. At its end a running jump to
-    # the far ledge. Look back, or at the roof, and the bridge is not there.
-    f = t.f
-    x0 = t.x
-    paved(4.0)
-    e = t.x
-    tiles = [glass(e + 1.6 + 1.5 * k, e + 1.6 + 1.5 * (k + 1), f + 0.9) for k in range(8)]
-    end = tiles[-1][1]
-    a = round(end + 1.6, 2)
-    out = tiles[-1][2] + 1.9
+    t.begin("B06-S02-O01", ["slope_slide", "lamp_platform", "run_gap"], ["fast", "wide"], difficulty=45, fall_cost=6.5)
+    # Slide to the Light (Ruben: "more mechanic mix ups"): a slope of black
+    # glass runs down to the lip of a gulf too wide for a running jump; the
+    # far side is clouded crystal. Sit down and slide, carry the lamp ahead
+    # onto the slab where you will land, and jump off the lip at speed. Then
+    # a hop to the ledge before the light leaves the slab.
+    paved(1.5)
+    slope(6.0, -3.2, "obsidian")
+    paved(2.4, mat="obsidian")
+    e, f = t.x, t.f
+    G = glass(round(e + 5.0, 2), round(e + 8.6, 2), f)
+    a = G[1]
+    out = f + 1.2
     low = f - DEEP
-    over(low, tiles[0][2], out)
+    over(low, G[2], out)
     floor(a, low)
     paved(5.0, out)
-    with t.must_fail("the lamp held back over the shoulder: the tiles ahead stay ghosts"):
-        t.go("R", "x>=", e - 0.5, pt(e + 2.4, f + 0.6))
-        t.go("RJ", "land", [f + 0.9, tiles[0][0], tiles[1][1]], pt(e + 2.4, f + 0.6))
-        t.go("R", "x>=", tiles[3][0], pt(e - 6.0, f + 3.0))
-        t.go("", "steps", 30)
-        t.go("", "check", {"y": [f + 0.85, f + 3.0], "grounded": True})
+    with t.must_fail("running, not sliding: the jump drops into the gulf short of the slab"):
+        t.go("R", "x>=", e - 0.05, mid(G))
+        t.go("RJ", "landed", 0, mid(G))
+        t.go("", "check", {"y": [f - 0.05, f + 0.05], "x": [G[0] - 0.3, G[1]]})
+    with t.must_fail("the lamp kept on the slope: the slab is a ghost under you"):
+        t.go("RD", "x>=", e - 0.3, pt(e - 3.0, f + 1.0))
+        t.go("RJ", "landed", 0, pt(e - 3.0, f + 1.0))
+        t.go("", "check", {"y": [f - 0.05, f + 0.05], "x": [G[0] - 0.3, G[1]]})
     pit_back(e, f, low, aim=pt(e + 1.0, low - 9.0))
-    t.go("R", "x>=", x0 - 1.0, pt(e + 2.4, f + 0.6))
-    t.go("R", "x>=", e - 0.5, pt(e + 2.4, f + 0.6))
-    t.go("RJ", "land", [f + 0.9, tiles[0][0], tiles[2][1]], pt(e + 4.0, f + 0.6))
-    for k in range(1, 8):
-        t.go("R", "x>=", tiles[k][0] + 0.75, pt(tiles[k][0] + 3.5, tiles[k][2] - 0.2))
-    with t.choose("tk", spread(end - 1.4, end + 0.27, 18), need=4, what="the jump off the end of the bridge", unit="m") as tk:
-        t.go("R", "x>=", tk, pt(end + 2.0, out - 0.5))
-        t.go("RJ", "land", [out, a, a + 5.0], pt(a + 3.0, out))
+    t.go("RD", "x>=", e - 1.6, mid(G))
+    with t.choose("tk", spread(e - 1.0, e - 0.02, 25), need=4, what="the jump off the slide", unit="m") as tk:
+        t.go("RD", "x>=", tk, mid(G))
+        t.go("RJ", "land", [f, G[0] - 0.3, G[1]], mid(G))
+    t.go("R", "x>=", G[1] - 0.6, mid(G))
+    t.go("RJ", "land", [out, a, a + 5.0], pt(a + 3.0, out))
     t.run_to(t.x - 1.5)
     t.end(area=(a, out - 0.1, t.x, out + 3.0))
 
