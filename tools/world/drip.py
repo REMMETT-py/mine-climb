@@ -239,7 +239,7 @@ def build(world, t) -> list:
     paved(4.0)
     paved(12.0, roof=8.0)
     # The Rain pylon at the entrance (D-055), on a boss of flowstone under a dripping roof.
-    W.beacon(t.x - 6.0, t.f, "drip")
+    W.beacon(t.x - 6.0, t.f, "flooded")   # Deep Water's pylon (the level key, D-063)
     W.prop("drip_pool", t.x - 6.0, t.f, w=8.0)
     t.run_to(t.x - 6.0)
     stop(40)

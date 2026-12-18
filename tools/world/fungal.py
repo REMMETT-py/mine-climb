@@ -2330,6 +2330,7 @@ def build(world, t) -> list:
     paved(6.0, X[1])
     t.go("R", "x>=", e - 1.2)
     stop(20)
+    t.go("", "vent_on", clock)                      # from the start of the jelly's time away, whenever you arrive
     t.go("", "vent_off", clock)
     t.go("L", "x<=", e - 3.5)
     t.go("", "steps", 20)
@@ -2429,6 +2430,7 @@ def build(world, t) -> list:
     paved(6.0, X[1])
     t.go("R", "x>=", e - 1.2)
     stop(20)
+    t.go("", "vent_on", clock)                      # from the start of the jelly's time away, whenever you arrive
     t.go("", "vent_off", clock)
     t.go("L", "x<=", e - 3.0)
     t.go("", "steps", 20)

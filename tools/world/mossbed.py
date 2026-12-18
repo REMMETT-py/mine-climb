@@ -1048,7 +1048,8 @@ def build(world, t) -> list:
         W._open["fall_cost_m"] = cost if cost is not None else max(state["cost"], W._open["fall_cost_m"])
         t.end(area=state["area"])
 
-    def rope_pair(oid, mech, mods, diff, H1, frac1, H2, far_h, dx=2.4, gap=3.4, pit=3.0, kinds=("rope", "chain"), far_len=4.0, far_at=1.3):
+    def rope_pair(oid, mech, mods, diff, H1, frac1, H2, far_h, dx=2.4, gap=3.4, pit=3.0, kinds=("rope", "chain"), far_len=4.0, far_at=1.3,
+                  far_mat=MOSS):
         """Two ropes over one pit: swing on the first, let go, bite the second
         in the air, swing, and let go again onto a ledge far_h up."""
         E, f = t.x, t.f
@@ -1060,7 +1061,7 @@ def build(world, t) -> list:
         t.begin(oid, mech, mods, difficulty=diff, fall_cost=pit)
         over(f - pit, f + far_h)
         floor(a, f - pit)
-        paved(far_len, f + far_h)
+        paved(far_len, f + far_h, mat=far_mat)
         rope(ax, ay, max(d1 + 1.0, 3.0), kinds[0])
         rope(bx, by, round(H2 - 0.8 + pit - 2.0, 2), kinds[1])
         t.go("R", "x>=", E - 0.3)
@@ -1128,7 +1129,7 @@ def build(world, t) -> list:
     swing("B04-S11-O03", ["chain_grip", "release_launch"], ["wide", "high"], 22, 8.0, 0.85, 2.4, kind="chain", dx=3.0, pit=4.4)
     paved(2.0)
     rope_pair("B04-S11-O04", ["chain_grip", "swing_timing", "release_launch"], ["chain"], 22, 6.5, 0.85, 7.5, 1.0)
-    swing("B04-S11-O05", ["swing_timing", "edge_landing", "column_steps"], ["narrow", "high"], 22, 6.0, 0.6, 1.4, kind="rope",
+    swing("B04-S11-O05", ["swing_timing", "edge_landing", "column_steps"], ["narrow", "high"], 22, 6.0, 0.6, 1.6, kind="rope",
           dx=2.6, pit=4.4, width=1.4, far_mat="column")
 
     def breath_stair(oid, mech, mods, diff, stages, period, on, sw=1.6, ledge=2.4, pit=2.0, step=3, need=3):
@@ -1189,7 +1190,7 @@ def build(world, t) -> list:
     paved(2.0)
     rope_pair("B04-S12-O05", ["release_launch", "chain_grip", "swing_timing"], ["high"], 24, 7.0, 0.85, 8.0, 1.6,
               gap=3.6, pit=4.0, kinds=("rope", "rope"), far_len=1.4, far_at=2.9)
-    swing("B04-S12-O06", ["slick_rock", "swing_timing", "chain_grip"], ["wide"], 24, 7.5, 0.85, 0.6, kind="chain",
+    swing("B04-S12-O06", ["slick_rock", "swing_timing", "chain_grip"], ["wide"], 24, 7.5, 0.85, 1.6, kind="chain",
           dx=3.0, pit=4.6, far_mat=WET)
 
     # ================================================================ S13 The Moth Lantern (SP-0401)
@@ -1201,17 +1202,20 @@ def build(world, t) -> list:
     climb_course("B04-S13-O01", ["edge_landing", "crumble_ledge", "run_gap"], ["rhythm", "narrow"], 24,
                  [("full", 1.2, 1.0, "ash"), ("full", 1.2, 1.0, "ash"), ("full", 1.0, 1.3, "moss"),
                   ("stand", 1.0, 1.0, "go"), ("full", 1.2, 3.0, "rock")], 5.0)
-    swing("B04-S13-O02", ["swing_timing", "edge_landing", "chain_grip"], ["narrow", "high"], 24, 7.0, 0.85, 2.2,
-          kind="rope", dx=2.8, pit=5.0, width=1.4, far_len=2.0)
+    # A column top in the lantern light: the narrowest landing off a rope yet.
+    swing("B04-S13-O02", ["swing_timing", "edge_landing", "chain_grip", "column_steps"], ["narrow", "high"], 24, 7.0, 0.85, 2.2,
+          kind="rope", dx=2.8, pit=5.0, width=1.4, far_len=2.0, far_mat="column")
     paved(1.0)
     flue("B04-S13-O03", ["run_gap", "moss_wall", "slick_rock"], ["narrow"], 25, 1.8, 4, wet=("R0",), depth=2.0)
     climb_course("B04-S13-O04", ["column_steps", "crumble_ledge", "slick_rock"], ["chain", "rhythm"], 25,
                  [("full", 1.2, 1.0, "ash"), ("full", 1.4, 0.9, "col"), ("full", 1.0, 1.0, "slide"), ("full", 1.4, 3.0, "rock")], 5.0)
-    swing("B04-S13-O05", ["run_gap", "swing_timing", "chain_grip"], ["wide", "high"], 25, 8.0, 0.85, 2.6, kind="chain",
-          dx=3.0, pit=5.0, width=1.8, far_len=2.2)
+    # Land off the chain and keep running: a long gap in the dark right after.
+    with merged("B04-S13-O05", ["run_gap", "swing_timing", "chain_grip"], ["wide", "high"], 25):
+        swing("", [], [], 0, 8.0, 0.85, 2.6, kind="chain", dx=3.0, pit=5.0, width=1.8, far_len=2.2)
+        climb_course("", [], [], 0, [("full", 0.0, 3.0, "rock")], 3.0)
     paved(1.0)
-    rope_pair("B04-S13-O06", ["edge_landing", "chain_grip", "release_launch"], ["narrow", "offset"], 26, 6.5, 0.6, 7.5, 1.0,
-              gap=3.4, pit=4.0, kinds=("rope", "chain"), far_len=2.0, far_at=2.9)
+    rope_pair("B04-S13-O06", ["edge_landing", "chain_grip", "release_launch"], ["narrow", "offset"], 26, 6.5, 0.6, 7.5, 1.6,
+              gap=3.4, pit=4.0, kinds=("rope", "chain"), far_len=1.5, far_at=2.9)
 
     def ring_swing(oid, mech, mods, diff, dx=2.2, lift=0.0, far_h=1.0, far_at=2.4, far_len=2.0, pit=3.0,
                    far_mat=MOSS, sways=1):
@@ -1247,17 +1251,20 @@ def build(world, t) -> list:
     W.prop("root_cathedral", t.x, t.f - 6.0, w=80.0, top=t.f + 22.0)
     paved(1.0)
     ring_swing("B04-S14-O01", ["hook_static", "slick_rock", "edge_landing"], ["narrow"], 27, far_h=0.6, far_at=2.6,
-               far_len=1.4, pit=4.0)
+               far_len=WET_REST + 1.6, pit=4.0, far_mat=WET)
     swing("B04-S14-O02", ["swing_timing", "chain_grip", "slick_rock"], ["low", "wide"], 27, 6.5, 0.6, -2.5, kind="rope",
           dx=2.8, pit=5.0, width=2.0, far_len=2.4)
     breath_stair("B04-S14-O03", ["ember_updraft", "edge_landing", "slick_rock"], ["rhythm", "chain"], 28,
                  [(3.6, 0), (3.6, 300), (3.6, 600)], 900, 144, ledge=2.0)
     rope_pair("B04-S14-O04", ["chain_grip", "release_launch", "swing_timing"], ["chain", "narrow"], 28, 6.5, 0.85, 7.5, 0.0,
               gap=3.4, pit=4.6, kinds=("chain", "rope"), far_len=1.4, far_at=2.9)
-    ring_swing("B04-S14-O05", ["hook_static", "edge_landing", "release_launch"], ["high", "narrow"], 28, dx=2.4, lift=0.4,
-               far_h=1.0, far_at=2.8, far_len=1.0, pit=5.0)
+    # The one release that has to be right: onto a narrow root, and across a
+    # crust that will not wait for you.
+    with merged("B04-S14-O05", ["hook_static", "edge_landing", "release_launch", "crumble_ledge"], ["high", "narrow"], 28):
+        ring_swing("", [], [], 0, dx=2.4, lift=0.4, far_h=1.0, far_at=2.8, far_len=1.0, pit=5.0)
+        climb_course("", [], [], 0, [("hop", 0.0, 1.4, "ash"), ("hop", 0.0, 3.0, "rock")], 3.0)
     rope_pair("B04-S14-O06", ["slick_rock", "chain_grip", "swing_timing"], ["wide", "chain"], 29, 7.0, 0.85, 8.0, 0.6,
-              gap=3.6, pit=5.0, kinds=("rope", "chain"), far_len=3.0, far_at=2.9)
+              gap=3.6, pit=5.0, kinds=("rope", "chain"), far_len=WET_REST + 1.6, far_at=2.9, far_mat=WET)
 
     # ================================================================ S15 Spores on the Air (rest)
     # The roots thin out, the moss gives way to pale caps, and the first

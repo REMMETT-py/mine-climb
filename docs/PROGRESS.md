@@ -17,8 +17,8 @@ Legend: `[x]` built and tested, `[~]` partly there (what is missing is written b
 - [x] 2. Ashfall (185 to 385 m): vents, glass, ash ledges, slides. Open: codex, music
 - [x] 3. Gold Pillars (385 to 595 m): columns, movers, first rings, launch, falling catch. Open: codex, music
 - [~] 4. Green Hollow (595 to 810 m): rebuilt full length in 0.7.2: chimneys of moss and wet rock, steam lifts, ropes and chains, rope pairs, the breathing stair on a beat, the Moth Lantern, the Root Cathedral exam. Route recorded. Open: Ruben's feel notes, codex, music
-- [~] 5. Glow Forest (812 to 1042 m): bounce caps (hold Space for height), spore drift, momentum stacking, swaying rings, the light-jelly, the Glow Maze, the Canopy. All 68 rooms built in 0.7.2, route recorded. Open: Ruben's feel notes, codex, music
-- [~] 6. Deep Water (1040 to 1380 m), ocean blue: rain caverns (slick rock, drips on a beat, pick-catch, ring to ring), then the drowned galleries (swimming, currents, underwater rings). First 46 rooms of the rain caverns built in 0.7.2 (to about 1,230 m), route recorded
+- [~] 5. Glow Forest (814 to 1044 m): bounce caps (hold Space for height), spore drift, momentum stacking, swaying rings, the light-jelly, the Glow Maze, the Canopy. All 68 rooms built in 0.7.2, route recorded. Open: Ruben's feel notes, codex, music
+- [~] 6. Deep Water (1040 to 1380 m), ocean blue: rain caverns (slick rock, drips on a beat, pick-catch, ring to ring), then the drowned galleries (swimming, currents, underwater rings). First 46 rooms of the rain caverns built in 0.7.2 (to about 1,232 m), route recorded
 - [ ] 7. Singing Crystals (1380 to 1735 m), violet: lamp-revealed platforms, humming crystals, beams turned with the pickaxe, shatter rings
 - [ ] 8. Ghost Mine (1735 to 2105 m), magenta: collapsing timbers, winches, carts, crumbling rings, then the iron engines (strict rhythm with pauses, conveyors, pistons, rings on gears)
 - [ ] 9. Pitch Black (2105 to 2490 m), black: glowing threads, sonar, rings found by chime, the last cart in the dark
