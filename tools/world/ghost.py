@@ -27,6 +27,11 @@ SPOIL = "spoil"
 ASH = "crumble_ash"
 MOSS = "moss"
 CAP = "cap"
+OILY = "oily"
+BELT = "belt"
+BELT_BACK = "belt_back"
+BELT_FAST = "belt_fast"
+RAIL = "rail"
 WALL_IN = 1.5          # a ledge on a wall reaches this far into the rock
 
 
@@ -415,11 +420,125 @@ def build(world, t) -> list:
     fall_to(1, L7[1], (F, L6[2]), "a miss off the wall shelf drops onto the route below", wait=150)
     done(K3, L7)
 
+    # ---------------------------------------------------------------- O02 The Plank Chute
+    def chute(x0, y0, x1, y1, mat=OILY):
+        """A greased ore chute: a tilted plate from (x0, y0) to (x1, y1), on its own bed."""
+        low = min(y0, y1)
+        W.box(x0, low - 0.45, x1, low, IRON)
+        W.ramp(x0, y0, x1, y1, mat)
+
+    def lamp(x, y):
+        W.prop("mine_lantern", x, y)
+
+    import contextlib
+    DBG = os.environ.get("GH_DBG", "")
+
+    @contextlib.contextmanager
+    def proof(why, limit=2400, tag=""):
+        """must_work; with GH_DBG=<tag> its commands run in the open (to read the trace) and the record stops there."""
+        if DBG and DBG == tag:
+            yield
+            t.go("", "check", {"y": [-2.0, -1.0]})
+        else:
+            with t.must_work(why, limit=limit):
+                yield
+
+    @contextlib.contextmanager
+    def nope(why, limit=900, tag=""):
+        if DBG and DBG == tag:
+            yield
+            t.go("", "check", {"y": [-2.0, -1.0]})
+        else:
+            with t.must_fail(why, limit=limit):
+                yield
+
+    room("B08-S04-O02", ["slope_slide", "timber_collapse", "run_momentum"], -1, 1.4, 61.0, 58, 10.0)
+    # The Plank Chute: a board and an iron head, and from the head Kestrel's
+    # ore chute, a greased plate tilted down across the shaft. Nobody stands
+    # on it: it takes you, faster than any run, and the speed is the jump to
+    # the far wall.
+    P7 = plank(X(3.3), X(4.6), Y(62.8))
+    H1 = rock(X(5.6), X(7.4), Y(64.6), IRON)
+    chute(X(7.4), Y(64.6), X(12.0), Y(62.2))
+    lip1 = rock(X(12.0), X(12.6), Y(62.2), OILY)
+    R8 = rock(X(17.1), SR, Y(63.6))
+    lamp(X(19.6), Y(63.0))
+    W.prop("scaffold", P7[0], P7[2], w=1.3, low=Y(61.0))
+    leap(1, L7[1], P7, lo=0.0, hi=1.2, n=13, what="onto the board", back=False)
+    go_on(1, H1, edge=P7[1], lo=-0.2, hi=0.6, n=9, what="off the board to the chute head")
+    with nope("run down the chute on your feet: too slow for the far shelf", tag="a"):
+        t.go("R", "x>=", lip1[1] - 0.15)
+        t.go("RJ", "land", [R8[2], R8[0] - 0.3, R8[1] + 0.9])
+    with proof("no jump off the chute's lip: under the far shelf, and down onto the route below", tag="b"):
+        t.go("D", "x>=", lip1[1] + 0.5)
+        t.go("L", "landed")
+        t.go("", "steps", 900)
+        t.go("", "check", {"y": [F - 0.05, L6[2] + 0.05], "grounded": True})
+    with t.choose(f"s{next(names)}", spread(lip1[0] - 1.6, lip1[1] - 0.05, 12), need=3, what="where on the chute to jump", unit="m") as v:
+        t.go("D", "x>=", v)
+        t.go("RJ", "land", [R8[2], R8[0] - 0.3, R8[1] + 0.9])
+    t.go("R", "x>=", X(19.0))
+    t.go("", "vx<=", 0.0)
+    done(L7, R8)
+
+    # ---------------------------------------------------------------- O03 Chute to Ring
+    def grab(h, keys=""):
+        """In the air, the button held on ring h until the pickaxe has it."""
+        t.go(keys + "S", "mode", "HOOK", ring_aim(h))
+        t.go("S", "check", {"x": [h["at"][0] - 2.4, h["at"][0] + 2.4], "y": [h["at"][1] - 5.0, h["at"][1] - 0.4]})
+
+    def fling(h, d, to, lo=0.2, hi=1.7, n=16, need=3, what="when to let go of the ring", keys=None, limit=900):
+        """Hanging on h: let go where the swing passes a searched x toward d, land on `to`."""
+        hx = h["at"][0]
+        K = keys if keys is not None else ("R" if d > 0 else "L")
+        with t.choose(f"r{next(names)}", spread(hx + d * lo, hx + d * hi, n), need=need, what=what, unit="m", limit=limit) as v:
+            t.go("S", "dir", d, ring_aim(h))
+            t.go("S", "x>=" if d > 0 else "x<=", v, ring_aim(h))
+            t.go(K, "land", [to[2], to[0] - 0.3, to[1] + 0.3])
+
+    room("B08-S04-O03", ["slope_slide", "ember_updraft", "hook_static", "release_launch"], 1, 19.0, 63.6, 59, 12.0)
+    # Chute to Ring: steam from a split pipe on the shelf carries you up to
+    # the head of a second chute, back across the shaft. This time nothing
+    # waits at the end of the leap but a red ring: hold the button on it as
+    # you fly, and let it throw you up onto the left wall.
+    W.vent(X(18.8), Y(63.6), w=1.2, h=7.8, lift=VENT_LIFT)
+    H2 = rock(X(14.0), X(17.0), Y(69.6), IRON)
+    chute(X(9.4), Y(67.3), X(14.0), Y(69.6))
+    lip2 = rock(X(8.8), X(9.4), Y(67.3), OILY)
+    G1 = W.hook(X(5.0), Y(72.0), 0.4, 1.5)
+    L8 = rock(SL, X(2.0), Y(70.8))
+    lamp(X(0.5), Y(70.2))
+    t.go("L", "x<=", X(18.9))
+    t.go("", "vx>=", 0.0)
+    t.go("", "steps", 10)
+    with t.choose(f"v{next(names)}", spread(Y(67.4), Y(71.2), 16), need=3, what="where to lean out of the steam", unit="m") as v:
+        t.go("J", "y>=", v)
+        t.go("LJ", "land", [H2[2], H2[0] - 0.3, H2[1] + 0.3])
+    with proof("no jump off the second chute: down onto the route below", tag="c"):
+        t.go("L", "x<=", H2[0] + 0.2)
+        t.go("D", "x<=", lip2[0] - 0.5)
+        t.go("", "landed")
+        t.go("L", "steps", 1200)
+        t.go("", "check", {"y": [F - 0.05, H1[2] + 0.05], "grounded": True})
+    with nope("off the chute's lip without the ring: short of the left wall", tag="d"):
+        t.go("L", "x<=", H2[0] + 0.2)
+        t.go("D", "x<=", lip2[1] + 0.3)
+        t.go("LJ", "land", [L8[2], L8[0] - 0.3, L8[1] + 0.3])
+    t.go("L", "x<=", H2[0] + 0.2)
+    with t.choose(f"s{next(names)}", spread(lip2[1] + 1.4, lip2[0] + 0.05, 12), need=3, what="where on the chute to jump for the ring", unit="m") as v:
+        t.go("D", "x<=", v)
+        t.go("LJ", "steps", 8)
+        grab(G1, "LJ")
+    fling(G1, -1, L8, lo=0.0, hi=1.7, n=18, what="when to let go of the ring for the wall")
+    t.go("L", "x<=", X(1.2))
+    t.go("", "vx>=", 0.0)
+    done(R8, L8)
+
+    END = L8
     # (more rooms follow)
-    top = L7[2]
-    t.go("L", "x<=", X(1.4))
+    top = END[2]
     stop(60)
-    W.finish = (L7[0], top - 0.1, L7[1], top + 2.0)
+    W.finish = (END[0] - 0.9, top - 0.1, END[1] + 0.9, top + 2.0)
     sh.close(top)
     _patch(W, cmd0)
     return keep
