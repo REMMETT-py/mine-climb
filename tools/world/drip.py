@@ -4490,7 +4490,7 @@ def build(world, t) -> list:
     seg_mark("B06S27")
     paved(2.0)
 
-    t.begin("B06-S27-O01", ["current_ride", "hook_underwater", "swim"], ["mirror", "high"], difficulty=45, fall_cost=1.5)
+    t.begin("B06-S27-O01", ["current_ride", "hook_underwater", "swim"], ["mirror", "high"], difficulty=47, fall_cost=1.5)
     # Against the Flow: the whole pool runs back towards you, faster than you
     # can swim, and holds you against the near wall. A ring hangs deep by that
     # wall. Dive to it, and let the swing throw you out, over the current and
@@ -4530,7 +4530,7 @@ def build(world, t) -> list:
     seg_mark("B06S29")
     paved(2.0)
 
-    t.begin("B06-S29-O01", ["hook_underwater", "bounce_cap", "edge_landing"], ["high", "combo"], difficulty=46, fall_cost=2.0)
+    t.begin("B06-S29-O01", ["hook_underwater", "bounce_cap", "edge_landing"], ["high", "combo"], difficulty=48, fall_cost=2.0)
     # Water to Air: a pale cap grows out of the far wall, high above the
     # water, higher than any breach; above it, the way on. A deep ring throws
     # you out onto the cap, and the cap, with Space held, onto the top of the
@@ -4573,6 +4573,62 @@ def build(world, t) -> list:
         t.go("S", "x>=", r, ring_aim(R))
         t.go("R", "steps", 20)
         t.go("RJ", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    # ================================================================ S31 The Old Sea (exam: hook_underwater + current_ride + swing_transfer)
+    # (S30, the Rising Column, is a set piece still to build.)
+    seg_mark("B06S31")
+    paved(2.0)
+
+    t.begin("B06-S31-O01", ["hook_underwater", "current_ride", "swing_transfer", "release_launch"], ["high", "chain"], difficulty=49, fall_cost=3.0)
+    # The Old Sea: the last flooded hall. Above the water the walls fall
+    # away; the drop into it is long, and marked at the edge. The current
+    # takes you across the sea over a ring deep under it. Dive to it as you
+    # pass; its throw carries you up to a ring in the air, and that ring onto
+    # the ledge at the top of the far wall.
+    paved(1.0)
+    dev("B06S31a")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    W.prop("drop_mark", round(e - 0.4, 2), f)
+    sfc = f - 6.0                                             # the marked drop
+    a, b = pool(12.0, sfc - 8.0, sfc, roof=7.0, flow=(2.0, 0.0))
+    A = W.hook(round(b - 4.5, 2), sfc - 2.2, 0.4, 1.5)
+    ax = A["at"][0]
+    B = W.hook(round(b - 1.6, 2), sfc + 7.4, 0.4, 1.5)
+    X = (b, sfc + 6.5)                                        # higher than the deep ring's throw
+    paved(6.0, X[1], roof=4.0)
+    W.prop("old_sea", a, sfc, w=round(b - a, 2))
+    t.go("R", "wet>=", 0.6)
+    t.go("", "steps", 30)
+    with t.must_fail("carried to the far wall, the deepest breach: the ledge is far higher", limit=1500):
+        t.go("", "x>=", b - 0.6)
+        t.go("", "steps", 60)
+        t.go("D", "steps", 300)
+        t.go("", "vy>=", 0.3)
+        t.go("", "wet<=", 0.965)
+        t.go("RJ", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.go("", "x>=", ax - 3.0)
+    t.go("D", "steps", 150)
+    t.go("S", "mode", "HOOK", ring_aim(A))
+    t.go("S", "dir", -1, ring_aim(A))
+    with t.must_fail("the deep ring's throw alone, for the ledge: short of it", limit=900):
+        t.go("S", "dir", 1, ring_aim(A))
+        t.go("S", "x>=", ax + 1.2, ring_aim(A))
+        t.go("R", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    with t.choose("r", spread(ax + 0.1, ax + 1.6, 16), need=3, what="when to let go of the deep ring, for the high one", unit="m", limit=900) as r:
+        t.go("S", "dir", 1, ring_aim(A))
+        t.go("S", "x>=", r, ring_aim(A))
+        t.go("R", "steps", 26)
+        t.go("RS", "mode", "HOOK", ring_aim(B))
+    t.go("S", "dir", -1, ring_aim(B))
+    with t.choose("r2", spread(B["at"][0] + 0.7, B["at"][0] + 1.35, 14), need=3, what="when to let go of the high ring", unit="m", limit=900) as r2:
+        t.go("S", "dir", 1, ring_aim(B))
+        t.go("S", "x>=", r2, ring_aim(B))
+        t.go("R", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
