@@ -5559,14 +5559,16 @@
    "biome": "B05",
    "segment": "B05-S01",
    "mechanics": [
-    "bounce_cap"
+    "bounce_cap",
+    "crumble_ledge"
    ],
    "modifiers": [
-    "high"
+    "high",
+    "crumble"
    ],
    "difficulty": 22,
    "fall_cost_m": 2.9,
-   "layout_hash": "cf75ab4972deb1ee",
+   "layout_hash": "9a78ae4f1a9907e6",
    "replay": "game/data/replays/world_route.json",
    "area": [
     4538.3446,

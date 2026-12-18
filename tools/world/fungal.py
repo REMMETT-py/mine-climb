@@ -332,14 +332,15 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xs, f + 2.8, t.x, f + 6.0))
 
-    t.begin("B05-S01-O03", ["bounce_cap"], ["high"], difficulty=22, fall_cost=2.9)
+    t.begin("B05-S01-O03", ["bounce_cap", "crumble_ledge"], ["high", "crumble"], difficulty=22, fall_cost=2.9)
     # The Bracket Shaft: caps grow from both walls of a shaft, one above the
-    # other, left and right. Each throws you to the next; the floor is a cap too.
+    # other, left and right; the floor is a cap too. The first bracket is a
+    # crust of ash, not a cap (Ruben: "more mechanic mix ups"): it throws
+    # nothing and will not wait, so hop off it at once to the cap above.
     x0, f = t.x, t.f
     wd = 3.0
     cw = 1.3
-    gap = 2.9
-    levels = [f + 1.0, f + 1.0 + gap, f + 1.0 + 2 * gap, f + 1.0 + 3 * gap]
+    levels = [f + 2.2, f + 4.0, f + 6.9, f + 9.7]
     top = levels[-1] + 3.1
     paved(wd, f, mat=CAP)                   # the shaft floor: a cap
     W.prop("cap_patch", x0, f, w=wd)
@@ -348,7 +349,9 @@ def build(world, t) -> list:
     t.box(xr, f, xr + 1.0, top, "basalt")      # the right wall, up to the way out
     sides = [1, -1, 1, -1]
     for k, (y, side) in enumerate(zip(levels, sides)):
-        if side > 0:
+        if k == 0:
+            t.box(xr - 1.0, y - 0.35, xr, y, "crumble_ash")    # the crust, grown from the wall
+        elif side > 0:
             cap(xr - cw, xr, y, side=1)
         else:
             cap(x0, x0 + cw, y, side=-1)
@@ -360,23 +363,27 @@ def build(world, t) -> list:
         t.go("R", "steps", 400)
         t.go("", "check", {"y": [levels[1] - 0.1, top + 5.0]})
     t.go("R", "x>=", x0 + 0.3)
-    t.go("RJ", "vy<=", -0.5)
-    t.go("RJ", "vy>=", 1.0)              # off the floor cap, up to the first bracket (right)
-    t.go("RJ", "vy<=", -0.5)
-    t.go("RJ", "vy>=", 1.0)
-    t.go("", "check", {"y": [levels[0] - 0.05, levels[0] + 0.05]})
-    for k, side in enumerate(sides[:-1]):
-        keys = ("L" if side > 0 else "R") + "J"
-        if k == 0:
-            with t.choose("d", list(range(0, 40, 2)), need=4, what="when to turn for the next bracket") as d:
-                t.go("J", "steps", d)
-                t.go(keys, "vy<=", -0.5)
-                t.go(keys, "vy>=", 1.0)
-                t.go("", "check", {"y": [levels[1] - 0.05, levels[1] + 0.05]})
-        else:
-            t.go(keys, "vy<=", -0.5)
-            t.go(keys, "vy>=", 1.0)
-            t.go("", "check", {"y": [levels[k + 1] - 0.05, levels[k + 1] + 0.05]})
+    with t.choose("d", list(range(0, 60, 2)), need=4, what="when to lean onto the crust") as d:
+        t.go("J", "steps", d)                # straight up off the floor cap
+        t.go("RJ", "land", [levels[0], xr - 1.3, xr])
+    with t.must_fail("waiting on the crust: it lets you down onto the floor cap", limit=900):
+        t.go("", "steps", 90)
+        t.go("LJ", "vy<=", -0.5)
+        t.go("LJ", "vy>=", 1.0)
+        t.go("", "check", {"y": [levels[1] - 0.05, levels[1] + 0.05]})
+    with t.choose("w", list(range(0, 120, 2)), need=4, what="how long to stand on the crust") as w:
+        t.go("", "steps", w)
+        t.go("LJ", "vy<=", -0.5)
+        t.go("LJ", "vy>=", 1.0)
+        t.go("", "check", {"y": [levels[1] - 0.05, levels[1] + 0.05]})
+    with t.choose("d2", list(range(0, 40, 2)), need=4, what="when to turn for the next bracket") as d2:
+        t.go("J", "steps", d2)
+        t.go("RJ", "vy<=", -0.5)
+        t.go("RJ", "vy>=", 1.0)
+        t.go("", "check", {"y": [levels[2] - 0.05, levels[2] + 0.05]})
+    t.go("LJ", "vy<=", -0.5)
+    t.go("LJ", "vy>=", 1.0)
+    t.go("", "check", {"y": [levels[3] - 0.05, levels[3] + 0.05]})
     t.go("RJ", "land", [top, xr, xr + 6.0])
     t.run_to(t.x - 2.0)
     t.end(area=(xr, top - 0.1, t.x, top + 3.0))
