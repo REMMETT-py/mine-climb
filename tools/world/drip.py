@@ -4773,6 +4773,57 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
+    t.begin("B06-S31-O02", ["swing_transfer", "current_ride", "hook_underwater", "release_launch"], ["chain", "fast"], difficulty=50, fall_cost=4.0)
+    # The Far Shore: a red ring over a dry pit swings you out over the rim of
+    # the sea and into its current. The current pins you to the far wall, over
+    # a ring deep under the water; dive past it, catch it rising, and let it
+    # throw you up the wall onto the far shore.
+    paved(1.0)
+    dev("B06S31b")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    H1 = W.hook(round(e + 2.2, 2), f + 3.3, 0.4, 1.5)
+    sfc = f - 0.6
+    rim = sfc + 0.4
+    low = f - DEEP
+    floor(round(e + 6.4, 2), low, roof=6.0)
+    paved(0.6, rim)
+    a, b = pool(11.0, sfc - 8.0, sfc, roof=6.0, flow=(3.0, 0.0))
+    A = W.hook(round(b - 1.6, 2), sfc - 3.0, 0.4, 1.5)
+    ax = A["at"][0]
+    X = (b, sfc + 4.9)                                        # higher than any breach
+    paved(6.0, X[1])
+    W.prop("silt", a, sfc, w=round(b - a, 2))
+    t.go("R", "x>=", x0 + 0.5)
+    stop(20)
+    pit_back(e, f, low)
+    with t.must_fail("a running jump for the sea: the pit takes it", limit=600):
+        t.go("R", "x>=", e - 0.1)
+        t.go("RJ", "x>=", a + 0.3)
+        t.go("", "wet>=", 0.6)
+    with t.choose("tk", spread(e - 1.6, e - 0.05, 16), need=3, what="the jump for the ring over the pit", unit="m", limit=600) as tk:
+        t.go("R", "x>=", tk)
+        t.go("RJS", "mode", "HOOK", ring_aim(H1))
+    with t.choose("k", spread(H1["at"][0] - 0.3, H1["at"][0] + 1.6, 20), need=3, what="where to let go, for the sea", unit="m", limit=900) as k:
+        t.go("S", "x>=", k, ring_aim(H1))
+        t.go("R", "x>=", a + 0.3)
+        t.go("", "wet>=", 0.6)
+    t.go("", "x>=", b - 0.4)
+    t.go("", "steps", 60)
+    with t.must_fail("pinned to the far wall, the deepest breach: the shore is higher still", limit=900):
+        dive_out(300, X[1], X[0] - 0.3, X[0] + 6.0)
+    t.go("D", "y<=", round(A["at"][1] - 2.8, 2))               # down past the ring: catch it rising
+    t.go("S", "mode", "HOOK", ring_aim(A))
+    t.go("S", "dir", -1, ring_aim(A))
+    with t.choose("r", spread(ax + 0.3, ax + 1.3, 21), need=3, what="when to let go, up the wall", unit="m", limit=900) as r:
+        t.go("S", "dir", 1, ring_aim(A))
+        t.go("S", "x>=", r, ring_aim(A))
+        t.go("R", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
     # ================================================================ S32 First Glints (rest)
     # Points of colour in the rock, catching the lamp: the first crystals.
     # The water is behind you; the singing caves are ahead.
