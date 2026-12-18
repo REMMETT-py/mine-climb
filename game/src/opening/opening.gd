@@ -566,7 +566,30 @@ func _build_rim(stage: Node2D) -> Dictionary:
 	near_snow.color = Color(0.95, 0.97, 1.0, 0.45)
 	parts["near_snow"] = near_snow
 	parts["clip"] = OpeningSets.glow(stage, Vector2.ZERO, 60.0, Color(1.0, 0.9, 0.6, 0.0), 6)
-	OpeningSets.deep_glimpses(stage, _biomes, 640.0, 1500.0, 2200.0, 1.0, -1)
+	# Far down the hole, cave mouths open in the walls, each lit in the colour of
+	# a level below; at the very bottom, the red of Rock Bottom.
+	OpeningSets.paint(stage, func(c: OpeningSets.Paint) -> void:
+		var count := _biomes.size()
+		var bottom := Color(str(((_biomes[0] as Dictionary)["palette"] as Dictionary)["glow"]))
+		OpeningSets.radial(c, Vector2(650, 2120), 560.0, Color(bottom.r, bottom.g, bottom.b, 0.5 + 0.05 * sin(c.t * 0.8)), 32)
+		for i in count:
+			var b: Dictionary = _biomes[count - 1 - i]
+			var col := Color(str((b["palette"] as Dictionary)["glow"]))
+			var k := float(i) / (count - 1)
+			var gy := 900.0 + 1060.0 * k
+			var side := -1.0 if i % 2 == 0 else 1.0
+			var gx := OpeningSets.rim_wall_x(gy, side)
+			var size := 80.0 * (1.0 - 0.6 * k)
+			var mouth := PackedVector2Array()
+			for j in 13:
+				var a := -PI * 0.5 + PI * j / 12.0
+				mouth.append(Vector2(gx - side * cos(a) * size * 0.7 + side * 4.0, gy + sin(a) * size * 0.45))
+			c.draw_colored_polygon(mouth, Color(0.02, 0.02, 0.04))
+			var flicker := 0.85 + 0.15 * sin(c.t * (0.9 + i * 0.13) + i)
+			OpeningSets.radial(c, Vector2(gx - side * size * 0.32, gy + size * 0.08), size * 0.5, Color(col.r, col.g, col.b, 0.95 * flicker), 20)
+			c.draw_line(mouth[mouth.size() - 1], mouth[mouth.size() - 1].lerp(mouth[6], 0.6), Color(col.r, col.g, col.b, 0.5 * flicker), 3.0)
+			OpeningSets.radial(c, Vector2(gx + side * size * 1.1, gy), size * 1.5, Color(col.r, col.g, col.b, 0.09 * flicker), 24)
+	, -1, true)
 	# The certificate, close, held between two gloves.
 	var cert := OpeningSets.paint(stage, func(c: OpeningSets.Paint) -> void:
 		OpeningSets.grad(c, Rect2(-1100, -700, 2200, 1400), Color(0.2, 0.24, 0.38), Color(0.5, 0.54, 0.7))
@@ -805,7 +828,7 @@ func _shot_rim() -> void:
 	ines.look_at = null
 	ines.hands = ["rest", "rest"] as Array[String]
 	ines.walk_to(-244.0, 140.0)
-	_move(Vector2(OpeningSets.RIM_CABLE_X + 240.0, y + 1300.0), 0.8, 3.0)
+	_move(Vector2(OpeningSets.RIM_CABLE_X + 240.0, y + 1380.0), 0.8, 3.0)
 	await _wait(1.6)
 	_show_caption("OP_CAP_DEPTH")
 	await _wait(2.6)

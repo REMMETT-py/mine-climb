@@ -1310,35 +1310,96 @@ static func rim(parent: Node2D) -> Dictionary:
 		c.draw_colored_polygon(pts, Color(0.36, 0.4, 0.6))
 	, -4)
 	paint(parent, func(c: CanvasItem) -> void:
-		# Inside the hole: the walls fall away into the dark; the first ice
-		# bands, then rock; far down, faint colours from levels no one has seen.
-		grad(c, Rect2(RIM_EDGE, RIM_Y, RIM_FAR_X - RIM_EDGE, 3400), Color(0.08, 0.1, 0.2), Color(0.0, 0.0, 0.01))
+		# Inside the hole: two walls that close in as they fall away, so the eye
+		# runs down to a point. Ice first, in yearly bands; then grey rock.
+		grad(c, Rect2(RIM_EDGE - 100, RIM_Y, RIM_FAR_X - RIM_EDGE + 200, 3400), Color(0.08, 0.1, 0.2), Color(0.0, 0.0, 0.01))
 		var r := RandomNumberGenerator.new()
 		r.seed = 17
-		for i in 40:
-			var y := RIM_Y + 40.0 + i * 70.0 + r.randf_range(-20, 20)
-			var k := clampf(i / 30.0, 0.0, 1.0)
-			c.draw_line(Vector2(RIM_EDGE + 40, y), Vector2(RIM_FAR_X - 40, y + r.randf_range(-10, 10)), Color(0.4, 0.55, 0.8, 0.08 * (1.0 - k)), 3.0)
-		# The far wall of the hole: an ice cliff, lit pink at its lip.
-		var far := PackedVector2Array([Vector2(RIM_FAR_X - 20, RIM_Y - 70), Vector2(RIM_FAR_X + 60, RIM_Y - 110), Vector2(2400, RIM_Y - 120), Vector2(2400, 3600), Vector2(RIM_FAR_X - 60, 3600),
-			Vector2(RIM_FAR_X - 110, RIM_Y + 1200), Vector2(RIM_FAR_X - 50, RIM_Y + 500), Vector2(RIM_FAR_X - 90, RIM_Y + 160)])
-		c.draw_polygon(far, PackedColorArray([Color(0.92, 0.86, 0.9), Color(0.95, 0.88, 0.9), Color(0.85, 0.82, 0.9), Color(0.0, 0.0, 0.02), Color(0.0, 0.0, 0.02),
-			Color(0.06, 0.08, 0.16), Color(0.24, 0.32, 0.5), Color(0.56, 0.66, 0.84)]))
-		for i in 14:
-			var y := RIM_Y - 40 + i * 60.0
-			c.draw_line(Vector2(RIM_FAR_X - 70 + sin(i * 1.3) * 20.0, y), Vector2(RIM_FAR_X + 400, y + 30), Color(0.3, 0.42, 0.7, 0.25 * (1.0 - i / 14.0)), 3.0)
-		# Icicles off the far lip.
+		# Mist hanging in layers across the dark.
+		for i in 7:
+			var my := RIM_Y + 260.0 + i * 300.0
+			var ma := 0.07 * (1.0 - i / 8.0)
+			var clear := Color(0.6, 0.7, 0.9, 0.0)
+			var haze := Color(0.6, 0.7, 0.9, ma)
+			var wl := rim_wall_x(my, -1.0)
+			var wr := rim_wall_x(my, 1.0)
+			c.draw_polygon(PackedVector2Array([Vector2(wl, my - 50), Vector2(wr, my - 50), Vector2(wr, my), Vector2(wl, my)]), PackedColorArray([clear, clear, haze, haze]))
+			c.draw_polygon(PackedVector2Array([Vector2(wl, my), Vector2(wr, my), Vector2(wr, my + 50), Vector2(wl, my + 50)]), PackedColorArray([haze, haze, clear, clear]))
+		# Both walls, built in strips from the lip down.
+		for side: float in [-1.0, 1.0]:
+			var y := RIM_Y
+			var band := 0
+			while y < RIM_Y + 3300.0:
+				var h := r.randf_range(6.0, 30.0) if r.randf() < 0.8 else r.randf_range(40.0, 70.0)
+				var depth := (y - RIM_Y) / 3300.0
+				var x0 := rim_wall_x(y, side)
+				var x1 := rim_wall_x(y + h, side)
+				var outer := -2400.0 if side < 0.0 else 2600.0
+				var rock := smoothstep(0.3, 0.45, depth)
+				var ice := Color(0.6, 0.72, 0.91).lerp(Color(0.5, 0.62, 0.86), r.randf())
+				var stone := Color(0.34, 0.33, 0.38).lerp(Color(0.44, 0.38, 0.36), r.randf())
+				var col := ice.lerp(stone, rock).darkened(0.25 + 0.72 * pow(depth, 0.6))
+				if side > 0.0:
+					col = col.lerp(Color(0.9, 0.7, 0.7), 0.12 * (1.0 - depth * 4.0) if depth < 0.25 else 0.0)
+				# Deep in the wall is shadow; only the face catches the light.
+				var dark := col.darkened(0.6)
+				c.draw_colored_polygon(PackedVector2Array([Vector2(outer, y), Vector2(x0 + side * 150.0, y), Vector2(x1 + side * 150.0, y + h + 1.0), Vector2(outer, y + h + 1.0)]), dark)
+				c.draw_polygon(PackedVector2Array([Vector2(x0 + side * 151.0, y), Vector2(x0, y), Vector2(x1, y + h + 1.0), Vector2(x1 + side * 151.0, y + h + 1.0)]),
+					PackedColorArray([dark, col, col, dark]))
+				y += h
+				band += 1
+			# The lit face of the wall: a thin bright edge, then frost and seams.
+			var edge := PackedVector2Array()
+			for k in 60:
+				var ey := RIM_Y + 30.0 + k * 55.0
+				edge.append(Vector2(rim_wall_x(ey, side), ey))
+			for k in edge.size() - 1:
+				var fade := 1.0 - float(k) / edge.size()
+				c.draw_line(edge[k], edge[k + 1], Color(0.75, 0.85, 1.0, 0.5 * fade * fade), 3.0)
+			# Ledges sticking out, snow on the upper ones, smaller as they go down.
+			for k in 9:
+				var ly := RIM_Y + 220.0 + k * 300.0 + r.randf_range(-60, 60)
+				var depth := (ly - RIM_Y) / 3300.0
+				var lx := rim_wall_x(ly, side)
+				var w := (70.0 + r.randf_range(0, 60)) * (1.0 - depth * 0.6)
+				var t := 18.0 * (1.0 - depth * 0.5)
+				var ledge_col := Color(0.42, 0.5, 0.7).lerp(Color(0.3, 0.29, 0.33), smoothstep(0.3, 0.45, depth)).darkened(0.3 + 0.6 * depth)
+				c.draw_colored_polygon(PackedVector2Array([Vector2(lx - side * 4.0, ly), Vector2(lx + side * w, ly + 4), Vector2(lx + side * w * 0.7, ly + t), Vector2(lx - side * 4.0, ly + t * 1.6)]), ledge_col)
+				if depth < 0.35:
+					c.draw_line(Vector2(lx, ly - 1), Vector2(lx + side * w * 0.9, ly + 3), Color(0.88, 0.93, 1.0, 0.8 * (1.0 - depth * 2.0)), 4.0)
+					for ic in 3:
+						var ix := lx + side * w * (0.3 + ic * 0.2)
+						c.draw_colored_polygon(PackedVector2Array([Vector2(ix - 3, ly + t * 0.8), Vector2(ix + 3, ly + t * 0.8), Vector2(ix, ly + t + 14.0 + ic * 6.0)]), Color(0.8, 0.9, 1.0, 0.6 * (1.0 - depth * 2.0)))
+			# Frozen seeps down the ice: pale streaks under the ledges.
+			for k in 8:
+				var sy := RIM_Y + 80.0 + k * 130.0
+				var sx := rim_wall_x(sy, side) - side * r.randf_range(10, 40)
+				c.draw_line(Vector2(sx, sy), Vector2(sx - side * 6.0, sy + r.randf_range(60, 160)), Color(0.85, 0.93, 1.0, 0.16), r.randf_range(3.0, 7.0))
+		# Work lamps clipped down our wall on a cable, each fainter than the last.
+		var prev := Vector2(rim_wall_x(RIM_Y + 40.0, -1.0) + 14.0, RIM_Y + 40.0)
+		for k in 14:
+			var ly := RIM_Y + 140.0 + k * 150.0
+			var at := Vector2(rim_wall_x(ly, -1.0) + 16.0, ly)
+			var fade := pow(1.0 - k / 14.0, 1.6)
+			sag(c, prev, at, 10.0, Color(0.1, 0.1, 0.14, 0.9 * fade + 0.1), 2.0, 6)
+			radial(c, at, 110.0 * (1.0 - k * 0.04), Color(1.0, 0.78, 0.45, 0.26 * fade), 18)
+			c.draw_rect(Rect2(at + Vector2(-6, -9), Vector2(12, 16)), Color(0.12, 0.1, 0.1, 0.5 + 0.5 * fade))
+			c.draw_circle(at + Vector2(0, 2), 6.0 * (1.0 - k * 0.03), Color(1.0, 0.86, 0.6, 0.4 + 0.6 * fade))
+			prev = at
+		# Under our lip: icicles off the overhang and the gangway's braces.
+		for i in 10:
+			var x := RIM_EDGE - 60.0 + i * 14.0
+			c.draw_colored_polygon(PackedVector2Array([Vector2(x - 5, RIM_Y + 8), Vector2(x + 5, RIM_Y + 8), Vector2(x, RIM_Y + 26 + (i * 29) % 40)]), Color(0.82, 0.92, 1.0, 0.85))
+		# The far lip: a cornice of snow and icicles, pink with dawn.
+		var lip := PackedVector2Array([Vector2(RIM_FAR_X - 40, RIM_Y - 74), Vector2(RIM_FAR_X + 60, RIM_Y - 112), Vector2(2600, RIM_Y - 122), Vector2(2600, RIM_Y + 4), Vector2(rim_wall_x(RIM_Y + 4, 1.0), RIM_Y + 4)])
+		c.draw_colored_polygon(lip, Color(0.9, 0.84, 0.9))
+		c.draw_line(Vector2(RIM_FAR_X - 40, RIM_Y - 74), Vector2(RIM_FAR_X + 60, RIM_Y - 112), Color(1.0, 0.9, 0.88), 4.0)
 		for i in 12:
-			var x := RIM_FAR_X - 70 + i * 26.0
-			c.draw_colored_polygon(PackedVector2Array([Vector2(x - 6, RIM_Y - 74), Vector2(x + 6, RIM_Y - 74), Vector2(x, RIM_Y - 74 + 20 + (i * 37) % 50)]), Color(0.8, 0.9, 1.0, 0.8))
-		# Our side: the ice shelf and its cliff into the hole.
-		var edge := PackedVector2Array([Vector2(-2400, RIM_Y), Vector2(RIM_EDGE, RIM_Y), Vector2(RIM_EDGE + 26, RIM_Y + 90), Vector2(RIM_EDGE - 10, RIM_Y + 300),
-			Vector2(RIM_EDGE + 40, RIM_Y + 700), Vector2(RIM_EDGE + 10, RIM_Y + 1400), Vector2(RIM_EDGE + 60, 3600), Vector2(-2400, 3600)])
-		c.draw_polygon(edge, PackedColorArray([Color(0.82, 0.88, 0.97), Color(0.82, 0.88, 0.97), Color(0.52, 0.64, 0.86), Color(0.3, 0.38, 0.6), Color(0.12, 0.15, 0.27),
-			Color(0.04, 0.05, 0.1), Color(0.0, 0.0, 0.02), Color(0.04, 0.05, 0.1)]))
+			var x := RIM_FAR_X - 40 + i * 22.0
+			c.draw_colored_polygon(PackedVector2Array([Vector2(x - 6, RIM_Y - 70 + i * 0.5), Vector2(x + 6, RIM_Y - 70 + i * 0.5), Vector2(x, RIM_Y - 50 + (i * 37) % 50)]), Color(0.8, 0.9, 1.0, 0.8))
+		# Our side: the ice shelf on top, its cut face lit at the lip.
+		c.draw_rect(Rect2(-2400, RIM_Y, 2400 + rim_wall_x(RIM_Y, -1.0), 6), Color(0.82, 0.88, 0.97))
 		c.draw_line(Vector2(-2400, RIM_Y), Vector2(RIM_EDGE, RIM_Y), Color(1, 1, 1), 4.0)
-		for i in 9:
-			c.draw_line(Vector2(RIM_EDGE - 4 - i * 9, RIM_Y + 60 + i * 80), Vector2(RIM_EDGE - 60 - i * 20, RIM_Y + 130 + i * 120), Color(0.2, 0.28, 0.5, 0.5), 3.0)
 		# Snow drifts along the ground, blue in their shadows.
 		for i in 26:
 			var x := -2300.0 + i * 95.0 + r.randf_range(-30, 30)
@@ -1546,6 +1607,16 @@ static func rim(parent: Node2D) -> Dictionary:
 ## Seen from the rim or from the cable: deep below, faint lights in the
 ## colours of the levels the climb will pass through, deepest the red of
 ## Rock Bottom. A far layer, so they creep slowly as the camera moves.
+## The hole's wall at a height below the rim: our side (-1) or the far side (1).
+## The two lean in as they fall, so the shaft narrows to a point far below.
+static func rim_wall_x(y: float, side: float) -> float:
+	var d := maxf(y - RIM_Y, 0.0)
+	var wobble := 18.0 * sin(d * 0.006 + side * 2.0) + 8.0 * sin(d * 0.021 + side)
+	if side < 0.0:
+		return RIM_EDGE + d * 0.12 + wobble
+	return RIM_FAR_X - 40.0 - d * 0.12 + wobble
+
+
 static func deep_glimpses(parent: Node2D, biomes: Array, centre_x: float, top_y: float, span: float, rate_y: float, z := -3) -> Node2D:
 	var layer := ParallaxLayerLike.new()
 	layer.rate = 1.0
