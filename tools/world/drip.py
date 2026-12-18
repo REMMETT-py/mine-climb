@@ -4525,6 +4525,57 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
+    # ================================================================ S29 Water to Air (twist: hook_underwater + bounce_cap)
+    # (S28, the Ferry, is a set piece still to build.)
+    seg_mark("B06S29")
+    paved(2.0)
+
+    t.begin("B06-S29-O01", ["hook_underwater", "bounce_cap", "edge_landing"], ["high", "combo"], difficulty=46, fall_cost=2.0)
+    # Water to Air: a pale cap grows out of the far wall, high above the
+    # water, higher than any breach; above it, the way on. A deep ring throws
+    # you out onto the cap, and the cap, with Space held, onto the top of the
+    # wall. Everything you miss falls back into the water.
+    paved(1.0)
+    dev("B06S29a")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.5
+    a, b = pool(10.0, sfc - 8.0, sfc, roof=6.0)
+    R = W.hook(round(a + 1.6, 2), sfc - 2.2, 0.4, 1.5)
+    rx = R["at"][0]
+    capy = sfc + 4.6                                          # higher than any breach
+    t.box(round(b - 2.0, 2), capy - 0.45, b, capy, CAP)
+    W.prop("cap", round(b - 1.0, 2), capy, w=2.0, stem=0.0, side=1, great=False)
+    X = (b, sfc + 7.6)                                        # higher than the ring's throw
+    paved(6.0, X[1])
+    W.prop("still_lake", a, sfc, w=round(b - a, 2))
+    swim_in(120)
+    with t.must_fail("the deepest breach, beside the cap: it is higher still", limit=900):
+        t.go("R", "x>=", b - 3.0)
+        t.go("", "steps", 120)
+        t.go("D", "steps", 300)
+        t.go("", "vy>=", 0.3)
+        t.go("", "wet<=", 0.965)
+        t.go("RJ", "y>=", capy + 0.05)
+    t.go("R", "x>=", rx - 0.4)
+    t.go("", "steps", 120)
+    t.go("D", "steps", 150)
+    t.go("S", "mode", "HOOK", ring_aim(R))
+    t.go("S", "dir", -1, ring_aim(R))
+    with t.must_fail("the ring's throw, and the cap without Space: short of the top", limit=900):
+        t.go("S", "dir", 1, ring_aim(R))
+        t.go("S", "x>=", rx + 1.0, ring_aim(R))
+        t.go("R", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    with t.choose("r", spread(rx + 0.1, rx + 1.6, 16), need=3, what="when to let go, for the cap", unit="m", limit=900) as r:
+        t.go("S", "dir", 1, ring_aim(R))
+        t.go("S", "x>=", r, ring_aim(R))
+        t.go("R", "steps", 20)
+        t.go("RJ", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)
     W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
