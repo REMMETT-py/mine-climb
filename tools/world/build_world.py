@@ -13,6 +13,7 @@ Then record the run:  tools/world/record_route.sh
 import contextlib
 import hashlib
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -34,7 +35,62 @@ REGISTRY = ROOT / "tools" / "obstacles.json"
 REPLAY = "game/data/replays/world_route.json"
 CHUNK = 32.0
 ROOF_HUNG = {"moss_start"}   # props whose hanging roots must reach the real roof
+# Crystal dressing (Singing Crystals): every point, needle, cluster and pipe
+# grows from real rock. These props are told where the floor and the roof
+# really are, every half metre across them ("ground"), and draw nothing where
+# there is none (Ruben: crystals hung in mid-air). tools/check_placement.py
+# checks the same data.
+GROUNDED = {"geode_vault", "crystal_curtain", "echo_crystal", "heartglass_crystal", "crossing_beams", "crystal_cascade",
+            "bell_pillar", "cut_face", "crystal_organ", "geode_heart", "lift_shaft"}
+CENTRED = {"bell_pillar", "geode_heart"}     # props whose anchor is their middle, not their left end
+GROUND_STEP = 0.5
+SOFT = {"lamp_crystal", "note_crystal", "beam_crystal", "cap", "crumble_ash"}   # nothing grows from these
 MAX_CAVE_M = 26.0      # the tallest open space allowed between rock at one x (see _mountain)
+
+
+def ground_profile(pr, carved, ramp_rects) -> dict:
+    """Where the rock really is under and over a prop: every GROUND_STEP metres
+    across it, the floor (the top of the rock the open space at the prop's
+    height stands on) and the roof (the underside of the rock over that
+    space), in metres from the prop's anchor height. None where there is no
+    rock within reach: nothing may be drawn there."""
+    x_at, y_at = pr["at"]
+    w = float(pr.get("w", 4.0))
+    a = x_at - (w * 0.5 + 1.0 if pr["type"] in CENTRED else w * 0.25 + 1.0)
+    b = x_at + (w * 0.5 + 1.0 if pr["type"] in CENTRED else w * 1.25 + 1.0)
+    n = int(math.ceil((b - a) / GROUND_STEP)) + 1
+    near = [bx for bx in carved if bx[2] >= a - 0.01 and bx[0] <= b + 0.01 and bx[3] >= y_at - 16.0 and bx[1] <= y_at + 34.0
+            and bx[4] not in SOFT]
+    ramps = [rr for rr in ramp_rects if rr[2] >= a - 0.01 and rr[0] <= b + 0.01]
+    floors, roofs = [], []
+    for k in range(n):
+        x = a + k * GROUND_STEP
+        spans = sorted((bx[1], bx[3]) for bx in near if bx[0] - 1e-6 <= x <= bx[2] + 1e-6)
+        for x0, y0, x1, y1, rp in ramps:
+            if x0 <= x <= x1 and rp[2] != rp[0]:
+                top = rp[1] + (rp[3] - rp[1]) * (x - rp[0]) / (rp[2] - rp[0])
+                spans.append((y0 - 0.5, top))
+        spans.sort()
+        # The open space the prop stands in: the first air at or above its anchor.
+        y = y_at + 0.3
+        moved = True
+        while moved:
+            moved = False
+            for lo, hi in spans:
+                if lo <= y < hi:
+                    y = hi + 0.01
+                    moved = True
+        below = [hi for lo, hi in spans if hi <= y + 1e-6]
+        above = [lo for lo, hi in spans if lo >= y]
+        floor = max(below) if below else None
+        roof = min(above) if above else None
+        if floor is not None and not -14.0 <= floor - y_at <= 8.0:
+            floor = None
+        if roof is not None and roof - y_at > 30.0:
+            roof = None
+        floors.append(None if floor is None else r(floor - y_at))
+        roofs.append(None if roof is None else r(roof - y_at))
+    return {"x": r(a - x_at), "step": GROUND_STEP, "floor": floors, "roof": roofs}
 
 
 def r(v: float) -> float:
@@ -413,6 +469,10 @@ class World:
                     tops = [b[1] for b in carved if b[0] <= x <= b[2] and b[1] > y0 + 2.0]
                     roofs.append(r(min(tops) - y0) if tops else None)
                 pr["roof"] = roofs
+        ramp_rects = [(min(rp[0], rp[2]), min(rp[1], rp[3]), max(rp[0], rp[2]), max(rp[1], rp[3]), rp) for rp in self.ramps]
+        for pr in self.props:
+            if pr["type"] in GROUNDED:
+                pr["ground"] = ground_profile(pr, carved, ramp_rects)
         # A warm-air mouth with no floor under it is fed by an iron pipe from
         # the nearest wall (drawn only): it never hangs in the air.
         for pr in self.props:
