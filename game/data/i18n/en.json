@@ -179,6 +179,7 @@
   "B08_SIGN_WINCH": "[{pick}] the lever: the winch turns",
   "B08_SIGN_ROTTEN": "Rotten bolts hold three seconds",
   "B08_SIGN_SKIP": "Step into the skip: it climbs",
+  "B08_SIGN_WEIGHT": "Your weight drives the counterweight",
   "TUBE_SIGN": "Step into the tube",
   "ADMIN_TITLE": "Admin",
   "ADMIN_OPENING": "Replay opening",

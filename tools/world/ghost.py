@@ -1044,7 +1044,45 @@ def build(world, t) -> list:
     t.go("", "vx>=", 0.0)
     done(R14, R15)
 
-    END = R15
+    # ================================================================ S10 The Counterweights (set piece SP-0903)
+    room("B08-S10-O01", ["winch_counterweight", "hook_static", "swing_transfer"], -1, 11.0, 153.4, 64, 9.0)
+    W.sign(X(12.4), Y(155.6), "B08_SIGN_WEIGHT")
+    # The First Weight: an old elevator counterweight hangs in the middle of
+    # the shaft with a red ring under it. Catch the ring and your weight
+    # takes it down; across the shaft its cage goes up the left wall. Let go
+    # into the cage while it climbs, and ride it to the top.
+    lv9 = (X(7.2), Y(160.2))
+    G9 = W.hook(X(7.2), Y(158.4), 0.4, 1.5, kind="lift", lever=list(lv9),
+                lift={"lever": list(lv9), "rise": -3.2, "go": 300, "hold": 240, "back": 300})
+    C9 = (X(0.4), X(2.4), Y(150.4))
+    W.machine("lever", C9[0], C9[2] - 0.3, C9[1], C9[2], IRON, lever=list(lv9), rise=9.0, go=420, hold=240, back=360)
+    L14 = rock(X(3.2), X(6.0), Y(160.8), IRON)
+    W.prop("scaffold", L14[0], L14[2], w=2.8, low=Y(156.0))
+    lamp(X(0.5), Y(161.0))
+    with nope("a jump for the far shelf without the weight: far short", tag="u1"):
+        t.go("L", "x<=", R15[0] + 0.3)
+        t.go("LJ", "land", [L14[2], L14[0] - 0.3, L14[1] + 0.3])
+    falls_to(F, R14[2], "the cage missed: down onto the route below", tag="u2",
+             pre=lambda: (t.go("L", "x<=", R15[0] + 0.3), t.go("LJ", "steps", 8), grab(G9, "LJ"), t.go("S", "steps", 30, ring_aim(G9)), t.go("R", "steps", 2)))
+    t.go("L", "x<=", R15[0] + 0.3)
+    t.go("LJ", "steps", 8)
+    grab(G9, "LJ")
+    with t.choose(f"r{next(names)}", spread(G9["at"][0] + 0.2, G9["at"][0] - 2.2, 16), need=3, what="when to let go of the weight's ring for the cage", unit="m", limit=1200) as v:
+        t.go("S", "dir", -1, ring_aim(G9))
+        t.go("S", "x<=", v, ring_aim(G9))
+        t.go("L", "landed")
+        t.go("", "check", {"x": [C9[0] - 0.1, C9[1] + 0.1], "y": [C9[2], C9[2] + 9.05]})
+    t.go("L", "x<=", C9[0] + 1.0)
+    t.go("", "vx>=", 0.0)
+    t.go("", "mach_y>=", [C9[0] + 1.0, C9[2] - 0.1, C9[2] + 8.99])
+    t.go("R", "x>=", C9[1] - 0.5)
+    t.go("RJ", "land", [L14[2], L14[0] - 0.3, L14[1] + 0.3])
+    fall_to(1, L14[1], (F, R15[2]), "a miss off the shelf drops onto the route below", wait=500)
+    t.go("L", "x<=", L14[0] + 0.8)
+    t.go("", "vx>=", 0.0)
+    done(R15, L14)
+
+    END = L14
     # (more rooms follow)
     top = END[2]
     stop(60)

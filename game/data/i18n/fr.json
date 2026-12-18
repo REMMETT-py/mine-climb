@@ -179,6 +179,7 @@
   "B08_SIGN_WINCH": "[{pick}] le levier : le treuil tourne",
   "B08_SIGN_ROTTEN": "Piton pourri : trois secondes, pas plus",
   "B08_SIGN_SKIP": "Monte dans la benne : elle grimpe",
+  "B08_SIGN_WEIGHT": "Ton poids entraîne le contrepoids",
   "TUBE_SIGN": "Entre dans le tube",
   "ADMIN_TITLE": "Admin",
   "ADMIN_OPENING": "Revoir l'ouverture",
