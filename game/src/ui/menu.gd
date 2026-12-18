@@ -10,8 +10,8 @@ signal chosen(id: String)
 
 const VIEW := Vector2(1920, 1080)
 const ADMIN_COLUMNS := 8        # level buttons in a line of the admin strip (15 levels: two lines)
-const ADMIN_EDGE := 16.0        # px from the strip to the bottom of the screen
-const ADMIN_GAP := 14.0         # px between the player's buttons and the strip
+const ADMIN_EDGE := 14.0        # px from the strip to the bottom of the screen
+const ADMIN_GAP := 22.0         # px between the player's buttons and the strip
 
 var _column: VBoxContainer
 var _buttons := {}

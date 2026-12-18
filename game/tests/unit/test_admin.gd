@@ -152,6 +152,41 @@ func test_the_strip_fits_under_the_menu_in_both_languages() -> void:
 	Loc.set_language(before)
 
 
+func test_the_strip_still_fits_when_all_fifteen_levels_are_built() -> void:
+	var biomes: Array = (JSON.parse_string(FileAccess.get_file_as_string("res://data/biomes.json")) as Dictionary)["biomes"]
+	var levels: Array = []
+	for i in biomes.size():
+		levels.append({"beacon": i, "number": int(biomes[i]["index"]), "level": biomes[i]})
+	assert_eq(levels.size(), 15)
+	var menu := Menu.new()
+	add_child_autofree(menu)
+	menu.setup(["resume", "controls", "language", "fullscreen", "sound", "fly", "quit"], "MENU_PAUSED", true, false, 270.0)
+	menu.add_admin(levels)
+	var before := Loc.get_language()
+	for lang: String in ["en", "fr"]:
+		Loc.set_language(lang)
+		await wait_process_frames(3)
+		var column := Rect2(menu._column.position, menu._column.size)
+		var strip := Rect2(menu._admin.position, menu._admin.size)
+		assert_gt(column.position.y, 20.0, "%s: the heading is on the screen" % lang)
+		assert_lt(column.end.y, strip.position.y, "%s: the strip is under the player's buttons" % lang)
+		assert_gt(strip.position.x, 0.0, "%s: inside the screen on the left" % lang)
+		assert_lt(strip.end.x, Menu.VIEW.x, "%s: and on the right" % lang)
+		assert_lt(strip.end.y, Menu.VIEW.y, "%s: and at the bottom" % lang)
+	Loc.set_language(before)
+	# Two lines of levels: down from either line ends on the cinematics, up from the first leaves the strip.
+	var top: Button = menu._buttons["admin_level:2"]
+	var low: Button = menu._buttons["admin_level:10"]
+	top.grab_focus()
+	_press("ui_down")
+	assert_eq(get_viewport().gui_get_focus_owner(), low, "down the column of levels")
+	_press("ui_down")
+	assert_eq(get_viewport().gui_get_focus_owner(), menu._buttons["admin_opening"])
+	top.grab_focus()
+	_press("ui_up")
+	assert_eq(get_viewport().gui_get_focus_owner(), menu._buttons["quit"])
+
+
 func _press(action: String) -> void:
 	for down: bool in [true, false]:
 		var event := InputEventAction.new()
