@@ -293,7 +293,7 @@ static func far_figure(c: CanvasItem, at: Vector2, h: float, col: Color, t: floa
 
 const HUT_FLOOR := 330.0
 const HUT_DRAWING := Vector2(-352.0, 30.0)
-const HUT_HOOK := Vector2(-90.0, -120.0)
+const HUT_HOOK := Vector2(-90.0, -40.0)
 const HUT_PICK_X := 640.0
 const HUT_DOOR := Rect2(780, -170, 190, 500)
 const HUT_RADIO := Vector2(200.0, 146.0)
@@ -2039,7 +2039,8 @@ static func fall_band(parent: Node2D, y0: float, band: float, biome: Dictionary,
 	var spots: Array = []
 	for side: float in [-1.0, 1.0]:
 		for k in 3:
-			var y := y0 + band * (k + 0.2 + rng.randf_range(0.0, 0.6)) / 3.0
+			# The two walls take turns, so no ledge faces its twin across the shaft.
+			var y := y0 + band * (k + (0.05 if side < 0.0 else 0.55) + rng.randf_range(0.0, 0.38)) / 3.0
 			spots.append([side, y, rng.randf_range(90, 220), rng.randi()])
 	var glows: Array = []
 	paint(parent, func(c: CanvasItem) -> void:
@@ -2058,10 +2059,11 @@ static func fall_band(parent: Node2D, y0: float, band: float, biome: Dictionary,
 			var k := float(i) / steps
 			var fc := far_c.lerp(Color(str(npal["far"])), k)
 			c.draw_rect(Rect2(a.x - w, a.y, w * 2.0, b.y - a.y + 1.0), fc.darkened(0.25))
-		for i in 7:
+		for i in 12:
 			var y := y0 + r.randf_range(0, band)
-			var cx := fall_centre(y)
-			c.draw_line(Vector2(cx - 500, y), Vector2(cx + 500, y + r.randf_range(-30, 30)), Color(far_c.lightened(0.15), 0.5), r.randf_range(2, 6))
+			var cx := fall_centre(y) + r.randf_range(-380, 380)
+			var len := r.randf_range(60, 240)
+			c.draw_line(Vector2(cx - len, y), Vector2(cx + len, y + r.randf_range(-12, 12)), Color(far_c.lightened(0.15), 0.28), r.randf_range(2, 5))
 		# Both near walls.
 		for side: float in [-1.0, 1.0]:
 			var edge := PackedVector2Array()

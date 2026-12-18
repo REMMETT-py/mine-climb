@@ -366,9 +366,9 @@ func _shot_hut() -> void:
 	insert.visible = false
 	# Back: coat, then the helmet, and the drawing goes into its lining.
 	m.nod = 0.0
-	_cut(Vector2(-330, -10), 1.5)
-	m.walk_to(-320.0, 150.0)
-	_move(Vector2(-250, -20), 1.55, 2.0)
+	_cut(Vector2(-330, 36), 1.5)
+	m.walk_to(-262.0, 150.0)
+	_move(Vector2(-200, 40), 1.55, 2.6)
 	await _arrive(m)
 	m.hands[0] = "reach"
 	m.hand_at[0] = OpeningSets.HUT_HOOK + Vector2(-80, 40)
@@ -381,6 +381,9 @@ func _shot_hut() -> void:
 	m.hands = ["stretch", "hold"] as Array[String]
 	m.hand_at[1] = Vector2(20, -70)
 	await _wait(0.35)
+	m.hands[0] = "rest"
+	m.walk_to(-120.0, 120.0)
+	await _arrive(m)
 	m.hands[0] = "reach"
 	m.hand_at[0] = OpeningSets.HUT_HOOK + Vector2(80, 26)
 	await _wait(0.45)
