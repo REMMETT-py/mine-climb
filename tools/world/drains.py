@@ -46,6 +46,8 @@ SKIN = 0.45         # m of rock kept all round the chute
 MIN_SLOPE = 0.13    # a slick slope slides from about 0.114 (feel: slide_friction / slide_gravity)
 MAX_SLOPE = 1.1     # steeper looks like a fall, not a gutter
 DROP_MIN = 6.0      # m: a drain always costs at least this much climb
+WET = {"B07"}       # levels whose drains are flumes: water carries you, so they may run level
+FLOW = 7.0          # m/s: a flume's current (a swimmer makes 3.2)
 REACH = 300.0       # m: how far back along the level a chute may run
 NOT_ROCK = {"lamp_crystal", "note_crystal", "beam_crystal", "crumble_ash", "cap", "cap_great", "jelly"}
 
@@ -190,11 +192,11 @@ def _mouths(t, pit, W=None):
     return out
 
 
-def _fits(rock, pit, xb, fm, yh):
+def _fits(rock, pit, xb, fm, yh, min_slope=MIN_SLOPE):
     e = pit["e"]
     xr = e + HOLE
     s = (yh - fm) / (xr - xb)
-    if not MIN_SLOPE <= s <= MAX_SLOPE:
+    if not min_slope <= s <= MAX_SLOPE:
         return False
     if yh - s * HOLE > pit["low"] - min(0.9, max(0.35, 0.13 * (pit["x1"] - xr))) - 0.6:
         return False                                  # the hole must drop below the tipped floor, never a lip
@@ -250,7 +252,7 @@ def _stuck(pit):
         block["limit"] = 900
 
 
-def _build(W, rock, pit, xb, fm, yh, level):
+def _build(W, rock, pit, xb, fm, yh, level, water=False):
     e, low, x1 = pit["e"], pit["low"], pit["x1"]
     xr = e + HOLE
     s = (yh - fm) / (xr - xb)
@@ -263,7 +265,8 @@ def _build(W, rock, pit, xb, fm, yh, level):
     # Walls of real rock where the chute runs through the mountain, then the
     # shaft down from the hole, then the chute in pieces short enough that its
     # stepped roof stays under the lining.
-    step = min(1.0, 0.3 / s)
+    # A flume (water) runs nearly level: long pieces, each with its water.
+    step = min(8.0, 0.3 / max(s, 0.0375)) if water else min(1.0, 0.3 / s)
     xs = _frange(xb, e, step)
     pieces = [(round(a, 4), round(fm + s * (a - xb) - 0.05, 4), round(b, 4), round(fm + s * (b - xb) + TUBE, 4))
               for a, b in zip(xs, xs[1:])]
@@ -276,9 +279,17 @@ def _build(W, rock, pit, xb, fm, yh, level):
     for pc in pieces:
         rock.carve(pc)
     W.ramp(xb, fm, xr, yh, slick)
+    if water:
+        # Deep Water (Ruben: "fall into gutters that push you back a while"):
+        # the chute runs with water, faster than any swimmer, its roof just over
+        # the surface, so nothing but the current decides where you go.
+        for (a, y0, b, _y1) in pieces + [(xs[-1], round(fm + s * (xs[-1] - xb) - 0.05, 4), xr, 0.0)]:
+            fl = round(y0 + 0.05 + s * (b - a), 4)
+            W.water(a, y0 + 0.05, b, round(fl + 1.3, 4), flow=(-FLOW, 0.0))
     W.prop("drain", xb, fm, key=KEY[level], tube=TUBE, top=[round(xr, 3), round(yh, 3)],
-           hole=[round(e, 3), round(low, 3)], step=round(s * step, 3), mat=slick)
-    return {"mouth": [xb, fm], "slope": round(s, 3), "length": round(xr - xb, 1), "drop": round(pit["f"] - fm, 1)}
+           hole=[round(e, 3), round(low, 3)], step=round(s * step, 3), mat=slick, **({"water": True} if water else {}))
+    return {"mouth": [xb, fm], "slope": round(s, 3), "length": round(xr - xb, 1), "drop": round(pit["f"] - fm, 1),
+            "water": water}
 
 
 def _prove(W, pit, xb, fm):
@@ -319,20 +330,23 @@ def make(W, t):
                 kept.append(p)
                 continue
             found = None
-            for xb, fm in _mouths(t, p, W):
-                for k in range(0, 27):          # a shaft at most 12 m deep (the mountain allows no taller hollow)
-                    yh = p["low"] - 1.4 - 0.4 * k
-                    if yh - fm < MIN_SLOPE * (p["e"] + HOLE - xb):
-                        break
-                    if _fits(rock, p, xb, fm, yh):
-                        found = (xb, fm, yh)
+            for water, least in ((False, MIN_SLOPE),) + (((True, 0.0),) if level in WET else ()):
+                for xb, fm in _mouths(t, p, W):
+                    for k in range(0, 27):          # a shaft at most 12 m deep (the mountain allows no taller hollow)
+                        yh = p["low"] - 1.4 - 0.4 * k
+                        if yh - fm < least * (p["e"] + HOLE - xb):
+                            break
+                        if _fits(rock, p, xb, fm, yh, least):
+                            found = (xb, fm, yh)
+                            break
+                    if found:
                         break
                 if found:
                     break
             if not found:
                 blocked.append(p)
                 continue
-            info = _build(W, rock, p, *found, level)
+            info = _build(W, rock, p, *found, level, water=water)
             p["mouth"] = found[:2]
             made.append(p)
             done.append((p["room"], info))

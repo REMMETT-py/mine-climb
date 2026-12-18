@@ -77643,7 +77643,9 @@
    50
   ],
   {
-   "must_work": [
+   "why": "a dead end: no steps lead out of the pit, hold R",
+   "limit": 900,
+   "must_fail": [
     [
      "R",
      "x>=",
@@ -77651,31 +77653,24 @@
     ],
     [
      "",
+     "steps",
+     90
+    ],
+    [
+     "L",
      "x<=",
-     8047.09
+     8064.79
     ],
     [
-     "",
-     "vx>=",
-     -0.05
-    ],
-    [
-     "",
-     "check",
-     {
-      "y": [
-       1369.68,
-       1411.92
-      ],
-      "x": [
-       7987.29,
-       8047.29
-      ]
-     }
+     "LJ",
+     "land",
+     [
+      1417.42,
+      8056.49,
+      8064.79
+     ]
     ]
-   ],
-   "why": "from the pit, the drain slides you back down the level, 8 m lower",
-   "limit": 6000
+   ]
   },
   [
    "R",
@@ -77829,9 +77824,7 @@
    8074.39
   ],
   {
-   "why": "a dead end: no steps lead out of the pit, hold R",
-   "limit": 900,
-   "must_fail": [
+   "must_work": [
     [
      "",
      "drip_falls",
@@ -77844,24 +77837,31 @@
     ],
     [
      "",
-     "steps",
-     90
-    ],
-    [
-     "L",
      "x<=",
-     8081.19
+     8047.09
     ],
     [
-     "LJ",
-     "land",
-     [
-      1419.02,
-      8072.89,
-      8081.19
-     ]
+     "",
+     "vx>=",
+     -0.05
+    ],
+    [
+     "",
+     "check",
+     {
+      "y": [
+       1369.68,
+       1413.52
+      ],
+      "x": [
+       7987.29,
+       8047.29
+      ]
+     }
     ]
-   ]
+   ],
+   "why": "from the pit, the drain slides you back down the level, 9 m lower",
+   "limit": 6000
   },
   [
    "R",
@@ -83156,9 +83156,7 @@
    8488.82
   ],
   {
-   "why": "a dead end: no steps lead out of the pit, hold R",
-   "limit": 900,
-   "must_fail": [
+   "must_work": [
     [
      "R",
      "x>=",
@@ -83166,24 +83164,31 @@
     ],
     [
      "",
-     "steps",
-     90
-    ],
-    [
-     "L",
      "x<=",
-     8494.62
+     8445.19
     ],
     [
-     "LJ",
-     "land",
-     [
-      1491.76,
-      8486.32,
-      8494.62
-     ]
+     "",
+     "vx>=",
+     -0.05
+    ],
+    [
+     "",
+     "check",
+     {
+      "y": [
+       1441.06,
+       1486.26
+      ],
+      "x": [
+       8385.39,
+       8445.39
+      ]
+     }
     ]
-   ]
+   ],
+   "why": "from the pit, the drain slides you back down the level, 11 m lower",
+   "limit": 6000
   },
   [
    "R",
@@ -83621,7 +83626,7 @@
     [
      "",
      "x<=",
-     8503.02
+     8445.19
     ],
     [
      "",
@@ -83633,17 +83638,17 @@
      "check",
      {
       "y": [
-       1448.76,
+       1441.06,
        1496.16
       ],
       "x": [
-       8443.22,
-       8503.22
+       8385.39,
+       8445.39
       ]
      }
     ]
    ],
-   "why": "from the pit, the drain slides you back down the level, 13 m lower",
+   "why": "from the pit, the drain slides you back down the level, 21 m lower",
    "limit": 6000
   },
   [
