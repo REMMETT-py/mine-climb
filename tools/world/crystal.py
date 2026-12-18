@@ -682,6 +682,96 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
+    def strike(px, py, wait=20):
+        """Swing the pickaxe at (px, py), and let it land."""
+        t.go("S", "steps", 2, pt(px, py))
+        t.go("", "steps", wait, pt(px, py))
+
+    # ================================================================ S03 Ring It (teach: resonance_note)
+    if os.environ.get("CRYSTAL_HEIGHTS"):
+        print(f"S03 plan {at('B07-S03') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
+    seg_mark("B07S03")
+    t.sign(0.0, "B07_SIGN_NOTE")
+    paved(2.5)
+
+    t.begin("B07-S03-O01", ["resonance_note"], difficulty=46, fall_cost=2.9)
+    # Ring It: two shelves of humming crystal climb a wall, each a step
+    # higher. Silent, they are ghosts of rose glass. Strike one with the pick
+    # and it sings, clear and solid, for as long as the note lasts: strike,
+    # jump on, strike the next, jump on, and up to the ledge.
+    f = t.f
+    x0 = t.x
+    N1 = note(x0 + 2.0, x0 + 3.6, f + 1.4)
+    N2 = note(x0 + 4.0, x0 + 5.6, f + 2.8)
+    xw = x0 + 6.0
+    out = f + 4.2
+    over(f, N2[2], out)
+    paved(xw - x0, f, roof=6.5)
+    paved(6.0, out)
+    with t.must_fail("jumping on without a strike: the silent crystal lets you through"):
+        t.go("R", "x>=", N1[0] - 0.6)
+        t.go("", "vx<=", 0.0)
+        t.go("RJ", "land", [N1[2], N1[0] - 0.25, N1[1] + 0.25])
+    t.go("R", "x>=", N1[0] - 1.2)
+    t.go("", "vx<=", 0.0)
+    strike(N1[0] + 0.3, N1[2] - 0.2)
+    t.go("RJ", "steps", 14)
+    t.go("J", "land", [N1[2], N1[0] - 0.25, N1[1] + 0.25])
+    t.go("R", "x>=", N1[1] - 1.0)
+    t.go("", "vx<=", 0.0)
+    t.go("", "check", {"x": [N1[0], N1[1] - 0.15]})
+    with t.choose("n", list(range(0, 200, 8)), need=3, what="how long to wait on the first crystal before striking the next") as n:
+        t.go("", "steps", n)
+        strike(N2[0] + 0.2, N2[2] - 0.1)
+        t.go("RJ", "steps", 14)
+        t.go("J", "land", [N2[2], N2[0] - 0.25, N2[1] + 0.25])
+    t.go("R", "x>=", N2[1] - 0.3)
+    t.go("RJ", "land", [out, xw - 0.25, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B07-S03-O02", ["resonance_note", "run_gap"], ["slow"], difficulty=47, fall_cost=4.6)
+    # The Singing Bridge: one long bridge of humming crystal over a pit,
+    # its near end at the edge, chest high. Strike it, hop on and run: it
+    # holds for as long as the note lasts, and the note is just long enough
+    # to cross and jump for the far ledge. Wait, and it dies under you.
+    paved(2.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0)
+    e = t.x
+    N = note(e + 0.3, e + 9.6, f + 1.0)
+    a = round(N[1] + 2.2, 2)
+    out = f + 2.3
+    low = f - DEEP
+    over(low, N[2], out)
+    floor(a, low)
+    paved(5.0, out)
+
+    def cross(wait):
+        t.go("R", "x>=", e - 0.9)
+        t.go("", "vx<=", 0.0)
+        strike(e + 0.6, N[2] - 0.2, 18)
+        t.go("", "steps", wait)
+        t.go("RJ", "steps", 12)
+        t.go("R", "land", [N[2], N[0] - 0.25, N[1] + 0.25])
+        t.go("R", "x>=", N[1] - 0.4)
+        t.go("RJ", "land", [out, a - 0.25, a + 5.0])
+
+    with t.must_fail("no strike: you fall through the silent bridge"):
+        t.go("R", "x>=", e - 0.9)
+        t.go("", "vx<=", 0.0)
+        t.go("RJ", "steps", 12)
+        t.go("R", "land", [N[2], N[0] - 0.25, N[1] + 0.25])
+    with t.must_fail("a second's wait after the strike: the note dies before you are across", limit=900):
+        cross(120)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 1.0)
+    with t.choose("w", list(range(0, 120, 4)), need=3, what="how long to wait after the strike before going") as w:
+        cross(w)
+    t.run_to(t.x - 1.5)
+    t.end(area=(a, out - 0.1, t.x, out + 3.0))
+
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)
     W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
