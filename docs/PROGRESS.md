@@ -18,8 +18,8 @@ Legend: `[x]` built and tested, `[~]` partly there (what is missing is written b
 - [x] 3. Gold Pillars (385 to 595 m): columns, movers, first rings, launch, falling catch. Open: codex, music
 - [~] 4. Green Hollow (595 to 810 m): rebuilt full length in 0.7.2: chimneys of moss and wet rock, steam lifts, ropes and chains, rope pairs, the breathing stair on a beat, the Moth Lantern, the Root Cathedral exam. Route recorded. Open: Ruben's feel notes, codex, music
 - [~] 5. Glow Forest (814 to 1044 m): bounce caps (hold Space for height), spore drift, momentum stacking, swaying rings, the light-jelly, the Glow Maze, the Canopy. All 68 rooms built in 0.7.2, route recorded. Open: Ruben's feel notes, codex, music
-- [~] 6. Deep Water (1040 to 1380 m), ocean blue: rain caverns (slick rock, drips on a beat, pick-catch, ring to ring), then the drowned galleries (swimming, currents, underwater rings). First 46 rooms of the rain caverns built in 0.7.2 (to about 1,232 m), route recorded
-- [ ] 7. Singing Crystals (1380 to 1735 m), violet: lamp-revealed platforms, humming crystals, beams turned with the pickaxe, shatter rings
+- [x] 6. Deep Water (1040 to 1475 m), ocean blue: rain caverns (slick rock, drips on a beat, pick-catch, ring to ring), then the drowned galleries (diving for a higher breach, currents, rings under water, the Rising Column). 99 rooms, route recorded in 0.7.3. Missing: the Ferry set piece (S28, a raft on the river) is planned but not built
+- [~] 7. Singing Crystals (1475 to 1825 m), violet: lamp-revealed platforms, humming crystals, beams turned with the pickaxe, dark crystal, shatter rings. First 50 of 94 rooms built in 0.7.3 (to about 1,678 m). Missing: the other 44 rooms, shatter rings in a room, more novelties in its plan
 - [ ] 8. Ghost Mine (1735 to 2105 m), magenta: collapsing timbers, winches, carts, crumbling rings, then the iron engines (strict rhythm with pauses, conveyors, pistons, rings on gears)
 - [ ] 9. Pitch Black (2105 to 2490 m), black: glowing threads, sonar, rings found by chime, the last cart in the dark
 - [ ] 10. Wild Wind (2490 to 2885 m), rose: gusts, updraft gliding, downdrafts, wind-pushed rings, the first daylight
@@ -33,7 +33,7 @@ Fifteen levels, not eighteen (Ruben, 17 Dec 2026, D-063): Endless Rain and Deep 
 
 ## Cinematics (brief §7, §8)
 
-- [~] Opening: plays by itself, can be skipped only by holding jump for 5 seconds (D-064), mumbled voices, cable close-ups, water chute, heartbeat wake-up. Missing: the camp at dawn with the crew at work, the son's drawing in the helmet, the lot waved through, the slow build of warnings, the strand-by-strand snap, the long fall down the real tunnel with gear torn off, real camera work
+- [~] Opening: plays by itself, can be skipped only by holding jump for 5 seconds (D-064), mumbled voices, cable close-ups, water chute, heartbeat wake-up. Redone in 0.7.3: the hut with the son's drawing slid into the helmet, the cab, the camp at dawn with the crew at work, the certificate read aloud at the rim, the descent through layered rock, the fall through every level's colours. Missing: new sounds for the new scenes; Ruben has not judged it yet
 - [ ] Ending: the same tunnel mouth, white-out, the surface, the site from the other side, the radio clear, the son, the flag at the Rim, credits with time and falls
 
 ## Difficulty and mastery (brief §3)

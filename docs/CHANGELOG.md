@@ -2,6 +2,26 @@
 
 What exists, newest first. Written for a reader who was not here.
 
+## 0.7.3 (18 Dec 2026): Deep Water complete, Singing Crystals begins, the opening redone
+
+- **Deep Water is complete** (1,044 m to about 1,475 m, 99 rooms, every one proven by the recorded route). After the rain caverns come the drowned galleries:
+  - **Dive to climb.** Hold Down to sink. The deeper you dive, the higher you breach when your head breaks the surface: about 2 m from a short dive, about 4 m from the deepest. A fall into water counts as a dive. Banks and walls are set just under what a deep dive can reach.
+  - **Rings under water.** A red ring under the surface swings slow and heavy. Let go under water and the water throws you out higher than any breach.
+  - **The Rising Column:** water standing in the air, flowing up, that carries you to its top.
+  - The level is taller than planned (435 m, not 340 m), because the breaches climb fast. The levels above are a little shorter in metres to keep the climb at 5,000 m, and none is shorter in time (D-066).
+- **Singing Crystals begins**, in violet: the first 50 of its 94 rooms, up to about 1,678 m (D-065).
+  - **Clouded crystal** is solid only while your lamp is on it, and for half a second after the light leaves.
+  - **Humming crystal:** strike it with the pick from close by and it rings and holds solid for 2.5 s.
+  - **Beams and prisms:** light from a crack runs until rock stops it. Strike a prism to turn the beam. **Dark crystal** wakes only in a beam, never in your lamp.
+- **The opening is redone scene by scene** (Ruben's notes):
+  - **The hut:** a window, a coat on its hook, the radio, the table. Moreau gets out of bed and walks with weight. A close-up inside the helmet shows the son's drawing slid under the straps.
+  - **The cab:** frost on the glass, the driver's hands on the wheel, heads that turn.
+  - **The camp:** the crew at work, the hole breathing mist behind rope and pennants, sleds and fuel drums sliding past in front.
+  - **The rim:** the cable drum, the certificate read aloud by Bram ("Lot K-7. Load tested. Passed."), and a look down the hole at cave mouths in every level's colour.
+  - **The descent:** ice, then layered rock with quartz veins, the 1913 rope with its lantern, the survey stake, a frozen waterfall and old iron rungs.
+  - **The fall:** every level's walls in that level's colours, with side passages glowing as you pass them.
+- **Level 6's early timing loosened:** one rain-cavern room (Quick Drops) had its run measured as two short windows when it is one long one; it is now measured whole.
+
 ## 0.7.2 (17 Dec 2026): Green Hollow at full length, and the plan in 15 levels
 
 - **Green Hollow climbs now.** It used to end lower than it began (595 m to 593 m). It now climbs from 595 m to 814 m through fifteen rooms and 60 obstacles, every one proven by the recorded route:
