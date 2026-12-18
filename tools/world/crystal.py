@@ -2302,6 +2302,62 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
+    t.begin("B07-S08-O03", ["lamp_platform", "beam_redirect", "ledge_hop"], ["chain"], difficulty=56, fall_cost=7.6)
+    # Climb the Beam: turned, the prism throws its light up the cave at a
+    # slant, through a dark slab low over the pit and a second one high
+    # past it. Between them, a clouded step the beam passes over: that one
+    # is the lamp's. Three hops, two lights.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0)
+    e = t.x
+    P = prism_on_floor(e - 1.2, f, [DOWN, RIGHT + 85])
+    W.beam(P[0], f + 6.6, DOWN, 18.0)
+    D1 = dark(e + 0.4, e + 2.2, f + 1.3)
+    G = glass(e + 3.4, e + 5.0, f + 2.5)
+    D2 = dark(e + 5.4, e + 7.0, f + 4.0)
+    xw = D2[1] + 1.4
+    out = D2[2] + 0.6
+    low = f - DEEP
+    over(low, D1[2], G[2], D2[2], out)
+    floor(xw, low, roof=10.0)
+    paved(6.0, out)
+    pit_back(e, f, low, aim=pt(e - 20.0, f + 20.0))
+    t.go("R", "x>=", P[0] - 1.25)
+    t.go("", "vx<=", 0.0)
+    turn(P)
+    t.go("R", "x>=", e - 1.2, mid(G))
+    t.go("", "vx<=", 0.0, mid(G))
+    with t.choose("k", list(range(4, 80, 2)), need=3, what="how long to hold right on the hop to the low dark slab") as k:
+        t.go("RJ", "steps", k, mid(G))
+        t.go("J", "land", [D1[2], D1[0] - 0.25, D1[1] + 0.25], mid(G))
+        t.go("", "vx<=", 0.0, mid(G))
+        t.go("", "check", {"x": [D1[0], D1[1] - 0.2]})
+    t.go("L", "x<=", D1[0] + 0.7, mid(G))
+    t.go("", "vx>=", 0.0, mid(G))
+    with t.must_fail("the lamp turned back up the cave: the clouded step stays a ghost", limit=600):
+        back = pt(x0 - 20.0, f + 20.0)
+        t.go("R", "x>=", D1[1] - 0.3, back)
+        t.go("RJ", "land", [G[2], G[0] - 0.25, G[1] + 0.25], back)
+    with t.choose("k2", list(range(4, 80, 2)), need=3, what="how long to hold right on the hop to the clouded step") as k2:
+        t.go("RJ", "steps", k2, mid(G))
+        t.go("J", "land", [G[2], G[0] - 0.25, G[1] + 0.25], mid(G))
+        t.go("", "vx<=", 0.0, mid(G))
+        t.go("", "check", {"x": [G[0], G[1] - 0.2]})
+    t.go("L", "x<=", G[0] + 0.7, mid(G))
+    t.go("", "vx>=", 0.0, mid(G))
+    with t.choose("k3", list(range(4, 80, 2)), need=3, what="how long to hold right on the hop to the high dark slab") as k3:
+        t.go("RJ", "steps", k3, mid(G))
+        t.go("J", "land", [D2[2], D2[0] - 0.25, D2[1] + 0.25], mid(G))
+        t.go("", "vx<=", 0.0)
+        t.go("", "check", {"x": [D2[0], D2[1] - 0.2]})
+    t.go("L", "x<=", D2[0] + 0.9)
+    t.go("", "vx>=", 0.0)
+    t.go("RJ", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)
     W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
