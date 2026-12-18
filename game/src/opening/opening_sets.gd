@@ -185,6 +185,18 @@ static func smoke(parent: Node2D, at: Vector2, amount: int, col: Color, z := 0, 
 
 
 ## A hanging cord or cable that sags between two points.
+## A fern of frost on glass: a stem with side shoots, each shoot shooting again.
+static func frost_fern(c: CanvasItem, from: Vector2, dir: Vector2, length: float, depth: int) -> void:
+	var to := from + dir * length
+	c.draw_line(from, to, Color(0.88, 0.94, 1.0, 0.16 + 0.06 * depth), 1.0 + depth * 0.6)
+	if depth <= 0:
+		return
+	for k in 4:
+		var at := from.lerp(to, 0.25 + k * 0.2)
+		for side: float in [-1.0, 1.0]:
+			frost_fern(c, at, dir.rotated(side * 0.8), length * (0.32 - k * 0.04), depth - 1)
+
+
 static func sag(c: CanvasItem, a: Vector2, b: Vector2, droop: float, col: Color, width: float, steps := 12) -> void:
 	var pts := PackedVector2Array()
 	for i in steps + 1:
@@ -743,12 +755,16 @@ static func cab(parent: Node2D) -> Dictionary:
 		var bob := sin(c.t * 9.0) * 2.0 + sin(c.t * 2.3) * 3.0
 		c.draw_set_transform(Vector2(0, bob))
 		var dark := Color(0.04, 0.035, 0.05)
-		# Frost creeping in at the corners of the glass.
-		for k in 16:
-			var side := -1.0 if k < 8 else 1.0
-			var j := k % 8
-			c.draw_circle(Vector2(side * (720.0 - j * 22.0), -280.0 + j * 9.0), 30.0 - j * 2.5, Color(0.85, 0.92, 1.0, 0.16))
-			c.draw_circle(Vector2(side * (790.0 - j * 6.0), 150.0 - j * 40.0), 26.0 - j, Color(0.85, 0.92, 1.0, 0.12))
+		# Frost creeping in at the corners of the glass: a haze, then ferns of ice.
+		for side: float in [-1.0, 1.0]:
+			radial(c, Vector2(side * 770.0, -290.0), 210.0, Color(0.8, 0.88, 1.0, 0.2), 28)
+			radial(c, Vector2(side * 850.0, 180.0), 260.0, Color(0.8, 0.88, 1.0, 0.16), 28)
+			var fr := RandomNumberGenerator.new()
+			fr.seed = 70 + int(side)
+			for k in 7:
+				var from := Vector2(side * (790.0 - k * 4.0), -280.0 + k * 62.0)
+				var dir := Vector2(-side, fr.randf_range(-0.5, 0.6)).normalized()
+				frost_fern(c, from, dir, fr.randf_range(60.0, 130.0), 2)
 		# Roof, pillars, the middle bar.
 		c.draw_rect(Rect2(-1100, -700, 2200, 420), dark)
 		c.draw_colored_polygon(PackedVector2Array([Vector2(-1100, -300), Vector2(-760, -300), Vector2(-860, 260), Vector2(-1100, 260)]), dark)
@@ -836,43 +852,74 @@ static func cab(parent: Node2D) -> Dictionary:
 			var shade := Color(0.05, 0.04, 0.06)
 			var lit := Color(0.55, 0.5, 0.62)
 			# Seat back, shoulders with a rim of dawn light.
+			if driver:
+				# The wheel in front of him, its rim showing either side of his shoulders.
+				var wheel_tilt := sin(c.t * 0.7) * 0.06
+				var rim := PackedVector2Array()
+				for k in 49:
+					var a := TAU * k / 48.0 + wheel_tilt
+					rim.append(Vector2(0, 4) + Vector2(cos(a) * 262.0, sin(a) * 60.0))
+				c.draw_polyline(rim, Color(0.02, 0.02, 0.03), 24.0)
+				c.draw_polyline(rim.slice(26, 46), Color(0.4, 0.44, 0.58, 0.55), 3.0)
 			c.draw_colored_polygon(PackedVector2Array([Vector2(-190, 400), Vector2(-170, 10), Vector2(-120, -40), Vector2(120, -40), Vector2(170, 10), Vector2(190, 400)]), Color(0.03, 0.025, 0.04))
 			var body := PackedVector2Array([Vector2(-230, 400), Vector2(-210, 40), Vector2(-150, -20), Vector2(-60, -50), Vector2(60, -50), Vector2(150, -20), Vector2(210, 40), Vector2(230, 400)])
 			c.draw_colored_polygon(body, jacket.darkened(0.78))
 			c.draw_polyline(PackedVector2Array([Vector2(-210, 40), Vector2(-150, -20), Vector2(-60, -50), Vector2(60, -50), Vector2(150, -20), Vector2(210, 40)]), jacket.darkened(0.15), 4.0)
-			# Fur of the hood, down on the shoulders.
-			for k in 9:
-				c.draw_circle(Vector2(-80 + k * 20, -50 + absf(k - 4) * 3.0), 16.0, Color(0.3, 0.27, 0.24))
+			# Fur of the hood, down on the shoulders: a ragged ruff, lit on top.
+			var ruff := PackedVector2Array()
+			for k in 25:
+				var u := -1.0 + 2.0 * k / 24.0
+				ruff.append(Vector2(u * 118.0, -46.0 + absf(u) * 14.0 - (9.0 if k % 2 == 0 else 0.0) - 6.0 * (1.0 - u * u)))
+			for k in 25:
+				var u := 1.0 - 2.0 * k / 24.0
+				ruff.append(Vector2(u * 124.0, -10.0 + absf(u) * 22.0 + (6.0 if k % 2 == 0 else 0.0)))
+			c.draw_colored_polygon(ruff, Color(0.24, 0.21, 0.19))
+			for k in 12:
+				var u := -0.9 + 1.8 * k / 11.0
+				c.draw_line(Vector2(u * 116.0, -40.0 + absf(u) * 14.0), Vector2(u * 122.0 + 4.0, -16.0 + absf(u) * 20.0), Color(0.14, 0.12, 0.11), 3.0)
+			c.draw_polyline(ruff.slice(0, 25), Color(0.5, 0.46, 0.5), 2.0)
 			if driver:
-				# Arms out to the wheel, hands moving it a little.
-				var steer := sin(c.t * 0.7) * 14.0
+				# Arms out to a big old wheel, the hands nudging it to hold the track.
+				var steer := sin(c.t * 0.7) * 0.06 + sin(c.t * 2.9) * 0.015
+				var wheel := Vector2(0, 4)
 				for side: float in [-1.0, 1.0]:
-					c.draw_line(Vector2(side * 170, 30), Vector2(side * 120 + steer, 120), jacket.darkened(0.7), 46.0)
-					c.draw_circle(Vector2(side * 120 + steer, 120), 26.0, Color(0.1, 0.09, 0.1))
+					var grip := wheel + Vector2(side * 254.0, -20.0).rotated(steer)
+					c.draw_line(Vector2(side * 176, 26), grip + Vector2(-side * 10.0, 4), jacket.darkened(0.72), 44.0)
+					c.draw_circle(grip, 25.0, Color(0.1, 0.09, 0.1))
+					c.draw_arc(grip, 25.0, PI * 1.1, PI * 1.7, 8, Color(0.42, 0.4, 0.48), 3.0)
 			elif talk:
 				# Her hand comes up as she talks.
 				var g := Vector2(-150 + sin(c.t * 5.0) * 14.0, -40 + sin(c.t * 7.0) * 10.0)
 				c.draw_line(Vector2(-170, 60), g, jacket.darkened(0.7), 42.0)
 				c.draw_circle(g, 26.0, Color(0.12, 0.1, 0.12))
-			# The head, turned by `turn`: a cheek, a nose, an eye come round into the light.
+			# The head, turned by `turn`: the back of the head slides away and a cheek,
+			# an ear, the tip of a nose come round into the dashboard light.
 			var hx := turn * 10.0
+			var s := signf(turn) if absf(turn) > 0.01 else 1.0
+			var kt := absf(turn)
+			var skin := Color(0.4, 0.3, 0.28).lerp(Color(0.66, 0.48, 0.42), kt * 0.7)
 			c.draw_rect(Rect2(-34 + hx * 0.5, -90, 68, 50), shade)
-			c.draw_circle(Vector2(hx, -130), 70.0, shade)
-			if absf(turn) > 0.05:
-				var s := signf(turn)
-				var k := absf(turn)
-				var cheek := PackedVector2Array()
-				for i in 12:
-					var a := -PI * 0.5 + PI * i / 11.0
-					cheek.append(Vector2(hx + s * 70.0 * cos(a) * (0.25 + 0.75 * k), -130 + 70.0 * sin(a)))
-				c.draw_colored_polygon(cheek, Color(0.36, 0.27, 0.26).lerp(Color(0.62, 0.45, 0.4), k * 0.6))
-				var nose := Vector2(hx + s * (40.0 + 34.0 * k), -132)
-				c.draw_colored_polygon(PackedVector2Array([nose + Vector2(-s * 12.0, -18), nose + Vector2(s * 12.0 * k, 6), nose + Vector2(-s * 10.0, 14)]), Color(0.6, 0.44, 0.38))
-				c.draw_circle(Vector2(hx + s * (22.0 + 28.0 * k), -146), 5.0, Color(0.06, 0.04, 0.05))
+			var face := Vector2(hx + s * kt * 12.0, -128)
+			if kt > 0.02:
+				c.draw_circle(face, 68.0, skin)
+				if kt > 0.35:
+					var tip := face + Vector2(s * (64.0 + 8.0 * kt), -4)
+					c.draw_colored_polygon(PackedVector2Array([tip + Vector2(-s * 14.0, -20), tip + Vector2(s * 9.0 * kt, 8), tip + Vector2(-s * 10.0, 14)]), skin.darkened(0.08))
 				if bearded:
-					c.draw_colored_polygon(PackedVector2Array([Vector2(hx - s * 30.0, -110), Vector2(hx + s * (40.0 + 26.0 * k), -112), Vector2(hx + s * (34.0 + 22.0 * k), -70), Vector2(hx - s * 10.0, -58)]), Color(0.3, 0.2, 0.14))
+					c.draw_circle(face + Vector2(s * 4.0, 30), 54.0, Color(0.28, 0.19, 0.13))
+					c.draw_circle(face + Vector2(s * 20.0 * kt, 22), 46.0, Color(0.33, 0.22, 0.15))
+			var back := Vector2(hx - s * kt * 40.0, -131)
+			c.draw_circle(back, 70.0, shade)
+			if kt > 0.02:
+				var ear := back + Vector2(s * 62.0, 8)
+				c.draw_colored_polygon(PackedVector2Array([ear + Vector2(-s * 6.0, -16), ear + Vector2(s * 8.0, -12), ear + Vector2(s * 9.0, 6), ear + Vector2(-s * 2.0, 16), ear + Vector2(-s * 8.0, 6)]), skin.darkened(0.12))
+				c.draw_arc(ear + Vector2(s * 1.0, -1), 6.0, -PI * 0.5 + s * PI * 0.5 - PI * 0.6, -PI * 0.5 + s * PI * 0.5 + PI * 0.6, 8, skin.darkened(0.4), 2.5)
+				if kt > 0.3:
+					var eye := face + Vector2(s * (40.0 + 10.0 * kt), -18)
+					c.draw_line(eye + Vector2(-s * 8.0, -1), eye + Vector2(s * 4.0, 1), Color(0.08, 0.05, 0.05), 3.5)
+					c.draw_line(eye + Vector2(-s * 12.0, -14), eye + Vector2(s * 6.0, -15), (Color(0.2, 0.13, 0.1) if bearded else Color(0.14, 0.09, 0.07)), 4.0)
 				if talk and fposmod(c.t * 7.0, 1.0) < 0.5:
-					c.draw_circle(Vector2(hx + s * (44.0 + 20.0 * k), -98), 6.0, Color(0.08, 0.04, 0.04))
+					c.draw_line(face + Vector2(s * (44.0 + 10.0 * kt), 28), face + Vector2(s * (56.0 + 8.0 * kt), 30), Color(0.12, 0.05, 0.05), 5.0)
 			# A knitted hat with a fold and a pompom; dawn on its rim.
 			var dome := PackedVector2Array()
 			for k in 17:
@@ -885,9 +932,17 @@ static func cab(parent: Node2D) -> Dictionary:
 				c.draw_line(Vector2(hx - 60 + k * 15, -164), Vector2(hx - 60 + k * 15, -200 + absf(k - 4) * 6.0), hat.darkened(0.7), 3.0)
 			c.draw_circle(Vector2(hx - turn * 8.0, -226), 22.0, hat.darkened(0.4))
 			if not driver:
-				# Her braid, down the back of her coat.
-				for k in 5:
-					c.draw_circle(Vector2(hx * 0.4 - 10 + sin(c.t * 2.0 + k) * 2.0, -88 + k * 24), 13.0 - k, Color(0.22, 0.14, 0.1))
+				# Her braid, down the back of her coat, swaying with the ruts.
+				var bx := hx * 0.4 - 10.0
+				var sway := sin(c.t * 2.0) * 3.0
+				for j in 7:
+					var y0 := -96.0 + j * 18.0
+					var w := 15.0 - j * 1.2
+					var dx := sway * j / 6.0
+					var lean_dir := 1.0 if j % 2 == 0 else -1.0
+					c.draw_colored_polygon(PackedVector2Array([Vector2(bx + dx - w, y0 - lean_dir * 4.0), Vector2(bx + dx + w, y0 + lean_dir * 4.0), Vector2(bx + dx + w * 0.8, y0 + 18.0 + lean_dir * 4.0), Vector2(bx + dx - w * 0.8, y0 + 18.0 - lean_dir * 4.0)]), Color(0.24, 0.15, 0.1))
+					c.draw_line(Vector2(bx + dx - w * 0.8, y0 + 17.0 - lean_dir * 4.0), Vector2(bx + dx + w * 0.8, y0 + 17.0 + lean_dir * 4.0), Color(0.12, 0.07, 0.05), 2.0)
+				c.draw_circle(Vector2(bx + sway, 34), 7.0, Color(0.15, 0.55, 0.55).darkened(0.3))
 		, 2, true)
 		heads.append(h)
 	out["tomas"] = heads[0]
@@ -895,7 +950,7 @@ static func cab(parent: Node2D) -> Dictionary:
 	# On our knees: the helmet, the corner of the drawing in its lining, gloves.
 	paint(parent, func(c: Paint) -> void:
 		var bob := sin(c.t * 9.0 + 2.0) * 2.0 + sin(c.t * 2.3 + 0.7) * 3.0
-		c.draw_set_transform(Vector2(760, 470 + bob), -0.12)
+		c.draw_set_transform(Vector2(790, 372 + bob), -0.12)
 		var dome := PackedVector2Array()
 		for k in 17:
 			var a := PI + PI * k / 16.0
