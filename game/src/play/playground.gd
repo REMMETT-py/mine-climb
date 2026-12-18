@@ -1031,6 +1031,7 @@ func _draw_frame(delta: float) -> void:
 		var ring := _to_screen(sim.hook_x(), sim.hook_y())
 		var grip := _to_screen(x, y + sim.feel.hook_grip_height)
 		_miner.rope = ring - grip
+		_miner.hang_body = Vector2(sim.hang_ux, sim.hang_uy)
 		_rope_line.points = PackedVector2Array([ring, grip])
 		_update_hint()
 	_touch_stones()

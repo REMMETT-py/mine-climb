@@ -34,6 +34,7 @@ var aim_angle := 0.0          # radians, 0 = right, counter-clockwise, y up
 var swing := -1.0             # 0..1 during a swing, -1 otherwise
 var swim := 0.0               # 0 dry .. 1 swimming under water
 var rope := Vector2.ZERO      # while hooked: from the grip to the ring, in pixels
+var hang_body := Vector2(0, 1)   # while hooked: the simulation's body line, feet to hands (y up): drawn exactly so
 var has_helmet := true        # the opening starts without gear
 var has_pick := true
 var has_pack := true
@@ -75,10 +76,12 @@ func advance(delta: float, moved_m: float) -> void:
 	_flail = lerpf(_flail, 1.0 if falling else 0.0, 1.0 - exp(-(7.0 if falling else 12.0) * delta))
 	_flail_t += delta * (0.6 + 0.4 * _flail)
 	var hang_target := 0.0
-	if mode == PlayerSim.Mode.HOOK and rope.length() > 1.0:
-		hang_target = atan2(rope.x, -rope.y)
+	if mode == PlayerSim.Mode.HOOK:
+		# The simulation turns the hanging body and stops it against rock: draw
+		# exactly that line (D-068), so the body never shows inside a wall.
+		hang_target = atan2(hang_body.x, hang_body.y)
 	# Catching swings the body in under the hands; letting go rights it again.
-	_hang = lerp_angle(_hang, hang_target, 1.0 - exp(-(16.0 if mode == PlayerSim.Mode.HOOK else 10.0) * delta))
+	_hang = lerp_angle(_hang, hang_target, 1.0 - exp(-(40.0 if mode == PlayerSim.Mode.HOOK else 10.0) * delta))
 	# Arms ease toward the cursor instead of snapping: they should feel alive.
 	_aim_smooth = lerp_angle(_aim_smooth, aim_angle, 1.0 - exp(-22.0 * delta))
 	# Standing still or swinging, the miner faces the cursor; moving, the way they run.

@@ -134,6 +134,7 @@ func jump_cut_speed() -> float:
 ## in the air: no click, no aiming (D-031). Hold S to fall past without grabbing.
 @export var hook_grab_reach: float = 0.75     ## from the hands to a chain, in metres
 @export var hook_ring_reach: float = 2.0      ## the pickaxe reaches a ring this far along the aim (shrinks across the game)
+@export var hook_grab_margin: float = 0.15    ## a small fixed margin on every grab reach, chain and ring (D-068)
 @export var hook_aim_cone: float = 0.55       ## cosine of the widest angle between the aim and a ring that still catches (0.55 is about 57 degrees)
 @export var hook_grip_height: float = 1.5     ## where the miner hangs from, above the feet
 @export var hook_gravity: float = 24.0        ## the swing's gravity: sets how long one sway takes
