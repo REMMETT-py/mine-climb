@@ -145,6 +145,7 @@
   "B06_SIGN_SWIM": "Water holds you: [{jump}] to climb out",
   "B06_SIGN_BREACH": "Hold [{down}] to dive: the deeper, the higher",
   "B06_SIGN_PULL": "Moving water carries you",
+  "B06_SIGN_RING_BELOW": "A ring under water: let go to fly out",
   "FLY_LEVEL": "Level {n}",
   "MENU_FLY": "Flying speed",
   "OPENING_HOLD_SKIP": "Hold to skip"

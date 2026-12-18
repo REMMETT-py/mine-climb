@@ -202,13 +202,16 @@ func test_a_ring_under_water_swings_slow_and_heavy() -> void:
 ## feet rise above the surface (2.5).
 func _release_top(under_water: bool) -> float:
 	var s := _ring(under_water)
+	var probe := _ring(under_water)
 	var turns := 0
 	for i in 2000:
 		s.step(Sim.IN_SWING, 256)
 		if s.ev_swing_turned:
 			turns += 1
-		if turns >= 1 and s.vy > 0.0 and s.vy < 0.6:
-			break
+		probe.copy_from(s)
+		probe.step(Sim.IN_SWING, 256)
+		if turns >= 1 and probe.ev_swing_turned:
+			break   # the last step before the swing turns: the front of the sway
 	var y0 := s.y
 	var top := -INF
 	for i in 400:
@@ -220,5 +223,6 @@ func _release_top(under_water: bool) -> float:
 func test_letting_go_under_water_throws_you_clear() -> void:
 	var sea := _release_top(true)
 	assert_gt(sea, 1.0, "let go at the front under water and you fly clear of the surface")
-	assert_gt(sea, _release_top(false) - 0.3, "as high over the water as the same release in the open air")
+	assert_gt(sea, _release_top(false) + 1.0, "higher over the water than the same release in the open air")
+	assert_gt(sea, _dive_breach(400), "from a ring this deep, higher than the deepest breach")
 	assert_eq(_release_top(true), sea, "exactly, every time")

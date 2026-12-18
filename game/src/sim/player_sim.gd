@@ -1211,10 +1211,15 @@ func _release() -> void:
 	vy = lerpf(feel.hook_fling_up_min, feel.hook_fling_up_max, (forward + 1.0) * 0.5)
 	var sea := _ring_under_water()
 	if sea >= 0 and wet > 0.0:
-		# Let go under water: the water gives the fling back. The miner leaves
-		# the surface exactly as fast as a release in the open air, then flies.
-		var depth := maxf(world.waters[sea * SimWorld.WATER_STRIDE + 3] - y, 0.0)
-		vy = sqrt(vy * vy + 2.0 * _g_up * depth)
+		# Let go under water: the water throws you out as a dive does. The
+		# miner leaves the surface as fast as a release in the open air, plus
+		# what a dive that deep adds to a breach: from a deep ring, higher
+		# than any breach.
+		var surface := world.waters[sea * SimWorld.WATER_STRIDE + 3]
+		var depth := maxf(surface - y, 0.0)
+		var under := clampf(surface - _h * feel.float_line - y, 0.0, feel.breach_depth_max)
+		var out := vy + feel.breach_depth_gain * under
+		vy = sqrt(out * out + 2.0 * _g_up * depth)
 		breaching = true
 		dive_depth = 0.0
 		ev_breach = true

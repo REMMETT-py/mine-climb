@@ -145,6 +145,7 @@
   "B06_SIGN_SWIM": "L'eau te porte : [{jump}] pour sortir",
   "B06_SIGN_BREACH": "Garde [{down}] pour plonger : plus tu descends, plus tu sautes haut",
   "B06_SIGN_PULL": "L'eau qui coule t'emporte",
+  "B06_SIGN_RING_BELOW": "Un anneau sous l'eau : lâche, et tu jaillis",
   "FLY_LEVEL": "Niveau {n}",
   "MENU_FLY": "Vitesse de vol",
   "OPENING_HOLD_SKIP": "Maintenir pour passer"

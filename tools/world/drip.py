@@ -4435,6 +4435,96 @@ def build(world, t) -> list:
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
     dry_back(g2, rim3, low2, X[0])
 
+    # ================================================================ S25 Tide Rest (rest)
+    # A wide dry shelf above the water line, and on it a Calloway camp left in
+    # a hurry: a stove gone cold, two bedrolls, and a meal still laid out on a
+    # crate, as if they meant to be back by supper.
+    seg_mark("B06S25")
+    paved(4.0)
+    W.prop("tide_camp", t.x + 1.0, t.f, w=8.0)
+    paved(10.0, roof=5.0)
+    paved(5.0)
+
+    # ================================================================ S26 Ring Below (teach: hook_underwater)
+    # A red ring under the surface. The pick bites it the same as in the air,
+    # but the water makes the swing slow and heavy; let go and the water gives
+    # the fling back: you come out of it as if you had let go in the air.
+    seg_mark("B06S26")
+    t.sign(0.0, "B06_SIGN_RING_BELOW")
+    paved(2.0)
+
+    t.begin("B06-S26-O01", ["hook_underwater", "swim"], difficulty=44, fall_cost=1.0)
+    # The Sunken Ring: a ring deep under the water, and above the pool a
+    # ledge higher than any breach. Dive to the ring, let it swing you, slow
+    # and heavy, and let go at the front of the swing: the water throws you
+    # out higher than any dive.
+    paved(1.0)
+    dev("B06S26a")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.5
+    a, b = pool(8.5, sfc - 8.0, sfc, roof=10.0)
+    R = W.hook(round(b - 3.6, 2), sfc - 2.0, 0.4, 1.5)
+    rx = R["at"][0]
+    X = (b, sfc + 4.8)                                        # higher than any breach
+    paved(6.0, X[1])
+    W.prop("still_lake", a, sfc, w=round(b - a, 2))
+    swim_in(120)
+    t.go("R", "x>=", rx - 0.3)
+    t.go("", "steps", 120)
+    with t.must_fail("the deepest breach, for the ledge: it is higher still", limit=900):
+        t.go("R", "x>=", b - 0.9)
+        dive_out(300, X[1], X[0] - 0.3, X[0] + 6.0)
+    t.go("DS", "mode", "HOOK", ring_aim(R))
+    t.go("S", "dir", -1, ring_aim(R))
+    with t.choose("r", spread(rx + 0.1, rx + 1.6, 16), need=3, what="when to let go of the ring below", unit="m", limit=900) as r:
+        t.go("S", "dir", 1, ring_aim(R))
+        t.go("S", "x>=", r, ring_aim(R))
+        t.go("R", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    # ================================================================ S27 Against the Flow (test: hook_underwater + current_ride)
+    seg_mark("B06S27")
+    paved(2.0)
+
+    t.begin("B06-S27-O01", ["current_ride", "hook_underwater", "swim"], ["mirror", "high"], difficulty=45, fall_cost=1.5)
+    # Against the Flow: the whole pool runs back towards you, faster than you
+    # can swim, and holds you against the near wall. A ring hangs deep by that
+    # wall. Dive to it, and let the swing throw you out, over the current and
+    # the length of the pool, onto the ledge above its far wall.
+    paved(1.0)
+    dev("B06S27a")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.6
+    a, b = pool(6.5, sfc - 8.0, sfc, roof=10.0, flow=(-4.5, 0.0))
+    R = W.hook(round(a + 1.0, 2), sfc - 2.2, 0.4, 1.5)
+    rx = R["at"][0]
+    X = (b, sfc + 4.4)
+    paved(6.0, X[1])
+    W.prop("silt", a, sfc, w=round(b - a, 2))
+    t.go("R", "wet>=", 0.6)
+    t.go("", "steps", 120)
+    with t.must_fail("swimming for the far wall: the current holds you back", limit=900):
+        t.go("R", "steps", 400)
+        t.go("", "check", {"x": [b - 2.5, b]})
+    with t.must_fail("the deepest breach, by the near wall: the ledge is higher and too far", limit=900):
+        dive_out(300, X[1], X[0] - 0.3, X[0] + 6.0)
+    t.go("D", "steps", 150)
+    t.go("S", "mode", "HOOK", ring_aim(R))
+    t.go("S", "dir", -1, ring_aim(R))
+    with t.choose("r", spread(rx + 0.1, rx + 1.6, 16), need=3, what="when to let go, against the flow", unit="m", limit=900) as r:
+        t.go("S", "dir", 1, ring_aim(R))
+        t.go("S", "x>=", r, ring_aim(R))
+        t.go("R", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)
     W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
