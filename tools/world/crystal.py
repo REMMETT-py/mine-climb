@@ -1535,6 +1535,61 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
+    t.begin("B07-S05-O06", ["ember_updraft", "lamp_platform", "resonance_note"], ["rhythm"], difficulty=56, fall_cost=5.9)
+    # The Breathing Lamp: warm air breathes out of a hollow on a slow beat,
+    # and over its far side stands a ledge of clouded crystal. Wait for a
+    # breath, ride it up with the lamp on the ledge, drift onto it; swing at
+    # the humming shelf beside you, lamp back down, hop up and out.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    low = f - 1.2
+    G = glass(e + 2.6, e + 4.8, f + 2.8)
+    N = note(G[1] + 0.1, G[1] + 1.9, G[2] + 1.3)
+    xw = N[1] + 1.4
+    out = N[2] + 0.6
+    over(low, G[2], N[2], out)
+    paved(xw - e, low, roof=7.0)
+    paved(6.0, out)
+    W.vent(e + 1.2, low, w=2.0, h=G[2] + 1.6 - low, lift=VENT_LIFT, period=420, on=240, phase=0)
+    V = f"V{len(W.vents) - 1}"
+
+    def ride(go, aim):
+        t.go("", "steps", go, aim)
+        t.go("RJ", "x>=", e + 0.9, aim)
+        t.go("LJ", "vx<=", 0.3, aim)
+        t.go("J", "y>=", G[2] + 0.3, aim)
+        t.go("RJ", "land", [G[2], G[0] - 0.25, G[1] - 0.6], aim)
+        t.go("", "vx<=", 0.0, aim)
+
+    t.go("R", "x>=", x0 - 0.5)
+    stop(20)
+    with t.must_fail("the lamp up at the crack: the ledge stays a ghost as you drift onto it", limit=1200):
+        t.go("", "vent_off", V)
+        t.go("", "vent_on", V)
+        ride(0, pt(e, f + 30.0))
+    with t.must_work("dropped into the hollow, you walk out of it", limit=900):
+        t.go("R", "x>=", e + 1.5)
+        t.go("", "landed")
+        t.go("", "check", {"y": [low - 0.05, low + 0.05]})
+        t.go("L", "x<=", e + 0.6)
+        t.go("LJ", "land", [f, e - 3.0, e + 0.3])
+    t.go("", "vent_off", V, mid(G))
+    t.go("", "vent_on", V, mid(G))
+    with t.must_fail("going as the breath is ending: it dies before the ledge", limit=1200):
+        ride(150, mid(G))
+    with t.choose("n", list(range(0, 240, 4)), need=3, what="when to jump in, after the breath starts") as n:
+        ride(n, mid(G))
+        t.go("", "check", {"x": [G[0], N[0] - 0.3]})
+    strike_from_glass(G, N)
+    t.go("RJ", "land", [N[2], N[0] - 0.25, N[1] + 0.25], mid(G))
+    t.go("R", "x>=", N[1] - 0.3)
+    t.go("RJ", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)
     W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
