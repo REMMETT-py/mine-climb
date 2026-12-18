@@ -128,6 +128,7 @@ var ev_bite: bool = false            # the pickaxe bit into clay this step: the 
 var ev_note: int = -1                 # humming crystal struck this step (it sounds)
 var ev_prism: int = -1                # prism struck this step (it turns)
 var ev_shattered: int = -1            # crystal ring that broke this step
+var ev_bell: int = -1                 # bell ring caught this step: its humming crystal sounds
 var ev_woke: int = -1                 # a clouded crystal turned solid this step (one of them)
 
 # --- derived from feel once ---
@@ -187,7 +188,8 @@ func _init(p_feel: Feel, p_world: SimWorld) -> void:
 	_sea = world.water_count() > 0
 	for b in world.box_count():
 		_rain = _rain or world.mat(b, SimWorld.M_BITE) > 0.0
-	_crystal = not world.crystal_boxes.is_empty() or world.beam_count() > 0 or world.hook_shatter.has(1)
+	_crystal = not world.crystal_boxes.is_empty() or world.beam_count() > 0 or world.hook_shatter.has(1) \
+			or not world.hook_bell.is_empty()
 	reset_progress()
 	reset_world()
 
@@ -337,6 +339,7 @@ func step(input: int, aim_units: int = 0) -> void:
 	ev_note = -1
 	ev_prism = -1
 	ev_shattered = -1
+	ev_bell = -1
 	ev_woke = -1
 	step_count += 1
 	_step_movers()
@@ -1207,6 +1210,8 @@ func _try_hook() -> bool:
 	swing_left = 0
 	hook_turns = 0
 	ev_hooked = true
+	if world.hook_bell.has(best):
+		_ring_bell(best)
 	return true
 
 
@@ -1599,6 +1604,30 @@ func _strike_crystal(sx: float, sy: float, dx: float, dy: float, reach: float, t
 		world.off = gone
 	world.last_box = rock_box
 	return true
+
+
+## A bell ring caught: every humming crystal in its rectangle sounds and holds,
+## exactly as if the pick had struck it (one that overlaps the miner stays
+## silent, like any crystal that would wake inside him).
+func _ring_bell(h: int) -> void:
+	var r: PackedFloat64Array = world.hook_bell[h]
+	ev_bell = h
+	for b in world.crystals_near(r[1], r[3]):
+		if world.crystal_of[b] != 2:
+			continue
+		var i := b << 2
+		if world.boxes[i] >= r[2] or world.boxes[i + 2] <= r[0] or world.boxes[i + 1] >= r[3] or world.boxes[i + 3] <= r[1]:
+			continue
+		if gone[b] != 0 and _inside(b):
+			continue
+		if glow_left[b] == 0:
+			glowing.append(b)
+		glow_left[b] = maxi(1, Sim.steps(world.mat(b, SimWorld.M_NOTE)))
+		gone[b] = 0
+		ev_note = b
+		ev_strike_x = (world.boxes[i] + world.boxes[i + 2]) * 0.5
+		ev_strike_y = world.boxes[i + 3]
+	world.off = gone
 
 
 ## True while the miner's body overlaps box b (a crystal never wakes inside him).

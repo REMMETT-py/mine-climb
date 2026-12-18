@@ -1829,6 +1829,7 @@ func _build_hook(parent: Node, i: int, origin: float) -> void:
 	parent.add_child(view)
 	view.setup(world.hooks[o + 2], world.hooks[o + 3], mount, str(map.hook_kinds.get(i, "ring")) if map != null else "ring")
 	view.crystal = i < world.hook_shatter.size() and world.hook_shatter[i] != 0
+	view.bell = world.hook_bell.has(i)
 	_hooks[i] = view
 
 

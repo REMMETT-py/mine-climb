@@ -105,6 +105,7 @@ var prism_dirs := PackedInt32Array()  # every prism's directions, in aim units, 
 var crystal_of := PackedByteArray()   # per box: 0 rock, 1 clouded crystal (lamp), 2 humming crystal (note), 3 dark crystal (beams only)
 var crystal_boxes := PackedInt32Array()   # the boxes of crystal, ascending
 var hook_shatter := PackedByteArray() # per hook: 1 for a crystal ring that breaks after one swing (D-065)
+var hook_bell := {}                   # hook -> [x0, y0, x1, y1]: a bell ring (D-065); catching it sounds the humming crystal there
 var movers_step: int = 0              # the step the movers were last placed for
 var box_mat := PackedInt32Array()
 var off := PackedByteArray()
@@ -207,13 +208,18 @@ func add_hook(x: float, y: float, radius: float, chain: float) -> void:
 	hook_shatter.append(0)
 
 
-## The hook format of world chunks: {"at", "r", "chain", "kind", "sway"}.
+## The hook format of world chunks: {"at", "r", "chain", "kind", "sway", "bell"}.
 ## "sway": {"pivot": [x, y], "angle": radians, "period": steps, "phase": steps}
 ## makes it a ring that sways on its own; "at" is where it hangs at rest.
+## "bell": [x0, y0, x1, y1] makes it a bell ring (Singing Crystals, D-065):
+## catching it sounds every humming crystal in that rectangle, as a strike would.
 func add_hook_entry(h: Dictionary) -> void:
 	add_hook(float(h["at"][0]), float(h["at"][1]), float(h.get("r", 0.4)), float(h.get("chain", 1.5)))
 	if str(h.get("kind", "ring")) == "shatter":
 		hook_shatter[hook_count() - 1] = 1
+	if h.has("bell"):
+		var bell: Array = h["bell"]
+		hook_bell[hook_count() - 1] = PackedFloat64Array([float(bell[0]), float(bell[1]), float(bell[2]), float(bell[3])])
 	if h.has("sway"):
 		var sw: Dictionary = h["sway"]
 		var pivot: Array = sw["pivot"]

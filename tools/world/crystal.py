@@ -3625,6 +3625,393 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
+    # ================================================================ S13 The Crystal Organ (set piece SP-0801: resonance_note + swing_transfer + hook_static)
+    # Down into a gallery where the wall is a row of crystal pipes, floor to
+    # roof. Here the rings hang from bells of rose crystal: catch one and
+    # its bell sings, and the humming crystal it is tuned to sings with it,
+    # solid for as long as the note lasts. Ring after ring, the melody is
+    # the way on.
+    if os.environ.get("CRYSTAL_HEIGHTS"):
+        print(f"S13 plan {at('B07-S13') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
+    seg_mark("B07S13")
+    t.sign(0.0, "B07_SIGN_BELL")
+    slope(5.0, -2.0)
+    paved(2.0, roof=9.0)
+    slope(5.0, -2.0)
+    W.prop("crystal_organ", t.x - 4.0, t.f, w=22.0)
+    paved(6.0, roof=10.0)
+
+    def bell_of(n, pad=0.1):
+        """The rectangle a bell ring is tuned to: humming crystal n, nothing else."""
+        return (n[0] - pad, n[2] - 0.6, n[1] + pad, n[2] + 0.1)
+
+    t.begin("B07-S13-O01", ["resonance_note", "hook_static", "release_launch"], difficulty=61, fall_cost=6.0)
+    # The First Bell: a red ring hung from a bell of rose crystal, and past it,
+    # low over the drop, a shelf of humming crystal, silent. Catch the ring:
+    # the bell sings and the shelf sings with it. Let go onto it and off it
+    # to the ledge before the note dies. Hang there admiring it, and it is a
+    # ghost again by the time you let go.
+    paved(1.0)
+    dev("B07S13a")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    ax = round(e + 1.9, 2)
+    N = note(round(ax + 3.0, 2), round(ax + 4.0, 2), f + 4.0)
+    R = W.hook(ax, f + 5.6, 0.4, 1.5, bell=bell_of(N))
+    xw = round(N[1] + 1.4, 2)
+    out = N[2] + 1.0
+    low = f - 4.0
+    over(low, N[2], out)
+    floor(xw, low, roof=10.0)
+    paved(6.0, out)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    with t.must_fail("hanging on to admire it: the shelf is silent again when you let go", limit=1200):
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(R))
+        t.go("S", "steps", 300, ring_aim(R))
+        t.go("S", "dir", 1, ring_aim(R))
+        t.go("S", "x>=", ax + 0.6, ring_aim(R))
+        t.go("R", "land", [N[2], N[0] - 0.25, N[1] + 0.25])
+    t.go("R", "x>=", e - 0.3)
+    t.go("RJS", "mode", "HOOK", ring_aim(R))
+    with t.choose("r1", spread(ax - 0.4, ax + 1.6, 41), need=3, what="when to let go toward the singing shelf", unit="m", limit=700) as r1:
+        t.go("S", "x>=", r1, ring_aim(R))
+        t.go("R", "land", [N[2], N[0] - 0.25, N[1] + 0.25])
+    t.go("R", "x>=", N[1] - 0.3)
+    t.go("RJ", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B07-S13-O02", ["swing_transfer", "resonance_note", "hook_static"], ["chain"], difficulty=61, fall_cost=6.0)
+    # Bell, Then Iron: a bell ring, and four metres past it an iron ring on a
+    # bolted plate. The bell is tuned to a shelf hanging under the iron ring:
+    # let go and catch the iron ring in the air. Miss it, and the shelf, for
+    # as long as it sings, catches you: from it, one leap for the ring.
+    paved(1.0)
+    dev("B07S13b")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f, roof=9.0)
+    e = t.x
+    ax = round(e + 1.9, 2)
+    bx = round(ax + 4.0, 2)
+    SB = note(round(bx - 2.2, 2), round(bx - 0.4, 2), f + 1.2)
+    A = W.hook(ax, f + 5.6, 0.4, 1.5, bell=bell_of(SB))
+    B = W.hook(bx, f + 5.8, 0.4, 1.5)
+    xw = round(bx + 3.0, 2)
+    out = f + 5.8 - 0.9
+    low = f - 4.0
+    over(low, SB[2], out)
+    floor(xw, low, roof=10.0)
+    paved(6.0, out)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("R", "x>=", e - 0.3)
+    t.go("RJS", "mode", "HOOK", ring_aim(A))
+    with t.must_work("letting go low: the iron ring is missed, the singing shelf catches you, and a leap from it", limit=1200):
+        t.go("S", "x>=", ax - 0.5, ring_aim(A))
+        t.go("R", "land", [SB[2], SB[0] - 0.25, SB[1] + 0.25])
+        t.go("L", "x<=", SB[0] + 0.5)
+        t.go("", "vx>=", 0.0)
+        t.go("R", "x>=", SB[1] - 0.6)
+        t.go("RJS", "mode", "HOOK", ring_aim(B))
+    with t.choose("r1", spread(ax - 0.2, ax + 1.7, 39), need=3, what="when to let go of the bell ring", unit="m", limit=700) as r1:
+        t.go("S", "x>=", r1, ring_aim(A))
+        catch(B)
+    with t.choose("r2", spread(bx - 0.4, bx + 1.6, 41), need=3, what="when to let go of the iron ring", unit="m", limit=900) as r2:
+        t.go("S", "x>=", r2, ring_aim(B))
+        t.go("R", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B07-S13-O03", ["resonance_note", "swing_transfer", "hook_static"], ["chain"], difficulty=62, fall_cost=6.5)
+    # Three Bells: three bell rings in a row over the drop. The first is
+    # tuned to a shelf under the second, the second to one under the third,
+    # and the third to the last shelf before the ledge. Ring, ring, ring,
+    # and let go onto the last note while it still sounds.
+    paved(1.0)
+    dev("B07S13c")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f, roof=9.0)
+    e = t.x
+    xs = [round(e + 1.9, 2), round(e + 5.9, 2), round(e + 9.9, 2)]
+    S1 = note(round(xs[1] - 2.2, 2), round(xs[1] - 0.4, 2), f + 1.2)
+    S2 = note(round(xs[2] - 2.2, 2), round(xs[2] - 0.4, 2), f + 1.2)
+    X = note(round(xs[2] + 2.6, 2), round(xs[2] + 3.8, 2), f + 4.2)
+    rings = [W.hook(xs[0], f + 5.6, 0.4, 1.5, bell=bell_of(S1)),
+             W.hook(xs[1], f + 5.6, 0.4, 1.5, bell=bell_of(S2)),
+             W.hook(xs[2], f + 5.6, 0.4, 1.5, bell=bell_of(X))]
+    xw = round(X[1] + 1.2, 2)
+    out = X[2]
+    low = f - 4.0
+    over(low, S1[2], X[2], out)
+    floor(xw, low, roof=10.0)
+    paved(6.0, out)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("R", "x>=", e - 0.3)
+    t.go("RJS", "mode", "HOOK", ring_aim(rings[0]))
+    with t.must_fail("a long hang on the last bell: the last shelf has died when you let go", limit=1200):
+        t.go("S", "x>=", xs[0] + 1.0, ring_aim(rings[0]))
+        catch(rings[1])
+        t.go("S", "x>=", xs[1] + 1.0, ring_aim(rings[1]))
+        catch(rings[2])
+        t.go("S", "steps", 300, ring_aim(rings[2]))
+        t.go("S", "dir", 1, ring_aim(rings[2]))
+        t.go("S", "x>=", xs[2] + 1.0, ring_aim(rings[2]))
+        t.go("R", "land", [X[2], X[0] - 0.25, X[1] + 0.25])
+    with t.choose("r1", spread(xs[0] - 0.2, xs[0] + 1.7, 39), need=3, what="when to let go of the first bell", unit="m", limit=700) as r1:
+        t.go("S", "x>=", r1, ring_aim(rings[0]))
+        catch(rings[1])
+    with t.choose("r2", spread(xs[1] - 0.2, xs[1] + 1.7, 39), need=3, what="when to let go of the second bell", unit="m", limit=700) as r2:
+        t.go("S", "x>=", r2, ring_aim(rings[1]))
+        catch(rings[2])
+    with t.choose("r3", spread(xs[2] - 0.2, xs[2] + 1.7, 39), need=3, what="when to let go onto the last note", unit="m", limit=700) as r3:
+        t.go("S", "x>=", r3, ring_aim(rings[2]))
+        t.go("R", "land", [X[2], X[0] - 0.25, X[1] + 0.25])
+    t.go("R", "x>=", X[1] - 0.3)
+    t.go("RJ", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B07-S13-O04", ["resonance_note", "hook_static", "run_gap"], ["rhythm"], difficulty=62, fall_cost=6.0)
+    # The Bell Bridge: a bell ring, and past it one long bridge of humming
+    # crystal over the drop, tuned to the bell. Catch the ring and the whole
+    # bridge sings; let go onto it at once and run. The note lasts just the
+    # length of the bridge: one more swing on the ring, and it dies under
+    # your feet.
+    paved(1.0)
+    dev("B07S13d")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    ax = round(e + 1.9, 2)
+    NB = note(round(ax + 2.4, 2), round(ax + 2.4 + 14.8, 2), f + 3.0)
+    R = W.hook(ax, f + 5.6, 0.4, 1.5, bell=bell_of(NB))
+    xw = round(NB[1] + 1.6, 2)
+    out = NB[2] + 2.1
+    low = f - 4.0
+    over(low, NB[2], out)
+    floor(xw, low, roof=10.0)
+    paved(6.0, out)
+    pit_back(e, f, low)
+
+    def cross(tk=None):
+        t.go("R", "land", [NB[2], NB[0] - 0.25, NB[0] + 3.0])
+        t.go("R", "x>=", NB[1] - 0.3 if tk is None else tk)
+        t.go("RJ", "land", [out, xw - 0.3, xw + 5.0])
+
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("R", "x>=", e - 0.3)
+    t.go("RJS", "mode", "HOOK", ring_aim(R))
+    with t.must_fail("one more swing before letting go: the bridge dies before its end", limit=1200):
+        t.go("S", "dir", -1, ring_aim(R))
+        t.go("S", "dir", 1, ring_aim(R))
+        t.go("S", "x>=", ax + 0.9, ring_aim(R))
+        cross()
+    with t.choose("r1", spread(ax - 0.4, ax + 1.6, 41), need=3, what="when to let go onto the singing bridge", unit="m", limit=900) as r1:
+        t.go("S", "x>=", r1, ring_aim(R))
+        t.go("R", "land", [NB[2], NB[0] - 0.25, NB[0] + 3.0])
+    with t.choose("tk", spread(NB[1] - 1.8, NB[1] + 0.2, 41), need=3, what="the jump off the end of the bridge, before the note dies", unit="m", limit=900) as tk:
+        t.go("R", "x>=", tk)
+        t.go("RJ", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B07-S13-O05", ["lamp_platform", "resonance_note", "swing_transfer"], ["combo"], difficulty=62, fall_cost=6.5)
+    # The Bell and the Lamp: a bell ring tuned to a shelf under an iron ring,
+    # and past the iron ring a ledge of clouded crystal. Bell, iron ring, and
+    # while you swing turn the lamp onto the ledge; let go and land in the
+    # light.
+    paved(1.0)
+    dev("B07S13e")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f, roof=9.0)
+    e = t.x
+    ax = round(e + 1.9, 2)
+    bx = round(ax + 4.0, 2)
+    SB = note(round(bx - 2.2, 2), round(bx - 0.4, 2), f + 1.2)
+    A = W.hook(ax, f + 5.6, 0.4, 1.5, bell=bell_of(SB))
+    B = W.hook(bx, f + 5.8, 0.4, 1.5)
+    G = glass(round(bx + 2.6, 2), round(bx + 4.2, 2), f + 4.6)
+    xw = round(G[1] + 1.2, 2)
+    out = G[2] + 0.8
+    low = f - 4.0
+    over(low, SB[2], G[2], out)
+    floor(xw, low, roof=10.0)
+    paved(6.0, out)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("R", "x>=", e - 0.3)
+    t.go("RJS", "mode", "HOOK", ring_aim(A))
+    with t.choose("r1", spread(ax - 0.2, ax + 1.7, 39), need=3, what="when to let go of the bell ring", unit="m", limit=700) as r1:
+        t.go("S", "x>=", r1, ring_aim(A))
+        catch(B)
+    with t.must_fail("the lamp left on the iron ring: the ledge stays a ghost", limit=900):
+        t.go("S", "x>=", bx + 0.9, ring_aim(B))
+        t.go("R", "land", [G[2], G[0] - 0.25, G[1] + 0.25], ring_aim(B))
+    t.go("S", "x>=", bx - 0.6, mid(G))
+    with t.choose("r2", spread(bx - 0.4, bx + 1.6, 41), need=3, what="when to let go toward the lit ledge", unit="m", limit=900) as r2:
+        t.go("S", "x>=", r2, mid(G))
+        t.go("R", "land", [G[2], G[0] - 0.25, G[1] + 0.25], mid(G))
+    t.go("R", "x>=", G[1] - 0.3, mid(G))
+    t.go("RJ", "land", [out, xw - 0.3, xw + 5.0], pt(xw + 3.0, out - 0.4))
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B07-S13-O06", ["beam_redirect", "resonance_note", "hook_static"], ["chain"], difficulty=62, fall_cost=6.5)
+    # Light, Then the Bell: a prism at the edge, a bell ring, the shelf it is
+    # tuned to, and past the shelf a slab of dark crystal. Turn the prism and
+    # the light climbs over the drop onto the dark slab; then the bell, the
+    # shelf while it sings, and the lit slab.
+    paved(1.0)
+    dev("B07S13f")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    ax = round(e + 1.9, 2)
+    N = note(round(ax + 2.9, 2), round(ax + 3.9, 2), f + 3.6)
+    R = W.hook(ax, f + 5.6, 0.4, 1.5, bell=bell_of(N))
+    D = dark(round(N[1] + 1.5, 2), round(N[1] + 3.5, 2), N[2] + 0.8)
+    P = prism_on_floor(e - 0.9, f, [DOWN, 64])
+    W.beam(P[0], f + 6.6, DOWN, 40.0)
+    xw = round(D[1] + 1.2, 2)
+    out = D[2] + 0.6
+    low = f - 4.0
+    over(low, N[2], D[2], out)
+    floor(xw, low, roof=10.0)
+    paved(6.0, out)
+    pit_back(e, f, low)
+
+    def bell_then_slab():
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(R))
+
+    t.go("R", "x>=", P[0] - 1.1)
+    t.go("", "vx<=", 0.0)
+    with t.must_fail("the bell before the prism: the slab past the shelf is dark", limit=1200):
+        bell_then_slab()
+        t.go("S", "x>=", ax + 0.9, ring_aim(R))
+        t.go("R", "land", [N[2], N[0] - 0.25, N[1] + 0.25])
+        t.go("R", "x>=", N[1] - 0.3)
+        t.go("RJ", "land", [D[2], D[0] - 0.25, D[1] + 0.25])
+    turn(P)
+    t.go("L", "x<=", x0 - 0.5)
+    t.go("", "vx>=", 0.0)
+    bell_then_slab()
+    with t.choose("r1", spread(ax - 0.4, ax + 1.6, 41), need=3, what="when to let go toward the singing shelf", unit="m", limit=700) as r1:
+        t.go("S", "x>=", r1, ring_aim(R))
+        t.go("R", "land", [N[2], N[0] - 0.25, N[1] + 0.25])
+    t.go("R", "x>=", N[1] - 0.3)
+    t.go("RJ", "land", [D[2], D[0] - 0.25, D[1] + 0.25])
+    t.go("R", "x>=", D[1] - 0.3)
+    t.go("RJ", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B07-S13-O07", ["crumble_ledge", "swing_transfer", "resonance_note"], ["crumble"], difficulty=63, fall_cost=6.5)
+    # Ash, Bell, Iron: the bell ring is reached only from a ledge of
+    # crumbling ash; the bell is tuned to a shelf under the iron ring past
+    # it. Land on the ash and go at once: bell, iron ring, ledge.
+    paved(1.0)
+    dev("B07S13g")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    A1 = top_at(e + 2.4, e + 3.6, f + 0.6, ASH, 0.5)
+    ax = round(A1[1] + 1.7, 2)
+    bx = round(ax + 4.0, 2)
+    SB = note(round(bx - 2.2, 2), round(bx - 0.4, 2), f + 1.0)
+    A = W.hook(ax, A1[2] + 4.6, 0.4, 1.5, bell=bell_of(SB))
+    B = W.hook(bx, A1[2] + 4.8, 0.4, 1.5)
+    xw = round(bx + 3.0, 2)
+    out = B["at"][1] - 0.9
+    low = f - 4.0
+    over(low, A1[2], SB[2], out)
+    floor(xw, low, roof=10.0)
+    paved(6.0, out)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 1.0)
+    stop(20)
+    with t.choose("tk", spread(e - 1.6, e - 0.2, 29), need=3, what="the take-off for the ash", unit="m") as tk:
+        t.go("R", "x>=", tk)
+        t.go("RJ", "land", [A1[2], A1[0] - 0.25, A1[1] - 0.55])
+    t.go("R", "x>=", A1[1] - 0.3)
+    t.go("RJS", "mode", "HOOK", ring_aim(A))
+    with t.choose("r1", spread(ax - 0.2, ax + 1.7, 39), need=3, what="when to let go of the bell ring", unit="m", limit=700) as r1:
+        t.go("S", "x>=", r1, ring_aim(A))
+        catch(B)
+    with t.choose("r2", spread(bx - 0.4, bx + 1.6, 41), need=3, what="when to let go of the iron ring", unit="m", limit=900) as r2:
+        t.go("S", "x>=", r2, ring_aim(B))
+        t.go("R", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B07-S13-O08", ["resonance_note", "swing_transfer", "hook_static", "release_launch"], ["high", "chain"], difficulty=63, fall_cost=8.0)
+    # The Melody: the organ's last phrase. Strike the shelf at the edge and
+    # hop on; leap for the first bell, tuned to a shelf high past it; let go
+    # onto it while it sings, hop for the second bell, tuned to the last
+    # shelf; let go onto that, and up. Pick, bell, bell: four notes, no rest.
+    paved(1.0)
+    dev("B07S13h")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    N1 = note(e + 0.3, e + 2.1, f + 1.4)
+    ax = round(N1[1] + 1.7, 2)
+    N2 = note(round(ax + 2.9, 2), round(ax + 3.9, 2), f + 4.4)
+    A = W.hook(ax, N1[2] + 4.6, 0.4, 1.5, bell=bell_of(N2))
+    bx = round(N2[1] + 2.2, 2)
+    X = note(round(bx + 2.9, 2), round(bx + 3.9, 2), f + 4.6)
+    B = W.hook(bx, f + 6.2, 0.4, 1.5, bell=bell_of(X))
+    xw = round(X[1] + 1.2, 2)
+    out = X[2] + 0.8
+    low = f - 4.5
+    over(low, N1[2], N2[2], X[2], out)
+    floor(xw, low, roof=10.0)
+    paved(6.0, out)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 1.0)
+    t.go("R", "x>=", e - 0.9)
+    t.go("", "vx<=", 0.0)
+    strike(e + 0.6, N1[2] - 0.2, 18)
+    t.go("RJ", "steps", 14)
+    t.go("J", "land", [N1[2], N1[0] - 0.25, N1[1] + 0.25])
+    t.go("L", "x<=", N1[0] + 0.6)
+    t.go("", "vx>=", 0.0)
+    t.go("R", "x>=", N1[1] - 0.3)
+    t.go("RJS", "mode", "HOOK", ring_aim(A))
+    with t.choose("r1", spread(ax - 0.4, ax + 1.6, 41), need=3, what="when to let go onto the first bell's shelf", unit="m", limit=700) as r1:
+        t.go("S", "x>=", r1, ring_aim(A))
+        t.go("R", "land", [N2[2], N2[0] - 0.25, N2[1] + 0.25])
+    with t.must_fail("a breath on the shelf: it dies before the hop for the second bell", limit=900):
+        t.go("", "vx<=", 0.0)
+        t.go("", "steps", 300)
+        t.go("", "check", {"y": [N2[2] - 0.05, N2[2] + 0.05], "grounded": True})
+    t.go("R", "x>=", N2[1] - 0.3)
+    t.go("RJS", "mode", "HOOK", ring_aim(B))
+    with t.choose("r2", spread(bx - 0.4, bx + 1.6, 41), need=3, what="when to let go onto the last shelf", unit="m", limit=700) as r2:
+        t.go("S", "x>=", r2, ring_aim(B))
+        t.go("R", "land", [X[2], X[0] - 0.25, X[1] + 0.25])
+    t.go("R", "x>=", X[1] - 0.3)
+    t.go("RJ", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
     # ================================================================ the end of what is built
     if os.environ.get("CRYSTAL_HEIGHTS"):
         print(f"end plan +350.0, built {t.f - START:+.1f}", file=sys.stderr)

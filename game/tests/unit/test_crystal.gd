@@ -3,8 +3,9 @@ extends GutTest
 ## lamp's light (along the aim) or a beam falls on it and stays solid a fixed
 ## moment after the light leaves; humming crystal that holds while its note
 ## sounds after a strike; prisms that turn a beam; crystal rings that break
-## after one swing and grow back. All read from the keys, the aim and the
-## step count: no randomness.
+## after one swing and grow back; bell rings whose catch sounds the humming
+## crystal they are tuned to. All read from the keys, the aim and the step
+## count: no randomness.
 
 const R := Sim.IN_RIGHT
 const J := Sim.IN_JUMP
@@ -302,6 +303,64 @@ func test_letting_go_breaks_it_and_it_grows_back() -> void:
 	assert_eq(s.shatter_left[0], 0, "it grows back")
 	_catch(s)
 	assert_eq(s.mode, PlayerSim.Mode.HOOK, "and holds again")
+
+
+## A ring over the pit and, past it, two silent shelves of humming crystal:
+## the near one inside the bell's rectangle, the far one outside it.
+func _bell_room(bell: bool) -> SimWorld:
+	var w := SimWorld.new()
+	w.add_box(-30.0, -1.0, 0.0, 0.0)
+	w.add_box(-30.0, -12.0, 30.0, -10.0)
+	w.add_box(4.0, 1.0, 6.0, 1.5, NOTE)
+	w.add_box(9.0, 1.0, 11.0, 1.5, NOTE)
+	var h := {"at": [2.0, 3.6], "r": 0.4, "chain": 1.5}
+	if bell:
+		h["bell"] = [3.5, 0.5, 6.5, 2.0]
+	w.add_hook_entry(h)
+	return w
+
+
+func test_a_bell_ring_sounds_the_crystal_it_is_tuned_to() -> void:
+	var w := _bell_room(true)
+	assert_true(w.hook_bell.has(0))
+	var s := PlayerSim.new(feel, w)
+	_catch(s)
+	assert_eq(s.mode, PlayerSim.Mode.HOOK, "it takes your weight")
+	assert_eq(s.ev_bell, 0, "caught, the bell rings")
+	assert_eq(s.ev_note, 2)
+	assert_eq(w.off[2], 0, "and the shelf it is tuned to sounds: solid")
+	assert_eq(w.off[3], 1, "a shelf outside its rectangle stays silent")
+	var hold := Sim.steps(w.mat(2, SimWorld.M_NOTE))
+	assert_eq(s.glow_left[2], hold, "for as long as a struck note")
+	var aim := _aim_at(s, 2.0, 3.6)
+	for i in hold - 1:
+		s.step(S, aim)
+	assert_eq(w.off[2], 0, "still sounding")
+	assert_eq(s.mode, PlayerSim.Mode.HOOK, "a bell ring holds like any ring")
+	s.step(S, aim)
+	assert_eq(w.off[2], 1, "the note dies: open again")
+
+
+func test_an_ordinary_ring_sounds_nothing() -> void:
+	var w := _bell_room(false)
+	assert_true(w.hook_bell.is_empty())
+	var s := PlayerSim.new(feel, w)
+	_catch(s)
+	assert_eq(s.mode, PlayerSim.Mode.HOOK)
+	assert_eq(s.ev_bell, -1)
+	assert_eq(w.off[2], 1, "the shelf stays silent")
+
+
+func test_bell_runs_are_deterministic() -> void:
+	var a := PlayerSim.new(feel, _bell_room(true))
+	var b := PlayerSim.new(feel, _bell_room(true))
+	_catch(a)
+	_catch(b)
+	for i in 400:
+		var keys := S if i < 150 else (R if i % 40 < 20 else 0)
+		a.step(keys, (i * 7) % Sim.AIM_UNITS)
+		b.step(keys, (i * 7) % Sim.AIM_UNITS)
+	assert_eq(a.snapshot(), b.snapshot())
 
 
 func test_crystal_runs_are_deterministic() -> void:
