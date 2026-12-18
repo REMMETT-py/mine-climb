@@ -3372,7 +3372,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
-    t.begin("B06-S15-O02", ["scrape", "swing_transfer", "hook_static", "edge_landing"], ["big", "high"], difficulty=42, fall_cost=16.0)
+    t.begin("B06-S15-O02", ["scrape", "swing_transfer", "hook_static", "edge_landing"], ["wide", "high"], difficulty=42, fall_cost=16.0)
     # The Long Fall: two rings out over a shaft that goes down and down, a
     # wall of moss on its near side. From the second ring, a sill on the far
     # wall. A miss is a long fall: lean the pick into the moss and it slows
@@ -4274,7 +4274,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
-    t.begin("B06-S23-O02", ["current_ride", "dive_breach", "swim"], ["mirror"], difficulty=45, fall_cost=3.0)
+    t.begin("B06-S23-O02", ["dive_breach", "current_ride", "swim"], ["mirror"], difficulty=45, fall_cost=3.0)
     # The Counter-Current: two currents meet in this pool. The near half runs
     # with you, the far half runs back at you faster than you can swim, and
     # the bank is beyond it. Ride the first, dive at the meeting, and breach
@@ -4310,6 +4310,130 @@ def build(world, t) -> list:
         t.go("RJ", "land", [top, b - 0.3, b + 6.0])
     t.run_to(t.x - 1.5)
     t.end(area=(b, top - 0.1, t.x, top + 3.0))
+
+    # ================================================================ S24 The Sunken Gallery (exam: current_ride + swim + dive_breach + run_gap)
+    # Drowned arches. Ride, dive, breach, run. And here, for the first time in
+    # the galleries, gaps where the water does not catch you.
+    seg_mark("B06S24")
+    paved(2.0)
+
+    def dry_back(g0, rim, low, x_end, limit=3000, swim=False):
+        """must_work, from the far side of a dry gap that starts at g0 by a rim
+        of stone at `rim` with water behind it: down into the gap, up its step
+        to the rim, and back into the water, where the try began. `swim`: the
+        far side is water, so leave it with a dive to the left."""
+        with t.must_work("from the dry gap: up its step, and back into the water", limit=limit):
+            if swim:
+                t.go("L", "x<=", x_end + 1.1)
+                t.go("LD", "steps", 100)
+                t.go("L", "vy>=", 0.3)
+                t.go("L", "wet<=", 0.965)
+                t.go("LJ", "steps", 10)
+            t.go("L", "x<=", x_end - 0.4)
+            t.go("", "steps", 90)
+            t.go("R", "x>=", x_end - 0.6)
+            t.go("", "steps", 70)
+            t.go("", "check", {"y": [low - 0.05, low + 0.05]})
+            t.go("L", "x<=", g0 + 1.9)
+            t.go("LJ", "land", [rim - (rim - low) / 2.0, g0 - 0.3, g0 + 1.7])
+            t.go("L", "x<=", g0 + 0.5)
+            t.go("LJ", "wet>=", 0.6)
+
+    t.begin("B06-S24-O01", ["current_ride", "dive_breach", "swim", "run_gap"], ["fast", "narrow"], difficulty=46, fall_cost=4.0)
+    # The Drowned Arches: a current runs under two low arches to a high bank
+    # of wet stone at a dry gap. Dive under each arch with the current, breach
+    # out onto the bank at a run, and jump the gap. A miss is not caught by
+    # water here, but by the stone floor of the gap.
+    paved(1.0)
+    dev("B06S24a")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f, roof=3.0)
+    e = t.x
+    sfc = f - 0.6
+    a, b = pool(15.0, sfc - 6.0, sfc, roof=3.2, flow=(2.5, 0.0))
+    arches = [(round(a + 4.0, 2), 1.5), (round(a + 9.0, 2), 2.0)]
+    for cx, dip in arches:
+        t.box(cx, sfc - dip, cx + 0.8, sfc + 8.0)
+        W.prop("lake_curtain", cx, sfc - dip, w=0.8)
+    sh = sfc + 2.3
+    paved(2.6, sh, mat=LIME, roof=4.0)
+    br = t.x
+    low = sh - DEEP
+    X = (round(br + 3.8, 2), sh + 0.5)
+    floor(X[0], low, roof=8.0)
+    paved(6.0, X[1])
+    W.prop("silt", a, sfc, w=round(b - a, 2))
+    swim_in(120)
+    with t.must_fail("riding along the surface: the first arch stops you", limit=600):
+        t.go("", "x>=", arches[0][0] + 1.0)
+    for i, (cx, dip) in enumerate(arches):
+        under(cx, 40 + 20 * i)
+    t.go("R", "x>=", b - 0.9)
+    t.go("", "steps", 120)
+    with t.must_fail("a jump from floating: the bank is too high", limit=900):
+        t.go("RJ", "land", [sh, b - 0.3, br + 0.3])
+    with t.choose("n", list(range(4, 200, 3)), need=3, what="how long to dive, to land running", limit=900) as n:
+        dive_out(n, sh, b - 0.3, br + 0.3)
+        t.go("R", "x>=", br - 0.3)
+        t.go("RJ", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+    dry_back(br, sh, low, X[0])
+
+    t.begin("B06-S24-O02", ["dive_breach", "run_gap", "swim", "current_ride"], ["high", "chain"], difficulty=47, fall_cost=4.5)
+    # The Aqueduct: basins of still water on the tops of the old arches, each
+    # higher than the last, with dry gaps between them. From each basin, dive
+    # and breach over its rim and across the gap; the second basin's current
+    # carries you to its far rim.
+    paved(1.0)
+    dev("B06S24b")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    s1 = f - 0.5
+    a1, b1 = pool(5.0, s1 - 5.0, s1, roof=9.0)
+    rim1 = s1 + 0.4
+    paved(0.6, rim1)
+    g1 = t.x
+    low1 = rim1 - DEEP
+    floor(round(g1 + 2.6, 2), low1, roof=9.0)
+    rim2 = s1 + 2.5                                           # higher than a jump from the water
+    paved(0.6, rim2)
+    s2 = rim2 - 0.3
+    a2, b2 = pool(5.0, s2 - 5.0, s2, roof=9.0, flow=(2.0, 0.0))
+    rim3 = s2 + 0.4
+    paved(0.6, rim3)
+    g2 = t.x
+    low2 = rim3 - DEEP
+    X = (round(g2 + 2.6, 2), s2 + 2.4)
+    floor(X[0], low2, roof=9.0)
+    paved(6.0, X[1])
+    swim_in(120)
+    t.go("R", "x>=", b1 - 0.9)
+    t.go("", "steps", 120)
+    with t.must_fail("a jump from floating: the next rim is too high", limit=900):
+        t.go("RJ", "x>=", a2 + 0.3)
+        t.go("", "wet>=", 0.6)
+    with t.choose("n1", list(range(4, 200, 4)), need=3, what="how long to dive, to clear the first gap", limit=900) as n1:
+        t.go("D", "steps", n1)
+        t.go("", "vy>=", 0.3)
+        t.go("", "wet<=", 0.965)
+        t.go("RJ", "x>=", a2 + 0.3)
+        t.go("", "wet>=", 0.6)
+    t.go("", "steps", 150)
+    dry_back(g1, rim1, low1, a2 - 0.6, swim=True)
+    with t.must_fail("a jump from floating: the far ledge is too high", limit=900):
+        t.go("RJ", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    with t.choose("n2", list(range(4, 200, 4)), need=3, what="how long to dive, to clear the second gap", limit=900) as n2:
+        t.go("D", "steps", n2)
+        t.go("", "vy>=", 0.3)
+        t.go("", "wet<=", 0.965)
+        t.go("RJ", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+    dry_back(g2, rim3, low2, X[0])
 
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)
