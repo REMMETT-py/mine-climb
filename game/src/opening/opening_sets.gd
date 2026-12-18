@@ -2293,9 +2293,14 @@ static func _gem(c: CanvasItem, root: Vector2, dir: Vector2, length: float, w: f
 	var b3 := body - across * w
 	if whole < 1.0:
 		# Broken off: a short stump, its fresh face jagged and pale.
+		# One simple outline (root, the jagged break, back to the root), so it
+		# always triangulates; the fresh face is a pale band along the break.
 		var jag := PackedVector2Array([b0, b1 + dir * w * 0.5, b1.lerp(b2, 0.5) - dir * w * 0.25, b2 + dir * w * 0.4, b3])
-		c.draw_polygon(PackedVector2Array([a0, b0, b3, a3]), PackedColorArray([deep, shade, shade, deep]))
-		c.draw_colored_polygon(jag, Color(0.95 * dim, 0.72 * dim, 0.42 * dim))
+		var stump := PackedVector2Array([a0])
+		stump.append_array(jag)
+		stump.append(a3)
+		c.draw_polygon(stump, PackedColorArray([deep, shade, shade, shade, shade, shade, deep]))
+		c.draw_polyline(jag, Color(0.95 * dim, 0.72 * dim, 0.42 * dim), maxf(3.0, w * 0.35))
 		var outline0 := PackedVector2Array([a0])
 		outline0.append_array(jag)
 		outline0.append(a3)

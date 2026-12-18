@@ -474,5 +474,7 @@ Ruben watched the opening and asked for English names, a hut door that works, no
 - **The cable falls with the miner clipped to it.** It parts far above, so its whole length comes down and hangs from the harness: its weight is what starts the crystal cracking. Nothing here flashes: the strand breaks keep their one soft glint.
 - **No new sounds.** Crystal cracks use `glass` and `chime_c` pitched down, the shatter `rubble_break`, the strands `snap` pitched up and quiet, the falling cable `chain` and `whoosh`.
 - **Development switches** (debug builds only): `--opening-seek=T` runs the first T seconds eight times faster, `--opening-times` prints each scene's length.
-- **Length.** The opening is now about 3 minutes 10 seconds; nothing in the tests caps it.
+- **Each swing costs the cable, seen.** After the first swing two strands part in close-up; after the second a third strand lets its wires go one by one (close-up), then the crew; the last two part when the pick is in.
+- **Broken-off crystals** are drawn as one simple outline (root, jagged break, root) with a pale band along the break. The first version drew the break as its own zig-zag polygon, which crossed itself and failed to triangulate every frame.
+- **Length.** The shaft scene runs about 93 seconds; the whole opening about 3 minutes 30 seconds (measured headless, both languages). Nothing in the tests caps it.
 

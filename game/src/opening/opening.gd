@@ -1852,6 +1852,8 @@ func _shot_shaft() -> void:
 	_shake = 5.0
 	p["amp_want"] = pin.x - STRIKE_REACH - CABLE_X + 6.0       # all the way
 	await _wait(0.3)
+	# Each swing costs the cable: the next strand lets its wires go.
+	await _cable_insert([4], [], 0.3)
 	await _rim_swinging()
 	await _swing_passes(SWIPE)
 	await _strike(pin, func() -> void:
