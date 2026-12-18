@@ -2168,14 +2168,14 @@ static func _fall_feature(c: CanvasItem, kind: String, root: Vector2, tip: Vecto
 				c.draw_rect(Rect2(at - Vector2(s, s) * 0.5, Vector2(s, s)), Color(0.95, 0.94, 0.9))
 				c.draw_rect(Rect2(at - Vector2(s, s) * 0.5, Vector2(s, s * 0.3)), Color(1, 1, 1))
 				c.draw_rect(Rect2(at - Vector2(s, s) * 0.5, Vector2(s, s)), Color(0.6, 0.58, 0.55), false, 2.0)
-			# A great rib, arching out of the wall.
-			var base := root + Vector2(0, -200)
-			var pts := PackedVector2Array()
-			for k in 9:
-				var u := k / 8.0
-				pts.append(base + Vector2(inward * w * 1.3 * sin(u * PI * 0.9), -120.0 * u + 160.0 * u * u))
-			c.draw_polyline(pts, Color(0.35, 0.33, 0.3), 26.0)
-			c.draw_polyline(pts, Color(0.9, 0.87, 0.8), 18.0)
+			# Salt dripping off the ledge's underside in pale fringes.
+			for k in 4:
+				var at := tip.lerp(root, 0.15 + k * 0.2) + Vector2(0, 16)
+				var long := r.randf_range(40, 110)
+				var wide := r.randf_range(6, 12)
+				var drape := PackedVector2Array([at + Vector2(-wide, 0), at + Vector2(wide, 0), at + Vector2(wide * 0.3, long * 0.7), at + Vector2(0, long), at + Vector2(-wide * 0.4, long * 0.6)])
+				c.draw_colored_polygon(drape, Color(0.9, 0.88, 0.82, 0.92))
+				c.draw_line(drape[0], drape[4], Color(1, 1, 1, 0.8), 2.0)
 		"magnet":
 			for k in 4:
 				var at := root + Vector2(inward * r.randf_range(0, w * 0.6), -r.randf_range(20, 240))
