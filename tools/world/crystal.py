@@ -1698,6 +1698,98 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
+    t.begin("B07-S06-O03", ["hook_moving", "lamp_platform", "resonance_note"], ["combo"], difficulty=56, fall_cost=7.7)
+    # Swing to the Mirror: a ring on a long stalk sways over a pit. Catch
+    # it, and while it carries you turn the lamp on the slab of clouded
+    # crystal across; let go onto it, swing at the humming shelf beside it,
+    # lamp back down, and hop up to the lip.
+    paved(1.0)
+    e, f = t.x, t.f
+    low = f - DEEP
+    h = sway(e + 3.4, f + 9.6, 5.6, 0.6, 600, phase=0)
+    tick = metronome(h, e - 3.0, f - 2.0)
+    G = glass(e + 7.4, e + 10.2, f + 2.8)
+    N = note(G[1] + 0.1, G[1] + 1.9, G[2] + 1.3)
+    xw = N[1] + 1.4
+    out = N[2] + 0.6
+    over(low, G[2], N[2], out)
+    floor(xw, low, roof=8.0)
+    paved(6.0, out)
+    t.go("R", "x>=", e - 0.6)
+    stop(30)
+    t.go("", "vent_off", tick)
+    t.go("", "vent_on", tick)
+    with t.choose("d", list(range(150, 450, 8)), need=3, what="when to jump for the ring at your end", limit=1200) as d:
+        t.go("", "steps", d)
+        t.go("J", "steps", 20)
+        t.go("JS", "mode", "HOOK", ring_aim(h))
+    with t.must_fail("the lamp kept on the ring: the slab is a ghost", limit=1200):
+        t.go("S", "steps", 200, ring_aim(h))
+        t.go("R", "land", [G[2], G[0], G[1]], ring_aim(h))
+    with t.choose("k", list(range(60, 420, 3)), need=3, what="when to let go toward the lit slab", limit=1200) as k:
+        t.go("S", "steps", k, mid(G))
+        t.go("R", "land", [G[2], G[0] - 0.25, G[1] + 0.25], mid(G))
+        t.go("", "vx<=", 0.0, mid(G))
+        t.go("", "check", {"x": [G[0], N[0] - 0.3]})
+    strike_from_glass(G, N)
+    t.go("RJ", "land", [N[2], N[0] - 0.25, N[1] + 0.25], mid(G))
+    t.go("R", "x>=", N[1] - 0.3)
+    t.go("RJ", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B07-S06-O04", ["crumble_ledge", "lamp_platform", "short_hop"], ["rhythm"], difficulty=56, fall_cost=4.6)
+    # Ash and Glass: crumbling ash and clouded crystal by turns over a pit,
+    # each a little higher. The ash will not wait and the glass will not hold
+    # in the dark: tap from one to the next without stopping, the lamp always
+    # one step ahead.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0)
+    e = t.x
+    gap, w = 1.5, 1.3
+    P = []
+    x = e + gap
+    for k in range(4):
+        top = f + 0.8 + 0.4 * k
+        P.append(top_at(x, x + w, top, ASH, 0.5) if k % 2 == 0 else glass(x, x + w, top))
+        x += w + gap
+    xw = round(x, 2)
+    out = P[-1][2] + 0.4
+    low = f - DEEP
+    over(low, P[0][2], out)
+    floor(xw, low)
+    paved(6.0, out)
+    pit_back(e, f, low, aim=pt(e + 1.0, low - 9.0))
+
+    def aim_after(k):
+        return mid(P[k + 1]) if k + 1 < len(P) and k % 2 == 0 else (mid(P[k]) if k % 2 == 1 else pt(xw + 1.0, out - 0.4))
+
+    def tap_run(lamp_ahead=True):
+        t.go("R", "x>=", e - 0.5, mid(P[1]))
+        prev = e
+        for k, p in enumerate(P):
+            a = mid(P[k]) if p[0] and k % 2 == 1 else (mid(P[k + 1]) if k + 1 < len(P) else pt(xw + 1.0, out - 0.4))
+            if not lamp_ahead:
+                a = pt(x0 - 20.0, f + 20.0)
+            t.go("R", "x>=", prev - 0.5, a)
+            t.go("RJ", "steps", 3, a)
+            t.go("R", "land", [p[2], p[0] - 0.25, p[1] + 0.25], a)
+            prev = p[1]
+        t.go("R", "x>=", prev - 0.5, pt(xw + 1.0, out - 0.4))
+        t.go("RJ", "steps", 3, pt(xw + 1.0, out - 0.4))
+        t.go("R", "land", [out, xw - 0.3, xw + 5.0], pt(xw + 1.0, out - 0.4))
+
+    t.go("R", "x>=", x0 - 1.0)
+    with t.must_fail("the lamp turned back up the cave: the glass stays a ghost", limit=900):
+        tap_run(False)
+    with t.choose("tk", spread(x0 - 1.0, x0 + 1.4, 13), need=3, what="where to start the run", unit="m") as tk:
+        t.go("R", "x>=", tk, mid(P[1]))
+        tap_run()
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)
     W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
