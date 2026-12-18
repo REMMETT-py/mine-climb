@@ -12597,7 +12597,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 11 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -15669,7 +15669,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 11 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -25826,7 +25826,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 30 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -26151,7 +26151,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 8 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -26230,7 +26230,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 11 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -26521,7 +26521,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 51 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -27256,7 +27256,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 11 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -27430,7 +27430,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 70 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -27569,7 +27569,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 11 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -27778,7 +27778,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 10 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -27872,7 +27872,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 13 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -28198,7 +28198,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 29 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -28687,7 +28687,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 9 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -29043,7 +29043,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 14 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -31516,7 +31516,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 21 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "",
@@ -31952,7 +31952,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 47 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -36813,7 +36813,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 6 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   {
    "choose": "d",
@@ -37401,7 +37401,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 7 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   {
    "choose": "d",
@@ -37993,7 +37993,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 7 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   {
    "choose": "d",
@@ -38708,7 +38708,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 6 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   {
    "choose": "k",
@@ -39596,7 +39596,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 49 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -39980,7 +39980,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 53 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -40678,7 +40678,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 7 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -41047,7 +41047,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 14 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   {
    "choose": "d",
@@ -41325,7 +41325,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 19 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   {
    "must_fail": [
@@ -41661,7 +41661,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 23 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   {
    "must_fail": [
@@ -42046,7 +42046,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 28 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   {
    "choose": "d",
@@ -42631,7 +42631,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 34 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   {
    "must_fail": [
@@ -43013,7 +43013,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 38 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -44225,7 +44225,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 6 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -44477,7 +44477,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 14 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   {
    "must_fail": [
@@ -47738,7 +47738,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 11 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -48596,7 +48596,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 8 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -48972,7 +48972,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 9 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -49468,7 +49468,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 16 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -50451,7 +50451,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 11 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -50901,7 +50901,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 15 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -51809,7 +51809,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 8 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -52072,7 +52072,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 11 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -52451,7 +52451,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 36 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -52795,7 +52795,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 41 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -55078,7 +55078,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 8 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -57935,7 +57935,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 7 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -58055,7 +58055,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 7 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -58851,7 +58851,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 8 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -58974,7 +58974,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 8 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -59827,7 +59827,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 19 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -59947,7 +59947,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 19 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -60299,7 +60299,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 23 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -60419,7 +60419,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 23 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -61684,7 +61684,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 10 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -61809,7 +61809,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 10 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -64220,7 +64220,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 14 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -65141,7 +65141,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 9 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -65691,7 +65691,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 18 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -66994,7 +66994,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 9 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -67245,7 +67245,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 14 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -67642,7 +67642,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 47 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -67883,7 +67883,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 52 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -68137,7 +68137,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 57 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -68240,7 +68240,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 57 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "L",
@@ -68396,7 +68396,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 62 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -68658,7 +68658,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 67 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -69261,7 +69261,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 8 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -70128,7 +70128,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 9 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -70639,7 +70639,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 9 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -72105,7 +72105,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 8 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -73327,7 +73327,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 8 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -78043,7 +78043,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 8 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -78234,7 +78234,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 17 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -81289,7 +81289,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 9 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -83313,7 +83313,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 8 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -84022,7 +84022,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 13 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -85029,7 +85029,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 11 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -85845,7 +85845,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 11 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -86521,7 +86521,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 11 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -86750,7 +86750,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 28 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -86976,7 +86976,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 36 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -87700,7 +87700,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 8 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -88310,7 +88310,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 16 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -89252,7 +89252,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 12 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -89668,7 +89668,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 18 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -90002,7 +90002,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 27 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -90337,7 +90337,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 33 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -90601,7 +90601,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 38 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -90868,7 +90868,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 45 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -91112,7 +91112,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 52 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -91395,7 +91395,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 56 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "R",
@@ -97332,7 +97332,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 8 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   [
    "",
@@ -99728,7 +99728,7 @@
     ]
    ],
    "why": "from the pit, the drain slides you back down the level, 14 m lower",
-   "limit": 6000
+   "limit": 12000
   },
   {
    "must_fail": [

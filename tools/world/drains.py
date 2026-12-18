@@ -338,7 +338,7 @@ def _prove(W, pit, xb, fm):
         cmds.append(["", "check", {"y": [round(fm - 40.0, 4), round(pit["f"] - DROP_MIN + 0.5, 4)], "x": [round(xb - 60.0, 4), round(xb, 4)]}])
         block["must_work"] = cmds
         block["why"] = f"from the pit, the drain slides you back down the level, {pit['f'] - fm:.0f} m lower"
-        block["limit"] = 6000
+        block["limit"] = 12000                    # a long chain of drains can take a minute
 
 
 def make(W, t):
