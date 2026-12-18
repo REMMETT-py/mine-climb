@@ -2206,6 +2206,102 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
+    # ================================================================ S08 Two Lights (test: beam_redirect + lamp_platform, rhythm)
+    if os.environ.get("CRYSTAL_HEIGHTS"):
+        print(f"S08 plan {at('B07-S08') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
+    seg_mark("B07S08")
+    paved(2.5)
+
+    t.begin("B07-S08-O01", ["beam_redirect", "run_gap"], ["rhythm"], difficulty=56, fall_cost=6.0)
+    # Swap the Beam: a prism at the very edge sends the light down over a
+    # low dark slab, or flat across onto a high one past it: never both.
+    # Stand on the low slab, turn the prism behind you, and run: the slab
+    # under you goes dark half a second after the light leaves it.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0)
+    e = t.x
+    P = prism_on_floor(e - 0.2, f, [DOWN, 1024 - 57, RIGHT + 16])
+    W.beam(P[0], f + 6.6, DOWN, 40.0)
+    D1 = dark(e + 0.3, e + 2.6, f - 0.5)
+    D2 = dark(e + 4.0, e + 6.0, f + 1.1)
+    xw = D2[1] + 1.4
+    out = D2[2] + 0.9
+    low = f - DEEP - 0.3
+    over(low, D1[2], D2[2], out)
+    floor(xw, low, roof=7.5)
+    paved(6.0, out)
+    pit_back(e, f, low)
+    t.go("R", "x>=", P[0] - 1.25)
+    t.go("", "vx<=", 0.0)
+    turn(P)
+    t.go("R", "x>=", e + 0.4)
+    t.go("", "vx<=", 0.0)
+    t.go("", "check", {"x": [D1[0] + 0.2, D1[0] + 1.4], "y": [D1[2] - 0.05, D1[2] + 0.05]})
+    with t.must_fail("turning the prism and waiting: the slab under you goes dark", limit=600):
+        strike(P[0], P[1], 18)
+        t.go("", "steps", 70)
+        t.go("", "check", {"y": [D1[2] - 0.05, D1[2] + 0.05], "grounded": True})
+    with t.must_fail("running for the high slab without turning the prism: it is dark", limit=600):
+        t.go("R", "x>=", D1[1] - 0.3)
+        t.go("RJ", "land", [D2[2], D2[0] - 0.25, D2[1] + 0.25])
+    strike(P[0], P[1], 18)
+    with t.choose("w", list(range(0, 60, 2)), need=3, what="how long to wait after the strike lands before running") as w:
+        t.go("", "steps", w)
+        t.go("R", "x>=", D1[1] - 0.3)
+        t.go("RJ", "steps", 14)
+        t.go("J", "land", [D2[2], D2[0] - 0.25, D2[1] + 0.25])
+        t.go("", "vx<=", 0.0)
+        t.go("", "check", {"x": [D2[0], D2[1] - 0.3], "y": [D2[2] - 0.05, D2[2] + 0.05]})
+    t.go("L", "x<=", D2[0] + 0.9)
+    t.go("", "vx>=", 0.0)
+    t.go("RJ", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B07-S08-O02", ["hook_static", "beam_redirect", "release_launch"], difficulty=56, fall_cost=7.4)
+    # Light Before the Ring: past a red ring, high over the pit, a dark slab
+    # no lamp can wake. Turn the prism at the edge first: the light climbs
+    # across to the slab. Then the ring, the swing, and let go onto it.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    A = W.hook(e + 1.9, f + 5.6, 0.4, 1.5)
+    ax = A["at"][0]
+    D = dark(round(ax + 2.4, 2), round(ax + 4.6, 2), f + 4.4)
+    P = prism_on_floor(e - 0.9, f, [DOWN, 95])
+    W.beam(P[0], f + 6.6, DOWN, 40.0)
+    xw = D[1] + 1.2
+    out = D[2] + 1.1
+    low = f - DEEP
+    over(low, D[2], out)
+    floor(xw, low)
+    paved(6.0, out)
+    pit_back(e, f, low)
+    t.go("R", "x>=", P[0] - 1.1)
+    t.go("", "vx<=", 0.0)
+    with t.must_fail("the ring without turning the prism: you fly through the dark slab", limit=900):
+        ring_from_floor(A, e)
+        t.go("S", "x>=", ax + 0.9, mid(D))
+        t.go("R", "land", [D[2], D[0] - 0.25, D[1] + 0.25], mid(D))
+    turn(P)
+    t.go("L", "x<=", x0 - 0.5)
+    t.go("", "vx>=", 0.0)
+    ring_from_floor(A, e)
+    t.go("S", "x>=", ax - 0.2, mid(D))
+    with t.choose("r1", spread(ax + 0.0, ax + 1.7, 35), need=3, what="when to let go toward the lit slab", unit="m", limit=700) as r1:
+        t.go("S", "x>=", r1, mid(D))
+        t.go("R", "land", [D[2], D[0] - 0.25, D[1] + 0.25], mid(D))
+    t.go("", "vx<=", 0.0)
+    t.go("L", "x<=", D[1] - 1.0)
+    t.go("", "vx>=", 0.0)
+    t.go("RJ", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)
     W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
