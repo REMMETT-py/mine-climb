@@ -20,6 +20,13 @@ signal finished
 const VIEW := Vector2(1920, 1080)
 const BAR := 150.0                  # letterbox height: subtitles sit on the lower bar
 const TYPE_RATE := 34.0             # subtitle letters per second
+# How long words stay up (Ruben, build 0.7.4: "allow text to stay longer on
+# screen as it goes too fast"): a line or a caption is on screen for at least
+# READ_BASE seconds plus READ_PER_CHAR for every character of it, in the
+# language shown, and there is a short gap before the next line.
+const READ_BASE := 2.5
+const READ_PER_CHAR := 0.07
+const LINE_GAP := 0.35
 const FALL_SECONDS := 16.0
 const FALL_FROM_DEPTH := 320.0
 const FALL_TO_DEPTH := 5000.0
@@ -50,7 +57,9 @@ var _caption_rule: ColorRect
 var _name: Label
 var _line: Label
 var _depth: Label
-var _say_id := 0
+var _say_next := 0                  # spoken lines asked for so far: each takes a ticket
+var _say_turn := 0                  # the ticket of the line on screen (or the next to come)
+var _say_free := 0.0                # the clock time from which the next line may start
 var _talker: Variant = null
 var _shake := 0.0
 var _biomes: Array = []
@@ -428,10 +437,11 @@ func _shot_hut() -> void:
 	Sfx.loop("wind", 0.25)
 	# Close on a face in the bunk, the bulb swinging above, the wind outside.
 	_cut(Vector2(-820, 150), 2.2)
-	_move(Vector2(-790, 165), 2.45, 7.0)
+	_move(Vector2(-790, 165), 2.45, 14.0)
 	await _fade_to(0.0, 1.8)
+	# The place first, read in peace; the radio speaks as it starts to fade.
 	_show_caption("OP_CAP_CAMP")
-	await _wait(0.5)
+	await _wait(_caption_seconds("OP_CAP_CAMP"))
 	lamp.set_meta("on", true)
 	await _say("OP_NAME_HALDEN", "OP_L_MORNING", VOICE_HALDEN, true, 0.6)
 	lamp.set_meta("on", false)
@@ -529,19 +539,21 @@ func _shot_hut() -> void:
 	lamp.set_meta("on", true)
 	_say("OP_NAME_HALDEN", "OP_L_RADIO_ON", VOICE_HALDEN, true, 1.0)
 	create_tween().tween_method(func(v: float) -> void: lining.set_meta("k", v), 0.0, 1.0, 1.3).set_delay(0.15)
-	await _wait(1.7)
+	await _wait(2.3)
 	lining.visible = false
 	m.props[1] = ""
 	_cut(Vector2(-118, 6), 1.85)
 	m.hands = ["helmet", "helmet"] as Array[String]
 	m.nod = 0.0
-	await _wait(0.4)
+	await _wait(0.5)
 	m.props[0] = ""
 	m.hat = "helmet"
 	Sfx.play("clink", 0.3, 1.3)
 	m.look_at = OpeningSets.HUT_RADIO
-	await _wait(0.5)
+	await _wait(0.8)
 	m.hands = ["helmet", "rest"] as Array[String]
+	# A look at the radio until its words have been read.
+	await _lines_done()
 	await _wait(0.4)
 	lamp.set_meta("on", false)
 	m.look_at = null
@@ -617,7 +629,7 @@ func _shot_cab() -> void:
 	Sfx.loop("engine", 0.3)
 	Sfx.loop("wind", 0.3)
 	_cut(Vector2(0, -10), 1.02)
-	_move(Vector2(0, 10), 1.1, 12.0)
+	_move(Vector2(0, 10), 1.1, 17.0)
 	_fade_to(0.0, 1.0)
 	await _wait(1.4)
 	_turn_head(jess, -0.85, 0.7)
@@ -742,11 +754,11 @@ func _shot_ice() -> void:
 		clock["t"] += delta
 		var t: float = clock["t"]
 		var total := park - start_x
-		var k := clampf(t / 9.5, 0.0, 1.0)
+		var k := clampf(t / 13.0, 0.0, 1.0)
 		var e := 1.0 - pow(1.0 - k, 2.2)
 		cat.position.x = start_x + total * minf(e * 1.0, 1.0)
 		cat.set_meta("moving", k < 0.985)
-		var c := clampf((t - 3.0) / 7.5, 0.0, 1.0)
+		var c := clampf((t - 4.0) / 11.0, 0.0, 1.0)
 		c = c * c * (3.0 - 2.0 * c)
 		_camera.position = Vector2(lerpf(cat.position.x + 260.0, maw.x - 760.0, c), lerpf(110.0, 150.0, c))
 		_camera.zoom = Vector2.ONE * lerpf(1.08, 0.94, c)
@@ -757,14 +769,17 @@ func _shot_ice() -> void:
 			marshal.hands = ["wave", "rest"] as Array[String]
 	drive.call(0.0)
 	_fade_to(0.0, 1.0)
-	await _during(4.4, drive)
-	_show_caption("OP_CAP_MAW")
-	await _during(3.0, drive)
-	_say("OP_NAME_RIGGER", "OP_L_SURVEY", VOICE_JESS, false, 0.4)
 	await _during(3.2, drive)
+	# The place name is read first; then the two in the cab, one after the other.
+	_show_caption("OP_CAP_MAW")
+	await _during(_caption_seconds("OP_CAP_MAW"), drive)
+	_say("OP_NAME_RIGGER", "OP_L_SURVEY", VOICE_JESS, false, 0.4)
+	await _lines_done(drive)
+	await _during(0.5, drive)
 	_say("OP_NAME_DRIVER", "OP_L_ALL", VOICE_TOM, false, 1.2)
 	Sfx.stop_loop("engine")
-	await _during(2.4, drive)
+	await _lines_done(drive)
+	await _during(0.8, drive)
 	_fade_to(1.0, 0.9)
 	await _during(0.9, drive)
 
@@ -1116,7 +1131,7 @@ func _shot_rim() -> void:
 	_move(Vector2(OpeningSets.RIM_CABLE_X + 240.0, y + 1380.0), 0.8, 3.0)
 	await _wait(1.6)
 	_show_caption("OP_CAP_DEPTH")
-	await _wait(2.6)
+	await _wait(maxf(2.6, _caption_seconds("OP_CAP_DEPTH") - 1.9))
 	_move(Vector2(OpeningSets.RIM_CABLE_X - 120.0, y - 90.0), 1.35, 2.0)
 	await _wait(1.9)
 	jess.facing = 1
@@ -1696,12 +1711,13 @@ func _shot_shaft() -> void:
 	for off: float in OpeningSets.SHAFT_CLUSTERS:
 		stops.append(ORE_Y + off + STRIKE_DROP)
 	var at_rope := OpeningSets.shaft_y(168.0, ORE_Y)
-	await _lower(stops[0], 235.0, [
+	# Slow enough that each line has been read before the next thing to say comes by.
+	await _lower(stops[0], 150.0, [
 		[OpeningSets.shaft_y(47.0, ORE_Y), func() -> void: _say("OP_NAME_HALDEN", "OP_L_VIEW", VOICE_HALDEN, true, 0.8)],
 		[at_rope - 420.0, func() -> void: create_tween().tween_property(m, "aim_angle", 0.05, 0.8)],
-		[at_rope - 160.0, func() -> void: _say("OP_NAME_MINER", "OP_L_ROPE", VOICE_YOU, false, 0.8)],
+		[at_rope - 330.0, func() -> void: _say("OP_NAME_MINER", "OP_L_ROPE", VOICE_YOU, false, 0.8)],
 		[at_rope + 380.0, func() -> void: create_tween().tween_property(m, "aim_angle", -0.3, 0.8)],
-		[stops[0] - 330.0, func() -> void: _say("OP_NAME_MINER", "OP_L_STOP", VOICE_YOU, false, 0.7)],
+		[stops[0] - 200.0, func() -> void: _say("OP_NAME_MINER", "OP_L_STOP", VOICE_YOU, false, 0.7)],
 	])
 
 	# ---- 2. The first growth. Clean work: the blow, the ring of it, the
@@ -1709,9 +1725,12 @@ func _shot_shaft() -> void:
 	await _to_work(clusters[0])
 	await _mine(clusters[0], 2, 0)
 	_say("OP_NAME_MINER", "OP_L_ONE", VOICE_YOU, false, 0.5)
-	await _mine(clusters[0], 2, 1)
+	await _mine(clusters[0], 3, 1)
+	await _wait(0.6)
+	# A breath before the radio answers.
+	await _lines_done()
 	_say("OP_NAME_HALDEN", "OP_L_FILL", VOICE_HALDEN, true, 0.6)
-	await _mine(clusters[0], 1, 2)
+	await _mine(clusters[0], 2, 2)
 	await _wait(0.5)
 
 	# ---- 3. The second. The first sign: a creak, a shiver down the cable,
@@ -1728,6 +1747,7 @@ func _shot_shaft() -> void:
 	(p["grit"] as CPUParticles2D).restart()
 	_shake = 1.5
 	await _mine(clusters[1], 2, 2)
+	await _lines_done()
 	_mine(clusters[1], 2, 0)
 	await _wait(0.25)
 	await _cable_insert([0], [], 0.8)
@@ -1737,7 +1757,7 @@ func _shot_shaft() -> void:
 	# stop, the lamp dims. Then back to work.
 	await _from_work()
 	_say("OP_NAME_MINER", "OP_L_MORE", VOICE_YOU, false, 0.5)
-	await _wait(0.8)
+	await _wait(1.6)
 	await _lower(stops[2] - 74.0, 130.0)
 	Sfx.play("creak", 0.9, 0.9, 0.0)
 	Sfx.play("clink", 0.5, 0.6)
@@ -1758,6 +1778,7 @@ func _shot_shaft() -> void:
 	lamp.modulate.a = 0.22
 	beam.set_meta("dim", 1.0)
 	await _wait(0.3)
+	await _lines_done()
 	await _say("OP_NAME_HALDEN", "OP_L_SLIP", VOICE_HALDEN, true, 0.4)
 	await _to_work(clusters[2])
 	await _mine(clusters[2], 2, 2)
@@ -1772,8 +1793,9 @@ func _shot_shaft() -> void:
 	await _say("OP_NAME_HALDEN", "OP_L_COMEUP", VOICE_HALDEN, true, 0.3)
 	_say("OP_NAME_MINER", "OP_L_ONEMORE", VOICE_YOU, false, 0.7)
 	await _wait(0.5)
-	await _mine(clusters[2], 2, 0)
+	await _mine(clusters[2], 3, 0)
 	await _wait(0.5)
+	await _lines_done()
 
 	# ---- 6. They start to haul, and the fifth sign is the worst yet: the
 	# winch lets go. A long drop, a stop that shakes the whole cable. And
@@ -2630,25 +2652,54 @@ func _build_ui() -> void:
 	_build_skip(ui)
 
 
-## A place name: slides a rule out under it, holds, and fades.
+## How long a text needs to be read comfortably.
+static func read_seconds(text: String) -> float:
+	return READ_BASE + READ_PER_CHAR * text.length()
+
+
+## From a caption's first frame to the moment it starts to fade.
+func _caption_seconds(key: String) -> float:
+	return 0.8 + read_seconds(tr(key))
+
+
+## Waits until every spoken line asked for so far has been read and has left
+## the screen. `each_frame`, if given, keeps a scene moving meanwhile.
+func _lines_done(each_frame := Callable()) -> void:
+	while _say_turn < _say_next and not _done:
+		if each_frame.is_valid():
+			each_frame.call(get_process_delta_time())
+		await get_tree().process_frame
+
+
+## A place name: slides a rule out under it, holds long enough to read, and fades.
 func _show_caption(key: String) -> void:
 	_caption.text = tr(key)
+	if _times:
+		print("opening: caption %s (%d letters) at %.1f s, holds %.1f s" % [key, _caption.text.length(), _clock, read_seconds(_caption.text)])
 	_caption_rule.size.x = 0.0
 	_caption_rule.modulate.a = 1.0
 	var t := create_tween()
 	t.tween_property(_caption, "modulate:a", 1.0, 0.8)
 	t.parallel().tween_property(_caption_rule, "size:x", 260.0, 0.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	t.tween_interval(3.2)
+	t.tween_interval(read_seconds(_caption.text))
 	t.tween_property(_caption, "modulate:a", 0.0, 0.8)
 	t.parallel().tween_property(_caption_rule, "modulate:a", 0.0, 0.8)
 
 
-## One spoken line: the name, the words typed out with a mumbling voice, a
-## hold. `actor`, if given, talks while the words come (a CineActor moves its
-## mouth and head; a cab head painter gets its "talk" meta).
+## One spoken line: the name, the words typed out with a mumbling voice, and
+## a hold long enough to read them (`read_seconds`, and never less than `hold`
+## after the last letter). Lines take turns: one asked for while another is
+## still up waits for it to leave, plus a short gap, so no line is ever cut or
+## covered. `actor`, if given, talks while the words come (a CineActor moves
+## its mouth and head; a cab head painter gets its "talk" meta).
 func _say(who: String, key: String, voice: float, radio := false, hold := 1.5, actor: Node = null) -> void:
-	_say_id += 1
-	var id := _say_id
+	var ticket := _say_next
+	_say_next += 1
+	var asked := _clock
+	while (ticket != _say_turn or _clock < _say_free) and not _done:
+		await get_tree().process_frame
+	if _done:
+		return
 	_set_talking(_talker, false)
 	_talker = actor
 	_set_talking(actor, true)
@@ -2659,9 +2710,10 @@ func _say(who: String, key: String, voice: float, radio := false, hold := 1.5, a
 	_line.visible_characters = 0
 	_name.modulate.a = 1.0
 	_line.modulate.a = 1.0
+	var began := _clock
 	var shown := 0.0
 	var total := _line.text.length()
-	while shown < total and id == _say_id:
+	while shown < total and not _done:
 		shown += TYPE_RATE * get_process_delta_time()
 		var count := mini(int(shown), total)
 		if count > _line.visible_characters:
@@ -2670,17 +2722,19 @@ func _say(who: String, key: String, voice: float, radio := false, hold := 1.5, a
 				Sfx.mumble(voice, radio)
 		await get_tree().process_frame
 	_line.visible_characters = -1
-	if id == _say_id:
-		_set_talking(actor, false)
-	var held := 0.0
-	while held < hold and id == _say_id:
-		held += get_process_delta_time()
+	_set_talking(actor, false)
+	var typed := _clock
+	var until := maxf(began + read_seconds(_line.text), typed + hold)
+	while _clock < until and not _done:
 		await get_tree().process_frame
-	if id == _say_id:
-		var t := create_tween()
-		t.tween_property(_line, "modulate:a", 0.0, 0.3)
-		t.parallel().tween_property(_name, "modulate:a", 0.0, 0.3)
-		await t.finished
+	var t := create_tween()
+	t.tween_property(_line, "modulate:a", 0.0, 0.3)
+	t.parallel().tween_property(_name, "modulate:a", 0.0, 0.3)
+	await t.finished
+	if _times:
+		print("opening: line %s (%d letters) waited %.1f s, was up %.1f s" % [key, total, began - asked, _clock - began])
+	_say_free = _clock + LINE_GAP
+	_say_turn += 1
 
 
 func _set_talking(actor: Variant, on: bool) -> void:
