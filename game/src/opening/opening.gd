@@ -49,7 +49,7 @@ var _name: Label
 var _line: Label
 var _depth: Label
 var _say_id := 0
-var _talker: Node = null
+var _talker: Variant = null
 var _shake := 0.0
 var _biomes: Array = []
 var _preview_insert := -1
@@ -1558,13 +1558,13 @@ func _say(who: String, key: String, voice: float, radio := false, hold := 1.5, a
 		await t.finished
 
 
-func _set_talking(actor: Node, on: bool) -> void:
+func _set_talking(actor: Variant, on: bool) -> void:
 	if actor == null or not is_instance_valid(actor):
 		return
 	if actor is CineActor:
 		(actor as CineActor).talking = on
 	else:
-		actor.set_meta("talk", on)
+		(actor as Node).set_meta("talk", on)
 
 
 func _wait(seconds: float) -> void:

@@ -865,7 +865,6 @@ static func cab(parent: Node2D) -> Dictionary:
 				for i in 12:
 					var a := -PI * 0.5 + PI * i / 11.0
 					cheek.append(Vector2(hx + s * 70.0 * cos(a) * (0.25 + 0.75 * k), -130 + 70.0 * sin(a)))
-				cheek.append(Vector2(hx + s * 10.0, -60))
 				c.draw_colored_polygon(cheek, Color(0.36, 0.27, 0.26).lerp(Color(0.62, 0.45, 0.4), k * 0.6))
 				var nose := Vector2(hx + s * (40.0 + 34.0 * k), -132)
 				c.draw_colored_polygon(PackedVector2Array([nose + Vector2(-s * 12.0, -18), nose + Vector2(s * 12.0 * k, 6), nose + Vector2(-s * 10.0, 14)]), Color(0.6, 0.44, 0.38))
