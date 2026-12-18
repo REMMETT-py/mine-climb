@@ -99,6 +99,10 @@ func jump_cut_speed() -> float:
 @export var stagger_time: float = 0.3         ## no jumping and weak steering while staggered
 @export var stagger_control: float = 0.4
 @export var soft_land_window: float = 0.15    ## pressing S this soon before touching down cancels the stagger
+@export var down_fall: float = 6.0            ## a hard landing after a fall this high knocks the miner down (D-068) ...
+@export var down_fall_far: float = 20.0       ## ... longer the further, up to a fall this high
+@export var down_time_min: float = 0.6        ## seconds down after the shortest such fall ...
+@export var down_time_max: float = 1.5        ## ... and after the longest. Keys do nothing until he is up
 @export var scrape_speed: float = 4.0         ## dragging the pickaxe on a soft wall slows a fall to this ...
 @export var scrape_decel: float = 100.0       ## ... shedding speed this fast (more than gravity). It never holds you: no climbing
 

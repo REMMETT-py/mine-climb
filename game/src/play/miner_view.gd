@@ -51,6 +51,15 @@ var _hang := 0.0              # body angle along the chain, eased so a catch nev
 var _flail := 0.0             # 0..1: a real fall, arms and legs fighting the air
 var _flail_t := 0.0
 var crawl := false               # holding S on the flat (set by the game each frame)
+var fall_m := 0.0                # how far he has fallen so far in this fall (m), 0 when not falling
+var down := -1.0                 # 0..1 through a knock-down after a big fall (D-068), -1 on his feet
+var _limp := 0.0                 # 0..1: a long fall, the body gone slack
+var _tumble := 0.0               # radians: the slow turn of a slack body, then lying and getting up
+var _down_from := 0.0            # the turn he hit the ground with
+var _lie := 0.0                  # lying on his back or front: +-PI/2
+var _was_down := false
+const TUMBLE_RATE := 1.3         # rad/s at most: a slow roll, never a spin
+const LIMP_FROM := 4.0           # metres of fall before the body goes slack
 
 
 func advance(delta: float, moved_m: float) -> void:
@@ -75,6 +84,28 @@ func advance(delta: float, moved_m: float) -> void:
 	var falling := mode == PlayerSim.Mode.AIR and speed_y < -6.5 and swing < 0.0 and swim < 0.3
 	_flail = lerpf(_flail, 1.0 if falling else 0.0, 1.0 - exp(-(7.0 if falling else 12.0) * delta))
 	_flail_t += delta * (0.6 + 0.4 * _flail)
+	# A long fall: the body goes slack and turns over slowly, arms and legs
+	# trailing. Landing from it he lies a moment, pushes himself up, stands.
+	var limp_target := 1.0 if mode == PlayerSim.Mode.AIR and fall_m > LIMP_FROM and swim < 0.3 and swing < 0.0 else 0.0
+	_limp = lerpf(_limp, limp_target, 1.0 - exp(-(2.5 if limp_target > _limp else 9.0) * delta))
+	if down >= 0.0:
+		if not _was_down:
+			var w := wrapf(_tumble, -PI, PI)
+			_lie = (PI * 0.5 if w > 0.0 else -PI * 0.5) if absf(w) > 0.3 else -PI * 0.5 * facing
+			_down_from = _lie + wrapf(w - _lie, -PI, PI)
+			_was_down = true
+		if down < 0.5:
+			_tumble = lerpf(_down_from, _lie, _ease(down / 0.15))     # down onto the rock
+		elif down < 0.8:
+			_tumble = lerpf(_lie, _lie * 0.35, _ease((down - 0.5) / 0.3))   # pushes himself up
+		else:
+			_tumble = lerpf(_lie * 0.35, 0.0, _ease((down - 0.8) / 0.2))  # and stands
+	else:
+		_was_down = false
+		if _limp > 0.02:
+			_tumble += delta * TUMBLE_RATE * _limp * facing
+		else:
+			_tumble = lerp_angle(_tumble, 0.0, 1.0 - exp(-10.0 * delta))
 	var hang_target := 0.0
 	if mode == PlayerSim.Mode.HOOK:
 		# The simulation turns the hanging body and stops it against rock: draw
@@ -94,6 +125,11 @@ func advance(delta: float, moved_m: float) -> void:
 	queue_redraw()
 
 
+static func _ease(t: float) -> float:
+	var c := clampf(t, 0.0, 1.0)
+	return c * c * (3.0 - 2.0 * c)
+
+
 func on_landed(impact_speed: float) -> void:
 	_squash = clampf(impact_speed / 26.0, 0.08, 0.35)
 
@@ -109,10 +145,21 @@ func _draw() -> void:
 	# The body turns about the hands (eased), on top of the lean and squash.
 	var body := Transform2D(_lean, Vector2(sx, sy), 0.0, Vector2.ZERO)
 	var about_hands := Transform2D(hang, GRIP - GRIP.rotated(hang))
-	draw_set_transform_matrix(about_hands * body)
+	# A slack fall turns the body about its middle; lying and getting up, the
+	# turned body rests on the rock under the feet.
+	var turn := _tumble
+	var middle := Vector2(0, -70)
+	var rest := 0.0
+	var push := 0.0      # 0..1: on hands and knees, pushing up
+	if down >= 0.0:
+		rest = 70.0 - (62.0 * absf(cos(turn)) + 14.0 * absf(sin(turn)))
+		push = clampf((down - 0.5) / 0.3, 0.0, 1.0) * (1.0 - clampf((down - 0.8) / 0.2, 0.0, 1.0))
+	var about_middle := Transform2D(turn, middle - middle.rotated(turn) + Vector2(0, rest))
+	draw_set_transform_matrix(about_middle * about_hands * body)
 	var f := float(_look)
 	var breath := sin(Time.get_ticks_msec() * 0.0025) * 1.2
 	var crouch := 30.0 if crawl else (22.0 if mode == PlayerSim.Mode.SLIDE else 0.0)
+	crouch = maxf(crouch, 30.0 * push)
 	var hip := Vector2(0, -66.0 + crouch)
 	var shoulder := Vector2(2.0 * f, -103 + crouch + breath * 0.5)
 	var head := shoulder + Vector2(2.0 * f, -21)
@@ -198,9 +245,9 @@ func _draw() -> void:
 		hand_front += Vector2(10.0 * f, -22.0)
 		hand_back += Vector2(-10.0 * f, -16.0)
 
-	if _flail > 0.01:
+	if _flail * (1.0 - _limp) > 0.01 and down < 0.0:
 		# Legs kick, the free arm wheels, the pickaxe is held up and out in one fist.
-		var k := _flail
+		var k := _flail * (1.0 - _limp)
 		var ft := _flail_t * 9.0
 		foot_a = foot_a.lerp(Vector2(-6.0 * f + sin(ft) * 16.0, -16.0 + cos(ft) * 10.0), k)
 		foot_b = foot_b.lerp(Vector2(8.0 * f - sin(ft) * 16.0, -6.0 - cos(ft) * 10.0), k)
@@ -215,6 +262,44 @@ func _draw() -> void:
 			side = f
 		else:
 			hand_front = hand_front.lerp(front_shoulder + Vector2.from_angle(ft * 0.85 - PI * 0.5) * 36.0, k)
+		hand_front = _within(front_shoulder, hand_front, UPPER_ARM + FOREARM - 1.0)
+		hand_back = _within(back_shoulder, hand_back, UPPER_ARM + FOREARM - 1.0)
+
+	if _limp > 0.01 and down < 0.0:
+		# Slack: arms and legs trail up behind the falling body, loose and slow.
+		var k := _limp
+		var up := Vector2(0, -1).rotated(-turn)        # the way the air pushes, in the body's frame
+		var across := Vector2(-up.y, up.x)
+		var t := _flail_t * 2.2
+		hand_back = hand_back.lerp(back_shoulder + up * 30.0 - across * (14.0 + 3.0 * sin(t)), k)
+		hand_front = hand_front.lerp(front_shoulder + up * 30.0 + across * (14.0 + 3.0 * sin(t + 1.3)), k)
+		foot_a = foot_a.lerp(hip + Vector2(-9.0, 58.0).lerp(up * 40.0, 0.3) + across * 2.0 * sin(t + 0.6), k)
+		foot_b = foot_b.lerp(hip + Vector2(9.0, 56.0).lerp(up * 40.0, 0.25) - across * 2.0 * sin(t + 2.0), k)
+		if has_pick:
+			pick_dir = pick_dir.lerp(up.rotated(0.5 * f), k).normalized()
+			pick_from = pick_from.lerp(hand_front - pick_dir * 12.0, k)
+		hand_front = _within(front_shoulder, hand_front, UPPER_ARM + FOREARM - 1.0)
+		hand_back = _within(back_shoulder, hand_back, UPPER_ARM + FOREARM - 1.0)
+	elif down >= 0.0:
+		# Lying still, then hands to the rock and up onto the feet.
+		var ground := Vector2(0, 1).rotated(-turn)      # the rock, in the body's frame
+		var lying := 1.0 - clampf((down - 0.45) / 0.15, 0.0, 1.0)
+		var flat_back := back_shoulder + Vector2(-4.0 * f, 40.0)
+		var flat_front := front_shoulder + Vector2(6.0 * f, 40.0)
+		var braced_back := back_shoulder + ground * 38.0
+		var braced_front := front_shoulder + ground * 38.0
+		var up_k := 1.0 - clampf((down - 0.8) / 0.2, 0.0, 1.0)
+		hand_back = hand_back.lerp(flat_back.lerp(braced_back, 1.0 - lying), up_k)
+		hand_front = hand_front.lerp(flat_front.lerp(braced_front, 1.0 - lying), up_k)
+		if lying > 0.0:
+			foot_a = foot_a.lerp(Vector2(-6.0, 0.0), lying)
+			foot_b = foot_b.lerp(Vector2(8.0, -2.0), lying)
+		if has_pick:
+			# Lying, the pick lies along him; getting up, it comes up in his fist.
+			var upright := Vector2(0.45 * f, -1.0).rotated(-turn).normalized()
+			var along := Vector2(0, 1).lerp(upright, 1.0 - lying).normalized()
+			pick_dir = along.lerp(pick_dir, 1.0 - up_k).normalized()
+			pick_from = hand_front - pick_dir * (20.0 if lying > 0.5 else 12.0)
 		hand_front = _within(front_shoulder, hand_front, UPPER_ARM + FOREARM - 1.0)
 		hand_back = _within(back_shoulder, hand_back, UPPER_ARM + FOREARM - 1.0)
 

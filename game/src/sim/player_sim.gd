@@ -72,6 +72,8 @@ var stroke: int = 0         # steps until the next stroke under water
 var breaching: bool = false # jumping out of the water, until the jump is over
 var dive_depth: float = 0.0 # how far under the float line the feet have gone on this dive (the breach's strength)
 var stagger: int = 0          # steps of stagger left after a hard landing
+var down_left: int = 0        # steps left lying down after a big fall (keys do nothing), 0 = on his feet
+var down_total: int = 0       # how long this knock-down lasts in all (for drawing him get up)
 var down_ago: int = 10000     # steps since S was last pressed (soft landing)
 var gone := PackedByteArray()          # per box: 1 while crumbled away
 var crumble_left := PackedInt32Array() # per box: steps until it falls, 0 = not crumbling
@@ -134,6 +136,7 @@ var ev_prism: int = -1                # prism struck this step (it turns)
 var ev_shattered: int = -1            # crystal ring that broke this step
 var ev_bell: int = -1                 # bell ring caught this step: its humming crystal sounds
 var ev_woke: int = -1                 # a clouded crystal turned solid this step (one of them)
+var ev_downed: bool = false           # a big fall knocked the miner down this step
 var ev_hang_hit: bool = false         # the hanging body met rock: the swing stopped against it
 
 # --- derived from feel once ---
@@ -275,6 +278,8 @@ func place(px: float, py: float) -> void:
 	wall_ago = 10000
 	kick_lock = 0
 	bite_left = 0
+	down_left = 0
+	down_total = 0
 	hang_ux = 0.0
 	hang_uy = 1.0
 	slack = false
@@ -350,6 +355,7 @@ func step(input: int, aim_units: int = 0) -> void:
 	ev_bell = -1
 	ev_woke = -1
 	ev_hang_hit = false
+	ev_downed = false
 	step_count += 1
 	_step_movers()
 	_near = world.near(y - 3.0, y + _h + 3.0)
@@ -361,8 +367,16 @@ func step(input: int, aim_units: int = 0) -> void:
 	if _crystal:
 		_step_crystals()
 
+	var held := input
+	var was_down := down_left > 0
+	if was_down:
+		# Knocked down by a big fall: he lies there, then gets up by himself.
+		# Keys do nothing meanwhile, and a key still held when he is up has to
+		# be pressed again.
+		down_left -= 1
+		input = 0
 	var pressed := input & ~prev_input
-	prev_input = input
+	prev_input = held if was_down else input
 
 	if regrab > 0:
 		regrab -= 1
@@ -832,6 +846,14 @@ func _land(kind: int, speed: float) -> void:
 		else:
 			stagger = Sim.steps(feel.stagger_time)
 			ev_staggered = true
+			var fell := fall_top - y
+			if fell >= feel.down_fall:
+				# A big fall: he goes down, longer the further he fell (D-068).
+				var k := clampf((fell - feel.down_fall) / (feel.down_fall_far - feel.down_fall), 0.0, 1.0)
+				down_total = Sim.steps(lerpf(feel.down_time_min, feel.down_time_max, k))
+				down_left = down_total
+				stagger = maxi(stagger, down_left)
+				ev_downed = true
 	if ground_box >= 0 and speed >= feel.stagger_speed and world.mat(ground_box, SimWorld.M_CRUMBLE) > 0.0 \
 			and crumble_left[ground_box] == 0 and regrow_left[ground_box] == 0:
 		# A hard landing goes straight through packed ash (D-061): the crust is
@@ -1605,6 +1627,8 @@ func copy_from(other: PlayerSim) -> void:
 	bounces = other.bounces
 	fall_top = other.fall_top
 	stagger = other.stagger
+	down_left = other.down_left
+	down_total = other.down_total
 	down_ago = other.down_ago
 	kick_side = other.kick_side
 	wall_side = other.wall_side
@@ -1918,7 +1942,7 @@ func snapshot() -> PackedFloat64Array:
 		ground_box, bounces, fall_top, stagger, down_ago, swing_dir, swing_top,
 		kick_side, wall_side, wall_ago, kick_lock,
 		stroke, 1.0 if breaching else 0.0,
-		hang_ux, hang_uy, 1.0 if slack else 0.0,
+		hang_ux, hang_uy, 1.0 if slack else 0.0, down_left, down_total,
 	])
 	for i in gone.size():
 		state.append(gone[i] + 2 * crumble_left[i] + 100000 * regrow_left[i])
