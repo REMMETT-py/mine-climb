@@ -89,7 +89,7 @@ var shattered := PackedInt32Array()    # crystal rings that are broken now
 var hook_turns: int = 0                # turns of the swing since the catch (a crystal ring holds one swing)
 var hang_ux: float = 0.0               # hanging: the body's direction from the feet to the hands (upright: 0, 1)
 var hang_uy: float = 1.0
-var spin: int = 0                      # steps S has been held under water: the geyser's wind-up (0 = none)
+var spin: int = 0                      # steps S has been held on its own under water: the geyser's wind-up (0 = none)
 var slack: bool = false                # hanging with the chain slack (caught at or above the ring): falling until it is taut
 var beam_pieces := PackedFloat64Array()   # where the light goes this step: x0, y0, x1, y1 per piece
 
@@ -136,6 +136,7 @@ var ev_prism: int = -1                # prism struck this step (it turns)
 var ev_shattered: int = -1            # crystal ring that broke this step
 var ev_bell: int = -1                 # bell ring caught this step: its humming crystal sounds
 var ev_woke: int = -1                 # a clouded crystal turned solid this step (one of them)
+var ev_geyser: bool = false           # letting go of S under water shot the miner up (the spin's geyser)
 var ev_downed: bool = false           # a big fall knocked the miner down this step
 var ev_hang_hit: bool = false         # the hanging body met rock: the swing stopped against it
 
@@ -161,6 +162,8 @@ var _hit_box: int = -1
 var _vent_cap: float = 0.0
 var _drip_lock_steps: int
 var _bite_steps: int
+var _geyser_min_steps: int
+var _geyser_full_steps: int
 var _rain := false                     # the world has drips or clay: their state joins the snapshot
 var _sea := false                      # the world has water: the dive's depth joins the snapshot
 var _crystal := false                  # the world has crystal, beams or crystal rings: their state joins the snapshot
@@ -190,6 +193,8 @@ func _init(p_feel: Feel, p_world: SimWorld) -> void:
 	_kick_grace_steps = Sim.steps(feel.wall_kick_grace)
 	_drip_lock_steps = Sim.steps(feel.drip_lock)
 	_bite_steps = maxi(1, Sim.steps(feel.bite_time))
+	_geyser_min_steps = maxi(1, Sim.steps(feel.geyser_min_time))
+	_geyser_full_steps = maxi(_geyser_min_steps, Sim.steps(feel.geyser_full_time))
 	drip_hit.resize(world.drip_count())
 	drip_hit.fill(-1000000000)
 	_rain = world.drip_count() > 0
@@ -280,6 +285,7 @@ func place(px: float, py: float) -> void:
 	bite_left = 0
 	down_left = 0
 	down_total = 0
+	spin = 0
 	hang_ux = 0.0
 	hang_uy = 1.0
 	slack = false
@@ -356,6 +362,7 @@ func step(input: int, aim_units: int = 0) -> void:
 	ev_woke = -1
 	ev_hang_hit = false
 	ev_downed = false
+	ev_geyser = false
 	step_count += 1
 	_step_movers()
 	_near = world.near(y - 3.0, y + _h + 3.0)
@@ -438,6 +445,21 @@ func step(input: int, aim_units: int = 0) -> void:
 		ground = GROUND_NONE
 		coyote = 0
 	var swimming := _swimming()
+	if swimming and mode == Mode.AIR:
+		# The geyser (D-068): S held on its own under water winds up a spin;
+		# letting go shoots the miner straight up out of the water, as high as
+		# the wind-up earns. S with A or D is a plain dive.
+		if down and dir == 0:
+			spin = mini(spin + 1, _geyser_full_steps)
+		elif down:
+			spin = 0
+		elif spin >= _geyser_min_steps:
+			_geyser()
+			swimming = false
+		else:
+			spin = 0
+	else:
+		spin = 0
 	if is_grounded():
 		_update_slide_state(down, dir)
 		if mode == Mode.SLIDE:
@@ -690,6 +712,30 @@ func _swim_velocity(dir: int) -> void:
 			stroke = Sim.steps(feel.swim_stroke_time)
 			buffer = 0
 			ev_stroke = true
+
+
+## 0..1: how far the geyser spin is wound up (for drawing it).
+func spin_charge() -> float:
+	return float(spin) / float(_geyser_full_steps) if spin > 0 else 0.0
+
+
+## Lets the wound-up spin go: straight up out of the water, the feet topping
+## out exactly geyser_top over the surface from a full wind-up, less from a
+## shorter one (the same heights a dive that long used to breach to).
+func _geyser() -> void:
+	var surface := world.waters[water * SimWorld.WATER_STRIDE + 3]
+	var r := 1.0 - clampf(float(spin) / float(_geyser_full_steps), 0.0, 1.0)
+	var top := surface + feel.geyser_top * (1.0 - r * sqrt(r))
+	spin = 0
+	vx = 0.0
+	vy = sqrt(2.0 * _g_up * maxf(top - y, 0.0))
+	breaching = true
+	dive_depth = 0.0
+	buffer = 0
+	coyote = 0
+	can_cut_jump = false
+	ev_geyser = true
+	ev_breach = true
 
 
 func _jump() -> void:
@@ -1628,6 +1674,7 @@ func copy_from(other: PlayerSim) -> void:
 	fall_top = other.fall_top
 	stagger = other.stagger
 	down_left = other.down_left
+	spin = other.spin
 	down_total = other.down_total
 	down_ago = other.down_ago
 	kick_side = other.kick_side
@@ -1952,6 +1999,7 @@ func snapshot() -> PackedFloat64Array:
 		state.append(left)
 	if _sea:
 		state.append(dive_depth)
+		state.append(spin)
 	if _rain:
 		state.append(bite_left)
 		for hit in drip_hit:

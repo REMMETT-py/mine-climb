@@ -122,6 +122,9 @@ func jump_cut_speed() -> float:
 @export var breach_carry := 1.2        # times your rising speed added to it (dive, rise, jump: higher)
 @export var breach_depth_gain := 2.2   # m/s more for every metre the dive went under the float line (Deep Water)
 @export var breach_depth_max := 3.0    # metres of dive that count: deeper than this adds nothing
+@export var geyser_min_time := 0.15    # s: S held alone under water at least this long winds up the geyser spin (D-068) ...
+@export var geyser_full_time := 1.5    # s: ... fully wound after this long
+@export var geyser_top := 4.24         # m over the surface the feet reach from a full wind-up: the deepest dive's breach, exactly as high
 @export var wade_slow := 0.55          # share of run speed lost when wading at the float line
 
 @export_group("Wall kick")

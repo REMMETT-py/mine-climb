@@ -944,6 +944,9 @@ func _process(delta: float) -> void:
 			if sim.ev_breach:
 				Sfx.play("splash", 0.35, 1.5)
 				_splash(_to_screen(sim.x, _water_surface()), 0.35)
+			if sim.ev_geyser:
+				Sfx.play("splash", 0.55, 0.85)
+				_miner.on_geyser()
 			if sim.ev_stroke:
 				Sfx.play("stroke", 0.5, 0.95 + 0.1 * float(sim.step_count % 3))
 			if sim.ev_wall_kick:
@@ -1011,6 +1014,7 @@ func _draw_frame(delta: float) -> void:
 	_miner.speed_y = -9.0 if _cut_air else sim.vy
 	_miner.slope = sim.ground_slope()
 	_miner.fall_m = sim.fall_top - y if sim.mode == PlayerSim.Mode.AIR and sim.vy < 0.0 and not _flying else 0.0
+	_miner.spin = sim.spin_charge() if sim.spin > 0 and not _locked else 0.0
 	_miner.down = 1.0 - float(sim.down_left) / float(sim.down_total) if sim.down_left > 0 and sim.down_total > 0 else -1.0
 	_miner.crawl = sim.mode == PlayerSim.Mode.SLIDE and sim.ground < 0 and absf(sim.vx) <= sim.feel.crawl_speed + 0.3
 	var hooked := sim.mode == PlayerSim.Mode.HOOK

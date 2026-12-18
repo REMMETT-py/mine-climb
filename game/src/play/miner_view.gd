@@ -53,6 +53,12 @@ var _flail_t := 0.0
 var crawl := false               # holding S on the flat (set by the game each frame)
 var fall_m := 0.0                # how far he has fallen so far in this fall (m), 0 when not falling
 var down := -1.0                 # 0..1 through a knock-down after a big fall (D-068), -1 on his feet
+var spin := 0.0                  # 0..1: the geyser spin wound up under water (D-068), 0 when not
+var _spin_phase := 0.0
+var _spin_show := 0.0            # eased, so the swirl grows and fades, never pops
+var _jet := 0.0                  # 1 -> 0 after the geyser lets go: bubbles trail below the feet
+const SPIN_TURNS := 2.4          # turns a second at full wind-up: a quick turn on the spot, never a blur
+const COL_SWIRL := Color(0.72, 0.9, 1.0)
 var _limp := 0.0                 # 0..1: a long fall, the body gone slack
 var _tumble := 0.0               # radians: the slow turn of a slack body, then lying and getting up
 var _down_from := 0.0            # the turn he hit the ground with
@@ -84,6 +90,12 @@ func advance(delta: float, moved_m: float) -> void:
 	var falling := mode == PlayerSim.Mode.AIR and speed_y < -6.5 and swing < 0.0 and swim < 0.3
 	_flail = lerpf(_flail, 1.0 if falling else 0.0, 1.0 - exp(-(7.0 if falling else 12.0) * delta))
 	_flail_t += delta * (0.6 + 0.4 * _flail)
+	_spin_show = lerpf(_spin_show, spin, 1.0 - exp(-10.0 * delta))
+	if spin > 0.0:
+		_spin_phase = fposmod(_spin_phase + delta * TAU * (0.7 + (SPIN_TURNS - 0.7) * spin), TAU)
+	else:
+		_spin_phase = lerp_angle(_spin_phase, 0.0, 1.0 - exp(-12.0 * delta))
+	_jet = maxf(_jet - delta * 1.6, 0.0)
 	# A long fall: the body goes slack and turns over slowly, arms and legs
 	# trailing. Landing from it he lies a moment, pushes himself up, stands.
 	var limp_target := 1.0 if mode == PlayerSim.Mode.AIR and fall_m > LIMP_FROM and swim < 0.3 and swing < 0.0 else 0.0
@@ -134,6 +146,10 @@ func on_landed(impact_speed: float) -> void:
 	_squash = clampf(impact_speed / 26.0, 0.08, 0.35)
 
 
+func on_geyser() -> void:
+	_jet = 1.0
+
+
 func on_jumped() -> void:
 	_squash = -0.16
 
@@ -143,6 +159,12 @@ func _draw() -> void:
 	var sx := 1.0 + _squash * 0.6
 	var hang := _hang
 	# The body turns about the hands (eased), on top of the lean and squash.
+	# The geyser spin turns him on the spot: the body narrows and flips as it
+	# goes round (a turn about the upright, drawn flat).
+	var turning := cos(_spin_phase) if _spin_show > 0.02 else 1.0
+	if absf(turning) < 0.18:
+		turning = 0.18 * (1.0 if turning >= 0.0 else -1.0)
+	sx *= turning
 	var body := Transform2D(_lean, Vector2(sx, sy), 0.0, Vector2.ZERO)
 	var about_hands := Transform2D(hang, GRIP - GRIP.rotated(hang))
 	# A slack fall turns the body about its middle; lying and getting up, the
@@ -372,6 +394,40 @@ func _draw() -> void:
 	draw_circle(hand_front, 6.0, COL_LINE)
 	draw_circle(hand_front, 4.8, COL_SKIN)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	_draw_water_swirl()
+
+
+## The geyser's water: rings of current wound round the miner that grow with
+## the spin, bubbles drawn up into them; after the release, a trail of bubbles.
+## Soft and pale, never a flash.
+func _draw_water_swirl() -> void:
+	var k := _spin_show
+	var mid := Vector2(0, -70)
+	var t := _flail_t + Time.get_ticks_msec() * 0.001
+	if k > 0.02:
+		for i in 3:
+			var r := 46.0 + 16.0 * i + 10.0 * k
+			var a0 := -_spin_phase * (1.0 + 0.25 * i) + i * 2.1
+			var col := COL_SWIRL
+			col.a = (0.12 + 0.3 * k) * (1.0 - 0.22 * i)
+			# Squashed rings read as a whirl round the body, not a halo.
+			draw_set_transform(mid, 0.0, Vector2(1.0, 0.42 + 0.5 * k))
+			draw_arc(Vector2.ZERO, r, a0, a0 + 1.6 + 1.6 * k, 20, col, 3.0 - 0.6 * i)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		for i in 8:
+			var a := -_spin_phase * 1.3 + i * TAU / 8.0
+			var rise := fposmod(t * 70.0 + i * 37.0, 150.0)
+			var r := (60.0 - rise * 0.25) * (0.6 + 0.4 * k)
+			var p := Vector2(cos(a) * r, 40.0 - rise + sin(a) * r * 0.35)
+			var col := COL_SWIRL
+			col.a = (0.2 + 0.4 * k) * (1.0 - rise / 150.0)
+			draw_arc(p, 2.5 + 1.5 * k, 0.0, TAU, 10, col, 1.5)
+	if _jet > 0.0:
+		for i in 10:
+			var p := Vector2(sin(t * 3.0 + i * 1.7) * 10.0, 10.0 + i * 16.0 * (1.2 - _jet * 0.4))
+			var col := COL_SWIRL
+			col.a = 0.45 * _jet * (1.0 - i / 10.0)
+			draw_arc(p, 3.0 + (i % 3), 0.0, TAU, 10, col, 1.5)
 
 
 ## `to`, pulled in so it is no further than `reach` from `from`.
