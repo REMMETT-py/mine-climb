@@ -11698,6 +11698,46 @@
     9994.52,
     2051.8
    ]
+  },
+  {
+   "id": "B08-S05-O01",
+   "biome": "B08",
+   "segment": "B08-S05",
+   "mechanics": [
+    "hook_crumbling"
+   ],
+   "modifiers": [],
+   "difficulty": 58,
+   "fall_cost_m": 9.0,
+   "layout_hash": "1106adfe39a4f394",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    9981.92,
+    2048.7,
+    9994.52,
+    2054.3
+   ]
+  },
+  {
+   "id": "B08-S05-O02",
+   "biome": "B08",
+   "segment": "B08-S05",
+   "mechanics": [
+    "hook_crumbling",
+    "release_launch",
+    "timber_collapse"
+   ],
+   "modifiers": [],
+   "difficulty": 59,
+   "fall_cost_m": 9.0,
+   "layout_hash": "2e5337160eecfdba",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    9981.92,
+    2051.2,
+    9994.52,
+    2059.3
+   ]
   }
  ],
  "built_biomes": [

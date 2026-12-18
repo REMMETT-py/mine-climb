@@ -587,7 +587,99 @@ def build(world, t) -> list:
     t.go("", "vx<=", 0.0)
     done(L8, R9)
 
-    END = R9
+    # ================================================================ S05 Rotten Anchor (teach: hook_crumbling)
+    def falls_to(lo, hi, why, pre=None, limit=2600, tag=""):
+        """must_work: whatever `pre` does, the miner comes to rest on the route between heights lo and hi."""
+        with proof(why, limit=limit, tag=tag):
+            if pre:
+                pre()
+            t.go("", "landed")
+            t.go("", "steps", 900)
+            t.go("", "check", {"y": [lo - 0.05, hi + 0.05], "grounded": True})
+
+    room("B08-S05-O01", ["hook_crumbling"], 1, 19.6, 76.2, 58, 9.0)
+    W.sign(X(18.0), Y(78.4), "B08_SIGN_ROTTEN")
+    # First Bolt: one ring, bolted into a slab of rotten rock hanging in the
+    # middle of the shaft. It takes your weight, and from that moment it is
+    # going: three seconds, and you can hear it. One swing is plenty: let go
+    # over the iron bracket on the far side.
+    G2 = W.hook(X(16.0), Y(79.9), 0.4, 1.5, kind="rotten")
+    K4 = rock(X(7.4), X(11.8), Y(78.7), IRON)
+    W.prop("scaffold", K4[0], K4[2], w=4.4, low=Y(75.0))
+    with nope("hung on past three seconds: the bolt pulls out", tag="g", limit=1400):
+        t.go("L", "x<=", R9[0] + 0.3)
+        t.go("LJ", "steps", 8)
+        grab(G2, "LJ")
+        t.go("S", "steps", 420, ring_aim(G2))
+        t.go("L", "land", [K4[2], K4[0] - 0.3, K4[1] + 0.3])
+
+    def hang_on_g2():
+        t.go("L", "x<=", R9[0] + 0.3)
+        t.go("LJ", "steps", 8)
+        grab(G2, "LJ")
+        t.go("S", "steps", 420, ring_aim(G2))
+        t.go("", "steps", 1)
+    falls_to(F, H2[2], "when the bolt pulls out you drop onto the chutes below", pre=hang_on_g2, tag="h")
+    t.go("L", "x<=", R9[0] + 0.3)
+    t.go("LJ", "steps", 8)
+    grab(G2, "LJ")
+    fling(G2, -1, K4, lo=0.2, hi=2.4, n=18, what="when to let go of the rotten bolt")
+    t.go("L", "x<=", K4[0] + 0.8)
+    t.go("", "vx>=", 0.0)
+    done(R9, K4)
+
+    def to_ring(h, d, h2, lo=0.2, hi=1.8, n=16, need=3, what="when to let go for the next ring", limit=900):
+        """Hanging on h: let go where the swing passes a searched x toward d, and catch h2 in the air."""
+        hx = h["at"][0]
+        K = "R" if d > 0 else "L"
+        with t.choose(f"q{next(names)}", spread(hx + d * lo, hx + d * hi, n), need=need, what=what, unit="m", limit=limit) as v:
+            t.go("S", "dir", d, ring_aim(h))
+            t.go("S", "x>=" if d > 0 else "x<=", v, ring_aim(h))
+            t.go(K, "steps", 3, ring_aim(h2))
+            t.go(K + "S", "mode", "HOOK", ring_aim(h2))
+            t.go("S", "check", {"x": [h2["at"][0] - 2.4, h2["at"][0] + 2.4], "y": [h2["at"][1] - 5.0, h2["at"][1] - 0.4]})
+
+    fall_to(-1, K4[0], (F, H3[2]), "a miss off the bracket drops onto the chutes below", wait=60)
+
+    # ---------------------------------------------------------------- O02 Bolt to Bolt
+    room("B08-S05-O02", ["hook_crumbling", "release_launch", "timber_collapse"], -1, 8.2, 78.7, 59, 9.0)
+    # Two bolts, and a board. The first bolt hangs out over the left of the
+    # shaft: catch it, and the swing back brings you under the second, high
+    # in the middle. Its three seconds start when it takes you; the old board
+    # by the right wall has one more. No standing anywhere.
+    G3 = W.hook(X(4.2), Y(82.6), 0.4, 1.5, kind="rotten")
+    G4 = W.hook(X(8.6), Y(83.8), 0.4, 1.5, kind="rotten")
+    P8 = plank(X(13.0), X(14.8), Y(81.9))
+    R10 = rock(X(17.4), SR, Y(83.7))
+    W.prop("scaffold", P8[0], P8[2], w=1.8, low=Y(80.6))
+    lamp(X(19.5), Y(83.1))
+    with nope("from the first bolt the board is out of reach: it needs the second", tag="i", limit=1400):
+        t.go("L", "x<=", K4[0] + 0.3)
+        t.go("LJ", "steps", 8)
+        grab(G3, "LJ")
+        t.go("S", "dir", 1, ring_aim(G3))
+        t.go("S", "x>=", G3["at"][0] + 1.6, ring_aim(G3))
+        t.go("R", "land", [P8[2], P8[0] - 0.3, P8[1] + 0.3])
+    def miss_g4():
+        t.go("L", "x<=", K4[0] + 0.3)
+        t.go("LJ", "steps", 8)
+        grab(G3, "LJ")
+        t.go("S", "dir", 1, ring_aim(G3))
+        t.go("S", "x>=", G3["at"][0] - 0.6, ring_aim(G3))
+        t.go("R", "steps", 2)
+    falls_to(F, K4[2], "the second bolt missed: down onto the route below", pre=miss_g4, tag="j")
+    t.go("L", "x<=", K4[0] + 0.3)
+    t.go("LJ", "steps", 8)
+    grab(G3, "LJ")
+    to_ring(G3, 1, G4, lo=0.0, hi=2.6, n=20, what="when to let go of the first bolt for the second")
+    fling(G4, 1, P8, lo=0.2, hi=2.6, n=18, what="when to let go of the second bolt for the board")
+    go_on(1, R10, edge=P8[1], lo=-0.3, hi=0.6, n=10, what="off the board before it drops")
+    fall_to(-1, R10[0], (F, K4[2]), "a miss off the wall shelf drops onto the route below", wait=200)
+    t.go("R", "x>=", X(19.4))
+    t.go("", "vx<=", 0.0)
+    done(K4, R10)
+
+    END = R10
     # (more rooms follow)
     top = END[2]
     stop(60)
