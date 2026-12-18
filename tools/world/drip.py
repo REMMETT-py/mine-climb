@@ -4568,10 +4568,15 @@ def build(world, t) -> list:
     paved(2.0, f)
     e = t.x
     sfc = f - 0.5
-    a, b = pool(3.0, sfc - 9.0, sfc, roof=7.0)
-    R = W.hook(round(a + 1.4, 2), sfc - 5.0, 0.4, 1.5)
+    # Ruben (0.7.4): "impossible jump". The well was 3 m wide with the ring 5 m
+    # down: the slow swing knocked from wall to wall and the throw that clears
+    # the lip lasted a tenth of a second. Now the well is wider, the ring a
+    # little higher and nearer the near wall, and it is caught the way a
+    # player does it: hold S to sink, hold the mouse on the ring as you pass.
+    a, b = pool(4.4, sfc - 9.0, sfc, roof=7.0)
+    R = W.hook(round(a + 1.5, 2), sfc - 4.0, 0.4, 1.5)
     rx = R["at"][0]
-    X = (b, sfc + 4.9)                                        # higher than any breach
+    X = (b, sfc + 4.7)                                        # higher than any breach or geyser
     paved(6.0, X[1])
     W.prop("still_pool", a, sfc, w=round(b - a, 2))
     swim_in(120)
@@ -4579,10 +4584,13 @@ def build(world, t) -> list:
     t.go("", "steps", 90)
     with t.must_fail("the deepest breach up the well: the lip is higher still", limit=900):
         dive_out(300, X[1], X[0] - 0.3, X[0] + 6.0)
-    t.go("D", "y<=", round(R["at"][1] - 3.6, 2))               # down past the ring: catch it on the way up
-    t.go("S", "mode", "HOOK", ring_aim(R))
+    with t.must_fail("the geyser, fully wound: the lip is higher still", limit=900):
+        t.go("R", "x>=", b - 0.9)
+        t.go("D", "steps", 240)
+        t.go("R", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.go("DS", "mode", "HOOK", ring_aim(R))                   # sink, and bite the ring as it passes
     t.go("S", "dir", -1, ring_aim(R))
-    with t.choose("r", spread(rx + 0.3, rx + 1.3, 21), need=3, what="when to let go, up the well", unit="m", limit=900) as r:
+    with t.choose("r", spread(rx - 0.4, rx + 1.9, 47), need=3, what="when to let go, up the well", unit="m", limit=900) as r:
         t.go("S", "dir", 1, ring_aim(R))
         t.go("S", "x>=", r, ring_aim(R))
         t.go("R", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
