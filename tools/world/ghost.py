@@ -1390,7 +1390,49 @@ def build(world, t) -> list:
     t.go("", "vx<=", 0.0)
     done(L17, R18)
 
-    END = R18
+    # ================================================================ S16 Iron Breath (rest)
+    # An iron catwalk across the shaft, pipes up both walls, warm oil on the
+    # air, and from above a slow, patient knocking: a machine still running.
+    REST2 = rock(X(8.4), X(15.6), Y(233.6), IRON)
+    W.prop("walkway", X(8.4), Y(233.6), w=7.2)
+    W.prop("wall_pipes", SR - 0.6, Y(232.0), h=16.0, n=3)
+    W.prop("wall_pipes", SL + 0.3, Y(226.0), h=18.0, n=2)
+    leap(-1, R18[0], REST2, lo=0.0, hi=1.4, n=13, what="up onto the catwalk")
+    t.go("L", "x<=", X(12.0))
+    t.go("", "vx>=", 0.0)
+    mark("B08S16", X(12.0), Y(233.6))
+    t.go("", "steps", 120)
+
+    # ================================================================ S17 The Beat (teach: rhythm_gate)
+    room("B08-S17-O01", ["rhythm_gate"], -1, 10.0, 233.6, 66, 6.0)
+    W.sign(X(11.0), Y(235.8), "B08_SIGN_BEAT")
+    # The First Stamper: the catwalk runs on to a shelf on the left wall, and
+    # over the way, a stamper rises and falls on a strict beat. It never
+    # crushes: it shoves you back the way you came. Go under it as it lifts.
+    K16 = rock(SL, X(8.4), Y(233.6), IRON)
+    ST1 = (X(4.4), Y(236.2), X(6.4), Y(237.4))
+    W.machine("clock", *ST1, IRON, rise=-2.6, period=240, phase=0, go=20, hold=70, back=100, shove=1)
+    L18 = rock(SL, X(2.6), Y(235.4))
+    lamp(X(0.5), Y(234.8))
+    st1 = [ST1[0] + 1.0, ST1[3] - 0.1]
+    with nope("off the beat: in as it tops out, under it as it comes down, and shoved back", tag="b1", limit=900):
+        t.go("", "mach_y<=", st1 + [ST1[3] - 2.59])
+        t.go("", "mach_y>=", st1 + [ST1[3] - 0.01])
+        t.go("L", "steps", 130)
+        t.go("", "check", {"x": [L18[0] - 1.0, L18[1] + 1.2]})
+    t.go("", "mach_y<=", st1 + [ST1[3] - 2.59])
+    with t.choose(f"b{next(names)}", list(range(0, 240, 4)), need=4, what="when to go under the stamper") as v:
+        t.go("", "steps", v)
+        t.go("L", "steps", 130)
+        t.go("", "check", {"x": [L18[0] - 1.0, L18[1] + 1.2]})
+    t.go("L", "x<=", L18[1] + 0.9)
+    t.go("LJ", "land", [L18[2], L18[0] - 0.3, L18[1] + 0.3])
+    fall_to(1, L18[1], (K16[2], K16[2]), "a miss off the wall shelf lands back on the stamper's floor", wait=0)
+    t.go("L", "x<=", X(1.2))
+    t.go("", "vx>=", 0.0)
+    done(REST2, L18)
+
+    END = L18
     # (more rooms follow)
     top = END[2]
     stop(60)
