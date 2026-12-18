@@ -375,7 +375,11 @@ static func moss(view: PropView, width_m: float) -> void:
 				_tuft(view, q, r, c)
 	for k in 28:
 		var q := Vector2(w * 0.5 + rng.randf_range(-1.6, 1.6) * M, rng.randf_range(-6.0, 2.0))
-		_tuft(view, q, rng.randf_range(5.0, 10.0), MOSS[rng.randi_range(0, MOSS.size() - 1)])
+		var r := rng.randf_range(5.0, 10.0)
+		var tone: Color = MOSS[rng.randi_range(0, MOSS.size() - 1)]
+		# On the real floor only, and never over its edge.
+		if view.fit_on_floor(q.x, r) >= r * 0.9:
+			_tuft(view, q, r, tone)
 	# Spores drifting up out of it, slow and few.
 	var s := _motes(view, 2.0 * M, 2.5 * M, 4303, 14, Color(0.82, 0.95, 0.6, 0.55))
 	s.position = Vector2(w * 0.5, -1.2 * M)

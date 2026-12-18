@@ -87,8 +87,13 @@ static func moss_start(view: PropView, width_m: float, entry: Dictionary = {}) -
 	var x := 0.0
 	while x < w:
 		var u := x / w
-		_blob(view, Vector2(x, 0), rng.randf_range(0.2, 0.5) * M * (0.4 + u), rng.randf_range(0.12, 0.3) * M * (0.4 + u),
-			MOSS[rng.randi_range(0, 1)].darkened(0.35), rng)
+		var rx := rng.randf_range(0.2, 0.5) * M * (0.4 + u)
+		var ry := rng.randf_range(0.12, 0.3) * M * (0.4 + u)
+		var tone: Color = MOSS[rng.randi_range(0, 1)].darkened(0.35)
+		# Each cushion sits on the real floor and stays on it: never past an edge.
+		var fit := view.fit_on_floor(x, rx)
+		if fit >= 6.0:
+			_blob(view, Vector2(x, 0), fit, ry * fit / rx, tone, rng)
 		x += rng.randf_range(0.5, 1.2) * M * (1.4 - u)
 	# Roots hanging from the real roof (the build measures it every half
 	# metre), each from a little knot where it comes out of the rock.
@@ -114,7 +119,12 @@ static func moss_bed(view: PropView, width_m: float) -> void:
 		var x := -w * 0.5
 		while x < w * 0.5:
 			var r := rng.randf_range(0.5, 1.1) * M * (1.0 - layer * 0.2)
-			_blob(view, Vector2(x, 0), r, r * rng.randf_range(0.4, 0.6), MOSS[layer + 0].darkened(0.45 - layer * 0.15), rng)
+			var squash := rng.randf_range(0.4, 0.6)
+			# Each mound stays on the real floor: smaller toward an edge, and
+			# none past it, so the bed tapers out instead of hanging in the air.
+			var fit := view.fit_on_floor(x, r)
+			if fit >= 8.0:
+				_blob(view, Vector2(x, 0), fit, fit * squash, MOSS[layer + 0].darkened(0.45 - layer * 0.15), rng)
 			x += r * rng.randf_range(0.9, 1.4)
 	CinderProps._sprite_glow(view, view._glow_tex, Vector2(0, -1.2 * M), Vector2(w * 0.9, 3.0 * M), Color(GLOW, 0.08))
 	var p := _motes(view, w, 3.0 * M, 4409, 14, Color(GLOW, 0.5), 2.0)

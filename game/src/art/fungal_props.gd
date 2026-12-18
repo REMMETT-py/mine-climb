@@ -97,8 +97,12 @@ static func _small_caps(view: PropView, w: float, seed_value: int, amount: int, 
 		var x := rng.randf_range(0.0, w)
 		var h := rng.randf_range(0.12, 0.45) * M * scale
 		var r := rng.randf_range(0.08, 0.22) * M * scale
+		var tone := CAP_TOP.darkened(rng.randf_range(0.0, 0.3))
+		# Only where there is real floor under it, and not over its edge.
+		if view.fit_on_floor(x, r * 0.65) < r * 0.6:
+			continue
 		_stem(view, Vector2(x, -h), h, r * 0.5)
-		_dome(view, Vector2(x, -h), r, r * 0.7, CAP_TOP.darkened(rng.randf_range(0.0, 0.3)), CAP_LIT)
+		_dome(view, Vector2(x, -h), r, r * 0.7, tone, CAP_LIT)
 
 
 static func _motes(view: PropView, size: Vector2, seed_value: int, amount: int, color: Color, flow: Vector2) -> CPUParticles2D:
@@ -140,6 +144,8 @@ static func cap_ring(view: PropView) -> void:
 		var x := cos(a) * 1.6 * M
 		var h := (0.2 + 0.1 * sin(a)) * M
 		var r := rng.randf_range(0.1, 0.18) * M
+		if view.fit_on_floor(x, r * 0.65) < r * 0.6:
+			continue
 		_stem(view, Vector2(x, -h), h, r * 0.5)
 		_dome(view, Vector2(x, -h), r, r * 0.7, CAP_TOP, CAP_LIT)
 	CinderProps._sprite_glow(view, view._glow_tex, Vector2(0, -0.8 * M), Vector2(4.5 * M, 2.4 * M), Color(GLOW, 0.1))
@@ -180,12 +186,22 @@ static func hanger(view: PropView, entry: Dictionary) -> void:
 		var x := (-0.4 + 0.4 * k) * w + rng.randf_range(-0.05, 0.05) * w
 		var pts := PackedVector2Array()
 		var bend := rng.randf_range(-0.3, 0.3) * M
+		var thick := rng.randf_range(3.0, 5.0)
+		var beads: Array[float] = []
+		for i in 4:
+			beads.append(rng.randf_range(1.5, 3.0))
+		# Each root goes up to the real roof over it and a little into the rock
+		# (it is drawn behind the rock); with no roof above, it is not drawn.
+		var face := view.roof_y(Vector2(x, -0.35 * M), -0.3 * M - up, 24.0)
+		if face == INF:
+			continue
+		var top := face - 0.3 * M if view.probe != null else face
 		for i in 9:
 			var u := float(i) / 8.0
-			pts.append(Vector2(x + sin(u * PI) * bend, -0.3 * M - u * up))
-		_line(view, pts, ROOT.lightened(0.15 * k), rng.randf_range(3.0, 5.0))
+			pts.append(Vector2(x + sin(u * PI) * bend, lerpf(-0.3 * M, top, u)))
+		_line(view, pts, ROOT.lightened(0.15 * k), thick)
 		for i in range(1, 8, 2):
-			_poly(view, _disc(pts[i], rng.randf_range(1.5, 3.0)), Color(GLOW, 0.5))
+			_poly(view, _disc(pts[i], beads[i / 2]), Color(GLOW, 0.5))
 
 
 ## A cloud of drifting spores: w x h from its lower left corner, flowing at
@@ -546,10 +562,20 @@ static func first_stalactites(view: PropView, entry: Dictionary) -> void:
 	while x < w:
 		var l := rng.randf_range(0.6, 2.2) * M
 		var r := rng.randf_range(0.08, 0.22) * M
-		_poly(view, PackedVector2Array([Vector2(x - r, roof), Vector2(x + r, roof), Vector2(x + r * 0.1, roof + l)]),
-			PackedColorArray([STONE.darkened(0.3), STONE.darkened(0.3), STONE]))
-		_line(view, PackedVector2Array([Vector2(x - r * 0.6, roof), Vector2(x, roof + l)]), Color(1, 1, 1, 0.18), 1.5)
-		_poly(view, _disc(Vector2(x + r * 0.1, roof + l + 3.0), 2.5), Color(0.7, 0.85, 0.9, 0.7))
+		# Each hangs from the real roof over it, no wider than the flat rock
+		# there, and never low over the path; with no roof, it is not drawn.
+		var face := view.roof_y(Vector2(x, -2.0 * M), roof, 16.0)
+		if face != INF and face < -2.0 * M - 1.0:
+			var room := view.roof_room(x, face, 0.4)
+			r = minf(r, minf(room.x, room.y) - 2.0)
+			var floor_y := view.ground_y(Vector2(x, face + 4.0), INF, 30.0)
+			if floor_y != INF:
+				l = minf(l, floor_y - 3.0 * M - face)
+			if r >= 3.0 and l >= 0.25 * M:
+				_poly(view, PackedVector2Array([Vector2(x - r, face), Vector2(x + r, face), Vector2(x + r * 0.1, face + l)]),
+					PackedColorArray([STONE.darkened(0.3), STONE.darkened(0.3), STONE]))
+				_line(view, PackedVector2Array([Vector2(x - r * 0.6, face), Vector2(x, face + l)]), Color(1, 1, 1, 0.18), 1.5)
+				_poly(view, _disc(Vector2(x + r * 0.1, face + l + 3.0), 2.5), Color(0.7, 0.85, 0.9, 0.7))
 		x += rng.randf_range(0.6, 1.4) * M
 
 

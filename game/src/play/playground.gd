@@ -47,6 +47,8 @@ var _miner: MinerView
 var _camera: Camera2D
 var _rig := CameraRig.new()
 var _dust: CPUParticles2D
+var _rock_probe: RockProbe = null   # where the real rock is, for the dressing (render only)
+var _was_bitten := false        # the pick was in the clay last step (for the sound of it coming free)
 var _hooks := {}                # hook index -> HookView (loaded chunks only)
 var _grinding := false          # a moving column is grinding within earshot
 var _rope_line: Line2D
@@ -780,10 +782,23 @@ func _process(delta: float) -> void:
 					_veins[sim.ev_vein].on_struck(sim.veins_left[sim.ev_vein])
 				Sfx.play("chime_c" if sim.ev_vein_broken else "chime_a", 0.8)
 			elif sim.ev_strike == PlayerSim.STRIKE_ROCK:
+				_sparks.color = Color(1.0, 0.9, 0.6)
 				_sparks.position = _to_screen(sim.ev_strike_x, sim.ev_strike_y)
 				_sparks.restart()
 				Sfx.play("clink", 0.7)
+			elif sim.ev_strike == PlayerSim.STRIKE_CLAY:
+				# The pick sinks into clay and holds: a dull wet thud and clods of
+				# clay, never the clink and sparks of rock, so a catch is never in doubt.
+				_sparks.color = DripProps.CLAY.lightened(0.2)
+				_sparks.position = _to_screen(sim.ev_strike_x, sim.ev_strike_y)
+				_sparks.restart()
+				_dust.position = _to_screen(sim.ev_strike_x, sim.ev_strike_y)
+				_dust.restart()
+				Sfx.play("thunk", 0.9, 0.62)
+				Sfx.play("splash", 0.16, 1.9)
+				_rig.kick(4.0)
 			elif sim.ev_strike == PlayerSim.STRIKE_RUBBLE:
+				_sparks.color = Color(1.0, 0.9, 0.6)
 				_sparks.position = _to_screen(sim.ev_strike_x, sim.ev_strike_y)
 				_sparks.restart()
 				_rubble_shake = 0.25
@@ -796,6 +811,9 @@ func _process(delta: float) -> void:
 					_dust.position = _to_screen(sim.ev_strike_x, sim.ev_strike_y - 0.6)
 					_dust.restart()
 					_rubble_shake = 0.0
+			if _was_bitten and sim.bite_left == 0:
+				Sfx.play("kick", 0.4, 1.35)       # the pick comes free
+			_was_bitten = sim.bite_left > 0
 			if sim.ev_staggered:
 				_rig.kick(sim.ev_land_speed)
 			if sim.ev_ricochet or sim.ev_deflected:
@@ -926,6 +944,12 @@ func _draw_frame(delta: float) -> void:
 		else:
 			_shake_box(b, 0.0)
 	_miner.swing = sim.swing_progress()
+	if sim.bite_left > 0:
+		# Hanging on the pick in the clay (render only): where it went in, and how nearly free.
+		_miner.bite = _to_screen(sim.bite_x, sim.bite_y) - _miner.position
+		_miner.bite_free = 1.0 - float(sim.bite_left) / float(maxi(1, Sim.steps(sim.feel.bite_time)))
+	else:
+		_miner.bite = Vector2.INF
 	var aim := sim.swing_aim if sim.swing_left > 0 else sim.aim
 	_miner.aim_angle = TAU * float(aim) / float(Sim.AIM_UNITS)
 	var walked := Units.to_m(absf(_miner.position.x - before))
@@ -1549,8 +1573,13 @@ func _build_prop(back: Node, front: Node, i: int, origin: float) -> void:
 	if kind == "bucket" and has_bucket:
 		return   # already picked up
 	var view := PropView.new()
-	view.setup(entry, _look, _glow_texture)
 	var at: Vector2 = entry["at"]
+	# The real rock, so whatever hangs or stands is fitted to it (render only).
+	if _rock_probe == null:
+		_rock_probe = RockProbe.new(world, map)
+	view.probe = _rock_probe
+	view.at_m = at
+	view.setup(entry, _look, _glow_texture)
 	view.position = _local(at.x, at.y, origin)
 	(back if PropView.back_kinds().has(kind) else front).add_child(view)
 	_props[i] = view
@@ -1566,6 +1595,11 @@ func _update_reflections(_delta: float, _walked: float) -> void:
 			continue
 		if view.kind == "echo_crystal" or view.kind == "bell_pillar":
 			view.watch = view.to_local(_miner.global_position)
+			continue
+		if view.kind == "clay_bank":
+			# A bank the falling miner could bite shows its edge (render only).
+			view.watch = view.to_local(_miner.global_position) if sim.mode == PlayerSim.Mode.AIR and sim.bite_left == 0 else Vector2.INF
+			view.warmth = 1.0 if sim.bite_left > 0 else 0.0
 			continue
 		if view.kind != "mirror" or view.mirror.is_empty():
 			continue

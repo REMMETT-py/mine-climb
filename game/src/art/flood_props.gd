@@ -39,20 +39,29 @@ static func _rect(parent: Node, x0: float, y0: float, x1: float, y1: float, colo
 
 # ---------------------------------------------------------------- the stone forest
 
-## A pale trunk of stone grown up from its foot (origin) by len metres, the
-## stalk of a swaying ring or a tree of the Stone Forest.
+## A stalactite as tall as a tower with a ring bolted to its tip (origin): it
+## hangs from the real roof over it, wide where it leaves the rock and drawn
+## down to the ring, so it is never a shard standing in the air (Ruben). With
+## no roof above it, it is not drawn. entry len: the length its author meant,
+## used only where the rock cannot be asked.
 static func forest_stalk(view: PropView, entry: Dictionary) -> void:
-	var h := maxf(float(entry.get("len", 3.0)), 0.5) * M
+	var face := view.roof_y(Vector2(0, -0.1 * M), -maxf(float(entry.get("len", 3.0)), 0.5) * M, 26.0)
+	if face == INF:
+		return
+	var h := maxf(-face, 0.3 * M)
 	var w := clampf(h * 0.08, 0.16 * M, 0.42 * M)
-	_poly(view, PackedVector2Array([Vector2(-w * 0.5, 0), Vector2(w * 0.5, 0), Vector2(w * 0.18, -h), Vector2(-w * 0.18, -h)]),
-		PackedColorArray([STONE_DARK, STONE, STONE_LIT.lerp(STONE, 0.5), STONE_DARK]))
-	_line(view, PackedVector2Array([Vector2(w * 0.2, -0.1 * M), Vector2(w * 0.08, -h + 0.1 * M)]), Color(STONE_LIT, 0.45), 1.5)
+	var room := view.roof_room(0.0, face, 0.5)
+	var root := clampf(minf(room.x, room.y) - 2.0, 3.0, w * 0.5)
+	var tip := w * 0.16
+	_poly(view, PackedVector2Array([Vector2(-tip, 0), Vector2(tip, 0), Vector2(root, -h), Vector2(-root, -h)]),
+		PackedColorArray([STONE, STONE_LIT.lerp(STONE, 0.5), STONE, STONE_DARK]))
+	_line(view, PackedVector2Array([Vector2(tip * 0.5, -0.1 * M), Vector2(root * 0.45, -h + 0.1 * M)]), Color(STONE_LIT, 0.45), 1.5)
 	# Rings of old water marks, every half metre or so.
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 6201 + int(h)
+	rng.seed = 6201 + int(maxf(float(entry.get("len", 3.0)), 0.5) * M)
 	var y := -rng.randf_range(0.3, 0.6) * M
 	while y > -h + 0.2 * M:
-		var half := lerpf(w * 0.5, w * 0.18, -y / h)
+		var half := lerpf(tip, root, -y / h)
 		_line(view, PackedVector2Array([Vector2(-half, y), Vector2(half, y + 0.03 * M)]), Color(STONE_DARK, 0.5), 1.5)
 		y -= rng.randf_range(0.4, 0.8) * M
 
@@ -236,5 +245,8 @@ static func first_glints(view: PropView, width_m: float) -> void:
 		var p := Vector2(rng.randf_range(0.0, w), -rng.randf_range(0.6, 4.5) * M)
 		var c := Color(0.72, 0.6, 1.0).lerp(Color(0.55, 0.85, 1.0), rng.randf())
 		var r := rng.randf_range(0.04, 0.1) * M
+		# In the rock, never in the air: a glint with no stone behind it is not drawn.
+		if not (view.in_rock(p + Vector2(0, -r * 1.8)) and view.in_rock(p + Vector2(0, r * 0.8)) and view.in_rock(p + Vector2(r, 0)) and view.in_rock(p + Vector2(-r, 0))):
+			continue
 		_poly(view, PackedVector2Array([p + Vector2(0, -r * 1.8), p + Vector2(r, 0), p + Vector2(0, r * 0.8), p + Vector2(-r, 0)]), Color(c, 0.85), true)
 		CinderProps._sprite_glow(view, view._glow_tex, p, Vector2(0.5, 0.5) * M, Color(c, 0.12))

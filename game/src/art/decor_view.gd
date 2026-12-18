@@ -115,7 +115,8 @@ func build_some(budget_usec: int) -> bool:
 		while x < x1 - 0.2:
 			if rng.randf() < 0.7 and not world.rect_hits_box(x - 0.3, y0 - CLEAR_BELOW_M, x + 0.3, y0 - 0.05, close) \
 					and not (map != null and map.outside(x, y0 - 0.05)):
-				_stalactite(Vector2(Units.m(x), -Units.m(y0 - origin)), rng, dark, look.rim)
+				_stalactite(Vector2(Units.m(x), -Units.m(y0 - origin)), rng, dark, look.rim,
+					minf(x - x0, x1 - x) * Units.PX_PER_M - 2.0)   # never wider than the rock it hangs from
 			x += rng.randf_range(0.35, 1.1)
 	queue_redraw()
 	return true
@@ -212,9 +213,9 @@ func _slag_lump(at: Vector2, rng: RandomNumberGenerator, color: Color, glow: Col
 	_lines.append([speck, speck + Vector2(2.5, 0.5), Color(glow, 0.9), 2.5])
 
 
-func _stalactite(at: Vector2, rng: RandomNumberGenerator, color: Color, rim: Color) -> void:
+func _stalactite(at: Vector2, rng: RandomNumberGenerator, color: Color, rim: Color, room := 20.0) -> void:
 	var long := rng.randf_range(14.0, 62.0) * (1.6 if rng.randf() < 0.15 else 1.0)
-	var w := clampf(long * rng.randf_range(0.22, 0.4), 6.0, 20.0)
+	var w := minf(clampf(long * rng.randf_range(0.22, 0.4), 6.0, 20.0), room)
 	var tip := at + Vector2(rng.randf_range(-3, 3), long)
 	var pts := PackedVector2Array([at + Vector2(-w, -2), at + Vector2(w, -2), tip])
 	_shapes.append([pts, PackedColorArray([color.lightened(0.08), color.lightened(0.08), color.darkened(0.35)])])
