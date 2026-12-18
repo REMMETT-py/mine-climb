@@ -110,6 +110,8 @@ var hang_ux: float = 0.0               # hanging: the body's direction from the 
 var hang_uy: float = 1.0
 var spin: int = 0                      # steps S has been held on its own under water: the geyser's wind-up (0 = none)
 var slack: bool = false                # hanging with the chain slack (caught at or above the ring): falling until it is taut
+var rope0: float = 0.0                 # hanging: the chain's length where it was caught (the grip moves at most hook_climb_range from it)
+var climb: int = 0                     # hanging: 1 while the grip moves up the chain this step, -1 down, 0 still (for drawing)
 var turn_ago: int = 10000              # hanging: steps since the swing turned round at the top of a sway (10000: not lately)
 var beam_pieces := PackedFloat64Array()   # where the light goes this step: x0, y0, x1, y1 per piece
 # Ghost Mine (D-071): machines and rotten bolts.
@@ -185,6 +187,7 @@ var tube_y0: float = 0.0
 ## columns and rings within this many metres are placed each step. It changes
 ## nothing the copy meets (see SimWorld.place_movers_near), only the cost.
 var ghost_band: float = 0.0
+var _climb_keys: int = 0               # this step's Up (1) or Down (-1) while hanging
 var _beam_k := PackedInt32Array()      # a copy run ahead: the prisms' ways the beams were last traced for ...
 var _beam_y: float = INF               # ... and where
 
@@ -539,6 +542,7 @@ func step(input: int, aim_units: int = 0) -> void:
 		if (input & Sim.IN_SWING) == 0:
 			_release()
 		else:
+			_climb_keys = (1 if (input & Sim.IN_UP) != 0 else 0) - (1 if (input & Sim.IN_DOWN) != 0 else 0)
 			_step_hook()
 			fall_top = y
 			bounces = 0
@@ -1446,6 +1450,8 @@ func _try_hook(fx: float, fy: float) -> bool:
 		gx = x - world.hooks[o]
 		gy = y + feel.hook_grip_height - world.hooks[o + 1]
 		rope = maxf(rope, sqrt(gx * gx + gy * gy))
+	rope0 = rope
+	climb = 0
 	# The swing's direction is the way the miner was moving (or facing).
 	swing_dir = 1 if vx > 0.0 else (-1 if vx < 0.0 else facing)
 	# Every swing reaches the same height, unless caught higher already: then
@@ -1609,6 +1615,9 @@ func _step_hook() -> void:
 		var k := step_count
 		vx -= (world.sway_x(sw, k) - 2.0 * world.sway_x(sw, k - 1) + world.sway_x(sw, k - 2)) * Sim.HZ
 		vy -= (world.sway_y(sw, k) - 2.0 * world.sway_y(sw, k - 1) + world.sway_y(sw, k - 2)) * Sim.HZ
+	climb = 0
+	if _climb_keys != 0:
+		_climb_rope(hx, hy, grip)
 	vy -= feel.hook_gravity * Sim.DT
 	var x0 := x
 	var y0 := y
@@ -1693,6 +1702,46 @@ func _shatter_check() -> void:
 		coyote = 0
 		buffer = 0
 		can_cut_jump = false
+
+
+## Up and Down while hanging (Ruben, 0.7.4: "allow the player to climb
+## slightly up and slightly down on the ring ropes but only a bit"): the grip
+## slides along the chain at hook_climb_speed, at most hook_climb_range either
+## way from where it was caught, never shorter than hook_min_length nor past
+## the chain's end. The swing keeps its angle, so a shorter chain is a smaller,
+## quicker swing and a different throw. Rock in the way stops the grip there.
+## Keys still never push the swing: they only move the hands.
+func _climb_rope(hx: float, hy: float, grip: float) -> void:
+	var o := hook * SimWorld.HOOK_STRIDE
+	var lo := maxf(rope0 - feel.hook_climb_range, feel.hook_min_length)
+	var hi := minf(rope0 + feel.hook_climb_range, maxf(rope0, world.hooks[o + 3] + world.hooks[o + 2]))
+	var want := clampf(rope - _climb_keys * feel.hook_climb_speed * Sim.DT, lo, hi)
+	if want == rope:
+		return
+	if slack:
+		rope = want   # the chain is slack: only how much of it is between the hands and the ring changes
+		climb = _climb_keys
+		return
+	var gx := x - hx
+	var gy := y + grip - hy
+	var d := sqrt(gx * gx + gy * gy)
+	if d < 0.0001:
+		return
+	var px := x
+	var py := y
+	var ux := hang_ux
+	var uy := hang_uy
+	if _hang_move(hx + gx / d * want, hy + gy / d * want - grip, hx, hy):
+		# Rock: the grip stays where it was.
+		x = px
+		y = py
+		hang_ux = ux
+		hang_uy = uy
+		return
+	if world.hook_sway[hook] < 0:
+		swing_top = clampf(swing_top * want / rope, 0.0, want)
+	rope = want
+	climb = _climb_keys
 
 
 ## The swing on a swaying ring (Ruben, 0.7.4: "players shouldn't be able to
@@ -2009,6 +2058,8 @@ func copy_from(other: PlayerSim) -> void:
 	hang_uy = other.hang_uy
 	slack = other.slack
 	turn_ago = other.turn_ago
+	rope0 = other.rope0
+	climb = other.climb
 	beam_pieces = other.beam_pieces.duplicate()
 	_beam_k = other.prism_k.duplicate()
 	_beam_y = other.y
@@ -2826,7 +2877,7 @@ func snapshot() -> PackedFloat64Array:
 		ground_box, bounces, fall_top, stagger, down_ago, swing_dir, swing_top,
 		kick_side, wall_side, wall_ago, kick_lock,
 		stroke, 1.0 if breaching else 0.0,
-		hang_ux, hang_uy, 1.0 if slack else 0.0, down_left, down_total, turn_ago,
+		hang_ux, hang_uy, 1.0 if slack else 0.0, down_left, down_total, turn_ago, rope0,
 	])
 	for i in gone.size():
 		state.append(gone[i] + 2 * crumble_left[i] + 100000 * regrow_left[i])

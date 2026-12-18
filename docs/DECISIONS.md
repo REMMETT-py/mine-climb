@@ -506,6 +506,11 @@ Ruben played 0.7.3: the swing "bugs through" blocks, rings are hard to catch (un
   - Now the swing on a swaying ring is a pendulum hung from a moving point. The ring carries the body; as the ring speeds up and slows down, the body is left behind and runs on (the ring's acceleration, read from the step, works on it). The body's own sway dies away (`sway_hang_damp`, 1.5 a second), so what is left is the swing the ring drives: in time with it, out past it at both ends, the body always going the way the ring goes. Never higher than `hook_swing_rise_max` of the chain. A catch takes the ring's motion (no speed of its own).
   - Letting go: thrown the way the body is really going (ring and swing together), with the ring's own speed added, sideways and up (`sway_carry`). Rings carried by machines (Ghost Mine) keep their swing as before; their release already adds the machine's speed.
   - Tests: `tests/unit/test_sway_swing.gd` (caught at every phase and either side, after the catch's sway has died the body never moves against a ring going faster than 1 m/s; wider than the ring; the throw carries the ring's speed; the dots are the release; exact).
+- **A little climb on the chain, after build 0.7.4 (Ruben: "allow the player to climb slightly up and slightly down on the ring ropes but only a bit").**
+  - Hanging, Up and Down (W and S, the arrows, the left stick) move the grip along the chain at 1 m/s (`hook_climb_speed`), at most 0.6 m either way from where it was caught (`hook_climb_range`, `rope0` in the snapshot), never shorter than `hook_min_length` nor past the chain's end. Rock in the way stops the grip where it is.
+  - The swing keeps its angle (its height scales with the chain), so a shorter grip is a smaller, quicker swing, and the throw leaves from where the hands are. The dots follow, as they run the real release.
+  - The swing still runs by itself: keys only move the hands, A, D and Space still do nothing while hanging. Drawn: hand over hand on the handle, knees coming up with each pull (`climb`, set each step for the view).
+  - Tests: `test_hook.gd` (the rate and both limits, the chain's end, the same angle on a shorter chain, rock stops the grip, the throw and the dots follow, snapshot and copy exact).
 
 ## D-069 One build for everyone, updated from GitHub (18 Dec 2026, Ruben's direction)
 
