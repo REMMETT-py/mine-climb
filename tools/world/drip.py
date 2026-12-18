@@ -3864,6 +3864,131 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
+    # ================================================================ S20 Breach to Lip (test: edge_landing + dive_breach)
+    seg_mark("B06S20")
+    paved(2.0)
+
+    def float_by(x, rest=120):
+        """Swim to x and float there until the water is still."""
+        t.go("R", "x>=", x)
+        t.go("", "steps", rest)
+
+    t.begin("B06-S20-O01", ["edge_landing", "dive_breach", "swim"], ["narrow", "chain"], difficulty=43, fall_cost=2.5)
+    # Lip and Pool: a lip no wider than a stride halfway up the far wall,
+    # an overhang beside it, and above it the rim of a second pool. Too shallow a
+    # dive falls back into the water. From the lip, up and into the second
+    # pool, and out of that one the same way, higher.
+    paved(1.0)
+    dev("B06S20a")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    s1_ = f - 0.5
+    a, b = pool(6.0, s1_ - 6.0, s1_, roof=9.0)
+    lip = (b, round(b + 0.9, 2), s1_ + 2.5)
+    paved(0.9, lip[2])
+    t.box(lip[0] - 1.8, lip[2] + 2.0, lip[0], lip[2] + 9.0)    # an overhang over the water by the lip: no breach goes higher
+    s2_ = lip[2] + 1.0
+    paved(0.9, lip[2] + 1.3)                                  # the rim
+    rim = t.x
+    a2, b2 = pool(6.0, s2_ - 6.0, s2_, roof=8.0)
+    top = s2_ + 3.0
+    paved(0.9, top)                                           # the last lip, under a step
+    lip2 = (b2, t.x)
+    paved(5.0, top + 1.3)
+    swim_in(150)
+    float_by(b - 0.9)
+    with t.must_fail("a short dive: the lip is out of reach", limit=900):
+        dive_out(16, lip[2], lip[0] - 0.3, lip[1] + 0.3)
+    with t.choose("n", list(range(4, 240, 3)), need=3, what="how long to dive for the lip", limit=900) as n:
+        dive_out(n, lip[2], lip[0] - 0.3, lip[1] + 0.3)
+    stop(20)
+    t.go("R", "x>=", lip[1] - 0.3)
+    t.go("RJ", "wet>=", 0.6)                                 # over the rim and into the second pool
+    t.go("", "steps", 150)
+    float_by(b2 - 0.9)
+    with t.choose("n2", list(range(4, 240, 3)), need=3, what="how long to dive for the last lip", limit=900) as n2:
+        dive_out(n2, top, lip2[0] - 0.3, lip2[1] + 0.3)
+    stop(20)
+    t.go("R", "x>=", lip2[1] - 0.3)
+    t.go("RJ", "land", [top + 1.3, lip2[1], lip2[1] + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(lip2[1], top + 1.2, t.x, top + 4.3))
+
+    t.begin("B06-S20-O02", ["dive_breach", "wet_slick", "run_gap"], ["fast"], difficulty=44, fall_cost=3.0)
+    # Breach and Run: the bank is a short shelf of wet stone at the brink of
+    # a gap, higher than a jump from the water. Breach onto it running, and
+    # let the wet stone carry you straight into the jump over the gap. A miss
+    # is the water of the gap, and the swim back.
+    paved(1.0)
+    dev("B06S20b")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.5
+    a, b = pool(6.0, sfc - 6.0, sfc, roof=8.0)
+    bank = sfc + 1.6
+    paved(3.0, bank, mat=LIME)
+    br = t.x
+    X = (round(br + 3.8, 2), bank + 0.6)
+    W.water(br, bank - 6.0, X[0], bank - 3.0)                 # the gap is water: a miss swims back
+    paved(X[0] - br, bank - 6.0, roof=8.0)
+    paved(6.0, X[1])
+    swim_in(150)
+    float_by(b - 0.9)
+    with t.must_fail("a jump from floating: the bank is too high", limit=900):
+        t.go("RJ", "land", [bank, b - 0.3, br + 0.3])
+    with t.choose("n", list(range(4, 240, 3)), need=3, what="how long to dive, to land running", limit=900) as n:
+        dive_out(n, bank, b - 0.3, br + 0.3)
+        t.go("R", "x>=", br - 0.3)
+        t.go("RJ", "land", [X[1], X[0], X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+    with t.must_work("from the water of the gap, back to the pool and the bank", limit=2400):
+        t.go("L", "x<=", X[0] - 0.4)
+        t.go("", "wet>=", 0.6)
+        t.go("", "steps", 150)
+        t.go("L", "x<=", br + 0.9)
+        t.go("", "steps", 120)
+        dive_out(120, bank, br - 3.0, br + 0.3, keys="LJ")
+
+    t.begin("B06-S20-O03", ["dive_breach", "drip_timing", "edge_landing"], ["rhythm", "narrow"], difficulty=44, fall_cost=2.0)
+    # The Dripping Lip: the lip over this pool lies under a drip, and a drop
+    # that meets you on it knocks you back into the water. The dive takes
+    # time: start it as a drop falls, and come up behind it.
+    paved(1.0)
+    dev("B06S20c")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.5
+    a, b = pool(6.0, sfc - 6.0, sfc, roof=9.0)
+    top = sfc + 2.6
+    paved(1.0, top)
+    lip = (b, t.x)
+    paved(5.0, top + 1.3)
+    D = drip(b + 0.5, top + 4.4, top, 200, phase=0, swell=70, push=-1, roof=top + 6.0)
+    swim_in(150)
+    float_by(b - 0.9)
+    t.go("", "drip_falls", D)
+    with t.must_fail("diving late: the next drop meets you on the lip", limit=900):
+        t.go("", "steps", 120)
+        dive_out(110, top, lip[0] - 0.3, lip[1] + 0.3)
+        t.go("", "steps", 30)
+        t.go("R", "x>=", lip[1] - 0.3)
+        t.go("RJ", "land", [top + 1.3, lip[1], lip[1] + 5.0])
+    with t.choose("d", list(range(0, 200, 3)), need=3, what="when to dive, after a drop falls", limit=900) as d:
+        t.go("", "steps", d)
+        dive_out(110, top, lip[0] - 0.3, lip[1] + 0.3)
+        t.go("", "steps", 30)
+        t.go("R", "x>=", lip[1] - 0.3)
+        t.go("RJ", "land", [top + 1.3, lip[1], lip[1] + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(lip[1], top + 1.2, t.x, top + 4.3))
+
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)
     W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
