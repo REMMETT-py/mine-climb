@@ -28,6 +28,7 @@ import mossbed  # noqa: E402
 import fungal  # noqa: E402
 import drip  # noqa: E402
 import crystal  # noqa: E402
+import drains  # noqa: E402
 
 OUT = ROOT / "game" / "data" / "world"
 COMMANDS = ROOT / "tools" / "dev" / "world.commands.json"
@@ -122,6 +123,7 @@ class World:
         self.obstacles = []
         self.spawn = (0.0, 0.0)
         self.carves = []         # (x0, y0, x1, y1) hollowed out of the rock after everything is built
+        self.pits = []           # pits whose steps may give way to a drain (tools/world/drains.py, D-070)
         self.fills = []          # [x, y, x, y, ...] rock that is only drawn: it turns a stepped roof into a slope
         self.side_gaps = []      # (y0, y1) heights where the left outer wall is left out (built by hand)
         self.finish = None
@@ -157,8 +159,27 @@ class World:
         self.carves.append((r(x0), r(y0), r(x1), r(y1)))
 
     def _carved(self):
-        boxes = list(self.boxes)
-        for cx0, cy0, cx1, cy1 in self.carves:
+        # Each box takes, in order, only the carves that touch it: the same
+        # pieces in the same order as carving the whole list carve by carve,
+        # without walking every box for every carve (drains add many, D-070).
+        bins = {}
+        for k, c in enumerate(self.carves):
+            for j in range(int(c[0] // 8.0), int(c[2] // 8.0) + 1):
+                bins.setdefault(j, []).append(k)
+        out_all = []
+        for b in self.boxes:
+            ks = sorted({k for j in range(int(b[0] // 8.0), int(b[2] // 8.0) + 1) for k in bins.get(j, [])})
+            touching = [self.carves[k] for k in ks]
+            if not any(not (b[2] <= c[0] or b[0] >= c[2] or b[3] <= c[1] or b[1] >= c[3]) for c in touching):
+                out_all.append(b)
+                continue
+            out_all.extend(self._carve_box(b, touching))
+        return out_all
+
+    @staticmethod
+    def _carve_box(box, carves):
+        boxes = [box]
+        for cx0, cy0, cx1, cy1 in carves:
             out = []
             for b in boxes:
                 x0, y0, x1, y1, m = b
@@ -1044,6 +1065,7 @@ def build_all(world: World) -> float:
     keep += crystal.build(world, t)
     keep += drip.build(world, t)
     t.finish(keep=keep)
+    world.drain_report = drains.make(world, t)
     world.width = t.x
     return max(c.get("top", c["f"]) for c in t.cols) + 24.0
 

@@ -71,6 +71,8 @@ func setup(entry: Dictionary, look: Look, glow_texture: Texture2D) -> void:
 			_water(entry)
 		"chute":
 			_chute(entry)
+		"drain":
+			_drain(entry)
 		"gloom":
 			var gw := width_m * M
 			var gh := float(entry.get("h", 4.0)) * M
@@ -742,3 +744,88 @@ func _ash_fall() -> void:
 	p.randomness = 0.5
 	p.seed = 31
 	add_child(p)
+
+
+## A drain (D-070): the hole at the foot of a pit's wall, the shaft under it,
+## and the chute that slides a missed jump back down the level to a mouth in an
+## earlier wall. The rock is cut in short square steps; this draws the chute as
+## the water and the falls have worn it: a smooth lining over the steps of its
+## roof, a polished floor that catches the lamp, worn lips at the hole and the
+## mouth, and a little of the level it runs under.
+func _drain(entry: Dictionary) -> void:
+	var at := Vector2(entry["at"][0], entry["at"][1])
+	var top := Vector2(entry["top"][0], entry["top"][1])
+	var hole := Vector2(entry["hole"][0], entry["hole"][1])
+	var tube := float(entry.get("tube", 1.9))
+	var step := float(entry.get("step", 0.3))
+	var key := str(entry.get("key", ""))
+	var px := func(x: float, y: float) -> Vector2:
+		return Vector2((x - at.x) * M, -(y - at.y) * M)
+	var slope := (top.y - at.y) / maxf(top.x - at.x, 0.01)
+	var deep := _look.rock_deep if _look else Color(0.1, 0.1, 0.12)
+	var face := _look.rock_top if _look else Color(0.3, 0.3, 0.33)
+	var rim := _look.rim if _look else Color(0.9, 0.9, 0.9)
+	var glow := _look.glow if _look else Color(1, 1, 1)
+	OpeningSets.paint(self, func(c: CanvasItem) -> void:
+		var n := maxi(2, int(ceil((top.x - at.x) / 0.5)))
+		var floor_line := PackedVector2Array()
+		var roof_in := PackedVector2Array()
+		var roof_out := PackedVector2Array()
+		for i in n + 1:
+			var x: float = at.x + (top.x - at.x) * i / n
+			var y: float = at.y + slope * (x - at.x)
+			floor_line.append(px.call(x, y))
+			roof_in.append(px.call(x, y + tube))
+			roof_out.append(px.call(x, y + tube + step + 0.08))
+		# The hollow: darker than the cave, so it reads as a tube into the rock.
+		var hollow := PackedVector2Array(floor_line)
+		var back := PackedVector2Array(roof_in)
+		back.reverse()
+		hollow.append_array(back)
+		c.draw_colored_polygon(hollow, Color(deep.darkened(0.55), 0.55))
+		# The shaft from the hole, the same.
+		var sx0: float = hole.x
+		var sx1: float = top.x
+		c.draw_colored_polygon(PackedVector2Array([px.call(sx0, top.y - slope * (sx1 - sx0)), px.call(sx1, top.y),
+			px.call(sx1, hole.y - 0.5), px.call(sx0, hole.y - 0.5)]), Color(deep.darkened(0.55), 0.55))
+		# The worn roof: one smooth band over the stepped cut.
+		var band := PackedVector2Array(roof_in)
+		var out := PackedVector2Array(roof_out)
+		out.reverse()
+		band.append_array(out)
+		c.draw_colored_polygon(band, face.darkened(0.45))
+		c.draw_polyline(roof_in, Color(rim, 0.22), 2.0)
+		# The polished floor: a bright worn line and a sheen under it.
+		c.draw_polyline(floor_line, Color(rim, 0.75), 3.0)
+		var sheen := PackedVector2Array()
+		for v in floor_line:
+			sheen.append(v + Vector2(0, 7))
+		c.draw_polyline(sheen, Color(rim, 0.18), 6.0)
+		# Worn lips: the mouth in the earlier wall, the hole at the pit's foot.
+		var arch := PackedVector2Array()
+		for i in 13:
+			var a := PI * 0.5 + PI * i / 12.0
+			arch.append(px.call(at.x + 0.18 * cos(a) + 0.02, at.y + tube * 0.5 + tube * 0.52 * sin(a)))
+		c.draw_polyline(arch, face, 6.0)
+		c.draw_polyline(arch, Color(rim, 0.35), 2.0)
+		for x: float in [hole.x, top.x]:
+			c.draw_arc(px.call(x, hole.y - 0.16), 0.16 * M, PI * 1.15, PI * 1.85, 6, Color(rim, 0.5), 2.0)
+		# A little of the level it runs under, fixed by position (no randomness).
+		for i in range(1, n, 3):
+			var x: float = at.x + (top.x - at.x) * i / n
+			var y: float = at.y + slope * (x - at.x) + tube
+			var p: Vector2 = px.call(x, y)
+			var k := fposmod(x * 1.618, 1.0)
+			if key == "crystal":
+				c.draw_colored_polygon(PackedVector2Array([p + Vector2(-5, 0), p + Vector2(5, 0), p + Vector2(1.5 * (k - 0.5) * 10.0, 14.0 + 12.0 * k)]),
+					Color(glow, 0.7))
+			elif key == "fungal":
+				c.draw_circle(p + Vector2(0, 10.0 + 8.0 * k), 2.5 + 2.0 * k, Color(glow, 0.5))
+			elif key == "flooded":
+				c.draw_line(p, p + Vector2(0, 8.0 + 10.0 * k), Color(rim, 0.4), 2.0)
+			elif key == "mossbed":
+				c.draw_circle(p + Vector2(0, 3), 4.0 + 3.0 * k, Color(glow.darkened(0.3), 0.6))
+			else:
+				c.draw_line(p + Vector2(-6, 2), p + Vector2(6, 2), Color(face, 0.8), 2.0)
+	)
+

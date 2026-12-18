@@ -24,6 +24,7 @@ import math
 import os
 import sys
 
+import drains  # noqa: E402
 from cinder import VENT_LIFT  # noqa: F401
 
 QUARTZ = "quartz"        # the geode's floor: high grip, hard
@@ -117,14 +118,16 @@ def build(world, t) -> list:
     def floor(x_end, f, ceil=None, roof=None, mat=QUARTZ):
         """Open low ground at height f from t.x to x_end, with steps on its near
         side out of anything deeper than 2.5 m: the way back is behind you."""
-        base = t.f
+        base, e0, b0 = t.f, t.x, len(W.boxes)
         depth = base - f
         steps = math.ceil(depth / 1.7) - 1 if depth > 2.5 else 0
         for k in range(steps):
             paved(1.4, base - depth * (k + 1) / (steps + 1), ceil=ceil, roof=roof, mat=mat)
+        b1 = len(W.boxes)
         if x_end - t.x < 0.6:
             raise ValueError(f"open ground too short at x {t.x:.2f}")
         paved(x_end - t.x, f, ceil=ceil, roof=roof, mat=mat)
+        drains.note_pit(W, t, e0, base, f, x_end, b0, b1)    # its steps may give way to a drain (D-070)
 
     pits = {}            # room id -> its pit_back arguments, proven again once a prism is turned
 
@@ -149,6 +152,7 @@ def build(world, t) -> list:
                 t.go("", "check", {"x": [e - 8.0, e + 0.3], "y": [f - below - 0.05, f + below + 0.05]})
             else:
                 t.go("LJ", "land", [f, e - 8.0, e + 0.3], aim)
+        drains.note_proof(W, e, low, keys_in, aim)
 
     def glass(x0, x1, top, thick=0.5):
         """A slab of clouded crystal: solid only while light falls on it."""

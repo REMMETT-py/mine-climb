@@ -26,6 +26,7 @@ import math
 import os
 import sys
 
+import drains  # noqa: E402
 from cinder import reach, HOLD, VENT_LIFT  # noqa: F401
 from mossbed import bite, swing_land  # noqa: F401
 
@@ -172,14 +173,16 @@ def build(world, t) -> list:
         """Open low ground at height f from t.x to x_end (clay: it swallows the
         fall), with steps on its near side out of anything deeper than 2.5 m:
         the way back is behind you."""
-        base = t.f
+        base, e0, b0 = t.f, t.x, len(W.boxes)
         depth = base - f
         steps = math.ceil(depth / 1.7) - 1 if depth > 2.5 else 0
         for k in range(steps):
             paved(1.4, base - depth * (k + 1) / (steps + 1), ceil=ceil, roof=roof, mat=mat)
+        b1 = len(W.boxes)
         if x_end - t.x < 0.6:
             raise ValueError(f"open ground too short at x {t.x:.2f}")
         paved(x_end - t.x, f, ceil=ceil, roof=roof, mat=mat)
+        drains.note_pit(W, t, e0, base, f, x_end, b0, b1)    # its steps may give way to a drain (D-070)
 
     def pit_back(e, f, low, keys_in="R", limit=1800, then=None, below=0.0, far=None, after=None):
         """must_work: off the edge at e into the pit at low, and back up its steps to f.
@@ -206,6 +209,8 @@ def build(world, t) -> list:
                 t.go("LJ", "land", [f, e - 8.0, e + 0.3])
             if then is not None:
                 then()
+        drains.note_proof(W, e, low, keys_in, before=[["", "drip_falls", after]] if after is not None else [],
+                          fixed=then is not None)
 
     def drip(x, tip, floor_y, period, phase=0, swell=96, push=-1, roof=None):
         """A heavy drop on a stalactite at (x, tip), falling to floor_y. Returns

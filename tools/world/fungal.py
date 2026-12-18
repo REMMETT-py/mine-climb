@@ -20,6 +20,7 @@ height DIFFERENCES from wherever level 4 ends, never as absolute heights.
 import math
 import os
 
+import drains  # noqa: E402
 from cinder import reach, HOLD, VENT_LIFT
 
 CAP = "cap"              # a fungal cap: never stood on, throws you up (Feel.cap_bounce_low/high)
@@ -216,14 +217,16 @@ def build(world, t) -> list:
         """Open low ground at height f from t.x to x_end, with steps on its near
         side out of anything deeper than 2.5 m (a jump climbs out of less):
         the way back is behind you."""
-        base = t.f
+        base, e0, b0 = t.f, t.x, len(W.boxes)
         depth = base - f
         steps = math.ceil(depth / 1.7) - 1 if depth > 2.5 else 0
         for k in range(steps):
             paved(1.4, base - depth * (k + 1) / (steps + 1), ceil=ceil, roof=roof, mat=mat)
+        b1 = len(W.boxes)
         if x_end - t.x < 0.6:
             raise ValueError(f"open ground too short at x {t.x:.2f}")
         paved(x_end - t.x, f, ceil=ceil, roof=roof, mat=mat)
+        drains.note_pit(W, t, e0, base, f, x_end, b0, b1)    # its steps may give way to a drain (D-070)
 
     def cap(x0, x1, top, mat=CAP, stem=None, side=0):
         """A cap from x0 to x1, its top at `top`. It stands on a pale stem down
@@ -642,6 +645,7 @@ def build(world, t) -> list:
                 t.go("", "check", {"y": [f - depth * k / (steps + 1) - 0.05, f + 0.05]})
             t.go("L", "x<=", e + 0.5)
             t.go("LJ", "land", [f, e - 8.0, e + 0.3])
+        drains.note_proof(W, e, low, keys_in, before=[["", "steps", wait]] if wait else [])
 
     # ================================================================ S03 Drifting (teach: spore_drift)
     rise_to(at("B05-S03"))
