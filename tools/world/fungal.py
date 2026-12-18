@@ -1078,7 +1078,7 @@ def build(world, t) -> list:
     paved(xs - e, bed, mat=SOFT)
     for a_, b_, yy in steps_ + [last]:
         hung(a_, b_, yy, CAP, thick=CAP_T, up=round(out + 7.0 - yy, 3))
-    paved(5.0, out)
+    paved(10.0, out)                           # the last cap throws you far: you come in at full speed
     with t.must_fail("Space held on the way down: the first cap throws you over the second", limit=900):
         t.go("R", "x>=", e + 0.3)
         t.go("RJ", "vy<=", -0.5)
@@ -1090,7 +1090,9 @@ def build(world, t) -> list:
     for way, keys, land_at in (("on to the far wall", "RJ", [out, xs, xs + 12.0]),
                                ("back up onto the last cap", "LJ", [last[2], last[0], last[1]])):
         with t.must_fail(f"a dead end: from the mulch under the caps no jump gets {way}, hold R", limit=900):
-            t.go("R", "x>=", e + 0.3)
+            t.go("R", "x>=", e - 0.6)
+            t.go("", "vx<=", 0.05)
+            t.go("RD", "x>=", e + 0.4)              # a crawl off the edge
             t.go("L", "land", [bed, e, xs])        # straight down by the wall, past the caps
             t.go("R" if keys == "RJ" else "L", "x>=" if keys == "RJ" else "x<=", xs - 0.3 if keys == "RJ" else last[1] + 0.4)
             t.go(keys, "land", land_at)
@@ -1106,7 +1108,7 @@ def build(world, t) -> list:
     t.go("RJ", "vy<=", -0.5)
     t.go("RJ", "vy>=", 1.0)
     t.go("", "check", {"y": [last[2] - 0.05, last[2] + 0.05]})
-    t.go("RJ", "land", [out, xs, xs + 12.0])
+    t.go("RJ", "land", [out, xs, xs + 10.0])
     t.run_to(t.x - 1.5)
     t.end(area=(xs, out - 0.1, t.x, out + 3.0))
 
