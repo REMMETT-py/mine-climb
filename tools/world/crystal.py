@@ -932,6 +932,132 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
+    # ================================================================ S04 Sustain (test: resonance_note, crumble)
+    if os.environ.get("CRYSTAL_HEIGHTS"):
+        print(f"S04 plan {at('B07-S04') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
+    seg_mark("B07S04")
+    paved(2.5)
+
+    def top_at(x0, x1, top, mat="column", thick=0.6):
+        """A small exact platform standing over the pit on its strut."""
+        t.box(x0, top - thick, x1, top, mat)
+        return (x0, x1, top)
+
+    t.begin("B07-S04-O01", ["resonance_note", "column_steps"], ["slow"], difficulty=50, fall_cost=6.6)
+    # Hold the Note: a low bridge of humming crystal over a pit, and at its
+    # far end a second shelf a step higher. Strike the bridge, cross it, and
+    # strike the shelf from its end before the bridge's note dies under you.
+    # Then two column tops, small and exact, up to the far ledge.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0)
+    e = t.x
+    N1 = note(e + 0.3, e + 5.0, f + 1.0)
+    N2 = note(e + 5.6, e + 7.6, f + 2.4)
+    P1 = top_at(N2[1] + 1.6, N2[1] + 2.6, N2[2] + 0.6)
+    P2 = top_at(P1[1] + 1.6, P1[1] + 2.6, P1[2] + 0.6)
+    xw = P2[1] + 1.6
+    out = P2[2] + 0.6
+    low = f - DEEP
+    over(low, N1[2], N2[2], P1[2], P2[2], out)
+    floor(xw, low)
+    paved(6.0, out)
+    pit_back(e, f, low)
+
+    def onto_bridge():
+        t.go("R", "x>=", e - 0.9)
+        t.go("", "vx<=", 0.0)
+        strike(e + 0.6, N1[2] - 0.2, 18)
+        t.go("RJ", "steps", 12)
+        t.go("R", "land", [N1[2], N1[0] - 0.25, N1[1] + 0.25])
+        t.go("R", "x>=", N1[1] - 1.15)
+        t.go("", "vx<=", 0.0)
+        t.go("", "check", {"x": [N1[1] - 0.75, N2[0] - 0.3]})
+
+    t.go("R", "x>=", x0 - 1.0)
+    with t.must_fail("a long breath at the end of the bridge: its note dies under you", limit=900):
+        onto_bridge()
+        t.go("", "steps", 200)
+        strike(N2[0] + 0.2, N2[2] - 0.2, 18)
+        t.go("RJ", "land", [N2[2], N2[0] - 0.25, N2[1] + 0.25])
+    onto_bridge()
+    strike(N2[0] + 0.2, N2[2] - 0.2, 18)
+    with t.choose("k", list(range(8, 90, 2)), need=3, what="how long to hold right on the hop to the shelf") as k:
+        t.go("RJ", "steps", k)
+        t.go("J", "land", [N2[2], N2[0] - 0.25, N2[1] + 0.25])
+    t.go("", "vx<=", 0.0)
+    t.go("", "check", {"x": [N2[1] - 0.8, N2[1] - 0.1]})
+    with t.choose("k1", list(range(8, 90, 2)), need=3, what="how long to hold right toward the first column top") as k:
+        t.go("RJ", "steps", k)
+        t.go("J", "land", [P1[2], P1[0] - 0.25, P1[1] + 0.25])
+    t.go("", "vx<=", 0.0)
+    t.go("L", "x<=", P1[0] + 0.35)
+    t.go("", "vx>=", 0.0)
+    with t.choose("k2", list(range(8, 90, 2)), need=3, what="how long to hold right toward the second column top") as k:
+        t.go("RJ", "steps", k)
+        t.go("J", "land", [P2[2], P2[0] - 0.25, P2[1] + 0.25])
+    t.go("", "vx<=", 0.0)
+    t.go("L", "x<=", P2[0] + 0.35)
+    t.go("", "vx>=", 0.0)
+    t.go("RJ", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B07-S04-O02", ["crumble_ledge", "resonance_note", "column_steps"], ["crumble"], difficulty=51, fall_cost=6.4)
+    # Ash and Bells: ledges of crumbling ash and shelves of humming crystal
+    # by turns, climbing over a pit. The ash drops a beat after you land:
+    # land, strike the shelf ahead, hop on, before it goes. Linger and it
+    # drops you; the note is the only thing that waits.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0)
+    e = t.x
+    A1 = top_at(e + 2.4, e + 3.6, f + 0.6, ASH, 0.5)
+    N1 = note(e + 4.2, e + 6.0, f + 2.0)
+    A2 = top_at(N1[1] + 1.4, N1[1] + 2.6, N1[2] + 0.6, ASH, 0.5)
+    N2 = note(A2[1] + 0.1, A2[1] + 1.9, A2[2] + 1.4)
+    xw = N2[1] + 1.2
+    out = N2[2] + 0.6
+    low = f - DEEP
+    over(low, A1[2], N1[2], A2[2], N2[2], out)
+    floor(xw, low)
+    paved(6.0, out)
+    pit_back(e, f, low)
+
+    def ash_then_bell(A, N, linger=0):
+        t.go("", "vx<=", 0.0)
+        t.go("", "steps", linger)
+        strike(N[0] + 0.2, N[2] - 0.2, 18)
+        t.go("RJ", "land", [N[2], N[0] - 0.25, N[1] + 0.25])
+
+    t.go("R", "x>=", x0 - 1.0)
+    with t.must_fail("a moment's pause on the ash: it drops before you are off", limit=900):
+        t.go("R", "x>=", e - 0.4)
+        t.go("RJ", "land", [A1[2], A1[0] - 0.25, A1[1] + 0.25])
+        ash_then_bell(A1, N1, 40)
+    with t.must_fail("jumping past the bell from the ash: too far without it"):
+        t.go("R", "x>=", e - 0.4)
+        t.go("RJ", "land", [A1[2], A1[0] - 0.25, A1[1] + 0.25])
+        t.go("RJ", "land", [A2[2], A2[0] - 0.25, A2[1] + 0.25])
+    with t.choose("tk", spread(e - 1.6, e - 0.2, 29), need=3, what="the take-off for the first ash", unit="m") as tk:
+        t.go("R", "x>=", tk)
+        t.go("RJ", "land", [A1[2], A1[0] - 0.25, A1[1] - 0.55])
+    ash_then_bell(A1, N1)
+    t.go("", "vx<=", 0.0)
+    t.go("L", "x<=", N1[1] - 1.1)
+    t.go("", "vx>=", 0.0)
+    t.go("", "check", {"x": [N1[1] - 2.0, N1[1] - 0.2]})
+    with t.choose("k", list(range(8, 90, 2)), need=3, what="how long to hold right toward the high ash") as k:
+        t.go("RJ", "steps", k)
+        t.go("J", "land", [A2[2], A2[0] - 0.25, A2[1] + 0.1])
+    ash_then_bell(A2, N2)
+    t.go("R", "x>=", N2[1] - 0.3)
+    t.go("RJ", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)
     W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
