@@ -772,6 +772,110 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(a, out - 0.1, t.x, out + 3.0))
 
+    t.begin("B07-S03-O03", ["moving_platform", "resonance_note"], ["moving"], difficulty=47, fall_cost=5.0)
+    # The Bell Lift: a column rises out of the floor to the foot of a high
+    # shelf of humming crystal and waits there, then sinks. Ride it up,
+    # strike the shelf at the top, hop on while it sings and up to the ledge.
+    # Missed, you land on the floor under the shelf and the column comes
+    # back for you.
+    paved(2.0, roof=7.0)
+    f = t.f
+    a = t.x
+    wd = 2.4
+    rise = 3.4
+    b = a + wd
+    W.mover(a, f - 12.0 - rise - 2.0, b, f, rise, 840, phase=0, hold=240)
+    t.cols.append({"x0": a, "x1": b, "f": f, "ceil": None, "roof": 7.0, "fill": 12.0})
+    t.x = b
+    up = f + rise
+    N = note(b + 0.3, b + 2.5, up + 1.6)
+    xw = N[1]
+    out = N[2] + 1.3
+    over(f, N[2], out)
+    paved(xw - t.x, f, roof=7.0)
+    paved(6.0, out)
+
+    def ride_up():
+        t.go("R", "x>=", a - 1.7)
+        stop(20)
+        t.go("", "top>=", [a + 1.0, f + 0.3])
+        t.go("", "top<=", [a + 1.0, f + 0.0005])
+        t.go("R", "x>=", a + 1.5)
+        t.go("", "vx<=", 0.0)
+        t.go("", "check", {"x": [a + 1.5, N[0] - 0.4], "grounded": True})
+        t.go("", "top>=", [a + 1.0, up - 0.0005])
+
+    def hop_on():
+        t.go("RJ", "land", [N[2], N[0] - 0.25, N[1] + 0.25])
+
+    with t.must_fail("riding up without a strike: the silent shelf lets you through"):
+        ride_up()
+        hop_on()
+    with t.must_work("dropped through to the floor, the column comes back down for you", limit=2400):
+        ride_up()
+        t.go("RJ", "landed")
+        t.go("", "check", {"y": [f - 0.05, f + 0.05], "x": [b, xw]})
+        t.go("", "top<=", [a + 1.0, f + 0.0005])
+        t.go("L", "x<=", b - 0.8)
+        t.go("", "vx>=", 0.0)
+        t.go("", "top>=", [a + 1.0, up - 0.0005])
+        t.go("", "check", {"y": [up - 0.05, up + 0.05], "grounded": True})
+    ride_up()
+    with t.choose("w", list(range(0, 320, 8)), need=3, what="how long to wait at the top before striking") as w:
+        t.go("", "steps", w)
+        strike(N[0] + 0.3, N[2] - 0.2, 18)
+        hop_on()
+    t.go("", "vx<=", 0.0)
+    t.go("RJ", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B07-S03-O04", ["resonance_note", "ledge_hop"], ["high"], difficulty=48, fall_cost=4.5)
+    # The Bell Shaft: a tall shaft with three shelves of humming crystal on
+    # alternate walls, each a step above the last and just out of a jump.
+    # Strike, hop, turn, strike the next across the shaft, hop, and up to
+    # the lip. Each note dies a breath after you leave its shelf.
+    paved(2.0, roof=5.0)
+    f = t.f
+    s = t.x
+    sw = 5.0
+    A = note(s + 2.6, s + sw, f + 1.5)
+    B = note(s, s + 2.0, f + 3.0)
+    C = note(s + 2.6, s + sw, f + 4.5)
+    xw = s + sw
+    out = f + 6.0
+    over(f, A[2] + 1.4, B[2], C[2], out)
+    paved(sw, f, roof=7.5)
+    paved(6.0, out)
+    with t.must_fail("jumping for the first shelf without a strike"):
+        t.go("R", "x>=", A[0] - 1.3)
+        t.go("", "vx<=", 0.0)
+        t.go("RJ", "land", [A[2], A[0] - 0.25, A[1] + 0.25])
+    t.go("R", "x>=", A[0] - 1.3)
+    t.go("", "vx<=", 0.0)
+    t.go("", "check", {"x": [A[0] - 1.3, A[0] - 0.35]})
+    strike(A[0] + 0.3, A[2] - 0.2, 18)
+    t.go("RJ", "land", [A[2], A[0] - 0.25, A[1] + 0.25])
+    t.go("", "vx<=", 0.0)
+    t.go("L", "x<=", A[0] + 1.12)
+    t.go("", "vx>=", 0.0)
+    t.go("", "check", {"x": [A[0] + 0.29, A[0] + 0.75]})
+    strike(B[1] - 0.2, B[2] - 0.2, 18)
+    with t.choose("k", list(range(10, 70, 2)), need=3, what="how long to hold left on the hop across the shaft") as k:
+        t.go("LJ", "steps", k)
+        t.go("J", "land", [B[2], B[0] - 0.25, B[1] + 0.25])
+    t.go("", "vx>=", 0.0)
+    t.go("R", "x>=", B[1] - 1.05)
+    t.go("", "vx<=", 0.0)
+    t.go("", "check", {"x": [B[1] - 0.9, B[1] - 0.29]})
+    strike(C[0] + 0.2, C[2] - 0.2, 18)
+    t.go("RJ", "land", [C[2], C[0] - 0.25, C[1] + 0.25])
+    t.go("L", "x<=", C[1] - 1.0)
+    t.go("", "vx>=", 0.0)
+    t.go("RJ", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)
     W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
