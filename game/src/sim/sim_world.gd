@@ -353,6 +353,14 @@ func hook_at(i: int, step: int) -> Vector2:
 	return Vector2(sway_x(s, step), sway_y(s, step))
 
 
+## How fast hook i moves up at this step (m/s; 0 unless it sways).
+func hook_speed_y(i: int, step: int) -> float:
+	var s := hook_sway[i]
+	if s < 0:
+		return 0.0
+	return (sway_y(s, step) - sway_y(s, step - 1)) * Sim.HZ
+
+
 ## How fast hook i moves sideways at this step (m/s; 0 unless it sways).
 func hook_speed_x(i: int, step: int) -> float:
 	var s := hook_sway[i]

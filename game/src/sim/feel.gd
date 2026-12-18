@@ -173,6 +173,11 @@ func jump_cut_speed() -> float:
 ## A ring that sways on its own (Hook Wave 3): letting go, its own sideways
 ## speed is added to the fling, this share of it, never turning the fling back.
 @export var sway_carry: float = 1.0
+## Hanging from a swaying ring (Ruben, 0.7.4): the ring carries the body, and
+## its swing is a real pendulum hung from a moving point, driven only by the
+## ring. Its own sway dies away this fast (per second), so what is left is the
+## swing the ring gives: wider, the way the ring is going, never against it.
+@export var sway_hang_damp: float = 1.5
 
 
 @export_group("Drips and clay")

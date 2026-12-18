@@ -1457,6 +1457,12 @@ func _try_hook(fx: float, fy: float) -> bool:
 	var above_lowest := maxf(gy + rope, 0.0)
 	swing_top = clampf(above_lowest, rope * feel.hook_swing_rise, rope)
 	_set_swing_speed()
+	if world.hook_sway[best] >= 0:
+		# A swaying ring: the pick takes the ring's motion, and the swing is
+		# the one the ring gives from here (see _sway_swing).
+		vx = 0.0
+		vy = 0.0
+		swing_top = minf(above_lowest, rope)
 	mode = Mode.HOOK
 	ground = GROUND_NONE
 	coyote = 0
@@ -1524,6 +1530,16 @@ func _release() -> void:
 	var o := hook * SimWorld.HOOK_STRIDE
 	var gx := x - world.hooks[o]
 	var dir := release_dir()
+	var ring_vx := 0.0
+	var ring_vy := 0.0
+	if world.hook_sway[hook] >= 0:
+		# A swaying ring: thrown the way the body is really going, ring and
+		# swing together, and the ring's own speed comes too.
+		ring_vx = world.hook_speed_x(hook, step_count)
+		ring_vy = world.hook_speed_y(hook, step_count)
+		var going := vx + ring_vx
+		if absf(going) > 0.3:
+			dir = 1 if going > 0.0 else -1
 	# How far forward the miner is along the arc: -1 at the back, +1 at the front.
 	var reach := rope * maxf(sqrt(maxf(1.0 - (1.0 - swing_top / rope) * (1.0 - swing_top / rope), 0.0)), 0.0001)
 	var forward := clampf(dir * gx / reach, -1.0, 1.0)
@@ -1538,9 +1554,9 @@ func _release() -> void:
 	if world.hook_sway[hook] >= 0:
 		# A ring that sways adds its own speed: let go as it swings your way
 		# and you fly further. It never turns the fling back.
-		var carried := vx + feel.sway_carry * world.hook_speed_x(hook, step_count)
+		var carried := vx + feel.sway_carry * ring_vx
 		vx = dir * maxf(dir * carried, feel.hook_fling_speed * 0.5)
-	vy = lerpf(feel.hook_fling_up_min, feel.hook_fling_up_max, (forward + 1.0) * 0.5)
+	vy = lerpf(feel.hook_fling_up_min, feel.hook_fling_up_max, (forward + 1.0) * 0.5) + feel.sway_carry * ring_vy
 	if world.hook_machine[hook] >= 0:
 		# A ring that a machine carries (a counterweight's chain, a ring on a
 		# wheel): you leave with its motion as well as your own.
@@ -1585,6 +1601,14 @@ func _step_hook() -> void:
 	facing = swing_dir
 	if turn_ago < 10000:
 		turn_ago += 1
+	var sw := world.hook_sway[hook]
+	if sw >= 0:
+		# Hung from a ring that sways: the ring carries the body (_step_movers),
+		# and as the ring speeds up or slows down, the body is left behind or
+		# runs on, as it would from any moving point. Read from the step: exact.
+		var k := step_count
+		vx -= (world.sway_x(sw, k) - 2.0 * world.sway_x(sw, k - 1) + world.sway_x(sw, k - 2)) * Sim.HZ
+		vy -= (world.sway_y(sw, k) - 2.0 * world.sway_y(sw, k - 1) + world.sway_y(sw, k - 2)) * Sim.HZ
 	vy -= feel.hook_gravity * Sim.DT
 	var x0 := x
 	var y0 := y
@@ -1619,6 +1643,9 @@ func _step_hook() -> void:
 		var along := (-gy * vx + gx * vy)
 		if along != 0.0:
 			swing_dir = 1 if along > 0.0 else -1
+	if sw >= 0:
+		_sway_swing(gx, gy, d, above_lowest, hit)
+		return
 	var usual := rope * feel.hook_swing_rise_max
 	if swing_top > usual and swing_dir * gx > 0.0:
 		# Caught higher than the usual sway: come down to it on the way up.
@@ -1647,6 +1674,10 @@ func _step_hook() -> void:
 		if world.hook_shatter[hook] == 1:
 			hook_turns += 1
 	_set_swing_speed()
+	_shatter_check()
+
+
+func _shatter_check() -> void:
 	if hook_turns >= SHATTER_TURNS and world.hook_shatter[hook] == 1:
 		# A crystal ring holds one swing, there and back: then it breaks, and
 		# the miner falls from where the swing turned, with its speed.
@@ -1662,6 +1693,44 @@ func _step_hook() -> void:
 		coyote = 0
 		buffer = 0
 		can_cut_jump = false
+
+
+## The swing on a swaying ring (Ruben, 0.7.4: "players shouldn't be able to
+## swing themselves in the opposite direction of the rings"). No longer the
+## swing that runs by itself at the same height: a pendulum hung from the
+## moving ring, its own sway dying away (sway_hang_damp), so the swing that is
+## left is the one the ring drives: in time with the ring, wider, the body
+## going the way the ring goes. Only the speed along the arc is kept; rock in
+## the way takes it all. Never higher than rope * hook_swing_rise_max.
+func _sway_swing(gx: float, gy: float, d: float, above_lowest: float, hit: bool) -> void:
+	var dl := maxf(d, 0.0001)
+	var tx := -gy / dl
+	var ty := gx / dl
+	var along := 0.0 if hit else (vx * tx + vy * ty) * (1.0 - feel.sway_hang_damp * Sim.DT)
+	var cap := rope * feel.hook_swing_rise_max
+	var room := cap - above_lowest
+	if room <= 0.0:
+		along = 0.0 if along * gx > 0.0 else along   # over the cap: never further out, only back
+	elif along * along > 2.0 * feel.hook_gravity * room:
+		along = signf(along) * sqrt(2.0 * feel.hook_gravity * room)
+	if hit:
+		ev_hang_hit = true
+		ev_swing_turned = true
+		turn_ago = 10000
+		swing_dir = -1 if gx > 0.0 else 1
+		if world.hook_shatter[hook] != 0:
+			hook_turns += 1
+	elif along != 0.0 and (1 if along > 0.0 else -1) != swing_dir:
+		swing_dir = 1 if along > 0.0 else -1
+		turn_ago = 0
+		ev_swing_turned = true
+		if world.hook_shatter[hook] == 1:
+			hook_turns += 1
+	swing_top = clampf(above_lowest + along * along / (2.0 * feel.hook_gravity), 0.0, rope)
+	vx = tx * along
+	vy = ty * along
+	facing = swing_dir
+	_shatter_check()
 
 
 const HANG_TURN := 9.0       # rad/s: how fast the hanging body swings round to lie along the chain
