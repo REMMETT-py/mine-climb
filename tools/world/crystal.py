@@ -2408,6 +2408,60 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
+    t.begin("B07-S08-O05", ["bounce_cap", "beam_redirect", "edge_landing"], ["high"], difficulty=57, fall_cost=5.2)
+    # Cap Into the Light: a pale cap in a hollow throws you high, up to a
+    # short slab of dark crystal no lamp can wake. The prism behind you is
+    # the key: turned, it lays the light along the slab, and the throw ends
+    # on it instead of through it.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0)
+    e = t.x
+    P = prism_on_floor(e - 1.2, f, [DOWN, RIGHT + 77])
+    W.beam(P[0], f + 6.6, DOWN, 13.0)
+    hollow = f - 1.6
+    cap = (e + 0.6, e + 2.0, f - 0.6)
+    D = dark(e + 2.6, e + 4.4, f + 2.9)
+    xw = D[1] + 1.4
+    out = D[2] + 0.8
+    over(hollow, D[2], out)
+    paved(xw - e, hollow)
+    t.box(cap[0], hollow, cap[1], cap[2], CAP)
+    paved(6.0, out)
+
+    def bounce(k):
+        t.go("R", "steps", k)
+        t.go("", "y<=", f - 0.3)
+        t.go("J", "vy>=", 6.0)
+        t.go("RJ", "land", [D[2], D[0] - 0.25, D[1] - 0.6])
+
+    with t.must_work("from the hollow past the cap, back over it to the floor", limit=900):
+        t.go("R", "x>=", e - 0.4)
+        t.go("RJ", "x>=", e + 2.4)
+        t.go("R", "landed", 0)
+        t.go("", "check", {"y": [hollow - 0.05, hollow + 0.05]})
+        t.go("L", "x<=", cap[1] + 0.7)
+        t.go("LJ", "land", [f, e - 3.0, e + 0.3])
+    t.go("R", "x>=", e - 0.85)
+    t.go("", "vx<=", 0.0)
+    with t.must_fail("the cap with the prism unturned: the throw passes through the dark slab", limit=900):
+        bounce(32)
+    t.go("L", "x<=", P[0] - 0.7)
+    t.go("", "vx>=", 0.0)
+    turn(P)
+    t.go("R", "x>=", e - 0.85)
+    t.go("", "vx<=", 0.0)
+    with t.choose("k", list(range(4, 60, 2)), need=3, what="how long to walk off the edge toward the cap") as k:
+        bounce(k)
+        t.go("L", "vx<=", 0.0)
+        t.go("", "check", {"x": [D[0], D[1] - 0.1]})
+    t.go("L", "x<=", D[1] - 0.7)
+    t.go("", "vx>=", 0.0)
+    t.go("RJ", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)
     W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
