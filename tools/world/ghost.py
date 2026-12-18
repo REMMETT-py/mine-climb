@@ -1505,11 +1505,39 @@ def build(world, t) -> list:
         t.go("L", "x<=", v)
         t.go("LJ", "land", [L19[2], L19[0] - 0.3, L19[1] + 0.3])
     drop_from(1, L19[1], F, ST2[3], wait=0, tag="e4", why="a miss off the shelf drops onto the stamper stair below (or a stamper head on it)")
-    t.go("L", "x<=", X(1.0))
+    t.go("L", "x<=", X(3.4))
     t.go("", "vx>=", 0.0)
     done(R19, L19)
 
-    END = L19
+    # ================================================================ S20 Long Belt Leap (test: conveyor + run_gap + momentum_stack)
+    room("B08-S20-O01", ["conveyor", "run_gap", "momentum_stack"], -1, 3.4, 245.8, 67, 8.0)
+    # Long Belt Leap: a step in the left wall, and over it the end of a fast
+    # ore belt running out toward the middle of the shaft. Run with it: your
+    # speed and the belt's together carry the jump all the way across to the
+    # right wall. Ride it without running and it only drops you.
+    K20 = rock(SL, X(2.2), Y(247.8))
+    BT2 = (X(2.8), X(6.6), Y(250.0))
+    W.box(BT2[0], BT2[2] - 0.4, BT2[1], BT2[2], BELT_FAST)
+    W.box(BT2[0], BT2[2] - 0.8, BT2[1], BT2[2] - 0.4, IRON)
+    R21 = rock(X(12.6), SR, Y(250.6))
+    lamp(X(19.4), Y(250.4))
+    hop(-1, K20[1], K20, off=0.5, what="up onto the wall step", steps=(4, 60, 2))
+    t.go("L", "x<=", X(0.8))
+    t.go("", "vx>=", 0.0)
+    hop(1, K20[1], BT2, off=0.3, what="up onto the fast belt", steps=(4, 60, 2))
+    with nope("riding the belt without a run: its speed alone falls short", tag="f1", limit=900):
+        t.go("", "x>=", BT2[1] - 0.4)
+        t.go("RJ", "land", [R21[2], R21[0] - 0.3, R21[1] + 0.3])
+    drop_from(1, BT2[1], F, L19[2], wait=0, tag="f2", why="off the belt's end without a jump: down onto the route below")
+    with t.choose(f"s{next(names)}", spread(BT2[1] - 1.6, BT2[1] - 0.1, 12), need=3, what="where to jump off the fast belt", unit="m") as v:
+        t.go("R", "x>=", v)
+        t.go("RJ", "land", [R21[2], R21[0] - 0.3, R21[1] + 0.3])
+    drop_from(-1, R21[0], F, L19[2], wait=0, tag="f3", why="a miss off the right shelf drops onto the route below")
+    t.go("R", "x>=", X(16.0))
+    t.go("", "vx<=", 0.0)
+    done(L19, R21)
+
+    END = R21
     # (more rooms follow)
     top = END[2]
     stop(60)

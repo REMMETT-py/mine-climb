@@ -12154,6 +12154,27 @@
     10070.15,
     2221.2
    ]
+  },
+  {
+   "id": "B08-S20-O01",
+   "biome": "B08",
+   "segment": "B08-S20",
+   "mechanics": [
+    "conveyor",
+    "run_gap",
+    "momentum_stack"
+   ],
+   "modifiers": [],
+   "difficulty": 67,
+   "fall_cost_m": 8.0,
+   "layout_hash": "c8e57e778f169576",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    10052.35,
+    2218.1,
+    10072.35,
+    2226.0
+   ]
   }
  ],
  "built_biomes": [
