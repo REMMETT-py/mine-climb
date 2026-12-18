@@ -1640,6 +1640,64 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
+    t.begin("B07-S06-O02", ["moving_platform", "lamp_platform", "run_gap"], ["moving"], difficulty=55, fall_cost=8.6)
+    # Two Lifts, One Light: a column lifts you to a bridge of clouded
+    # crystal over a pit; at its far end a second column rises and sinks out
+    # of step with the first. Keep the light on the bridge while you wait
+    # for the second column, step onto it as it comes up, and ride to the lip.
+    paved(2.0)
+    f = t.f
+    a = t.x
+    W.mover(a, f - 12.0 - 2.8 - 2.0, a + 2.0, f, 2.8, 720, phase=0, hold=180)
+    t.cols.append({"x0": a, "x1": a + 2.0, "f": f, "ceil": None, "roof": 7.0, "fill": 12.0})
+    t.x = a + 2.0
+    up = f + 2.8
+    G = glass(a + 2.0, a + 6.8, up)
+    b0, b1 = a + 6.8, a + 8.8
+    low2 = up - 1.6
+    W.mover(b0, low2 - 12.0 - 3.8 - 2.0, b1, low2, 3.8, 720, phase=360, hold=180)
+    top2 = low2 + 3.8
+    xw = b1
+    out = top2 + 0.6
+    low = f - DEEP
+    over(low, G[2], low2, out)
+    floor(b0, low)
+    t.cols.append({"x0": b0, "x1": b1, "f": low, "ceil": None, "roof": 9.0, "fill": 12.0})
+    t.x = b1
+    paved(6.0, out)
+    t.go("R", "x>=", a - 1.7, mid(G))
+    stop(20)
+    t.go("", "top>=", [a + 1.0, f + 0.3], mid(G))
+    t.go("", "top<=", [a + 1.0, f + 0.0005], mid(G))
+    t.go("R", "x>=", a + 0.6, mid(G))
+    t.go("", "vx<=", 0.0, mid(G))
+    t.go("", "top>=", [a + 1.0, up - 0.0005], mid(G))
+    with t.must_fail("jumping from the bridge for the lip while the second column is down: too high", limit=900):
+        t.go("R", "x>=", G[1] - 0.3, mid(G))
+        t.go("RJ", "land", [out, xw - 0.3, xw + 5.0], mid(G))
+    with t.must_work("dropped into the pit, the steps and the first column lead back up", limit=2400):
+        t.go("R", "x>=", a + 3.9, pt(a, up + 12.0))
+        t.go("", "landed", 0, pt(a, up + 12.0))
+        t.go("", "check", {"y": [low - 0.05, low + 0.05]})
+        t.go("L", "x<=", a + 3.9)
+        t.go("LJ", "land", [f - DEEP / 2, a + 1.9, a + 3.7])
+        t.go("", "top>=", [a + 1.0, f + 0.3])
+        t.go("", "top<=", [a + 1.0, f + 0.0005])
+        t.go("L", "x<=", a + 2.4)
+        t.go("LJ", "land", [f, a - 1.0, a + 2.2])
+    t.go("R", "x>=", G[1] - 1.3, mid(G))
+    t.go("", "vx<=", 0.0, mid(G))
+    with t.choose("n", list(range(0, 160, 4)), need=3, what="when to step onto the rising column, by its height") as n:
+        t.go("", "top>=", [b0 + 1.0, up - 1.0], mid(G))
+        t.go("", "steps", n, mid(G))
+        t.go("R", "x>=", b0 + 0.9, mid(G))
+        t.go("", "vx<=", 0.0)
+        t.go("", "check", {"x": [b0 + 0.3, b1 - 0.3], "grounded": True})
+    t.go("", "top>=", [b0 + 1.0, top2 - 0.0005])
+    t.go("RJ", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)
     W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
