@@ -2637,19 +2637,25 @@ def build(world, t) -> list:
     t.go("", "vent_off", tick)
     t.go("", "vent_on", tick)
     pit_back(e, f, low)
-    t.go("", "steps", 200)
-    t.go("R", "x>=", e - 0.3)
-    t.go("RJS", "mode", "HOOK", ring_aim(h1))
     with t.must_fail("a tap on the cap: the second ring stays out of reach", limit=1500):
+        t.go("", "steps", 200)
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(h1))
         t.go("S", "steps", 60, ring_aim(h1))
         t.go("R", "land", [X[1], X[0], X[0] + 6.0])
-    with t.choose("k", list(range(0, 400, 4)), need=3, what="when to let go of the first ring", limit=1500) as k:
-        t.go("S", "steps", k, ring_aim(h1))
-        t.go("R", "vy<=", -0.5)
-        t.go("J", "vy<=", -0.5)
-        t.go("J", "vy>=", 1.0)
-        t.go("", "check", {"y": [ct - 0.05, ct + 0.05]})
-        t.go("JS", "mode", "HOOK", ring_aim(h2))
+    # The swaying ring drives the swing (D-068): when you catch the first
+    # decides when you can let go of it, so the two are searched together.
+    with t.choose("d", list(range(0, 480, 16)), need=2, what="when to run for the first ring", limit=1500) as d:
+        t.go("", "steps", d)
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(h1))
+        with t.choose("k", list(range(0, 400, 4)), need=3, what="when to let go of the first ring", limit=1500) as k:
+            t.go("S", "steps", k, ring_aim(h1))
+            t.go("R", "vy<=", -0.5)
+            t.go("J", "vy<=", -0.5)
+            t.go("J", "vy>=", 1.0)
+            t.go("", "check", {"y": [ct - 0.05, ct + 0.05]})
+            t.go("JS", "mode", "HOOK", ring_aim(h2))
     with t.choose("r", list(range(0, 300, 4)), need=3, what="when to let go of the second ring", limit=1200) as r:
         t.go("S", "steps", r, ring_aim(h2))
         t.go("R", "land", [X[1], X[0], X[0] + 6.0])
