@@ -2120,7 +2120,7 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
-    t.begin("B07-S07-O03", ["lamp_platform", "beam_redirect"], ["combo"], difficulty=50, fall_cost=6.5)
+    t.begin("B07-S07-O03", ["lamp_platform", "beam_redirect"], ["combo"], difficulty=50, fall_cost=6.0)
     # Beam Below, Lamp Above: turn the prism and the light runs low over a
     # dark bridge across the pit. At the bridge's end, slabs of clouded
     # crystal climb out of the beam's reach: your lamp takes over.
@@ -2136,7 +2136,7 @@ def build(world, t) -> list:
     G2 = glass(G1[1] + 1.2, G1[1] + 2.8, G1[2] + 1.4)
     xw = G2[1] + 1.4
     out = G2[2] + 0.6
-    low = f - DEEP
+    low = f - DEEP + 0.3          # the fall from the high glass stays within the budget
     over(low, D[2], G1[2], G2[2], out)
     floor(xw, low, roof=7.5)
     paved(6.0, out)

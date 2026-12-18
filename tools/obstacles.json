@@ -8974,8 +8974,8 @@
     "combo"
    ],
    "difficulty": 50,
-   "fall_cost_m": 6.5,
-   "layout_hash": "218fec1a04a41e2b",
+   "fall_cost_m": 6.0,
+   "layout_hash": "5a4260c5c88d8a61",
    "replay": "game/data/replays/world_route.json",
    "area": [
     7435.35,
