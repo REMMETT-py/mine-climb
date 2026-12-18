@@ -4614,7 +4614,8 @@ def build(world, t) -> list:
         t.go("R", "x>=", b - 0.9)
         t.go("D", "steps", 240)
         t.go("R", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
-    t.go("DS", "mode", "HOOK", ring_aim(R))                   # sink, and bite the ring as it passes
+    t.go("D", "y<=", round(R["at"][1] + 1.2, 2))              # sink: S held alone sinks you (and winds the geyser)
+    t.go("DS", "mode", "HOOK", ring_aim(R))                   # and bite the ring as it passes
     t.go("S", "dir", -1, ring_aim(R))
     with t.choose("r", spread(rx - 0.4, rx + 1.9, 47), need=3, what="when to let go, up the well", unit="m", limit=900) as r:
         t.go("S", "dir", 1, ring_aim(R))

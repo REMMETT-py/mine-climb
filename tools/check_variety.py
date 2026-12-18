@@ -68,6 +68,22 @@ PLAIN_CLASSES = {"go", "t"}
 
 # ---------------------------------------------------------------- loading
 
+def _in_chute(chutes, x0, y0, x1, y1):
+    """True for a piece of a drain's chute or of the rock built round it: it
+    lies along the chute (from its mouth to the hole) and starts within a
+    chute's height of its floor."""
+    for c in chutes:
+        (xb, fm), (xr, yh), (e, low) = c["at"], c["top"], c["hole"]
+        tube = float(c.get("tube", 1.9))
+        if x0 < min(xb, e) - 1.05 or x1 > xr + 1.05 or xr <= xb:
+            continue
+        s = (yh - fm) / (xr - xb)
+        here = fm + s * (min(max(x0, xb), xr) - xb)
+        if here - 1.4 <= y0 <= here + tube + 0.6 or (e - 1.05 <= x0 and x1 <= xr + 1.05 and y1 <= low + 0.02):
+            return True
+    return False
+
+
 def load_bundle(root=ROOT):
     """Everything the check reads, from a checkout at `root`."""
     root = Path(root)
@@ -78,10 +94,18 @@ def load_bundle(root=ROOT):
 
     geometry = {k: [] for k in ("boxes", "ramps", "hooks", "vents", "movers")}
     index = load("game/data/world/index.json", {}) or {}
+    chutes = []
     for name in index.get("chunks", []):
         chunk = load(f"game/data/world/{name}", {}) or {}
         for k in geometry:
             geometry[k] += chunk.get(k, [])
+        chutes += [p for p in chunk.get("props", []) if p.get("type") == "drain"]
+    # A drain's chute (D-070) runs inside the rock under earlier rooms: it is
+    # the way a miss is sent back, not part of the rooms it passes under.
+    if chutes:
+        geometry["boxes"] = [b for b in geometry["boxes"] if not _in_chute(chutes, b[0], b[1], b[2], b[3])]
+        geometry["ramps"] = [r for r in geometry["ramps"]
+                             if not _in_chute(chutes, min(r[0], r[2]), min(r[1], r[3]), max(r[0], r[2]), max(r[1], r[3]))]
     commands = load("tools/dev/world.commands.json", {}) or {}
     return {
         "registry": load("tools/obstacles.json", {"obstacles": [], "built_biomes": []}),
