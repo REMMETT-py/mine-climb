@@ -49,6 +49,7 @@ MAX_SLOPE = 1.1     # steeper looks like a fall, not a gutter
 DROP_MIN = 6.0      # m: a drain always costs at least this much climb
 WET = {"B07"}       # levels whose drains are flumes: water carries you, so they may run level
 FLOW = 7.0          # m/s: a flume's current (a swimmer makes 3.2)
+FLUME_HEAD = 0.35   # m more inside a flume (see _tube)
 REACH = 300.0       # m: how far back along the level a chute may run
 # A riser faced with these is part of a room (a wall to kick off, a stalk, clay
 # to bite): no mouth is cut into it.
@@ -201,10 +202,12 @@ def _mouths(t, pit, W=None, start=-1e9):
     return out
 
 
-def _tube(s):
+def _tube(s, water=False):
     """Inside height of a chute of slope s: the miner's box tilts no corner
-    into its roof on the way down."""
-    return round(TUBE + 0.6 * s, 3)
+    into its roof on the way down. A flume is taller: its roof steps down
+    from piece to piece (up to 0.3 m), and a swimmer floats with head and
+    shoulders 0.45 m out of the water, so the step ahead must clear them."""
+    return round(TUBE + 0.6 * s + (FLUME_HEAD if water else 0.0), 3)
 
 
 def _tip(pit, slope):
@@ -213,7 +216,7 @@ def _tip(pit, slope):
     return round(max(0.35, slope * (pit["x1"] - pit["e"] - HOLE)), 3)
 
 
-def _fits(rock, pit, xb, fm, yh, min_slope=MIN_SLOPE, tip=PIT_SLOPES[0]):
+def _fits(rock, pit, xb, fm, yh, min_slope=MIN_SLOPE, tip=PIT_SLOPES[0], water=False):
     e = pit["e"]
     xr = e + HOLE
     drop = _tip(pit, tip)
@@ -231,9 +234,9 @@ def _fits(rock, pit, xb, fm, yh, min_slope=MIN_SLOPE, tip=PIT_SLOPES[0]):
             return False                              # under the lowest rock there: the mountain fills it, a blind mouth
     for x in _frange(xb + 0.3, xr, 0.25):
         y = fm + s * (x - xb)
-        if not rock.solid(x, y - SKIN, y + _tube(s) + SKIN):
+        if not rock.solid(x, y - SKIN, y + _tube(s, water) + SKIN):
             return False
-        if any(x0 <= x <= x1 and y + _tube(s) + SKIN > y_under for x0, x1, y_under in rock.keep):
+        if any(x0 <= x <= x1 and y + _tube(s, water) + SKIN > y_under for x0, x1, y_under in rock.keep):
             return False                              # under another pit's floor, which may tip yet
     for x in _frange(e - 0.35, xr + 0.35, 0.25):
         if not rock.solid(x, yh - SKIN, pit["low"] - 0.6):
@@ -297,7 +300,7 @@ def _build(W, rock, pit, xb, fm, yh, tip, level, water=False):
     # A flume (water) runs nearly level: long pieces, each with its water.
     step = min(8.0, 0.3 / max(s, 0.0375)) if water else min(1.0, 0.3 / s)
     xs = _frange(xb, e, step)
-    pieces = [(round(a, 4), round(fm + s * (a - xb) - 0.05, 4), round(b, 4), round(fm + s * (b - xb) + _tube(s), 4))
+    pieces = [(round(a, 4), round(fm + s * (a - xb) - 0.05, 4), round(b, 4), round(fm + s * (b - xb) + _tube(s, water), 4))
               for a, b in zip(xs, xs[1:])]
     shaft = (round(e, 4), round(yh - s * HOLE - 0.05, 4), round(xr, 4), round(low + 0.01, 4))
     for x0, y0, x1, y1 in pieces + [shaft]:
@@ -315,7 +318,7 @@ def _build(W, rock, pit, xb, fm, yh, tip, level, water=False):
         for (a, y0, b, _y1) in pieces + [(xs[-1], round(fm + s * (xs[-1] - xb) - 0.05, 4), xr, 0.0)]:
             fl = round(y0 + 0.05 + s * (b - a), 4)
             W.water(a, y0 + 0.05, b, round(fl + 1.3, 4), flow=(-FLOW, 0.0))
-    W.prop("drain", xb, fm, key=KEY[level], tube=_tube(s), top=[round(xr, 3), round(yh, 3)],
+    W.prop("drain", xb, fm, key=KEY[level], tube=_tube(s, water), top=[round(xr, 3), round(yh, 3)],
            hole=[round(e, 3), round(low, 3)], step=round(s * step, 3), mat=slick, **({"water": True} if water else {}))
     return {"mouth": [xb, fm], "slope": round(s, 3), "length": round(xr - xb, 1), "drop": round(pit["f"] - fm, 1),
             "water": water}
@@ -378,7 +381,7 @@ def make(W, t):
                             yh = p["low"] - 1.4 - 0.4 * k
                             if yh - fm < least * (p["e"] + HOLE - xb):
                                 break
-                            if _fits(rock, p, xb, fm, yh, least, tip):
+                            if _fits(rock, p, xb, fm, yh, least, tip, water):
                                 found = (xb, fm, yh, tip)
                                 break
                         if found:

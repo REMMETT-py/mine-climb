@@ -2632,8 +2632,8 @@ def build(world, t) -> list:
     low = ct - 2.8
     h1 = sway(e + 2.6, f + 8.6, 4.5, 0.5, 480, phase=0)
     tick = metronome(h1, e - 3.0, f - 2.0)
-    C = (e + 7.0, e + 8.2)
-    h2 = sway(e + 10.8, f + 10.6, 4.6, 0.5, 480, phase=240)
+    C = (e + 6.6, e + 8.6)
+    h2 = sway(e + 10.8, f + 10.1, 4.6, 0.5, 480, phase=240)
     X = (e + 15.4, f + 4.2)
     over(low, X[1])
     floor(X[0], low)
@@ -2641,6 +2641,7 @@ def build(world, t) -> list:
     paved(6.0, X[1])
     t.go("R", "x>=", e - 3.2)
     stop(30)
+    W.mark("B05S13O02", e - 3.0, f)
     t.go("", "vent_off", tick)
     t.go("", "vent_on", tick)
     pit_back(e, f, low)
@@ -2656,9 +2657,8 @@ def build(world, t) -> list:
         t.go("", "steps", d)
         t.go("R", "x>=", e - 0.3)
         t.go("RJS", "mode", "HOOK", ring_aim(h1))
-        with t.choose("k", list(range(0, 400, 4)), need=3, what="when to let go of the first ring", limit=1500) as k:
+        with t.choose("k", list(range(0, 200, 4)), need=3, what="when to let go of the first ring", limit=1500) as k:
             t.go("S", "steps", k, ring_aim(h1))
-            t.go("R", "vy<=", -0.5)
             t.go("J", "vy<=", -0.5)
             t.go("J", "vy>=", 1.0)
             t.go("", "check", {"y": [ct - 0.05, ct + 0.05]})
