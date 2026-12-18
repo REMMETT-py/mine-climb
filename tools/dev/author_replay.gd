@@ -145,6 +145,24 @@ func _init() -> void:
 	print("total %d steps (%.1f s), bucket %d, %d searches, goal reached: %s" % [
 		replay.length(), replay.length() / float(Sim.HZ), sim.bucket, searches, reached])
 	if partial:
+		# --merge-windows: the measured windows of the rooms this part proved
+		# replace theirs in the windows file (the route itself is not written).
+		if args.has("--merge-windows") and args.size() >= 3:
+			var merged: Dictionary = {}
+			if FileAccess.file_exists(args[2]):
+				var old: Variant = JSON.parse_string(FileAccess.get_file_as_string(args[2]))
+				if old is Dictionary:
+					merged = (old as Dictionary).get("windows", {})
+			var kept := 0
+			for room: String in windows:
+				if room in failed_rooms or (not ok and not keep_going and room == label):
+					continue
+				merged[room] = windows[room]
+				kept += 1
+			var out_w := FileAccess.open(args[2], FileAccess.WRITE)
+			out_w.store_string(JSON.stringify({"version": 1, "hz": Sim.HZ, "windows": merged}, "  ", false) + "\n")
+			out_w.close()
+			print("merged the windows of %d room(s) into %s" % [kept, args[2]])
 		print("part of the route only: %s, nothing written" % ("it works" if ok else "IT FAILS"))
 		quit(0 if ok else 1)
 		return
