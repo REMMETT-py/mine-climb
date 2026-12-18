@@ -993,12 +993,17 @@ func _process(delta: float) -> void:
 				Sfx.play("kick", 0.75)
 				_dust.position = _to_screen(sim.x + sim.feel.half_width * float(sim.kick_side), sim.y + 0.8)
 				_dust.restart()
-			if sim.ev_note >= 0:
+			if sim.ev_note >= 0 and not (sim.ev_note == _chimed and sim.step_count - _chimed_at < 30):
 				# A humming crystal struck: it rings, and holds while it sings.
-				_sparks.color = CrystalProps.LILAC
+				# (The swing's own impact a moment later restarts the same note:
+				# one chime, not two.)
+				_sparks.color = CrystalProps.GOLD_LIGHT
 				_sparks.position = _to_screen(sim.ev_strike_x, sim.ev_strike_y)
 				_sparks.restart()
 				Sfx.play("chime_a", 0.85, 0.75 + 0.05 * float(sim.ev_note % 5))
+				_chimed = sim.ev_note
+				_chimed_at = sim.step_count
+				_rang[sim.ev_note] = 1.0
 			if sim.ev_prism >= 0:
 				_sparks.color = CrystalProps.WHITE
 				_sparks.position = _to_screen(sim.ev_strike_x, sim.ev_strike_y)
@@ -1202,6 +1207,12 @@ static func _local(x: float, y: float, origin: float) -> Vector2:
 	return Vector2(Units.m(x), -Units.m(y - origin))
 
 
+var _chimed := -1          # the humming crystal last heard, and the step it was struck
+var _chimed_at := -1000
+var _rang := {}            # humming crystal -> 1..0, the flash of a strike
+var _crystal_t := 0.0      # render time, for the sleeping crystal's pulse
+
+
 ## Singing Crystals (render only): clouded crystal shows clear while it holds,
 ## humming crystal fades with its note, broken crystal rings are gone, and the
 ## lamp's light, the beams and the prisms follow the simulation.
@@ -1209,6 +1220,7 @@ func _draw_crystal(delta: float) -> void:
 	if _crystal_live == null:
 		return
 	_woke_sound = maxf(_woke_sound - delta, 0.0)
+	_crystal_t += delta
 	var near := world.crystals_near(sim.y - 10.0, sim.y + 12.0)
 	_crystal_live.origin = _origin
 	_crystal_live.update(delta, not near.is_empty() or not sim.beam_pieces.is_empty())
@@ -1218,13 +1230,23 @@ func _draw_crystal(delta: float) -> void:
 		# Asleep: a ghost. Dark crystal keeps more of its colour, so it never
 		# passes for the clouded kind the lamp wakes.
 		var alpha := 0.42 if world.crystal_of[b] == 3 else 0.2
+		var bright := 0.0
+		if world.crystal_of[b] == 2:
+			# Humming crystal, asleep, pulses gently: it is waiting for the pick.
+			alpha = 0.3 + 0.08 * sin(_crystal_t * 2.6 + float(b % 7))
 		if sim.glow_left[b] > 0:
 			if world.crystal_of[b] == 2:
 				var hold := float(maxi(1, Sim.steps(world.mat(b, SimWorld.M_NOTE))))
 				alpha = 0.5 + 0.5 * float(sim.glow_left[b]) / hold
 			else:
 				alpha = 1.0
-		(_chunks[_box_chunk[b]]["rocks"] as LevelView).set_box_alpha(b, alpha)
+		if _rang.has(b):
+			# Struck: it rings bright, and the brightness falls back in a moment.
+			bright = 0.6 * _rang[b]
+			_rang[b] = _rang[b] - delta * 2.5
+			if _rang[b] <= 0.0:
+				_rang.erase(b)
+		(_chunks[_box_chunk[b]]["rocks"] as LevelView).set_box_alpha(b, alpha, bright)
 	for i: int in _hooks:
 		if i < world.hook_shatter.size() and world.hook_shatter[i] != 0:
 			var left := sim.shatter_left[i]

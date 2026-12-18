@@ -32,6 +32,10 @@ const PRISM_NEAR: float = 0.6            # a strike aimed this close to a prism 
 const PRISM_REACH: float = 2.0           # how far along the aim a prism answers the pick (m), further than the pick itself
 const PRISM_HOLD: int = 360              # steps a struck prism holds the beam turned (3 s)
 const PRISM_FADE: int = 120              # steps the turned beam then fades (1 s) before it swings back
+const NOTE_REACH: float = 1.9           # a swung pick finds a humming crystal this far along the aim (m) ...
+const NOTE_NEAR: float = 0.3            # ... within this of the aim line at the shoulder ...
+const NOTE_WIDEN: float = 0.15          # ... widening this much per metre out (0.58 m at full reach)
+const NOTE_SEEK_EXTRA: int = 6          # steps the pick keeps looking after the swing is over
 const CRYSTAL_NEAR: float = 18.0         # crystal this far above or below the miner is worked out each step
 const SHATTER_TURNS: int = 2             # a crystal ring breaks when the swing turns round the second time
 const SHATTER_REGROW: int = 720          # steps until a broken crystal ring is whole again (6 s)
@@ -110,6 +114,7 @@ var hang_ux: float = 0.0               # hanging: the body's direction from the 
 var hang_uy: float = 1.0
 var spin: int = 0                      # steps S has been held on its own under water: the geyser's wind-up (0 = none)
 var slack: bool = false                # hanging with the chain slack (caught at or above the ring): falling until it is taut
+var note_seek: int = 0                 # steps a swung pick still looks for a humming crystal (Ruben, 0.7.4: "clicking does nothing")
 var rope0: float = 0.0                 # hanging: the chain's length where it was caught (the grip moves at most hook_climb_range from it)
 var climb: int = 0                     # hanging: 1 while the grip moves up the chain this step, -1 down, 0 still (for drawing)
 var turn_ago: int = 10000              # hanging: steps since the swing turned round at the top of a sway (10000: not lately)
@@ -380,6 +385,7 @@ func place(px: float, py: float) -> void:
 	hang_uy = 1.0
 	slack = false
 	turn_ago = 10000
+	note_seek = 0
 	carry_vx = 0.0
 	tube = -1
 	tube_t = 0
@@ -516,6 +522,11 @@ func step(input: int, aim_units: int = 0) -> void:
 		swing_left = _swing_steps
 		swing_aim = aim
 		ev_swing_started = true
+	if _crystal and mode != Mode.HOOK and not world.crystal_boxes.is_empty():
+		if (pressed & Sim.IN_SWING) != 0:
+			note_seek = _swing_steps + NOTE_SEEK_EXTRA   # every press, even mid-swing: no hidden wait
+		if note_seek > 0:
+			_seek_note()
 
 	if (pressed & Sim.IN_JUMP) != 0:
 		buffer = _buffer_steps
@@ -2059,6 +2070,7 @@ func copy_from(other: PlayerSim) -> void:
 	slack = other.slack
 	turn_ago = other.turn_ago
 	rope0 = other.rope0
+	note_seek = other.note_seek
 	climb = other.climb
 	beam_pieces = other.beam_pieces.duplicate()
 	_beam_k = other.prism_k.duplicate()
@@ -2318,6 +2330,8 @@ func _strike_crystal(sx: float, sy: float, dx: float, dy: float, reach: float, t
 		if world.crystal_of[b] != 2:
 			continue
 		var i := b << 2
+		if world.boxes[i + 3] <= y + 0.05:
+			continue   # under the feet: never struck from on top of it (the pick's tip only just reached)
 		var t := SimWorld.ray_box(sx, sy, dx * reach, dy * reach, world.boxes[i], world.boxes[i + 1], world.boxes[i + 2], world.boxes[i + 3])
 		if t <= best_t + SimWorld.EPS and (note < 0 or t < best_t):
 			best_t = t
@@ -2381,6 +2395,68 @@ func _strike_crystal(sx: float, sy: float, dx: float, dy: float, reach: float, t
 		world.off = gone
 	world.last_box = rock_box
 	return true
+
+
+## A humming crystal answers the swung pick every time (Ruben, 0.7.4: "clicking
+## on the crystals to make them glow is buggy a lot of the time clicking does
+## nothing ... allow clicking on the crystals even when jumping"). The strike
+## of D-065 was one thin line, tested once, 17 steps after the click, from
+## wherever the miner had got to by then: jumping or falling he was a metre
+## or two away, and a click during a swing was not a swing at all. Now, from
+## every press (mid-swing too) until the swing is over, each step looks along
+## the aim as it is now, out to NOTE_REACH from the shoulder, within a band
+## that widens from NOTE_NEAR, for the nearest humming crystal with no rock in
+## between; the first one found sounds, at once. Never one underfoot: a shelf
+## is struck beside you, never from on top of it (D-065).
+func _seek_note() -> void:
+	note_seek -= 1
+	var sx := x
+	var sy := y + feel.shoulder_height
+	var dx := AimTable.cos_of(aim)
+	var dy := AimTable.sin_of(aim)
+	var best := -1
+	var best_along := INF
+	var hit_x := 0.0
+	var hit_y := 0.0
+	for b in world.crystals_near(y - 3.0, y + _h + 3.0):
+		if world.crystal_of[b] != 2:
+			continue
+		var i := b << 2
+		var x0 := world.boxes[i]
+		var y0 := world.boxes[i + 1]
+		var x1 := world.boxes[i + 2]
+		var y1 := world.boxes[i + 3]
+		if y1 <= y + 0.05:
+			continue   # under the feet
+		var along := 0.0
+		while along <= NOTE_REACH and along < best_along:
+			var px := sx + dx * along
+			var py := sy + dy * along
+			var cx := clampf(px, x0, x1)
+			var cy := clampf(py, y0, y1)
+			var r := NOTE_NEAR + NOTE_WIDEN * along
+			if (px - cx) * (px - cx) + (py - cy) * (py - cy) <= r * r:
+				var t := world.segment_hits_box(sx, sy, cx, cy, _near)
+				if t > 0.97 or world.last_box == b:
+					best = b
+					best_along = along
+					hit_x = cx
+					hit_y = cy
+				break
+			along += 0.1
+	if best < 0:
+		return
+	note_seek = 0
+	ev_strike = STRIKE_NOTE
+	ev_note = best
+	ev_strike_x = hit_x
+	ev_strike_y = hit_y
+	if gone[best] == 0 or not _inside(best):
+		if glow_left[best] == 0:
+			glowing.append(best)
+		glow_left[best] = maxi(1, Sim.steps(world.mat(best, SimWorld.M_NOTE)))
+		gone[best] = 0
+		world.off = gone
 
 
 ## A struck prism turns to its next way that is not its resting way, and the
@@ -2896,6 +2972,7 @@ func snapshot() -> PackedFloat64Array:
 			state.append(hit)
 	if _crystal:
 		state.append(hook_turns)
+		state.append(note_seek)
 		for b in world.crystal_boxes:
 			state.append(glow_left[b])
 		for k in prism_k:
