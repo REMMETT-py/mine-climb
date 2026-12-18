@@ -2089,11 +2089,28 @@ static func fall_band(parent: Node2D, y0: float, band: float, biome: Dictionary,
 				c.draw_polygon(PackedVector2Array([a, b, b + Vector2(side * 80.0, 0), a + Vector2(side * 80.0, 0)]),
 					PackedColorArray([Color(ra, 0.4), Color(ra, 0.4), Color(ra, 0.0), Color(ra, 0.0)]))
 				c.draw_line(a, b, ra, 4.0)
-			# Strata across the wall.
+			# Strata across the wall, joints between them, stones set in the rock.
 			for i in 14:
 				var sy := y0 + r.randf_range(0, band)
 				var sx := fall_centre(sy) + side * (fall_half(sy) + r.randf_range(80, 160))
-				c.draw_line(Vector2(sx, sy), Vector2(sx + side * r.randf_range(200, 700), sy + r.randf_range(-24, 24)), Color(solid.darkened(0.45), 0.75), r.randf_range(3, 9))
+				var ex := sx + side * r.randf_range(200, 700)
+				var ey := sy + r.randf_range(-24, 24)
+				c.draw_line(Vector2(sx, sy), Vector2(ex, ey), Color(solid.darkened(0.45), 0.75), r.randf_range(3, 9))
+				c.draw_line(Vector2(sx, sy + 3), Vector2(lerpf(sx, ex, 0.6), lerpf(sy, ey, 0.6) + 3), Color(rim, 0.18), 2.0)
+				for j in 2:
+					var jx := lerpf(sx, ex, r.randf_range(0.1, 0.9))
+					var jy := lerpf(sy, ey, 0.5)
+					c.draw_line(Vector2(jx, jy), Vector2(jx + r.randf_range(-8, 8), jy + r.randf_range(30, 70)), Color(solid.darkened(0.55), 0.6), 2.5)
+			for i in 10:
+				var sy := y0 + r.randf_range(0, band)
+				var sx := fall_centre(sy) + side * (fall_half(sy) + r.randf_range(30, 260))
+				var sr := r.randf_range(6, 18)
+				var pebble := PackedVector2Array()
+				for j in 6:
+					pebble.append(Vector2(sx, sy) + Vector2.from_angle(TAU * j / 6.0 + r.randf()) * sr * r.randf_range(0.7, 1.1))
+				var kk := (sy - y0) / band
+				c.draw_colored_polygon(pebble, stone.lerp(solid.lerp(solid_next, kk), 0.4).darkened(0.25 + 0.4 * absf(sx - fall_centre(sy)) / 2000.0))
+				c.draw_line(pebble[4], pebble[5], Color(rim, 0.35), 2.0)
 		# Ledges and what grows, hangs or stands on them.
 		for spot: Array in spots:
 			var side: float = spot[0]

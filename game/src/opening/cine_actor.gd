@@ -115,7 +115,8 @@ func _process(delta: float) -> void:
 	_turn = move_toward(_turn, float(facing), delta * 6.5)
 	var sp := absf(_vel) / maxf(absf(scale.x), 0.01)
 	_walk = lerpf(_walk, clampf(sp / 60.0, 0.0, 1.0), 1.0 - exp(-7.0 * delta))
-	_phase += sp * delta * PI / (STRIDE * 2.1)
+	# Half a cycle carries the body two strides: a planted foot never slides.
+	_phase += sp * delta * PI / (STRIDE * 2.0)
 	var step := int(floor(_phase / PI))
 	if step != _last_step:
 		_last_step = step
@@ -206,11 +207,12 @@ func _draw() -> void:
 	var rot_a := 0.0
 	var rot_b := 0.0
 	if w > 0.01:
-		var sa := sin(ph)
-		foot_a = foot_a.lerp(Vector2(sa * STRIDE, -maxf(0.0, cos(ph)) * 11.0), w)
-		foot_b = foot_b.lerp(Vector2(-sa * STRIDE, -maxf(0.0, -cos(ph)) * 11.0), w)
-		rot_a = -0.3 * sa * w * (1.0 if cos(ph) > -0.2 else 0.4)
-		rot_b = 0.3 * sa * w * (1.0 if -cos(ph) > -0.2 else 0.4)
+		var step_a := _step(ph)
+		var step_b := _step(ph + PI)
+		foot_a = foot_a.lerp(Vector2(step_a.x, step_a.y), w)
+		foot_b = foot_b.lerp(Vector2(step_b.x, step_b.y), w)
+		rot_a = step_a.z * w
+		rot_b = step_b.z * w
 	foot_a = foot_a.lerp(Vector2(22, 0), _sit)
 	foot_b = foot_b.lerp(Vector2(30, 0), _sit)
 	# Hands.
@@ -245,6 +247,20 @@ func _draw() -> void:
 	if cold:
 		_breath(head)
 	draw_set_transform(Vector2.ZERO)
+
+
+## One foot through a stride: planted and carried back at the body's speed,
+## heel down first and rolling off the toe, then lifted and swung through.
+## Returns x, height (negative is up) and the boot's tilt (negative: toe up).
+func _step(ph: float) -> Vector3:
+	var v := fposmod(ph / TAU - 0.25, 1.0)
+	if v < 0.5:
+		var x := STRIDE * (1.0 - 4.0 * v)
+		var tilt := -0.22 * (1.0 - smoothstep(0.0, 0.1, v)) + 0.38 * smoothstep(0.36, 0.5, v)
+		return Vector3(x, -2.0 * smoothstep(0.4, 0.5, v), tilt)
+	var s := (v - 0.5) * 2.0
+	var e := s * s * (3.0 - 2.0 * s)
+	return Vector3(-STRIDE + 2.0 * STRIDE * e, -sin(s * PI) * 11.0 - 2.0 * (1.0 - s) * (1.0 - s), lerpf(0.38, -0.22, e))
 
 
 ## Where a hand wants to be this frame, in the body's own space (+x is ahead).
