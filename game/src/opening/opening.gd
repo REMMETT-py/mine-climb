@@ -58,6 +58,7 @@ var _track: Node2D = null
 var _track_offset := Vector2.ZERO
 var _track_rate := 2.5
 var _track_clamp := Vector2(-INF, INF)
+var _near: Node2D = null   # the out-of-focus rock in front of the shaft
 const SKIP_HOLD := 5.0              # seconds of jump held to skip the opening
 var _skip_held := 0.0
 var _done := false
@@ -144,6 +145,9 @@ func _process(delta: float) -> void:
 	_hold_to_skip(delta)
 	_shake = maxf(0.0, _shake - delta * 14.0)
 	_camera.offset = Vector2(sin(Time.get_ticks_msec() * 0.09), cos(Time.get_ticks_msec() * 0.13)) * _shake
+	if _near != null and _near.is_visible_in_tree():
+		# Close rock in the shaft slides past faster than the wall behind it.
+		_near.position = Vector2(-(_camera.position.x - 150.0) * 0.45, -_camera.position.y * 0.45)
 	if _track != null and is_instance_valid(_track):
 		_camera.position = _camera.position.lerp(_track.position + _track_offset, 1.0 - exp(-_track_rate * delta))
 		_camera.position.x = clampf(_camera.position.x, _track_clamp.x, _track_clamp.y)
@@ -1133,6 +1137,55 @@ func _build_shaft(stage: Node2D) -> Dictionary:
 	motes.z_index = 4
 	stage.add_child(motes)
 	parts["motes"] = motes
+	# Breath of the Sigh: thin mist hanging in the dark between the walls,
+	# drifting, rising a little and settling again.
+	parts["mist"] = OpeningSets.paint(stage, func(c: OpeningSets.Paint) -> void:
+		var breath := 0.5 + 0.5 * sin(c.t * 0.5)
+		for i in 12:
+			var y := -560.0 + i * 270.0 + sin(c.t * 0.21 + i * 1.7) * 18.0 - breath * 14.0
+			var x := -360.0 + sin(i * 2.3) * 200.0 + sin(c.t * 0.06 + i) * 70.0
+			var deep := clampf((y + 300.0) / 2800.0, 0.0, 1.0)
+			var col := Color(0.72, 0.8, 0.95).lerp(Color(0.62, 0.55, 0.52), deep)
+			c.draw_set_transform(Vector2(x, y), 0.0, Vector2(3.6 + (i % 3) * 0.8, 0.55))
+			OpeningSets.radial(c, Vector2.ZERO, 95.0, Color(col, 0.05 + 0.025 * breath), 28)
+			c.draw_set_transform(Vector2.ZERO)
+	, 2, true)
+	# Rock close to us, out of focus, sliding past faster than the wall:
+	# lips of ice up high, then spurs of rock, none near the ore.
+	var near := OpeningSets.paint(stage, func(c: CanvasItem) -> void:
+		var r := RandomNumberGenerator.new()
+		r.seed = 404
+		var y := -620.0
+		while y < 2700.0:
+			var icy := y < 300.0
+			var reach := r.randf_range(170, 330)
+			var tall := r.randf_range(220, 460)
+			var body := PackedVector2Array([Vector2(-1400, y - tall * 0.6)])
+			for k in 7:
+				var u := k / 6.0
+				var bulge := sin(u * PI)
+				body.append(Vector2(-980.0 + reach * bulge + r.randf_range(-24, 24), y - tall * 0.5 + u * tall))
+			body.append(Vector2(-1400, y + tall * 0.6))
+			var dark := Color(0.03, 0.045, 0.07) if icy else Color(0.025, 0.02, 0.025)
+			c.draw_colored_polygon(body, Color(dark, 0.55))
+			var inner := PackedVector2Array()
+			for p: Vector2 in body:
+				inner.append(p + Vector2(-10, 0))
+			c.draw_colored_polygon(inner, dark)
+			# The lamp catches its lower lip, faintly.
+			var lip := PackedVector2Array()
+			for k in range(3, 7):
+				lip.append(inner[k] + Vector2(-2, -3))
+			c.draw_polyline(lip, Color(0.95, 0.8, 0.6, 0.14) if not icy else Color(0.7, 0.85, 1.0, 0.2), 3.0)
+			if icy:
+				for k in 5:
+					var at := inner[3 + (k % 3)] + Vector2(-30.0 - k * 22.0, 0)
+					var long := r.randf_range(40, 110)
+					c.draw_colored_polygon(PackedVector2Array([at + Vector2(-9, -6), at + Vector2(9, -6), at + Vector2(0, long)]), dark)
+			y += r.randf_range(520, 760)
+	, 7)
+	parts["near"] = near
+	_near = near
 	# The cable, close, high above the miner: six strands, one off-colour.
 	var strands: Array = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]   # 0 whole, >0 seconds since it broke
 	parts["strands"] = strands

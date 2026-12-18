@@ -1741,33 +1741,89 @@ static func shaft(parent: Node2D, height: float, ore_y: float, biomes: Array) ->
 		var far := PackedVector2Array()
 		var fy := top
 		while fy < bottom:
-			far.append(Vector2(-640 + 50.0 * sin(fy * 0.003) + r.randf_range(-40, 40), fy))
+			far.append(Vector2(-560 + 50.0 * sin(fy * 0.003) + r.randf_range(-40, 40), fy))
 			fy += r.randf_range(90, 200)
+		far.append(Vector2(-560 + 50.0 * sin(bottom * 0.003), bottom))
 		var shape := far.duplicate()
 		shape.append(Vector2(-1500, bottom))
 		shape.append(Vector2(-1500, top))
 		c.draw_colored_polygon(shape, Color(0.07, 0.08, 0.12))
-		# Its strata, faint, the same as ours across the gap.
+		# Its strata, the same beds as ours across the gap, dimmer, fading
+		# into the dark away from the face.
 		var y := top
 		var band := 0
-		while y < bottom:
+		while y < bottom - 1.0:
 			var m := 40.0 + (y - SHAFT_TOP_Y) / (ore_y - SHAFT_TOP_Y) * (SHAFT_ORE_M - 40.0)
-			var col := stratum(m, band).darkened(0.62)
-			var h := r.randf_range(24, 70)
-			c.draw_colored_polygon(PackedVector2Array([Vector2(-1500, y), Vector2(-700, y + 4), Vector2(-640, y + 10), Vector2(-640, y + h + 10), Vector2(-700, y + h + 4), Vector2(-1500, y + h)]), col)
+			var col := stratum(m, band).darkened(0.5)
+			var h := minf(r.randf_range(24, 70) if m < 92.0 else r.randf_range(30, 90), bottom - y)
+			var x0 := _edge_x(far, y)
+			var x1 := _edge_x(far, y + h)
+			c.draw_polygon(PackedVector2Array([Vector2(-1100, y), Vector2(x0, y), Vector2(x1, y + h), Vector2(-1100, y + h)]),
+				PackedColorArray([col.darkened(0.7), col, col, col.darkened(0.7)]))
+			c.draw_line(Vector2(x0, y), Vector2(x0 - 260, y + 6), Color(col.lightened(0.25), 0.35), 1.5)
 			y += h
 			band += 1
-		c.draw_polyline(far, Color(0.2, 0.22, 0.3), 4.0)
+		# The face toward the shaft, catching the daylight up high.
+		for i in far.size() - 1:
+			var m := 40.0 + (far[i].y - SHAFT_TOP_Y) / (ore_y - SHAFT_TOP_Y) * (SHAFT_ORE_M - 40.0)
+			var lit := clampf(1.0 - (m - 40.0) / 120.0, 0.12, 1.0)
+			c.draw_line(far[i], far[i + 1], Color(0.55, 0.65, 0.85, 0.5 * lit), 3.0)
 		# Ledges on the far side, with a little snow or a glint of water.
 		for i in 9:
 			var ly := top + 300.0 + i * (bottom - top - 600.0) / 9.0 + r.randf_range(-80, 80)
-			var lx := -640.0 + 50.0 * sin(ly * 0.003)
+			var lx := _edge_x(far, ly)
 			var depth_m := 40.0 + (ly - SHAFT_TOP_Y) / (ore_y - SHAFT_TOP_Y) * (SHAFT_ORE_M - 40.0)
 			var w := r.randf_range(60, 150)
 			c.draw_colored_polygon(PackedVector2Array([Vector2(lx - 20, ly), Vector2(lx + w, ly + 6), Vector2(lx + w * 0.7, ly + 22), Vector2(lx - 20, ly + 40)]), Color(0.09, 0.1, 0.15))
 			c.draw_line(Vector2(lx - 20, ly), Vector2(lx + w, ly + 6), Color(0.75, 0.82, 0.95, 0.35) if depth_m < 110.0 else Color(0.35, 0.36, 0.42, 0.35), 3.0)
+		# A frozen waterfall poured down the ice and stopped there.
+		var fall_top := shaft_y(46.0, ore_y)
+		var fall_end := shaft_y(98.0, ore_y)
+		var sheet := PackedVector2Array()
+		var back := PackedVector2Array()
+		var wy := fall_top
+		while wy <= fall_end:
+			var u := (wy - fall_top) / (fall_end - fall_top)
+			var ex := _edge_x(far, wy)
+			sheet.append(Vector2(ex + 6.0 + 22.0 * sin(u * 9.0) * u + 30.0 * u, wy))
+			back.append(Vector2(ex - 60.0 - 20.0 * u, wy))
+			wy += 40.0
+		var ice := sheet.duplicate()
+		for i in range(back.size() - 1, -1, -1):
+			ice.append(back[i])
+		c.draw_colored_polygon(ice, Color(0.42, 0.55, 0.72, 0.55))
+		c.draw_polyline(sheet, Color(0.85, 0.93, 1.0, 0.55), 3.0)
+		for k in 4:
+			var lane := PackedVector2Array()
+			for i in sheet.size():
+				lane.append(sheet[i].lerp(back[i], 0.2 + k * 0.18))
+			c.draw_polyline(lane, Color(0.8, 0.9, 1.0, 0.18), 2.0)
+		# Iron rungs a crew bolted down the far side, long ago; a stretch of them gone.
+		var lad_top := shaft_y(112.0, ore_y)
+		var lad_end := shaft_y(196.0, ore_y)
+		var gap_a := shaft_y(150.0, ore_y)
+		var gap_b := shaft_y(163.0, ore_y)
+		var ry := lad_top
+		while ry < lad_end:
+			if ry < gap_a or ry > gap_b:
+				var rx := _edge_x(far, ry) - 46.0
+				c.draw_line(Vector2(rx, ry), Vector2(rx + 34, ry), Color(0.05, 0.04, 0.04), 5.0)
+				c.draw_line(Vector2(rx, ry - 1), Vector2(rx + 34, ry - 1), Color(0.42, 0.3, 0.22, 0.75), 2.0)
+				c.draw_line(Vector2(rx + 2, ry), Vector2(rx + 2, ry + 14), Color(0.3, 0.22, 0.16, 0.6), 2.0)
+				c.draw_line(Vector2(rx + 32, ry), Vector2(rx + 32, ry + 14), Color(0.3, 0.22, 0.16, 0.6), 2.0)
+			ry += 46.0
+		# One rung left bent, hanging by a bolt at the top of the gap.
+		var bx := _edge_x(far, gap_a) - 46.0
+		c.draw_line(Vector2(bx + 2, gap_a), Vector2(bx + 10, gap_a + 40), Color(0.42, 0.3, 0.22, 0.7), 2.5)
+		# Rust bleeding down from every bolt line, and a seep shining in the dark.
+		for k in 3:
+			var sy := shaft_y(130.0 + k * 40.0, ore_y)
+			var sx := _edge_x(far, sy) - 20.0 - k * 30.0
+			c.draw_polygon(PackedVector2Array([Vector2(sx, sy), Vector2(sx + 12, sy), Vector2(sx + 8, sy + 260), Vector2(sx + 2, sy + 260)]),
+				PackedColorArray([Color(0.1, 0.12, 0.16, 0.7), Color(0.1, 0.12, 0.16, 0.7), Color(0.1, 0.12, 0.16, 0.0), Color(0.1, 0.12, 0.16, 0.0)]))
+			c.draw_line(Vector2(sx + 7, sy + 10), Vector2(sx + 6, sy + 200), Color(0.5, 0.65, 0.85, 0.22), 1.5)
 		# An old steel cable hangs down the far side, its end frayed.
-		var cx := -560.0
+		var cx := -500.0
 		c.draw_line(Vector2(cx, top), Vector2(cx + 30, ore_y - 700), Color(0.24, 0.24, 0.28), 4.0)
 		for k in 5:
 			c.draw_line(Vector2(cx + 30, ore_y - 700), Vector2(cx + 30, ore_y - 700) + Vector2.from_angle(PI * 0.5 + (k - 2) * 0.3) * 26.0, Color(0.3, 0.3, 0.34), 2.0)
