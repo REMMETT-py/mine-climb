@@ -1829,6 +1829,106 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
+    t.begin("B07-S06-O06", ["hook_static", "lamp_platform", "release_launch"], ["chain"], difficulty=57, fall_cost=7.6)
+    # Two Rings, Two Mirrors: a ring, a slab of clouded crystal, a second
+    # ring, a second slab, over one long pit. Catch with the pick, turn the
+    # lamp on the slab ahead as you swing, let go; run, catch, turn, let go.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    A1 = W.hook(e + 1.9, f + 5.4, 0.4, 1.5)
+    a1 = A1["at"][0]
+    G1 = glass(round(a1 + 2.4, 2), round(a1 + 4.8, 2), f + 1.8)
+    A2 = W.hook(G1[1] + 1.9, G1[2] + 5.4, 0.4, 1.5)
+    a2 = A2["at"][0]
+    G2 = glass(round(a2 + 2.4, 2), round(a2 + 4.8, 2), G1[2] + 1.8)
+    xw = G2[1] + 1.2
+    out = G2[2] + 1.2
+    low = f - DEEP
+    over(low, G1[2], G2[2], out)
+    floor(xw, low)
+    paved(6.0, out)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    ring_from_floor(A1, e)
+    t.go("S", "x>=", a1 - 0.2, mid(G1))
+    with t.choose("r1", spread(a1 + 0.0, a1 + 1.7, 35), need=3, what="when to let go toward the first slab", unit="m", limit=700) as r1:
+        t.go("S", "x>=", r1, mid(G1))
+        t.go("R", "land", [G1[2], G1[0] - 0.25, G1[1] + 0.25], mid(G1))
+    t.go("", "vx<=", 0.0, mid(G1))
+    t.go("L", "x<=", G1[0] + 0.5, mid(G1))
+    t.go("", "vx>=", 0.0, mid(G1))
+    with t.must_fail("the lamp turned back up the cave as you swing: the second slab stays a ghost", limit=900):
+        back = pt(x0 - 20.0, G2[2] + 20.0)
+        t.go("R", "x>=", G1[1] - 0.3, mid(G1))
+        t.go("RJS", "mode", "HOOK", ring_aim(A2))
+        t.go("S", "x<=", a2 - 0.5, back)
+        t.go("S", "x>=", a2 + 0.9, back)
+        t.go("R", "land", [G2[2], G2[0] - 0.25, G2[1] + 0.25], back)
+    ring_from_floor(A2, G1[1])
+    t.go("S", "x>=", a2 - 0.2, mid(G2))
+    with t.choose("r2", spread(a2 + 0.0, a2 + 1.7, 35), need=3, what="when to let go toward the second slab", unit="m", limit=700) as r2:
+        t.go("S", "x>=", r2, mid(G2))
+        t.go("R", "land", [G2[2], G2[0] - 0.25, G2[1] + 0.25], mid(G2))
+    t.go("", "vx<=", 0.0, mid(G2))
+    t.go("L", "x<=", G2[1] - 1.0, mid(G2))
+    t.go("", "vx>=", 0.0, mid(G2))
+    t.go("RJ", "land", [out, xw - 0.3, xw + 5.0], mid(G2))
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B07-S06-O07", ["moving_platform", "lamp_platform", "ledge_hop"], ["mirror"], difficulty=57, fall_cost=4.5)
+    # The Mirror Lift: a column rises out of the floor, and high on the wall
+    # behind you, over the way you came, hangs a slab of clouded crystal.
+    # Ride up, turn round, light it and hop back onto it; then turn again
+    # and leap over the column, sunk by now, to the far lip.
+    paved(2.0, roof=8.0)
+    f = t.f
+    a = t.x
+    wd = 2.4
+    rise = 3.0
+    b = a + wd
+    up = f + rise
+    G = glass(a - 2.4, a - 0.2, up + 1.5)
+    W.mover(a, f - 12.0 - rise - 2.0, b, f, rise, 960, phase=0, hold=240)
+    t.cols.append({"x0": a, "x1": b, "f": f, "ceil": None, "roof": 7.0, "fill": 12.0})
+    t.x = b
+    xw = b + 0.3
+    out = G[2] + 1.1
+    over(f, G[2], out)
+    paved(xw - b, f, roof=7.0)
+    paved(6.0, out)
+    t.go("R", "x>=", a - 1.0)
+    t.go("", "vx<=", 0.0)
+    t.go("", "top>=", [a + 1.0, f + 0.3])
+    t.go("", "top<=", [a + 1.0, f + 0.0005])
+    t.go("R", "x>=", a + 1.1)
+    t.go("", "vx<=", 0.0)
+    t.go("", "check", {"x": [a + 1.1, b - 0.3], "grounded": True})
+    with t.must_fail("riding up with the lamp ahead: the slab behind you stays a ghost", limit=1200):
+        t.go("", "top>=", [a + 1.0, up - 0.0005], pt(b + 9.0, up + 1.0))
+        t.go("LJ", "land", [G[2], G[0] - 0.25, G[1] + 0.25], pt(b + 9.0, up + 1.0))
+    with t.must_fail("leaping for the lip from the top of the column: too high", limit=1200):
+        t.go("", "top>=", [a + 1.0, up - 0.0005], pt(b + 9.0, up + 1.0))
+        t.go("L", "x<=", a + 0.6, pt(b + 9.0, up + 1.0))
+        t.go("RJ", "land", [out, xw - 0.3, xw + 5.0], pt(b + 9.0, up + 1.0))
+    t.go("", "top>=", [a + 1.0, up - 0.0005], mid(G))
+    with t.choose("k", list(range(4, 70, 2)), need=3, what="how long to hold left on the hop back to the slab") as k:
+        t.go("LJ", "steps", k, mid(G))
+        t.go("J", "land", [G[2], G[0] - 0.25, G[1] + 0.25], mid(G))
+    t.go("", "vx>=", 0.0, mid(G))
+    t.go("L", "x<=", G[0] + 0.6, mid(G))
+    t.go("", "vx>=", 0.0, mid(G))
+    with t.choose("w", list(range(0, 300, 6)), need=3, what="how long to wait on the slab before leaping over the column") as w:
+        t.go("", "steps", w, mid(G))
+        t.go("R", "x>=", G[1] - 0.3, mid(G))
+        t.go("RJ", "land", [out, xw - 0.3, xw + 5.0], pt(xw + 1.0, out - 0.4))
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)
     W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
