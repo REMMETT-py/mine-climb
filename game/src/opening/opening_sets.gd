@@ -1369,6 +1369,7 @@ const RIM_GATE_X := 330.0
 const RIM_DRUM := Vector2(-330.0, 124.0)
 const RIM_LEVER := Vector2(-196.0, 120.0)
 const RIM_FAR_X := 1180.0
+const RIM_FRAY := Vector2(-259.0, -52.0)   # on the cable between the drum and the tower's top
 
 ## The edge of the Sigh at dawn: the A-frame over the hole with its sheave,
 ## the winch and its drum of cable, the gangway out over the drop, the
@@ -1611,9 +1612,25 @@ static func rim(parent: Node2D) -> Dictionary:
 			for k in 4:
 				c.draw_line(at, at + Vector2.from_angle(spin + k * PI * 0.5) * 20.0, steel, 4.0)
 			c.draw_circle(at, 6.0, Color(0.7, 0.72, 0.78))
-		# The cable from the drum up to the top, then along the boom.
-		c.draw_line(RIM_DRUM + Vector2(0, -50), top + Vector2(-26, -10), Color(0.6, 0.6, 0.66), 3.0)
-		c.draw_line(top + Vector2(0, -34), RIM_PULLEY + Vector2(0, -30), Color(0.6, 0.6, 0.66), 3.0)
+		# The cable from the drum up to the top, then along the boom. It can
+		# fray where it leaves the drum (`fray` 0..1), and be gone (`cable_gone`:
+		# a loose end left lying over the frame).
+		var from_drum := RIM_DRUM + Vector2(0, -50)
+		var fray: float = c.get_meta("fray", 0.0)
+		if c.get_meta("cable_gone", false):
+			sag(c, from_drum, RIM_FRAY + Vector2(-30, 150), 30.0, Color(0.6, 0.6, 0.66), 3.0)
+			for k in 5:
+				c.draw_line(RIM_FRAY + Vector2(-30, 150), RIM_FRAY + Vector2(-30, 150) + Vector2.from_angle(-0.3 + k * 0.5) * 16.0, Color(0.85, 0.86, 0.9), 1.5)
+		else:
+			var thrum := sin(c.t * 46.0) * 2.5 * fray
+			c.draw_polyline(PackedVector2Array([from_drum, RIM_FRAY + Vector2(thrum, 0), top + Vector2(-26, -10)]), Color(0.6, 0.6, 0.66), 3.0)
+			c.draw_line(top + Vector2(0, -34), RIM_PULLEY + Vector2(0, -30), Color(0.6, 0.6, 0.66), 3.0)
+			if fray > 0.0:
+				# Broken wires standing off the cable, the red strand hanging loose.
+				for k in 7:
+					var wire := Vector2.from_angle(-2.4 + k * 0.75 + sin(c.t * 9.0 + k) * 0.15) * (8.0 + 14.0 * fray) * (0.7 + 0.3 * (k % 2))
+					c.draw_line(RIM_FRAY + Vector2(thrum, (k - 3) * 5.0), RIM_FRAY + Vector2(thrum, (k - 3) * 5.0) + wire, Color(0.9, 0.9, 0.95) if k % 3 != 0 else Color(0.7, 0.32, 0.18), 1.5)
+				sag(c, RIM_FRAY + Vector2(thrum, 4), RIM_FRAY + Vector2(-34 + sin(c.t * 3.0) * 6.0, 64), 10.0, Color(0.66, 0.3, 0.17), 2.5, 6)
 		# The gangway: deck, braces under it, yellow rails, the warning sign.
 		var deck_end := RIM_CABLE_X + 60.0
 		c.draw_rect(Rect2(RIM_EDGE - 140, RIM_Y, deck_end - RIM_EDGE + 140, 12), Color(0.18, 0.18, 0.22))
@@ -1749,11 +1766,19 @@ static func shaft_y(metres: float, ore_y: float) -> float:
 	return SHAFT_TOP_Y + (metres - 40.0) / (SHAFT_ORE_M - 40.0) * (ore_y - SHAFT_TOP_Y)
 
 
-## The near wall's edge at a height: it bulges and recedes, and comes in close by the ore.
+const SHAFT_FACE_X := 214.0      # the working face: the wall comes in close to the cable
+const SHAFT_UNDER_X := 500.0     # under the lip the wall is cut back: the last stone grows there
+const SHAFT_CLUSTERS: Array[float] = [-650.0, -476.0, -300.0]   # the three small growths, from the big stone's height
+
+## The near wall's edge at a height: it bulges and recedes, comes in close
+## where the heartglass grows (the working face), and under a lip just above
+## the biggest stone it is cut well back, out of a pickaxe's reach.
 static func shaft_edge(y: float, ore_y: float) -> float:
 	var x := SHAFT_WALL_X + 34.0 * sin(y * 0.0041 + 0.7) + 16.0 * sin(y * 0.013 + 2.0) + 7.0 * sin(y * 0.041)
-	var near := clampf(1.0 - absf(y - ore_y) / 320.0, 0.0, 1.0)
-	return lerpf(x, SHAFT_WALL_X - 34.0, near * near * (3.0 - 2.0 * near))
+	var face := smoothstep(ore_y - 890.0, ore_y - 770.0, y)
+	x = lerpf(x, SHAFT_FACE_X + 6.0 * sin(y * 0.031), face)
+	var under := smoothstep(ore_y - 196.0, ore_y - 120.0, y)
+	return x + (SHAFT_UNDER_X - SHAFT_FACE_X + 12.0 * sin(y * 0.012)) * under
 
 
 ## What the wall is made of at a depth: glacier ice, then ice full of
@@ -1778,8 +1803,8 @@ static func stratum(metres: float, band: int) -> Color:
 ## The wall of the Sigh seen from the cable, from glacier ice down through
 ## real strata to the heartglass: ledges, the 1913 rope line with its
 ## lantern, the survey team's tape, a water seep, veins of quartz, fossils.
-## Returns the heartglass vein positions, the ore and its halo, and the
-## animated parts.
+## Returns the heartglass: the three small growths (`clusters`) and the
+## great one under the lip (`big`).
 static func shaft(parent: Node2D, height: float, ore_y: float, biomes: Array) -> Dictionary:
 	var top := -1000.0
 	var bottom := height + 1000.0
@@ -1977,7 +2002,7 @@ static func shaft(parent: Node2D, height: float, ore_y: float, biomes: Array) ->
 				continue
 			c.draw_circle(Vector2(shaft_edge(fy2, ore_y) + r.randf_range(4, 260), fy2), r.randf_range(1.0, 2.6), Color(0.9, 0.95, 1.0, 0.5))
 		# Ledges: ice with icicles; rock with snow; a wet shelf near the bottom.
-		for spec: Array in [[66.0, 150.0, "ice"], [112.0, 120.0, "ice"], [158.0, 170.0, "rock"], [204.0, 130.0, "survey"], [246.0, 150.0, "wet"]]:
+		for spec: Array in [[66.0, 150.0, "ice"], [112.0, 120.0, "ice"], [158.0, 170.0, "rock"], [204.0, 130.0, "survey"], [234.0, 150.0, "wet"]]:
 			var ly := shaft_y(float(spec[0]), ore_y)
 			var lx := shaft_edge(ly, ore_y)
 			var w := float(spec[1])
@@ -2038,7 +2063,7 @@ static func shaft(parent: Node2D, height: float, ore_y: float, biomes: Array) ->
 	# Moving parts on the wall: the survey tape in the draught, water seeping
 	# and dripping off the wet shelf, a trickle of grit now and then.
 	var survey_y := shaft_y(204.0, ore_y)
-	var wet_y := shaft_y(246.0, ore_y)
+	var wet_y := shaft_y(234.0, ore_y)
 	paint(parent, func(c: Paint) -> void:
 		var sx := shaft_edge(survey_y, ore_y) - 44.0
 		var tape := PackedVector2Array()
@@ -2064,99 +2089,241 @@ static func shaft(parent: Node2D, height: float, ore_y: float, biomes: Array) ->
 			var age := fposmod(c.t * 0.5 + k * 0.125, 1.0)
 			c.draw_circle(Vector2(shaft_edge(gy, ore_y) - 6.0 - age * 20.0, gy + age * age * 500.0), 2.0, Color(0.6, 0.6, 0.65, 0.6 * (1.0 - age)))
 	, 1, true)
-	# Heartglass threads near the bottom, and the big ore.
-	var veins: Array[Vector2] = []
-	for k in 6:
-		var vy := shaft_y(262.0 + k * 8.0, ore_y)
-		veins.append(Vector2(shaft_edge(vy, ore_y) + 60 + (k % 2) * 70, vy))
-	var ore := Node2D.new()
-	ore.position = Vector2(SHAFT_WALL_X - 20, ore_y)
-	ore.z_index = 2
-	parent.add_child(ore)
-	var halo := glow(ore, Vector2(10, 0), 560.0, Color(1.0, 0.52, 0.18, 0.5))
-	var core := glow(ore, Vector2(40, 0), 190.0, Color(1.0, 0.8, 0.45, 0.45))
-	var add := CanvasItemMaterial.new()
-	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	core.material = add
-	_ore_cluster(ore)
-	return {"veins": veins, "ore": ore, "halo": halo}
+	# Heartglass: three small growths down the working face, each a little
+	# richer than the last, and the great one under the lip, out of reach.
+	var clusters: Array[Paint] = []
+	for i in SHAFT_CLUSTERS.size():
+		var cy := ore_y + SHAFT_CLUSTERS[i]
+		clusters.append(heartglass(parent, Vector2(shaft_edge(cy, ore_y), cy), 70.0 + i * 10.0, 5 + i, 40 + i * 7, 0.1 - i * 0.12))
+	var big := heartglass(parent, Vector2(shaft_edge(ore_y, ore_y), ore_y), 172.0, 7, 8, 0.16, true)
+	return {"clusters": clusters, "big": big}
 
 
-## The big ore: long faceted crystals growing out of a socket in the wall,
-## lit from inside. Soft light only: no hard discs.
-static func _ore_cluster(ore: Node2D) -> void:
-	var specs: Array[Array] = []
+## Heartglass grown out of the rock at `at` (a point on the wall's edge),
+## reaching left into the shaft: a collar of host rock it is rooted in, lit
+## cracks running back into the wall, light spilling on the rock around it,
+## a fan of six-sided crystals with pointed ends, small ones crowding their
+## feet, and a few slow glints. Soft light only: nothing flashes.
+## Its metas steer it: `mined` (how many crystals are broken off, in the
+## order of `targets`), `pulse` (0..1, a struck stone rings brighter for a
+## moment), `crack` (0..1, the hero crystal cracking around `pick`, a point
+## in its own space), `shattered` (the hero is gone, a stump is left).
+## `targets` (meta) are the crystals' middles in stage space, in mining order.
+static func heartglass(parent: Node2D, at: Vector2, size: float, count: int, seed_value: int, lean := 0.0, hero := false) -> Paint:
 	var r := RandomNumberGenerator.new()
-	r.seed = 8
-	# A cluster growing from one pocket in the wall: big gems in the middle,
-	# small ones fanning out to the sides, every other one set further back.
-	for i in 11:
-		var k := (i - 5) / 5.0
-		var ang := PI + k * 1.25 + r.randf_range(-0.1, 0.1)
-		var big := 1.0 - 0.55 * absf(k)
-		var reach := r.randf_range(72.0, 132.0) * big + 36.0
-		var root := Vector2(70.0 + r.randf_range(-6, 6), k * 54.0 + r.randf_range(-8, 8))
-		specs.append([root, ang, reach, (17.0 + 26.0 * big) * r.randf_range(0.85, 1.1), i % 2 == 1])
-	# Back crystals first (darker), then the front ones.
-	specs.sort_custom(func(a: Array, b2: Array) -> bool: return int(a[4]) > int(b2[4]))
-	paint(ore, func(c: Paint) -> void:
-		# The socket: broken rock around the roots.
-		var sock := PackedVector2Array()
-		var sr := RandomNumberGenerator.new()
-		sr.seed = 19
-		# Star-shaped around its centre, so it is always a simple polygon.
-		for j in 18:
-			var a2 := TAU * j / 18.0
-			sock.append(Vector2(78, 0) + Vector2(cos(a2) * sr.randf_range(38, 54), sin(a2) * sr.randf_range(84, 106)))
-		c.draw_colored_polygon(sock, Color(0.2, 0.11, 0.09))
-		var rim_pts := sock.duplicate()
-		rim_pts.append(sock[0])
-		c.draw_polyline(rim_pts, Color(0.5, 0.3, 0.22), 2.0)
-		var pulse := 0.88 + 0.12 * sin(c.t * 2.2)
-		for spec in specs:
-			var root: Vector2 = spec[0]
-			var dir := Vector2.from_angle(float(spec[1]))
-			var across := Vector2(-dir.y, dir.x)
-			var w := float(spec[3])
-			var body := root + dir * float(spec[2])
-			var tip := body + dir * w * 1.9
-			var back := bool(spec[4])
-			# A six-sided gem seen from the side: a shadowed face, a bright
-			# narrow face catching the lamp, and a warm face, meeting at the point.
-			var shadow := Color(0.5, 0.17, 0.06) if not back else Color(0.32, 0.1, 0.04)
-			var warm := Color(0.96, 0.52, 0.18) if not back else Color(0.66, 0.32, 0.12)
-			var bright := Color(1.0, 0.86 * pulse + 0.1, 0.5) if not back else Color(0.84, 0.56, 0.26)
-			var a0 := root + across * w
-			var a1 := root + across * w * 0.25
-			var a2 := root - across * w * 0.35
-			var a3 := root - across * w
-			var b0 := body + across * w
-			var b1 := body + across * w * 0.25
-			var b2 := body - across * w * 0.35
-			var b3 := body - across * w
-			c.draw_colored_polygon(PackedVector2Array([a0, b0, tip, b1, a1]), shadow)
-			c.draw_colored_polygon(PackedVector2Array([a1, b1, tip, b2, a2]), bright)
-			c.draw_colored_polygon(PackedVector2Array([a2, b2, tip, b3, a3]), warm)
-			# The light inside the stone, strongest at its heart.
-			c.draw_colored_polygon(PackedVector2Array([a1.lerp(b1, 0.2), b1.lerp(tip, 0.3), b2.lerp(tip, 0.3), a2.lerp(b2, 0.2)]),
-				Color(1.0, 0.97, 0.8, (0.35 if not back else 0.15) * pulse))
-			var outline := Color(0.16, 0.05, 0.03)
-			c.draw_polyline(PackedVector2Array([a0, b0, tip, b3, a3]), outline, 2.5)
-			c.draw_line(b1, tip, Color(1.0, 0.96, 0.8, 0.8), 1.5)
-			c.draw_line(b2, tip, Color(0.6, 0.24, 0.08, 0.8), 1.5)
-			c.draw_line(a1, b1, Color(1.0, 0.92, 0.7, 0.5), 1.5)
-			c.draw_line(b0, b3, Color(0.2, 0.06, 0.03, 0.5), 1.5)
-		# A few points of light that come and go.
-		for j in 6:
-			var tw := maxf(0.0, sin(c.t * 1.7 + j * 2.1))
-			if tw <= 0.05:
+	r.seed = seed_value
+	var specs: Array[Dictionary] = []
+	for i in count:
+		var k := 0.0 if count == 1 else (i / float(count - 1)) * 2.0 - 1.0     # -1 the top of the fan .. 1 the bottom
+		var big := 1.0 - 0.5 * absf(k)
+		var chief := hero and i == count / 2
+		var ang := PI + lean + k * (0.8 if hero else 0.95) + r.randf_range(-0.1, 0.1)
+		if chief:
+			ang = PI + lean
+		var length := size * (0.5 + 0.62 * big) * r.randf_range(0.86, 1.1)
+		var width := size * (0.095 + 0.1 * big) * r.randf_range(0.9, 1.12)
+		if chief:
+			length = size * 1.15
+			width = size * 0.25
+		var root := Vector2(size * 0.1 + r.randf_range(-4, 4), k * size * 0.4 + r.randf_range(-5, 5))
+		specs.append({"root": root, "dir": Vector2.from_angle(ang), "len": length, "w": width, "back": i % 2 == 1 and not chief, "chief": chief, "order": 0})
+	# Mining order: the front crystals, biggest first; never the hero.
+	var order: Array = specs.filter(func(sp: Dictionary) -> bool: return not sp["chief"])
+	order.sort_custom(func(a: Dictionary, b2: Dictionary) -> bool:
+		if a["back"] != b2["back"]:
+			return not a["back"]
+		return float(a["len"]) > float(b2["len"]))
+	var targets: Array[Vector2] = []
+	for i in order.size():
+		order[i]["order"] = i
+		targets.append(at + (order[i]["root"] as Vector2) + (order[i]["dir"] as Vector2) * float(order[i]["len"]) * 0.62)
+	for sp in specs:
+		if sp["chief"]:
+			sp["order"] = 99
+	# Drawn back to front.
+	var draw_order: Array = specs.duplicate()
+	draw_order.sort_custom(func(a: Dictionary, b2: Dictionary) -> bool: return int(a["back"]) > int(b2["back"]))
+	# The small ones at their feet, and the cracks of light back into the rock.
+	var druse: Array[Array] = []
+	for i in 9 + count:
+		var k := r.randf_range(-1.0, 1.0)
+		druse.append([Vector2(size * 0.14 + r.randf_range(-6, 8), k * size * 0.62), PI + lean + k * 1.2 + r.randf_range(-0.4, 0.4), size * r.randf_range(0.12, 0.26), size * r.randf_range(0.035, 0.06)])
+	var seams: Array[PackedVector2Array] = []
+	for i in 6:
+		var a0 := -1.2 + i * 0.48 + r.randf_range(-0.12, 0.12)
+		var pts := PackedVector2Array([Vector2(size * 0.2, sin(a0) * size * 0.3)])
+		var reach := size * r.randf_range(0.7, 1.5)
+		for j in 5:
+			pts.append(pts[j] + Vector2(cos(a0), sin(a0)).rotated(r.randf_range(-0.5, 0.5)) * reach * 0.2)
+		seams.append(pts)
+	var collar := PackedVector2Array()
+	for j in 16:
+		var a2 := TAU * j / 16.0
+		collar.append(Vector2(size * 0.3, 0) + Vector2(cos(a2) * size * r.randf_range(0.34, 0.46), sin(a2) * size * r.randf_range(0.66, 0.8)))
+	var node := paint(parent, func(c: Paint) -> void:
+		var mined: int = c.get_meta("mined", 0)
+		var pulse: float = c.get_meta("pulse", 0.0)
+		var crack: float = c.get_meta("crack", 0.0)
+		var shattered: bool = c.get_meta("shattered", false)
+		var left := 1.0 - 0.5 * float(mined) / maxf(float(order.size()), 1.0) - (0.3 if shattered else 0.0)
+		var breath := 0.9 + 0.1 * sin(c.t * 1.6 + seed_value)
+		var heat := clampf(left * breath + 0.5 * pulse, 0.0, 1.5)
+		# Its light on the rock around it: a warm pool, strongest at the roots.
+		radial(c, Vector2(size * 0.55, 0), size * 2.3, Color(1.0, 0.46, 0.16, 0.2 * heat), 36)
+		radial(c, Vector2(size * 0.3, 0), size * 1.1, Color(1.0, 0.62, 0.28, 0.26 * heat), 28)
+		# Lit seams run back into the wall, fading as they go.
+		for pts: PackedVector2Array in seams:
+			for j in pts.size() - 1:
+				var fade := 1.0 - j / float(pts.size() - 1)
+				c.draw_line(pts[j], pts[j + 1], Color(1.0, 0.58, 0.22, 0.55 * fade * heat), 1.0 + 3.0 * fade)
+				c.draw_line(pts[j], pts[j + 1], Color(1.0, 0.9, 0.6, 0.5 * fade * fade * heat), 1.0)
+		# The collar of host rock it is rooted in, proud of the wall, its lip lit.
+		c.draw_colored_polygon(collar, Color(0.17, 0.1, 0.09))
+		for j in collar.size():
+			var p0 := collar[j]
+			var p1 := collar[(j + 1) % collar.size()]
+			var facing_in := clampf(-(p0.x - size * 0.3) / (size * 0.4), 0.0, 1.0)
+			c.draw_line(p0, p1, Color(0.95, 0.55, 0.3, 0.2 + 0.5 * facing_in * heat), 2.5)
+		radial(c, Vector2(size * 0.16, 0), size * 0.5, Color(1.0, 0.7, 0.35, 0.35 * heat), 24)
+		for d: Array in druse:
+			_gem(c, d[0], Vector2.from_angle(float(d[1])), float(d[2]), float(d[3]), true, heat, 0.0)
+		for sp: Dictionary in draw_order:
+			var gone := int(sp["order"]) < mined or (bool(sp["chief"]) and shattered)
+			_gem(c, sp["root"], sp["dir"], float(sp["len"]), float(sp["w"]), sp["back"], heat, 0.24 if gone else 1.0)
+		# The hero cracking round the pick: fine bright lines first, then they
+		# branch and open.
+		if crack > 0.0 and not shattered:
+			var pick: Vector2 = c.get_meta("pick", Vector2.ZERO)
+			var stone: Dictionary = c.get_meta("chief")
+			var hd: Vector2 = stone["dir"]
+			var ha := Vector2(-hd.y, hd.x)
+			var hl: float = stone["len"]
+			var hw: float = stone["w"]
+			var start := pick - (stone["root"] as Vector2)
+			var cr := RandomNumberGenerator.new()
+			cr.seed = 5
+			# Each crack sets off along the stone, toward its root or its point,
+			# or down across it, and stays inside it.
+			for j in 9:
+				var grow := clampf(crack * 1.5 - j * 0.06, 0.0, 1.0)
+				var heading: float = [PI, 0.0, -PI * 0.5, PI * 0.82, -PI * 0.3, PI * 1.2, -PI * 0.72, 0.3, PI * 0.95][j] + cr.randf_range(-0.2, 0.2)
+				var reach := (hl * cr.randf_range(0.3, 0.6)) if absf(sin(heading)) < 0.6 else hw * cr.randf_range(1.1, 1.7)
+				# In the stone's own frame: x along it from the root, y across it (up is +).
+				var pos := Vector2(start.dot(hd), start.dot(ha))
+				var pts := PackedVector2Array([pick])
+				for q in 5:
+					var turn := heading + cr.randf_range(-0.6, 0.6)
+					pos += Vector2(-cos(turn), sin(turn)) * reach * 0.2
+					pos.x = clampf(pos.x, hl * 0.12, hl + hw * 1.3)
+					var taper := clampf((hl + hw * 2.0 - pos.x) / (hw * 2.0), 0.15, 1.0)
+					pos.y = clampf(pos.y, -hw * 0.92 * taper, hw * 0.92 * taper)
+					pts.append((stone["root"] as Vector2) + hd * pos.x + ha * pos.y)
+				if grow <= 0.0:
+					continue
+				var shown := PackedVector2Array([pts[0]])
+				var steps := grow * 5.0
+				for q in 5:
+					if steps >= q + 1.0:
+						shown.append(pts[q + 1])
+					elif steps > float(q):
+						shown.append(pts[q].lerp(pts[q + 1], steps - q))
+						break
+				if shown.size() > 1:
+					c.draw_polyline(shown, Color(0.25, 0.07, 0.03, 0.85), 2.0 + 4.0 * crack)
+					c.draw_polyline(shown, Color(1.0, 0.97, 0.85, 0.95), 1.0 + 1.5 * crack)
+			radial(c, pick - ha * hw * 0.3, size * (0.08 + 0.14 * crack), Color(1.0, 0.95, 0.8, 0.3 + 0.25 * crack), 20)
+		# A few points of light that come and go, slowly.
+		for j in mini(5, specs.size()):
+			var sp: Dictionary = specs[(j * 3) % specs.size()]
+			if int(sp["order"]) < mined or (bool(sp["chief"]) and shattered):
 				continue
-			var sp := specs[(j * 5) % specs.size()]
-			var at: Vector2 = (sp[0] as Vector2) + Vector2.from_angle(float(sp[1])) * float(sp[2]) * 0.9
-			var s2 := 7.0 * tw
-			c.draw_line(at - Vector2(s2, 0), at + Vector2(s2, 0), Color(1, 0.97, 0.85, tw), 2.0)
-			c.draw_line(at - Vector2(0, s2), at + Vector2(0, s2), Color(1, 0.97, 0.85, tw), 2.0)
-	, 0, true)
+			var tw := pow(maxf(0.0, sin(c.t * 0.9 + j * 2.1 + seed_value)), 3.0) * minf(heat, 1.0)
+			if tw <= 0.03:
+				continue
+			var gl: Vector2 = (sp["root"] as Vector2) + (sp["dir"] as Vector2) * float(sp["len"]) * (0.45 + 0.1 * j)
+			var s2 := size * 0.085 * tw
+			c.draw_line(gl - Vector2(s2, 0), gl + Vector2(s2, 0), Color(1, 0.98, 0.88, tw), 2.0)
+			c.draw_line(gl - Vector2(0, s2 * 1.4), gl + Vector2(0, s2 * 1.4), Color(1, 0.98, 0.88, tw), 2.0)
+			c.draw_circle(gl, 2.0, Color(1, 1, 0.95, tw))
+	, 2, true)
+	node.position = at
+	node.set_meta("targets", targets)
+	var chief_at := Vector2.ZERO
+	for sp in specs:
+		if sp["chief"]:
+			# Where a pickaxe would bite: its upper side, near the outer end.
+			var dir: Vector2 = sp["dir"]
+			chief_at = (sp["root"] as Vector2) + dir * float(sp["len"]) * 0.85 + Vector2(-dir.y, dir.x) * float(sp["w"]) * 0.7
+			node.set_meta("chief", sp)
+	node.set_meta("pick", chief_at)
+	# Bloom: its light in the air of the shaft, soft.
+	var halo := glow(node, Vector2(-size * 0.35, 0), size * 1.9, Color(1.0, 0.56, 0.22, 0.2), 0)
+	halo.name = "Halo"
+	return node
+
+
+## One six-sided crystal seen from the side, from `root` along `dir`: three
+## long faces (a shaded one, a narrow bright one, a warm one) deep amber at
+## the root and pale gold toward a pointed, off-centre end, with the light
+## inside it strongest in its heart. `whole` under 1 leaves a broken stump.
+static func _gem(c: CanvasItem, root: Vector2, dir: Vector2, length: float, w: float, back: bool, heat: float, whole: float) -> void:
+	var across := Vector2(-dir.y, dir.x)
+	var dim := 0.62 if back else 1.0
+	var glow_k := clampf(0.55 + 0.45 * heat, 0.0, 1.3) * dim
+	var deep := Color(0.42 * glow_k, 0.13 * glow_k, 0.05 * glow_k)
+	var shade := Color(0.66 * glow_k, 0.25 * glow_k, 0.08 * glow_k)
+	var warm := Color(minf(1.0, 1.02 * glow_k), 0.56 * glow_k, 0.2 * glow_k)
+	var bright := Color(minf(1.0, 1.1 * glow_k), minf(1.0, 0.9 * glow_k), 0.56 * glow_k)
+	var line := Color(0.15, 0.05, 0.03)
+	var a0 := root + across * w
+	var a1 := root + across * w * 0.3
+	var a2 := root - across * w * 0.4
+	var a3 := root - across * w
+	if whole <= 0.0:
+		# One of the small ones at the foot: a simple point.
+		var tip0 := root + dir * length
+		c.draw_polygon(PackedVector2Array([a0, tip0, a3]), PackedColorArray([deep, warm, shade]))
+		c.draw_polyline(PackedVector2Array([a0, tip0, a3]), line, 1.5)
+		c.draw_line(root, tip0, Color(1.0, 0.9, 0.6, 0.45 * glow_k), 1.0)
+		return
+	var body := root + dir * length * whole
+	var b0 := body + across * w
+	var b1 := body + across * w * 0.3
+	var b2 := body - across * w * 0.4
+	var b3 := body - across * w
+	if whole < 1.0:
+		# Broken off: a short stump, its fresh face jagged and pale.
+		var jag := PackedVector2Array([b0, b1 + dir * w * 0.5, b1.lerp(b2, 0.5) - dir * w * 0.25, b2 + dir * w * 0.4, b3])
+		c.draw_polygon(PackedVector2Array([a0, b0, b3, a3]), PackedColorArray([deep, shade, shade, deep]))
+		c.draw_colored_polygon(jag, Color(0.95 * dim, 0.72 * dim, 0.42 * dim))
+		var outline0 := PackedVector2Array([a0])
+		outline0.append_array(jag)
+		outline0.append(a3)
+		c.draw_polyline(outline0, line, 2.0)
+		return
+	var tip := body + dir * w * 2.1 + across * w * 0.22
+	# The long faces: a gradient from the root to the shoulder of the point.
+	c.draw_polygon(PackedVector2Array([a0, b0, b1, a1]), PackedColorArray([deep, shade, shade, deep]))
+	c.draw_polygon(PackedVector2Array([a1, b1, b2, a2]), PackedColorArray([shade, bright, bright, shade]))
+	c.draw_polygon(PackedVector2Array([a2, b2, b3, a3]), PackedColorArray([deep, warm, warm, deep]))
+	# The point: three facets meeting off-centre.
+	c.draw_colored_polygon(PackedVector2Array([b0, tip, b1]), shade.lightened(0.08))
+	c.draw_colored_polygon(PackedVector2Array([b1, tip, b2]), bright.lightened(0.25))
+	c.draw_colored_polygon(PackedVector2Array([b2, tip, b3]), warm.lightened(0.1))
+	# The light inside: a pale heart along its length.
+	var h0 := root.lerp(body, 0.22)
+	var h1 := root.lerp(body, 0.9)
+	c.draw_polygon(PackedVector2Array([h0 + across * w * 0.2, h1 + across * w * 0.26, h1 - across * w * 0.3, h0 - across * w * 0.24]),
+		PackedColorArray([Color(1, 0.95, 0.75, 0.0), Color(1, 0.97, 0.8, 0.5 * glow_k), Color(1, 0.97, 0.8, 0.5 * glow_k), Color(1, 0.95, 0.75, 0.0)]))
+	# Edges: the dark outline, the bright ridge between two faces, growth lines.
+	c.draw_polyline(PackedVector2Array([a0, b0, tip, b3, a3]), line, 2.5 if not back else 2.0)
+	c.draw_line(a1.lerp(b1, 0.15), b1, Color(1.0, 0.96, 0.8, 0.7 * dim), 1.5)
+	c.draw_line(b1, tip, Color(1.0, 0.97, 0.85, 0.85 * dim), 1.5)
+	c.draw_line(b2, tip, Color(0.5, 0.18, 0.06, 0.7), 1.2)
+	c.draw_line(a2.lerp(b2, 0.3), b2, Color(0.5, 0.18, 0.06, 0.45), 1.2)
+	for k in 2:
+		var u := 0.38 + k * 0.3
+		c.draw_line(a0.lerp(b0, u), a1.lerp(b1, u) , Color(0.2, 0.07, 0.03, 0.35), 1.2)
 
 
 # ------------------------------------------------------------------ 6. the fall

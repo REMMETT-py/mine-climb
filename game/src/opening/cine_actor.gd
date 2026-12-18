@@ -294,6 +294,12 @@ func _hand_target(i: int, front: bool, sh: Vector2, shoulder: Vector2, hip: Vect
 			return sh + Vector2(25.0 + sin(_t * 4.1 + i) * 4.0, 18.0 + sin(_t * 6.3) * 3.0)
 		"shrug":
 			return sh + Vector2(18.0 if front else 12.0, 26.0)
+		"shout":
+			# Cupped round the mouth, calling to someone far off.
+			return head + Vector2(12.0 if front else 9.0, 6.0 if front else 8.0)
+		"stop":
+			# Both arms crossing overhead: stop, stop.
+			return sh + Vector2(6.0 + sin(_t * 7.0 + (0.0 if front else PI)) * 15.0, -41.0)
 		"point", "reach":
 			var g := hand_at[i]
 			var local := to_local(g)
