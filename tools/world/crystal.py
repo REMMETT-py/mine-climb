@@ -1437,6 +1437,104 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
+    t.begin("B07-S05-O04", ["hook_static", "resonance_note", "lamp_platform", "release_launch"], ["combo"], difficulty=54, fall_cost=7.3)
+    # The Bell and the Lamp: a red ring high over a pit, out of reach from
+    # the ledge. Strike the humming shelf under it and leap for the ring from
+    # there; swinging, turn the lamp on the ledge of clouded crystal past it,
+    # let go, and keep the light on it until you stand on it.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    N = note(e + 0.3, e + 2.2, f + 1.4)
+    A = W.hook(N[1] + 1.7, N[2] + 4.6, 0.4, 1.5)
+    ax = A["at"][0]
+    G = glass(round(ax + 2.3, 2), round(ax + 4.5, 2), N[2] + 3.0)
+    xw = G[1] + 1.2
+    out = G[2] + 1.2
+    low = f - DEEP
+    over(low, N[2], G[2], out)
+    floor(xw, low)
+    paved(6.0, out)
+    pit_back(e, f, low)
+
+    def perch():
+        t.go("R", "x>=", e - 0.9)
+        t.go("", "vx<=", 0.0)
+        strike(e + 0.6, N[2] - 0.2, 18)
+        t.go("RJ", "steps", 14)
+        t.go("J", "land", [N[2], N[0] - 0.25, N[1] + 0.25])
+        t.go("L", "x<=", N[0] + 0.6)
+        t.go("", "vx>=", 0.0)
+        t.go("R", "x>=", N[1] - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(A))
+        t.go("S", "x<=", ax - 0.5, ring_aim(A))
+
+    t.go("R", "x>=", x0 - 1.0)
+    with t.must_fail("the lamp left on the ring: the ledge stays a ghost as you fly at it", limit=900):
+        perch()
+        t.go("S", "x>=", ax + 1.0, ring_aim(A))
+        t.go("R", "land", [G[2], G[0] - 0.25, G[1] + 0.25], ring_aim(A))
+    perch()
+    t.go("S", "x>=", ax - 0.2, mid(G))
+    with t.choose("r1", spread(ax + 0.2, ax + 1.7, 31), need=3, what="when to let go toward the lit ledge", unit="m", limit=700) as r1:
+        t.go("S", "x>=", r1, mid(G))
+        t.go("R", "land", [G[2], G[0] - 0.25, G[1] + 0.25], mid(G, -0.4))
+    t.go("", "vx<=", 0.0, mid(G, -0.4))
+    t.go("L", "x<=", G[1] - 1.0, mid(G, -0.4))
+    t.go("", "vx>=", 0.0, mid(G, -0.4))
+    t.go("RJ", "land", [out, xw - 0.3, xw + 5.0], mid(G, -0.4))
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B07-S05-O05", ["bounce_cap", "lamp_platform", "resonance_note"], ["high"], difficulty=55, fall_cost=6.4)
+    # Cap, Glass, Bell: a pale cap in a hollow throws you up to a ledge of
+    # clouded crystal; light it on the way up. On it, swing at the humming
+    # shelf beside you and turn the lamp straight back down, then hop up and
+    # on to the lip.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0)
+    e = t.x
+    hollow = f - 1.6
+    cap = (e + 0.6, e + 2.0, f - 0.6)
+    G = glass(e + 2.6, e + 5.0, f + 2.9)
+    N = note(G[1] + 0.1, G[1] + 1.9, G[2] + 1.3)
+    xw = N[1] + 1.4
+    out = N[2] + 0.6
+    over(hollow, G[2], N[2], out)
+    paved(xw - e, hollow)
+    t.box(cap[0], hollow, cap[1], cap[2], CAP)
+    paved(6.0, out)
+    with t.must_fail("the cap without Space: the low throw falls short of the glass"):
+        t.go("R", "x>=", e - 0.4, mid(G))
+        t.go("R", "land", [G[2], G[0] - 0.25, G[1] + 0.25], mid(G))
+    with t.must_work("from the hollow past the cap, back over it to the ledge", limit=900):
+        up = pt(e, f + 12.0)
+        t.go("R", "x>=", e - 0.4, up)
+        t.go("RJ", "x>=", e + 2.4, up)
+        t.go("R", "landed", 0, up)
+        t.go("", "check", {"y": [hollow - 0.05, hollow + 0.05]})
+        t.go("L", "x<=", cap[1] + 0.7, up)
+        t.go("LJ", "land", [f, e - 3.0, e + 0.3], up)
+    t.go("R", "x>=", e - 0.85, mid(G))
+    t.go("", "vx<=", 0.0, mid(G))
+    with t.choose("k", list(range(4, 60, 2)), need=3, what="how long to walk off the edge toward the cap") as k:
+        t.go("R", "steps", k, mid(G))
+        t.go("", "y<=", f - 0.3, mid(G))
+        t.go("J", "vy>=", 6.0, mid(G))
+        t.go("RJ", "land", [G[2], G[0] - 0.25, G[1] - 0.6], mid(G))
+        t.go("", "vx<=", 0.0, mid(G))
+        t.go("", "check", {"x": [G[0], N[0] - 0.3]})
+    strike_from_glass(G, N)
+    t.go("RJ", "land", [N[2], N[0] - 0.25, N[1] + 0.25], mid(G))
+    t.go("R", "x>=", N[1] - 0.3)
+    t.go("RJ", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)
     W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
