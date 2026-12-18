@@ -10492,6 +10492,141 @@
     8903.42,
     1680.7
    ]
+  },
+  {
+   "id": "B07-S09-O05",
+   "biome": "B07",
+   "segment": "B07-S09",
+   "mechanics": [
+    "resonance_note",
+    "lamp_platform",
+    "run_gap"
+   ],
+   "modifiers": [
+    "wide"
+   ],
+   "difficulty": 60,
+   "fall_cost_m": 5.6,
+   "layout_hash": "db466772cd2641da",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    8928.27,
+    1680.2,
+    8934.27,
+    1683.3
+   ]
+  },
+  {
+   "id": "B07-S09-O06",
+   "biome": "B07",
+   "segment": "B07-S09",
+   "mechanics": [
+    "drip_timing",
+    "beam_redirect",
+    "short_hop"
+   ],
+   "modifiers": [
+    "narrow"
+   ],
+   "difficulty": 60,
+   "fall_cost_m": 5.4,
+   "layout_hash": "2d32e91faf98c352",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    8949.77,
+    1682.45,
+    8956.77,
+    1685.55
+   ]
+  },
+  {
+   "id": "B07-S09-O07",
+   "biome": "B07",
+   "segment": "B07-S09",
+   "mechanics": [
+    "swing_transfer",
+    "hook_static",
+    "beam_redirect"
+   ],
+   "modifiers": [
+    "chain"
+   ],
+   "difficulty": 61,
+   "fall_cost_m": 6.8,
+   "layout_hash": "ca16a43df466a26a",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    8972.47,
+    1689.75,
+    8978.47,
+    1692.85
+   ]
+  },
+  {
+   "id": "B07-S09-O08",
+   "biome": "B07",
+   "segment": "B07-S09",
+   "mechanics": [
+    "beam_redirect",
+    "resonance_note",
+    "lamp_platform",
+    "hook_static"
+   ],
+   "modifiers": [
+    "high",
+    "chain"
+   ],
+   "difficulty": 62,
+   "fall_cost_m": 7.6,
+   "layout_hash": "412a45168bd1b9d4",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    8986.47,
+    1697.85,
+    8992.47,
+    1700.95
+   ]
+  },
+  {
+   "id": "B07-S11-O01",
+   "biome": "B07",
+   "segment": "B07-S11",
+   "mechanics": [
+    "hook_shatter"
+   ],
+   "modifiers": [],
+   "difficulty": 46,
+   "fall_cost_m": 3.4,
+   "layout_hash": "fe4ad665a7f52864",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    9031.87,
+    1702.15,
+    9037.87,
+    1705.25
+   ]
+  },
+  {
+   "id": "B07-S11-O02",
+   "biome": "B07",
+   "segment": "B07-S11",
+   "mechanics": [
+    "hook_shatter",
+    "release_launch"
+   ],
+   "modifiers": [
+    "mirror"
+   ],
+   "difficulty": 47,
+   "fall_cost_m": 4.4,
+   "layout_hash": "7445d5360cf9dced",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    9046.37,
+    1708.75,
+    9055.57,
+    1711.85
+   ]
   }
  ],
  "built_biomes": [

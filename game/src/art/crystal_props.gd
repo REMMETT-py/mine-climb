@@ -115,6 +115,261 @@ static func crystal_start(view: PropView, width_m: float) -> void:
 			Color(VIOLET.lerp(ROSE, rng.randf()), 0.35 + 0.4 * x / w), true)
 
 
+
+## A cluster of crystal points standing from `base` (pixels), leaning `lean`
+## radians from straight up (or down, for `down`): n points, the tallest h px.
+static func _cluster(view: Node, rng: RandomNumberGenerator, base: Vector2, h: float, n: int, tint: Color,
+		alpha: float, lean := 0.0, down := false) -> void:
+	for k in n:
+		var a := lean + rng.randf_range(-0.55, 0.55)
+		var len := h * rng.randf_range(0.35, 1.0)
+		var wid := len * rng.randf_range(0.12, 0.2)
+		var dir := Vector2(sin(a), cos(a) if down else -cos(a))
+		var side := Vector2(-dir.y, dir.x)
+		var at := base + Vector2(rng.randf_range(-0.6, 0.6) * h * 0.3, 0)
+		var col := tint.lerp(WHITE, rng.randf_range(0.0, 0.3))
+		_poly(view, PackedVector2Array([at - side * wid, at + side * wid, at + dir * len]), Color(col, alpha))
+		_line(view, PackedVector2Array([at - side * wid * 0.3, at + dir * len]), Color(LILAC, alpha * 0.45), 2.0)
+
+
+## The Geode Heart (B07-S09): a geode the size of a chapel, split open. Its
+## shell is a ring of crystal points all turned inward, round a hollow lit
+## from inside.
+static func geode_heart(view: PropView, width_m: float) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7901
+	var rx := width_m * 0.5 * M
+	var ry := 7.5 * M
+	var c := Vector2(0, -6.5 * M)
+	CinderProps._sprite_glow(view, view._glow_tex, c, Vector2(rx * 1.4, ry * 1.5), Color(VIOLET, 0.16))
+	CinderProps._sprite_glow(view, view._glow_tex, c, Vector2(rx * 0.6, ry * 0.7), Color(ROSE, 0.08))
+	var ring := PackedVector2Array()
+	for k in 48:
+		var a := TAU * float(k) / 48.0
+		ring.append(c + Vector2(cos(a) * rx, sin(a) * ry))
+	_line(view, ring + PackedVector2Array([ring[0]]), Color(VIOLET_DEEP.lerp(VIOLET, 0.3), 0.7), 14.0)
+	for k in 64:
+		var a := TAU * float(k) / 64.0 + rng.randf_range(-0.04, 0.04)
+		var at := c + Vector2(cos(a) * rx, sin(a) * ry)
+		var inward := (c - at).normalized()
+		var len := rng.randf_range(0.8, 2.4) * M
+		var wid := len * rng.randf_range(0.12, 0.2)
+		var side := Vector2(-inward.y, inward.x)
+		var col := VIOLET.lerp(ROSE, rng.randf_range(0.0, 0.5)).lerp(WHITE, rng.randf_range(0.0, 0.25))
+		_poly(view, PackedVector2Array([at - side * wid, at + side * wid, at + inward * len]), Color(col, 0.42))
+		_line(view, PackedVector2Array([at, at + inward * len]), Color(WHITE, 0.16), 2.0)
+	# The split: a dark seam down through the shell, where it cracked open.
+	_line(view, PackedVector2Array([c + Vector2(rx * 0.18, -ry * 1.05), c + Vector2(rx * 0.05, -ry * 0.55),
+		c + Vector2(rx * 0.22, -ry * 0.1)]), Color(0.03, 0.02, 0.06, 0.8), 10.0)
+
+
+## A curtain of crystal needles hanging from the roof (B07-S02), catching the
+## lamp in white points.
+static func crystal_curtain(view: PropView, width_m: float) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7211
+	var w := width_m * M
+	for k in int(width_m * 3.0):
+		var x := rng.randf_range(0.0, w)
+		var top := -rng.randf_range(6.5, 8.0) * M
+		var len := rng.randf_range(0.8, 3.6) * M
+		var wid := rng.randf_range(2.0, 5.0)
+		var col := LILAC.lerp(WHITE, rng.randf_range(0.0, 0.5))
+		_poly(view, PackedVector2Array([Vector2(x - wid, top), Vector2(x + wid, top), Vector2(x, top + len)]), Color(col, 0.35))
+		_poly(view, PackedVector2Array([Vector2(x, top + len - 3.0), Vector2(x + 1.5, top + len), Vector2(x, top + len + 3.0),
+			Vector2(x - 1.5, top + len)]), Color(WHITE, 0.7), true)
+
+
+## The crystal that hums your footsteps back to you (B07-S04): a tall cluster
+## that brightens, slowly, when the miner walks past.
+static func echo_crystal(view: PropView, width_m: float) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7409
+	_cluster(view, rng, Vector2(width_m * 0.5 * M, 0), 4.2 * M, 9, VIOLET.lerp(ROSE, 0.35), 0.5)
+	view._glows.append(CinderProps._sprite_glow(view, view._glow_tex, Vector2(width_m * 0.5 * M, -2.0 * M),
+		Vector2(5.0, 5.0) * M, Color(ROSE, 0.0)))
+
+
+## Heartglass grown through the crystal (B07-S05): a red thread, warm in the
+## violet, running through a great cluster.
+static func heartglass_crystal(view: PropView, width_m: float) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7503
+	var w := width_m * M
+	_cluster(view, rng, Vector2(w * 0.35, 0), 3.8 * M, 8, VIOLET, 0.45, -0.2)
+	_cluster(view, rng, Vector2(w * 0.7, 0), 3.0 * M, 6, VIOLET.lerp(ROSE, 0.3), 0.45, 0.25)
+	var pts := PackedVector2Array()
+	for k in 14:
+		var u := float(k) / 13.0
+		pts.append(Vector2(u * w, -(0.4 + 3.4 * u) * M + sin(u * 9.0) * 0.25 * M))
+	_line(view, pts, Color(0.95, 0.25, 0.2, 0.55), 6.0, true)
+	_line(view, pts, Color(1.0, 0.65, 0.5, 0.8), 2.0, true)
+	for k in 5:
+		CinderProps._sprite_glow(view, view._glow_tex, pts[k * 3], Vector2(1.6, 1.6) * M, Color(0.95, 0.3, 0.2, 0.12))
+
+
+## Two shafts of light crossing high in the dark (B07-S08), dust drifting in
+## them. Render only: no beam of the simulation.
+static func crossing_beams(view: PropView, width_m: float) -> void:
+	var w := width_m * M
+	for side: float in [-1.0, 1.0]:
+		var a := Vector2(w * 0.5 - side * w * 0.55, -11.0 * M)
+		var b := Vector2(w * 0.5 + side * w * 0.45, -1.5 * M)
+		var n := (b - a).normalized()
+		var across := Vector2(-n.y, n.x) * 0.45 * M
+		_poly(view, PackedVector2Array([a - across, a + across, b + across * 2.2, b - across * 2.2]),
+			PackedColorArray([Color(BEAM, 0.18), Color(BEAM, 0.18), Color(BEAM, 0.0), Color(BEAM, 0.0)]), true)
+		_line(view, PackedVector2Array([a, a.lerp(b, 0.7)]), Color(BEAM, 0.22), 3.0, true)
+	CinderProps._sprite_glow(view, view._glow_tex, Vector2(w * 0.5, -6.9 * M), Vector2(3.0, 3.0) * M, Color(BEAM, 0.2))
+
+
+## Prism Rest (B07-S10): under the floor of clear quartz, the geode goes on
+## down: points of crystal far below, and a glow at the bottom.
+static func quartz_depths(view: PropView, width_m: float) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7601
+	var w := width_m * M
+	CinderProps._sprite_glow(view, view._glow_tex, Vector2(w * 0.5, 7.0 * M), Vector2(w * 1.1, 6.0 * M), Color(VIOLET, 0.22))
+	for k in int(width_m * 1.4):
+		var x := rng.randf_range(0.0, w)
+		var y := rng.randf_range(2.5, 8.5) * M
+		var h := rng.randf_range(0.6, 2.2) * M
+		var col := VIOLET_DEEP.lerp(VIOLET, rng.randf_range(0.2, 0.7))
+		_poly(view, PackedVector2Array([Vector2(x - h * 0.15, y), Vector2(x + h * 0.15, y), Vector2(x + rng.randf_range(-0.3, 0.3) * h, y - h)]),
+			Color(col, 0.5 * (1.0 - (y / M - 2.5) / 8.0)))
+
+
+## The floor of clear quartz itself, drawn over its rock: a pane you can see
+## the depths through, with a sheen along its top.
+static func quartz_floor(view: PropView, width_m: float) -> void:
+	var w := width_m * M
+	var t := 0.6 * M
+	_poly(view, PackedVector2Array([Vector2(0, 0), Vector2(w, 0), Vector2(w, t), Vector2(0, t)]),
+		PackedColorArray([Color(LILAC, 0.25), Color(LILAC, 0.25), Color(VIOLET_DEEP, 0.05), Color(VIOLET_DEEP, 0.05)]))
+	_line(view, PackedVector2Array([Vector2(2, 1.5), Vector2(w - 2, 1.5)]), Color(WHITE, 0.85), 3.0)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7603
+	for k in int(width_m * 0.8):
+		var x := rng.randf_range(0.0, w)
+		_line(view, PackedVector2Array([Vector2(x, 4.0), Vector2(x + rng.randf_range(10.0, 26.0), t - 4.0)]), Color(WHITE, 0.12), 2.0)
+
+
+## A frozen cascade of crystal points pouring down one wall (B07-S12).
+static func crystal_cascade(view: PropView, width_m: float) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7701
+	var w := width_m * M
+	for k in 70:
+		var u := rng.randf()
+		var y := -u * 10.0 * M
+		var x := w * 0.5 + sin(u * 5.0) * w * 0.18 + rng.randf_range(-1.0, 1.0) * w * (0.08 + 0.3 * (1.0 - u))
+		var h := rng.randf_range(0.4, 1.4) * M
+		var col := VIOLET.lerp(WHITE, rng.randf_range(0.0, 0.4)).lerp(ROSE, rng.randf_range(0.0, 0.3))
+		_poly(view, PackedVector2Array([Vector2(x - h * 0.2, y - h * 0.3), Vector2(x + h * 0.2, y - h * 0.3), Vector2(x, y + h * 0.7)]),
+			Color(col, 0.4 + 0.2 * u))
+
+
+## A pillar of crystal from floor to roof (B07-S14), banded where it rings.
+static func bell_pillar(view: PropView, width_m: float) -> void:
+	var h := 12.0 * M
+	var r := width_m * 0.5 * M
+	_poly(view, PackedVector2Array([Vector2(-r, 0), Vector2(r, 0), Vector2(r * 0.8, -h), Vector2(-r * 0.8, -h)]),
+		PackedColorArray([Color(VIOLET_DEEP, 0.7), Color(VIOLET, 0.55), Color(LILAC, 0.45), Color(VIOLET_DEEP, 0.6)]))
+	_line(view, PackedVector2Array([Vector2(-r * 0.2, 0), Vector2(-r * 0.15, -h)]), Color(WHITE, 0.25), 4.0)
+	for k in 7:
+		var y := -h * (0.1 + 0.12 * k)
+		_line(view, PackedVector2Array([Vector2(-r * 0.95, y), Vector2(r * 0.95, y)]), Color(LILAC, 0.18), 2.0)
+	view._glows.append(CinderProps._sprite_glow(view, view._glow_tex, Vector2(0, -h * 0.5), Vector2(r * 6.0, h * 0.8), Color(VIOLET, 0.0)))
+
+
+## Square cuts in a crystal face (B07-S16): somebody came here with a saw.
+## A block lifted out, kerfs across the facets, and a steel wedge left behind.
+static func cut_face(view: PropView, width_m: float) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7801
+	var w := width_m * M
+	_cluster(view, rng, Vector2(w * 0.2, 0), 3.4 * M, 7, VIOLET, 0.45)
+	_cluster(view, rng, Vector2(w * 0.85, 0), 2.8 * M, 6, VIOLET, 0.45)
+	var box := Rect2(w * 0.38, -3.2 * M, w * 0.3, 2.2 * M)
+	_poly(view, PackedVector2Array([box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)]),
+		Color(0.04, 0.03, 0.08, 0.75))
+	_line(view, PackedVector2Array([box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y),
+		box.position]), Color(LILAC, 0.55), 2.0)
+	for k in 4:
+		var y := box.position.y + box.size.y * (0.2 + 0.2 * k)
+		_line(view, PackedVector2Array([Vector2(box.end.x + 6.0, y), Vector2(box.end.x + 40.0 + 10.0 * k, y)]), Color(LILAC, 0.3), 1.5)
+	var wedge := Vector2(box.end.x + 0.5 * M, -0.15 * M)
+	_poly(view, PackedVector2Array([wedge, wedge + Vector2(0.45 * M, 0), wedge + Vector2(0.4 * M, -0.12 * M)]), Color(0.55, 0.5, 0.48, 0.9))
+
+
+## The Crystal Organ (B07-S13): pipes of crystal up the back wall, each a
+## different height, faintly ringing.
+static func crystal_organ(view: PropView, width_m: float) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7301
+	var w := width_m * M
+	var n := int(width_m / 0.9)
+	for k in n:
+		var x := w * (float(k) + 0.5) / float(n)
+		var h := (4.0 + 6.0 * absf(sin(float(k) * 0.7))) * M
+		var r := rng.randf_range(0.22, 0.34) * M
+		var col := VIOLET_DEEP.lerp(VIOLET, 0.35 + 0.3 * absf(sin(float(k) * 1.3)))
+		_poly(view, PackedVector2Array([Vector2(x - r, 0), Vector2(x + r, 0), Vector2(x + r, -h), Vector2(x, -h - r * 1.6), Vector2(x - r, -h)]),
+			Color(col, 0.55))
+		_line(view, PackedVector2Array([Vector2(x - r * 0.4, -0.2 * M), Vector2(x - r * 0.4, -h)]), Color(WHITE, 0.18), 2.0)
+		_poly(view, PackedVector2Array([Vector2(x - r * 0.7, -h * 0.25), Vector2(x + r * 0.7, -h * 0.25),
+			Vector2(x + r * 0.7, -h * 0.25 + r), Vector2(x - r * 0.7, -h * 0.25 + r)]), Color(0.03, 0.02, 0.06, 0.6))
+
+
+## The Prism Lift (B07-S15): the shaft's back wall, with the paths the light
+## takes drawn faintly in the facets, and a great prism set at its foot.
+static func lift_shaft(view: PropView, entry: Dictionary) -> void:
+	var w := float(entry.get("w", 6.0)) * M
+	var h := float(entry.get("h", 18.0)) * M
+	_poly(view, PackedVector2Array([Vector2(0, 0), Vector2(w, 0), Vector2(w, -h), Vector2(0, -h)]),
+		PackedColorArray([Color(VIOLET_DEEP, 0.35), Color(VIOLET_DEEP, 0.35), Color(VIOLET, 0.12), Color(VIOLET, 0.12)]))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7501 + int(w)
+	for k in int(h / M * 1.5):
+		var y := -rng.randf_range(0.5, h / M - 0.5) * M
+		var x := rng.randf_range(0.1, 0.9) * w
+		_line(view, PackedVector2Array([Vector2(x, y), Vector2(x + rng.randf_range(-40.0, 40.0), y - rng.randf_range(20.0, 70.0))]),
+			Color(LILAC, 0.16), 2.0)
+	for k in 6:
+		var y := -h * (0.12 + 0.15 * k)
+		CinderProps._sprite_glow(view, view._glow_tex, Vector2(w * (0.3 + 0.4 * float(k % 2)), y), Vector2(2.0, 2.0) * M, Color(BEAM, 0.07))
+
+
+## Timber in the Dark (B07-S17): a sawn beam wedged across the tunnel and
+## a length of rusted rail, stamped KESTREL 1974.
+static func kestrel_rail(view: PropView, width_m: float) -> void:
+	var w := width_m * M
+	var rust := Color(0.45, 0.24, 0.16)
+	_poly(view, PackedVector2Array([Vector2(0, -0.12 * M), Vector2(w, -0.05 * M), Vector2(w, 0.02 * M), Vector2(0, -0.04 * M)]), Color(rust, 0.95))
+	_line(view, PackedVector2Array([Vector2(0, -0.12 * M), Vector2(w, -0.05 * M)]), Color(0.7, 0.42, 0.3, 0.9), 2.0)
+	for k in int(width_m / 0.7):
+		var x := (float(k) + 0.4) * 0.7 * M
+		_poly(view, PackedVector2Array([Vector2(x - 0.12 * M, 0.0), Vector2(x + 0.12 * M, 0.0), Vector2(x + 0.1 * M, 0.06 * M),
+			Vector2(x - 0.1 * M, 0.06 * M)]), Color(0.3, 0.2, 0.14, 0.9))
+	# The stamp on the web of the rail.
+	for k in 7:
+		_line(view, PackedVector2Array([Vector2(w * 0.3 + k * 9.0, -0.1 * M), Vector2(w * 0.3 + k * 9.0 + 4.0, -0.06 * M)]),
+			Color(0.75, 0.55, 0.4, 0.7), 1.5)
+
+
+static func sawn_beam(view: PropView, width_m: float) -> void:
+	var w := width_m * M
+	var wood := Color(0.42, 0.3, 0.2)
+	var top := -3.2 * M
+	_poly(view, PackedVector2Array([Vector2(0, top), Vector2(w, top - 0.35 * M), Vector2(w, top + 0.05 * M), Vector2(0, top + 0.4 * M)]),
+		PackedColorArray([wood, wood.lightened(0.15), wood.darkened(0.2), wood.darkened(0.3)]))
+	for k in 4:
+		var y := top + 0.08 * M + k * 6.0
+		_line(view, PackedVector2Array([Vector2(8.0, y), Vector2(w - 8.0, y - 0.35 * M)]), Color(0.25, 0.17, 0.1, 0.5), 1.5)
+	# The sawn end: pale, square, with the saw's lines across it.
+	_poly(view, PackedVector2Array([Vector2(w - 4.0, top - 0.35 * M), Vector2(w + 4.0, top - 0.33 * M), Vector2(w + 4.0, top + 0.07 * M),
+		Vector2(w - 4.0, top + 0.05 * M)]), Color(0.78, 0.66, 0.5))
+
 ## Live crystal: the lamp's light, the beams and the prisms, drawn from the
 ## simulation every frame (render only). The lamp's triangle is the one the
 ## simulation lights crystal with, so what glows is what holds.

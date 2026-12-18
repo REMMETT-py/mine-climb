@@ -1564,6 +1564,9 @@ func _update_reflections(_delta: float, _walked: float) -> void:
 		if view.kind == "water":
 			view.watch = view.to_local(_miner.global_position) if sim.wet > 0.05 else Vector2.INF
 			continue
+		if view.kind == "echo_crystal" or view.kind == "bell_pillar":
+			view.watch = view.to_local(_miner.global_position)
+			continue
 		if view.kind != "mirror" or view.mirror.is_empty():
 			continue
 		var plane: Node2D = view.mirror["plane"]
@@ -1825,6 +1828,7 @@ func _build_hook(parent: Node, i: int, origin: float) -> void:
 	view.z_index = 1
 	parent.add_child(view)
 	view.setup(world.hooks[o + 2], world.hooks[o + 3], mount, str(map.hook_kinds.get(i, "ring")) if map != null else "ring")
+	view.crystal = i < world.hook_shatter.size() and world.hook_shatter[i] != 0
 	_hooks[i] = view
 
 

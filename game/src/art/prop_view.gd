@@ -44,7 +44,9 @@ static func back_kinds() -> PackedStringArray:
 		"colonnade_start", "organ", "causeway", "hall", "first_ring", "gallery", "launch_hall", "moss",
 		"moss_start", "moss_bed", "warm_spring", "throat", "rope_camp", "hanging_garden", "moths", "root_cathedral", "spores",
 		"hanger", "drip_start", "metronome_hall", "spore_curtain", "cap_forest", "glade", "far_cap", "threads",
-		"hollow_stalk", "canopy_opening", "first_stalactites", "old_lamp", "specimen_book", "geode_vault", "crystal_start"])
+		"hollow_stalk", "canopy_opening", "first_stalactites", "old_lamp", "specimen_book", "geode_vault", "crystal_start",
+		"geode_heart", "crystal_curtain", "echo_crystal", "heartglass_crystal", "crossing_beams", "quartz_depths",
+		"crystal_cascade", "bell_pillar", "cut_face", "crystal_organ", "lift_shaft", "sawn_beam"])
 
 
 func setup(entry: Dictionary, look: Look, glow_texture: Texture2D) -> void:
@@ -193,6 +195,34 @@ func setup(entry: Dictionary, look: Look, glow_texture: Texture2D) -> void:
 			CrystalProps.geode_vault(self, width_m)
 		"crystal_start":
 			CrystalProps.crystal_start(self, width_m)
+		"geode_heart":
+			CrystalProps.geode_heart(self, width_m)
+		"crystal_curtain":
+			CrystalProps.crystal_curtain(self, width_m)
+		"echo_crystal":
+			CrystalProps.echo_crystal(self, width_m)
+		"heartglass_crystal":
+			CrystalProps.heartglass_crystal(self, width_m)
+		"crossing_beams":
+			CrystalProps.crossing_beams(self, width_m)
+		"quartz_depths":
+			CrystalProps.quartz_depths(self, width_m)
+		"quartz_floor":
+			CrystalProps.quartz_floor(self, width_m)
+		"crystal_cascade":
+			CrystalProps.crystal_cascade(self, width_m)
+		"bell_pillar":
+			CrystalProps.bell_pillar(self, width_m)
+		"cut_face":
+			CrystalProps.cut_face(self, width_m)
+		"crystal_organ":
+			CrystalProps.crystal_organ(self, width_m)
+		"lift_shaft":
+			CrystalProps.lift_shaft(self, entry)
+		"kestrel_rail":
+			CrystalProps.kestrel_rail(self, width_m)
+		"sawn_beam":
+			CrystalProps.sawn_beam(self, width_m)
 		"drip_pool":
 			DripProps.drip_pool(self, width_m)
 		"drip_curtain":
@@ -247,6 +277,12 @@ func _process(delta: float) -> void:
 			FungalProps.cloud_breath(self, cloud)
 		"drip":
 			DripProps.animate(self)
+		"echo_crystal", "bell_pillar":
+			# Render only: it brightens, slowly, as the miner comes near, and
+			# fades again behind him, as if it were humming his steps back.
+			var near := 0.0 if watch == Vector2.INF else clampf(1.0 - watch.length() / (7.0 * M), 0.0, 1.0)
+			for g in _glows:
+				g.modulate.a = move_toward(g.modulate.a, 0.22 * near * (0.8 + 0.2 * sin(_time * 2.2)), delta * 0.4)
 
 
 ## A breathing vent follows the simulation's schedule exactly. Half a second

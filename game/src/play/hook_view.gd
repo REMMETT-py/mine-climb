@@ -11,6 +11,8 @@ const COL_SPUR := Color(0.4, 0.31, 0.34)
 const COL_ROPE := Color(0.62, 0.5, 0.33)
 const COL_ROPE_DARK := Color(0.4, 0.31, 0.2)
 const COL_MOSS := Color(0.36, 0.6, 0.3)
+const COL_CRYSTAL := Color(0.45, 0.31, 0.92, 0.9)
+const COL_CRYSTAL_LIT := Color(0.86, 0.82, 1.0, 0.9)
 
 var radius_px := 36.0
 var chain_px := 120.0
@@ -19,6 +21,7 @@ var held := false             # the miner's pick is in it
 var grip := Vector2.ZERO      # while held: where the pick bites, from the ring, in pixels
 var kind := "ring"            # "ring", "chain" (long) or "rope" (hemp)
 var pivot := Vector2.INF      # a ring that sways on its own (Glow Forest): its stalk's root, from the ring, in pixels
+var crystal := false          # a crystal ring (Singing Crystals, D-065): the same red ring, its chain grown from a cluster of crystal
 
 var _time := 0.0
 var _pulse := 0.0
@@ -101,6 +104,18 @@ func _draw() -> void:
 	elif _roof:
 		# No rock near: the chain climbs on and is lost in the dark of the roof.
 		_links(Vector2(0, -ROOF_PX), Vector2(0, -radius_px), 0.0, true)
+	elif crystal:
+		# A crystal ring: no plate and no bolts. The chain is grown from a
+		# cluster of violet crystal on the rock, the one sign that this ring
+		# will take one swing and break.
+		var top := Vector2(0, -mount_px)
+		var pts := [[-20.0, 0.0, -10.0, 26.0], [-8.0, 0.0, -2.0, 34.0], [6.0, 0.0, 4.0, 30.0], [18.0, 0.0, 12.0, 22.0]]
+		for q: Array in pts:
+			var base := top + Vector2(float(q[0]), float(q[1]))
+			var tip := top + Vector2(float(q[2]), float(q[3]))
+			draw_colored_polygon(PackedVector2Array([base + Vector2(-6, 0), base + Vector2(6, 0), tip]), COL_CRYSTAL)
+			draw_line(base + Vector2(-1, 0), tip, COL_CRYSTAL_LIT, 2.0)
+		_links(top + Vector2(0, 22), Vector2(0, -radius_px), 0.0)
 	else:
 		# The mount: the chain runs up to the rock and ends in a bolted plate.
 		var top := Vector2(0, -mount_px)
