@@ -1198,7 +1198,55 @@ def build(world, t) -> list:
     t.go("", "vx>=", 0.0)
     done(K11, L16)
 
-    END = L16
+    # ================================================================ S12 The Long Rail (set piece SP-0902)
+    room("B08-S12-O01", ["cart_ride", "run_gap", "release_launch"], 1, 2.0, 180.6, 69, 12.0)
+    # The Long Rail: Kestrel's ore line climbs out of the shaft on two skips.
+    # The first carries you up and out over the middle; at its end the
+    # second waits, a step away: jump across before the first rolls back.
+    # The second climbs to the right wall, turns back, and its buffer throws
+    # you up onto the old loading bracket.
+    SKA = cart_box(X(3.2), Y(180.72))
+    W.machine("cart", *SKA, IRON, legs=[[5.0, 5.0], [5.0, 3.0]], speed=4.0, back=3.0, hold=150)
+    SKB = cart_box(X(16.2), Y(188.72))
+    W.box(X(16.0), Y(187.9), X(18.0), Y(188.6), IRON)
+    W.machine("cart", *SKB, IRON, legs=[[1.8, 5.0], [-3.0, 1.6]], speed=4.0, back=3.0, hold=150, launch=[16.0])
+    K12 = rock(X(7.6), X(10.4), Y(198.6), IRON)
+    W.prop("scaffold", K12[0], K12[2], w=2.8, low=Y(193.0))
+    lamp(X(19.4), Y(190.0))
+    t.go("R", "x>=", SKA[0] + 0.6)
+    t.go("", "vx<=", 0.0)
+    t.go("", "mach_y>=", [SKA[0] + 0.8, SKA[3] - 0.1, SKA[3] + 7.99])
+    with nope("stayed in the first skip: it goes back down", tag="x1", limit=1600):
+        t.go("", "steps", 400)
+        t.go("", "check", {"y": [SKA[3] + 7.0, SKA[3] + 9.0]})
+    with t.choose(f"w{next(names)}", list(range(0, 150, 6)), need=3, what="when to jump from the first skip to the second") as v:
+        t.go("", "steps", v)
+        t.go("R", "x>=", SKA[0] + 10.0 + 1.2)
+        t.go("RJ", "steps", 10)
+        t.go("", "landed")
+        t.go("", "check", {"x": [SKB[0] - 0.1, SKB[2] + 0.1], "y": [SKB[3] - 0.05, SKB[3] + 0.05]})
+    t.go("", "vx<=", 0.0)
+    falls_to(F, R16[2], "a jump out of the second skip as it turns: down the shaft onto the route below", tag="x2",
+             pre=lambda: (t.go("", "mach_y>=", [SKB[0] + 0.8, SKB[3] - 0.1, SKB[3] + 5.0]), t.go("RJ", "steps", 30), t.go("R", "steps", 60), t.go("L", "steps", 200)))
+    with t.choose(f"c{next(names)}", list(range(0, 50, 2)), need=3, what="how long to hold left in the throw") as v:
+        t.go("", "mach_x<=", [SKB[0] + 0.8, SKB[3] - 0.1, SKB[0] - 0.59])
+        t.go("", "steps", 3)
+        t.go("L", "steps", v)
+        t.go("", "vy<=", 0.0)
+        t.go("L", "land", [K12[2], K12[0] - 0.3, K12[1] + 0.3])
+    with proof("a miss off the bracket drops onto the route below", tag="x3", limit=3200):
+        t.go("", "steps", 300)
+        t.go("R", "x>=", K12[1] + 0.6)
+        t.go("", "steps", 300)
+        t.go("L", "steps", 60)      # off any cap it bounces on
+        t.go("", "landed")
+        t.go("", "steps", 1200)
+        t.go("", "check", {"y": [F - 0.05, L16[2] + 0.05], "grounded": True})
+    t.go("L", "x<=", K12[0] + 0.8)
+    t.go("", "vx>=", 0.0)
+    done(L16, K12)
+
+    END = K12
     # (more rooms follow)
     top = END[2]
     stop(60)
