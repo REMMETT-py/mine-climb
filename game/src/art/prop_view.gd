@@ -75,6 +75,8 @@ func setup(entry: Dictionary, look: Look, glow_texture: Texture2D) -> void:
 			_chute(entry)
 		"drain":
 			_drain(entry)
+		"flume":
+			_flume(entry)
 		"gloom":
 			var gw := width_m * M
 			var gh := float(entry.get("h", 4.0)) * M
@@ -798,6 +800,50 @@ func _ash_fall() -> void:
 ## the water and the falls have worn it: a smooth lining over the steps of its
 ## roof, a polished floor that catches the lamp, worn lips at the hole and the
 ## mouth, and a little of the level it runs under.
+## A flume (Deep Water, Ruben 0.7.4): a straight water channel under the
+## rock, from a slot in a gap's floor back to a lake's wall. Drawn like the
+## drains: a worn roof over the cut, a polished bed, a rounded mouth, the
+## slot's lips worn smooth, and a few drips from the roof. Render only.
+func _flume(entry: Dictionary) -> void:
+	var w := float(entry.get("w", 4.0)) * M
+	var h := float(entry.get("h", 2.2)) * M
+	var slot: Array = entry.get("slot", [0.0, 0.0])
+	var at_x := float(entry["at"][0])
+	var at_y := float(entry["at"][1])
+	var s0 := (float(slot[0]) - at_x) * M
+	var s1 := (float(slot[1]) - at_x) * M
+	var top := -(float(entry.get("top", at_y)) - at_y) * M
+	var deep := _look.rock_deep if _look else Color(0.1, 0.1, 0.12)
+	var face := Color(0.3, 0.4, 0.47)   # flooded stone, worn smooth
+	var rim := Color(0.62, 0.8, 0.9)    # wet stone catching the lamp: the water's own tint, never the hazard red
+	OpeningSets.paint(self, func(c: CanvasItem) -> void:
+		c.draw_rect(Rect2(0, -h, w, h), Color(deep.darkened(0.55), 0.55))
+		c.draw_rect(Rect2(s0, top, s1 - s0, -h - top), Color(deep.darkened(0.55), 0.55))
+		# The worn roof: a smooth band along the cut, curving up into the slot.
+		c.draw_rect(Rect2(0, -h - 7, s0, 7), face.darkened(0.45))
+		c.draw_line(Vector2(0, -h), Vector2(s0, -h), Color(rim, 0.22), 2.0)
+		# The polished bed, and its sheen.
+		c.draw_line(Vector2(0, 0), Vector2(w, 0), Color(rim, 0.7), 3.0)
+		c.draw_line(Vector2(0, 7), Vector2(w, 7), Color(rim, 0.16), 6.0)
+		# The mouth in the lake's wall: a worn round arch.
+		var arch := PackedVector2Array()
+		for i in 13:
+			var a := PI * 0.5 + PI * i / 12.0
+			arch.append(Vector2(0.18 * M * cos(a) + 2.0, -h * 0.5 - h * 0.52 * sin(a)))
+		c.draw_polyline(arch, face, 6.0)
+		c.draw_polyline(arch, Color(rim, 0.35), 2.0)
+		# The slot's lips, worn by the water that falls through it.
+		for x: float in [s0, s1]:
+			c.draw_arc(Vector2(x, top + 0.16 * M), 0.16 * M, PI * 1.15, PI * 1.85, 6, Color(rim, 0.5), 2.0)
+		# Drips from the roof, fixed by position (no randomness).
+		var x := 0.6 * M
+		while x < s0 - 0.4 * M:
+			var k := fposmod(x * 0.0123 * 1.618, 1.0)
+			c.draw_line(Vector2(x, -h), Vector2(x, -h + 8.0 + 10.0 * k), Color(rim, 0.4), 2.0)
+			x += (1.1 + 0.9 * k) * M
+	)
+
+
 func _drain(entry: Dictionary) -> void:
 	var at := Vector2(entry["at"][0], entry["at"][1])
 	var top := Vector2(entry["top"][0], entry["top"][1])
