@@ -1608,7 +1608,54 @@ def build(world, t) -> list:
     t.go("", "vx>=", 0.0)
     done(K21, L21)
 
-    END = L21
+    # ================================================================ S23 Early Press (teach: bounce_buffer)
+    room("B08-S23-O01", ["bounce_buffer", "hook_static", "release_launch"], 1, 0.8, 261.6, 68, 7.0)
+    # Early Press: a red ring out from the wall shelf swings you onto a
+    # catwalk with a piston at its end, under a bracket a little too high
+    # for its throw. A brass plate on the wall marks how high it throws if
+    # you press jump a hair before the top of its stroke.
+    G21 = W.hook(X(5.4), Y(266.4), 0.4, 1.5)
+    K22 = rock(X(8.6), X(11.0), Y(263.0), IRON)
+    W.prop("scaffold", K22[0], K22[2], w=2.4, low=Y(256.0))
+    PS3 = (X(11.0), Y(262.7), X(12.6), Y(263.0))
+    W.machine("clock", *PS3, IRON, rise=1.0, period=300, phase=0, go=30, hold=60, back=120, throw=2.6)
+    ps3 = [PS3[0] + 0.8, PS3[3] - 0.1]
+    K23 = rock(X(13.4), X(16.4), Y(267.0), IRON)
+    W.sign(X(12.2), Y(269.2), "B08_SIGN_PRESS")
+    lamp(X(16.0), Y(267.0))
+    with nope("from the wall shelf the catwalk is out of any jump", tag="r1", limit=900):
+        t.go("R", "x>=", L21[1] - 0.3)
+        t.go("RJ", "land", [K22[2], K22[0] - 0.3, K22[1] + 0.3])
+    with proof("let go of the ring at once: down onto the belt below (round again by the piston)", tag="r2"):
+        t.go("R", "x>=", L21[1] - 0.3)
+        t.go("RJ", "steps", 8)
+        grab(G21, "RJ")
+        t.go("", "steps", 4)
+        t.go("", "landed")
+        t.go("", "check", {"y": [F - 0.05, L21[2] + 0.05], "grounded": True})
+    t.go("R", "x>=", L21[1] - 0.3)
+    t.go("RJ", "steps", 8)
+    grab(G21, "RJ")
+    fling(G21, 1, K22, lo=0.2, hi=2.6, n=18, what="when to let go of the ring for the catwalk")
+    t.go("", "steps", 2)
+    t.go("", "vx<=", 0.0)
+    t.go("", "mach_y<=", ps3 + [PS3[3] + 0.01])
+    t.go("R", "x>=", PS3[0] + 0.8)
+    t.go("", "vx<=", 0.0)
+    with nope("the throw with no press: short of the bracket", tag="r3", limit=900):
+        t.go("", "vy>=", 5.0)
+        t.go("R", "land", [K23[2], K23[0] - 0.3, K23[1] + 0.3])
+    t.go("", "mach_y>=", ps3 + [PS3[3] + 0.02])
+    with t.choose(f"e{next(names)}", list(range(0, 30)), need=3, what="when in the stroke to press jump") as v:
+        t.go("", "steps", v)
+        t.go("J", "vy>=", 5.0)
+        t.go("RJ", "land", [K23[2], K23[0] - 0.3, K23[1] + 0.3])
+    drop_from(-1, K23[0], F, K22[2] + 1.0, wait=0, tag="r4", why="a miss off the bracket drops onto the piston, the catwalk or the route below")
+    t.go("R", "x>=", X(15.0))
+    t.go("", "vx<=", 0.0)
+    done(L21, K23)
+
+    END = K23
     # (more rooms follow)
     top = END[2]
     stop(60)
