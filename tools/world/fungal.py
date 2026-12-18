@@ -3350,7 +3350,9 @@ def build(world, t) -> list:
     t.go("", "vent_off", tick)
     t.go("", "vent_on", tick)
     pit_back(e, f, low)
-    with t.choose("d", list(range(0, 520, 4)), need=3, what="when to run for the great cap", limit=1500) as d:
+    # The swaying ring drives the swing (D-068): when you catch it decides
+    # when you can let go, so the two are searched together.
+    with t.choose("d", list(range(0, 520, 16)), need=2, what="when to run for the great cap", limit=1500) as d:
         t.go("", "steps", d)
         t.go("R", "x>=", e - 0.2)
         t.go("RJ", "steps", 8)
@@ -3359,13 +3361,13 @@ def build(world, t) -> list:
         t.go("RJ", "vy>=", 1.0)
         t.go("", "check", {"y": [ct - 0.05, ct + 0.05]})
         t.go("JS", "mode", "HOOK", ring_aim(h))
-    with t.must_fail("letting go of the ring at once: under the spores, short of the chain", limit=900):
-        t.go("", "steps", 2)
-        t.go("RS", "mode", "HOOK", ring_aim(ch))
-    with t.choose("k", list(range(0, 400, 4)), need=3, what="when to let go into the spores", limit=1500) as k:
-        t.go("S", "steps", k, ring_aim(h))
-        t.go("", "steps", 2)
-        t.go("RS", "mode", "HOOK", ring_aim(ch))
+        with t.must_fail("letting go of the ring at once: under the spores, short of the chain", limit=900):
+            t.go("", "steps", 2)
+            t.go("RS", "mode", "HOOK", ring_aim(ch))
+        with t.choose("k", list(range(0, 400, 4)), need=3, what="when to let go into the spores", limit=1500) as k:
+            t.go("S", "steps", k, ring_aim(h))
+            t.go("", "steps", 2)
+            t.go("RS", "mode", "HOOK", ring_aim(ch))
     with t.choose("r", list(range(0, 300, 3)), need=3, what="when to let go of the chain", limit=1200) as r:
         t.go("S", "steps", r, ring_aim(ch))
         t.go("R", "land", [X[1], X[0], X[0] + 6.0])
