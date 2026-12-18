@@ -1,6 +1,6 @@
 {
  "version": 1,
- "total_segments": 307,
+ "total_segments": 306,
  "segments": [
   {
    "id": "B01-S01",
@@ -4487,9 +4487,9 @@
    "modifiers": [],
    "signature": "timber_collapse|||",
    "y0_m": 1825.0,
-   "y1_m": 1834.0,
-   "height_m": 9.0,
-   "expected_min": 2.1,
+   "y1_m": 1834.5,
+   "height_m": 9.5,
+   "expected_min": 2.2,
    "t0_min": 384.0,
    "difficulty": 46,
    "fall_cost_m": 7.5,
@@ -4500,12 +4500,13 @@
    "bible_seed": null,
    "shortcut": null,
    "secret": null,
-   "landmark": null,
+   "landmark": "the water tube, and the first look up the Sigh",
    "novelty": [
     "teaches Collapsing timber",
+    "landmark: the water tube, and the first look up the Sigh",
     "checkpoint stone"
    ],
-   "idea": "Scaffold planks that creak when you land and fall a second later. They do not come back. At the entrance stands the biome's pylon. The stone is lantern amber."
+   "idea": "The water tube throws you out onto the floor of the Sigh, a shaft twenty metres wide with daylight a sliver at the top. Kestrel's planks are bolted to its walls: they creak when you land, fall a second later, and are back ten seconds after. The tube's lamp is the biome's pylon."
   },
   {
    "id": "B08-S02",
@@ -4517,18 +4518,20 @@
    "family": "crumble",
    "uses": [
     "timber_collapse",
-    "edge_landing"
+    "edge_landing",
+    "ember_updraft",
+    "crumble_ledge"
    ],
    "teaches": [],
    "modifiers": [
     "low"
    ],
-   "signature": "timber_collapse|edge_landing|low|",
-   "y0_m": 1834.0,
-   "y1_m": 1844.5,
-   "height_m": 10.5,
-   "expected_min": 2.6,
-   "t0_min": 386.1,
+   "signature": "timber_collapse|crumble_ledge+edge_landing+ember_updraft|low|",
+   "y0_m": 1834.5,
+   "y1_m": 1845.5,
+   "height_m": 11.0,
+   "expected_min": 2.7,
+   "t0_min": 386.2,
    "difficulty": 50,
    "fall_cost_m": 15.0,
    "big_drop": false,
@@ -4540,7 +4543,7 @@
    "secret": null,
    "landmark": null,
    "novelty": [],
-   "idea": "Up a scaffold tower that is coming apart, plank by plank, behind you."
+   "idea": "A scaffold tower up the wall, steam from a cracked pipe under a board, ash shelves between the planks. A miss lands on the floor of the Sigh."
   },
   {
    "id": "B08-S03",
@@ -4558,11 +4561,11 @@
    ],
    "modifiers": [],
    "signature": "winch_counterweight|||",
-   "y0_m": 1844.5,
-   "y1_m": 1853.5,
-   "height_m": 9.0,
-   "expected_min": 2.1,
-   "t0_min": 388.7,
+   "y0_m": 1845.5,
+   "y1_m": 1855.0,
+   "height_m": 9.5,
+   "expected_min": 2.2,
+   "t0_min": 388.9,
    "difficulty": 46,
    "fall_cost_m": 7.5,
    "big_drop": false,
@@ -4576,64 +4579,29 @@
    "novelty": [
     "teaches Winches and counterweights"
    ],
-   "idea": "Strike a lever with the pick. A counterweight drops, and the platform you stand on rises."
+   "idea": "Strike a lever with the pick: a cage rises as its weight drops. Then ride the weight itself as it climbs."
   },
   {
    "id": "B08-S04",
    "biome": "B08",
    "index": 4,
-   "name": "Up with the Weight",
-   "purpose": "test",
-   "role": "test",
-   "family": "machine",
-   "uses": [
-    "winch_counterweight",
-    "chain_grip"
-   ],
-   "teaches": [],
-   "modifiers": [
-    "offset"
-   ],
-   "signature": "winch_counterweight|chain_grip|offset|",
-   "y0_m": 1853.5,
-   "y1_m": 1864.0,
-   "height_m": 10.5,
-   "expected_min": 2.6,
-   "t0_min": 390.8,
-   "difficulty": 50,
-   "fall_cost_m": 15.0,
-   "big_drop": false,
-   "obstacles": 3,
-   "checkpoint": false,
-   "set_piece": null,
-   "bible_seed": null,
-   "shortcut": null,
-   "secret": null,
-   "landmark": null,
-   "novelty": [],
-   "idea": "Ride the platform up, catch the weight's chain as it passes, ride it to the top and let go."
-  },
-  {
-   "id": "B08-S05",
-   "biome": "B08",
-   "index": 5,
-   "name": "The Plank Bridge",
+   "name": "The Plank Chute",
    "purpose": "set",
    "role": "twist",
    "family": "crumble",
    "uses": [
     "timber_collapse",
-    "run_momentum",
-    "crumble_ledge"
+    "slope_slide",
+    "run_momentum"
    ],
    "teaches": [],
    "modifiers": [],
-   "signature": "timber_collapse|crumble_ledge+run_momentum||SP-0901",
-   "y0_m": 1864.0,
-   "y1_m": 1877.5,
+   "signature": "timber_collapse|run_momentum+slope_slide||SP-0901",
+   "y0_m": 1855.0,
+   "y1_m": 1868.5,
    "height_m": 13.5,
-   "expected_min": 3.4,
-   "t0_min": 393.4,
+   "expected_min": 3.5,
+   "t0_min": 391.1,
    "difficulty": 52,
    "fall_cost_m": 18.0,
    "big_drop": false,
@@ -4647,30 +4615,30 @@
    "novelty": [
     "set piece"
    ],
-   "idea": "A rope-and-plank bridge over the deepest gap yet. It begins to go the moment you step on. Run."
+   "idea": "A long tilted plank down the wall. Slide it, keep the speed, and leap across the shaft as it gives way behind you."
   },
   {
-   "id": "B08-S06",
+   "id": "B08-S05",
    "biome": "B08",
-   "index": 6,
-   "name": "Kestrel Cart",
+   "index": 5,
+   "name": "Rotten Anchor",
    "purpose": "teach",
    "role": "teach",
-   "family": "machine",
+   "family": "hook",
    "uses": [
-    "cart_ride"
+    "hook_crumbling"
    ],
    "teaches": [
-    "cart_ride"
+    "hook_crumbling"
    ],
    "modifiers": [],
-   "signature": "cart_ride|||",
-   "y0_m": 1877.5,
-   "y1_m": 1886.5,
-   "height_m": 9.0,
+   "signature": "hook_crumbling|||",
+   "y0_m": 1868.5,
+   "y1_m": 1878.0,
+   "height_m": 9.5,
    "expected_min": 2.1,
-   "t0_min": 396.8,
-   "difficulty": 47,
+   "t0_min": 394.6,
+   "difficulty": 46,
    "fall_cost_m": 7.5,
    "big_drop": false,
    "obstacles": 3,
@@ -4681,32 +4649,33 @@
    "secret": null,
    "landmark": null,
    "novelty": [
-    "teaches Cart riding"
+    "teaches Crumbling hooks"
    ],
-   "idea": "Jump into an ore cart and it rolls. Strike a jump-switch as you pass to change the track."
+   "idea": "Ring bolts in rotten rock across the middle of the shaft. They hold for three seconds after they take your weight, and you can hear them going."
   },
   {
-   "id": "B08-S07",
+   "id": "B08-S06",
    "biome": "B08",
-   "index": 7,
-   "name": "Low Beams",
+   "index": 6,
+   "name": "Swing Now",
    "purpose": "test",
    "role": "test",
-   "family": "machine",
+   "family": "hook",
    "uses": [
-    "cart_ride",
-    "short_hop"
+    "hook_crumbling",
+    "swing_timing",
+    "moss_wall"
    ],
    "teaches": [],
    "modifiers": [
-    "slow"
+    "offset"
    ],
-   "signature": "cart_ride|short_hop|slow|",
-   "y0_m": 1886.5,
-   "y1_m": 1897.0,
-   "height_m": 10.5,
-   "expected_min": 2.6,
-   "t0_min": 398.9,
+   "signature": "hook_crumbling|moss_wall+swing_timing|offset|",
+   "y0_m": 1878.0,
+   "y1_m": 1889.0,
+   "height_m": 11.0,
+   "expected_min": 2.7,
+   "t0_min": 396.7,
    "difficulty": 51,
    "fall_cost_m": 15.0,
    "big_drop": false,
@@ -4718,87 +4687,12 @@
    "secret": null,
    "landmark": null,
    "novelty": [],
-   "idea": "Ride under low beams: hop out and back in as the cart passes beneath."
+   "idea": "One sway is all the bolt allows, onto a mossy wall to kick off."
   },
   {
-   "id": "B08-S08",
+   "id": "B08-S07",
    "biome": "B08",
-   "index": 8,
-   "name": "The Long Rail",
-   "purpose": "set",
-   "role": "twist",
-   "family": "machine",
-   "uses": [
-    "cart_ride",
-    "winch_counterweight",
-    "release_launch"
-   ],
-   "teaches": [],
-   "modifiers": [],
-   "signature": "cart_ride|release_launch+winch_counterweight||SP-0902",
-   "y0_m": 1897.0,
-   "y1_m": 1910.5,
-   "height_m": 13.5,
-   "expected_min": 3.4,
-   "t0_min": 401.5,
-   "difficulty": 53,
-   "fall_cost_m": 18.0,
-   "big_drop": false,
-   "obstacles": 4,
-   "checkpoint": false,
-   "set_piece": "SP-0902",
-   "bible_seed": 6,
-   "shortcut": null,
-   "secret": null,
-   "landmark": null,
-   "novelty": [
-    "set piece"
-   ],
-   "idea": "A full ride on the Kestrel ore line: switches, a lift, a jump between two carts, and a last launch off the end of the rail."
-  },
-  {
-   "id": "B08-S09",
-   "biome": "B08",
-   "index": 9,
-   "name": "The Kestrel Gallery",
-   "purpose": "exam",
-   "role": "exam",
-   "family": "crumble",
-   "uses": [
-    "timber_collapse",
-    "winch_counterweight",
-    "cart_ride",
-    "wet_slick"
-   ],
-   "teaches": [],
-   "modifiers": [
-    "blind_start",
-    "chain",
-    "crumble"
-   ],
-   "signature": "timber_collapse|cart_ride+wet_slick+winch_counterweight|blind_start+chain+crumble|",
-   "y0_m": 1910.5,
-   "y1_m": 1924.5,
-   "height_m": 14.0,
-   "expected_min": 3.9,
-   "t0_min": 404.9,
-   "difficulty": 58,
-   "fall_cost_m": 30.0,
-   "big_drop": false,
-   "obstacles": 4,
-   "checkpoint": false,
-   "set_piece": null,
-   "bible_seed": null,
-   "shortcut": null,
-   "secret": null,
-   "landmark": null,
-   "novelty": [],
-   "idea": "The main gallery, half fallen in. Timber, winches and one cart, thirty metres above the floor."
-  },
-  {
-   "id": "B08-S10",
-   "biome": "B08",
-   "index": 10,
+   "index": 7,
    "name": "Lantern Rest",
    "purpose": "rest",
    "role": "rest",
@@ -4806,12 +4700,12 @@
    "uses": [],
    "teaches": [],
    "modifiers": [],
-   "signature": "-|||rest:B08-S10",
-   "y0_m": 1924.5,
-   "y1_m": 1930.5,
+   "signature": "-|||rest:B08-S07",
+   "y0_m": 1889.0,
+   "y1_m": 1895.0,
    "height_m": 6.0,
-   "expected_min": 1.1,
-   "t0_min": 408.8,
+   "expected_min": 1.2,
+   "t0_min": 399.4,
    "difficulty": 43,
    "fall_cost_m": 0.0,
    "big_drop": false,
@@ -4825,29 +4719,29 @@
    "novelty": [
     "landmark: the Kestrel mess room"
    ],
-   "idea": "Station Kestrel's mess room: mugs on the table, a calendar stopped in 1974, a tape recorder."
+   "idea": "Station Kestrel's mess room, cut into the wall: mugs on the table, a calendar stopped in 1974, a tape recorder."
   },
   {
-   "id": "B08-S11",
+   "id": "B08-S08",
    "biome": "B08",
-   "index": 11,
-   "name": "Rotten Anchor",
+   "index": 8,
+   "name": "The Skip",
    "purpose": "teach",
    "role": "teach",
-   "family": "hook",
+   "family": "machine",
    "uses": [
-    "hook_crumbling"
+    "cart_ride"
    ],
    "teaches": [
-    "hook_crumbling"
+    "cart_ride"
    ],
    "modifiers": [],
-   "signature": "hook_crumbling|||",
-   "y0_m": 1930.5,
-   "y1_m": 1939.5,
-   "height_m": 9.0,
+   "signature": "cart_ride|||",
+   "y0_m": 1895.0,
+   "y1_m": 1904.5,
+   "height_m": 9.5,
    "expected_min": 2.1,
-   "t0_min": 409.9,
+   "t0_min": 400.6,
    "difficulty": 47,
    "fall_cost_m": 7.5,
    "big_drop": false,
@@ -4859,32 +4753,33 @@
    "secret": null,
    "landmark": null,
    "novelty": [
-    "teaches Crumbling hooks"
+    "teaches Cart riding"
    ],
-   "idea": "Ring bolts in rotten rock. They hold for three seconds after they take your weight, and you can hear them going."
+   "idea": "An ore skip on a steep rail up the wall. Jump in and it climbs; strike a jump-switch as you pass to change its track."
   },
   {
-   "id": "B08-S12",
+   "id": "B08-S09",
    "biome": "B08",
-   "index": 12,
-   "name": "Swing Now",
+   "index": 9,
+   "name": "Low Beams",
    "purpose": "test",
    "role": "test",
-   "family": "hook",
+   "family": "machine",
    "uses": [
-    "hook_crumbling",
-    "swing_timing"
+    "cart_ride",
+    "short_hop",
+    "bounce_cap"
    ],
    "teaches": [],
    "modifiers": [
-    "rhythm"
+    "slow"
    ],
-   "signature": "hook_crumbling|swing_timing|rhythm|",
-   "y0_m": 1939.5,
-   "y1_m": 1950.0,
-   "height_m": 10.5,
-   "expected_min": 2.6,
-   "t0_min": 412.0,
+   "signature": "cart_ride|bounce_cap+short_hop|slow|",
+   "y0_m": 1904.5,
+   "y1_m": 1915.5,
+   "height_m": 11.0,
+   "expected_min": 2.7,
+   "t0_min": 402.7,
    "difficulty": 51,
    "fall_cost_m": 15.0,
    "big_drop": false,
@@ -4896,12 +4791,12 @@
    "secret": null,
    "landmark": null,
    "novelty": [],
-   "idea": "One sway is all the bolt allows. Make it count."
+   "idea": "Ride under low beams: hop out onto a cap and back in as the skip passes beneath."
   },
   {
-   "id": "B08-S13",
+   "id": "B08-S10",
    "biome": "B08",
-   "index": 13,
+   "index": 10,
    "name": "The Counterweights",
    "purpose": "set",
    "role": "twist",
@@ -4914,11 +4809,11 @@
    "teaches": [],
    "modifiers": [],
    "signature": "winch_counterweight|hook_static+swing_transfer||SP-0903",
-   "y0_m": 1950.0,
-   "y1_m": 1963.5,
+   "y0_m": 1915.5,
+   "y1_m": 1929.0,
    "height_m": 13.5,
-   "expected_min": 3.4,
-   "t0_min": 414.6,
+   "expected_min": 3.5,
+   "t0_min": 405.4,
    "difficulty": 53,
    "fall_cost_m": 18.0,
    "big_drop": false,
@@ -4932,12 +4827,12 @@
    "novelty": [
     "set piece"
    ],
-   "idea": "A shaft of old elevators. Hook a counterweight and your own weight sends a cage up; swing to it before it stops."
+   "idea": "Old elevator weights hang across the shaft. Hook one and your weight sends a cage up the other wall; swing to it before it stops."
   },
   {
-   "id": "B08-S14",
+   "id": "B08-S11",
    "biome": "B08",
-   "index": 14,
+   "index": 11,
    "name": "Everything Gives",
    "purpose": "twist",
    "role": "twist",
@@ -4945,20 +4840,20 @@
    "uses": [
     "hook_crumbling",
     "timber_collapse",
-    "swing_transfer"
+    "drip_timing"
    ],
    "teaches": [],
    "modifiers": [
     "combo",
-    "wide"
+    "crumble"
    ],
-   "signature": "hook_crumbling|swing_transfer+timber_collapse|combo+wide|",
-   "y0_m": 1963.5,
-   "y1_m": 1974.5,
-   "height_m": 11.0,
-   "expected_min": 3.0,
-   "t0_min": 418.0,
-   "difficulty": 55,
+   "signature": "hook_crumbling|drip_timing+timber_collapse|combo+crumble|",
+   "y0_m": 1929.0,
+   "y1_m": 1940.5,
+   "height_m": 11.5,
+   "expected_min": 3.1,
+   "t0_min": 408.9,
+   "difficulty": 54,
    "fall_cost_m": 21.0,
    "big_drop": false,
    "obstacles": 3,
@@ -4969,12 +4864,88 @@
    "secret": "Kestrel foreman's locker in a side drift: a dead-end alcove with the last tape.",
    "landmark": null,
    "novelty": [],
-   "idea": "Bolts that pull out, planks that fall, and no time to stand on either."
+   "idea": "Bolts that pull out, planks that fall, water dripping from the timbers, and no time to stand on any of it."
   },
   {
-   "id": "B08-S15",
+   "id": "B08-S12",
    "biome": "B08",
-   "index": 15,
+   "index": 12,
+   "name": "The Long Rail",
+   "purpose": "set",
+   "role": "twist",
+   "family": "machine",
+   "uses": [
+    "cart_ride",
+    "winch_counterweight",
+    "release_launch"
+   ],
+   "teaches": [],
+   "modifiers": [],
+   "signature": "cart_ride|release_launch+winch_counterweight||SP-0902",
+   "y0_m": 1940.5,
+   "y1_m": 1954.0,
+   "height_m": 13.5,
+   "expected_min": 3.5,
+   "t0_min": 412.0,
+   "difficulty": 53,
+   "fall_cost_m": 18.0,
+   "big_drop": false,
+   "obstacles": 4,
+   "checkpoint": false,
+   "set_piece": "SP-0902",
+   "bible_seed": 6,
+   "shortcut": null,
+   "secret": null,
+   "landmark": null,
+   "novelty": [
+    "set piece"
+   ],
+   "idea": "The Kestrel ore line zig-zags up both walls: switches, a lift, a jump between two skips, and a last launch off the top of the rail."
+  },
+  {
+   "id": "B08-S13",
+   "biome": "B08",
+   "index": 13,
+   "name": "The Kestrel Gallery",
+   "purpose": "exam",
+   "role": "exam",
+   "family": "crumble",
+   "uses": [
+    "timber_collapse",
+    "winch_counterweight",
+    "cart_ride",
+    "hook_shatter",
+    "wet_slick"
+   ],
+   "teaches": [],
+   "modifiers": [
+    "blind_start",
+    "chain",
+    "rhythm"
+   ],
+   "signature": "timber_collapse|cart_ride+hook_shatter+wet_slick+winch_counterweight|blind_start+chain+rhythm|",
+   "y0_m": 1954.0,
+   "y1_m": 1968.5,
+   "height_m": 14.5,
+   "expected_min": 4.0,
+   "t0_min": 415.5,
+   "difficulty": 58,
+   "fall_cost_m": 30.0,
+   "big_drop": false,
+   "obstacles": 4,
+   "checkpoint": false,
+   "set_piece": null,
+   "bible_seed": null,
+   "shortcut": null,
+   "secret": null,
+   "landmark": null,
+   "novelty": [],
+   "idea": "The main gallery, a ring of wet scaffolds around the shaft, half fallen in. Timber, winches, one skip and a crystal ring, thirty metres above the last ledge."
+  },
+  {
+   "id": "B08-S14",
+   "biome": "B08",
+   "index": 14,
    "name": "The Kestrel Elevator",
    "purpose": "set",
    "role": "test",
@@ -4986,11 +4957,11 @@
    "teaches": [],
    "modifiers": [],
    "signature": "hook_moving|winch_counterweight||SP-0904",
-   "y0_m": 1974.5,
-   "y1_m": 1988.0,
+   "y0_m": 1968.5,
+   "y1_m": 1982.0,
    "height_m": 13.5,
-   "expected_min": 3.4,
-   "t0_min": 421.0,
+   "expected_min": 3.5,
+   "t0_min": 419.5,
    "difficulty": 54,
    "fall_cost_m": 18.0,
    "big_drop": false,
@@ -5007,9 +4978,9 @@
    "idea": "The station's main lift, dead for fifty years. Hook the swinging breaker handle and it wakes, and carries you up past three levels of other people's lives."
   },
   {
-   "id": "B08-S16",
+   "id": "B08-S15",
    "biome": "B08",
-   "index": 16,
+   "index": 15,
    "name": "The Deep Level",
    "purpose": "exam",
    "role": "exam",
@@ -5017,21 +4988,22 @@
    "uses": [
     "hook_crumbling",
     "cart_ride",
-    "timber_collapse",
+    "lamp_platform",
+    "current_ride",
     "hook_underwater"
    ],
    "teaches": [],
    "modifiers": [
     "chain",
-    "high",
-    "narrow"
+    "narrow",
+    "wide"
    ],
-   "signature": "hook_crumbling|cart_ride+hook_underwater+timber_collapse|chain+high+narrow|",
-   "y0_m": 1988.0,
-   "y1_m": 2002.0,
+   "signature": "hook_crumbling|cart_ride+current_ride+hook_underwater+lamp_platform|chain+narrow+wide|",
+   "y0_m": 1982.0,
+   "y1_m": 1996.0,
    "height_m": 14.0,
-   "expected_min": 3.9,
-   "t0_min": 424.4,
+   "expected_min": 4.0,
+   "t0_min": 423.0,
    "difficulty": 59,
    "fall_cost_m": 50.0,
    "big_drop": true,
@@ -5043,12 +5015,12 @@
    "secret": null,
    "landmark": null,
    "novelty": [],
-   "idea": "The level Kestrel sealed, half flooded now. Rings under black water, bolts that will not hold, and one clean line through."
+   "idea": "The level Kestrel sealed, a flooded sump in the wall. A geyser pocket, rings under black water, glass that wakes in your lamp, bolts that will not hold, and one clean line up."
   },
   {
-   "id": "B08-S17",
+   "id": "B08-S16",
    "biome": "B08",
-   "index": 17,
+   "index": 16,
    "name": "Iron Breath",
    "purpose": "rest",
    "role": "rest",
@@ -5056,12 +5028,12 @@
    "uses": [],
    "teaches": [],
    "modifiers": [],
-   "signature": "-|||rest:B08-S17",
-   "y0_m": 2002.0,
-   "y1_m": 2008.0,
+   "signature": "-|||rest:B08-S16",
+   "y0_m": 1996.0,
+   "y1_m": 2002.0,
    "height_m": 6.0,
-   "expected_min": 1.1,
-   "t0_min": 428.3,
+   "expected_min": 1.2,
+   "t0_min": 427.0,
    "difficulty": 44,
    "fall_cost_m": 0.0,
    "big_drop": false,
@@ -5078,9 +5050,9 @@
    "idea": "Warm oil on the air, and from above a slow, patient knocking."
   },
   {
-   "id": "B08-S18",
+   "id": "B08-S17",
    "biome": "B08",
-   "index": 18,
+   "index": 17,
    "name": "The Beat",
    "purpose": "teach",
    "role": "teach",
@@ -5093,15 +5065,15 @@
    ],
    "modifiers": [],
    "signature": "rhythm_gate|||",
-   "y0_m": 2008.0,
-   "y1_m": 2017.0,
-   "height_m": 9.0,
+   "y0_m": 2002.0,
+   "y1_m": 2011.5,
+   "height_m": 9.5,
    "expected_min": 2.1,
-   "t0_min": 429.4,
+   "t0_min": 428.2,
    "difficulty": 48,
    "fall_cost_m": 7.5,
    "big_drop": false,
-   "obstacles": 2,
+   "obstacles": 3,
    "checkpoint": false,
    "set_piece": null,
    "bible_seed": null,
@@ -5114,27 +5086,28 @@
    "idea": "Stampers rise and fall on a strict beat you can hear before you see. They shove you back. They never crush."
   },
   {
-   "id": "B08-S19",
+   "id": "B08-S18",
    "biome": "B08",
-   "index": 19,
+   "index": 18,
    "name": "In Time",
    "purpose": "test",
    "role": "test",
    "family": "timing",
    "uses": [
     "rhythm_gate",
-    "stair_rhythm"
+    "stair_rhythm",
+    "drip_timing"
    ],
    "teaches": [],
    "modifiers": [
-    "mirror"
+    "high"
    ],
-   "signature": "rhythm_gate|stair_rhythm|mirror|",
-   "y0_m": 2017.0,
-   "y1_m": 2027.5,
-   "height_m": 10.5,
-   "expected_min": 2.6,
-   "t0_min": 431.5,
+   "signature": "rhythm_gate|drip_timing+stair_rhythm|high|",
+   "y0_m": 2011.5,
+   "y1_m": 2022.5,
+   "height_m": 11.0,
+   "expected_min": 2.7,
+   "t0_min": 430.3,
    "difficulty": 52,
    "fall_cost_m": 15.0,
    "big_drop": false,
@@ -5146,12 +5119,12 @@
    "secret": null,
    "landmark": null,
    "novelty": [],
-   "idea": "A stair of stampers. Walk it on the beat and none of them touch you."
+   "idea": "A stair of stampers up the wall. Climb it on the beat and none of them touch you."
   },
   {
-   "id": "B08-S20",
+   "id": "B08-S19",
    "biome": "B08",
-   "index": 20,
+   "index": 19,
    "name": "Belts",
    "purpose": "teach",
    "role": "teach",
@@ -5164,15 +5137,15 @@
    ],
    "modifiers": [],
    "signature": "conveyor|||",
-   "y0_m": 2027.5,
-   "y1_m": 2036.5,
-   "height_m": 9.0,
+   "y0_m": 2022.5,
+   "y1_m": 2032.0,
+   "height_m": 9.5,
    "expected_min": 2.1,
-   "t0_min": 434.1,
+   "t0_min": 433.0,
    "difficulty": 48,
    "fall_cost_m": 7.5,
    "big_drop": false,
-   "obstacles": 2,
+   "obstacles": 3,
    "checkpoint": false,
    "set_piece": null,
    "bible_seed": null,
@@ -5185,9 +5158,9 @@
    "idea": "A belt adds its speed to yours, or takes it away. Jump with it and you fly."
   },
   {
-   "id": "B08-S21",
+   "id": "B08-S20",
    "biome": "B08",
-   "index": 21,
+   "index": 20,
    "name": "Long Belt Leap",
    "purpose": "test",
    "role": "test",
@@ -5199,14 +5172,14 @@
    ],
    "teaches": [],
    "modifiers": [
-    "fast"
+    "mirror"
    ],
-   "signature": "conveyor|momentum_stack+run_gap|fast|",
-   "y0_m": 2036.5,
-   "y1_m": 2047.0,
-   "height_m": 10.5,
-   "expected_min": 2.6,
-   "t0_min": 436.2,
+   "signature": "conveyor|momentum_stack+run_gap|mirror|",
+   "y0_m": 2032.0,
+   "y1_m": 2043.0,
+   "height_m": 11.0,
+   "expected_min": 2.7,
+   "t0_min": 435.1,
    "difficulty": 52,
    "fall_cost_m": 15.0,
    "big_drop": false,
@@ -5218,12 +5191,12 @@
    "secret": null,
    "landmark": null,
    "novelty": [],
-   "idea": "The longest jump in the game so far, given to you by a belt."
+   "idea": "A belt along one wall throws you across the whole shaft to the other."
   },
   {
-   "id": "B08-S22",
+   "id": "B08-S21",
    "biome": "B08",
-   "index": 22,
+   "index": 21,
    "name": "The Gear Stair",
    "purpose": "set",
    "role": "twist",
@@ -5236,12 +5209,12 @@
    "teaches": [],
    "modifiers": [],
    "signature": "moving_platform|column_steps+rhythm_gate||SP-1003",
-   "y0_m": 2047.0,
-   "y1_m": 2060.5,
+   "y0_m": 2043.0,
+   "y1_m": 2056.5,
    "height_m": 13.5,
-   "expected_min": 3.4,
-   "t0_min": 438.8,
-   "difficulty": 55,
+   "expected_min": 3.5,
+   "t0_min": 437.8,
+   "difficulty": 54,
    "fall_cost_m": 18.0,
    "big_drop": false,
    "obstacles": 4,
@@ -5254,12 +5227,12 @@
    "novelty": [
     "set piece"
    ],
-   "idea": "A wheel thirty metres across turns slowly. Its teeth are the stairs. Climb them as they come round."
+   "idea": "A wheel thirty metres across turns slowly in the shaft. Its teeth are the stairs. Climb them as they come round."
   },
   {
-   "id": "B08-S23",
+   "id": "B08-S22",
    "biome": "B08",
-   "index": 23,
+   "index": 22,
    "name": "Piston",
    "purpose": "teach",
    "role": "teach",
@@ -5272,15 +5245,15 @@
    ],
    "modifiers": [],
    "signature": "piston_launch|||",
-   "y0_m": 2060.5,
-   "y1_m": 2069.5,
-   "height_m": 9.0,
+   "y0_m": 2056.5,
+   "y1_m": 2066.0,
+   "height_m": 9.5,
    "expected_min": 2.1,
-   "t0_min": 442.2,
+   "t0_min": 441.3,
    "difficulty": 49,
    "fall_cost_m": 7.5,
    "big_drop": false,
-   "obstacles": 2,
+   "obstacles": 3,
    "checkpoint": false,
    "set_piece": null,
    "bible_seed": null,
@@ -5290,30 +5263,31 @@
    "novelty": [
     "teaches Piston launches"
    ],
-   "idea": "Step on at the bottom of the stroke. At the top it throws you, the same height every time."
+   "idea": "Step on at the bottom of the stroke. At the top it throws you straight up, the same height every time."
   },
   {
-   "id": "B08-S24",
+   "id": "B08-S23",
    "biome": "B08",
-   "index": 24,
+   "index": 23,
    "name": "Belt to Piston",
    "purpose": "test",
    "role": "test",
    "family": "bounce",
    "uses": [
     "piston_launch",
-    "conveyor"
+    "conveyor",
+    "bounce_cap"
    ],
    "teaches": [],
    "modifiers": [
-    "moving"
+    "fast"
    ],
-   "signature": "piston_launch|conveyor|moving|",
-   "y0_m": 2069.5,
-   "y1_m": 2080.0,
-   "height_m": 10.5,
-   "expected_min": 2.6,
-   "t0_min": 444.3,
+   "signature": "piston_launch|bounce_cap+conveyor|fast|",
+   "y0_m": 2066.0,
+   "y1_m": 2077.0,
+   "height_m": 11.0,
+   "expected_min": 2.7,
+   "t0_min": 443.4,
    "difficulty": 53,
    "fall_cost_m": 15.0,
    "big_drop": false,
@@ -5325,12 +5299,12 @@
    "secret": null,
    "landmark": null,
    "novelty": [],
-   "idea": "A belt delivers you to the piston. Arrive on the beat."
+   "idea": "A belt delivers you to the piston, the piston to a cap. Arrive on the beat."
   },
   {
-   "id": "B08-S25",
+   "id": "B08-S24",
    "biome": "B08",
-   "index": 25,
+   "index": 24,
    "name": "Early Press",
    "purpose": "teach",
    "role": "teach",
@@ -5343,11 +5317,11 @@
    ],
    "modifiers": [],
    "signature": "bounce_buffer|||",
-   "y0_m": 2080.0,
-   "y1_m": 2089.0,
-   "height_m": 9.0,
+   "y0_m": 2077.0,
+   "y1_m": 2086.5,
+   "height_m": 9.5,
    "expected_min": 2.1,
-   "t0_min": 446.9,
+   "t0_min": 446.1,
    "difficulty": 49,
    "fall_cost_m": 7.5,
    "big_drop": false,
@@ -5364,9 +5338,9 @@
    "idea": "Press Space a hair before the piston fires and it throws you higher. A brass plate above marks what that reaches."
   },
   {
-   "id": "B08-S26",
+   "id": "B08-S25",
    "biome": "B08",
-   "index": 26,
+   "index": 25,
    "name": "The Engine Hall",
    "purpose": "exam",
    "role": "exam",
@@ -5375,20 +5349,21 @@
     "rhythm_gate",
     "conveyor",
     "piston_launch",
-    "timber_collapse"
+    "timber_collapse",
+    "ember_updraft"
    ],
    "teaches": [],
    "modifiers": [
     "chain",
     "low",
-    "offset"
+    "moving"
    ],
-   "signature": "rhythm_gate|conveyor+piston_launch+timber_collapse|chain+low+offset|",
-   "y0_m": 2089.0,
-   "y1_m": 2103.0,
+   "signature": "rhythm_gate|conveyor+ember_updraft+piston_launch+timber_collapse|chain+low+moving|",
+   "y0_m": 2086.5,
+   "y1_m": 2100.5,
    "height_m": 14.0,
-   "expected_min": 3.9,
-   "t0_min": 449.0,
+   "expected_min": 4.0,
+   "t0_min": 448.2,
    "difficulty": 60,
    "fall_cost_m": 30.0,
    "big_drop": false,
@@ -5400,12 +5375,12 @@
    "secret": null,
    "landmark": null,
    "novelty": [],
-   "idea": "The great hall, all of it moving, and the catwalks between the machines as rotten as the scaffolds below. Read the beat, ride the belt, take the launch."
+   "idea": "The shaft full of machines, all of it moving, and the catwalks between them as rotten as the scaffolds below. Read the beat, ride the belt, take the launch."
   },
   {
-   "id": "B08-S27",
+   "id": "B08-S26",
    "biome": "B08",
-   "index": 27,
+   "index": 26,
    "name": "Rust Rest",
    "purpose": "rest",
    "role": "rest",
@@ -5413,12 +5388,12 @@
    "uses": [],
    "teaches": [],
    "modifiers": [],
-   "signature": "-|||rest:B08-S27",
-   "y0_m": 2103.0,
-   "y1_m": 2109.0,
+   "signature": "-|||rest:B08-S26",
+   "y0_m": 2100.5,
+   "y1_m": 2106.5,
    "height_m": 6.0,
-   "expected_min": 1.1,
-   "t0_min": 452.9,
+   "expected_min": 1.2,
+   "t0_min": 452.2,
    "difficulty": 45,
    "fall_cost_m": 0.0,
    "big_drop": false,
@@ -5430,12 +5405,12 @@
    "secret": null,
    "landmark": null,
    "novelty": [],
-   "idea": "A control gallery with a window over the hall."
+   "idea": "A control gallery in the wall, with a window over the engines."
   },
   {
-   "id": "B08-S28",
+   "id": "B08-S27",
    "biome": "B08",
-   "index": 28,
+   "index": 27,
    "name": "Ring on a Wheel",
    "purpose": "teach",
    "role": "teach",
@@ -5448,11 +5423,11 @@
    ],
    "modifiers": [],
    "signature": "hook_gear|||",
-   "y0_m": 2109.0,
-   "y1_m": 2118.0,
-   "height_m": 9.0,
+   "y0_m": 2106.5,
+   "y1_m": 2116.0,
+   "height_m": 9.5,
    "expected_min": 2.1,
-   "t0_min": 454.0,
+   "t0_min": 453.4,
    "difficulty": 49,
    "fall_cost_m": 7.5,
    "big_drop": false,
@@ -5469,27 +5444,28 @@
    "idea": "A ring bolted to the rim of a slow gear. Catch it low, ride it round, leave at the top."
   },
   {
-   "id": "B08-S29",
+   "id": "B08-S28",
    "biome": "B08",
-   "index": 29,
+   "index": 28,
    "name": "Top of the Turn",
    "purpose": "test",
    "role": "test",
    "family": "hook",
    "uses": [
     "hook_gear",
-    "release_launch"
+    "release_launch",
+    "beam_redirect"
    ],
    "teaches": [],
    "modifiers": [
-    "slow"
+    "offset"
    ],
-   "signature": "hook_gear|release_launch|slow|",
-   "y0_m": 2118.0,
-   "y1_m": 2128.5,
-   "height_m": 10.5,
-   "expected_min": 2.6,
-   "t0_min": 456.1,
+   "signature": "hook_gear|beam_redirect+release_launch|offset|",
+   "y0_m": 2116.0,
+   "y1_m": 2127.0,
+   "height_m": 11.0,
+   "expected_min": 2.7,
+   "t0_min": 455.5,
    "difficulty": 53,
    "fall_cost_m": 15.0,
    "big_drop": false,
@@ -5501,12 +5477,12 @@
    "secret": null,
    "landmark": null,
    "novelty": [],
-   "idea": "The gear decides your arc. Choose the moment on it."
+   "idea": "The gear decides your arc, and a prism on the far wall decides where you land. Choose the moment."
   },
   {
-   "id": "B08-S30",
+   "id": "B08-S29",
    "biome": "B08",
-   "index": 30,
+   "index": 29,
    "name": "The Steam Slalom",
    "purpose": "set",
    "role": "twist",
@@ -5514,16 +5490,17 @@
    "uses": [
     "rhythm_gate",
     "drip_timing",
-    "cart_ride"
+    "cart_ride",
+    "ember_updraft"
    ],
    "teaches": [],
    "modifiers": [],
-   "signature": "rhythm_gate|cart_ride+drip_timing||SP-1001",
-   "y0_m": 2128.5,
-   "y1_m": 2142.0,
+   "signature": "rhythm_gate|cart_ride+drip_timing+ember_updraft||SP-1001",
+   "y0_m": 2127.0,
+   "y1_m": 2140.5,
    "height_m": 13.5,
-   "expected_min": 3.4,
-   "t0_min": 458.7,
+   "expected_min": 3.5,
+   "t0_min": 458.2,
    "difficulty": 56,
    "fall_cost_m": 18.0,
    "big_drop": false,
@@ -5537,12 +5514,12 @@
    "novelty": [
     "set piece"
    ],
-   "idea": "An ore cart on a rail laid along a bank of pipes, with vents that hiss in sequence. Strike the jump-switches to weave between the plumes."
+   "idea": "A skip climbs a rail laid along a bank of pipes, with vents that hiss in sequence. Strike the jump-switches to weave between the plumes."
   },
   {
-   "id": "B08-S31",
+   "id": "B08-S30",
    "biome": "B08",
-   "index": 31,
+   "index": 30,
    "name": "The Bells",
    "purpose": "set",
    "role": "twist",
@@ -5555,11 +5532,11 @@
    "teaches": [],
    "modifiers": [],
    "signature": "hook_moving|rhythm_gate+swing_transfer||SP-1002",
-   "y0_m": 2142.0,
-   "y1_m": 2155.0,
-   "height_m": 13.0,
-   "expected_min": 3.4,
-   "t0_min": 462.1,
+   "y0_m": 2140.5,
+   "y1_m": 2154.0,
+   "height_m": 13.5,
+   "expected_min": 3.5,
+   "t0_min": 461.7,
    "difficulty": 56,
    "fall_cost_m": 18.0,
    "big_drop": false,
@@ -5573,12 +5550,12 @@
    "novelty": [
     "set piece"
    ],
-   "idea": "Great bells hang in a row, swinging in turn. Each clapper is a ring. Go bell to bell and the hall plays."
+   "idea": "Great bells hang across the shaft, swinging in turn. Each clapper is a ring. Go bell to bell, wall to wall, and the shaft plays."
   },
   {
-   "id": "B08-S32",
+   "id": "B08-S31",
    "biome": "B08",
-   "index": 32,
+   "index": 31,
    "name": "Worn Teeth",
    "purpose": "twist",
    "role": "twist",
@@ -5586,19 +5563,20 @@
    "uses": [
     "hook_gear",
     "conveyor",
-    "piston_launch"
+    "piston_launch",
+    "hook_shatter"
    ],
    "teaches": [],
    "modifiers": [
     "combo",
-    "crumble"
+    "slow"
    ],
-   "signature": "hook_gear|conveyor+piston_launch|combo+crumble|",
-   "y0_m": 2155.0,
-   "y1_m": 2166.0,
-   "height_m": 11.0,
-   "expected_min": 3.0,
-   "t0_min": 465.5,
+   "signature": "hook_gear|conveyor+hook_shatter+piston_launch|combo+slow|",
+   "y0_m": 2154.0,
+   "y1_m": 2165.5,
+   "height_m": 11.5,
+   "expected_min": 3.1,
+   "t0_min": 465.2,
    "difficulty": 57,
    "fall_cost_m": 21.0,
    "big_drop": false,
@@ -5610,12 +5588,12 @@
    "secret": null,
    "landmark": null,
    "novelty": [],
-   "idea": "A piston throws you off a belt toward a ring that is already turning away."
+   "idea": "A piston throws you off a belt toward a crystal ring on a gear that is already turning away."
   },
   {
-   "id": "B08-S33",
+   "id": "B08-S32",
    "biome": "B08",
-   "index": 33,
+   "index": 32,
    "name": "The Drum",
    "purpose": "set",
    "role": "exam",
@@ -5628,11 +5606,11 @@
    "teaches": [],
    "modifiers": [],
    "signature": "moving_platform|hook_gear+piston_launch||SP-1004",
-   "y0_m": 2166.0,
+   "y0_m": 2165.5,
    "y1_m": 2179.0,
-   "height_m": 13.0,
-   "expected_min": 3.4,
-   "t0_min": 468.5,
+   "height_m": 13.5,
+   "expected_min": 3.5,
+   "t0_min": 468.3,
    "difficulty": 56,
    "fall_cost_m": 30.0,
    "big_drop": false,
@@ -5646,12 +5624,12 @@
    "novelty": [
     "set piece"
    ],
-   "idea": "A drum the size of a house turns around you. Floor becomes wall becomes roof. Keep climbing what is, for now, the floor."
+   "idea": "A drum the size of a house turns in the shaft. Floor becomes wall becomes roof. Keep climbing what is, for now, the floor."
   },
   {
-   "id": "B08-S34",
+   "id": "B08-S33",
    "biome": "B08",
-   "index": 34,
+   "index": 33,
    "name": "The Machines Stop",
    "purpose": "rest",
    "role": "rest",
@@ -5659,12 +5637,12 @@
    "uses": [],
    "teaches": [],
    "modifiers": [],
-   "signature": "-|||rest:B08-S34",
+   "signature": "-|||rest:B08-S33",
    "y0_m": 2179.0,
    "y1_m": 2185.0,
    "height_m": 6.0,
-   "expected_min": 1.1,
-   "t0_min": 471.9,
+   "expected_min": 1.2,
+   "t0_min": 471.8,
    "difficulty": 46,
    "fall_cost_m": 0.0,
    "big_drop": false,
@@ -5678,7 +5656,7 @@
    "novelty": [
     "landmark: silence"
    ],
-   "idea": "Behind you the knocking slows, and stops. Ahead there is no light at all."
+   "idea": "Below you the knocking slows, and stops. Above there is no light at all."
   },
   {
    "id": "B09-S01",
@@ -5767,9 +5745,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "blind_start"
+    "crumble"
    ],
-   "signature": "sonar_ping|run_gap|blind_start|",
+   "signature": "sonar_ping|run_gap|crumble|",
    "y0_m": 2220.0,
    "y1_m": 2240.5,
    "height_m": 20.5,
@@ -5802,9 +5780,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "rhythm"
+    "blind_start"
    ],
-   "signature": "light_thread|moving_platform|rhythm|",
+   "signature": "light_thread|moving_platform|blind_start|",
    "y0_m": 2240.5,
    "y1_m": 2261.0,
    "height_m": 20.5,
@@ -5838,9 +5816,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "dark"
+    "rhythm"
    ],
-   "signature": "cart_ride|light_thread+timber_collapse|dark|",
+   "signature": "cart_ride|light_thread+timber_collapse|rhythm|",
    "y0_m": 2261.0,
    "y1_m": 2281.5,
    "height_m": 20.5,
@@ -5947,9 +5925,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "wide"
+    "dark"
    ],
-   "signature": "lamp_dim|lamp_platform|wide|",
+   "signature": "lamp_dim|lamp_platform|dark|",
    "y0_m": 2325.0,
    "y1_m": 2345.5,
    "height_m": 20.5,
@@ -5984,9 +5962,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "narrow"
+    "wide"
    ],
-   "signature": "lamp_dim|crumble_ledge+sonar_ping|combo+narrow|",
+   "signature": "lamp_dim|crumble_ledge+sonar_ping|combo+wide|",
    "y0_m": 2345.5,
    "y1_m": 2367.0,
    "height_m": 21.5,
@@ -6025,9 +6003,9 @@
    "modifiers": [
     "chain",
     "high",
-    "mirror"
+    "narrow"
    ],
-   "signature": "sonar_ping|lamp_dim+light_thread+short_hop|chain+high+mirror|",
+   "signature": "sonar_ping|lamp_dim+light_thread+short_hop|chain+high+narrow|",
    "y0_m": 2367.0,
    "y1_m": 2394.0,
    "height_m": 27.0,
@@ -6130,9 +6108,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "fast"
+    "mirror"
    ],
-   "signature": "hook_chime|swing_timing|fast|",
+   "signature": "hook_chime|swing_timing|mirror|",
    "y0_m": 2423.0,
    "y1_m": 2443.5,
    "height_m": 20.5,
@@ -6203,9 +6181,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "moving"
+    "fast"
    ],
-   "signature": "hook_chime|sonar_ping+swing_transfer|combo+moving|",
+   "signature": "hook_chime|sonar_ping+swing_transfer|combo+fast|",
    "y0_m": 2469.5,
    "y1_m": 2491.0,
    "height_m": 21.5,
@@ -6278,9 +6256,9 @@
    "modifiers": [
     "chain",
     "low",
-    "offset"
+    "moving"
    ],
-   "signature": "light_thread|hook_chime+lamp_dim+pick_catch|chain+low+offset|",
+   "signature": "light_thread|hook_chime+lamp_dim+pick_catch|chain+low+moving|",
    "y0_m": 2516.5,
    "y1_m": 2543.5,
    "height_m": 27.0,
@@ -6382,9 +6360,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "slow"
+    "offset"
    ],
-   "signature": "gust_read|run_gap|slow|",
+   "signature": "gust_read|run_gap|offset|",
    "y0_m": 2573.5,
    "y1_m": 2595.0,
    "height_m": 21.5,
@@ -6453,9 +6431,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "crumble"
+    "slow"
    ],
-   "signature": "updraft_glide|edge_landing|crumble|",
+   "signature": "updraft_glide|edge_landing|slow|",
    "y0_m": 2613.5,
    "y1_m": 2635.0,
    "height_m": 21.5,
@@ -6560,9 +6538,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "blind_start"
+    "crumble"
    ],
-   "signature": "downdraft|stair_rhythm|blind_start|",
+   "signature": "downdraft|stair_rhythm|crumble|",
    "y0_m": 2680.5,
    "y1_m": 2702.0,
    "height_m": 21.5,
@@ -6597,10 +6575,10 @@
    ],
    "teaches": [],
    "modifiers": [
-    "combo",
-    "rhythm"
+    "blind_start",
+    "combo"
    ],
-   "signature": "bounce_cap|downdraft+gust_read+spore_drift|combo+rhythm|",
+   "signature": "bounce_cap|downdraft+gust_read+spore_drift|blind_start+combo|",
    "y0_m": 2702.0,
    "y1_m": 2725.0,
    "height_m": 23.0,
@@ -6639,9 +6617,9 @@
    "modifiers": [
     "chain",
     "dark",
-    "wind"
+    "rhythm"
    ],
-   "signature": "gust_read|crumble_ledge+downdraft+updraft_glide|chain+dark+wind|",
+   "signature": "gust_read|crumble_ledge+downdraft+updraft_glide|chain+dark+rhythm|",
    "y0_m": 2725.0,
    "y1_m": 2753.0,
    "height_m": 28.0,
@@ -6742,9 +6720,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "wide"
+    "wind"
    ],
-   "signature": "hook_wind|swing_timing|wide|",
+   "signature": "hook_wind|swing_timing|wind|",
    "y0_m": 2783.5,
    "y1_m": 2805.0,
    "height_m": 21.5,
@@ -6851,9 +6829,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "narrow"
+    "wide"
    ],
-   "signature": "hook_wind|hook_crumbling+updraft_glide|combo+narrow|",
+   "signature": "hook_wind|hook_crumbling+updraft_glide|combo+wide|",
    "y0_m": 2850.5,
    "y1_m": 2873.0,
    "height_m": 22.5,
@@ -6927,9 +6905,9 @@
    "modifiers": [
     "chain",
     "high",
-    "mirror"
+    "narrow"
    ],
-   "signature": "hook_wind|downdraft+swing_transfer+updraft_glide|chain+high+mirror|",
+   "signature": "hook_wind|downdraft+swing_transfer+updraft_glide|chain+high+narrow|",
    "y0_m": 2900.0,
    "y1_m": 2928.0,
    "height_m": 28.0,
@@ -7031,9 +7009,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "fast"
+    "mirror"
    ],
-   "signature": "polarity_flip|run_gap|fast|",
+   "signature": "polarity_flip|run_gap|mirror|",
    "y0_m": 2959.0,
    "y1_m": 2981.0,
    "height_m": 22.0,
@@ -7138,9 +7116,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "moving"
+    "fast"
    ],
-   "signature": "curved_arc|edge_landing|moving|",
+   "signature": "curved_arc|edge_landing|fast|",
    "y0_m": 3019.0,
    "y1_m": 3041.0,
    "height_m": 22.0,
@@ -7209,9 +7187,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "low"
+    "moving"
    ],
-   "signature": "hook_magnetic|swing_timing|low|",
+   "signature": "hook_magnetic|swing_timing|moving|",
    "y0_m": 3068.5,
    "y1_m": 3090.5,
    "height_m": 22.0,
@@ -7244,9 +7222,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "offset"
+    "low"
    ],
-   "signature": "conveyor|polarity_flip|offset|",
+   "signature": "conveyor|polarity_flip|low|",
    "y0_m": 3090.5,
    "y1_m": 3112.5,
    "height_m": 22.0,
@@ -7283,9 +7261,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "slow"
+    "offset"
    ],
-   "signature": "polarity_flip|curved_arc+piston_launch|combo+slow|",
+   "signature": "polarity_flip|curved_arc+piston_launch|combo+offset|",
    "y0_m": 3112.5,
    "y1_m": 3135.5,
    "height_m": 23.0,
@@ -7322,11 +7300,11 @@
    ],
    "teaches": [],
    "modifiers": [
-    "blind_start",
     "chain",
-    "crumble"
+    "crumble",
+    "slow"
    ],
-   "signature": "polarity_flip|curved_arc+edge_landing+moving_platform|blind_start+chain+crumble|",
+   "signature": "polarity_flip|curved_arc+edge_landing+moving_platform|chain+crumble+slow|",
    "y0_m": 3135.5,
    "y1_m": 3164.0,
    "height_m": 28.5,
@@ -7427,9 +7405,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "rhythm"
+    "blind_start"
    ],
-   "signature": "hook_aim_around|swing_transfer|rhythm|",
+   "signature": "hook_aim_around|swing_transfer|blind_start|",
    "y0_m": 3194.5,
    "y1_m": 3216.5,
    "height_m": 22.0,
@@ -7536,9 +7514,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "dark"
+    "rhythm"
    ],
-   "signature": "hook_magnetic|hook_aim_around+hook_gear|combo+dark|",
+   "signature": "hook_magnetic|hook_aim_around+hook_gear|combo+rhythm|",
    "y0_m": 3271.5,
    "y1_m": 3294.5,
    "height_m": 23.0,
@@ -7576,10 +7554,10 @@
    "teaches": [],
    "modifiers": [
     "chain",
-    "wide",
+    "dark",
     "wind"
    ],
-   "signature": "hook_magnetic|curved_arc+hook_aim_around+polarity_flip|chain+wide+wind|",
+   "signature": "hook_magnetic|curved_arc+hook_aim_around+polarity_flip|chain+dark+wind|",
    "y0_m": 3294.5,
    "y1_m": 3323.0,
    "height_m": 28.5,
@@ -7717,9 +7695,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "narrow"
+    "wide"
    ],
-   "signature": "brittle_platform|soft_landing|narrow|",
+   "signature": "brittle_platform|soft_landing|wide|",
    "y0_m": 3373.0,
    "y1_m": 3395.5,
    "height_m": 22.5,
@@ -7754,9 +7732,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "high"
+    "narrow"
    ],
-   "signature": "slope_slide|brittle_platform|high|",
+   "signature": "slope_slide|brittle_platform|narrow|",
    "y0_m": 3395.5,
    "y1_m": 3418.0,
    "height_m": 22.5,
@@ -7861,9 +7839,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "mirror"
+    "high"
    ],
-   "signature": "hook_weight|release_launch|mirror|",
+   "signature": "hook_weight|release_launch|high|",
    "y0_m": 3465.5,
    "y1_m": 3488.0,
    "height_m": 22.5,
@@ -7897,9 +7875,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "fast"
+    "mirror"
    ],
-   "signature": "brittle_platform|updraft_glide|combo+fast|",
+   "signature": "brittle_platform|updraft_glide|combo+mirror|",
    "y0_m": 3488.0,
    "y1_m": 3511.5,
    "height_m": 23.5,
@@ -7934,9 +7912,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "moving"
+    "fast"
    ],
-   "signature": "soft_landing|scrape|moving|",
+   "signature": "soft_landing|scrape|fast|",
    "y0_m": 3511.5,
    "y1_m": 3534.0,
    "height_m": 22.5,
@@ -7975,9 +7953,9 @@
    "modifiers": [
     "chain",
     "low",
-    "offset"
+    "moving"
    ],
-   "signature": "brittle_platform|downdraft+edge_landing+soft_landing|chain+low+offset|",
+   "signature": "brittle_platform|downdraft+edge_landing+soft_landing|chain+low+moving|",
    "y0_m": 3534.0,
    "y1_m": 3563.5,
    "height_m": 29.5,
@@ -8112,9 +8090,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "slow"
+    "offset"
    ],
-   "signature": "hook_weight|hook_shatter+swing_transfer|combo+slow|",
+   "signature": "hook_weight|hook_shatter+swing_transfer|combo+offset|",
    "y0_m": 3623.5,
    "y1_m": 3647.0,
    "height_m": 23.5,
@@ -8184,9 +8162,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "crumble"
+    "slow"
    ],
-   "signature": "polarity_flip|hook_magnetic+hook_weight|crumble|",
+   "signature": "polarity_flip|hook_magnetic+hook_weight|slow|",
    "y0_m": 3675.5,
    "y1_m": 3698.0,
    "height_m": 22.5,
@@ -8225,9 +8203,9 @@
    "modifiers": [
     "blind_start",
     "chain",
-    "rhythm"
+    "crumble"
    ],
-   "signature": "hook_weight|brittle_platform+hook_aim_around+soft_landing|blind_start+chain+rhythm|",
+   "signature": "hook_weight|brittle_platform+hook_aim_around+soft_landing|blind_start+chain+crumble|",
    "y0_m": 3698.0,
    "y1_m": 3727.5,
    "height_m": 29.5,
@@ -8329,9 +8307,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "dark"
+    "rhythm"
    ],
-   "signature": "grip_patch|run_gap|dark|",
+   "signature": "grip_patch|run_gap|rhythm|",
    "y0_m": 3749.5,
    "y1_m": 3760.5,
    "height_m": 11.0,
@@ -8400,9 +8378,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "wind"
+    "dark"
    ],
-   "signature": "frost_spread|column_steps|wind|",
+   "signature": "frost_spread|column_steps|dark|",
    "y0_m": 3770.0,
    "y1_m": 3781.0,
    "height_m": 11.0,
@@ -8507,9 +8485,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "wide"
+    "wind"
    ],
-   "signature": "tight_window|rhythm_gate|wide|",
+   "signature": "tight_window|rhythm_gate|wind|",
    "y0_m": 3804.0,
    "y1_m": 3815.0,
    "height_m": 11.0,
@@ -8544,9 +8522,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "narrow"
+    "wide"
    ],
-   "signature": "winch_counterweight|frost_spread+tight_window|combo+narrow|",
+   "signature": "winch_counterweight|frost_spread+tight_window|combo+wide|",
    "y0_m": 3815.0,
    "y1_m": 3826.5,
    "height_m": 11.5,
@@ -8619,9 +8597,9 @@
    "modifiers": [
     "chain",
     "high",
-    "mirror"
+    "narrow"
    ],
-   "signature": "grip_patch|frost_spread+slope_slide+tight_window|chain+high+mirror|",
+   "signature": "grip_patch|frost_spread+slope_slide+tight_window|chain+high+narrow|",
    "y0_m": 3840.0,
    "y1_m": 3854.5,
    "height_m": 14.5,
@@ -8720,9 +8698,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "fast"
+    "mirror"
    ],
-   "signature": "hook_shrinking|swing_timing|fast|",
+   "signature": "hook_shrinking|swing_timing|mirror|",
    "y0_m": 3870.0,
    "y1_m": 3881.0,
    "height_m": 11.0,
@@ -8827,9 +8805,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "moving"
+    "fast"
    ],
-   "signature": "release_timing|swing_transfer|moving|",
+   "signature": "release_timing|swing_transfer|fast|",
    "y0_m": 3904.0,
    "y1_m": 3915.0,
    "height_m": 11.0,
@@ -8864,9 +8842,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "low"
+    "moving"
    ],
-   "signature": "hook_shrinking|hook_wind+release_timing|combo+low|",
+   "signature": "hook_shrinking|hook_wind+release_timing|combo+moving|",
    "y0_m": 3915.0,
    "y1_m": 3926.5,
    "height_m": 11.5,
@@ -8904,10 +8882,10 @@
    "teaches": [],
    "modifiers": [
     "chain",
-    "offset",
-    "slow"
+    "low",
+    "offset"
    ],
-   "signature": "grip_patch|hook_shrinking+hook_weight+release_timing|chain+offset+slow|",
+   "signature": "grip_patch|hook_shrinking+hook_weight+release_timing|chain+low+offset|",
    "y0_m": 3926.5,
    "y1_m": 3941.0,
    "height_m": 14.5,
@@ -9008,9 +8986,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "crumble"
+    "slow"
    ],
-   "signature": "run_gap|ice_slide|crumble|",
+   "signature": "run_gap|ice_slide|slow|",
    "y0_m": 3956.5,
    "y1_m": 3967.5,
    "height_m": 11.0,
@@ -9079,9 +9057,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "blind_start"
+    "crumble"
    ],
-   "signature": "edge_landing|ice_bank|blind_start|",
+   "signature": "edge_landing|ice_bank|crumble|",
    "y0_m": 3977.0,
    "y1_m": 3988.0,
    "height_m": 11.0,
@@ -9186,9 +9164,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "rhythm"
+    "blind_start"
    ],
-   "signature": "icicle_fall|stair_rhythm|rhythm|",
+   "signature": "icicle_fall|stair_rhythm|blind_start|",
    "y0_m": 4011.0,
    "y1_m": 4022.0,
    "height_m": 11.0,
@@ -9223,9 +9201,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "dark"
+    "rhythm"
    ],
-   "signature": "ice_slide|drip_timing+icicle_fall|combo+dark|",
+   "signature": "ice_slide|drip_timing+icicle_fall|combo+rhythm|",
    "y0_m": 4022.0,
    "y1_m": 4033.5,
    "height_m": 11.5,
@@ -9263,10 +9241,10 @@
    "teaches": [],
    "modifiers": [
     "chain",
-    "wide",
+    "dark",
     "wind"
    ],
-   "signature": "ice_slide|ice_bank+icicle_fall+soft_landing|chain+wide+wind|",
+   "signature": "ice_slide|ice_bank+icicle_fall+soft_landing|chain+dark+wind|",
    "y0_m": 4033.5,
    "y1_m": 4047.5,
    "height_m": 14.0,
@@ -9365,9 +9343,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "narrow"
+    "wide"
    ],
-   "signature": "pick_ice_wall|ledge_hop|narrow|",
+   "signature": "pick_ice_wall|ledge_hop|wide|",
    "y0_m": 4063.0,
    "y1_m": 4074.0,
    "height_m": 11.0,
@@ -9402,9 +9380,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "high"
+    "narrow"
    ],
-   "signature": "pick_catch|icicle_fall+pick_ice_wall|combo+high|",
+   "signature": "pick_catch|icicle_fall+pick_ice_wall|combo+narrow|",
    "y0_m": 4074.0,
    "y1_m": 4085.5,
    "height_m": 11.5,
@@ -9473,9 +9451,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "mirror"
+    "high"
    ],
-   "signature": "hook_cancel|swing_transfer|mirror|",
+   "signature": "hook_cancel|swing_transfer|high|",
    "y0_m": 4099.0,
    "y1_m": 4110.0,
    "height_m": 11.0,
@@ -9546,9 +9524,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "fast"
+    "mirror"
    ],
-   "signature": "pick_ice_wall|double_release+hook_shrinking|combo+fast|",
+   "signature": "pick_ice_wall|double_release+hook_shrinking|combo+mirror|",
    "y0_m": 4123.5,
    "y1_m": 4135.0,
    "height_m": 11.5,
@@ -9586,10 +9564,10 @@
    "teaches": [],
    "modifiers": [
     "chain",
-    "low",
+    "fast",
     "moving"
    ],
-   "signature": "pick_ice_wall|hook_cancel+ice_slide+release_timing|chain+low+moving|",
+   "signature": "pick_ice_wall|hook_cancel+ice_slide+release_timing|chain+fast+moving|",
    "y0_m": 4135.0,
    "y1_m": 4149.0,
    "height_m": 14.0,
@@ -9691,9 +9669,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "offset"
+    "low"
    ],
-   "signature": "moving_plate|edge_landing|offset|",
+   "signature": "moving_plate|edge_landing|low|",
    "y0_m": 4174.0,
    "y1_m": 4196.5,
    "height_m": 22.5,
@@ -9762,9 +9740,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "slow"
+    "offset"
    ],
-   "signature": "snow_slide|ice_slide|slow|",
+   "signature": "snow_slide|ice_slide|offset|",
    "y0_m": 4215.5,
    "y1_m": 4238.0,
    "height_m": 22.5,
@@ -9869,9 +9847,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "crumble"
+    "slow"
    ],
-   "signature": "hook_plate|release_timing|crumble|",
+   "signature": "hook_plate|release_timing|slow|",
    "y0_m": 4285.0,
    "y1_m": 4307.5,
    "height_m": 22.5,
@@ -9905,10 +9883,10 @@
    ],
    "teaches": [],
    "modifiers": [
-    "blind_start",
-    "combo"
+    "combo",
+    "crumble"
    ],
-   "signature": "moving_plate|brittle_platform+snow_slide|blind_start+combo|",
+   "signature": "moving_plate|brittle_platform+snow_slide|combo+crumble|",
    "y0_m": 4307.5,
    "y1_m": 4331.0,
    "height_m": 23.5,
@@ -9945,11 +9923,11 @@
    ],
    "teaches": [],
    "modifiers": [
+    "blind_start",
     "chain",
-    "dark",
     "rhythm"
    ],
-   "signature": "moving_plate|hook_plate+pick_ice_wall+snow_slide|chain+dark+rhythm|",
+   "signature": "moving_plate|hook_plate+pick_ice_wall+snow_slide|blind_start+chain+rhythm|",
    "y0_m": 4331.0,
    "y1_m": 4360.0,
    "height_m": 29.0,
@@ -10050,9 +10028,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "wind"
+    "dark"
    ],
-   "signature": "hook_relay|hook_cancel|wind|",
+   "signature": "hook_relay|hook_cancel|dark|",
    "y0_m": 4391.0,
    "y1_m": 4413.5,
    "height_m": 22.5,
@@ -10159,9 +10137,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "wide"
+    "wind"
    ],
-   "signature": "hook_relay|hook_shrinking+hook_wind|combo+wide|",
+   "signature": "hook_relay|hook_shrinking+hook_wind|combo+wind|",
    "y0_m": 4460.5,
    "y1_m": 4484.0,
    "height_m": 23.5,
@@ -10231,9 +10209,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "narrow"
+    "wide"
    ],
-   "signature": "avalanche_run|current_ride+moving_plate|narrow|",
+   "signature": "avalanche_run|current_ride+moving_plate|wide|",
    "y0_m": 4512.0,
    "y1_m": 4534.0,
    "height_m": 22.0,
@@ -10272,9 +10250,9 @@
    "modifiers": [
     "chain",
     "high",
-    "mirror"
+    "narrow"
    ],
-   "signature": "hook_relay|avalanche_run+bounce_buffer+hook_plate|chain+high+mirror|",
+   "signature": "hook_relay|avalanche_run+bounce_buffer+hook_plate|chain+high+narrow|",
    "y0_m": 4534.0,
    "y1_m": 4563.0,
    "height_m": 29.0,
@@ -10413,9 +10391,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "fast"
+    "mirror"
    ],
-   "signature": "guide_pole|run_gap+whiteout_vis|fast|",
+   "signature": "guide_pole|run_gap+whiteout_vis|mirror|",
    "y0_m": 4611.0,
    "y1_m": 4632.5,
    "height_m": 21.5,
@@ -10485,9 +10463,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "moving"
+    "fast"
    ],
-   "signature": "storm_gust|lamp_dim+pick_ice_wall|moving|",
+   "signature": "storm_gust|lamp_dim+pick_ice_wall|fast|",
    "y0_m": 4650.5,
    "y1_m": 4672.0,
    "height_m": 21.5,
@@ -10558,9 +10536,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "low"
+    "moving"
    ],
-   "signature": "storm_gust|moving_plate+snow_slide|combo+low|",
+   "signature": "storm_gust|moving_plate+snow_slide|combo+moving|",
    "y0_m": 4698.5,
    "y1_m": 4721.0,
    "height_m": 22.5,
@@ -10595,9 +10573,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "offset"
+    "low"
    ],
-   "signature": "storm_gust|gust_read+updraft_glide|combo+offset|",
+   "signature": "storm_gust|gust_read+updraft_glide|combo+low|",
    "y0_m": 4721.0,
    "y1_m": 4743.5,
    "height_m": 22.5,
@@ -10635,10 +10613,10 @@
    "teaches": [],
    "modifiers": [
     "chain",
-    "crumble",
+    "offset",
     "slow"
    ],
-   "signature": "whiteout_vis|frost_spread+guide_pole+storm_gust|chain+crumble+slow|",
+   "signature": "whiteout_vis|frost_spread+guide_pole+storm_gust|chain+offset+slow|",
    "y0_m": 4743.5,
    "y1_m": 4771.5,
    "height_m": 28.0,
@@ -10740,9 +10718,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "blind_start"
+    "crumble"
    ],
-   "signature": "hook_gauntlet|hook_shrinking+hook_wind|blind_start|",
+   "signature": "hook_gauntlet|hook_shrinking+hook_wind|crumble|",
    "y0_m": 4801.5,
    "y1_m": 4823.0,
    "height_m": 21.5,
@@ -10813,10 +10791,10 @@
    ],
    "teaches": [],
    "modifiers": [
-    "combo",
-    "rhythm"
+    "blind_start",
+    "combo"
    ],
-   "signature": "hook_gauntlet|curved_arc+hook_magnetic+polarity_flip|combo+rhythm|",
+   "signature": "hook_gauntlet|curved_arc+hook_magnetic+polarity_flip|blind_start+combo|",
    "y0_m": 4841.0,
    "y1_m": 4863.5,
    "height_m": 22.5,
@@ -10853,9 +10831,9 @@
    ],
    "teaches": [],
    "modifiers": [
-    "dark"
+    "rhythm"
    ],
-   "signature": "frame_chain|bounce_buffer+double_release+hook_cancel|dark|",
+   "signature": "frame_chain|bounce_buffer+double_release+hook_cancel|rhythm|",
    "y0_m": 4863.5,
    "y1_m": 4885.0,
    "height_m": 21.5,
@@ -10891,9 +10869,9 @@
    "teaches": [],
    "modifiers": [
     "combo",
-    "wind"
+    "dark"
    ],
-   "signature": "hook_gauntlet|hook_chime+light_thread+sonar_ping|combo+wind|",
+   "signature": "hook_gauntlet|hook_chime+light_thread+sonar_ping|combo+dark|",
    "y0_m": 4885.0,
    "y1_m": 4907.5,
    "height_m": 22.5,
@@ -10931,10 +10909,10 @@
    "teaches": [],
    "modifiers": [
     "chain",
-    "narrow",
-    "wide"
+    "wide",
+    "wind"
    ],
-   "signature": "hook_gauntlet|release_timing+storm_gust+whiteout_vis|chain+narrow+wide|",
+   "signature": "hook_gauntlet|release_timing+storm_gust+whiteout_vis|chain+wide+wind|",
    "y0_m": 4907.5,
    "y1_m": 4935.5,
    "height_m": 28.0,

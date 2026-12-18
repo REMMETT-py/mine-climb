@@ -6,7 +6,7 @@ Eighteen chapters of one continuous tunnel, bottom to top. This file is generate
 `tools/plan/biomes.py`; the same numbers ship in `game/data/biomes.json` and drive the
 height-based blend system. Palettes are proposals until the Phase 1 art-direction checkpoint.
 
-**Total height 5000 m. Expected first-time climb 19.47 hours (1168 min) before falls. 1324 obstacles planned. 307 segments.**
+**Total height 5000 m. Expected first-time climb 19.47 hours (1168 min) before falls. 1324 obstacles planned. 306 segments.**
 
 ## Visual language that never changes
 
@@ -26,7 +26,7 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 | 5 | **Glow Forest** / La Forêt Lumineuse | 230 | 810-1040 | 51 | 68 | 16 | 31 | 18 | none | 812 | 1.8 | 135 |
 | 6 | **Deep Water** / Eaux Profondes | 435 | 1040-1475 | 80 | 99 | 32 | 37 | 20 | 35 | 1042 | 1.6 | 115 |
 | 7 | **Singing Crystals** / Cristaux Chantants | 350 | 1475-1825 | 85 | 94 | 17 | 44 | 25 | none | 1477 | 1.4 | 100 |
-| 8 | **Ghost Mine** / La Mine Fantôme | 360 | 1825-2185 | 89 | 96 | 34 | 50 | 30 | 50 | 1827 | 1.25 | 85 |
+| 8 | **Ghost Mine** / La Mine Fantôme | 360 | 1825-2185 | 89 | 96 | 33 | 50 | 30 | 50 | 1827 | 1.25 | 85 |
 | 9 | **Pitch Black** / Nuit Noire | 370 | 2185-2555 | 92 | 98 | 18 | 56 | 35 | none | 2187 | 1.15 | 75 |
 | 10 | **Wild Wind** / Vent Fou | 385 | 2555-2940 | 94 | 100 | 18 | 63 | 40 | 70 | 2557 | 1.05 | 65 |
 | 11 | **Strange Pull** / Force Étrange | 395 | 2940-3335 | 96 | 101 | 18 | 69 | 50 | none | 2942 | 0.95 | 58 |
@@ -236,7 +236,7 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 
 *Title card:* **VIII. Ghost Mine: where the work never ended** / **VIII. La Mine Fantôme : là où le travail n'a jamais cessé**
 
-- **Height:** 1825 m to 2185 m (360 m). **Time target:** 89 min. **Obstacles:** 96. **Segments:** B08-S01 to B08-S34.
+- **Height:** 1825 m to 2185 m (360 m). **Time target:** 89 min. **Obstacles:** 96. **Segments:** B08-S01 to B08-S33.
 - **Meaning:** Humans were here before. Ambition, labour, leaving in a hurry, and machines that outlast why they were built. The heart of the story.
 - **Mood:** Weary and haunted without horror in the workings, then driving, hypnotic, strangely cheerful among the engines.
 - **Colour grade:** magenta (magenta).
@@ -256,7 +256,7 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 - **Post-processing:** warm grade, dust shafts, steam depth fog, soft vignette, light film grain
 - **Ambience and SFX:** creaking timber, a tape recorder's hiss, wind in the shaft, then a strict mechanical beat the music locks to: hiss, clank, chain rattle
 - **Music:** Weary strings and a detuned upright piano with tape hiss, giving way to metallic percussion and a mechanical groove.
-- **Set pieces (each used once in the whole game):** SP-0901 *The Plank Bridge* (B08-S05); SP-0902 *The Long Rail* (B08-S08); SP-0903 *The Counterweights* (B08-S13); SP-0904 *The Kestrel Elevator* (B08-S15); SP-1003 *The Gear Stair* (B08-S22); SP-1001 *The Steam Slalom* (B08-S30); SP-1002 *The Bells* (B08-S31); SP-1004 *The Drum* (B08-S33).
+- **Set pieces (each used once in the whole game):** SP-0901 *The Plank Chute* (B08-S04); SP-0903 *The Counterweights* (B08-S10); SP-0902 *The Long Rail* (B08-S12); SP-0904 *The Kestrel Elevator* (B08-S14); SP-1003 *The Gear Stair* (B08-S21); SP-1001 *The Steam Slalom* (B08-S29); SP-1002 *The Bells* (B08-S30); SP-1004 *The Drum* (B08-S32).
 - **Blend into the next biome** (2162 m to 2208 m): Machines thin out and fall silent; lights end; magenta drains to black.
 
 ## 9. Pitch Black (Nuit Noire)

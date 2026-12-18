@@ -64,7 +64,7 @@
    "twists": [
     "B02-S04",
     "B02-S13",
-    "B08-S05"
+    "B08-S04"
    ],
    "exams": [],
    "other_uses": [],
@@ -72,7 +72,7 @@
     "B02-S04",
     "B02-S13",
     "B06-S02",
-    "B08-S05"
+    "B08-S04"
    ]
   },
   {
@@ -126,7 +126,7 @@
     "B05-S04",
     "B06-S02",
     "B07-S02",
-    "B08-S21",
+    "B08-S20",
     "B09-S03",
     "B10-S02",
     "B11-S02",
@@ -158,7 +158,7 @@
     "B06-S02",
     "B06-S24",
     "B07-S02",
-    "B08-S21",
+    "B08-S20",
     "B09-S03",
     "B10-S02",
     "B11-S02",
@@ -199,7 +199,7 @@
    "taught_in": "B01-S07",
    "tests": [
     "B01-S10",
-    "B08-S07"
+    "B08-S09"
    ],
    "twists": [
     "B01-S11",
@@ -220,7 +220,7 @@
     "B04-S04",
     "B05-S08",
     "B07-S09",
-    "B08-S07",
+    "B08-S09",
     "B09-S10",
     "B11-S06",
     "B13-S24"
@@ -253,13 +253,13 @@
    "description": "Ash shelves sag, then drop a beat after you land: commit or leave.",
    "taught_in": "B02-S01",
    "tests": [
-    "B02-S02"
+    "B02-S02",
+    "B08-S02"
    ],
    "twists": [
     "B02-S04",
     "B02-S12",
     "B03-S13",
-    "B08-S05",
     "B09-S09"
    ],
    "exams": [
@@ -270,7 +270,7 @@
    "other_uses": [],
    "callbacks": [
     "B03-S13",
-    "B08-S05",
+    "B08-S02",
     "B09-S09",
     "B10-S09"
    ]
@@ -348,7 +348,8 @@
     "B12-S04"
    ],
    "twists": [
-    "B02-S13"
+    "B02-S13",
+    "B08-S04"
    ],
    "exams": [
     "B02-S14",
@@ -357,6 +358,7 @@
    "other_uses": [],
    "callbacks": [
     "B03-S06",
+    "B08-S04",
     "B12-S04",
     "B13-S10"
    ]
@@ -371,19 +373,25 @@
    "taught_in": "B02-S09",
    "tests": [
     "B02-S10",
-    "B02-S11"
+    "B02-S11",
+    "B08-S02"
    ],
    "twists": [
     "B02-S12",
     "B05-S07",
+    "B08-S29",
     "B10-S05"
    ],
    "exams": [
-    "B02-S14"
+    "B02-S14",
+    "B08-S25"
    ],
    "other_uses": [],
    "callbacks": [
     "B05-S07",
+    "B08-S02",
+    "B08-S25",
+    "B08-S29",
     "B10-S05"
    ]
   },
@@ -405,7 +413,7 @@
    ],
    "twists": [
     "B03-S05",
-    "B08-S22",
+    "B08-S21",
     "B11-S14"
    ],
    "exams": [
@@ -416,7 +424,7 @@
     "B04-S06",
     "B06-S04",
     "B07-S04",
-    "B08-S22",
+    "B08-S21",
     "B11-S14",
     "B13-S04"
    ]
@@ -431,7 +439,7 @@
    "taught_in": "B03-S02",
    "tests": [
     "B03-S06",
-    "B08-S19",
+    "B08-S18",
     "B10-S07",
     "B13-S26"
    ],
@@ -445,7 +453,7 @@
    "other_uses": [],
    "callbacks": [
     "B06-S05",
-    "B08-S19",
+    "B08-S18",
     "B10-S07",
     "B13-S05",
     "B13-S26"
@@ -466,21 +474,21 @@
    "twists": [
     "B03-S05",
     "B07-S06",
-    "B08-S22",
+    "B08-S21",
     "B11-S06"
    ],
    "exams": [
     "B03-S07",
     "B03-S14",
-    "B08-S33",
+    "B08-S32",
     "B10-S16",
     "B11-S10"
    ],
    "other_uses": [],
    "callbacks": [
     "B07-S06",
-    "B08-S22",
-    "B08-S33",
+    "B08-S21",
+    "B08-S32",
     "B09-S04",
     "B10-S16",
     "B11-S06",
@@ -502,7 +510,7 @@
     "B03-S13",
     "B06-S28",
     "B07-S13",
-    "B08-S13"
+    "B08-S10"
    ],
    "exams": [
     "B03-S14",
@@ -513,7 +521,7 @@
     "B04-S14",
     "B06-S28",
     "B07-S13",
-    "B08-S13"
+    "B08-S10"
    ]
   },
   {
@@ -528,13 +536,13 @@
     "B03-S12",
     "B04-S11",
     "B07-S12",
-    "B08-S29",
+    "B08-S28",
     "B12-S07"
    ],
    "twists": [
     "B03-S13",
     "B05-S13",
-    "B08-S08",
+    "B08-S12",
     "B11-S15"
    ],
    "exams": [
@@ -546,8 +554,8 @@
     "B04-S11",
     "B05-S13",
     "B07-S12",
-    "B08-S08",
-    "B08-S29",
+    "B08-S12",
+    "B08-S28",
     "B09-S16",
     "B11-S15",
     "B12-S07"
@@ -587,7 +595,8 @@
    "taught_in": "B04-S02",
    "tests": [
     "B04-S05",
-    "B04-S06"
+    "B04-S06",
+    "B08-S06"
    ],
    "twists": [
     "B04-S04",
@@ -603,7 +612,8 @@
    "callbacks": [
     "B05-S05",
     "B05-S08",
-    "B05-S14"
+    "B05-S14",
+    "B08-S06"
    ]
   },
   {
@@ -639,7 +649,6 @@
    "tests": [
     "B04-S11",
     "B06-S14",
-    "B08-S04",
     "B09-S14"
    ],
    "twists": [
@@ -658,7 +667,6 @@
     "B05-S15",
     "B06-S14",
     "B07-S15",
-    "B08-S04",
     "B09-S14",
     "B10-S16"
    ]
@@ -675,7 +683,7 @@
     "B04-S11",
     "B05-S11",
     "B06-S11",
-    "B08-S12",
+    "B08-S06",
     "B09-S13",
     "B10-S12",
     "B11-S07",
@@ -694,7 +702,7 @@
     "B05-S11",
     "B06-S11",
     "B07-S16",
-    "B08-S12",
+    "B08-S06",
     "B09-S13",
     "B10-S12",
     "B10-S16",
@@ -711,7 +719,9 @@
    "description": "Fungal caps throw you up; hold Space for height, chain them for distance.",
    "taught_in": "B05-S01",
    "tests": [
-    "B05-S02"
+    "B05-S02",
+    "B08-S09",
+    "B08-S23"
    ],
    "twists": [
     "B05-S05",
@@ -728,6 +738,8 @@
    "other_uses": [],
    "callbacks": [
     "B06-S29",
+    "B08-S09",
+    "B08-S23",
     "B10-S08"
    ]
   },
@@ -765,13 +777,13 @@
    "description": "Carry speed through consecutive jumps and bounces. Optional here.",
    "taught_in": "B05-S06",
    "tests": [
-    "B08-S21"
+    "B08-S20"
    ],
    "twists": [],
    "exams": [],
    "other_uses": [],
    "callbacks": [
-    "B08-S21"
+    "B08-S20"
    ]
   },
   {
@@ -784,13 +796,13 @@
    "taught_in": "B05-S10",
    "tests": [
     "B05-S11",
-    "B08-S15"
+    "B08-S14"
    ],
    "twists": [
     "B05-S13",
     "B06-S12",
     "B07-S14",
-    "B08-S31",
+    "B08-S30",
     "B12-S15"
    ],
    "exams": [
@@ -805,8 +817,8 @@
     "B06-S15",
     "B06-S30",
     "B07-S14",
-    "B08-S15",
-    "B08-S31",
+    "B08-S14",
+    "B08-S30",
     "B09-S16",
     "B12-S15"
    ]
@@ -830,11 +842,11 @@
    "exams": [
     "B06-S08",
     "B06-S15",
-    "B08-S09"
+    "B08-S13"
    ],
    "other_uses": [],
    "callbacks": [
-    "B08-S09"
+    "B08-S13"
    ]
   },
   {
@@ -846,12 +858,14 @@
    "description": "A heavy drop gathers, falls and shoves you down a step.",
    "taught_in": "B06-S03",
    "tests": [
-    "B06-S04"
+    "B06-S04",
+    "B08-S18"
    ],
    "twists": [
     "B06-S05",
     "B06-S13",
-    "B08-S30",
+    "B08-S11",
+    "B08-S29",
     "B13-S27"
    ],
    "exams": [
@@ -859,7 +873,9 @@
    ],
    "other_uses": [],
    "callbacks": [
-    "B08-S30",
+    "B08-S11",
+    "B08-S18",
+    "B08-S29",
     "B13-S27"
    ]
   },
@@ -922,9 +938,8 @@
     "B06-S29",
     "B07-S13",
     "B07-S14",
-    "B08-S13",
-    "B08-S14",
-    "B08-S31",
+    "B08-S10",
+    "B08-S30",
     "B09-S15",
     "B10-S13",
     "B12-S14"
@@ -938,9 +953,8 @@
    "callbacks": [
     "B07-S13",
     "B07-S14",
-    "B08-S13",
-    "B08-S14",
-    "B08-S31",
+    "B08-S10",
+    "B08-S30",
     "B09-S15",
     "B10-S13",
     "B10-S17",
@@ -1010,10 +1024,12 @@
    "exams": [
     "B06-S24",
     "B06-S30",
-    "B06-S31"
+    "B06-S31",
+    "B08-S15"
    ],
    "other_uses": [],
    "callbacks": [
+    "B08-S15",
     "B14-S17"
    ]
   },
@@ -1033,11 +1049,11 @@
    ],
    "exams": [
     "B06-S31",
-    "B08-S16"
+    "B08-S15"
    ],
    "other_uses": [],
    "callbacks": [
-    "B08-S16"
+    "B08-S15"
    ]
   },
   {
@@ -1059,10 +1075,12 @@
    ],
    "exams": [
     "B07-S09",
-    "B07-S15"
+    "B07-S15",
+    "B08-S15"
    ],
    "other_uses": [],
    "callbacks": [
+    "B08-S15",
     "B09-S08"
    ]
   },
@@ -1100,7 +1118,8 @@
    "description": "Strike a prism to turn a beam onto a dormant platform.",
    "taught_in": "B07-S07",
    "tests": [
-    "B07-S08"
+    "B07-S08",
+    "B08-S28"
    ],
    "twists": [
     "B13-S35"
@@ -1112,6 +1131,7 @@
    ],
    "other_uses": [],
    "callbacks": [
+    "B08-S28",
     "B13-S35"
    ]
   },
@@ -1128,13 +1148,17 @@
    ],
    "twists": [
     "B07-S14",
+    "B08-S31",
     "B12-S14"
    ],
    "exams": [
-    "B07-S16"
+    "B07-S16",
+    "B08-S13"
    ],
    "other_uses": [],
    "callbacks": [
+    "B08-S13",
+    "B08-S31",
     "B12-S14"
    ]
   },
@@ -1151,13 +1175,12 @@
     "B09-S05"
    ],
    "twists": [
-    "B08-S05",
-    "B08-S14"
+    "B08-S04",
+    "B08-S11"
    ],
    "exams": [
-    "B08-S09",
-    "B08-S16",
-    "B08-S26"
+    "B08-S13",
+    "B08-S25"
    ],
    "other_uses": [],
    "callbacks": [
@@ -1173,16 +1196,15 @@
    "description": "Strike a lever; the platform rises as the weight falls.",
    "taught_in": "B08-S03",
    "tests": [
-    "B08-S04",
-    "B08-S15"
+    "B08-S14"
    ],
    "twists": [
-    "B08-S08",
-    "B08-S13",
+    "B08-S10",
+    "B08-S12",
     "B13-S08"
    ],
    "exams": [
-    "B08-S09"
+    "B08-S13"
    ],
    "other_uses": [],
    "callbacks": [
@@ -1196,18 +1218,18 @@
    "biome": 8,
    "name": "Cart riding",
    "description": "Ride rail carts; jump-switches change the track.",
-   "taught_in": "B08-S06",
+   "taught_in": "B08-S08",
    "tests": [
-    "B08-S07",
+    "B08-S09",
     "B09-S05"
    ],
    "twists": [
-    "B08-S08",
-    "B08-S30"
+    "B08-S12",
+    "B08-S29"
    ],
    "exams": [
-    "B08-S09",
-    "B08-S16"
+    "B08-S13",
+    "B08-S15"
    ],
    "other_uses": [],
    "callbacks": [
@@ -1221,16 +1243,16 @@
    "biome": 8,
    "name": "Crumbling hooks",
    "description": "Ring bolts that pull out seconds after they take your weight.",
-   "taught_in": "B08-S11",
+   "taught_in": "B08-S05",
    "tests": [
-    "B08-S12"
+    "B08-S06"
    ],
    "twists": [
-    "B08-S14",
+    "B08-S11",
     "B10-S15"
    ],
    "exams": [
-    "B08-S16"
+    "B08-S15"
    ],
    "other_uses": [],
    "callbacks": [
@@ -1244,19 +1266,19 @@
    "biome": 8,
    "name": "Rhythm timing",
    "description": "Stampers and shutters on a strict beat. They push, never crush.",
-   "taught_in": "B08-S18",
+   "taught_in": "B08-S17",
    "tests": [
-    "B08-S19",
+    "B08-S18",
     "B13-S07"
    ],
    "twists": [
-    "B08-S22",
+    "B08-S21",
+    "B08-S29",
     "B08-S30",
-    "B08-S31",
     "B11-S14"
    ],
    "exams": [
-    "B08-S26"
+    "B08-S25"
    ],
    "other_uses": [],
    "callbacks": [
@@ -1271,17 +1293,17 @@
    "biome": 8,
    "name": "Conveyor momentum",
    "description": "Belts add or steal speed; jump with them or against them.",
-   "taught_in": "B08-S20",
+   "taught_in": "B08-S19",
    "tests": [
-    "B08-S21",
-    "B08-S24",
+    "B08-S20",
+    "B08-S23",
     "B11-S08"
    ],
    "twists": [
-    "B08-S32"
+    "B08-S31"
    ],
    "exams": [
-    "B08-S26"
+    "B08-S25"
    ],
    "other_uses": [],
    "callbacks": [
@@ -1295,17 +1317,17 @@
    "biome": 8,
    "name": "Piston launches",
    "description": "Step on at the bottom of the stroke and be thrown.",
-   "taught_in": "B08-S23",
+   "taught_in": "B08-S22",
    "tests": [
-    "B08-S24"
+    "B08-S23"
    ],
    "twists": [
-    "B08-S32",
+    "B08-S31",
     "B11-S09"
    ],
    "exams": [
-    "B08-S26",
-    "B08-S33"
+    "B08-S25",
+    "B08-S32"
    ],
    "other_uses": [],
    "callbacks": [
@@ -1319,7 +1341,7 @@
    "biome": 8,
    "name": "Bounce buffering",
    "description": "Press just before contact for the strongest launch. Optional here.",
-   "taught_in": "B08-S25",
+   "taught_in": "B08-S24",
    "tests": [
     "B15-S15"
    ],
@@ -1340,16 +1362,16 @@
    "biome": 8,
    "name": "Hooks on gears",
    "description": "Rings riding the rims of great slow wheels.",
-   "taught_in": "B08-S28",
+   "taught_in": "B08-S27",
    "tests": [
-    "B08-S29"
+    "B08-S28"
    ],
    "twists": [
-    "B08-S32",
+    "B08-S31",
     "B11-S16"
    ],
    "exams": [
-    "B08-S33"
+    "B08-S32"
    ],
    "other_uses": [],
    "callbacks": [
