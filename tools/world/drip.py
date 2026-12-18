@@ -3326,6 +3326,206 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
+    # ================================================================ S15 Cathedral of Slow Time (exam)
+    # The great chamber of the rain caverns: a roof lost in the dark, rings
+    # on stalks as long as a church is tall, ledges of wet stone, and under
+    # them, for the first time, a fall that costs real time.
+    seg_mark("B06S15")
+    paved(2.0)
+
+    t.begin("B06-S15-O01", ["hook_moving", "wet_slick", "release_launch"], ["slow", "wide"], difficulty=42, fall_cost=10.0)
+    # The Slow Pendulum: a ring on a stalk eight metres long crosses the nave
+    # once every seven seconds. Wait on the wet sill for it to come to you,
+    # take it at the end of its sway, and ride it all the way over: let go as
+    # it slows at the far end, before it turns.
+    paved(1.0)
+    dev("B06S15a")
+    f = t.f
+    x0 = t.x
+    paved(4.0, f, mat=LIME)
+    e = t.x
+    px, py = e + 4.6, f + 12.6
+    P = sway(px, py, 8.0, 0.55, 840, phase=0)
+    X = (round(px + 8.0 * math.sin(0.55) + 3.2, 2), f + 4.2)
+    low = f - DEEP
+    over(low, X[1])
+    floor(X[0], low, roof=12.0)
+    paved(6.0, X[1], mat=LIME)
+    W.prop("forest_stalk", px, py, len=3.0)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("", "guard", f - 0.5)
+    t.go("", "ring_x>=", px + 4.0, ring_aim(P))
+    with t.choose("d", list(range(0, 840, 6)), need=3, what="when to jump for the slow ring", limit=1500) as d:
+        t.go("", "steps", d)
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(P))
+    with t.must_fail("letting go as it swings through the bottom: the far ledge is out of reach", limit=900):
+        t.go("S", "ring_x>=", px, ring_aim(P))
+        catch_any(P)
+        t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+    with t.choose("k", list(range(0, 840, 6)), need=3, what="when to let go of the slow ring", limit=1500) as k:
+        t.go("S", "steps", k, ring_aim(P))
+        t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+    t.go("", "guard", None)
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    t.begin("B06-S15-O02", ["scrape", "swing_transfer", "hook_static", "edge_landing"], ["big", "high"], difficulty=42, fall_cost=16.0)
+    # The Long Fall: two rings out over a shaft that goes down and down, a
+    # wall of moss on its near side. From the second ring, a sill on the far
+    # wall. A miss is a long fall: lean the pick into the moss and it slows
+    # you; at the bottom, a long stair back up.
+    paved(1.0)
+    dev("B06S15b")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    A = W.hook(e + 1.9, f + 5.8, 0.4, 1.5)
+    ax = A["at"][0]
+    Bh = W.hook(round(ax + 3.6, 2), f + 7.9, 0.4, 1.5)
+    bx = Bh["at"][0]
+    X = (round(bx + 2.6, 2), f + 6.5)
+    deep = 9.0
+    low = f - deep
+    over(low, X[1])
+    floor(X[0], low, roof=8.5, mat=MOSS)
+    paved(1.2, X[1])                                       # the sill
+    sill = (X[0], t.x)
+    paved(5.0, X[1] + 1.2)
+    pit_back(e, f, low, limit=3000)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("", "guard", f - 0.5)
+    ring_from_floor(A, e)
+    with t.choose("r1", spread(ax + 0.2, ax + 1.65, 16), need=3, what="when to let go of the first ring", unit="m", limit=700) as r1:
+        t.go("S", "x>=", r1, ring_aim(A))
+        catch(Bh)
+    t.go("S", "x<=", bx - 0.4, ring_aim(Bh))
+    with t.must_fail("letting go of the second ring at the very front: over the sill into the step", limit=900):
+        t.go("S", "x>=", bx + 1.6, ring_aim(Bh))
+        t.go("R", "land", [X[1], sill[0] - 0.3, sill[1] + 0.3])
+    with t.choose("r2", spread(bx - 0.3, bx + 1.5, 19), need=3, what="when to let go of the second ring", unit="m", limit=900) as r2:
+        t.go("S", "x>=", r2, ring_aim(Bh))
+        t.go("", "land", [X[1], sill[0] - 0.3, sill[1] + 0.3])
+    t.go("", "guard", None)
+    stop(20)
+    t.go("R", "x>=", sill[1] - 0.3)
+    t.go("RJ", "land", [X[1] + 1.2, sill[1], sill[1] + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(sill[1], X[1] + 1.1, t.x, X[1] + 4.2))
+
+    t.begin("B06-S15-O03", ["wet_slick", "hook_moving", "run_momentum", "swing_transfer"], ["fast", "chain"], difficulty=43, fall_cost=10.0)
+    # The Slick Aisle: a ring sways over the start of a long ledge of wet
+    # stone. Let go of it onto the ledge running: the wet stone keeps the
+    # speed of the fling, and only that speed carries the jump at its end to
+    # the ring beyond. Land, keep running, jump at the very end.
+    paved(1.0)
+    dev("B06S15c")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    sx = round(e + 3.0, 2)
+    S1 = sway(sx, f + 10.8, 6.0, 0.4, 480, phase=0)
+    L = (round(sx + 3.6, 2), round(sx + 9.6, 2), f + 2.6)          # the wet aisle
+    A = W.hook(round(L[1] + 2.9, 2), L[2] + 5.6, 0.4, 1.5)
+    ax = A["at"][0]
+    X = (round(ax + 2.6, 2), L[2] + 4.2)
+    low = f - DEEP
+    over(low, L[2], X[1])
+    floor(L[0], low, roof=12.0)
+    paved(L[1] - L[0], L[2], mat=LIME)
+    floor(X[0], L[2] - DEEP, roof=12.0)
+    paved(6.0, X[1])
+    W.prop("forest_stalk", sx, f + 10.8, len=3.0)
+    pit_back(e, f, low, far=L[0])
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("", "guard", f - 0.5)
+    t.go("", "ring_x<=", sx - 2.0, ring_aim(S1))
+    with t.choose("d", list(range(0, 480, 4)), need=3, what="when to run for the swaying ring", limit=1500) as d:
+        t.go("", "steps", d)
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(S1))
+    with t.must_fail("landing on the aisle and stopping: from a short run the jump falls short of the ring", limit=1200):
+        t.go("S", "steps", 60, ring_aim(S1))
+        t.go("", "land", [L[2], L[0], L[1]])
+        t.go("L", "vx<=", 0.0)
+        t.go("", "steps", 30)
+        t.go("R", "x>=", L[1] - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(A))
+    with t.choose("k", list(range(0, 480, 4)), need=3, what="when to let go onto the aisle", limit=1500) as k:
+        t.go("S", "steps", k, ring_aim(S1))
+        t.go("R", "land", [L[2], L[0], L[1]])
+        t.go("R", "x>=", L[1] - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(A))
+    t.go("S", "x<=", ax - 0.4, ring_aim(A))
+    with t.choose("r2", spread(ax + 0.1, ax + 1.5, 15), need=3, what="when to let go of the last ring", unit="m", limit=900) as r2:
+        t.go("S", "x>=", r2, ring_aim(A))
+        t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+    t.go("", "guard", None)
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    t.begin("B06-S15-O04", ["hook_moving", "swing_timing", "swing_transfer", "wet_slick"], ["mirror", "high"], difficulty=43, fall_cost=9.0)
+    # The Rood Screen: the way out of the cathedral is high over the way in.
+    # A ring, and above and behind it a ring swaying on the tallest stalk of
+    # all. Let go of the first on its swing back as the stalk swings to meet
+    # you; ride the high one forward, and let go of it over the screen onto
+    # the wet gallery. A miss is the floor of the nave.
+    paved(1.0)
+    dev("B06S15d")
+    f = t.f
+    x0 = t.x
+    e = x0 + 5.0
+    A = W.hook(e + 1.9, f + 5.8, 0.4, 1.5)
+    ax = A["at"][0]
+    bx = round(ax - 2.4, 2)
+    B = sway(bx, f + 13.7, 6.4, 0.42, 420, phase=0)
+    X = (round(ax + 3.0, 2), f + 6.6)
+    over(f, X[1])
+    paved(e + 0.4 - x0, f, roof=9.0)                     # the nave floor, under all of it: dry at the run-up,
+    paved(X[0] - t.x, f, mat=LIME, roof=9.0)             # wet beyond
+    paved(6.0, X[1], mat=LIME)
+    stalk(A, f + 12.0)
+    W.prop("forest_stalk", bx, f + 13.7, len=2.0)
+    t.go("R", "x>=", x0 + 1.0)
+    stop(20)
+    t.go("R", "x>=", e - 0.3)
+    t.go("RJS", "mode", "HOOK", ring_aim(A))
+    t.go("S", "ring_x<=", bx - 2.4, ring_aim(B))
+    with t.choose("d", list(range(0, 420, 4)), need=3, what="how long to hang before letting go backward", limit=1500) as d:
+        t.go("S", "steps", d, ring_aim(A))
+        t.go("S", "dir", 1, ring_aim(A))
+        t.go("S", "dir", -1, ring_aim(A))
+        t.go("S", "x<=", ax - 1.3, ring_aim(A))
+        catch_any(B, "LS")
+    with t.must_work("letting go of the high ring on its swing back: down to the nave floor, and a walk back", limit=1500):
+        t.go("S", "dir", -1, ring_aim(B))
+        t.go("S", "steps", 30, ring_aim(B))
+        t.go("L", "landed")
+        t.go("", "check", {"y": [f - 0.05, f + 0.05]})
+        t.go("L", "x<=", x0 + 1.5)
+        t.go("", "steps", 60)
+        t.go("", "check", {"y": [f - 0.05, f + 0.05]})
+    with t.choose("k", list(range(0, 420, 3)), need=3, what="when to let go of the high ring", limit=1500) as k:
+        t.go("S", "steps", k, ring_aim(B))
+        t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    # ================================================================ S16 Still Water (rest)
+    # The drips gather into a pool so still it holds the lamp like a second
+    # one: the first standing water. Below the rain caverns, the drowned
+    # galleries begin.
+    paved(4.0)
+    W.prop("still_pool", t.x, t.f, w=7.0)
+    paved(8.0, roof=5.0)
+    paved(6.0)
+
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)
     W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
