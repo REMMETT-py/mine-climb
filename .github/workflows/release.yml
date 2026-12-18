@@ -14,6 +14,11 @@ on:
         description: 'Version number, like 0.1.0'
         required: true
         type: string
+      checks:
+        description: 'Run the validators and tests first (off for playtest builds, D-069)'
+        required: false
+        default: true
+        type: boolean
 
 permissions:
   contents: write
@@ -38,6 +43,7 @@ jobs:
           echo "VERSION=$V" >> "$GITHUB_ENV"
           echo "TAG=v$V" >> "$GITHUB_ENV"
       - name: Plan, data and text validators
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.checks }}
         run: python3 tools/check_all.py
       - name: Cache Godot and export templates
         uses: actions/cache@v4
@@ -51,6 +57,7 @@ jobs:
           tools/ci/install_godot.sh --templates
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Game tests (headless)
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.checks }}
         run: tools/ci/run_tests.sh
       - name: Export builds
         run: tools/ci/export.sh "$VERSION"
@@ -61,4 +68,4 @@ jobs:
           NOTES="docs/release-notes/${TAG}.md"
           [[ -f "$NOTES" ]] || NOTES="docs/release-notes/default.md"
           gh release create "$TAG" dist/MineClimb-windows.exe dist/SHA256SUMS.txt \
-            --title "Mine Climb ${TAG}" --notes-file "$NOTES" --target "$GITHUB_SHA"
+            --title "Mine Climb ${TAG}" --notes-file "$NOTES" --target "$GITHUB_SHA" --latest

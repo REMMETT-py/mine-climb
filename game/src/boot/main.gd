@@ -38,7 +38,17 @@ func _ready() -> void:
 		"opening":
 			_show_opening()
 		_:
-			_show_title()
+			if _real_run and Updater.wanted():
+				_show_updater()
+			else:
+				_show_title()
+
+
+## Every player plays the latest build (D-069): an outdated one updates itself first.
+func _show_updater() -> void:
+	var updater := Updater.new()
+	updater.done.connect(_show_title, CONNECT_ONE_SHOT)
+	_swap(updater)
 
 
 func _show_title() -> void:

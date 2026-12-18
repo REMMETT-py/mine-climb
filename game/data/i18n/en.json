@@ -176,5 +176,10 @@
   "ADMIN_TITLE": "Admin",
   "ADMIN_OPENING": "Replay opening",
   "ADMIN_ENDING": "Replay ending",
-  "ADMIN_NOT_BUILT": "Not built yet"
+  "ADMIN_NOT_BUILT": "Not built yet",
+  "UPDATE_CHECKING": "Checking for updates...",
+  "UPDATE_DOWNLOADING": "Updating to {version}...",
+  "UPDATE_RESTARTING": "Restarting...",
+  "UPDATE_FAILED": "A new version is out. It could not be downloaded, and this one can't be played until it is.",
+  "UPDATE_RETRY": "Retry"
 }

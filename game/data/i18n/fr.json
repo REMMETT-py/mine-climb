@@ -176,5 +176,10 @@
   "ADMIN_TITLE": "Admin",
   "ADMIN_OPENING": "Revoir l'ouverture",
   "ADMIN_ENDING": "Revoir la fin",
-  "ADMIN_NOT_BUILT": "Pas encore prête"
+  "ADMIN_NOT_BUILT": "Pas encore prête",
+  "UPDATE_CHECKING": "Recherche de mises à jour...",
+  "UPDATE_DOWNLOADING": "Mise à jour vers la {version}...",
+  "UPDATE_RESTARTING": "Redémarrage...",
+  "UPDATE_FAILED": "Une nouvelle version est sortie. Le téléchargement a échoué, et celle-ci ne peut pas être jouée tant qu'elle n'est pas à jour.",
+  "UPDATE_RETRY": "Réessayer"
 }
