@@ -1929,6 +1929,67 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
+    t.begin("B07-S06-O08", ["bounce_cap", "lamp_platform", "edge_landing"], ["chain"], difficulty=58, fall_cost=4.9)
+    # Mirror Caps: two pale caps in a long hollow, a needle of clouded
+    # crystal high over the first and a second needle far past the second.
+    # Cap, light, land; drop onto the next cap with Space held, light, land;
+    # and up to the lip.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0)
+    e = t.x
+    hollow = f - 1.6
+    c1 = (e + 0.6, e + 1.8)
+    G1 = glass(e + 2.4, e + 4.0, f + 2.9)
+    c2 = (e + 4.9, e + 6.7)
+    G2 = glass(e + 9.0, e + 11.2, f + 3.2)
+    xw = G2[1] + 1.2
+    out = G2[2] + 1.1
+    over(hollow, G1[2], G2[2], out)
+    paved(xw - e, hollow, roof=7.0)
+    t.box(c1[0], hollow, c1[1], f - 0.6, CAP)
+    t.box(c2[0], hollow, c2[1], f - 0.6, CAP)
+    paved(6.0, out)
+    with t.must_work("from the hollow, back over the first cap to the ledge", limit=900):
+        up = pt(e - 20.0, f + 20.0)
+        t.go("R", "x>=", e - 0.4, up)
+        t.go("RJ", "x>=", c1[1] + 0.8, up)
+        t.go("R", "landed", 0, up)
+        t.go("", "check", {"y": [hollow - 0.05, hollow + 0.05]})
+        t.go("L", "x<=", c1[1] + 0.7, up)
+        t.go("LJ", "land", [f, e - 3.0, e + 0.3], up)
+    t.go("R", "x>=", e - 0.85, mid(G1))
+    t.go("", "vx<=", 0.0, mid(G1))
+    t.go("R", "steps", 32, mid(G1))
+    t.go("", "y<=", f - 0.3, mid(G1))
+    t.go("J", "vy>=", 6.0, mid(G1))
+    with t.choose("s", list(range(0, 100, 2)), need=3, what="how long to hold right as the cap throws you up") as s:
+        t.go("RJ", "steps", s, mid(G1))
+        t.go("J", "land", [G1[2], G1[0] - 0.25, G1[1] + 0.25], mid(G1))
+        t.go("", "vx<=", 0.0, mid(G1))
+        t.go("", "check", {"x": [G1[0] - 0.2, G1[1] + 0.2], "y": [G1[2] - 0.05, G1[2] + 0.05]})
+    with t.must_fail("the second cap without Space: the low throw falls short of the needle", limit=900):
+        t.go("R", "steps", 40, mid(G2))
+        t.go("", "vy>=", 3.0, mid(G2))
+        t.go("R", "steps", 44, mid(G2))
+        t.go("", "land", [G2[2], G2[0] - 0.25, G2[1] + 0.25], mid(G2))
+    t.go("L", "x<=", G1[0] + 0.95, mid(G1))
+    t.go("", "vx>=", 0.0, mid(G1))
+    t.go("", "check", {"x": [G1[0] - 0.25, G1[1] - 0.2], "y": [G1[2] - 0.05, G1[2] + 0.05]})
+    with t.choose("k2", list(range(4, 70, 2)), need=3, what="how long to hold right dropping onto the second cap") as k2:
+        t.go("RJ", "steps", k2, mid(G2))
+        t.go("J", "vy>=", 6.0, mid(G2))
+        t.go("RJ", "steps", 36, mid(G2))
+        t.go("J", "land", [G2[2], G2[0] - 0.25, G2[1] + 0.25], mid(G2))
+        t.go("", "vx<=", 0.0, mid(G2))
+        t.go("", "check", {"x": [G2[0] - 0.2, G2[1] + 0.2], "y": [G2[2] - 0.05, G2[2] + 0.05]})
+    with t.choose("k3", list(range(4, 70, 2)), need=3, what="how long to hold right on the jump to the lip") as k3:
+        t.go("RJ", "steps", k3, pt(xw + 1.0, out - 0.4))
+        t.go("J", "land", [out, xw - 0.3, xw + 5.0], pt(xw + 1.0, out - 0.4))
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)
     W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
