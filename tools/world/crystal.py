@@ -2034,7 +2034,9 @@ def build(world, t) -> list:
     t.sign(0.0, "B07_SIGN_BEAM")
     paved(2.5)
     DOWN, UP, RIGHT, LEFT = 768, 256, 0, 512
-    LIT_PIT_SKIP = set()     # rooms whose prism is turned from somewhere the pit is not entered from
+    # Rooms that prove their own pits with the light on: the prism is turned
+    # from an island, or the lit bridge carries you over the first pit.
+    LIT_PIT_SKIP = {"B07-S15-O04", "B07-S15-O08"}
     # Rooms whose lit slab lies over the pit's step: there the proof waits out
     # the beam (held 3 s, fading 1 s, the slab lingering 0.5 s) before the climb.
     LIT_PIT_WAIT = {"B07-S08-O01": 600}
@@ -4593,6 +4595,7 @@ def build(world, t) -> list:
         t.go("R", "x>=", I[1] - 0.3)
         t.go("RJ", "land", [D1[2], D1[0] - 0.25, D1[1] + 0.25])
     turn(P)
+    pit_back(I[1], I[2], low, why="the beam turned: from the pit past the island, the steps lead back up onto it")
     with t.choose("h1", list(range(0, 40)), need=3, what="how long to hold right on the hop to the first dark slab", limit=600) as h1:
         t.go("RJ", "steps", h1)
         t.go("J", "land", [D1[2], D1[0] - 0.25, D1[1] + 0.25])
@@ -4822,6 +4825,8 @@ def build(world, t) -> list:
     t.go("L", "x<=", I[0] + 0.45)
     t.go("", "vx>=", 0.0)
     turn(P2)
+    pit_back(I[1], I[2], low, wait=600,
+             why="too slow past the island: the light swings back, and from the pit the steps lead up onto the island")
     with t.choose("h2", list(range(0, 60)), need=3, what="how long to hold right on the hop to the first dark step", limit=600) as h2:
         t.go("RJ", "steps", h2)
         t.go("J", "land", [D2[2], D2[0] - 0.25, D2[1] + 0.25])
@@ -4836,6 +4841,8 @@ def build(world, t) -> list:
     t.go("", "vx<=", 0.0)
     t.go("", "check", {"x": [P3[0] + 0.5, L3[1] + 0.25]})
     turn(P3)
+    pit_back(L3[1], L3[2], low, wait=600,
+             why="too slow past the ledge: the light swings back, and from the pit the steps lead up onto the ledge")
     t.go("R", "x>=", L3[1] - 0.3)
     t.go("RJ", "land", [D4[2], D4[0] - 0.25, D4[1] + 0.25])
     t.go("", "vx<=", 0.0)
