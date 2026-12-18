@@ -2385,16 +2385,34 @@ static func _fall_feature(c: CanvasItem, kind: String, root: Vector2, tip: Vecto
 				c.draw_line(spike[0], spike[1], rim, 3.0)
 				c.draw_line(at, at + (spike[1] - at) * 0.8, glow_c, 2.5)
 		"wind":
+			# A vent in the wall above the ledge, breathing out: a dark slot
+			# with a worn lip, and ribbons of air curling up the shaft from it.
+			var at := root + Vector2(side * r.randf_range(150, 220), -r.randf_range(120, 220))
+			var wide := r.randf_range(70, 110)
+			var slot := PackedVector2Array()
+			for q in 10:
+				var a := TAU * q / 10.0
+				slot.append(at + Vector2(cos(a) * wide * r.randf_range(0.85, 1.1), sin(a) * wide * 0.42 * r.randf_range(0.8, 1.1)))
+			c.draw_colored_polygon(slot, Color(0.04, 0.03, 0.04))
+			c.draw_polyline(PackedVector2Array([slot[0], slot[1], slot[2], slot[3], slot[4], slot[5]]), Color(rim, 0.55), 4.0)
+			# Two slow ribbons of breath, fading as they rise.
 			for k in 2:
-				var at := root + Vector2(side * r.randf_range(80, 220), -r.randf_range(80, 300))
-				c.draw_set_transform(at, 0.0, Vector2(0.7, 1.0))
-				c.draw_circle(Vector2.ZERO, r.randf_range(40, 70), Color(0.05, 0.04, 0.05))
-				c.draw_arc(Vector2.ZERO, 70.0, PI * 0.9, PI * 1.9, 16, rim, 4.0)
-				c.draw_set_transform(Vector2.ZERO)
-			for k in 4:
-				var y := root.y - r.randf_range(0, 400)
-				var x := root.x + inward * r.randf_range(100, 500)
-				c.draw_line(Vector2(x, y), Vector2(x + inward * r.randf_range(200, 500), y + r.randf_range(-12, 12)), Color(glow_c, 0.35), 3.0)
+				var ribbon := PackedVector2Array()
+				var fade := PackedColorArray()
+				var wide_fade := PackedColorArray()
+				var start := at + Vector2(inward * wide * 0.8, -10.0 + k * 22.0)
+				var lean := 300.0 + k * 140.0
+				var rise := 180.0 + k * 90.0
+				for q in 12:
+					var u := q / 11.0
+					ribbon.append(start + Vector2(inward * u * lean, -u * u * rise))
+					fade.append(Color(glow_c.lightened(0.3), 0.3 * (1.0 - u)))
+					wide_fade.append(Color(glow_c, 0.1 * (1.0 - u)))
+				c.draw_polyline_colors(ribbon, wide_fade, 16.0)
+				c.draw_polyline_colors(ribbon, fade, 2.5)
+			for k in 3:
+				var grit := at + Vector2(inward * r.randf_range(80, 300), -r.randf_range(20, 200))
+				c.draw_circle(grit, r.randf_range(2, 4), Color(stone, 0.7))
 		"threads":
 			for k in 3:
 				var x := root.x + side * r.randf_range(30, 160)
