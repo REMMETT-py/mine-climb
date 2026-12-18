@@ -482,6 +482,114 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(a, out - 0.1, t.x, out + 3.0))
 
+    def sway(px, py, arm, angle, period, phase=0, chain=1.5, kind="ring"):
+        """A red ring on a long stalk from the roof at (px, py), swaying angle
+        radians each side once every `period` steps (at its +x end at phase 0)."""
+        h = W.hook(px, py - arm, 0.4, chain, kind)
+        h["sway"] = {"pivot": [round(px, 4), round(py, 4)], "angle": float(angle), "period": int(period), "phase": int(phase)}
+        return h
+
+    def metronome(h, x, y):
+        """An unseen clock beside a swaying ring (a vent that lifts nothing, in
+        the rock): "vent_on" fires as the ring sets off from its +x end."""
+        sw = h["sway"]
+        W.vents.append({"at": [round(x, 4), round(y, 4)], "w": 0.1, "h": 0.1, "lift": 0.0, "cap": 0.0,
+                        "period": sw["period"], "on": sw["period"] // 2, "phase": sw["phase"]})
+        return f"V{len(W.vents) - 1}"
+
+    t.begin("B07-S02-O03", ["lamp_platform", "hook_moving", "run_gap"], ["slow"], difficulty=46, fall_cost=7.0)
+    # Sway to the Glass: a ring on a long stalk sways over a gulf. Catch it
+    # at your end, ride its sway, and while it carries you turn the lamp on
+    # a narrow ledge of clouded crystal high across; let go onto it, then a
+    # running jump up to a second ledge and the way on.
+    paved(1.0)
+    e, f = t.x, t.f
+    low = f - DEEP
+    h = sway(e + 3.4, f + 9.6, 5.6, 0.6, 600, phase=0)
+    tick = metronome(h, e - 3.0, f - 2.0)
+    G1 = glass(e + 7.4, e + 10.0, f + 2.8)
+    G2 = glass(e + 12.2, e + 14.6, f + 4.0)
+    xw = G2[1] + 1.4
+    out = f + 5.3
+    over(low, G1[2], G2[2], out)
+    floor(xw, low, roof=8.0)
+    paved(6.0, out)
+    t.go("R", "x>=", e - 0.6)
+    stop(30)
+    t.go("", "vent_off", tick)
+    t.go("", "vent_on", tick)
+    with t.choose("d", list(range(150, 450, 8)), need=3, what="when to jump for the ring at your end", limit=1200) as d:
+        t.go("", "steps", d)
+        t.go("J", "steps", 20)
+        t.go("JS", "mode", "HOOK", ring_aim(h))
+    with t.must_fail("the lamp kept on the ring: the ledge is a ghost", limit=1200):
+        t.go("S", "steps", 200, ring_aim(h))
+        t.go("R", "land", [G1[2], G1[0], G1[1]], ring_aim(h))
+    with t.choose("k", list(range(60, 420, 3)), need=3, what="when to let go toward the lit ledge", limit=1200) as k:
+        t.go("S", "steps", k, mid(G1))
+        t.go("R", "land", [G1[2], G1[0] - 0.25, G1[1] + 0.25], mid(G1))
+    t.go("", "steps", 2, mid(G1))
+    t.go("L", "x<=", G1[0] + 0.4, mid(G1))
+    t.go("", "vx>=", 0.0, mid(G2))
+    with t.choose("tk", spread(G1[1] - 1.4, G1[1] + 0.27, 18), need=3, what="the running jump to the high ledge", unit="m") as tk:
+        t.go("R", "x>=", tk, mid(G2))
+        t.go("RJ", "land", [G2[2], G2[0] - 0.25, G2[1] + 0.25], mid(G2))
+    t.go("L", "x<=", G2[0] + 0.5, mid(G2))
+    t.go("", "vx>=", 0.0, mid(G2))
+    t.go("R", "x>=", G2[1] - 0.3, pt(xw + 1.0, out - 0.4))
+    t.go("RJ", "land", [out, xw - 0.25, xw + 5.0], pt(xw + 3.0, out - 0.4))
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+    with t.must_work("from the gulf, the steps lead back to the ledge", limit=1800):
+        t.go("L", "x<=", G2[0] - 0.4, pt(G2[0], low - 9.0))
+        t.go("", "landed")
+        t.go("", "check", {"y": [low - 0.05, low + 0.05]})
+        t.go("L", "x<=", e + 1.9)
+        t.go("LJ", "land", [f - DEEP / 2, e - 0.3, e + 1.4])
+        t.go("L", "x<=", e + 0.5)
+        t.go("LJ", "land", [f, e - 8.0, e + 0.3])
+
+    t.begin("B07-S02-O04", ["lamp_platform", "wet_slick", "run_gap"], ["wide"], difficulty=47, fall_cost=6.5)
+    # The Long Shine: a runway of wet limestone, the last of the rain, and a
+    # gulf too wide for a jump from dry stone. Across it, a ledge of clouded
+    # crystal: take the whole runway, jump at the brink and light the ledge
+    # before you come down on it. Then two short hops up the far wall.
+    paved(2.0)
+    f = t.f
+    x0 = t.x
+    paved(6.0, f, mat=LIME)
+    e = t.x
+    G1 = glass(e + 4.6, e + 6.6, f)
+    G2 = glass(e + 8.0, e + 10.2, f + 1.3)
+    xw = G2[1] + 1.0
+    out = f + 2.6
+    low = f - DEEP
+    over(low, G1[2], out)
+    floor(xw, low)
+    paved(5.0, out)
+    with t.must_fail("from dry stone a metre back, walking: the jump falls short"):
+        t.go("R", "x>=", e - 1.3, mid(G1))
+        stop(60)
+        t.go("R", "x>=", e - 0.3, mid(G1))
+        t.go("RJ", "land", [G1[2], G1[0], G1[1]], mid(G1))
+    with t.must_fail("the lamp on the far wall, not the ledge: it stays a ghost"):
+        t.go("R", "x>=", e - 0.3, pt(e + 12.0, f + 6.0))
+        t.go("RJ", "land", [G1[2], G1[0], G1[1]], pt(e + 12.0, f + 6.0))
+    pit_back(e, f, low, aim=pt(e + 1.0, low - 9.0))
+    t.go("R", "x>=", x0 - 1.5, mid(G1))
+    with t.choose("tk", spread(e - 1.5, e + 0.27, 30), need=3, what="the jump off the wet runway", unit="m") as tk:
+        t.go("R", "x>=", tk, mid(G1))
+        t.go("RJ", "land", [G1[2], G1[0] - 0.25, G1[1] + 0.25], mid(G2))
+    with t.choose("tk2", spread(G1[0], G1[1] + 0.27, 16), need=3, what="the jump on from the ledge, still sliding", unit="m") as tk2:
+        t.go("R", "x>=", tk2, mid(G2))
+        t.go("RJ", "land", [G2[2], G2[0] - 0.25, G2[1] + 0.25], mid(G2))
+    t.go("L", "x<=", G2[0] + 0.4, mid(G2))
+    t.go("", "vx>=", 0.0, mid(G2))
+    t.go("R", "x>=", G2[1] - 0.3, pt(xw + 1.0, out - 0.4))
+    t.go("RJ", "land", [out, xw - 0.25, xw + 5.0], pt(xw + 3.0, out - 0.4))
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)
     W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
@@ -494,15 +602,26 @@ def build(world, t) -> list:
 
 
 def _patch(W, cmd0):
-    """Names in this level's route ("@H<k>" hooks) become the game's numbers:
-    the game numbers them chunk by chunk."""
+    """Names in this level's route ("@H<k>" hooks, "V<k>" vents, "D<k>" drips)
+    become the game's numbers: the game numbers them chunk by chunk."""
     chunk = 32.0
-    ks = sorted(range(len(W.hooks)), key=lambda k: (int(W.hooks[k]["at"][1] // chunk), k))
-    hooks = {k: i for i, k in enumerate(ks)}
+
+    def order(items, y_of):
+        ks = sorted(range(len(items)), key=lambda k: (int(y_of(items[k]) // chunk), k))
+        return {k: i for i, k in enumerate(ks)}
+
+    hooks = order(W.hooks, lambda h: h["at"][1])
+    vents = order(W.vents, lambda v: v["at"][1])
+    drips = order(W.drips, lambda d: d["at"][1])
 
     def name(v):
-        if isinstance(v, str) and v.startswith("@H"):
-            return "@" + str(hooks[int(v[2:])])
+        if isinstance(v, str):
+            if v.startswith("@H"):
+                return "@" + str(hooks[int(v[2:])])
+            if v.startswith("V") and v[1:].isdigit():
+                return vents[int(v[1:])]
+            if v.startswith("D") and v[1:].isdigit():
+                return drips[int(v[1:])]
         return v
 
     def walk(items):
