@@ -9288,13 +9288,13 @@
    ],
    "difficulty": 49,
    "fall_cost_m": 3.0,
-   "layout_hash": "5b2ec06c29d99611",
+   "layout_hash": "930d7b5c01696229",
    "replay": "game/data/replays/world_route.json",
    "area": [
     7788.38,
-    1459.65,
+    1459.25,
     7794.38,
-    1462.75
+    1462.35
    ]
   },
   {
@@ -9317,9 +9317,9 @@
    "replay": "game/data/replays/world_route.json",
    "area": [
     7816.38,
-    1463.95,
+    1463.55,
     7822.38,
-    1467.05
+    1466.65
    ]
   },
   {
@@ -9342,9 +9342,9 @@
    "replay": "game/data/replays/world_route.json",
    "area": [
     7832.38,
-    1468.25,
+    1467.85,
     7839.88,
-    1470.55
+    1470.15
    ]
   },
   {
@@ -9364,13 +9364,13 @@
    ],
    "difficulty": 50,
    "fall_cost_m": 3.0,
-   "layout_hash": "6493e3bbd7a6904c",
+   "layout_hash": "fa6db2bf1524383a",
    "replay": "game/data/replays/world_route.json",
    "area": [
     7854.88,
-    1474.25,
+    1473.45,
     7860.88,
-    1477.35
+    1476.55
    ]
   }
  ],

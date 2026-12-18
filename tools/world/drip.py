@@ -5016,7 +5016,7 @@ def build(world, t) -> list:
     A = W.hook(round(b - 4.5, 2), sfc - 2.2, 0.4, 1.5)
     ax = A["at"][0]
     B = W.hook(round(b - 1.6, 2), sfc + 7.4, 0.4, 1.5)
-    X = (b, sfc + 6.5)                                        # higher than the deep ring's throw
+    X = (b, sfc + 6.1)                                        # higher than the deep ring's throw
     paved(6.0, X[1], roof=4.0)
     W.prop("old_sea", a, sfc, w=round(b - a, 2))
     t.go("R", "wet>=", 0.6)
@@ -5191,7 +5191,7 @@ def build(world, t) -> list:
     t.box(cx, sfc - 1.6, cx + 0.8, sfc + 9.0)                  # the curtain
     W.prop("lake_curtain", cx, sfc - 1.6, w=0.8)
     B = W.hook(round(b - 1.6, 2), sfc + 7.4, 0.4, 1.5)
-    X = (b, sfc + 6.5)                                        # higher than the deep ring's throw
+    X = (b, sfc + 6.1)                                        # higher than the deep ring's throw
     paved(6.0, X[1], roof=4.0)
     W.prop("silt", a, sfc, w=round(b - a, 2))
     t.go("R", "wet>=", 0.6)
@@ -5208,6 +5208,10 @@ def build(world, t) -> list:
         t.go("D", "steps", m)
         t.go("DS", "mode", "HOOK", ring_aim(A))
     t.go("S", "dir", -1, ring_aim(A))
+    with t.must_fail("the deep ring's throw alone, for the way out: short of it", limit=900):
+        t.go("S", "dir", 1, ring_aim(A))
+        t.go("S", "x>=", ax + 1.2, ring_aim(A))
+        t.go("R", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
     with t.choose("r", spread(ax + 0.1, ax + 1.6, 16), need=3, what="when to let go of the deep ring, for the high one", unit="m", limit=900) as r:
         t.go("S", "dir", 1, ring_aim(A))
         t.go("S", "x>=", r, ring_aim(A))

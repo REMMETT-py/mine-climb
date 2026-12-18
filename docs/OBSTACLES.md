@@ -446,7 +446,7 @@ Every built obstacle set-up, rendered from `tools/obstacles.json`. `tools/check_
 | B06-S29-O03 | B06-S29 | dive_breach, bounce_cap, current_ride | fast, offset | 48 | 1.5 | `62a628ea2e1975d4` | `game/data/replays/world_route.json` |
 | B06-S30-O01 | B06-S30 | current_ride, dive_breach, swim, edge_landing | high, chain | 49 | 1 | `1be59edae3806111` | `game/data/replays/world_route.json` |
 | B06-S30-O02 | B06-S30 | current_ride, hook_static, release_launch, swim | high, offset | 49 | 1.5 | `76f0362cb374913c` | `game/data/replays/world_route.json` |
-| B06-S31-O01 | B06-S31 | hook_underwater, current_ride, swing_transfer, release_launch | high, chain | 49 | 3 | `5b2ec06c29d99611` | `game/data/replays/world_route.json` |
+| B06-S31-O01 | B06-S31 | hook_underwater, current_ride, swing_transfer, release_launch | high, chain | 49 | 3 | `930d7b5c01696229` | `game/data/replays/world_route.json` |
 | B06-S31-O02 | B06-S31 | swing_transfer, current_ride, hook_underwater, release_launch | chain, fast | 50 | 4 | `d10f2ac3cede04ed` | `game/data/replays/world_route.json` |
 | B06-S31-O03 | B06-S31 | ricochet_read, current_ride, hook_static, release_launch | high, combo | 50 | 6 | `d5a1ab9f154cfb2c` | `game/data/replays/world_route.json` |
-| B06-S31-O04 | B06-S31 | current_ride, hook_underwater, swing_transfer, swim | chain, low, fast | 50 | 3 | `6493e3bbd7a6904c` | `game/data/replays/world_route.json` |
+| B06-S31-O04 | B06-S31 | current_ride, hook_underwater, swing_transfer, swim | chain, low, fast | 50 | 3 | `fa6db2bf1524383a` | `game/data/replays/world_route.json` |
