@@ -36,6 +36,8 @@ const NOTE_REACH: float = 1.9           # a swung pick finds a humming crystal t
 const NOTE_NEAR: float = 0.3            # ... within this of the aim line at the shoulder ...
 const NOTE_WIDEN: float = 0.15          # ... widening this much per metre out (0.58 m at full reach)
 const NOTE_SEEK_EXTRA: int = 6          # steps the pick keeps looking after the swing is over
+const BEAM_CACHE_MOVE: float = 24.0     # m the miner can move before the light is traced again
+const GHOST_REACH: float = 40.0         # m: the columns and rings a copy run ahead looks at
 const CRYSTAL_NEAR: float = 18.0         # crystal this far above or below the miner is worked out each step
 const SHATTER_TURNS: int = 2             # a crystal ring breaks when the swing turns round the second time
 const SHATTER_REGROW: int = 720          # steps until a broken crystal ring is whole again (6 s)
@@ -193,8 +195,17 @@ var tube_y0: float = 0.0
 ## nothing the copy meets (see SimWorld.place_movers_near), only the cost.
 var ghost_band: float = 0.0
 var _climb_keys: int = 0               # this step's Up (1) or Down (-1) while hanging
-var _beam_k := PackedInt32Array()      # a copy run ahead: the prisms' ways the beams were last traced for ...
-var _beam_y: float = INF               # ... and where
+## The light is traced again only when something it depends on changes (the
+## prisms' ways, the rock it can be stopped by, or the miner moving far):
+## tracing it was most of the cost of a step in Singing Crystals (0.7.7).
+var _beam_all := PackedFloat64Array()  # every beam within BEAM_CACHE_SPAN of _beam_y: x0, y0, x1, y1, where the beam starts (y)
+var _beam_k := PackedInt32Array()      # the prisms' ways _beam_all was traced for ...
+var _beam_y: float = INF               # ... where ...
+var _beam_ver: int = -1                # ... and for which rock (see _rock_ver)
+var _ghost_from: float = 0.0           # a copy run ahead: where it started ...
+var _ghost_movers := PackedInt32Array()  # ... and the columns ...
+var _ghost_sways := PackedInt32Array()   # ... and swaying rings that can come near it
+var _rock_ver: int = 0                 # goes up every time a ledge or plug that could stop light comes or goes
 
 # --- derived from feel once ---
 var _hw: float
@@ -307,6 +318,8 @@ func reset_world() -> void:
 	shatter_left.fill(0)
 	shattered.resize(0)
 	beam_pieces.resize(0)
+	_beam_y = INF
+	_rock_ver += 1
 	# Machines rest where they were built, rotten bolts are sound.
 	var nm := world.machine_count()
 	mach_start.resize(nm)
@@ -340,6 +353,7 @@ func reset_progress() -> void:
 	for b in world.box_count():
 		rubble_left[b] = int(world.mat(b, SimWorld.M_HITS))
 	gone.resize(world.box_count())
+	_rock_ver += 1
 	for b in world.box_count():
 		if rubble_left[b] == 0 and world.mat(b, SimWorld.M_HITS) > 0.0:
 			gone[b] = 1
@@ -1136,7 +1150,9 @@ func _step_movers() -> void:
 	var riding := -1
 	if is_grounded() and ground == GROUND_BOX and ground_box >= 0:
 		riding = world.mover_of[ground_box]
-	if ghost_band > 0.0:
+	if ghost_band > 0.0 and absf(y - _ghost_from) < GHOST_REACH - ghost_band:
+		world.place_movers_listed(step_count, y - ghost_band, y + ghost_band, _ghost_movers, _ghost_sways)
+	elif ghost_band > 0.0:
 		world.place_movers_near(step_count, y - ghost_band, y + ghost_band)
 	else:
 		world.place_movers(step_count)
@@ -1147,7 +1163,12 @@ func _step_movers() -> void:
 		_hang_move(x + world.sway_x(sw, step_count) - world.sway_x(sw, step_count - 1),
 			y + world.sway_y(sw, step_count) - world.sway_y(sw, step_count - 1),
 			world.hooks[hook * SimWorld.HOOK_STRIDE], world.hooks[hook * SimWorld.HOOK_STRIDE + 1])
+	var span := world.mover_spans()
 	for m in world.mover_count():
+		# A column whose whole travel stays clear of the miner can neither carry
+		# nor push them: skipped, the same result for a fraction of the cost.
+		if m != riding and (y >= span[m * 2 + 1] + 1.0 or y + _h <= span[m * 2] - 1.0):
+			continue
 		var o := m * SimWorld.MOVER_STRIDE
 		var b := int(world.movers[o])
 		var was := world.movers[o + 6] + world.mover_lift(m, step_count - 1)
@@ -1179,6 +1200,7 @@ func _step_crumbles() -> void:
 			crumble_left[b] -= 1
 			if crumble_left[b] == 0:
 				gone[b] = 1
+				_rock_ver += 1
 				regrow_left[b] = maxi(1, Sim.steps(world.mat(b, SimWorld.M_REGROW)))
 				ev_crumbled = b
 		elif regrow_left[b] > 0:
@@ -1192,6 +1214,7 @@ func _step_crumbles() -> void:
 					regrow_left[b] = 1
 				else:
 					gone[b] = 0
+					_rock_ver += 1
 					ev_regrew = b
 		if crumble_left[b] > 0 or regrow_left[b] > 0:
 			still.append(b)
@@ -2073,8 +2096,11 @@ func copy_from(other: PlayerSim) -> void:
 	note_seek = other.note_seek
 	climb = other.climb
 	beam_pieces = other.beam_pieces.duplicate()
-	_beam_k = other.prism_k.duplicate()
-	_beam_y = other.y
+	_beam_all = other._beam_all.duplicate()
+	_beam_k = other._beam_k.duplicate()
+	_beam_y = other._beam_y
+	_beam_ver = other._beam_ver
+	_rock_ver = other._rock_ver
 	mach_start = other.mach_start.duplicate()
 	mach_s = other.mach_s.duplicate()
 	mach_leg = other.mach_leg.duplicate()
@@ -2116,6 +2142,11 @@ func predict_release(ghost: PlayerSim, input: int, aim_units: int, count: int, e
 	var out := PackedVector3Array()
 	ghost.copy_from(self)
 	ghost.ghost_band = 12.0
+	# Only the columns and rings that can come within reach of the copy are
+	# looked at, step after step (the copy cannot fly GHOST_REACH in 70 steps;
+	# if it ever does, it goes back to looking at all of them).
+	ghost._ghost_from = y
+	world.movers_within(y - GHOST_REACH, y + GHOST_REACH, ghost._ghost_movers, ghost._ghost_sways)
 	var keys := input & ~Sim.IN_SWING
 	var alive := true
 	for i in count:
@@ -2234,6 +2265,7 @@ func _strike() -> void:
 		ev_strike_y = sy + dy * tip_at
 		if rubble_left[b] == 0:
 			gone[b] = 1
+			_rock_ver += 1
 			world.off = gone
 			ev_rubble_broken = true
 		return
@@ -2525,13 +2557,7 @@ func _step_crystals() -> void:
 	if world.crystal_boxes.is_empty():
 		return
 	if world.beam_count() > 0:
-		if ghost_band > 0.0 and _beam_k == prism_k and absf(_beam_y - y) < 4.0:
-			pass   # a copy run ahead: the light has not moved (no prism turned), and tracing it is the dearest part of a step
-		else:
-			world.trace_beams(prism_k, beam_pieces, y, CRYSTAL_NEAR + SimWorld.BEAM_MAX)
-			if ghost_band > 0.0:
-				_beam_k = prism_k.duplicate()
-				_beam_y = y
+		_trace_light()
 	var changed := false
 	if not glowing.is_empty():
 		var still := PackedInt32Array()
@@ -2579,6 +2605,28 @@ func _step_crystals() -> void:
 		glow_left[b] = LAMP_LINGER
 	if changed:
 		world.off = gone
+
+
+## This step's light near the miner (beam_pieces), the very pieces a full
+## trace would give: beams starting within CRYSTAL_NEAR + BEAM_MAX of the
+## miner, in the same order. The trace behind it is kept until a prism turns,
+## a ledge or plug comes or goes, or the miner leaves the band it covers.
+func _trace_light() -> void:
+	var span := CRYSTAL_NEAR + SimWorld.BEAM_MAX
+	if _beam_ver != _rock_ver or absf(_beam_y - y) > BEAM_CACHE_MOVE or _beam_k != prism_k:
+		world.trace_beams_tagged(prism_k, _beam_all, y, span + BEAM_CACHE_MOVE)
+		_beam_k = prism_k.duplicate()
+		_beam_y = y
+		_beam_ver = _rock_ver
+	beam_pieces.resize(0)
+	var i := 0
+	while i < _beam_all.size():
+		if absf(_beam_all[i + 4] - y) <= span:
+			beam_pieces.append(_beam_all[i])
+			beam_pieces.append(_beam_all[i + 1])
+			beam_pieces.append(_beam_all[i + 2])
+			beam_pieces.append(_beam_all[i + 3])
+		i += 5
 
 
 ## Broken rings (crystal, or a rotten bolt pulled out) count down to whole.

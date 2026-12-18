@@ -225,6 +225,8 @@ static func material_name(index: int) -> String:
 	return _names[index] if index >= 0 and index < _names.size() else "basalt"
 
 
+var _mover_spans := PackedFloat64Array()   # see mover_spans()
+
 ## One property of the material of box i.
 func mat(i: int, field: int) -> float:
 	return materials()[box_mat[i] * MAT_STRIDE + field]
@@ -486,6 +488,16 @@ func prism_dir(p: int, k: int) -> int:
 ## pieces are appended to `out` as x0, y0, x1, y1. `turned`: per prism, the
 ## way it is turned. Arithmetic only, read from the state: no randomness.
 func trace_beams(turned: PackedInt32Array, out: PackedFloat64Array, at_y := 0.0, span := INF) -> PackedFloat64Array:
+	return _trace(turned, out, at_y, span, false)
+
+
+## Like trace_beams, with a fifth number per piece: the height its beam starts
+## at, so a caller can keep one trace and pick the beams near the miner.
+func trace_beams_tagged(turned: PackedInt32Array, out: PackedFloat64Array, at_y := 0.0, span := INF) -> PackedFloat64Array:
+	return _trace(turned, out, at_y, span, true)
+
+
+func _trace(turned: PackedInt32Array, out: PackedFloat64Array, at_y: float, span: float, tagged: bool) -> PackedFloat64Array:
 	out.resize(0)
 	for k in beam_count():
 		var o := k * BEAM_STRIDE
@@ -514,6 +526,8 @@ func trace_beams(turned: PackedInt32Array, out: PackedFloat64Array, at_y := 0.0,
 					reach = along
 					hit_prism = p
 			out.append_array(PackedFloat64Array([ax, ay, ax + dx * reach, ay + dy * reach]))
+			if tagged:
+				out.append(beams[o + 1])
 			if hit_prism < 0:
 				break
 			left -= reach
@@ -671,6 +685,63 @@ func place_movers(step: int) -> void:
 			boxes[i + 2] = movers[o + 9] + shift
 	for s in sway_count():
 		var h := int(sways[s * SWAY_STRIDE]) * HOOK_STRIDE
+		hooks[h] = sway_x(s, step)
+		hooks[h + 1] = sway_y(s, step)
+
+
+## Every column's lowest bottom and highest top over its whole travel, two
+## numbers per column, worked out once.
+func mover_spans() -> PackedFloat64Array:
+	if _mover_spans.size() != mover_count() * 2:
+		_mover_spans.resize(mover_count() * 2)
+		for m in mover_count():
+			var o := m * MOVER_STRIDE
+			var lift := movers[o + 1]
+			_mover_spans[m * 2] = movers[o + 5] + minf(lift, 0.0)
+			_mover_spans[m * 2 + 1] = movers[o + 6] + maxf(lift, 0.0)
+	return _mover_spans
+
+
+## The columns and swaying rings whose whole range of travel can come within
+## [lo, hi], into `movers` and `sways` (a copy run ahead keeps them).
+func movers_within(lo: float, hi: float, movers_out: PackedInt32Array, sways_out: PackedInt32Array) -> void:
+	movers_out.resize(0)
+	sways_out.resize(0)
+	for m in mover_count():
+		var o := m * MOVER_STRIDE
+		var lift := movers[o + 1]
+		if movers[o + 5] + minf(lift, 0.0) > hi or movers[o + 6] + maxf(lift, 0.0) < lo:
+			continue
+		movers_out.append(m)
+	for s in sway_count():
+		var o := s * SWAY_STRIDE
+		if sways[o + 2] - sways[o + 3] > hi or sways[o + 2] < lo:
+			continue
+		sways_out.append(s)
+
+
+## place_movers_near, looking only at the listed columns and rings: the same
+## result, as long as every one that can come within [lo, hi] is listed.
+func place_movers_listed(step: int, lo: float, hi: float, mover_list: PackedInt32Array, sway_list: PackedInt32Array) -> void:
+	movers_step = step
+	for m in mover_list:
+		var o := m * MOVER_STRIDE
+		var lift := movers[o + 1]
+		if movers[o + 5] + minf(lift, 0.0) > hi or movers[o + 6] + maxf(lift, 0.0) < lo:
+			continue
+		var i := int(movers[o]) << 2
+		var travel := mover_travel(m, step)
+		boxes[i + 1] = movers[o + 5] + lift * travel
+		boxes[i + 3] = movers[o + 6] + lift * travel
+		if movers[o + 7] != 0.0:
+			var shift := movers[o + 7] * travel
+			boxes[i] = movers[o + 8] + shift
+			boxes[i + 2] = movers[o + 9] + shift
+	for s in sway_list:
+		var o := s * SWAY_STRIDE
+		if sways[o + 2] - sways[o + 3] > hi or sways[o + 2] < lo:
+			continue
+		var h := int(sways[o]) * HOOK_STRIDE
 		hooks[h] = sway_x(s, step)
 		hooks[h + 1] = sway_y(s, step)
 
