@@ -4563,6 +4563,64 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
+    t.begin("B07-S15-O06", ["beam_redirect", "hook_static", "lamp_platform"], ["high"], difficulty=65, fall_cost=5.0)
+    # Down to the Light, Up by the Lamp: the prism at the edge sends the beam
+    # down onto a dark slab in the drop. Down onto it, leap from it for a ring
+    # far out over the shaft, and swing with your lamp on the clouded ledge
+    # beyond: it is the only way up, and it wakes only in your light.
+    paved(1.0)
+    dev("B07S15f")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f, roof=10.0)
+    e = t.x
+    D1 = dark(round(e + 3.2, 2), round(e + 5.0, 2), f - 2.0)
+    R = W.hook(round(D1[1] + 1.9, 2), D1[2] + 5.6, 0.4, 1.5)
+    rx = R["at"][0]
+    G = glass(round(rx + 2.4, 2), round(rx + 4.8, 2), R["at"][1] - 1.0)
+    P = prism_on_floor(e - 0.4, f, [DOWN, aim_dir(e - 0.4, f + 0.35, (D1[0] + D1[1]) * 0.5, D1[2] - 0.25)])
+    W.beam(P[0], f + 6.6, DOWN, 40.0)
+    xw = G[1]
+    out = G[2]
+    low = D1[2] - 3.0
+    over(low, D1[2], G[2])
+    floor(G[0], low, roof=12.0)
+    paved(xw - G[0], low, roof=12.0)
+    paved(6.0, out)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    with t.must_fail("straight for the ring from the edge: it hangs too far out", limit=900):
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(R))
+    with t.must_fail("down onto the slab with the prism unturned: dark, it lets you through", limit=900):
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJ", "land", [D1[2], D1[0] - 0.25, D1[1] + 0.25])
+    t.go("R", "x>=", P[0] - 1.25)
+    t.go("", "vx<=", 0.0)
+    turn(P)
+    t.go("L", "x<=", P[0] - 1.6)
+    t.go("", "vx>=", 0.0)
+    t.go("R", "x>=", e - 0.3)
+    t.go("RJ", "land", [D1[2], D1[0] - 0.25, D1[1] + 0.25])
+    t.go("", "vx<=", 0.0)
+    t.go("L", "x<=", D1[0] + 0.4)
+    t.go("", "vx>=", 0.0)
+    t.go("R", "x>=", D1[1] - 0.3)
+    t.go("RJS", "mode", "HOOK", ring_aim(R))
+    with t.must_fail("the lamp left on the ring: the ledge is a ghost", limit=900):
+        t.go("S", "x>=", rx + 0.9, ring_aim(R))
+        t.go("R", "land", [G[2], G[0] - 0.25, G[1] + 0.25], ring_aim(R))
+    with t.must_fail("a late release over the ledge for the rock beyond: out of reach", limit=900):
+        t.go("S", "x>=", rx + 1.8, ring_aim(R))
+        t.go("R", "land", [out, xw + 0.3, xw + 6.0], ring_aim(R))
+    with t.choose("r", spread(rx - 0.4, rx + 1.9, 47), need=3, what="when to let go of the ring, the lamp on the ledge", unit="m", limit=900) as r:
+        t.go("S", "x>=", r, mid(G))
+        t.go("R", "land", [G[2], G[0] - 0.25, G[1] + 0.25], mid(G))
+    t.go("R", "x>=", xw + 0.5, mid(G))
+    t.run_to(t.x - 1.5)
+    t.end(area=(G[0], out - 0.1, t.x, out + 3.0))
+
     # ================================================================ the end of what is built
     if os.environ.get("CRYSTAL_HEIGHTS"):
         print(f"end plan +350.0, built {t.f - START:+.1f}", file=sys.stderr)
