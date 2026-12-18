@@ -362,8 +362,10 @@ def build(world, t) -> list:
     strike(*lever3, wait=4)
     t.go("", "mach_y<=", [W3[0] + 0.5, W3low - 0.2, W3low + 0.01])
     t.go("R", "x>=", K2[1] - 0.3)
-    t.go("RJ", "landed")
-    t.go("", "check", {"x": [W3[0] - 0.25, W3[1] + 0.25], "y": [W3low - 0.05, W3[2]]})
+    with t.choose(f"h{next(names)}", list(range(4, 50, 2)), need=4, what="the jump onto the weight") as v:
+        t.go("RJ", "steps", v)
+        t.go("J", "landed")
+        t.go("", "check", {"x": [W3[0] - 0.25, W3[1] + 0.25], "y": [W3low - 0.05, W3[2]]})
     t.go("R", "x>=", W3[0] + 0.6)
     t.go("", "vx<=", 0.0)
     t.go("", "mach_y>=", [W3[0] + 0.5, W3low - 0.2, W3[2] - 0.01])
