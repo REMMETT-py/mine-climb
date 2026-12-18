@@ -1062,7 +1062,7 @@ static func ice(parent: Node2D, length: float) -> Dictionary:
 	var maw := Vector2(length, ICE_Y + 110.0)
 	# The Sigh: a black wound in the ice. Seen from the side and a little above,
 	# its far wall drops away in blue ice into the dark; snow is piled on the lip.
-	paint(parent, func(c: CanvasItem) -> void:
+	paint(parent, func(c: Paint) -> void:
 		var rx := 760.0
 		var ry := 96.0
 		var rim_pts := PackedVector2Array()
@@ -1103,7 +1103,24 @@ static func ice(parent: Node2D, length: float) -> Dictionary:
 			var a := PI * k / 32.0
 			near.append(maw + Vector2(cos(a) * (rx + 4.0), sin(a) * (ry + 4.0)))
 		c.draw_polyline(near, Color(1.0, 0.86, 0.78, 0.8), 5.0)
-	, 1)
+		# A rope barrier on stakes round the lip, red pennants on every other
+		# stake; smaller on the far side, so the eye reads a hole in the ground.
+		for far_side: bool in [true, false]:
+			var prev := Vector2.ZERO
+			for k in 15:
+				var a := (PI + PI * (k + 0.5) / 15.0) if far_side else (PI * (k + 0.5) / 15.0)
+				var foot := maw + Vector2(cos(a) * (rx + 70.0), sin(a) * (ry + 26.0))
+				var tall := 26.0 if far_side else 54.0
+				var thick := 3.0 if far_side else 6.0
+				var top := foot + Vector2(0, -tall)
+				c.draw_line(foot, top, Color(0.16, 0.14, 0.16), thick)
+				if k % 2 == 0:
+					var flap := sin(c.t * 6.0 + k) * 0.25
+					c.draw_colored_polygon(PackedVector2Array([top, top + Vector2(tall * 0.5, tall * (0.12 + flap * 0.1)), top + Vector2(0, tall * 0.3)]), Color(0.9, 0.25, 0.2))
+				if k > 0:
+					sag(c, prev, top + Vector2(0, tall * 0.25), tall * 0.25, Color(0.85, 0.75, 0.3, 0.9), thick * 0.5, 6)
+				prev = top + Vector2(0, tall * 0.25)
+	, 1, true)
 	# The Sigh breathing: every few seconds a slow swell of mist rises out of
 	# the hole and sinks back (the crew say it sighs).
 	paint(parent, func(c: Paint) -> void:
