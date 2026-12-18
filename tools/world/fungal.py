@@ -3271,13 +3271,7 @@ def build(world, t) -> list:
         t.go("R", "land", [X[1], X[0], X[0] + 6.0])
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
-    with t.must_work("from the pit, the steps lead back up", limit=2400):
-        t.go("L", "x<=", X[0] + 0.3)
-        t.go("L", "land", [low, e, X[0]])
-        t.go("L", "x<=", e + 1.9)
-        t.go("LJ", "landed")
-        t.go("L", "x<=", e + 0.5)
-        t.go("LJ", "land", [f, e - 8.0, e + 0.3])
+    # (Its pit is a dead end now, D-070: the proof of that is pit_back's.)
 
     t.begin("B05-S15-O05", ["crumble_ledge", "bounce_cap", "spore_drift", "edge_landing"], ["crumble", "narrow", "wind"], difficulty=43, fall_cost=4.4)
     # Canopy Crust: a crust of ash over the drop, a cap under it, and a drift
