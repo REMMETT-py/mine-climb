@@ -9,7 +9,7 @@ What exists, newest first. Written for a reader who was not here.
   - **Rings under water.** A red ring under the surface swings slow and heavy. Let go under water and the water throws you out higher than any breach.
   - **The Rising Column:** water standing in the air, flowing up, that carries you to its top.
   - The level is taller than planned (435 m, not 340 m), because the breaches climb fast. The levels above are a little shorter in metres to keep the climb at 5,000 m, and none is shorter in time (D-066).
-- **Singing Crystals begins**, in violet: the first 50 of its 94 rooms, up to about 1,678 m (D-065).
+- **Singing Crystals**, in violet: 91 of its 94 rooms, from 1,475 m to about 1,830 m (D-065). Its rooms are each proven from the start of their own section; the whole climb in one run was not re-recorded for this build (one crystal room, B07-S05-O02, failed in that long run and is still to fix).
   - **Clouded crystal** is solid only while your lamp is on it, and for half a second after the light leaves.
   - **Humming crystal:** strike it with the pick from close by and it rings and holds solid for 2.5 s.
   - **Beams and prisms:** light from a crack runs until rock stops it. Strike a prism to turn the beam. **Dark crystal** wakes only in a beam, never in your lamp.
@@ -20,6 +20,8 @@ What exists, newest first. Written for a reader who was not here.
   - **The rim:** the cable drum, the certificate read aloud by Bram ("Lot K-7. Load tested. Passed."), and a look down the hole at cave mouths in every level's colour.
   - **The descent:** ice, then layered rock with quartz veins, the 1913 rope with its lantern, the survey stake, a frozen waterfall and old iron rungs.
   - **The fall:** every level's walls in that level's colours, with side passages glowing as you pass them.
+- **Stuck hint** now says "Stuck? Hold R to respawn at the last checkpoint" (Ruben).
+- **Wet rock in the moss walls** is drawn dark and slick, so it no longer reads as missing moss (Ruben, 579 m).
 - **Level 6's early timing loosened:** one rain-cavern room (Quick Drops) had its run measured as two short windows when it is one long one; it is now measured whole.
 
 ## 0.7.2 (17 Dec 2026): Green Hollow at full length, and the plan in 15 levels
