@@ -1960,13 +1960,15 @@ def build(world, t) -> list:
         t.go("R", "x>=", e - 0.3)
         t.go("RJS", "mode", "HOOK", ring_aim(h))
     pit_back(e, f, low)
+    # The swaying ring drives the swing (D-068): when you catch it decides
+    # when you can let go, so the two are searched together.
     with t.choose("d", list(range(0, 480, 8)), need=3, what="when to run for the ring", limit=1200) as d:
         t.go("", "steps", d)
         t.go("R", "x>=", e - 0.3)
         t.go("RJS", "mode", "HOOK", ring_aim(h))
-    with t.choose("k", list(range(0, 160, 4)), need=3, what="when to let go", limit=1200) as k:
-        t.go("S", "steps", k, ring_aim(h))
-        t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+        with t.choose("k", list(range(0, 160, 4)), need=3, what="when to let go", limit=1200) as k:
+            t.go("S", "steps", k, ring_aim(h))
+            t.go("R", "land", [X[1], X[0], X[0] + 6.0])
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
@@ -2594,7 +2596,9 @@ def build(world, t) -> list:
         t.go("", "check", {"y": [ct - 0.05, ct + 0.05]})
         t.go("RS", "mode", "HOOK", ring_aim(h))
     pit_back(e, f, low)
-    with t.choose("d", list(range(0, 480, 4)), need=3, what="when to run for the cap", limit=1200) as d:
+    # The swaying ring drives the swing (D-068): when you catch it decides
+    # when you can let go, so the two are searched together.
+    with t.choose("d", list(range(0, 480, 8)), need=3, what="when to run for the cap", limit=1200) as d:
         t.go("", "steps", d)
         t.go("R", "x>=", e - 0.2)
         t.go("RJ", "steps", 8)
@@ -2603,9 +2607,9 @@ def build(world, t) -> list:
         t.go("RJ", "vy>=", 1.0)
         t.go("", "check", {"y": [ct - 0.05, ct + 0.05]})
         t.go("JS", "mode", "HOOK", ring_aim(h))
-    with t.choose("k", list(range(0, 300, 4)), need=3, what="when to let go", limit=1200) as k:
-        t.go("S", "steps", k, ring_aim(h))
-        t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+        with t.choose("k", list(range(0, 300, 4)), need=3, what="when to let go", limit=1200) as k:
+            t.go("S", "steps", k, ring_aim(h))
+            t.go("R", "land", [X[1], X[0], X[0] + 6.0])
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
@@ -3212,10 +3216,8 @@ def build(world, t) -> list:
         t.go("S", "dir", -1, ring_aim(ch))
         t.go("S", "x<=", e + 2.6, ring_aim(ch))
         t.go("L", "land", [H[2], H[0], H[1]])
-        t.go("R", "x>=", H[1] + 0.35)
-        t.go("L", "landed")
-        t.go("L", "x<=", e + 0.5)
-        t.go("LJ", "land", [f, e - 8.0, e + 0.3])
+        t.go("R", "x>=", H[1] + 0.3)
+        t.go("L", "land", [f, e - 8.0, e + 0.3])     # off the lip and back left, onto the way in
     with t.choose("r", list(range(0, 300, 3)), need=3, what="when to let go for the far ledge", limit=1200) as r:
         t.go("S", "steps", r, ring_aim(ch))
         t.go("R", "land", [X[1], X[0], X[0] + 6.0])

@@ -1370,9 +1370,9 @@ def build(world, t) -> list:
     over(low, fe + up)
     floor(a, low, roof=HALL)
     paved(5.0, fe + up, roof=HALL)
-    # Four notes, the last at the top of the slope (check_variety: the coda was
-    # easier than the hall below it).
-    D = [tick(s0 + 1.5 * (k + 1), f + 0.6 * (k + 1), beat, swell=40, height=3.6) for k, beat in enumerate((0, 14, 28, 42))]
+    # Five notes, closer together, the last at the top of the slope
+    # (check_variety: the coda was easier than the hall below it).
+    D = [tick(s0 + 1.2 * (k + 1), f + 0.48 * (k + 1), beat, swell=40, height=3.6) for k, beat in enumerate((0, 11, 22, 33, 44))]
     pit_back(e, fe, low, below=2.4, far=a)
 
     def run_of_notes(n):
