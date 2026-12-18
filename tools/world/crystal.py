@@ -3084,15 +3084,13 @@ def build(world, t) -> list:
         t.go("L", "x<=", e + 0.4)
         t.go("LJ", "land", [f, x0 - 4.0, e + 0.3])
         t.go("L", "x<=", x0 - 0.6)
-        stop(360)
+        stop(500)
         take_ring()
     with t.must_work("from the gap, up to the shelf and the edge", limit=1800):
         t.go("R", "x>=", e - 0.3)
         t.go("RJ", "landed")
-        t.go("R", "x>=", e + 3.2)
-        t.go("", "landed")
         t.go("", "check", {"y": [low - 0.05, low + 0.05]})
-        t.go("L", "x<=", e + 3.1)
+        t.go("L", "x<=", e + 3.35)
         t.go("LJ", "land", [shelf, e, e + 2.9])
         t.go("L", "x<=", e + 0.4)
         t.go("LJ", "land", [f, x0 - 4.0, e + 0.3])
@@ -3163,6 +3161,112 @@ def build(world, t) -> list:
     t.go("RJ", "land", [up, lip - 0.25, lip + 6.0])
     t.run_to(t.x - 1.5)
     t.end(area=(lip, up - 0.1, t.x, up + 3.0))
+
+    t.begin("B07-S11-O03", ["hook_shatter", "swing_transfer", "hook_static"], ["chain"], difficulty=47, fall_cost=5.2)
+    # Glass, Then Iron: a crystal ring, and high past it a ring on a bolted
+    # plate. The crystal one gives one swing: let go high and catch the
+    # bolted one in the air. That one holds as long as you like: hang there,
+    # breathe, and let go for the far ledge when you are ready.
+    paved(1.0)
+    dev("B07S11c")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f, roof=9.0)
+    e = t.x
+    A = W.hook(e + 2.0, f + 5.7, 0.4, 1.5, kind="shatter")
+    ax = A["at"][0]
+    B = W.hook(round(ax + 4.0, 2), f + 7.4, 0.4, 1.5)
+    bx = B["at"][0]
+    xw = round(bx + 2.6, 2)
+    out = f + 6.3
+    low = f - DEEP
+    over(low, out)
+    floor(xw, low, roof=10.0)
+    paved(6.0, out)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("R", "x>=", e - 0.3)
+    t.go("RJS", "mode", "HOOK", ring_aim(A))
+    with t.must_fail("letting go low: the bolted ring stays out of reach", limit=700):
+        t.go("S", "x>=", ax - 0.2, ring_aim(A))
+        catch(B)
+    with t.choose("r1", spread(ax - 0.2, ax + 1.7, 39), need=3, what="when to let go of the crystal ring", unit="m", limit=700) as r1:
+        t.go("S", "x>=", r1, ring_aim(A))
+        catch(B)
+    t.go("S", "steps", 300, ring_aim(B))                  # it holds: hang as long as you like
+    t.go("S", "dir", -1, ring_aim(B))
+    t.go("S", "dir", 1, ring_aim(B))
+    with t.choose("r2", spread(bx - 0.4, bx + 1.6, 41), need=3, what="when to let go of the bolted ring", unit="m", limit=900) as r2:
+        t.go("S", "x>=", r2, ring_aim(B))
+        t.go("R", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B07-S11-O04", ["moving_platform", "hook_shatter", "release_launch"], ["moving"], difficulty=48, fall_cost=4.4)
+    # The Lift and the Glass Ring: a column rises out of a hollow and waits
+    # at the top. Over the far side of the hollow hangs a crystal ring. Ride
+    # up, leap for the ring, one swing, and let go for the high ledge. A
+    # miss drops you into the hollow, where the column comes back for you
+    # and the ring has grown again by the time you are up.
+    paved(2.0, roof=8.0)
+    dev("B07S11d")
+    f = t.f
+    a = t.x
+    wd = 2.4
+    rise = 3.0
+    b = a + wd
+    W.mover(a, f - 12.0 - rise - 2.0, b, f, rise, 840, phase=0, hold=240)
+    t.cols.append({"x0": a, "x1": b, "f": f, "ceil": None, "roof": 8.0, "fill": 12.0})
+    t.x = b
+    up = f + rise
+    A = W.hook(round(b + 1.7, 2), up + 4.2, 0.4, 1.5, kind="shatter")
+    ax = A["at"][0]
+    xw = round(ax + 3.0, 2)
+    out = up + 3.0
+    over(f, out)
+    paved(xw - b, f, roof=8.0)
+    paved(6.0, out)
+
+    def ride_up():
+        t.go("R", "x>=", a - 1.7)
+        stop(20)
+        t.go("", "top>=", [a + 1.0, f + 0.3])
+        t.go("", "top<=", [a + 1.0, f + 0.0005])
+        t.go("R", "x>=", a + 1.0)
+        t.go("", "vx<=", 0.0)
+        t.go("", "check", {"x": [a + 1.0, b - 0.3], "grounded": True})
+        t.go("", "top>=", [a + 1.0, up - 0.0005])
+
+    with t.must_fail("a leap for the ring from the floor: out of reach", limit=1500):
+        t.go("R", "x>=", a - 1.7)
+        stop(20)
+        t.go("", "top>=", [a + 1.0, f + 0.3])
+        t.go("", "top<=", [a + 1.0, f + 0.0005])
+        t.go("R", "x>=", b + 0.6)
+        t.go("", "vx<=", 0.0)
+        t.go("RJS", "mode", "HOOK", ring_aim(A))
+    with t.must_work("dropped into the hollow: the column comes back, and the ring has grown again", limit=3000):
+        ride_up()
+        t.go("R", "x>=", b - 0.6)
+        t.go("RJS", "mode", "HOOK", ring_aim(A))
+        t.go("S", "landed", 0, ring_aim(A))
+        t.go("", "top<=", [a + 1.0, f + 0.0005])
+        t.go("L", "x<=", b - 0.8)
+        t.go("", "vx>=", 0.0)
+        t.go("", "top>=", [a + 1.0, up - 0.0005])
+        t.go("", "steps", 120)
+        t.go("R", "x>=", b - 0.6)
+        t.go("RJS", "mode", "HOOK", ring_aim(A))
+    ride_up()
+    with t.choose("tk", spread(b - 1.3, b + 0.25, 21), need=3, what="the leap off the column for the ring", unit="m", limit=900) as tk:
+        t.go("R", "x>=", tk)
+        t.go("RJS", "mode", "HOOK", ring_aim(A))
+    with t.choose("r1", spread(ax - 0.2, ax + 1.7, 39), need=3, what="when to let go toward the high ledge", unit="m", limit=700) as r1:
+        t.go("S", "x>=", r1, ring_aim(A))
+        t.go("R", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)
