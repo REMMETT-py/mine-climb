@@ -12106,13 +12106,13 @@
    "modifiers": [],
    "difficulty": 66,
    "fall_cost_m": 6.0,
-   "layout_hash": "cc2ff6c0479b0466",
+   "layout_hash": "8ecc4471a28babdb",
    "replay": "game/data/replays/world_route.json",
    "area": [
     10052.35,
-    2205.9,
-    10067.95,
-    2210.8
+    2204.3,
+    10072.35,
+    2212.6
    ]
   }
  ],
