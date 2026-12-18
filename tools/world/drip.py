@@ -1370,7 +1370,9 @@ def build(world, t) -> list:
     over(low, fe + up)
     floor(a, low, roof=HALL)
     paved(5.0, fe + up, roof=HALL)
-    D = [tick(s0 + 1.5 * (k + 1), f + 0.6 * (k + 1), beat, swell=40, height=3.6) for k, beat in enumerate((0, 14, 28))]
+    # Four notes, the last at the top of the slope (check_variety: the coda was
+    # easier than the hall below it).
+    D = [tick(s0 + 1.5 * (k + 1), f + 0.6 * (k + 1), beat, swell=40, height=3.6) for k, beat in enumerate((0, 14, 28, 42))]
     pit_back(e, fe, low, below=2.4, far=a)
 
     def run_of_notes(n):
@@ -3994,7 +3996,7 @@ def build(world, t) -> list:
     float_by(b - 0.9)
     t.go("", "drip_falls", D)
     with t.must_fail("diving late: the next drop meets you on the lip", limit=900):
-        t.go("", "steps", 120)
+        t.go("", "steps", 180)                                     # since the geyser (D-068) the rise is quicker
         dive_out(110, top, lip[0] - 0.3, lip[1] + 0.3)
         t.go("", "steps", 30)
         t.go("R", "x>=", lip[1] - 0.3)
