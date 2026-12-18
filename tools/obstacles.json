@@ -8931,13 +8931,35 @@
    "modifiers": [],
    "difficulty": 48,
    "fall_cost_m": 4.5,
-   "layout_hash": "6658d5e14f1f9cdb",
+   "layout_hash": "cbd7445f1d4b0acc",
    "replay": "game/data/replays/world_route.json",
    "area": [
     7390.15,
     1386.1,
     7396.15,
     1389.2
+   ]
+  },
+  {
+   "id": "B07-S07-O02",
+   "biome": "B07",
+   "segment": "B07-S07",
+   "mechanics": [
+    "beam_redirect",
+    "run_gap"
+   ],
+   "modifiers": [
+    "chain"
+   ],
+   "difficulty": 49,
+   "fall_cost_m": 4.6,
+   "layout_hash": "7eb2beb5a51d8d95",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    7413.35,
+    1387.7,
+    7419.35,
+    1390.8
    ]
   }
  ],

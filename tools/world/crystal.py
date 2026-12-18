@@ -2025,7 +2025,7 @@ def build(world, t) -> list:
     e = t.x
     rise = 20                                             # the turned beam climbs gently
     P = prism_on_floor(e - 1.2, f, [DOWN, RIGHT + rise])
-    W.beam(P[0], f + 6.6, DOWN, 12.0)
+    W.beam(P[0], f + 6.6, DOWN, 40.0)
     D1 = dark(e + 0.5, e + 2.5, f + 0.5)
     D2 = dark(e + 3.7, e + 5.7, f + 1.2)
     xw = D2[1] + 1.6
@@ -2051,6 +2051,66 @@ def build(world, t) -> list:
     t.go("L", "x<=", D1[0] + 1.2)
     t.go("", "vx>=", 0.0)
     with t.choose("k", list(range(4, 80, 2)), need=3, what="how long to hold right on the hop to the second dark slab") as k:
+        t.go("RJ", "steps", k)
+        t.go("J", "land", [D2[2], D2[0] - 0.25, D2[1] + 0.25])
+    t.go("", "vx<=", 0.0)
+    t.go("L", "x<=", D2[0] + 1.2)
+    t.go("", "vx>=", 0.0)
+    t.go("RJ", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B07-S07-O02", ["beam_redirect", "run_gap"], ["chain"], difficulty=49, fall_cost=4.6)
+    # Two Prisms: the light falls on a prism at the edge and dies; turn it,
+    # and it runs over a dark bridge to a second prism on an island, where it
+    # dies again. Cross, turn the second, and the light climbs over the next
+    # pit onto a dark slab below the lip.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0)
+    e = t.x
+    P1 = prism_on_floor(e - 1.2, f, [DOWN, RIGHT])
+    W.beam(P1[0], f + 6.6, DOWN, 40.0)
+    D1 = dark(e + 0.4, e + 4.0, f + 0.5)
+    low = f - DEEP
+    floor(e + 4.4, low)
+    paved(3.6, f)
+    e2 = t.x
+    P2 = prism_on_floor(e2 - 0.5, f, [DOWN, RIGHT + 28])
+    D2 = dark(e2 + 1.6, e2 + 3.6, f + 1.1)
+    xw = D2[1] + 1.6
+    out = D2[2] + 0.5
+    over(low, D1[2], D2[2], out)
+    floor(xw, low, roof=7.5)
+    paved(6.0, out)
+    pit_back(e, f, low)
+    t.go("R", "x>=", P1[0] - 1.25)
+    t.go("", "vx<=", 0.0)
+    turn(P1)
+    with t.must_fail("crossing without turning the second prism: the far slab stays dark", limit=900):
+        t.go("R", "x>=", e - 0.6)
+        t.go("RJ", "steps", 4)
+        t.go("R", "land", [D1[2], D1[0] - 0.25, D1[1] + 0.25])
+        t.go("R", "x>=", D1[1] - 0.3)
+        t.go("RJ", "steps", 4)
+        t.go("R", "land", [f, e2 - 3.6, e2 - 0.6])
+        t.go("R", "x>=", e2 - 0.3)
+        t.go("RJ", "land", [D2[2], D2[0] - 0.25, D2[1] + 0.25])
+    t.go("R", "x>=", e - 0.6)
+    t.go("RJ", "steps", 4)
+    t.go("R", "land", [D1[2], D1[0] - 0.25, D1[1] + 0.25])
+    t.go("R", "x>=", D1[1] - 0.3)
+    t.go("RJ", "steps", 4)
+    t.go("R", "land", [f, e2 - 3.6, e2 - 0.6])
+    t.go("", "vx<=", 0.0)
+    t.go("L", "x<=", P2[0] - 0.5)
+    t.go("", "vx>=", 0.0)
+    t.go("", "check", {"x": [P2[0] - 1.25, P2[0] - 0.5]})
+    turn(P2)
+    pit_back(e2, f, low)
+    t.go("R", "x>=", e2 - 0.3)
+    with t.choose("k", list(range(4, 80, 2)), need=3, what="how long to hold right on the jump to the dark slab") as k:
         t.go("RJ", "steps", k)
         t.go("J", "land", [D2[2], D2[0] - 0.25, D2[1] + 0.25])
     t.go("", "vx<=", 0.0)
