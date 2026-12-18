@@ -150,6 +150,13 @@ var drifts := PackedFloat64Array()    # spore clouds (see the header)
 var sways := PackedFloat64Array()     # rings that sway on their own (see the header)
 var hook_sway := PackedInt32Array()   # per hook: its sway, or -1
 var drips := PackedFloat64Array()     # heavy drops on stalactites (see the header)
+# The water tube (D-072): a glass pipe that carries the miner up to the floor
+# of the Sigh. TUBE_STRIDE numbers each: the mouth's x0, x1 and floor y, the
+# bore's middle x, the height the ride rises to (the tube's head), and where
+# the miner comes down beside the head (x, y). Riding it is a scripted state
+# of the simulation (PlayerSim._step_tube), the same every time.
+const TUBE_STRIDE: int = 7
+var tubes := PackedFloat64Array()
 var beams := PackedFloat64Array()     # shafts of light (see the header)
 var prisms := PackedFloat64Array()    # crystals that turn a beam (see the header)
 var prism_dirs := PackedInt32Array()  # every prism's directions, in aim units, one after another
@@ -1129,6 +1136,18 @@ func ramp_support(r: int, x: float, half_width: float) -> float:
 	return ramps[i + 1] + slope * (probe - x0)
 
 
+## A water tube from its data entry: {"mouth": [x0, x1, y], "cx", "top", "land": [x, y]}.
+func add_tube_entry(t: Dictionary) -> void:
+	var m: Array = t["mouth"]
+	var land: Array = t["land"]
+	tubes.append_array(PackedFloat64Array([float(m[0]), float(m[1]), float(m[2]), float(t["cx"]), float(t["top"]),
+		float(land[0]), float(land[1])]))
+
+
+func tube_count() -> int:
+	return tubes.size() / TUBE_STRIDE
+
+
 static func from_dict(data: Dictionary) -> SimWorld:
 	var world := SimWorld.new()
 	for b in data.get("boxes", []):
@@ -1152,4 +1171,6 @@ static func from_dict(data: Dictionary) -> SimWorld:
 		world.add_beam_entry(v)
 	for v: Dictionary in data.get("prisms", []):
 		world.add_prism_entry(v)
+	for v: Dictionary in data.get("tubes", []):
+		world.add_tube_entry(v)
 	return world

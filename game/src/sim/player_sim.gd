@@ -36,6 +36,11 @@ const CRYSTAL_NEAR: float = 18.0         # crystal this far above or below the m
 const SHATTER_TURNS: int = 2             # a crystal ring breaks when the swing turns round the second time
 const SHATTER_REGROW: int = 720          # steps until a broken crystal ring is whole again (6 s)
 # Ghost Mine (D-071).
+# The water tube (D-072): the ride is a script of steps, the same every time.
+const TUBE_IN: int = 54                  # drawn into the mouth and lifted off the floor (0.45 s)
+const TUBE_RISE: int = 1080              # up the bore to the head (9 s)
+const TUBE_OUT: int = 90                 # thrown out of the head onto the floor of the Sigh (0.75 s)
+const TUBE_HOP: float = 2.2              # how high over the line the throw arcs (m)
 const MACHINE_NEAR: float = 40.0         # machines this far above or below the miner are placed each step
 
 var feel: Feel
@@ -168,6 +173,13 @@ var ev_throw_high: bool = false       # ... with Space pressed just before: the 
 var ev_shoved: bool = false           # a stamper shoved the miner this step
 var ev_launched: bool = false         # a cart stopped at the end of its rail and threw the miner on
 var ev_pulled: int = -1               # a rotten bolt that pulled out this step
+var ev_tube: int = -1                  # the miner stepped into a water tube this step (D-072)
+var ev_tube_out: bool = false         # ... and was thrown out of its head this step
+# Riding a water tube (D-072): which, for how many steps, and where he went in.
+var tube: int = -1
+var tube_t: int = 0
+var tube_x0: float = 0.0
+var tube_y0: float = 0.0
 
 # --- derived from feel once ---
 var _hw: float
@@ -198,6 +210,7 @@ var _geyser_full_steps: int
 var _rain := false                     # the world has drips or clay: their state joins the snapshot
 var _sea := false                      # the world has water: the dive's depth joins the snapshot
 var _crystal := false                  # the world has crystal, beams or crystal rings: their state joins the snapshot
+var _tubes := false                    # the world has a water tube: its ride joins the snapshot
 var _mine := false                     # the world has machines or rotten bolts (Ghost Mine): their state joins the snapshot
 var _moff := PackedFloat64Array([0.0, 0.0])
 var _ride_m: int = -1                  # the machine the miner stood on at the start of this step, or -1
@@ -246,6 +259,7 @@ func _init(p_feel: Feel, p_world: SimWorld) -> void:
 	_crystal = not world.crystal_boxes.is_empty() or world.beam_count() > 0 or world.hook_shatter.has(1) \
 			or not world.hook_bell.is_empty()
 	_mine = world.machine_count() > 0 or world.hook_shatter.has(2) or world.lever_count() > 0
+	_tubes = world.tube_count() > 0
 	reset_progress()
 	reset_world()
 
@@ -354,6 +368,8 @@ func place(px: float, py: float) -> void:
 	hang_uy = 1.0
 	slack = false
 	carry_vx = 0.0
+	tube = -1
+	tube_t = 0
 
 
 ## Places the miner like place(), then sets it exactly on the floor under its
@@ -434,7 +450,14 @@ func step(input: int, aim_units: int = 0) -> void:
 	ev_shoved = false
 	ev_launched = false
 	ev_pulled = -1
+	ev_tube = -1
+	ev_tube_out = false
 	step_count += 1
+	if tube >= 0:
+		# In the water tube: the ride is a script, nothing else moves the miner.
+		_step_tube()
+		prev_input = input
+		return
 	_step_movers()
 	_near = world.near(y - 3.0, y + _h + 3.0)
 	if _mine:
@@ -609,6 +632,8 @@ func step(input: int, aim_units: int = 0) -> void:
 		wall_side = 0
 		wall_ago = 10000
 		kick_lock = 0
+	if _tubes and mode != Mode.HOOK:
+		_enter_tube()
 
 
 # ---------------------------------------------------------------- velocity
@@ -1898,6 +1923,10 @@ func copy_from(other: PlayerSim) -> void:
 	_ride_vx = other._ride_vx
 	_ride_vy = other._ride_vy
 	_stroke = other._stroke
+	tube = other.tube
+	tube_t = other.tube_t
+	tube_x0 = other.tube_x0
+	tube_y0 = other.tube_y0
 
 
 # ---------------------------------------------------------------- drips
@@ -2570,6 +2599,83 @@ func machine_where(m: int, step: int, out: PackedFloat64Array) -> void:
 # ---------------------------------------------------------------- snapshots
 
 ## The full state as numbers, for determinism checks and (later) saves.
+# ---------------------------------------------------------------- the water tube (D-072)
+
+## Steps into a tube's mouth (feet between its sides, at its floor): the ride begins.
+func _enter_tube() -> void:
+	for k in world.tube_count():
+		var o := k * SimWorld.TUBE_STRIDE
+		if x >= world.tubes[o] and x <= world.tubes[o + 1] and y >= world.tubes[o + 2] - 0.05 and y <= world.tubes[o + 2] + 1.5:
+			tube = k
+			tube_t = 0
+			tube_x0 = x
+			tube_y0 = y
+			ev_tube = k
+			_step_tube()
+			return
+
+
+## Where the ride puts the feet after t steps: (x, y) into out, and the
+## velocity of that step (m/s) as out[2], out[3]. Read by the view too.
+func tube_where(k: int, t: int, from_x: float, from_y: float, out: PackedFloat64Array) -> void:
+	var o := k * SimWorld.TUBE_STRIDE
+	var cx := world.tubes[o + 3]
+	var low := world.tubes[o + 2] + 0.3
+	var top := world.tubes[o + 4]
+	var px := cx
+	var py := low
+	if t <= TUBE_IN:
+		var u := float(t) / TUBE_IN
+		var k2 := u * u * (3.0 - 2.0 * u)
+		px = lerpf(from_x, cx, k2)
+		py = lerpf(from_y, low, k2)
+	elif t <= TUBE_IN + TUBE_RISE:
+		# Slow off the floor, fast through the rock, slowing into the head.
+		var u := float(t - TUBE_IN) / TUBE_RISE
+		py = low + (top - low) * u * u * (3.0 - 2.0 * u)
+	else:
+		var u := minf(float(t - TUBE_IN - TUBE_RISE) / TUBE_OUT, 1.0)
+		px = lerpf(cx, world.tubes[o + 5], u)
+		py = lerpf(top, world.tubes[o + 6], u) + 4.0 * TUBE_HOP * u * (1.0 - u)
+	out[0] = px
+	out[1] = py
+
+
+func tube_length() -> int:
+	return TUBE_IN + TUBE_RISE + TUBE_OUT
+
+
+var _tw := PackedFloat64Array([0.0, 0.0])
+
+
+func _step_tube() -> void:
+	tube_t += 1
+	tube_where(tube, tube_t, tube_x0, tube_y0, _tw)
+	vx = (_tw[0] - x) * Sim.HZ
+	vy = (_tw[1] - y) * Sim.HZ
+	x = _tw[0]
+	y = _tw[1]
+	mode = Mode.AIR
+	ground = GROUND_NONE
+	hook = -1
+	swing_left = 0
+	if vx != 0.0:
+		facing = 1 if vx > 0.0 else -1
+	if tube_t >= tube_length():
+		# Out of the head and down beside it, on the floor of the Sigh.
+		var o := tube * SimWorld.TUBE_STRIDE
+		x = world.tubes[o + 5]
+		y = world.tubes[o + 6] + 0.02
+		vx = 0.0
+		vy = -1.0
+		fall_top = y
+		buffer = 0
+		coyote = 0
+		tube = -1
+		tube_t = 0
+		ev_tube_out = true
+
+
 func snapshot() -> PackedFloat64Array:
 	var state := PackedFloat64Array([
 		x, y, vx, vy, mode, ground, facing, step_count, coyote, buffer,
@@ -2617,4 +2723,7 @@ func snapshot() -> PackedFloat64Array:
 		if not _crystal:
 			for left in shatter_left:
 				state.append(left)
+	if _tubes:
+		state.append(tube)
+		state.append(tube_t)
 	return state

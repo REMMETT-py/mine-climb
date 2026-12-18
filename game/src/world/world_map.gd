@@ -128,6 +128,8 @@ func _add_chunk(data: Dictionary) -> void:
 		w.add_beam_entry(v)   # shafts of light (Singing Crystals)
 	for v: Dictionary in data.get("prisms", []):
 		w.add_prism_entry(v)  # crystals that turn a beam
+	for v: Dictionary in data.get("tubes", []):
+		w.add_tube_entry(v)   # the water tube up to the Sigh (D-072)
 	for entry: Dictionary in data.get("beacons", []):
 		beacons.append({"at": Vector2(float(entry["at"][0]), float(entry["at"][1])), "biome": str(entry.get("biome", data.get("biome", biome)))})
 	for entry: Dictionary in data.get("signs", []):
