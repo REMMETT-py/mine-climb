@@ -115,3 +115,45 @@ func test_water_is_deterministic() -> void:
 		a.step(input, 0)
 		b.step(input, 0)
 	assert_eq(a.snapshot(), b.snapshot(), "the same inputs give the same swim, to the last bit")
+
+
+## Dives n steps with S, lets the water carry you up, and jumps out as the head
+## breaks the surface. Returns how high the feet rise over the surface.
+func _dive_breach(n: int, rest_after := 0) -> float:
+	var s := _pool(7.0)
+	s.place(0.0, 7.0)
+	_run(s, 0, 300)
+	_run(s, Sim.IN_DOWN, n)
+	if rest_after > 0:
+		_run(s, 0, rest_after)
+	var top := -INF
+	var jumped := false
+	for i in 900:
+		var jump := not jumped and s.wet > 0.0 and s.wet < 0.97 and (s.vy > 0.5 or rest_after > 0)
+		jumped = jumped or jump
+		s.step(Sim.IN_JUMP if jump or (jumped and s.vy > 0.0) else 0, 0)
+		if jumped:
+			top = maxf(top, s.y)
+	return top - 7.0
+
+
+func test_a_deeper_dive_throws_you_higher_exactly() -> void:
+	var plain := _dive_breach(0, 1)
+	var shallow := _dive_breach(40)
+	var deep := _dive_breach(120)
+	assert_gt(shallow, plain + 0.4, "a short dive already beats a jump from floating")
+	assert_gt(deep, shallow + 1.0, "the deeper the dive, the higher the leap")
+	assert_gt(deep, s_jump_height(), "a deep dive throws you higher than any jump")
+	assert_eq(_dive_breach(120), deep, "and exactly the same every time")
+	assert_almost_eq(_dive_breach(400), _dive_breach(300), 0.05, "past the deepest that counts, no higher")
+
+
+func test_floating_at_rest_spends_the_dive() -> void:
+	var plain := _dive_breach(0, 1)
+	var rested := _dive_breach(120, 600)
+	assert_almost_eq(rested, plain, 0.05, "dive, come up, float a while: the next jump out is a plain one")
+
+
+func s_jump_height() -> float:
+	var feel: Feel = load("res://data/feel.tres")
+	return feel.jump_height
