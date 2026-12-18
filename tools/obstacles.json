@@ -11801,6 +11801,27 @@
     10068.05,
     2077.4
    ]
+  },
+  {
+   "id": "B08-S06-O03",
+   "biome": "B08",
+   "segment": "B08-S06",
+   "mechanics": [
+    "moss_wall",
+    "hook_crumbling",
+    "timber_collapse"
+   ],
+   "modifiers": [],
+   "difficulty": 62,
+   "fall_cost_m": 9.5,
+   "layout_hash": "6fad3ddac97fcf06",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    10059.35,
+    2074.3,
+    10068.05,
+    2085.4
+   ]
   }
  ],
  "built_biomes": [

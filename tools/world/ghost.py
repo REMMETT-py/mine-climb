@@ -812,7 +812,43 @@ def build(world, t) -> list:
     t.go("", "vx>=", 0.0)
     done(K5, K6)
 
-    END = K6
+    # ---------------------------------------------------------------- O03 Kick for the Bolt
+    room("B08-S06-O03", ["moss_wall", "hook_crumbling", "timber_collapse"], 1, 15.2, 102.0, 62, 9.5)
+    # An old board out from the shelf, and beyond it the seep has greened the
+    # left wall too. The rotten bolt above the board is out of any jump: run
+    # off the board into the moss, kick back off it and bite the bolt on the
+    # way up; one sway, and let go onto the bracket over the shelf.
+    P10a = plank(X(7.4), X(9.4), Y(103.2))
+    P10 = plank(X(3.6), X(5.2), Y(104.6))
+    W.box(SL - 1.5, Y(104.0), X(0.7), Y(110.0), MOSS)
+    G8 = W.hook(X(3.6), Y(111.4), 0.4, 1.5, kind="rotten")
+    K7 = rock(X(7.0), X(9.8), Y(110.0), IRON)
+    W.prop("scaffold", P10[0], P10[2], w=5.8, low=Y(99.0))
+    lamp(X(0.4), Y(102.6))
+    leap(-1, K6[0], P10a, lo=0.0, hi=1.2, n=13, what="out to the first board", back=False)
+    go_on(-1, P10, edge=P10a[0], lo=-0.2, hi=0.6, n=9, what="on to the second board")
+    with nope("no kick: from the board the bolt is out of reach", tag="p", limit=900):
+        with t.choose(f"x{next(names)}", list(range(0, 40, 4)), need=1, what="no kick") as v:
+            t.go("", "steps", v)
+            t.go("J", "steps", 20)
+            t.go("JS", "mode", "HOOK", ring_aim(G8))
+            t.go("", "check", {"y": [G8["at"][1] - 5.0, G8["at"][1]]})
+    falls_to(F, K6[2], "the bolt missed: off the moss, down onto the route below", tag="q",
+             pre=lambda: (t.go("L", "x<=", P10[0] + 0.2), t.go("LJ", "x<=", X(1.8)), t.go("L", "wall", -1), t.go("RJ", "steps", 1), t.go("R", "steps", 20)))
+    with t.choose(f"g{next(names)}", spread(P10[0] + 1.0, P10[0] - 0.1, 8), need=2, what="off the board for the moss", unit="m") as v:
+        t.go("L", "x<=", v)
+        t.go("LJ", "x<=", X(1.8))
+        t.go("L", "wall", -1)
+        t.go("RJ", "steps", 1)
+        t.go("R", "steps", 2, ring_aim(G8))
+        t.go("RS", "mode", "HOOK", ring_aim(G8))
+    fling(G8, 1, K7, lo=0.2, hi=2.8, n=18, what="when to let go of the bolt for the bracket")
+    fall_to(1, K7[1], (F, K6[2]), "a miss off the bracket drops onto the route below", wait=60)
+    t.go("R", "x>=", K7[1] - 0.6)
+    t.go("", "vx<=", 0.0)
+    done(K6, K7)
+
+    END = K7
     # (more rooms follow)
     top = END[2]
     stop(60)
