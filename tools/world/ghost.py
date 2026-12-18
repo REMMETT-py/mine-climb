@@ -376,11 +376,50 @@ def build(world, t) -> list:
     fall_to(1, K3[1], (F, K2[2]), "a miss off the top grating drops onto the route below", wait=800)
     done(K2, K3)
 
+    # ================================================================ S04 The Plank Chute (set: timber + momentum)
+    room("B08-S04-O01", ["bounce_cap", "timber_collapse", "edge_landing"], 1, 14.0, 51.4, 57, 7.0)
+    # Cap by the Wall: a pale cap has rooted on a bracket beside the grating.
+    # The wall shelf above is out of any jump; jump onto the cap with Space
+    # held and it throws you up beside the shelf. From there an old board,
+    # which falls a second after it takes you, out over the weights.
+    shelf = rock(X(16.2), X(18.7), Y(50.8))
+    CP = (X(16.2), X(18.7), Y(51.4))
+    W.box(CP[0], shelf[2], CP[1], CP[2], CAP)
+    R7 = rock(X(19.3), SR, Y(54.6))
+    R7 = (R7[0], R7[1] + 0.6, R7[2])     # the wall face is recessed: the shelf runs into it
+    P4 = plank(X(14.2), X(16.0), Y(56.0))
+    L6 = rock(X(8.6), X(11.6), Y(57.4))
+    P6 = plank(X(4.6), X(6.2), Y(59.1))
+    L7 = rock(SL, X(2.6), Y(61.0))
+    W.prop("scaffold", X(14.2), Y(56.0), w=1.8, low=Y(51.4))
+    with t.must_fail("a jump from the grating falls short of the wall shelf", limit=600):
+        t.go("R", "x>=", X(15.6))
+        t.go("RJ", "land", [R7[2], R7[0] - 0.3, R7[1] + 0.3])
+    with t.must_fail("walked onto, the cap throws too low", limit=900):
+        t.go("R", "x>=", K3[1] + 0.4)
+        t.go("R", "land", [R7[2], R7[0] - 0.3, R7[1] + 0.3])
+    t.go("L", "x<=", X(14.2))
+    t.go("", "vx>=", 0.0)
+    t.go("R", "x>=", X(15.2))
+    with t.choose(f"c{next(names)}", list(range(0, 30, 1)), need=6, what="how long to hold right in the jump onto the cap") as v:
+        t.go("RJ", "steps", v)
+        t.go("J", "vy<=", -1.0)
+        t.go("J", "vy>=", 4.0)
+        t.go("RJ", "land", [R7[2], R7[0] - 0.3, R7[1] + 0.3])
+    t.go("R", "x>=", X(19.9))
+    t.go("", "vx<=", 0.0)
+    leap(-1, R7[0], P4, lo=0.0, hi=1.0, n=11, what="out to the board", back=False)
+    go_on(-1, L6, edge=P4[0], lo=-0.3, hi=0.6, n=10, what="off the board before it drops")
+    leap(-1, L6[0], P6, lo=0.0, hi=1.2, n=12, what="out to the last board")
+    go_on(-1, L7, edge=P6[0], lo=-0.3, hi=0.5, n=9, what="off the board to the wall")
+    fall_to(1, L7[1], (F, L6[2]), "a miss off the wall shelf drops onto the route below", wait=150)
+    done(K3, L7)
+
     # (more rooms follow)
-    top = K3[2]
-    t.go("R", "x>=", K3[1] - 1.0)
+    top = L7[2]
+    t.go("L", "x<=", X(1.4))
     stop(60)
-    W.finish = (K3[0], top - 0.1, K3[1], top + 2.0)
+    W.finish = (L7[0], top - 0.1, L7[1], top + 2.0)
     sh.close(top)
     _patch(W, cmd0)
     return keep

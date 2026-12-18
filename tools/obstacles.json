@@ -11611,6 +11611,27 @@
     9991.42,
     2027.0
    ]
+  },
+  {
+   "id": "B08-S04-O01",
+   "biome": "B08",
+   "segment": "B08-S04",
+   "mechanics": [
+    "bounce_cap",
+    "timber_collapse",
+    "edge_landing"
+   ],
+   "modifiers": [],
+   "difficulty": 57,
+   "fall_cost_m": 7.0,
+   "layout_hash": "d6b7867f2256f55b",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    9975.42,
+    2023.9,
+    9991.42,
+    2036.6
+   ]
   }
  ],
  "built_biomes": [
