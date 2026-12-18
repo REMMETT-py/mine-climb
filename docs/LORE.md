@@ -12,7 +12,7 @@ Rules this story obeys: delivered by the world, never by walls of text. Every fr
 2. **What the cave is doing.** Heartglass glows warmer near the living. It looks like the cave lured you in with the glint. The truth, found in 1913's last page: *it is not calling you down, it is showing you up.* The light threads have always pointed to the exit.
 3. **Why Station Kestrel left in 1974.** They found that heartglass dims when it is mined. Their chief sealed the deep level and reported the deposit as worthless, a lie told to protect the cave. It rhymes with the lie at the heart of the present-day story, told for profit.
 4. **What happened to last year's survey team.** Three went down. One cable failed and Jonas Weir did not survive the fall. The other two climbed out, the first people to do it since 1913, and were not believed. Halden believed them. That is why his radio is still on. You climb out carrying the proof they had to leave behind.
-5. **The miner.** Alex Moreau, written without gender so every player can be them (English "they", French phrasing that avoids agreement where possible). Their son is seven (Ruben, 17 Dec 2026: the child was Lou, a daughter; now a son, never named).
+5. **The miner.** Alex Carter, written without gender so every player can be them (English "they", French phrasing that avoids agreement where possible). Their son is seven (Ruben, 17 Dec 2026: the child was Lou, a daughter; now a son, never named).
 
 If you would rather the survey team's fate stayed fully unknown, or that all three survived, say so and I will rewrite that thread. It changes about fifteen fragments.
 
@@ -38,11 +38,11 @@ A miner falls to the bottom of the deepest cave on Earth because someone signed 
 ## 3. Cast
 
 **Now**
-- **Alex Moreau**, the miner. A veteran: quiet, practical, good with their hands, not given to speeches. Took the contract for the money and for one more look at something no one has seen. Keeps their son's drawing in the helmet.
+- **Alex Carter**, the miner. A veteran: quiet, practical, good with their hands, not given to speeches. Took the contract for the money and for one more look at something no one has seen. Keeps their son's drawing in the helmet.
 - **The son**, seven. Drew a sun over a mountain, in yellow and orange crayon, and signed it with a backwards letter. Never appears. Is in every checkpoint chord.
 - **Halden**, surface radio dispatcher. Dry, unhurried, funny in the way of people who have waited through a lot of weather. Was dispatcher last year too. The only one who believed the survey team. His promise in the first minute, "I'll leave the radio on", is the last thing he says at the Rim.
 - **Bram**, foreman. Decent, tired, proud of his crew. Waves off the discoloured strand because he read the certificate himself. He was told it was safe. Learning that he was lied to is his whole arc, and it happens in two radio lines.
-- **Inès**, rigger, the youngest on the crew, teases everyone. **Tomas**, snowcat driver, superstitious about the Sigh. They give the convoy its warmth and never appear again, except as voices at the Rim.
+- **Jess**, rigger, the youngest on the crew, teases everyone. **Tom**, snowcat driver, superstitious about the Sigh. They give the convoy its warmth and never appear again, except as voices at the Rim.
 
 **Last year: the Meridian survey team**
 - **Noor Castellan**, lead surveyor. Precise, stubborn. Writes in numbered points even when frightened.
@@ -67,7 +67,7 @@ A miner falls to the bottom of the deepest cave on Earth because someone signed 
 | 1913 | The Calloway party finds the Sigh by chance, lowers a lantern line, descends for forty days following "light that rises". At their deepest point they turn round. Pike bolts red rings all the way back up. All five climb out. Nobody believes them. | Biomes 3 to 7; rings everywhere |
 | 1974 | Station Kestrel: a research-and-mining crew builds rails, carts, winches and an ore plant. They learn heartglass dims when mined. A collapse traps Sorensen for two days. Aldane seals the deep level, reports the deposit worthless, and they leave within a week. Marchetti leaves the plant running. | Biomes 8 to 10; traces to 15 |
 | Last year | Meridian wins the lease and sends three surveyors. Ramanan finds the cable certificates are false and Castellan sends a warning. Weir's line parts in the Wind Chimneys. The other two bury him, cut the lines, reach Kestrel's old radio for eleven seconds, leave their evidence there, and climb. They reach the Rim in a storm. The company calls it human error. | Biomes 9 to 14; poles in 18 |
-| This year | A new crew, new paperwork, the same cable lot. Alex Moreau is lowered into the Sigh. | The opening |
+| This year | A new crew, new paperwork, the same cable lot. Alex Carter is lowered into the Sigh. | The opening |
 | Now | The fall. The climb. | The game |
 
 Because you climb from the bottom, you meet each story backwards: its end first, its cause last. The survey team's story ends in the Quiet Dark (biome 11) and begins in the Pale Hollows (biome 14), so the reason arrives last and lands hardest.
@@ -78,7 +78,7 @@ Because you climb from the bottom, you meet each story backwards: its end first,
 
 **The people** arrive afterwards, in reverse: the tent, the marker, the failing instruments, the place the line parted, and finally the White Room (biome 14), where all three were still alive and the warning was written.
 
-**Restraint.** No one is accused out loud. Bram's line near the top is the whole confrontation: *"I read that sheet myself, Moreau. I read it to you."* Nobody answers. The wind does.
+**Restraint.** No one is accused out loud. Bram's line near the top is the whole confrontation: *"I read that sheet myself, Carter. I read it to you."* Nobody answers. The wind does.
 
 **Fairness.** The opening plants it honestly: one strand of the cable is slightly discoloured, Bram waves it off kindly, and the lot number is readable on the drum if you look. It is never signposted.
 
@@ -86,10 +86,10 @@ Because you climb from the bottom, you meet each story backwards: its end first,
 
 Letterboxed. Cold blue dawn warming to lamp amber during the descent. Hold any key to skip; replayable from the menu.
 
-1. **Before the light (0:00 to 1:30).** A cramped bunk. Wind. The radio: *"Morning, Moreau. Still dark, still cold, still here. I'll leave the radio on."* You pin the son's drawing inside the helmet. Pick up helmet, pickaxe, bucket. The son's theme, four notes, on a piano that sounds far away.
-2. **The white road (1:30 to 3:00).** Snowcats in whiteout. Inès: *"Tomas says the hole breathes."* Tomas: *"I said it sighs. There's a difference."* Someone mentions the survey team: *"Went home early, I heard." "All of them?"* A pause, then the horizon opens: the Sigh, black and silent in the ice. Nobody jokes.
+1. **Before the light (0:00 to 1:30).** A cramped bunk. Wind. The radio: *"Morning, Carter. Still dark, still cold, still here. I'll leave the radio on."* You pin the son's drawing inside the helmet. Pick up helmet, pickaxe, bucket. The son's theme, four notes, on a piano that sounds far away.
+2. **The white road (1:30 to 3:00).** Snowcats in whiteout. Jess: *"Tom says the hole breathes."* Tom: *"I said it sighs. There's a difference."* Someone mentions the survey team: *"Went home early, I heard." "All of them?"* A pause, then the horizon opens: the Sigh, black and silent in the ice. Nobody jokes.
 3. **The Sigh (3:00 to 4:30).** Camp. Bram reads the contract aloud and makes it sound like a toast. Gear check: you inspect harness and cable. One strand is a shade off. Bram, kindly: *"That's the dye marker. New lot. I read the sheet myself."* The drum behind him reads K-7.
-4. **The descent (4:30 to 6:30).** You are lowered. Lamp on rock; then threads of heartglass warming as you pass. You strike the wall, fill the bucket, learn the mouse-aimed pickaxe. Halden's voice gets smaller: *"Two hundred. Three hundred. You're a long way down, Moreau. How's the view?"*
+4. **The descent (4:30 to 6:30).** You are lowered. Lamp on rock; then threads of heartglass warming as you pass. You strike the wall, fill the bucket, learn the mouse-aimed pickaxe. Halden's voice gets smaller: *"Two hundred. Three hundred. You're a long way down, Carter. How's the view?"*
 5. **The glint (6:30 to 7:30).** One large glow, far across the wall. You swing for it, learning the swing the hooks will later build on. At the top of the swing: the creak, the snap, one second with no sound at all.
 6. **The fall (30 to 60 seconds).** Chaos, then scale: glowing caverns, an underground sea, old bridges, the lights of machines, the speck of daylight shrinking. You can steer a little. Impact. A long quiet. One low light. The speck, far above.
 
@@ -97,9 +97,9 @@ Letterboxed. Cold blue dawn warming to lamp amber during the descent. Hold any k
 
 ## 7. The ending
 
-**The Eye of the Storm.** The wind stops. Stars. A grey line in the east. Halden, perfectly clear for the first time: *"Moreau? Say again. Say anything."*
+**The Eye of the Storm.** The wind stops. Stars. A grey line in the east. Halden, perfectly clear for the first time: *"Carter? Say again. Say anything."*
 
-**The Last Wall.** Twenty minutes, every mechanic. On the radio, between gusts, Bram: *"I read that sheet myself, Moreau. I read it to you."* Then nothing until the top.
+**The Last Wall.** Twenty minutes, every mechanic. On the radio, between gusts, Bram: *"I read that sheet myself, Carter. I read it to you."* Then nothing until the top.
 
 **The Rim, at dawn.** The storm is below you. The sun comes up over the mountain exactly as the son drew it, and the game shows the drawing beside it for three seconds. Halden: *"Told you I'd leave the radio on."* You plant your flag.
 
@@ -113,7 +113,7 @@ Halden's signal dies with the fall and returns in pieces. Typed text, tonal blip
 
 | Where | Speaker | English | French |
 |---|---|---|---|
-| Opening | Halden | Morning, Moreau. Still dark, still cold, still here. I'll leave the radio on. | Bonjour, Moreau. Toujours nuit, toujours froid, toujours là. Je laisse la radio allumée. |
+| Opening | Halden | Morning, Carter. Still dark, still cold, still here. I'll leave the radio on. | Bonjour, Carter. Toujours nuit, toujours froid, toujours là. Je laisse la radio allumée. |
 | Biome 11, last segment | (static) | ...kssh... | ...kssh... |
 | Biome 12 | Halden | ...any station... this is Sigh camp... any... | ...à toute station... ici le camp du Soupir... à toute... |
 | Biome 13 | Halden | ...fourteen months I've... and nobody... still here. | ...quatorze mois que je... et personne... toujours là. |
@@ -121,8 +121,8 @@ Halden's signal dies with the fall and returns in pieces. Typed text, tonal blip
 | Biome 16 | Bram | We're putting a line down. New cable. I checked this one with my own hands. | On descend une ligne. Câble neuf. Celui-là, je l'ai vérifié de mes mains. |
 | Biome 17 | Halden | It won't reach. You'll have to come to us. Castellan said somebody would. | Elle n'arrivera pas jusqu'à toi. Il faudra monter. Castellan avait dit que quelqu'un le ferait. |
 | Biome 18, stone | Halden | Storm's sitting right on the... can you hear... Your boy called. I told him you were on your way up. | La tempête est pile sur le... tu m'entends... Ton fils a appelé. Je lui ai dit que tu remontais. |
-| The Eye | Halden | Moreau? Say again. Say anything. | Moreau ? Répète. Dis n'importe quoi. |
-| The Last Wall | Bram | I read that sheet myself, Moreau. I read it to you. | Cette fiche, je l'ai lue moi-même, Moreau. Je te l'ai lue. |
+| The Eye | Halden | Carter? Say again. Say anything. | Carter ? Répète. Dis n'importe quoi. |
+| The Last Wall | Bram | I read that sheet myself, Carter. I read it to you. | Cette fiche, je l'ai lue moi-même, Carter. Je te l'ai lue. |
 | The Rim | Halden | Told you I'd leave the radio on. | Je t'avais dit que je laisserais la radio allumée. |
 
 ## 9. Environmental tableaux (no text needed)
@@ -316,7 +316,7 @@ A meal laid out and never eaten on a beach of pale sand. Tools set down mid-task
 | C-1702 | Specimen | Moraine pebble | Carried here from a mountain nobody has seen. |
 | C-1703 | Object | A snapped guide pole | The survey team's first pole of the descent. The plate reads 001. |
 | C-1704 | Note | Survey chalk, on ice | An arrow up, almost worn away. "If you're reading this, it holds. Go." |
-| C-1705 | Object | A snowcat track plate | Fallen from above. Tomas's cat, by the paint. |
+| C-1705 | Object | A snowcat track plate | Fallen from above. Tom's cat, by the paint. |
 | C-1706 | Sight | The underside of the storm | You have been climbing toward weather for a week. There it is. |
 | C-1707 | Carving | Pike's ring 299 | "ONE MORE." |
 

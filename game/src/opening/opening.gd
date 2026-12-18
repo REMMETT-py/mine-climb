@@ -26,14 +26,14 @@ const BAND := 1600.0
 const VOICE_HALDEN := 0.86
 const VOICE_BRAM := 0.68
 const VOICE_YOU := 1.08
-const VOICE_INES := 1.2
-const VOICE_TOMAS := 0.78
+const VOICE_JESS := 1.2
+const VOICE_TOM := 0.78
 const INSERT := Vector2(4000.0, 0.0)   # where close-ups (drawing, certificate, cable) are painted, off to the side
 
 # How the cast look. The miner's colours are the ones the player wears.
 const BRAM := {"jacket": Color(0.22, 0.38, 0.66), "hat_color": Color(0.93, 0.93, 0.9), "beard": true, "bulk": 1.15, "hair": Color(0.45, 0.42, 0.4)}
-const INES := {"jacket": Color(0.62, 0.22, 0.3), "hat": "beanie", "hat_color": Color(0.15, 0.55, 0.55), "harness": true, "skin": Color(0.82, 0.62, 0.5), "hair": Color(0.2, 0.13, 0.1), "tall": 0.95}
-const TOMAS := {"jacket": Color(0.32, 0.36, 0.26), "hat": "beanie", "hat_color": Color(0.7, 0.18, 0.16), "beard": true, "hair": Color(0.3, 0.2, 0.14)}
+const JESS := {"jacket": Color(0.62, 0.22, 0.3), "hat": "beanie", "hat_color": Color(0.15, 0.55, 0.55), "harness": true, "skin": Color(0.82, 0.62, 0.5), "hair": Color(0.2, 0.13, 0.1), "tall": 0.95}
+const TOM := {"jacket": Color(0.32, 0.36, 0.26), "hat": "beanie", "hat_color": Color(0.7, 0.18, 0.16), "beard": true, "hair": Color(0.3, 0.2, 0.14)}
 const MECHANIC := {"jacket": Color(0.85, 0.68, 0.2), "hat": "hood", "skin": Color(0.7, 0.5, 0.38)}
 const DIGGER := {"jacket": Color(0.3, 0.45, 0.62), "hat": "beanie", "hat_color": Color(0.5, 0.5, 0.55), "scarf": Color(0.8, 0.3, 0.2)}
 
@@ -281,7 +281,7 @@ func _build_hut(stage: Node2D) -> Dictionary:
 		for j in 24:
 			var a := TAU * j / 24.0
 			c.draw_circle(Vector2(cos(a) * 340.0, sin(a) * 250.0 + 40.0), 3.0, Color(0.42, 0.4, 0.4))
-		c.draw_string(Ui.font(Ui.FONT_HEAD), Vector2(-90, 312), tr("OP_NAME_MOREAU").to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 40, Color(0.85, 0.84, 0.8, 0.85))
+		c.draw_string(Ui.font(Ui.FONT_HEAD), Vector2(-90, 312), tr("OP_NAME_MINER").to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 40, Color(0.85, 0.84, 0.8, 0.85))
 		# The folded drawing, sliding in under the crown strap.
 		var paper_at := Vector2(-300, 230).lerp(Vector2(-70, 30), e)
 		c.draw_set_transform(sway + paper_at.rotated(-0.06), -0.06 + lerpf(0.35, 0.08, e))
@@ -458,7 +458,7 @@ func _shot_hut() -> void:
 	_cut(INSERT, 1.0)
 	_move(INSERT + Vector2(0, -20), 1.06, 3.4)
 	await _wait(0.9)
-	await _say("OP_NAME_MOREAU", "OP_L_HOME", VOICE_YOU, false, 0.8)
+	await _say("OP_NAME_MINER", "OP_L_HOME", VOICE_YOU, false, 0.8)
 	insert.visible = false
 	# Back: coat, then the helmet, and the drawing goes into its lining.
 	m.nod = 0.0
@@ -557,25 +557,25 @@ func _build_cab(stage: Node2D) -> Dictionary:
 	return OpeningSets.cab(stage)
 
 
-## In the truck at first light: Tomas and Inès, and what the hole is called.
+## In the truck at first light: Tom and Jess, and what the hole is called.
 func _shot_cab() -> void:
 	var p: Dictionary = _parts[1]
-	var tomas: Node = p["tomas"]
-	var ines: Node = p["ines"]
+	var tom: Node = p["tom"]
+	var jess: Node = p["jess"]
 	Sfx.loop("engine", 0.3)
 	Sfx.loop("wind", 0.3)
 	_cut(Vector2(0, -10), 1.02)
 	_move(Vector2(0, 10), 1.1, 12.0)
 	_fade_to(0.0, 1.0)
 	await _wait(1.4)
-	_turn_head(ines, -0.85, 0.7)
+	_turn_head(jess, -0.85, 0.7)
 	await _wait(0.4)
-	await _say("OP_NAME_INES", "OP_L_BREATHES", VOICE_INES, false, 0.6, ines)
-	_turn_head(tomas, 0.75, 0.5)
+	await _say("OP_NAME_RIGGER", "OP_L_BREATHES", VOICE_JESS, false, 0.6, jess)
+	_turn_head(tom, 0.75, 0.5)
 	await _wait(0.3)
-	await _say("OP_NAME_TOMAS", "OP_L_SIGHS", VOICE_TOMAS, false, 0.9, tomas)
-	_turn_head(tomas, 0.0, 0.6)
-	_turn_head(ines, 0.0, 1.2)
+	await _say("OP_NAME_DRIVER", "OP_L_SIGHS", VOICE_TOM, false, 0.9, tom)
+	_turn_head(tom, 0.0, 0.6)
+	_turn_head(jess, 0.0, 1.2)
 	await _wait(1.2)
 	_fade_to(1.0, 0.9)
 	await _wait(1.0)
@@ -706,9 +706,9 @@ func _shot_ice() -> void:
 	await _during(4.4, drive)
 	_show_caption("OP_CAP_MAW")
 	await _during(3.0, drive)
-	_say("OP_NAME_INES", "OP_L_SURVEY", VOICE_INES, false, 0.4)
+	_say("OP_NAME_RIGGER", "OP_L_SURVEY", VOICE_JESS, false, 0.4)
 	await _during(3.2, drive)
-	_say("OP_NAME_TOMAS", "OP_L_ALL", VOICE_TOMAS, false, 1.2)
+	_say("OP_NAME_DRIVER", "OP_L_ALL", VOICE_TOM, false, 1.2)
 	Sfx.stop_loop("engine")
 	await _during(2.4, drive)
 	_fade_to(1.0, 0.9)
@@ -729,14 +729,14 @@ func _build_rim(stage: Node2D) -> Dictionary:
 	boss.props = ["", "clipboard"] as Array[String]
 	boss.facing = 1
 	boss.step_gain = 0.5
-	var ines := _actor(stage, Vector2(-244, y), 1.5, INES)
-	ines.hands = ["work", "work"] as Array[String]
-	ines.work = "lever"
-	ines.work_rate = 0.3
-	ines.offset_t = 0.8
-	ines.step_gain = 0.5
+	var jess := _actor(stage, Vector2(-244, y), 1.5, JESS)
+	jess.hands = ["work", "work"] as Array[String]
+	jess.work = "lever"
+	jess.work_rate = 0.3
+	jess.offset_t = 0.8
+	jess.step_gain = 0.5
 	# Behind them the camp works on: a mechanic at the generator, someone
-	# digging out the drums, Tomas with his coffee by the fuel.
+	# digging out the drums, Tom with his coffee by the fuel.
 	var mech := _actor(stage, Vector2(-930, y), 1.35, MECHANIC)
 	mech.facing = 1
 	mech.hands = ["work", "work"] as Array[String]
@@ -751,19 +751,19 @@ func _build_rim(stage: Node2D) -> Dictionary:
 	digger.work_sound = 0.1
 	digger.props = ["shovel", ""] as Array[String]
 	digger.offset_t = 2.0
-	var tomas := _actor(stage, Vector2(-1070, y), 1.4, TOMAS)
-	tomas.facing = -1
-	tomas.lean = -0.06
-	tomas.hands = ["hold", "pocket"] as Array[String]
-	tomas.hand_at = [Vector2(22, -84), Vector2.ZERO] as Array[Vector2]
-	tomas.props = ["mug", ""] as Array[String]
-	tomas.offset_t = 3.1
-	for a: CineActor in [mech, digger, tomas]:
+	var tom := _actor(stage, Vector2(-1070, y), 1.4, TOM)
+	tom.facing = -1
+	tom.lean = -0.06
+	tom.hands = ["hold", "pocket"] as Array[String]
+	tom.hand_at = [Vector2(22, -84), Vector2.ZERO] as Array[Vector2]
+	tom.props = ["mug", ""] as Array[String]
+	tom.offset_t = 3.1
+	for a: CineActor in [mech, digger, tom]:
 		a.z_index = 2
 	parts["miner"] = m
 	parts["boss"] = boss
-	parts["ines"] = ines
-	parts["tomas"] = tomas
+	parts["jess"] = jess
+	parts["tom"] = tom
 	parts["snow"] = OpeningSets.snow(stage, 200, 520.0)
 	var near_snow := OpeningSets.snow(stage, 40, 900.0, 7)
 	near_snow.scale_amount_min = 6.0
@@ -908,8 +908,8 @@ func _shot_rim() -> void:
 	var p: Dictionary = _parts[3]
 	var m: CineActor = p["miner"]
 	var boss: CineActor = p["boss"]
-	var ines: CineActor = p["ines"]
-	var tomas: CineActor = p["tomas"]
+	var jess: CineActor = p["jess"]
+	var tom: CineActor = p["tom"]
 	var cable: Line2D = p["cable"]
 	var gate: Node2D = p["gate"]
 	var rig: Node = p["rig"]
@@ -918,12 +918,12 @@ func _shot_rim() -> void:
 	Sfx.loop("wind", 0.6)
 	Sfx.loop("engine", 0.12)
 	Sfx.set_loop_pitch("engine", 0.55)
-	# Wide: the rig against the dawn, the crew at work, Moreau walking in.
+	# Wide: the rig against the dawn, the crew at work, Carter walking in.
 	_cut(Vector2(-640, -70), 0.92)
 	_move(Vector2(-520, -40), 1.0, 6.0)
 	_fade_to(0.0, 1.0)
 	m.walk_to(-700.0, 160.0)
-	tomas.look_at = m
+	tom.look_at = m
 	await _wait(2.0)
 	boss.work = ""
 	boss.hands = ["rest", "hold"] as Array[String]
@@ -933,7 +933,7 @@ func _shot_rim() -> void:
 	await _wait(0.6)
 	boss.walk_to(-585.0, 80.0)
 	await _arrive(m)
-	tomas.look_at = null
+	tom.look_at = null
 	m.look_at = boss
 	# Two-shot: the foreman and the miner.
 	_cut(Vector2(-660, 10), 1.6)
@@ -944,7 +944,7 @@ func _shot_rim() -> void:
 	m.hands = ["shoulder", "point"] as Array[String]
 	m.hand_at[1] = OpeningSets.RIM_DRUM
 	m.look_at = OpeningSets.RIM_DRUM
-	await _say("OP_NAME_MOREAU", "OP_L_CABLE_FIRST", VOICE_YOU, false, 0.4, m)
+	await _say("OP_NAME_MINER", "OP_L_CABLE_FIRST", VOICE_YOU, false, 0.4, m)
 	# To the drum. Bram follows.
 	m.hands = ["shoulder", "rest"] as Array[String]
 	m.walk_to(-460.0, 120.0)
@@ -961,7 +961,7 @@ func _shot_rim() -> void:
 	_move(OpeningSets.RIM_DRUM + Vector2(-36, 16), 3.3, 3.0)
 	Sfx.play("clink", 0.2, 1.4)
 	await _wait(0.6)
-	await _say("OP_NAME_MOREAU", "OP_L_STRAND", VOICE_YOU, false, 0.5, m)
+	await _say("OP_NAME_MINER", "OP_L_STRAND", VOICE_YOU, false, 0.5, m)
 	# Bram, kindly: the sheet says it's fine. He holds it out.
 	m.lean = 0.0
 	m.hands = ["shoulder", "rest"] as Array[String]
@@ -990,14 +990,14 @@ func _shot_rim() -> void:
 	_cut(INSERT, 1.0)
 	_move(INSERT + Vector2(-20, 30), 1.08, 3.2)
 	await _wait(0.5)
-	# Bram reads it out to Moreau, line by line, the way he will remember it.
+	# Bram reads it out to Carter, line by line, the way he will remember it.
 	await _say("OP_NAME_BRAM", "OP_L_READ", VOICE_BRAM, false, 0.5)
 	cert.visible = false
 	m.nod = 0.0
 	m.look_at = boss
 	_cut(Vector2(-480, 0), 1.7)
 	await _wait(0.3)
-	await _say("OP_NAME_MOREAU", "OP_L_SAYSO", VOICE_YOU, false, 0.3, m)
+	await _say("OP_NAME_MINER", "OP_L_SAYSO", VOICE_YOU, false, 0.3, m)
 	m.hands = ["shoulder", "reach"] as Array[String]
 	m.hand_at[1] = boss.to_global(Vector2(-26, -70))
 	await _wait(0.45)
@@ -1007,35 +1007,35 @@ func _shot_rim() -> void:
 	boss.hands = ["rest", "hold"] as Array[String]
 	boss.hand_at[1] = Vector2(10, -60)
 	await _wait(0.3)
-	# Out along the gangway; Inès leaves the winch to clip the harness on.
+	# Out along the gangway; Jess leaves the winch to clip the harness on.
 	m.look_at = null
 	m.walk_to(OpeningSets.RIM_GATE_X - 46.0, 140.0)
 	_follow(m, Vector2(160, -60), 1.8, 1.25, 2.0)
 	await _wait(1.6)
-	ines.look_at = m
+	jess.look_at = m
 	await _wait(1.0)
-	ines.look_at = null
-	ines.work = ""
-	ines.hands = ["rest", "rest"] as Array[String]
-	ines.walk_to(OpeningSets.RIM_GATE_X - 130.0, 130.0)
+	jess.look_at = null
+	jess.work = ""
+	jess.hands = ["rest", "rest"] as Array[String]
+	jess.walk_to(OpeningSets.RIM_GATE_X - 130.0, 130.0)
 	await _arrive(m)
 	Sfx.play("clink", 0.5, 0.6)
 	var swing_open := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	swing_open.tween_property(gate, "scale:x", 0.1, 0.5)
 	await swing_open.finished
 	m.walk_to(OpeningSets.RIM_CABLE_X - 20.0, 110.0)
-	ines.walk_to(OpeningSets.RIM_GATE_X - 30.0, 110.0)
+	jess.walk_to(OpeningSets.RIM_GATE_X - 30.0, 110.0)
 	await _arrive(m)
 	m.facing = -1
-	m.look_at = ines
+	m.look_at = jess
 	var hook := Vector2(OpeningSets.RIM_CABLE_X - 20.0, y - 98.0)
 	var drop := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	drop.tween_method(func(v: float) -> void: cable.points = PackedVector2Array([OpeningSets.RIM_PULLEY, Vector2(OpeningSets.RIM_CABLE_X, v)]), y - 300.0, hook.y - 30.0, 1.0)
 	_move(Vector2(OpeningSets.RIM_CABLE_X - 90.0, y - 110.0), 2.0, 1.4)
-	await _arrive(ines)
-	ines.look_at = m
-	ines.hands = ["reach", "reach"] as Array[String]
-	ines.hand_at = [Vector2(OpeningSets.RIM_CABLE_X - 6.0, hook.y - 20.0), hook + Vector2(4, 2)] as Array[Vector2]
+	await _arrive(jess)
+	jess.look_at = m
+	jess.hands = ["reach", "reach"] as Array[String]
+	jess.hand_at = [Vector2(OpeningSets.RIM_CABLE_X - 6.0, hook.y - 20.0), hook + Vector2(4, 2)] as Array[Vector2]
 	await _wait(0.6)
 	Sfx.play("clink", 0.8, 0.8)
 	(p["cable_end"] as Node).set_meta("on", false)
@@ -1045,31 +1045,31 @@ func _shot_rim() -> void:
 	create_tween().tween_property(clip, "modulate:a", 0.0, 0.6)
 	cable.points = PackedVector2Array([OpeningSets.RIM_PULLEY, hook + Vector2(20, 0)])
 	# A tug on the harness to be sure.
-	ines.hand_at[0] = hook + Vector2(-14, 10)
+	jess.hand_at[0] = hook + Vector2(-14, 10)
 	var tug := create_tween()
 	tug.tween_property(m, "position:x", m.position.x - 5.0, 0.12)
 	tug.tween_property(m, "position:x", m.position.x, 0.25)
 	await _wait(0.3)
-	ines.hands = ["gesture", "rest"] as Array[String]
-	await _say("OP_NAME_INES", "OP_L_CLIPPED", VOICE_INES, false, 0.4, ines)
+	jess.hands = ["gesture", "rest"] as Array[String]
+	await _say("OP_NAME_RIGGER", "OP_L_CLIPPED", VOICE_JESS, false, 0.4, jess)
 	m.hands = ["shoulder", "helmet"] as Array[String]
 	await _wait(0.7)
 	m.hands = ["shoulder", "rest"] as Array[String]
 	# A look down the hole: ice, then dark, and far below, faint colours.
-	ines.look_at = null
-	ines.hands = ["rest", "rest"] as Array[String]
-	ines.walk_to(-244.0, 140.0)
+	jess.look_at = null
+	jess.hands = ["rest", "rest"] as Array[String]
+	jess.walk_to(-244.0, 140.0)
 	_move(Vector2(OpeningSets.RIM_CABLE_X + 240.0, y + 1380.0), 0.8, 3.0)
 	await _wait(1.6)
 	_show_caption("OP_CAP_DEPTH")
 	await _wait(2.6)
 	_move(Vector2(OpeningSets.RIM_CABLE_X - 120.0, y - 90.0), 1.35, 2.0)
 	await _wait(1.9)
-	ines.facing = 1
-	ines.hands = ["work", "work"] as Array[String]
-	ines.work = "lever"
-	ines.work_rate = 0.0
-	(p["tomas"] as CineActor).look_at = m
+	jess.facing = 1
+	jess.hands = ["work", "work"] as Array[String]
+	jess.work = "lever"
+	jess.work_rate = 0.0
+	(p["tom"] as CineActor).look_at = m
 	boss.look_at = m
 	await _say("OP_NAME_HALDEN", "OP_L_LOWER", VOICE_HALDEN, true, 0.5)
 	# The lever goes over, the drum turns, the cable takes the weight.
@@ -1315,10 +1315,10 @@ func _shot_shaft() -> void:
 			_say("OP_NAME_HALDEN", "OP_L_VIEW", VOICE_HALDEN, true, 0.8)
 		elif said == 1 and m.position.y > at_rope - 160.0:
 			said = 2
-			_say("OP_NAME_MOREAU", "OP_L_ROPE", VOICE_YOU, false, 0.8)
+			_say("OP_NAME_MINER", "OP_L_ROPE", VOICE_YOU, false, 0.8)
 		elif said == 2 and m.position.y > at_stop:
 			said = 3
-			_say("OP_NAME_MOREAU", "OP_L_STOP", VOICE_YOU, false, 1.0)
+			_say("OP_NAME_MINER", "OP_L_STOP", VOICE_YOU, false, 1.0)
 		if not jolted and m.position.y > at_slip:
 			# The winch slips: a drop, a stop, the lamp dims, nothing but the dark for a moment.
 			jolted = true
@@ -1382,7 +1382,7 @@ func _shot_shaft() -> void:
 			await _wait(0.9)
 			# Cut to the cable above: the off-colour strand gives.
 			await _cable_insert(insert, strands, [0], 1.4)
-			await _say("OP_NAME_INES", "OP_L_REDSNAP", VOICE_INES, true, 0.5)
+			await _say("OP_NAME_RIGGER", "OP_L_REDSNAP", VOICE_JESS, true, 0.5)
 			await _say("OP_NAME_BRAM", "OP_L_HOLD", VOICE_BRAM, true, 0.6)
 		elif hit == 1:
 			Sfx.play("creak", 1.0, 1.0, 0.0)
@@ -1395,7 +1395,7 @@ func _shot_shaft() -> void:
 			strands[1] = 0.6
 			strands[2] = 0.6
 			await _say("OP_NAME_HALDEN", "OP_L_COMEUP", VOICE_HALDEN, true, 0.4)
-			await _say("OP_NAME_MOREAU", "OP_L_ONEMORE", VOICE_YOU, false, 0.5)
+			await _say("OP_NAME_MINER", "OP_L_ONEMORE", VOICE_YOU, false, 0.5)
 			await _wait(0.5)
 		else:
 			# The rest go, one after another.

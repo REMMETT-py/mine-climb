@@ -708,7 +708,7 @@ static func draw_son_drawing(c: CanvasItem, r: Rect2, t: float, words: bool) -> 
 
 # ------------------------------------------------------------------ 2. the cab
 
-## Inside the snow truck, from the back seat: Tomas driving, Inès beside him,
+## Inside the snow truck, from the back seat: Tom driving, Jess beside him,
 ## marker poles coming out of the dark in the headlights, the camp's lights
 ## on the horizon, a charm swinging from the mirror, the helmet on our knees
 ## with the corner of the drawing showing in its lining.
@@ -791,7 +791,7 @@ static func cab(parent: Node2D) -> Dictionary:
 		c.draw_circle(Vector2(-10, 26), 7.0, Color(0.85, 0.5, 0.35))
 		c.draw_circle(Vector2(12, 28), 5.0, Color(0.3, 0.45, 0.7))
 		c.draw_set_transform(Vector2(0, bob))
-		# The mirror and the charm Tomas keeps: a little carved bear on a string.
+		# The mirror and the charm Tom keeps: a little carved bear on a string.
 		c.draw_rect(Rect2(-90, -300, 180, 46), Color(0.06, 0.06, 0.08))
 		grad(c, Rect2(-82, -294, 164, 34), Color(0.26, 0.3, 0.46), Color(0.5, 0.44, 0.55))
 		var sw := sin(c.t * 2.1) * 0.32 + sin(c.t * 9.0) * 0.05
@@ -956,8 +956,8 @@ static func cab(parent: Node2D) -> Dictionary:
 				c.draw_circle(Vector2(bx + sway, 34), 7.0, Color(0.15, 0.55, 0.55).darkened(0.3))
 		, 2, true)
 		heads.append(h)
-	out["tomas"] = heads[0]
-	out["ines"] = heads[1]
+	out["tom"] = heads[0]
+	out["jess"] = heads[1]
 	# On our knees: the helmet, the corner of the drawing in its lining, gloves.
 	paint(parent, func(c: Paint) -> void:
 		var bob := sin(c.t * 9.0 + 2.0) * 2.0 + sin(c.t * 2.3 + 0.7) * 3.0
