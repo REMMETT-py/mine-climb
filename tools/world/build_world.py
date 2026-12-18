@@ -469,6 +469,12 @@ class World:
         higher of the two), and never lower than a jump from the column at its
         highest could reach."""
         over = [m for m in self.movers if m["box"][0] <= xa + 1e-9 and m["box"][2] >= xb - 1e-9]
+        # A machine inside an open shaft (D-072) needs no shaft of its own:
+        # the open shaft already keeps the mountain off it, and a column cut
+        # for it would leave drawn rock hanging over it in the open pit.
+        over = [m for m in over if not any(sh[0] <= m["box"][0] + 1e-9 and sh[2] >= m["box"][2] - 1e-9
+                                           and sh[1] <= m["box"][1] + 1e-9 and sh[3] >= m["box"][3] - 1e-9
+                                           for sh in self.open_shafts)]
         if not over:
             return None
         top = max(m["box"][3] + _rise(m) for m in over)
