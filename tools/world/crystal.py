@@ -4397,6 +4397,123 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
+    t.begin("B07-S15-O03", ["chain_grip", "lamp_platform", "release_launch"], ["narrow"], difficulty=64, fall_cost=5.6)
+    # Lamp off the Chain: a chain in the shaft, and across the drop two short
+    # slabs of clouded crystal, the second a body higher than the first.
+    # Swing with your light on the first, let go onto it, and turn the light
+    # up to the second as you leap: the first clouds behind you.
+    paved(1.0)
+    dev("B07S15c")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f, roof=12.0)
+    e = t.x
+    cx_ = round(e + 3.0, 2)
+    Ch = W.hook(cx_, f + 7.6, 0.4, 4.6, kind="chain")
+    G1 = glass(round(cx_ + 4.8, 2), round(cx_ + 5.6, 2), f + 0.4)
+    G2 = glass(round(G1[1] + 0.9, 2), round(G1[1] + 2.0, 2), G1[2] + 1.6)
+    xw = round(G2[1] + 1.2, 2)
+    out = G2[2] + 1.4
+    low = f - 4.5
+    over(low, G1[2], G2[2], out)
+    floor(xw, low, roof=12.0)
+    paved(6.0, out)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    for late in (1.2, 1.8, 2.4):
+        with t.must_fail(f"a late release, {late:.1f} m past the chain, for the far ledge: out of reach", limit=1200):
+            t.go("R", "x>=", e - 0.3)
+            t.go("RJS", "mode", "HOOK", ring_aim(Ch))
+            t.go("S", "x>=", cx_ + late, ring_aim(Ch))
+            t.go("R", "land", [out, xw - 0.3, xw + 5.0])
+    t.go("R", "x>=", e - 0.3)
+    t.go("RJS", "mode", "HOOK", ring_aim(Ch))
+    with t.must_fail("the lamp left on the chain: the slab is a ghost when you land", limit=1200):
+        t.go("S", "steps", 24, ring_aim(Ch))
+        t.go("R", "land", [G1[2], G1[0] - 0.25, G1[1] + 0.25], ring_aim(Ch))
+    with t.choose("k", list(range(0, 90)), need=3, what="when to let go of the chain, the lamp on the first slab", limit=1200) as k:
+        t.go("S", "steps", k, mid(G1))
+        t.go("R", "land", [G1[2], G1[0] - 0.25, G1[1] + 0.25], mid(G1))
+    t.go("", "vx<=", 0.0, mid(G1))
+    t.go("L", "x<=", G1[0] + 0.3, mid(G1))
+    t.go("", "vx>=", 0.0, mid(G1))
+    with t.must_fail("a breath on the slab with the lamp already on the next: it clouds under you", limit=600):
+        t.go("", "steps", 70, mid(G2))
+        t.go("", "check", {"y": [G1[2] - 0.05, G1[2] + 0.05], "grounded": True})
+    with t.choose("tk", spread(G1[0] - 0.1, G1[1] + 0.25, 36), need=3, what="where to leap from the first slab for the second", unit="m", limit=600) as tk:
+        t.go("R", "x>=", tk, mid(G1))
+        t.go("J", "land", [G2[2], G2[0] - 0.25, G2[1] + 0.25], mid(G2))
+    t.go("", "vx<=", 0.0, mid(G2))
+    t.go("L", "x<=", G2[0] + 0.3, mid(G2))
+    t.go("", "vx>=", 0.0, mid(G2))
+    t.go("R", "x>=", G2[1] - 0.3, mid(G2))
+    t.go("RJ", "land", [out, xw - 0.3, xw + 5.0], mid(G2))
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B07-S15-O04", ["hook_static", "beam_redirect", "release_launch"], ["narrow"], difficulty=65, fall_cost=6.0)
+    # The Prism Island: a ring, and past it a pillar of rock with a prism on
+    # its top, a thread of light falling on it from the shaft. Let go onto the
+    # pillar, turn the prism, and the light runs on over two dark slabs to
+    # the far ledge.
+    paved(1.0)
+    dev("B07S15d")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f, roof=10.0)
+    e = t.x
+    A = W.hook(round(e + 1.9, 2), f + 5.6, 0.4, 1.5)
+    ax = A["at"][0]
+    I = (round(ax + 4.4, 2), round(ax + 5.4, 2), f + 0.6)
+    low = f - 4.5
+    P = prism_on_floor(round(I[0] + 0.15, 2), I[2], [DOWN, RIGHT + 10])
+    W.beam(P[0], I[2] + 6.6, DOWN, 40.0)
+    slope_ = math.tan((10 / 1024.0) * 2.0 * math.pi)
+    d1 = (round(I[1] + 1.0, 2), round(I[1] + 2.2, 2))
+    d2 = (round(d1[1] + 1.4, 2), round(d1[1] + 2.4, 2))
+    D1 = dark(d1[0], d1[1], round(P[1] + slope_ * ((d1[0] + d1[1]) * 0.5 - P[0]) + 0.2, 2))
+    D2 = dark(d2[0], d2[1], round(P[1] + slope_ * ((d2[0] + d2[1]) * 0.5 - P[0]) + 0.2, 2))
+    xw = round(D2[1] + 1.1, 2)
+    out = D2[2] + 0.6
+    over(low, I[2], D1[2], D2[2], out)
+    floor(I[0], low, roof=10.0)
+    paved(I[1] - I[0], I[2], roof=10.0)
+    floor(xw, low, roof=10.0)
+    paved(6.0, out)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    with t.must_fail("a late release from the ring for the far ledge: out of reach", limit=900):
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(A))
+        t.go("S", "x>=", ax + 1.6, ring_aim(A))
+        t.go("R", "land", [out, xw - 0.3, xw + 5.0])
+    t.go("R", "x>=", e - 0.3)
+    t.go("RJS", "mode", "HOOK", ring_aim(A))
+    with t.choose("k", list(range(0, 90)), need=3, what="when to let go of the ring onto the pillar", limit=900) as k:
+        t.go("S", "steps", k, ring_aim(A))
+        t.go("R", "land", [I[2], I[0] - 0.25, I[1] + 0.25])
+    t.go("", "vx<=", 0.0)
+    t.go("", "check", {"x": [P[0] + 0.5, I[1] + 0.3]})
+    with t.must_fail("on over the slabs with the prism unturned: the light dies in the pillar", limit=600):
+        t.go("R", "x>=", I[1] - 0.3)
+        t.go("RJ", "land", [D1[2], D1[0] - 0.25, D1[1] + 0.25])
+    turn(P)
+    with t.choose("h1", list(range(0, 40)), need=3, what="how long to hold right on the hop to the first dark slab", limit=600) as h1:
+        t.go("RJ", "steps", h1)
+        t.go("J", "land", [D1[2], D1[0] - 0.25, D1[1] + 0.25])
+    t.go("", "vx<=", 0.0)
+    t.go("R", "x>=", D1[1] - 0.4)
+    with t.choose("h2", list(range(0, 40)), need=3, what="how long to hold right on the hop to the second", limit=600) as h2:
+        t.go("RJ", "steps", h2)
+        t.go("J", "land", [D2[2], D2[0] - 0.25, D2[1] + 0.25])
+    t.go("", "vx<=", 0.0)
+    t.go("R", "x>=", D2[1] - 0.3)
+    t.go("RJ", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
     # ================================================================ the end of what is built
     if os.environ.get("CRYSTAL_HEIGHTS"):
         print(f"end plan +350.0, built {t.f - START:+.1f}", file=sys.stderr)
