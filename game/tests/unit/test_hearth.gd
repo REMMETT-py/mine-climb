@@ -6,8 +6,8 @@ extends GutTest
 
 const WORLD := "res://data/world/index.json"
 const ROUTE := "res://data/replays/world_route"
-const BUILT := 7       # biomes with rooms so far, bottom up
-const COMPLETE := 6    # of which complete: level 7 (Singing Crystals) is still being built
+const BUILT := 8       # biomes with rooms so far, bottom up
+const COMPLETE := 6    # of which complete: levels 7 (Singing Crystals) and 8 (Ghost Mine) are still being built
 
 var map: WorldMap
 
@@ -65,7 +65,9 @@ func test_the_built_biomes_match_the_plan() -> void:
 	assert_between((map.beacons[0]["at"] as Vector2).y, -0.5, 2.0, "the Hearth pylon stands where you wake")
 	for i in range(1, BUILT):
 		var y0 := float(biomes[i]["y0_m"])
-		assert_between((map.beacons[i]["at"] as Vector2).y, y0 - 1.0, y0 + 6.0, "pylon %d at the entrance of its biome" % (i + 1))
+		# The water tube's pylon stands on its head, at the top of its 150 m bore (D-072).
+		var lift := 156.0 if map.beacons[i].has("tube") else 0.0
+		assert_between((map.beacons[i]["at"] as Vector2).y, y0 - 1.0, y0 + 6.0 + lift, "pylon %d at the entrance of its biome" % (i + 1))
 
 
 func test_recorded_run_climbs_the_whole_biome() -> void:

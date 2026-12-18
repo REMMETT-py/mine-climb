@@ -40,7 +40,9 @@ func test_every_built_level_has_a_way_from_its_pylon_to_the_next() -> void:
 	for i in game.map.beacons.size():
 		var curve := game._flyover.path(i)
 		var from: Vector2 = game.map.beacons[i]["at"]
-		assert_gt(curve.get_baked_length(), 300.0, "level %d has a long way to show" % (i + 1))
+		# The level being built (the last pylon) is short until it is finished.
+		var need := 300.0 if i + 1 < game.map.beacons.size() else 40.0
+		assert_gt(curve.get_baked_length(), need, "level %d has a long way to show" % (i + 1))
 		assert_lt(curve.sample_baked(0.0).distance_to(from), 4.0, "it starts at its own pylon")
 		if i + 1 < game.map.beacons.size():
 			var to: Vector2 = game.map.beacons[i + 1]["at"]
