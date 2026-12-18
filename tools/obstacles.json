@@ -11738,6 +11738,27 @@
     9994.52,
     2059.3
    ]
+  },
+  {
+   "id": "B08-S05-O03",
+   "biome": "B08",
+   "segment": "B08-S05",
+   "mechanics": [
+    "hook_crumbling",
+    "winch_counterweight",
+    "release_launch"
+   ],
+   "modifiers": [],
+   "difficulty": 60,
+   "fall_cost_m": 9.0,
+   "layout_hash": "d738c89dceead53c",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    9974.52,
+    2056.2,
+    9994.52,
+    2063.2
+   ]
   }
  ],
  "built_biomes": [

@@ -679,7 +679,53 @@ def build(world, t) -> list:
     t.go("", "vx<=", 0.0)
     done(K4, R10)
 
-    END = R10
+    # ---------------------------------------------------------------- O03 The Bolt and the Cage
+    room("B08-S05-O03", ["hook_crumbling", "winch_counterweight", "release_launch"], 1, 18.6, 83.7, 60, 9.0)
+    # Strike the lever on the shelf and a cage starts up the far wall. The
+    # bolt in between gives three seconds: catch it too soon and it is out
+    # before the cage comes up to you; too late and the cage is on its way
+    # down again. Let go into the cage, and ride it to the top.
+    lever5 = (X(17.75), Y(85.05))
+    C5 = (X(4.9), X(6.9), Y(78.0))
+    W.machine("lever", C5[0], C5[2] - 0.3, C5[1], C5[2], IRON, lever=list(lever5), rise=8.0, go=600, hold=240, back=360)
+    W.machine("lever", X(3.4), Y(80.0), X(4.0), Y(80.9), IRON, lever=list(lever5), rise=7.8, go=600, hold=240, back=360, invert=True)
+    G5 = W.hook(X(12.8), Y(87.0), 0.4, 1.5, kind="rotten")
+    L10 = rock(SL, X(2.6), Y(87.6))
+    lamp(X(0.6), Y(89.0))
+    t.go("L", "x<=", lever5[0] + 0.7)
+    t.go("", "vx>=", 0.0)
+    with nope("the lever not struck: the cage rests far below the bolt's swing", tag="k", limit=1400):
+        t.go("L", "x<=", R10[0] + 0.3)
+        t.go("LJ", "steps", 8)
+        grab(G5, "LJ")
+        t.go("S", "dir", -1, ring_aim(G5))
+        t.go("S", "x<=", G5["at"][0] - 1.0, ring_aim(G5))
+        t.go("L", "landed")
+        t.go("", "check", {"x": [C5[0] - 0.2, C5[1] + 0.2], "y": [C5[2] + 3.0, C5[2] + 8.0]})
+    falls_to(F, K4[2], "the bolt out before the cage came: down onto the route below", tag="l",
+             pre=lambda: (t.go("L", "x<=", R10[0] + 0.3), t.go("LJ", "steps", 8), grab(G5, "LJ"), t.go("S", "steps", 420, ring_aim(G5))))
+    strike(*lever5, wait=2)
+    with t.choose(f"w{next(names)}", list(range(0, 420, 6)), need=4, what="how long to wait after the lever before the jump for the bolt") as w:
+        t.go("", "steps", w)
+        t.go("L", "x<=", R10[0] + 0.3)
+        t.go("LJ", "steps", 8)
+        grab(G5, "LJ")
+        with t.choose(f"r{next(names)}", spread(G5["at"][0] + 0.4, G5["at"][0] - 1.9, 16), need=2, what="when to let go of the bolt for the cage", unit="m") as v:
+            t.go("S", "dir", -1, ring_aim(G5))
+            t.go("S", "x<=", v, ring_aim(G5))
+            t.go("L", "landed")
+            t.go("", "check", {"x": [C5[0] - 0.2, C5[1] + 0.2], "y": [C5[2] + 3.0, C5[2] + 8.0]})
+    t.go("L", "x<=", C5[0] + 1.0)
+    t.go("", "vx>=", 0.0)
+    t.go("", "mach_y>=", [C5[0] + 1.0, C5[2] - 0.1, C5[2] + 7.99])
+    t.go("L", "x<=", C5[0] + 0.5)
+    t.go("LJ", "land", [L10[2], L10[0] - 0.3, L10[1] + 0.3])
+    fall_to(1, L10[1], (F, K4[2]), "a miss off the wall shelf drops onto the route below", wait=500)
+    t.go("L", "x<=", X(0.9))
+    t.go("", "vx>=", 0.0)
+    done(R10, L10)
+
+    END = L10
     # (more rooms follow)
     top = END[2]
     stop(60)
