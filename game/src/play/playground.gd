@@ -1097,9 +1097,9 @@ func _draw_frame(delta: float) -> void:
 		var grip := _to_screen(x, y + sim.feel.hook_grip_height)
 		_miner.rope = ring - grip
 		_miner.hang_body = Vector2(sim.hang_ux, sim.hang_uy)
-	_miner.climb = sim.climb if hooked else 0
 		_rope_line.points = PackedVector2Array([ring, grip])
 		_update_hint()
+	_miner.climb = sim.climb if hooked else 0
 	_touch_stones()
 	_draw_movers(a)
 	_draw_mine(a)
