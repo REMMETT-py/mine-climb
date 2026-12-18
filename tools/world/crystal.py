@@ -2120,6 +2120,92 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
+    t.begin("B07-S07-O03", ["lamp_platform", "beam_redirect"], ["combo"], difficulty=50, fall_cost=6.5)
+    # Beam Below, Lamp Above: turn the prism and the light runs low over a
+    # dark bridge across the pit. At the bridge's end, slabs of clouded
+    # crystal climb out of the beam's reach: your lamp takes over.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0)
+    e = t.x
+    P = prism_on_floor(e - 1.2, f, [DOWN, RIGHT])
+    W.beam(P[0], f + 6.6, DOWN, 40.0)
+    D = dark(e + 0.4, e + 5.0, f + 0.5)
+    G1 = glass(D[1] + 1.2, D[1] + 2.8, f + 1.9)
+    G2 = glass(G1[1] + 1.2, G1[1] + 2.8, G1[2] + 1.4)
+    xw = G2[1] + 1.4
+    out = G2[2] + 0.6
+    low = f - DEEP
+    over(low, D[2], G1[2], G2[2], out)
+    floor(xw, low, roof=7.5)
+    paved(6.0, out)
+    pit_back(e, f, low, aim=pt(e - 20.0, f + 20.0))
+    t.go("R", "x>=", P[0] - 1.25)
+    t.go("", "vx<=", 0.0)
+    turn(P)
+    t.go("R", "x>=", e - 0.6, mid(G1))
+    t.go("RJ", "steps", 4, mid(G1))
+    t.go("R", "land", [D[2], D[0] - 0.25, D[1] + 0.25], mid(G1))
+    with t.must_fail("the lamp turned back up the cave: the clouded slab stays a ghost", limit=600):
+        back = pt(x0 - 20.0, f + 20.0)
+        t.go("R", "x>=", D[1] - 0.3, back)
+        t.go("RJ", "land", [G1[2], G1[0] - 0.25, G1[1] + 0.25], back)
+    t.go("R", "x>=", D[1] - 1.3, mid(G1))
+    t.go("", "vx<=", 0.0, mid(G1))
+    with t.choose("k", list(range(4, 80, 2)), need=3, what="how long to hold right on the hop to the first clouded slab") as k:
+        t.go("RJ", "steps", k, mid(G1))
+        t.go("J", "land", [G1[2], G1[0] - 0.25, G1[1] + 0.25], mid(G1))
+    t.go("", "vx<=", 0.0, mid(G1))
+    t.go("L", "x<=", G1[0] + 0.9, mid(G1))
+    t.go("", "vx>=", 0.0, mid(G2))
+    with t.choose("k2", list(range(4, 80, 2)), need=3, what="how long to hold right on the hop to the second clouded slab") as k2:
+        t.go("RJ", "steps", k2, mid(G2))
+        t.go("J", "land", [G2[2], G2[0] - 0.25, G2[1] + 0.25], mid(G2))
+    t.go("", "vx<=", 0.0, mid(G2))
+    t.go("L", "x<=", G2[0] + 0.9, mid(G2))
+    t.go("", "vx>=", 0.0, mid(G2))
+    t.go("RJ", "land", [out, xw - 0.3, xw + 5.0], mid(G2))
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B07-S07-O04", ["resonance_note", "beam_redirect"], ["combo"], difficulty=51, fall_cost=5.4)
+    # The Beam Holds: turn the prism and the light holds a dark slab over
+    # the pit; it stays solid wherever you look. From it swing at the
+    # humming shelf beside you, as long as you like, then hop up and out.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0)
+    e = t.x
+    P = prism_on_floor(e - 1.2, f, [DOWN, RIGHT])
+    W.beam(P[0], f + 6.6, DOWN, 40.0)
+    D = dark(e + 1.6, e + 4.0, f + 0.5)
+    N = note(D[1] + 0.1, D[1] + 1.9, D[2] + 1.3)
+    xw = N[1] + 1.4
+    out = N[2] + 0.6
+    low = f - DEEP
+    over(low, D[2], N[2], out)
+    floor(xw, low, roof=7.5)
+    paved(6.0, out)
+    pit_back(e, f, low)
+    t.go("R", "x>=", P[0] - 1.25)
+    t.go("", "vx<=", 0.0)
+    turn(P)
+    t.go("R", "x>=", e - 0.8)
+    with t.choose("k", list(range(4, 80, 2)), need=3, what="how long to hold right on the hop to the dark slab") as k:
+        t.go("RJ", "steps", k)
+        t.go("J", "land", [D[2], D[0] - 0.25, D[1] + 0.25])
+        t.go("", "vx<=", 0.0)
+        t.go("", "check", {"x": [D[0], N[0] - 0.3]})
+    t.go("", "steps", 240, pt(x0 - 20.0, f + 20.0))         # look away as long as you like: the beam holds it
+    strike(N[0] + 0.2, N[2] - 0.2, 18)
+    t.go("RJ", "land", [N[2], N[0] - 0.25, N[1] + 0.25])
+    t.go("R", "x>=", N[1] - 0.3)
+    t.go("RJ", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)
     W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
