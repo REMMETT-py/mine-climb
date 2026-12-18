@@ -1233,7 +1233,7 @@ func _draw_crystal(delta: float) -> void:
 		var bright := 0.0
 		if world.crystal_of[b] == 2:
 			# Humming crystal, asleep, pulses gently: it is waiting for the pick.
-			alpha = 0.3 + 0.08 * sin(_crystal_t * 2.6 + float(b % 7))
+			alpha = 0.46 + 0.1 * sin(_crystal_t * 2.6 + float(b % 7))
 		if sim.glow_left[b] > 0:
 			if world.crystal_of[b] == 2:
 				var hold := float(maxi(1, Sim.steps(world.mat(b, SimWorld.M_NOTE))))

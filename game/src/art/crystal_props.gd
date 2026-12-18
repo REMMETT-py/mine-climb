@@ -122,7 +122,7 @@ static func _note_slab(parent: Node, rect: Rect2, rng: RandomNumberGenerator) ->
 		var yt := top + 3.0
 		var yb := low - 3.0
 		var split := lerpf(yt, yb, 0.62)
-		var tone := Color(GOLD_LIGHT, 0.55 if k % 2 == 0 else 0.42)
+		var tone := Color(GOLD_LIGHT, 0.78 if k % 2 == 0 else 0.62)
 		for sx: float in [-1.0, 1.0]:
 			var a := cx + sx * half
 			_poly(parent, PackedVector2Array([Vector2(a - prong * 0.5, yt + 1.0), Vector2(a + prong * 0.5, yt),
