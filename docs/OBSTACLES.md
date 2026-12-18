@@ -420,7 +420,7 @@ Every built obstacle set-up, rendered from `tools/obstacles.json`. `tools/check_
 | B06-S18-O03 | B06-S18 | crumble_ledge, swim, ledge_hop | crumble | 43 | 2 | `c04e80b6298e248a` | `game/data/replays/world_route.json` |
 | B06-S19-O01 | B06-S19 | dive_breach, swim | none | 34 | 1 | `dcfc90889d52a64f` | `game/data/replays/world_route.json` |
 | B06-S19-O02 | B06-S19 | dive_breach, edge_landing | narrow, high | 35 | 1.5 | `c88da883bca1a78f` | `game/data/replays/world_route.json` |
-| B06-S19-O03 | B06-S19 | dive_breach, hook_static, release_launch | combo | 35 | 2 | `920800f2b8f9e8ca` | `game/data/replays/world_route.json` |
+| B06-S19-O03 | B06-S19 | dive_breach, hook_static, release_launch | combo | 35 | 2 | `119cffa005e336f9` | `game/data/replays/world_route.json` |
 | B06-S20-O01 | B06-S20 | edge_landing, dive_breach, swim | narrow, chain | 43 | 2.5 | `6e8d9376bc734f4f` | `game/data/replays/world_route.json` |
 | B06-S20-O02 | B06-S20 | dive_breach, wet_slick, run_gap | fast | 44 | 3 | `b2ea624c8959d1c2` | `game/data/replays/world_route.json` |
 | B06-S20-O03 | B06-S20 | dive_breach, drip_timing, edge_landing | rhythm, narrow | 44 | 2 | `7ca5e874c24a38b7` | `game/data/replays/world_route.json` |

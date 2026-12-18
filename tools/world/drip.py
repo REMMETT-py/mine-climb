@@ -2812,10 +2812,11 @@ def build(world, t) -> list:
     t.go("R", "x>=", x0 - 0.6)
     stop(20)
     t.go("", "guard", f - 0.5)
-    ring_from_floor(A, e)
-    t.go("S", "ring_x>=", bx + 2.3, ring_aim(B))
-    with t.choose("d", list(range(0, 360, 4)), need=3, what="how long to hang before the first let-go", limit=1800) as d:
-        t.go("S", "steps", d, ring_aim(A))
+    t.go("", "ring_x<=", bx - 2.2, ring_aim(B))              # read the stalk from the floor: back,
+    t.go("", "ring_x>=", bx + 2.2, ring_aim(B))              # then forward, whenever you arrived
+    with t.choose("d", list(range(0, 420, 4)), need=3, what="how long to wait on the floor, from the stalk's forward swing", limit=1800) as d:
+        t.go("", "steps", d)
+        ring_from_floor(A, e)
         t.go("S", "dir", -1, ring_aim(A))
         t.go("S", "dir", 1, ring_aim(A))
         t.go("S", "x>=", ax + 0.9, ring_aim(A))
@@ -2915,10 +2916,13 @@ def build(world, t) -> list:
     t.go("R", "x>=", x0 - 0.6)
     stop(20)
     t.go("", "guard", f - 0.5)
-    ring_from_floor(A, e)
-    t.go("S", "ring_x>=", bx + 2.1, ring_aim(B))
-    with t.choose("d", list(range(0, 420, 4)), need=3, what="how long to hang before the first let-go", limit=1800) as d:
-        t.go("S", "steps", d, ring_aim(A))
+    # Read the stalk from the floor: back, then forward. The beat starts
+    # there, whenever you arrived.
+    t.go("", "ring_x<=", bx - 2.0, ring_aim(B))
+    t.go("", "ring_x>=", bx + 2.0, ring_aim(B))
+    with t.choose("d", list(range(0, 420, 4)), need=3, what="how long to wait on the floor, from the stalk's forward swing", limit=1800) as d:
+        t.go("", "steps", d)
+        ring_from_floor(A, e)
         t.go("S", "dir", -1, ring_aim(A))
         t.go("S", "dir", 1, ring_aim(A))
         t.go("S", "x>=", ax + 1.2, ring_aim(A))
@@ -3841,7 +3845,7 @@ def build(world, t) -> list:
     a, b = pool(7.0, sfc - 6.0, sfc, roof=10.0)
     R = W.hook(round(b - 1.4, 2), sfc + 6.6, 0.4, 1.5)
     rx = R["at"][0]
-    X = (b, sfc + 5.0)                                        # higher than any breach
+    X = (b, sfc + 4.7)                                        # higher than any breach
     paved(6.0, X[1])
     swim_in(150)
     t.go("R", "x>=", rx - 0.4)
