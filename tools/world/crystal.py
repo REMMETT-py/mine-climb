@@ -2035,6 +2035,9 @@ def build(world, t) -> list:
     paved(2.5)
     DOWN, UP, RIGHT, LEFT = 768, 256, 0, 512
     LIT_PIT_SKIP = set()     # rooms whose prism is turned from somewhere the pit is not entered from
+    # Rooms whose lit slab lies over the pit's step: there the proof waits out
+    # the beam (held 3 s, fading 1 s, the slab lingering 0.5 s) before the climb.
+    LIT_PIT_WAIT = {"B07-S08-O01": 600}
 
     def dark(x0, x1, top, thick=0.5):
         """A slab of dark crystal: solid only while a beam crosses it."""
@@ -2067,7 +2070,11 @@ def build(world, t) -> list:
         oid = W._open["id"] if W._open else None
         if len(W._stack) == 1 and oid in pits and oid not in lit_proven and oid not in LIT_PIT_SKIP:
             lit_proven.add(oid)
-            pit_back(**pits[oid], why="the beam turned: from the pit under the lit crystal, the steps still lead back up")
+            if oid in LIT_PIT_WAIT:
+                pit_back(**pits[oid], wait=LIT_PIT_WAIT[oid],
+                         why="the beam turned, then too slow: the slab goes dark under you, and from the pit the steps lead back up")
+            else:
+                pit_back(**pits[oid], why="the beam turned: from the pit under the lit crystal, the steps still lead back up")
 
     t.begin("B07-S07-O01", ["beam_redirect"], difficulty=48, fall_cost=4.5)
     # Turn the Beam: a shaft of light falls from a crack onto a prism at the
@@ -2667,7 +2674,10 @@ def build(world, t) -> list:
     wd = 2.4
     rise = 3.4
     b = a + wd
-    P = prism_on_floor(a - 1.0, f, [DOWN, RIGHT + 111])
+    # The prism stands at the column's foot, struck from the column itself as
+    # it waits at the bottom: the light then lasts the ride and the step across
+    # (turned from the floor, it swung back before the column was up).
+    P = prism_on_floor(a - 0.6, f, [DOWN, RIGHT + 115])
     W.beam(P[0], f + 6.6, DOWN, 13.3)
     W.mover(a, f - 12.0 - rise - 2.0, b, f, rise, 840, phase=0, hold=240)
     t.cols.append({"x0": a, "x1": b, "f": f, "ceil": None, "roof": 7.0, "fill": 12.0})
@@ -2705,8 +2715,18 @@ def build(world, t) -> list:
         t.go("", "vx>=", 0.0)
         t.go("", "top>=", [a + 1.0, up - 0.0005])
         t.go("", "check", {"y": [up - 0.05, up + 0.05], "grounded": True})
-    turn(P)
-    ride_up()
+    t.go("R", "x>=", a - 1.7)
+    stop(20)
+    t.go("", "top>=", [a + 1.0, f + 0.3])
+    t.go("", "top<=", [a + 1.0, f + 0.0005])
+    t.go("R", "x>=", a + 0.2)
+    t.go("", "vx<=", 0.0)
+    t.go("", "check", {"x": [a + 0.3, a + 1.1], "grounded": True})
+    turn(P)                                                # from the column, before it rises
+    t.go("R", "x>=", a + 1.5)
+    t.go("", "vx<=", 0.0)
+    t.go("", "check", {"x": [a + 1.5, b - 0.3], "grounded": True})
+    t.go("", "top>=", [a + 1.0, up - 0.0005])
     with t.choose("k", list(range(4, 60, 2)), need=3, what="how long to hold right on the hop across to the dark slab") as k:
         t.go("RJ", "steps", k, mid(G))
         t.go("J", "land", [D[2], D[0] - 0.25, D[1] + 0.25], mid(G))
