@@ -4848,6 +4848,49 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
+    t.begin("B06-S29-O03", ["dive_breach", "bounce_cap", "current_ride"], ["fast", "offset"], difficulty=48, fall_cost=1.5)
+    # The Drifting Cap: a current runs fast through this pool past a cap on
+    # its stalk, and the way on is high on the far wall. Dive as the current
+    # carries you, so the breach comes up under the open air beside the cap
+    # and lands you on it; keep Space held, and it throws you up and over.
+    # Too early or too late and the current takes you on to the wall.
+    paved(1.0)
+    dev("B06S29c")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.5
+    bot = sfc - 7.0
+    a, b = pool(9.0, bot, sfc, roof=7.0, flow=(3.0, 0.0))
+    cx = round(a + 5.6, 2)
+    capy = sfc + 3.2                                          # higher than a jump from the water
+    t.box(round(cx - 0.8, 2), capy - 0.45, round(cx + 0.8, 2), capy, CAP)
+    t.box(round(cx - 0.2, 2), bot, round(cx + 0.2, 2), capy - 0.45)   # its stalk
+    W.prop("cap", cx, capy, w=1.6, stem=round(capy - 0.45 - bot, 3), side=0, great=False)
+    X = (b, capy + 3.4)                                       # higher than any breach
+    paved(6.0, X[1], roof=4.0)
+    W.prop("silt", a, sfc, w=round(b - a, 2))
+    t.go("R", "wet>=", 0.6)
+    with t.must_fail("carried to the far wall, the deepest breach: the way on is higher", limit=1200):
+        t.go("", "x>=", b - 0.6)
+        t.go("", "steps", 60)
+        dive_out(300, X[1], X[0] - 0.3, X[0] + 6.0)
+    t.go("L", "x<=", round(cx - 2.2, 2))                     # hold your place against the current
+    with t.must_fail("onto the cap without Space: too low for the way on", limit=900):
+        t.go("LD", "steps", 40)
+        t.go("L", "vy>=", 0.3)
+        t.go("L", "wet<=", 0.965)
+        t.go("RJ", "steps", 1)
+        t.go("R", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    with t.choose("n", list(range(4, 160, 4)), need=3, what="how long to dive, holding against the current, for the cap", limit=900) as n:
+        t.go("LD", "steps", n)
+        t.go("L", "vy>=", 0.3)
+        t.go("L", "wet<=", 0.965)
+        t.go("RJ", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
     # ================================================================ S30 The Rising Column (set piece SP-0701)
     # A column of water flowing upward through the middle of a cavern, in
     # two reaches, tossing you from ledge to ledge. Trust it.
