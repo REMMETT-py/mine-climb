@@ -3268,7 +3268,366 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
+    # ================================================================ S12 No Second Try (test: hook_shatter + release_launch)
+    # One swing, one release, high over the geode's floor. A crystal ring
+    # takes you once; come back and it has grown again, but slowly. Down
+    # the wall beside the way, a cascade of crystal hangs frozen.
+    if os.environ.get("CRYSTAL_HEIGHTS"):
+        print(f"S12 plan {at('B07-S12') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
+    seg_mark("B07S12")
+    W.prop("crystal_cascade", t.x - 5.0, t.f, w=10.0)
+    paved(2.0)
+
+    t.begin("B07-S12-O01", ["hook_shatter", "crumble_ledge", "release_launch"], ["high"], difficulty=60, fall_cost=8.0)
+    # Ash Under Glass: the only way to the crystal ring is a ledge of
+    # crumbling ash out over the drop. Land on it and go at once for the
+    # ring: one swing, and let go for the lip high past it. Let go too soon
+    # and a shelf under the lip may catch you; from it, back over the ash.
+    paved(1.0)
+    dev("B07S12a")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    A = top_at(e + 2.4, e + 3.6, f + 0.6, ASH, 0.5)
+    R = W.hook(round(A[1] + 1.7, 2), A[2] + 4.6, 0.4, 1.5, kind="shatter")
+    ax = R["at"][0]
+    xw = round(ax + 4.0, 2)
+    out = A[2] + 4.6 - 1.1
+    L = top_at(round(xw - 1.6, 2), round(xw - 0.2, 2), out - 2.8, QUARTZ, 0.5)   # the lucky shelf
+    low = f - 4.5
+    over(low, A[2], L[2], out)
+    floor(xw, low, roof=9.0)
+    paved(6.0, out)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 1.0)
+    stop(20)
+
+    def onto_ash():
+        t.go("R", "x>=", e - 1.2)
+        t.go("RJ", "land", [A[2], A[0] - 0.25, A[1] - 0.55])
+
+    with t.must_fail("a breath on the ash: it drops before the leap", limit=900):
+        onto_ash()
+        t.go("", "vx<=", 0.0)
+        t.go("", "steps", 70)
+        t.go("R", "x>=", A[1] - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(R))
+    with t.must_work("let go too soon: the shelf under the lip catches you, and back over the ash", limit=2400):
+        onto_ash()
+        t.go("R", "x>=", A[1] - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(R))
+        t.go("S", "x>=", ax - 0.6, ring_aim(R))
+        t.go("R", "land", [L[2], L[0] - 0.25, L[1] + 0.25])
+        t.go("", "vx<=", 0.0)
+        t.go("", "steps", 300)
+        t.go("L", "x<=", L[0] + 0.4)
+        t.go("LJ", "land", [A[2], A[0] - 0.25, A[1] + 0.25])
+        t.go("L", "x<=", A[0] + 0.6)
+        t.go("LJ", "land", [f, x0 - 4.0, e + 0.3])
+        t.go("L", "x<=", x0 - 1.0)
+        stop(500)
+    with t.choose("tk", spread(e - 1.6, e - 0.2, 29), need=3, what="the take-off for the ash", unit="m") as tk:
+        t.go("R", "x>=", tk)
+        t.go("RJ", "land", [A[2], A[0] - 0.25, A[1] - 0.55])
+    t.go("R", "x>=", A[1] - 0.3)
+    t.go("RJS", "mode", "HOOK", ring_aim(R))
+    with t.choose("r1", spread(ax - 0.3, ax + 1.7, 41), need=3, what="when to let go toward the high lip", unit="m", limit=700) as r1:
+        t.go("S", "x>=", r1, ring_aim(R))
+        t.go("R", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B07-S12-O02", ["lamp_platform", "hook_shatter", "release_launch"], ["rhythm"], difficulty=60, fall_cost=7.0)
+    # Glass Stair: past a crystal ring, two steps of clouded crystal climb
+    # away over the drop. Light the first from the swing and land in the
+    # light; then lamp ahead and hop, lamp ahead and hop. A step left in
+    # the dark holds you half a second, no more.
+    paved(1.0)
+    dev("B07S12b")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    R = W.hook(e + 1.9, f + 5.6, 0.4, 1.5, kind="shatter")
+    ax = R["at"][0]
+    G1 = glass(round(ax + 2.8, 2), round(ax + 4.0, 2), f + 3.6)
+    G2 = glass(round(G1[1] + 2.4, 2), round(G1[1] + 4.0, 2), G1[2] + 0.8)
+    xw = round(G2[1] + 2.4, 2)
+    out = G2[2] + 0.8
+    low = f - 4.0
+    over(low, G1[2], G2[2], out)
+    floor(xw, low, roof=9.0)
+    paved(6.0, out)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    with t.must_fail("the lamp left on the ring: the first step stays a ghost", limit=900):
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(R))
+        t.go("S", "x>=", ax + 0.9, ring_aim(R))
+        t.go("R", "land", [G1[2], G1[0] - 0.25, G1[1] + 0.25], ring_aim(R))
+    t.go("R", "x>=", e - 0.3, mid(G1))
+    t.go("RJS", "mode", "HOOK", ring_aim(R))
+    t.go("S", "x>=", ax - 0.6, mid(G1))
+    with t.choose("r1", spread(ax - 0.4, ax + 1.7, 43), need=3, what="when to let go toward the first step", unit="m", limit=700) as r1:
+        t.go("S", "x>=", r1, mid(G1))
+        t.go("R", "land", [G1[2], G1[0] - 0.25, G1[1] + 0.25], mid(G1))
+    t.go("", "vx<=", 0.0, mid(G1))
+    with t.must_fail("a breath on the step with the lamp ahead: it clouds under you", limit=600):
+        t.go("", "steps", 70, mid(G2))
+        t.go("", "check", {"y": [G1[2] - 0.05, G1[2] + 0.05], "grounded": True})
+    t.go("L", "x<=", G1[0] + 0.5, mid(G1))
+    t.go("", "vx>=", 0.0, mid(G1))
+    t.go("R", "x>=", G1[1] - 0.3, mid(G2))
+    t.go("RJ", "land", [G2[2], G2[0] - 0.25, G2[1] + 0.25], mid(G2))
+    t.go("R", "x>=", G2[1] - 0.3, mid(G2))
+    t.go("RJ", "land", [out, xw - 0.3, xw + 5.0], pt(xw + 3.0, out - 0.4))
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B07-S12-O03", ["bounce_cap", "hook_shatter", "release_launch"], ["high"], difficulty=61, fall_cost=6.5)
+    # Cap to Glass: a pale cap in a hollow, and high over the hollow's far
+    # end a crystal ring no jump can reach. Drop onto the cap with Space
+    # held, catch the ring at the top of the throw, and let go for the high
+    # ledge. Miss, and the hollow lets you walk back to the cap; the ring
+    # will have grown again by the time you are thrown up to it.
+    paved(1.0)
+    dev("B07S12c")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    hollow = f - 1.6
+    cap = (e + 0.6, e + 2.0, f - 0.6)
+    R = W.hook(round(e + 4.4, 2), f + 4.8, 0.4, 1.5, kind="shatter")
+    ax = R["at"][0]
+    xw = round(ax + 3.6, 2)
+    out = f + 4.8 - 1.0
+    over(hollow, out)
+    paved(xw - e, hollow, roof=9.0)
+    t.box(cap[0], hollow, cap[1], cap[2], CAP)
+    paved(6.0, out)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("R", "x>=", e - 0.85)
+    t.go("", "vx<=", 0.0)
+
+    def thrown(k):
+        t.go("R", "steps", k)
+        t.go("", "y<=", f - 0.3)
+        t.go("J", "vy>=", 6.0)
+
+    with t.must_fail("the cap alone: the throw falls short of the high ledge", limit=900):
+        thrown(20)
+        t.go("RJ", "land", [out, xw - 0.3, xw + 5.0])
+    with t.must_fail("the cap without Space: the low throw leaves the ring out of reach", limit=900):
+        t.go("R", "x>=", e + 0.4)
+        t.go("", "y<=", f - 0.3)
+        t.go("R", "vy>=", 1.0)
+        t.go("RS", "mode", "HOOK", ring_aim(R))
+    with t.must_work("dropped into the hollow: back over the cap to the edge, and the ring has grown again", limit=2400):
+        thrown(20)
+        t.go("RJS", "mode", "HOOK", ring_aim(R))
+        t.go("S", "landed", 0, ring_aim(R))
+        t.go("", "check", {"y": [hollow - 0.05, hollow + 0.05]})
+        t.go("L", "x<=", cap[1] + 0.7)
+        t.go("LJ", "land", [f, e - 3.0, e + 0.3])
+        t.go("L", "x<=", e - 1.6)
+        stop(500)
+        t.go("R", "x>=", e - 0.85)
+        t.go("", "vx<=", 0.0)
+        thrown(20)
+        t.go("RJS", "mode", "HOOK", ring_aim(R))
+    with t.choose("k", list(range(4, 60, 2)), need=3, what="how long to walk off the edge toward the cap") as k:
+        thrown(k)
+        t.go("RJS", "mode", "HOOK", ring_aim(R))
+    with t.choose("r1", spread(ax - 0.3, ax + 1.7, 41), need=3, what="when to let go toward the high ledge", unit="m", limit=700) as r1:
+        t.go("S", "x>=", r1, ring_aim(R))
+        t.go("R", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B07-S12-O04", ["ember_updraft", "hook_shatter", "release_launch"], ["rhythm"], difficulty=61, fall_cost=7.0)
+    # Breath Under Glass: past a crystal ring, warm air breathes up the face
+    # of a ledge higher than the ring itself. Wait for the breath, then the
+    # ring, the swing, and let go into it: hold Space and it carries you up
+    # the face and over the top. Late, and the breath dies as you reach it.
+    paved(1.0)
+    dev("B07S12d")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    R = W.hook(e + 1.9, f + 5.6, 0.4, 1.5, kind="shatter")
+    ax = R["at"][0]
+    xw = round(ax + 4.4, 2)
+    out = f + 6.4
+    low = f - 4.0
+    over(low, out)
+    floor(xw, low, roof=10.0)
+    paved(6.0, out)
+    W.vent(round(ax + 3.2, 2), low, w=2.4, h=out + 1.6 - low, lift=VENT_LIFT, period=360, on=108, phase=0)
+    V = f"V{len(W.vents) - 1}"
+    pit_back(e, f, low)
+
+    def breath(n, let_go=0.9):
+        t.go("", "steps", n)
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(R))
+        t.go("S", "x>=", ax + let_go, ring_aim(R))
+        t.go("RJ", "x>=", ax + 2.4)
+        t.go("J", "y>=", out + 0.3)
+        t.go("RJ", "land", [out, xw - 0.3, xw + 5.0])
+
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("", "vent_off", V)
+    t.go("", "vent_on", V)
+    with t.must_fail("going as the breath starts: it is over before you reach it", limit=1200):
+        breath(150)
+    with t.must_fail("the swing alone, without a breath: the ledge is higher than the ring", limit=1200):
+        t.go("", "vent_off", V)
+        breath(0)
+    with t.choose("n", list(range(0, 300, 2)), need=3, what="when to go, after the breath starts") as n:
+        breath(n)
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B07-S12-O05", ["hook_shatter", "beam_redirect", "release_launch"], ["mirror", "slow"], difficulty=62, fall_cost=6.0)
+    # Back Through the Light: a crystal ring under the lip of a high floor,
+    # and no way up past it. Swing out to the ledge under the floor; on it a
+    # prism waits in a beam from the far wall. Turn it, and the light runs
+    # back across the room onto a dark shelf over the way you came in. Wait
+    # for the ring to grow again, swing back, let go onto the lit shelf, and
+    # from it jump up onto the high floor.
+    paved(1.0)
+    dev("B07S12e")
+    f = t.f
+    x0 = t.x
+    paved(2.5, f, ceil=f + 3.0)                         # a low passage: rock over it, the shelf's anchor
+    D = dark(t.x + 0.6, t.x + 3.2, f + 4.9)
+    paved(3.6, f, roof=11.0)
+    e = t.x
+    R = W.hook(e + 2.0, f + 5.7, 0.4, 1.5, kind="shatter")
+    ax = R["at"][0]
+    M = (round(ax + 3.0, 2), round(ax + 4.4, 2), f + 3.6)
+    fw = round(ax + 5.6, 2)                             # the far wall, past a gap
+    up = f + 6.6
+    lip = round(ax - 0.6, 2)
+    shelf = f - 0.8
+    paved(fw - e, shelf)
+    t.box(M[0], shelf, M[1], M[2], QUARTZ)              # the ledge, a pillar out of the room's floor
+    t.col(1.4, up, QUARTZ)                              # the far wall, sheer
+    t.box(lip, up - 0.5, fw, up, QUARTZ)                # the high floor over the ring and the ledge
+    P = (round(M[0] + 0.5, 2), M[2] + 0.35)
+    W.prism(P[0], P[1], [DOWN, LEFT - 14], 0)
+    W.beam(fw - 0.05, P[1], LEFT, 40.0)                 # from a crack in the far wall
+    paved(5.0, up)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    with t.must_fail("the swing back before the prism: the shelf over the door is dark", limit=900):
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(R))
+        t.go("S", "dir", -1, ring_aim(R))
+        with t.choose("rf", spread(ax + 0.6, ax - 1.6, 20), need=1, what="any let-go on the swing back", unit="m", limit=700) as rf:
+            t.go("S", "x<=", rf, ring_aim(R))
+            t.go("L", "land", [D[2], D[0] - 0.25, D[1] + 0.25])
+    t.go("R", "x>=", e - 0.3)
+    t.go("RJS", "mode", "HOOK", ring_aim(R))
+    with t.choose("r1", spread(ax - 0.4, ax + 1.6, 41), need=3, what="when to let go toward the ledge under the floor", unit="m", limit=700) as r1:
+        t.go("S", "x>=", r1, ring_aim(R))
+        t.go("R", "land", [M[2], M[0] - 0.25, M[1] + 0.25])
+    t.go("", "vx<=", 0.0)
+    t.go("L", "x<=", P[0] + 0.2)
+    t.go("", "vx>=", 0.0)
+    turn(P)
+    with t.must_fail("leaping back at once: the ring has not grown again", limit=900):
+        t.go("R", "x>=", M[0] + 0.8)
+        t.go("", "vx<=", 0.0)
+        t.go("L", "x<=", M[0] + 0.3)
+        t.go("LJS", "mode", "HOOK", ring_aim(R))
+    t.go("R", "x>=", M[0] + 0.8)
+    t.go("", "vx<=", 0.0)
+    stop(600)
+    t.go("L", "x<=", M[0] + 0.3)
+    t.go("LJS", "mode", "HOOK", ring_aim(R))
+    with t.choose("r2", spread(ax - 0.4, ax - 2.4, 41), need=3, what="when to let go toward the lit shelf", unit="m", limit=700) as r2:
+        t.go("S", "x<=", r2, ring_aim(R))
+        t.go("L", "land", [D[2], D[0] - 0.25, D[1] + 0.25])
+    t.go("", "vx>=", 0.0)
+    t.go("R", "x>=", D[1] - 0.3)
+    t.go("RJ", "land", [up, lip - 0.25, lip + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(lip, up - 0.1, t.x, up + 3.0))
+
+    t.begin("B07-S12-O06", ["resonance_note", "hook_shatter", "release_launch"], ["high"], difficulty=62, fall_cost=8.0)
+    # Two Bells to the Glass: two shelves of humming crystal climb out over
+    # the drop, and high past the second a crystal ring. Strike, hop,
+    # strike, hop, leap: the ring takes you once, and the lip is high. Hang
+    # on and the ring breaks at the back of its swing, just past the bell.
+    paved(1.0)
+    dev("B07S12f")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    N1 = note(e + 0.3, e + 2.1, f + 1.4)
+    N2 = note(round(N1[1] + 0.4, 2), round(N1[1] + 2.2, 2), N1[2] + 1.2)
+    R = W.hook(round(N2[1] + 1.7, 2), N2[2] + 4.4, 0.4, 1.5, kind="shatter")
+    ax = R["at"][0]
+    xw = round(ax + 3.2, 2)
+    out = R["at"][1] - 0.9
+    low = f - 4.5
+    over(low, N1[2], N2[2], out)
+    floor(xw, low, roof=10.0)
+    paved(6.0, out)
+    pit_back(e, f, low)
+
+    def bells():
+        t.go("R", "x>=", e - 0.9)
+        t.go("", "vx<=", 0.0)
+        strike(e + 0.6, N1[2] - 0.2, 18)
+        t.go("RJ", "steps", 14)
+        t.go("J", "land", [N1[2], N1[0] - 0.25, N1[1] + 0.25])
+        t.go("R", "x>=", N1[1] - 0.6)
+        t.go("", "vx<=", 0.0)
+        strike(N2[0] + 0.2, N2[2] - 0.2, 18)
+        t.go("RJ", "steps", 14)
+        t.go("J", "land", [N2[2], N2[0] - 0.25, N2[1] + 0.25])
+
+    t.go("R", "x>=", x0 - 1.0)
+    with t.must_fail("a breath on the first bell: it dies under you", limit=900):
+        t.go("R", "x>=", e - 0.9)
+        t.go("", "vx<=", 0.0)
+        strike(e + 0.6, N1[2] - 0.2, 18)
+        t.go("RJ", "steps", 14)
+        t.go("J", "land", [N1[2], N1[0] - 0.25, N1[1] + 0.25])
+        t.go("", "steps", 300)
+        t.go("", "check", {"y": [N1[2] - 0.05, N1[2] + 0.05], "grounded": True})
+    with t.must_fail("holding on: the ring breaks at the back of the swing and drops you past the bell", limit=1500):
+        bells()
+        t.go("L", "x<=", N2[0] + 0.5)
+        t.go("", "vx>=", 0.0)
+        t.go("R", "x>=", N2[1] - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(R))
+        t.go("S", "landed", 0, ring_aim(R))
+        t.go("", "check", {"y": [N2[2] - 0.05, N2[2] + 0.05]})
+    bells()
+    t.go("L", "x<=", N2[0] + 0.5)
+    t.go("", "vx>=", 0.0)
+    with t.choose("tk", spread(N2[1] - 1.2, N2[1] + 0.27, 30), need=3, what="the leap off the second bell for the ring", unit="m", limit=900) as tk:
+        t.go("R", "x>=", tk)
+        t.go("RJS", "mode", "HOOK", ring_aim(R))
+    with t.choose("r1", spread(ax - 0.3, ax + 1.7, 41), need=3, what="when to let go toward the high lip", unit="m", limit=700) as r1:
+        t.go("S", "x>=", r1, ring_aim(R))
+        t.go("R", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
     # ================================================================ the end of what is built
+    if os.environ.get("CRYSTAL_HEIGHTS"):
+        print(f"end plan +350.0, built {t.f - START:+.1f}", file=sys.stderr)
     paved(6.0, roof=8.0)
     W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
     t.run_to(t.x - 3.5)
