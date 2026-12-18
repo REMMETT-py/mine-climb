@@ -1358,7 +1358,39 @@ def build(world, t) -> list:
     t.go("", "vx>=", 0.0)
     done(R17, L17)
 
-    END = L17
+    # ================================================================ S15 The Deep Level (exam)
+    room("B08-S15-O01", ["ember_updraft", "hook_crumbling", "timber_collapse", "edge_landing"], 1, 7.6, 225.2, 72, 20.0)
+    # The Deep Level: the level Kestrel sealed. Its broken main breathes
+    # scalding air in long slow breaths through a grating. Ride a breath up
+    # to the one bolt left in the rotten roof; three seconds, one sway, and
+    # the right wall's ledge. A miss falls past the lift, a long way down.
+    K15 = rock(X(10.4), X(13.0), Y(226.0), IRON)
+    V15 = W.vent(X(11.7), Y(226.0), w=1.4, h=7.2, lift=VENT_LIFT, period=480, on=240, phase=0)
+    G17 = W.hook(X(15.0), Y(233.2), 0.4, 1.5, kind="rotten")
+    R18 = rock(X(18.0), SR, Y(232.0))
+    W.prop("wall_pipes", X(11.2), Y(219.0), h=7.0, n=3)
+    lamp(X(19.4), Y(231.4))
+    leap(1, L17[1], K15, lo=0.2, hi=2.0, n=13, what="onto the grating", back=False)
+    t.go("L", "x<=", X(11.8))
+    t.go("", "vx>=", 0.0)
+    t.go("", "vent_off", V15)
+    with nope("the main not breathing: a jump falls short of the bolt", tag="d1", limit=900):
+        t.go("J", "steps", 30)
+        t.go("JS", "mode", "HOOK", ring_aim(G17))
+        t.go("", "check", {"y": [G17["at"][1] - 5.0, G17["at"][1]]})
+    t.go("", "vent_on", V15)
+    with t.choose(f"v{next(names)}", list(range(0, 200, 6)), need=3, what="how long into the breath to jump") as v:
+        t.go("", "steps", v)
+        t.go("J", "y>=", Y(229.6))
+        t.go("RJ", "steps", 6)
+        grab(G17, "RJ")
+    fling(G17, 1, R18, lo=0.0, hi=2.6, n=18, what="when to let go of the bolt for the ledge")
+    drop_from(-1, R18[0], F, L17[2], wait=60, tag="d2")
+    t.go("R", "x>=", X(19.0))
+    t.go("", "vx<=", 0.0)
+    done(L17, R18)
+
+    END = R18
     # (more rooms follow)
     top = END[2]
     stop(60)

@@ -12073,6 +12073,28 @@
     10067.75,
     2200.6
    ]
+  },
+  {
+   "id": "B08-S15-O01",
+   "biome": "B08",
+   "segment": "B08-S15",
+   "mechanics": [
+    "ember_updraft",
+    "hook_crumbling",
+    "timber_collapse",
+    "edge_landing"
+   ],
+   "modifiers": [],
+   "difficulty": 72,
+   "fall_cost_m": 20.0,
+   "layout_hash": "144c2b1d17b45d53",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    10057.75,
+    2197.5,
+    10072.35,
+    2207.4
+   ]
   }
  ],
  "built_biomes": [
