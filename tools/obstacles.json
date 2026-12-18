@@ -12052,6 +12052,27 @@
     10067.75,
     2181.4
    ]
+  },
+  {
+   "id": "B08-S14-O01",
+   "biome": "B08",
+   "segment": "B08-S14",
+   "mechanics": [
+    "hook_static",
+    "winch_counterweight",
+    "release_launch"
+   ],
+   "modifiers": [],
+   "difficulty": 70,
+   "fall_cost_m": 12.0,
+   "layout_hash": "722f15b0e174da7a",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    10057.75,
+    2178.3,
+    10067.75,
+    2200.6
+   ]
   }
  ],
  "built_biomes": [

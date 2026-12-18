@@ -1310,7 +1310,55 @@ def build(world, t) -> list:
     t.go("", "vx>=", 0.0)
     done(K12, R17)
 
-    END = R17
+    # ================================================================ S14 The Kestrel Elevator (set piece SP-0904)
+    room("B08-S14-O01", ["hook_static", "winch_counterweight", "release_launch"], -1, 14.2, 206.0, 70, 12.0)
+    W.sign(X(14.0), Y(208.2), "B08_SIGN_ELEVATOR")
+    # The Kestrel Elevator: the station's main lift stands dead at the left
+    # wall, a wide iron floor in a frame. Its breaker handle hangs in the
+    # shaft on a chain with a red ring: catch it, and the lift wakes. Let go
+    # onto its floor as it starts, and it carries you slowly up past three
+    # levels of other people's lives cut into the far wall: bunks, lockers,
+    # the radio room. At the top, step off onto the landing.
+    lv14 = (X(9.0), Y(212.6))
+    G16 = W.hook(X(9.0), Y(210.6), 0.4, 1.5, kind="lift", lever=list(lv14))
+    E14 = (X(1.2), X(4.6), Y(205.0))
+    W.machine("lever", E14[0], E14[2] - 0.4, E14[1], E14[2], IRON, lever=list(lv14), rise=19.0, go=1800, hold=360, back=1200)
+    L17 = rock(X(5.4), X(8.4), Y(225.2), IRON)
+    W.prop("scaffold", L17[0], L17[2], w=3.0, low=Y(221.0))
+    for k, (yy, ww) in enumerate([(209.6, 4.4), (215.0, 5.0), (220.2, 4.0)]):
+        W.carve(SR - 0.02, Y(yy), SR + ww + 0.2, Y(yy + 3.2))
+        W.box(SR - 0.02, Y(yy - 1.0), SR + ww + 0.6, Y(yy))
+        W.prop("mess_room", SR, Y(yy), w=ww, h=3.2, side=1)
+    lamp(X(0.4), Y(226.0))
+    with nope("the lift asleep: from the ring its floor is far below the landing", tag="z1", limit=1600):
+        t.go("L", "x<=", R17[0] + 0.3)
+        t.go("LJ", "steps", 8)
+        t.go("L", "steps", 30)
+        t.go("", "landed")
+        t.go("", "steps", 1900)
+        t.go("", "check", {"y": [L17[2] - 3.0, L17[2] + 3.0]})
+    t.go("L", "x<=", R17[0] + 0.3)
+    t.go("LJ", "steps", 8)
+    grab(G16, "LJ")
+    with t.choose(f"r{next(names)}", spread(G16["at"][0] - 0.2, G16["at"][0] - 2.6, 14), need=3, what="when to let go of the breaker ring for the lift", unit="m") as v:
+        t.go("S", "dir", -1, ring_aim(G16))
+        t.go("S", "x<=", v, ring_aim(G16))
+        t.go("L", "landed")
+        t.go("", "check", {"x": [E14[0] - 0.1, E14[1] + 0.1], "y": [E14[2] - 0.05, E14[2] + 2.0]})
+    t.go("", "vx>=", 0.0)
+    t.go("R", "x>=", E14[1] - 1.0)
+    t.go("", "vx<=", 0.0)
+    t.go("", "mach_y>=", [E14[0] + 1.0, E14[2] - 0.2, E14[2] + 18.99])
+    with t.choose(f"w{next(names)}", list(range(0, 360, 12)), need=4, what="when to step off the lift onto the landing") as v:
+        t.go("", "steps", v)
+        t.go("R", "x>=", E14[1] - 0.4)
+        t.go("RJ", "land", [L17[2], L17[0] - 0.3, L17[1] + 0.3])
+    drop_from(1, L17[1], F, R17[2], wait=60, tag="z2")
+    t.go("L", "x<=", L17[0] + 0.8)
+    t.go("", "vx>=", 0.0)
+    done(R17, L17)
+
+    END = L17
     # (more rooms follow)
     top = END[2]
     stop(60)
