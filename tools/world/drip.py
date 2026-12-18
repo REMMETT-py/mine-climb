@@ -4435,6 +4435,57 @@ def build(world, t) -> list:
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
     dry_back(g2, rim3, low2, X[0])
 
+    t.begin("B06-S24-O03", ["dive_breach", "current_ride", "ember_updraft", "run_gap"], ["rhythm", "high"], difficulty=47, fall_cost=3.5)
+    # The Steam Arch: the current pins you under a shelf too high to jump
+    # to. Breach onto it, and wait there: beyond it warm air breathes up out
+    # of a dry gap, on its own slow beat, along the wall of the way on. Run
+    # and jump into it only while it blows, and ride it up onto the top.
+    paved(1.0)
+    dev("B06S24c")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.5
+    a, b = pool(6.0, sfc - 6.0, sfc, roof=7.0, flow=(2.5, 0.0))
+    sh = sfc + 2.4                                            # higher than a jump from the water
+    paved(2.6, sh)
+    br = t.x
+    up = 4.0
+    v0, v1 = round(br + 1.2, 2), round(br + 3.0, 2)
+    low = sh - DEEP
+    over(low, sh + up)
+    floor(v1, low, roof=10.0)
+    paved(6.0, sh + up)
+    X = (v1, sh + up)
+    V = W.vent((v0 + v1) / 2, sh + 0.5, w=v1 - v0, h=up + 0.9, lift=VENT_LIFT, period=600, on=300, phase=0)
+    W.prop("silt", a, sfc, w=round(b - a, 2))
+    swim_in(90)
+    t.go("R", "x>=", b - 0.9)
+    t.go("", "steps", 120)
+    with t.must_fail("a jump from floating: the shelf is too high", limit=600):
+        t.go("RJ", "land", [sh, b - 0.3, br + 0.3])
+    with t.choose("n", list(range(4, 200, 6)), need=3, what="how long to dive, for the shelf", limit=900) as n:
+        dive_out(n, sh, b - 0.3, br + 0.3)
+    stop(30)
+    t.go("L", "x<=", b + 0.8)
+    stop(30)
+    pit_back(br, sh, low, far=v0 - 0.6)
+    t.go("", "vent_off", f"V{V}")
+    with t.must_fail("a running jump for the top while the air is still", limit=600):
+        t.go("R", "x>=", br - 0.3)
+        t.go("RJ", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.go("", "vent_on", f"V{V}")
+    t.go("", "guard", sh - 0.5)
+    with t.choose("dd", list(range(0, 300, 5)), need=3, what="how long to wait once the warm air blows", limit=900) as dd:
+        t.go("", "steps", dd)
+        t.go("R", "x>=", br - 0.3)
+        t.go("RJ", "y>=", X[1] + 0.3)
+        t.go("RJ", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.go("", "guard", None)
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
     # ================================================================ S25 Tide Rest (rest)
     # A wide dry shelf above the water line, and on it a Calloway camp left in
     # a hurry: a stove gone cold, two bedrolls, and a meal still laid out on a
