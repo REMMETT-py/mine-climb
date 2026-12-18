@@ -141,6 +141,7 @@
   "B06_SIGN_BITE": "[{pick}] at clay as you fall: stop",
   "B06_SIGN_RIB": "Shining rock throws you back",
   "B06_SIGN_RINGS": "Let go, then [{pick}] the next ring",
+  "B06_SIGN_LANTERNS": "Stop on the plank, then the rope",
   "FLY_LEVEL": "Level {n}",
   "MENU_FLY": "Flying speed",
   "OPENING_HOLD_SKIP": "Hold to skip"

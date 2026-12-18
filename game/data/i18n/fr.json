@@ -141,6 +141,7 @@
   "B06_SIGN_BITE": "[{pick}] dans l'argile en tombant : stop",
   "B06_SIGN_RIB": "La roche qui brille te renvoie",
   "B06_SIGN_RINGS": "Lâche, puis [{pick}] l'anneau suivant",
+  "B06_SIGN_LANTERNS": "Arrête-toi sur la planche, puis la corde",
   "FLY_LEVEL": "Niveau {n}",
   "MENU_FLY": "Vitesse de vol",
   "OPENING_HOLD_SKIP": "Maintenir pour passer"

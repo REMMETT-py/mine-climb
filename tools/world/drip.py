@@ -27,6 +27,7 @@ import os
 import sys
 
 from cinder import reach, HOLD, VENT_LIFT  # noqa: F401
+from mossbed import bite, swing_land  # noqa: F401
 
 LIME = "limestone"       # wet limestone: slick (slip 0.15) and fast (top speed x1.25)
 FLOW = "flowstone"       # glossy flowstone: the same underfoot; as a wall it is hard and throws a fast fall back
@@ -2751,6 +2752,7 @@ def build(world, t) -> list:
     pit_back(e, f, low)
     t.go("R", "x>=", x0 - 0.6)
     stop(20)
+    t.go("", "guard", f - 0.5)
     t.go("", "ring_x>=", bx + 2.8, ring_aim(B))
     with t.must_fail("running for the ring as it swings away: it is gone across the pit", limit=900):
         t.go("", "steps", 300)
@@ -2771,6 +2773,7 @@ def build(world, t) -> list:
     with t.choose("r2", spread(cx + 0.1, cx + 1.5, 15), need=3, what="when to let go of the high ring", unit="m", limit=900) as r2:
         t.go("S", "x>=", r2, ring_aim(C))
         t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+    t.go("", "guard", None)
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
@@ -2793,27 +2796,29 @@ def build(world, t) -> list:
     e = t.x
     A = W.hook(e + 1.9, f + 5.8, 0.4, 1.5)
     ax = A["at"][0]
-    bx = round(ax + 5.0, 2)
-    B = sway(bx, f + 14.2, 6.0, 0.42, 360, phase=0)
-    cx = round(bx + 5.6, 2)
-    C = sway(cx, f + 15.2, 6.0, 0.42, 360, phase=180)
-    X = (round(cx + 4.2, 2), f + 8.0)
+    bx = round(ax + 4.4, 2)
+    B = sway(bx, f + 13.4, 6.0, 0.42, 360, phase=0)
+    cx = round(bx + 5.4, 2)
+    C = sway(cx, f + 14.4, 6.0, 0.42, 360, phase=180)
+    X = (round(cx + 4.2, 2), f + 7.6)
     low = f - DEEP
     over(low, X[1])
     floor(X[0], low, mat=LIME, roof=10.0)
     paved(6.0, X[1], mat=LIME)
     stalk(A, f + 13.0)
-    W.prop("forest_stalk", bx, f + 14.2, len=4.0)
-    W.prop("forest_stalk", cx, f + 15.2, len=3.0)
+    W.prop("forest_stalk", bx, f + 13.4, len=4.0)
+    W.prop("forest_stalk", cx, f + 14.4, len=3.0)
     pit_back(e, f, low)
     t.go("R", "x>=", x0 - 0.6)
     stop(20)
+    t.go("", "guard", f - 0.5)
     ring_from_floor(A, e)
     t.go("S", "ring_x>=", bx + 2.3, ring_aim(B))
-    with t.choose("d", list(range(0, 360, 4)), need=3, what="how long to hang before the first let-go", limit=1500) as d:
+    with t.choose("d", list(range(0, 360, 4)), need=3, what="how long to hang before the first let-go", limit=1800) as d:
         t.go("S", "steps", d, ring_aim(A))
+        t.go("S", "dir", -1, ring_aim(A))
         t.go("S", "dir", 1, ring_aim(A))
-        t.go("S", "x>=", ax + 1.2, ring_aim(A))
+        t.go("S", "x>=", ax + 0.9, ring_aim(A))
         catch_any(B)
     with t.must_fail("letting go of the second ring as the third swings away: it is out of reach", limit=900):
         t.go("S", "ring_x>=", cx + 2.2, ring_aim(C))
@@ -2826,12 +2831,13 @@ def build(world, t) -> list:
     with t.choose("k2", list(range(0, 360, 3)), need=3, what="when to let go of the third ring", limit=1500) as k2:
         t.go("S", "steps", k2, ring_aim(C))
         t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+    t.go("", "guard", None)
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
     t.begin("B06-S12-O03", ["wet_slick", "swing_transfer", "edge_landing", "hook_moving"], ["chain"], difficulty=39, fall_cost=10.0)
-    # The Wet Tip: a stalagmite stands up out of the pit, its tip wet and no
-    # wider than a door. Let go of the ring onto it and you cannot stop: the
+    # The Wet Tip: a boss of stone on a stalk stands up out of the pit, its
+    # tip wet and no wider than a door. Let go of the ring onto it and you cannot stop: the
     # landing is the take-off. Jump the moment you touch it, for the ring
     # that sways beyond, and only when it is swinging to you.
     paved(1.0)
@@ -2850,24 +2856,25 @@ def build(world, t) -> list:
     over(low, P[2], X[1])
     floor(X[0], low, mat=CLAY, roof=10.0)
     paved(6.0, X[1])
-    t.box(P[0], low, P[1], P[2] - 0.5)
-    t.box(P[0], P[2] - 0.5, P[1], P[2], LIME)
-    t.cols.append({"x0": P[0], "x1": P[1], "f": P[2], "ceil": None, "roof": 9.0, "fill": P[2] - low})
+    t.box(P[0], P[2] - 0.6, P[1], P[2], LIME)                # the tip: a boss of wet stone on its stalk; the pit runs under it
     stalk(A, f + 13.0)
     W.prop("forest_stalk", sx, f + 14.0, len=3.0)
     pit_back(e, f, low, far=P[0])
     t.go("R", "x>=", x0 - 0.6)
     stop(20)
+    t.go("", "guard", f - 0.5)
     ring_from_floor(A, e)
     with t.must_fail("landing on the wet tip and waiting there: it slides you off", limit=900):
+        t.go("S", "dir", -1, ring_aim(A))
         t.go("S", "dir", 1, ring_aim(A))
         t.go("S", "x>=", ax + 1.0, ring_aim(A))
         t.go("", "land", [P[2], P[0] - 0.3, P[1] + 0.3])
         t.go("", "steps", 90)
         t.go("", "check", {"y": [P[2] - 0.05, P[2] + 0.05], "grounded": True})
     t.go("S", "ring_x>=", sx + 2.4, ring_aim(S2))
-    with t.choose("d", list(range(0, 420, 4)), need=3, what="how long to hang before letting go for the tip", limit=1500) as d:
+    with t.choose("d", list(range(0, 420, 6)), need=3, what="how long to hang before letting go for the tip", limit=1800) as d:
         t.go("S", "steps", d, ring_aim(A))
+        t.go("S", "dir", -1, ring_aim(A))
         t.go("S", "dir", 1, ring_aim(A))
         t.go("S", "x>=", ax + 1.0, ring_aim(A))
         t.go("R", "land", [P[2], P[0] - 0.3, P[1] + 0.3])
@@ -2875,6 +2882,294 @@ def build(world, t) -> list:
     with t.choose("k", list(range(0, 420, 3)), need=3, what="when to let go of the swaying ring", limit=1500) as k:
         t.go("S", "steps", k, ring_aim(S2))
         t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+    t.go("", "guard", None)
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    t.begin("B06-S12-O04", ["swing_timing", "hook_moving", "swing_transfer", "wet_slick"], ["high"], difficulty=40, fall_cost=12.0)
+    # The Canopy: the forest's last trunks, climbing. A fixed ring, a ring
+    # swaying on a stalk above it, a fixed ring higher still: three let-goes,
+    # each one up, and the middle one only as the stalk swings forward. Under
+    # it all the wet floor of the forest.
+    paved(1.0)
+    dev("B06S12d")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    A = W.hook(e + 1.9, f + 5.8, 0.4, 1.5)
+    ax = A["at"][0]
+    bx = round(ax + 4.4, 2)
+    B = sway(bx, f + 13.8, 5.6, 0.4, 420, phase=0)
+    C = W.hook(round(bx + 4.4, 2), f + 10.4, 0.4, 1.5)
+    cx = C["at"][0]
+    X = (round(cx + 2.6, 2), f + 9.0)
+    low = f - DEEP
+    over(low, X[1])
+    floor(X[0], low, mat=LIME, roof=12.0)
+    paved(6.0, X[1], mat=LIME)
+    stalk(A, f + 13.0)
+    W.prop("forest_stalk", bx, f + 13.8, len=4.0)
+    stalk(C, f + 15.0)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("", "guard", f - 0.5)
+    ring_from_floor(A, e)
+    t.go("S", "ring_x>=", bx + 2.1, ring_aim(B))
+    with t.choose("d", list(range(0, 420, 4)), need=3, what="how long to hang before the first let-go", limit=1800) as d:
+        t.go("S", "steps", d, ring_aim(A))
+        t.go("S", "dir", -1, ring_aim(A))
+        t.go("S", "dir", 1, ring_aim(A))
+        t.go("S", "x>=", ax + 1.2, ring_aim(A))
+        catch_any(B)
+    with t.must_fail("letting go a beat late, as the stalk carries the ring back: the high ring stays out of reach", limit=900):
+        t.go("S", "steps", 130, ring_aim(B))
+        catch_any(C)
+    with t.choose("k", list(range(0, 420, 3)), need=3, what="when to let go of the swaying ring", limit=1500) as k:
+        t.go("S", "steps", k, ring_aim(B))
+        catch_any(C)
+    t.go("S", "x<=", cx - 0.4, ring_aim(C))
+    with t.choose("r3", spread(cx + 0.1, cx + 1.5, 15), need=3, what="when to let go of the high ring", unit="m", limit=900) as r3:
+        t.go("S", "x>=", r3, ring_aim(C))
+        t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+    t.go("", "guard", None)
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    # ================================================================ S13 Wet Rings (twist: drip_timing + swing_transfer + slick_rock)
+    # The rain finds the rings: drops fall through the line of the swing. A
+    # ring is a place to wait (the drops never reach you there); leave it
+    # between them.
+    seg_mark("B06S13")
+    paved(2.0)
+
+    t.begin("B06-S13-O01", ["drip_timing", "swing_transfer", "slick_rock"], ["chain"], difficulty=39, fall_cost=10.0)
+    # Two Drops Across the Line: three rings rising in a line, and over each
+    # gap a drop that falls on its own beat, half a bar apart. Hang, watch the
+    # drop go by, and let go behind it. The ledge at the end is wet rock.
+    paved(1.0)
+    dev("B06S13a")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    A = W.hook(e + 1.9, f + 5.8, 0.4, 1.5)
+    ax = A["at"][0]
+    Bh = W.hook(round(ax + 5.0, 2), f + 6.6, 0.4, 1.5)
+    bx = Bh["at"][0]
+    C = W.hook(round(bx + 5.0, 2), f + 7.4, 0.4, 1.5)
+    cx = C["at"][0]
+    X = (round(cx + 2.6, 2), f + 6.0)
+    low = f - DEEP
+    over(low, X[1])
+    floor(X[0], low, roof=12.0)
+    paved(6.0, X[1], mat=WET)
+    D1 = drip(ax + 2.6, f + 10.4, low, 240, phase=0, swell=90, roof=f + 13.0)
+    D2 = drip(bx + 2.6, f + 11.2, low, 240, phase=120, swell=90, roof=f + 13.8)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("", "guard", f - 0.5)
+    ring_from_floor(A, e)
+    t.go("S", "drip_swells", D1, ring_aim(A))
+    with t.choose("d", list(range(0, 240, 3)), need=3, what="how long to hang, after the first drop starts to swell", limit=1800) as d:
+        t.go("S", "steps", d, ring_aim(A))
+        t.go("S", "dir", -1, ring_aim(A))
+        t.go("S", "dir", 1, ring_aim(A))
+        t.go("S", "x>=", ax + 1.0, ring_aim(A))
+        catch(Bh)
+    t.go("S", "drip_swells", D2, ring_aim(Bh))
+    with t.choose("d2", list(range(0, 240, 3)), need=3, what="how long to hang, after the second drop starts to swell", limit=1800) as d2:
+        t.go("S", "steps", d2, ring_aim(Bh))
+        t.go("S", "dir", -1, ring_aim(Bh))
+        t.go("S", "dir", 1, ring_aim(Bh))
+        t.go("S", "x>=", bx + 1.0, ring_aim(Bh))
+        catch(C)
+    t.go("S", "x<=", cx - 0.4, ring_aim(C))
+    with t.choose("r3", spread(cx + 0.1, cx + 1.5, 15), need=3, what="when to let go of the last ring", unit="m", limit=900) as r3:
+        t.go("S", "x>=", r3, ring_aim(C))
+        t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+    t.go("", "guard", None)
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    t.begin("B06-S13-O02", ["slick_rock", "drip_timing", "swing_transfer", "hook_static"], ["rhythm"], difficulty=40, fall_cost=10.0)
+    # The Drip Ledge: let go of the ring onto a ledge of wet rock and brake
+    # before its end; there, at its lip, a drop falls on a short beat. Wait at
+    # the back of the ledge, run out behind a drop, and jump from the lip for
+    # the ring above. The drop shoves whoever it meets off the lip.
+    paved(1.0)
+    dev("B06S13b")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    A = W.hook(e + 1.9, f + 5.8, 0.4, 1.5)
+    ax = A["at"][0]
+    L = (round(ax + 3.0, 2), round(ax + 8.0, 2), f + 4.2)       # the wet ledge, on its stalk
+    Bh = W.hook(round(L[1] + 1.9, 2), L[2] + 5.8, 0.4, 1.5)
+    bx = Bh["at"][0]
+    X = (round(bx + 2.6, 2), L[2] + 4.4)
+    low = f - DEEP
+    over(low, L[2], X[1])
+    floor(X[0], low, mat=CLAY, roof=12.0)
+    paved(6.0, X[1])
+    t.box(L[0], L[2] - 0.6, L[1], L[2], WET)
+    D = drip(L[1] - 0.6, L[2] + 4.6, L[2], 160, phase=0, swell=70, push=1, roof=L[2] + 7.0)
+    drip(L[1] - 1.9, L[2] + 4.9, L[2], 160, phase=100, swell=70, push=1, roof=L[2] + 7.0)
+    stalk(A, f + 12.0)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("", "guard", f - 0.5)
+    ring_from_floor(A, e)
+    t.go("S", "dir", 1, ring_aim(A))
+    with t.choose("r1", spread(ax - 0.2, ax + 1.7, 20), need=3, what="when to let go onto the wet ledge", unit="m", limit=900) as r1:
+        t.go("S", "x>=", r1, ring_aim(A))
+        t.go("", "land", [L[2], L[0], L[1]])
+        t.go("L", "vx<=", 0.0)
+        t.go("", "check", {"x": [L[0] + 0.3, L[1] - 2.5], "y": [L[2] - 0.05, L[2] + 0.05]})
+    stop(40)
+    t.go("", "drip_falls", D)
+    with t.must_fail("running out just before the drop reaches the ledge: it meets you at the lip", limit=900):
+        t.go("", "steps", 136)
+        t.go("R", "x>=", L[1] - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(Bh))
+    with t.choose("d", list(range(0, 160, 2)), need=3, what="when to run for the lip, after a drop falls", limit=1200) as d:
+        t.go("", "steps", d)
+        t.go("R", "x>=", L[1] - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(Bh))
+    t.go("S", "x<=", bx - 0.5, ring_aim(Bh))
+    with t.choose("r2", spread(bx + 0.1, bx + 1.5, 15), need=3, what="when to let go of the high ring", unit="m", limit=900) as r2:
+        t.go("S", "x>=", r2, ring_aim(Bh))
+        t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+    t.go("", "guard", None)
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    t.begin("B06-S13-O03", ["drip_timing", "slick_rock", "swing_transfer", "hook_static"], ["fast"], difficulty=41, fall_cost=10.0)
+    # Jump Through the Rain: a ledge of wet rock to the brink, a drop on the
+    # brink every beat and another over the pit every second beat. Stand at
+    # the back, count, and run when both are clear: the wet rock gives no
+    # second chance to stop. Two rings up and out.
+    paved(1.0)
+    dev("B06S13c")
+    f = t.f
+    x0 = t.x
+    paved(4.5, f, mat=WET)
+    e = t.x
+    A = W.hook(e + 1.9, f + 5.8, 0.4, 1.5)
+    ax = A["at"][0]
+    Bh = W.hook(round(ax + 3.6, 2), f + 7.9, 0.4, 1.5)
+    bx = Bh["at"][0]
+    X = (round(bx + 2.6, 2), f + 6.5)
+    low = f - DEEP
+    over(low, X[1])
+    floor(X[0], low, roof=12.0)
+    paved(6.0, X[1])
+    D1 = drip(e - 0.5, f + 5.0, f, 150, phase=0, swell=60, push=1, roof=f + 8.0)
+    D2 = drip(e + 1.1, f + 8.4, low, 300, phase=40, swell=70, push=1, roof=f + 11.0)
+    stalk(A, f + 12.0)
+    stalk(Bh, f + 13.0)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(30)
+    t.go("", "guard", f - 0.5)
+    t.go("", "drip_swells", D2)
+    with t.must_fail("running as the far drop starts to swell: it falls through the jump", limit=900):
+        t.go("", "steps", 70)
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(A))
+    with t.choose("d", list(range(0, 300, 3)), need=3, what="when to run, after the far drop starts to swell", limit=1200) as d:
+        t.go("", "steps", d)
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(A))
+    t.go("S", "x<=", ax - 0.5, ring_aim(A))
+    with t.choose("r1", spread(ax + 0.2, ax + 1.65, 16), need=3, what="when to let go of the first ring", unit="m", limit=700) as r1:
+        t.go("S", "x>=", r1, ring_aim(A))
+        catch(Bh)
+    t.go("S", "x<=", bx - 0.4, ring_aim(Bh))
+    with t.choose("r2", spread(bx + 0.1, bx + 1.5, 15), need=3, what="when to let go of the second ring", unit="m", limit=900) as r2:
+        t.go("S", "x>=", r2, ring_aim(Bh))
+        t.go("R", "land", [X[1], X[0], X[0] + 6.0])
+    t.go("", "guard", None)
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    # ================================================================ S14 The Lantern Line (set: chain_grip + edge_landing)
+    # The 1913 party strung a line of brass lanterns across this gulf, on hemp
+    # ropes from the roof, with planks lashed between them. The ropes still
+    # hang. The lanterns light, one by one, as you pass them.
+    seg_mark("B06S14")
+    t.sign(0.0, "B06_SIGN_LANTERNS")
+    paved(2.0)
+
+    def rope(x, y, length, kind="rope"):
+        h = W.hook(x, y, 0.4, length, kind=kind)
+        W.prop("lantern", x, y - 0.3)
+        return h
+
+    def on_rope(hx, hy, d):
+        """Aim at a point d below the top of a rope (to bite it there)."""
+        return f"@{round(hx, 4)},{round(hy - d, 4)}"
+
+    def plank(x0, x1, y):
+        """A plank of the 1913 line, lashed to its ropes: a narrow lip."""
+        t.box(x0, y - 0.25, x1, y, "metal")
+        W.prop("plank", x0, y, w=round(x1 - x0, 3))
+
+    t.begin("B06-S14-O01", ["chain_grip", "edge_landing", "swing_timing"], ["narrow"], difficulty=40, fall_cost=10.0)
+    # The First Lantern: a rope over the gulf, and past it a plank no wider
+    # than a stride, lashed to the next rope. Let go onto the plank and stop
+    # on it; from a standstill, jump and bite the next rope, and let go of it
+    # onto the far lip.
+    paved(1.0)
+    dev("B06S14a")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    hx, hy = e + 2.4, f + 6.5
+    d1 = bite(6.5)
+    R1 = rope(hx, hy, round(d1 + 1.0, 2))
+    land = swing_land(d1, 0.85, 0.6)
+    P = (round(hx + land - 0.5, 2), round(hx + land + 0.6, 2), f + 2.7)
+    h2x, h2y = round(P[1] + 1.3, 2), P[2] + 6.2
+    R2 = rope(h2x, h2y, 4.6)
+    X = (round(h2x + 4.6, 2), P[2] + 2.2)
+    low = f - DEEP
+    over(low, P[2], X[1])
+    floor(X[0], low, roof=10.0)
+    paved(6.0, X[1])
+    plank(P[0], P[1], P[2])
+    pit_back(e, f, low, far=P[0])
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("", "guard", f - 0.5)
+    t.go("R", "x>=", e - 0.3)
+    t.go("RJ", "steps", 1)
+    t.go("RJS", "mode", "HOOK", on_rope(hx, hy, d1 * 0.6))
+    t.go("S", "dir", -1, on_rope(hx, hy, 0))
+    with t.choose("r1", spread(hx + 0.6, hx + 2.6, 21), need=3, what="when to let go of the first rope", unit="m", limit=900) as r1:
+        t.go("S", "dir", 1, on_rope(hx, hy, 0))
+        t.go("S", "x>=", r1, on_rope(hx, hy, 0))
+        t.go("", "land", [P[2], P[0] - 0.3, P[1] + 0.3])
+        t.go("L", "vx<=", 0.0)
+        stop(30)
+        t.go("", "check", {"x": [P[0] - 0.25, P[1] + 0.25], "y": [P[2] - 0.05, P[2] + 0.05], "grounded": True})
+    t.go("", "guard", P[2] - 0.5)
+    with t.must_fail("a jump for the far lip from the plank, without the rope", limit=600):
+        t.go("R", "x>=", P[1] - 0.25)
+        t.go("RJ", "land", [X[1], X[0], X[0] + 6.0])
+    t.go("RJ", "steps", 1)
+    t.go("RJS", "mode", "HOOK", on_rope(h2x, h2y, 2.8))
+    t.go("S", "dir", -1, on_rope(h2x, h2y, 0))
+    with t.choose("r2", spread(h2x + 0.4, h2x + 2.8, 25), need=3, what="when to let go of the second rope", unit="m", limit=900) as r2:
+        t.go("S", "dir", 1, on_rope(h2x, h2y, 0))
+        t.go("S", "x>=", r2, on_rope(h2x, h2y, 0))
+        t.go("", "land", [X[1], X[0], X[0] + 6.0])
+    t.go("", "guard", None)
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
