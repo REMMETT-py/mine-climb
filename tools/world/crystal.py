@@ -2790,10 +2790,13 @@ def build(world, t) -> list:
         t.go("LJ", "land", [f, e - 3.0, e + 0.3])
     t.go("R", "x>=", P[0] - 1.25)
     t.go("", "vx<=", 0.0)
+    # Turn the prism as a breath ends, not long before the next: the turned
+    # light lasts 4 s, enough for the walk back and the next breath's ride.
+    t.go("", "vent_on", V)
+    t.go("", "vent_off", V)
     turn(P)
     t.go("L", "x<=", x0 + 0.2)
     stop(20)
-    t.go("", "vent_off", V)
     t.go("", "vent_on", V)
     with t.must_fail("going as the breath is ending: it dies under the slab", limit=1200):
         ride(170)
@@ -3199,7 +3202,7 @@ def build(world, t) -> list:
     f = t.f
     x0 = t.x
     paved(2.5, f, ceil=f + 3.0)                         # a low passage: rock over it, the shelf's anchor
-    H = (t.x, t.x + 3.2, f + 4.6)
+    H = (t.x, t.x + 3.2, f + 4.4)                      # lowered with the ring: the fling back reaches it
     paved(3.6, f)
     e = t.x
     t.box(H[0], H[2] - 0.5, H[1], H[2], QUARTZ)        # the shelf, out of the rock over the passage
@@ -3592,7 +3595,7 @@ def build(world, t) -> list:
     f = t.f
     x0 = t.x
     paved(2.5, f, ceil=f + 3.0)                         # a low passage: rock over it, the shelf's anchor
-    D = dark(t.x + 0.6, t.x + 3.2, f + 4.9)
+    D = dark(t.x + 0.6, t.x + 3.2, f + 4.6)             # lowered with the ring: the fling back reaches it
     paved(3.6, f, roof=11.0)
     e = t.x
     R = W.hook(e + 2.0, f + 5.4, 0.4, 1.5, kind="shatter")    # 5.4 m: well inside a jump (5.7 was its very top)
@@ -3625,17 +3628,21 @@ def build(world, t) -> list:
         t.go("S", "x>=", r1, ring_aim(R))
         t.go("R", "land", [M[2], M[0] - 0.25, M[1] + 0.25])
     t.go("", "vx<=", 0.0)
-    t.go("L", "x<=", P[0] + 0.2)
-    t.go("", "vx>=", 0.0)
-    turn(P)
     with t.must_fail("leaping back at once: the ring has not grown again", limit=900):
         t.go("R", "x>=", M[0] + 0.8)
         t.go("", "vx<=", 0.0)
         t.go("L", "x<=", M[0] + 0.3)
         t.go("LJS", "mode", "HOOK", ring_aim(R))
+    # Wait for the ring to grow whole first, then turn the prism: the turned
+    # light lasts 4 s, the swing back, not the wait for the ring.
     t.go("R", "x>=", M[0] + 0.8)
     t.go("", "vx<=", 0.0)
     stop(600)
+    t.go("L", "x<=", P[0] + 0.2)
+    t.go("", "vx>=", 0.0)
+    turn(P)
+    t.go("R", "x>=", M[0] + 0.8)
+    t.go("", "vx<=", 0.0)
     t.go("L", "x<=", M[0] + 0.3)
     t.go("LJS", "mode", "HOOK", ring_aim(R))
     with t.choose("r2", spread(ax - 0.4, ax - 2.4, 41), need=3, what="when to let go toward the lit shelf", unit="m", limit=700) as r2:

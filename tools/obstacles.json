@@ -10619,7 +10619,7 @@
    ],
    "difficulty": 47,
    "fall_cost_m": 4.4,
-   "layout_hash": "2c2bd043ab399bb0",
+   "layout_hash": "3c487d4781208dc6",
    "replay": "game/data/replays/world_route.json",
    "area": [
     9049.07,
@@ -10781,7 +10781,7 @@
    ],
    "difficulty": 62,
    "fall_cost_m": 6.0,
-   "layout_hash": "77bfa691ae3ac931",
+   "layout_hash": "808fd2a467a3fac3",
    "replay": "game/data/replays/world_route.json",
    "area": [
     9181.37,
