@@ -1885,9 +1885,11 @@ static func shaft(parent: Node2D, height: float, ore_y: float, biomes: Array) ->
 					c.draw_colored_polygon(PackedVector2Array([Vector2(lx - w, ly), Vector2(lx - w * 0.5, ly - 10), Vector2(lx + 20, ly - 14), Vector2(lx + 30, ly - 10)]), Color(0.9, 0.94, 1.0, 0.8))
 				"survey":
 					# Last year's survey team was here: a bolt and a tag of orange tape.
-					c.draw_circle(Vector2(lx - 30, ly - 40), 5.0, Color(0.7, 0.72, 0.76))
-					c.draw_circle(Vector2(lx - 30, ly - 40), 2.0, Color(0.3, 0.3, 0.34))
-					c.draw_rect(Rect2(lx - 70, ly - 4, 30, 6), Color(0.5, 0.5, 0.55))
+					# A survey stake driven into the shelf, an eye at its top for the tape.
+					c.draw_line(Vector2(lx - 40, ly - 2), Vector2(lx - 40, ly - 46), Color(0.12, 0.12, 0.14), 7.0)
+					c.draw_line(Vector2(lx - 40, ly - 4), Vector2(lx - 40, ly - 44), Color(0.6, 0.62, 0.68), 3.0)
+					c.draw_arc(Vector2(lx - 40, ly - 50), 6.0, 0.0, TAU, 12, Color(0.7, 0.72, 0.76), 3.0)
+					c.draw_rect(Rect2(lx - 78, ly - 12, 30, 8), Color(0.5, 0.5, 0.55))
 				"wet":
 					c.draw_line(Vector2(lx - w + 10, ly - 2), Vector2(lx + 20, ly - 6), Color(0.5, 0.75, 0.95, 0.7), 3.0)
 	, -1)
@@ -1926,11 +1928,11 @@ static func shaft(parent: Node2D, height: float, ore_y: float, biomes: Array) ->
 	var survey_y := shaft_y(204.0, ore_y)
 	var wet_y := shaft_y(246.0, ore_y)
 	paint(parent, func(c: Paint) -> void:
-		var sx := shaft_edge(survey_y, ore_y) - 30.0
+		var sx := shaft_edge(survey_y, ore_y) - 44.0
 		var tape := PackedVector2Array()
 		for k in 7:
 			var u := k / 6.0
-			tape.append(Vector2(sx, survey_y - 40) + Vector2(-u * 56.0, u * 20.0 + sin(c.t * 5.0 - u * 4.0) * 7.0 * u))
+			tape.append(Vector2(sx, survey_y - 50) + Vector2(-u * 56.0, u * 20.0 + sin(c.t * 5.0 - u * 4.0) * 7.0 * u))
 		c.draw_polyline(tape, Color(1.0, 0.45, 0.12), 6.0)
 		# The seep: a dark wet streak that shines as it moves, then drops.
 		var wx := shaft_edge(wet_y, ore_y) + 120.0
