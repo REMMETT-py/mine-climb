@@ -4773,6 +4773,53 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
+    t.begin("B06-S30-O02", ["current_ride", "hook_static", "release_launch", "swim"], ["high", "offset"], difficulty=49, fall_cost=1.5)
+    # The Column and the Ring: a third reach of the column stands out of a
+    # pool against the left wall. A red ring hangs off its top, out over the
+    # pool, and the way on is a ledge high on the far wall. Ride the column
+    # up, jump out of its top for the ring, and swing out to the ledge. A miss
+    # falls into the pool, which runs back to the column's foot.
+    paved(1.0)
+    dev("B06S30b")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.5
+    bot = sfc - 4.0
+    a = t.x
+    C = (a, round(a + 1.8, 2), sfc + 7.0)
+    W.water(C[0], bot, C[1], C[2], flow=(0.0, 4.0))
+    paved(8.0, bot, mat=CLAY, roof=10.0)
+    b = t.x
+    W.water(C[1], bot, b, sfc, flow=(-3.5, 0.0))
+    R = W.hook(round(C[1] + 1.6, 2), C[2] + 2.6, 0.4, 1.5)
+    X = (b, C[2] + 1.6)                                       # higher than the column throws you, and far
+    paved(6.0, X[1])
+    W.prop("rising_column", C[0], C[2], w=1.8, h=round(C[2] - sfc, 2))
+    W.prop("silt", C[1], sfc, w=round(b - C[1], 2))
+    t.go("R", "wet>=", 0.6)
+    t.go("", "steps", 360)
+    t.go("", "check", {"y": [C[2] - 1.6, C[2]]})
+    with t.must_work("a miss falls into the pool: it runs back to the column, and up", limit=3000):
+        t.go("R", "x>=", C[1] + 0.4)
+        t.go("", "wet>=", 0.6)
+        t.go("", "steps", 900)
+        t.go("", "check", {"y": [C[2] - 1.6, C[2]], "x": [C[0], C[1]]})
+    with t.must_fail("out of the column's top, for the ledge without the ring: too far", limit=900):
+        t.go("RJ", "steps", 30)
+        t.go("R", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    with t.choose("w", list(range(0, 120, 4)), need=3, what="when to jump out of the column for the ring", limit=900) as w:
+        t.go("", "steps", w)
+        t.go("RJS", "mode", "HOOK", ring_aim(R))
+    t.go("S", "dir", -1, ring_aim(R))
+    with t.choose("r", spread(R["at"][0] + 0.1, R["at"][0] + 1.6, 16), need=3, what="when to let go, for the far ledge", unit="m", limit=900) as r:
+        t.go("S", "dir", 1, ring_aim(R))
+        t.go("S", "x>=", r, ring_aim(R))
+        t.go("R", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
     # ================================================================ S31 The Old Sea (exam: hook_underwater + current_ride + swing_transfer)
     seg_mark("B06S31")
     paved(2.0)
