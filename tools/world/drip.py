@@ -4879,6 +4879,77 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
+    t.begin("B06-S31-O03", ["ricochet_read", "current_ride", "hook_static", "release_launch"], ["high", "combo"], difficulty=50, fall_cost=6.0)
+    # The Rib over the Sea: the last of the Old Sea runs back into the foot
+    # of a column of water that stands up to the roof of the hall. A red ring
+    # hangs over the column's top, and across from it a wall of glossy rib,
+    # a lip and a low door at its foot. Let go at the front of the swing,
+    # high and fast, and you meet the rib before the fall has any speed: you
+    # slide down it to the lip. Let go low and you meet it late, falling
+    # fast: it throws you back into the sea, and the sea carries you round to
+    # the column again.
+    paved(1.0)
+    dev("B06S31c")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.5
+    bot = sfc - 4.0
+    a = t.x
+    hy = sfc + 12.6
+    C = (a, round(a + 2.0, 2), hy - 3.0)                      # the column: x0, x1, its top
+    hx = round(C[1] + 0.6, 2)
+    B = round(hx + 4.9, 2)                                    # the wall of rib
+    L = hy - 7.8                                              # the lip and the door: higher than any breach
+    W.water(C[0], bot, C[1], C[2], flow=(0.0, 4.0))
+    paved(round(B - 0.25 - a, 2), bot, mat=CLAY, roof=13.0)
+    W.water(C[1], bot, round(B - 0.25, 2), sfc, flow=(-4.5, 0.0))   # the sea runs into the column's foot
+    t.col(0.25, L, roof=13.0)                                 # the lip at the wall's foot
+    t.col(4.0, L, roof=2.2)                                   # the door, under the wall
+    t.box(B, L + 2.2, B + 1.2, hy + 8.0, FLOW)
+    h = W.hook(hx, hy, 0.4, 1.5)
+    W.prop("rising_column", C[0], C[2], w=2.0, h=round(C[2] - sfc, 2))
+    W.prop("silt", C[1], sfc, w=round(B - 0.25 - C[1], 2))
+    paved(3.0, L)
+    t.go("R", "wet>=", 0.6)
+    t.go("", "steps", 400)
+    t.go("", "check", {"y": [C[2] - 1.6, C[2]]})
+    with t.must_work("thrown back into the sea: the current carries you round to the column, and up", limit=3000):
+        t.go("R", "x>=", C[1] + 0.4)
+        t.go("", "wet>=", 0.6)
+        t.go("", "steps", 900)
+        t.go("", "check", {"y": [C[2] - 1.6, C[2]], "x": [C[0], C[1]]})
+    with t.must_fail("from the sea, for the lip: the current carries you away from the wall", limit=900):
+        t.go("R", "x>=", C[1] + 0.4)
+        t.go("", "wet>=", 0.6)
+        t.go("R", "steps", 200)
+        t.go("RD", "steps", 120)
+        t.go("R", "vy>=", 0.3)
+        t.go("R", "wet<=", 0.965)
+        t.go("RJ", "land", [L, B - 0.6, B + 4.0])
+    with t.must_fail("out of the column's top, for the lip without the ring: too far", limit=900):
+        t.go("RJ", "steps", 30)
+        t.go("R", "land", [L, B - 0.6, B + 4.0])
+    t.go("JS", "mode", "HOOK", ring_aim(h))
+    t.go("S", "x<=", hx - 0.5, ring_aim(h))
+    with t.must_fail("letting go low, as the swing passes under the ring: you meet the rib late and fast", limit=900):
+        t.go("S", "x>=", hx + 0.35, ring_aim(h))
+        t.go("R", "landed")
+        t.go("", "check", {"y": [L - 0.05, L + 0.05]})
+    with t.must_work("letting go low: the rib throws you back off the wall, over the sea", limit=900):
+        t.go("S", "x>=", hx + 0.35, ring_aim(h))
+        t.go("R", "x>=", B - 0.6)
+        t.go("R", "vx<=", -0.5)
+        t.go("", "check", {"y": [L + 0.5, hy]})
+    with t.choose("rx", spread(hx - 0.2, hx + 1.7, 20), need=3, what="when to let go, to meet the rib slow", unit="m", limit=900) as rx:
+        t.go("S", "x>=", rx, ring_aim(h))
+        t.go("R", "landed")
+        t.go("", "check", {"y": [L - 0.05, L + 0.05]})
+    t.go("R", "x>=", B + 1.5)
+    t.run_to(t.x - 1.0)
+    t.end(area=(B - 0.5, L - 0.1, t.x, L + 2.2))
+
     # ================================================================ S32 First Glints (rest)
     # Points of colour in the rock, catching the lamp: the first crystals.
     # The water is behind you; the singing caves are ahead.
