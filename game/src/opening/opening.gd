@@ -988,8 +988,10 @@ func _shot_rim() -> void:
 	var cert: Node2D = p["cert"]
 	cert.visible = true
 	_cut(INSERT, 1.0)
-	_move(INSERT + Vector2(-20, 30), 1.08, 2.8)
-	await _wait(2.6)
+	_move(INSERT + Vector2(-20, 30), 1.08, 3.2)
+	await _wait(0.5)
+	# Bram reads it out to Moreau, line by line, the way he will remember it.
+	await _say("OP_NAME_BRAM", "OP_L_READ", VOICE_BRAM, false, 0.5)
 	cert.visible = false
 	m.nod = 0.0
 	m.look_at = boss

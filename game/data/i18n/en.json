@@ -60,6 +60,7 @@
   "OP_CERT_TITLE": "Certificate of inspection",
   "OP_CERT_LOT": "Steel wire rope · lot K-7",
   "OP_CERT_PASS": "PASSED",
+  "OP_L_READ": "Lot K-7. Load tested. Passed.",
   "OP_L_SAYSO": "If you say so.",
   "OP_L_CLIPPED": "Clipped. Bring me back something shiny.",
   "OP_L_LOWER": "Lowering now. Slow and easy.",
