@@ -1412,21 +1412,21 @@ def build(world, t) -> list:
     K16 = rock(X(15.8), X(17.6), Y(234.2), IRON)
     K17 = rock(X(3.0), X(14.2), Y(235.4), IRON)
     W.prop("walkway", X(3.0), Y(235.4), w=11.2)
-    ST1 = (X(6.0), Y(238.0), X(8.0), Y(239.2))
-    W.machine("clock", *ST1, IRON, rise=-2.6, period=240, phase=0, go=20, hold=70, back=100, shove=1)
+    ST1 = (X(9.0), Y(237.4), X(10.6), Y(238.0))
+    W.machine("clock", *ST1, IRON, rise=-2.0, period=240, phase=0, go=20, hold=70, back=100, shove=1)
     L18 = rock(SL, X(2.2), Y(237.2))
     lamp(X(0.5), Y(236.6))
     hop(-1, R18[0], K16, off=0.35, what="up onto the bracket", steps=(14, 70, 2))
     leap(-1, K16[0], K17, lo=0.0, hi=1.0, n=11, what="on to the catwalk", back=False)
-    t.go("L", "x<=", X(12.0))
+    t.go("L", "x<=", X(12.2))
     t.go("", "vx>=", 0.0)
-    st1 = [ST1[0] + 1.0, ST1[3] - 0.1]
+    st1 = [ST1[0] + 0.8, ST1[3] - 0.1]
     with nope("off the beat: in as it tops out, under it as it comes down, and shoved back", tag="b1", limit=900):
-        t.go("", "mach_y<=", st1 + [ST1[3] - 2.59])
+        t.go("", "mach_y<=", st1 + [ST1[3] - 1.99])
         t.go("", "mach_y>=", st1 + [ST1[3] - 0.01])
         t.go("L", "steps", 175)
         t.go("", "check", {"x": [L18[0] - 1.0, L18[1] + 1.6]})
-    t.go("", "mach_y<=", st1 + [ST1[3] - 2.59])
+    t.go("", "mach_y<=", st1 + [ST1[3] - 1.99])
     with t.choose(f"b{next(names)}", list(range(0, 240, 4)), need=4, what="when to go under the stamper") as v:
         t.go("", "steps", v)
         t.go("L", "steps", 175)
@@ -1438,7 +1438,48 @@ def build(world, t) -> list:
     t.go("", "vx>=", 0.0)
     done(R18, L18)
 
-    END = L18
+    # ================================================================ S18 In Time (test: rhythm_gate + stair_rhythm)
+    room("B08-S18-O01", ["rhythm_gate", "stair_rhythm", "run_gap"], 1, 1.0, 237.2, 68, 7.0)
+    # In Time: two iron steps out over the shaft, each with a stamper over
+    # its near end, so there is nowhere to wait in front of one: jump in as
+    # it lifts, or meet its side and fall. Between them, one short spot to
+    # stand and count.
+    K18 = rock(X(4.4), X(7.6), Y(238.6), IRON)
+    K19 = rock(X(10.2), X(13.4), Y(240.0), IRON)
+    R19 = rock(X(15.0), X(17.8), Y(241.6), IRON)
+    W.prop("scaffold", K18[0], K18[2], w=9.0, low=Y(235.6))
+    ST2 = (X(4.4), Y(241.2), X(6.0), Y(244.2))
+    ST3 = (X(10.2), Y(242.6), X(11.8), Y(245.6))
+    W.machine("clock", *ST2, IRON, rise=-2.6, period=240, phase=0, go=20, hold=40, back=60, shove=-1)
+    W.machine("clock", *ST3, IRON, rise=-2.6, period=240, phase=50, go=20, hold=40, back=60, shove=-1)
+    st2 = [ST2[0] + 1.0, ST2[3] - 0.1]
+    st3 = [ST3[0] + 1.0, ST3[3] - 0.1]
+    with nope("in as the stamper comes down: its side, and a fall", tag="c1", limit=900):
+        t.go("", "mach_y<=", st2 + [ST2[3] - 2.59])
+        t.go("", "steps", 160)
+        t.go("R", "x>=", L18[1] - 0.3)
+        t.go("RJ", "land", [K18[2], ST2[2], K18[1]])
+    t.go("", "mach_y<=", st2 + [ST2[3] - 2.59])
+    with t.choose(f"b{next(names)}", list(range(0, 240, 4)), need=4, what="when to jump in under the first stamper") as v:
+        t.go("", "steps", v)
+        t.go("R", "x>=", L18[1] - 0.3)
+        t.go("RJ", "land", [K18[2], K18[0] - 0.4, K18[1]])
+        t.go("R", "x>=", K18[1] - 0.8)
+        t.go("", "vx<=", 0.0)
+        t.go("", "check", {"x": [ST2[2] + 0.3, K18[1]], "y": [K18[2] - 0.05, K18[2] + 0.05]})
+    t.go("", "mach_y<=", st3 + [ST3[3] - 2.59])
+    with t.choose(f"b{next(names)}", list(range(0, 240, 4)), need=4, what="when to jump in under the second stamper") as v:
+        t.go("", "steps", v)
+        t.go("R", "x>=", K18[1] - 0.3)
+        t.go("RJ", "land", [K19[2], K19[0] - 0.4, K19[1]])
+        t.go("R", "x>=", K19[1] - 0.3)
+        t.go("RJ", "land", [R19[2], R19[0] - 0.3, R19[1] + 0.3])
+    drop_from(1, R19[1], F, L18[2], wait=0, tag="c2")
+    t.go("R", "x>=", R19[1] - 0.8)
+    t.go("", "vx<=", 0.0)
+    done(L18, R19)
+
+    END = R19
     # (more rooms follow)
     top = END[2]
     stop(60)

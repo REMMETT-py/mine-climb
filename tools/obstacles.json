@@ -12106,13 +12106,34 @@
    "modifiers": [],
    "difficulty": 66,
    "fall_cost_m": 6.0,
-   "layout_hash": "8ecc4471a28babdb",
+   "layout_hash": "6696bc9e8588ffbf",
    "replay": "game/data/replays/world_route.json",
    "area": [
     10052.35,
     2204.3,
     10072.35,
     2212.6
+   ]
+  },
+  {
+   "id": "B08-S18-O01",
+   "biome": "B08",
+   "segment": "B08-S18",
+   "mechanics": [
+    "rhythm_gate",
+    "stair_rhythm",
+    "run_gap"
+   ],
+   "modifiers": [],
+   "difficulty": 68,
+   "fall_cost_m": 7.0,
+   "layout_hash": "a18439b64e95b66b",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    10052.35,
+    2209.5,
+    10070.15,
+    2217.0
    ]
   }
  ],
