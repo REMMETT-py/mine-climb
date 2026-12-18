@@ -1755,6 +1755,8 @@ def build(world, t) -> list:
         t.go("R", "land", [G[2], G[0] - 0.25, G[1] + 0.25], mid(G))
         t.go("", "vx<=", 0.0, mid(G))
         t.go("", "check", {"x": [G[0], N[0] - 0.3]})
+    t.go("L", "x<=", N[0] - 1.1, mid(G))           # back from the shelf, so the pick swings at its face
+    t.go("R", "vx>=", 0.0, mid(G))
     strike_from_glass(G, N)
     t.go("RJ", "land", [N[2], N[0] - 0.25, N[1] + 0.25], mid(G))
     t.go("R", "x>=", N[1] - 0.3)

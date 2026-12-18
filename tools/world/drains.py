@@ -225,6 +225,10 @@ def _fits(rock, pit, xb, fm, yh, min_slope=MIN_SLOPE, tip=PIT_SLOPES[0]):
     for x in (xb - 0.3, xb - 0.8, xb - 1.3):                   # open floor in front of the mouth
         if not rock.clear(x, fm + 0.1, fm + TUBE):
             return False
+    for x in (xb - 0.3, xb - 0.8, xb - 1.3):
+        sp = rock.spans(x)
+        if not sp or sp[0][0] > fm + 0.05:
+            return False                              # under the lowest rock there: the mountain fills it, a blind mouth
     for x in _frange(xb + 0.3, xr, 0.25):
         y = fm + s * (x - xb)
         if not rock.solid(x, y - SKIN, y + _tube(s) + SKIN):
