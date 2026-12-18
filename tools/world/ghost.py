@@ -938,7 +938,33 @@ def build(world, t) -> list:
     t.go("", "vx<=", 0.0)
     done(L12, R13)
 
-    END = R13
+    # ---------------------------------------------------------------- O03 Thrown from the Rail
+    room("B08-S08-O03", ["cart_ride", "release_launch", "edge_landing"], -1, 18.4, 130.6, 62, 9.0)
+    # The third skip has no stop at the end of its rail: a buffer throws it
+    # up short, and you with it. Stay in, ride the throw, and land on the
+    # left wall's shelf high above the rail's end. Jump out early and you
+    # come up short.
+    SK3 = cart_box(X(15.6), Y(130.72))
+    W.machine("cart", *SK3, IRON, legs=[[-5.0, 1.6], [-5.0, 1.6]], speed=5.0, back=2.5, hold=180, launch=[17.0])
+    L13 = rock(SL, X(3.6), Y(137.6))
+    lamp(X(0.8), Y(135.4))
+    t.go("L", "x<=", SK3[2] - 0.8)
+    t.go("", "vx>=", 0.0)
+    with nope("a jump out before the buffer: short of the shelf", tag="s6", limit=1200):
+        t.go("", "mach_x<=", [SK3[0] + 0.8, SK3[3] - 0.1, SK3[0] - 9.0])
+        t.go("LJ", "land", [L13[2], L13[0] - 0.3, L13[1] + 0.3])
+    with t.choose(f"c{next(names)}", list(range(0, 40, 2)), need=3, what="how long to hold left in the throw") as v:
+        t.go("", "mach_x<=", [SK3[0] + 0.8, SK3[3] - 0.1, SK3[0] - 9.99])
+        t.go("", "steps", 3)
+        t.go("L", "steps", v)
+        t.go("", "vy<=", 0.0)
+        t.go("L", "land", [L13[2], L13[0] - 0.3, L13[1] + 0.3])
+    fall_to(1, L13[1], (F, R13[2]), "a miss off the left shelf drops onto the route below", wait=60)
+    t.go("L", "x<=", X(1.2))
+    t.go("", "vx>=", 0.0)
+    done(R13, L13)
+
+    END = L13
     # (more rooms follow)
     top = END[2]
     stop(60)
