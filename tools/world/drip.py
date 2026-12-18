@@ -4525,6 +4525,54 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
+    t.begin("B06-S27-O02", ["hook_underwater", "current_ride", "swim"], ["chain", "offset"], difficulty=47, fall_cost=1.5)
+    # The Double Sink: two pools side by side, a wall between them higher
+    # than any breach. A ring deep in the first throws you over the wall into
+    # the second, whose current runs back to that wall and holds you there,
+    # over a second ring; and that one throws you out across the pool.
+    paved(1.0)
+    dev("B06S27b")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.5
+    a1, b1 = pool(6.0, sfc - 8.0, sfc, roof=7.0)
+    R1 = W.hook(round(a1 + 2.4, 2), sfc - 2.2, 0.4, 1.5)
+    r1x = R1["at"][0]
+    paved(0.8, sfc + 4.6)                                     # the wall between, higher than any breach
+    a2 = t.x
+    _, b2 = pool(6.5, sfc - 8.0, sfc, roof=7.0, flow=(-4.5, 0.0))
+    R2 = W.hook(round(a2 + 1.0, 2), sfc - 2.2, 0.4, 1.5)
+    X = (b2, sfc + 4.4)
+    paved(6.0, X[1])
+    W.prop("still_lake", a1, sfc, w=round(b1 - a1, 2))
+    W.prop("silt", a2, sfc, w=round(b2 - a2, 2))
+    swim_in(120)
+    t.go("R", "x>=", r1x - 0.4)
+    t.go("", "steps", 120)
+    with t.must_fail("the deepest breach, by the wall: it is higher still", limit=900):
+        t.go("R", "x>=", b1 - 0.9)
+        dive_out(300, sfc + 4.6, b1 - 0.3, b1 + 0.8)
+    t.go("D", "steps", 150)
+    t.go("S", "mode", "HOOK", ring_aim(R1))
+    t.go("S", "dir", -1, ring_aim(R1))
+    with t.choose("r", spread(r1x + 0.1, r1x + 1.6, 16), need=3, what="when to let go, over the wall", unit="m", limit=900) as r:
+        t.go("S", "dir", 1, ring_aim(R1))
+        t.go("S", "x>=", r, ring_aim(R1))
+        t.go("R", "x>=", a2 + 0.5)
+        t.go("", "wet>=", 0.6)
+    t.go("", "steps", 200)
+    t.go("D", "steps", 150)
+    t.go("S", "mode", "HOOK", ring_aim(R2))
+    t.go("S", "dir", -1, ring_aim(R2))
+    with t.choose("r2", spread(R2["at"][0] + 0.1, R2["at"][0] + 1.6, 16), need=3, what="when to let go, across the pool", unit="m", limit=900) as r2:
+        t.go("S", "dir", 1, ring_aim(R2))
+        t.go("S", "x>=", r2, ring_aim(R2))
+        t.go("R", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
     # ================================================================ S29 Water to Air (twist: hook_underwater + bounce_cap)
     # (S28, the Ferry, is a set piece still to build.)
     seg_mark("B06S29")
