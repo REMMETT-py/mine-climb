@@ -876,6 +876,62 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
+    t.begin("B07-S03-O05", ["ember_updraft", "resonance_note"], ["rhythm"], difficulty=49, fall_cost=4.8)
+    # The Breathing Bell: warm air breathes out of a hollow on a slow beat,
+    # and high over it a shelf of humming crystal stands out from the wall.
+    # Wait for a breath, jump in with Space held, strike the shelf as you rise
+    # past it and drift onto it. Go late and the breath dies under you.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    low = f - 1.2
+    N = note(e + 2.6, e + 4.6, f + 3.6)
+    xw = N[1]
+    out = N[2] + 1.3
+    over(low, N[2], out)
+    paved(xw - e, low, roof=7.0)
+    paved(6.0, out)
+    W.vent(e + 1.2, low, w=2.0, h=N[2] + 1.6 - low, lift=VENT_LIFT, period=480, on=300, phase=0)
+    V = f"V{len(W.vents) - 1}"
+
+    def ride(go, hy):
+        t.go("", "steps", go)
+        t.go("RJ", "x>=", e + 0.9)
+        t.go("LJ", "vx<=", 0.3)
+        t.go("J", "y>=", hy)
+        t.go("JS", "steps", 2, 0)
+        t.go("J", "steps", 18, 0)
+        t.go("J", "y>=", N[2] + 0.3)
+        t.go("RJ", "land", [N[2], N[0] - 0.25, N[1] + 0.25])
+
+    t.go("R", "x>=", x0 - 0.5)
+    stop(20)
+    with t.must_fail("no strike: you rise past the silent shelf and fall back"):
+        t.go("", "vent_off", V)
+        t.go("", "vent_on", V)
+        t.go("RJ", "x>=", e + 0.9)
+        t.go("LJ", "vx<=", 0.3)
+        t.go("J", "y>=", N[2] + 0.3)
+        t.go("RJ", "land", [N[2], N[0] - 0.25, N[1] + 0.25])
+    with t.must_work("dropped into the hollow, you walk out of it", limit=900):
+        t.go("R", "x>=", e + 1.5)
+        t.go("", "landed")
+        t.go("", "check", {"y": [low - 0.05, low + 0.05]})
+        t.go("L", "x<=", e + 0.6)
+        t.go("LJ", "land", [f, e - 3.0, e + 0.3])
+    t.go("", "vent_off", V)
+    t.go("", "vent_on", V)
+    with t.must_fail("going as the breath is ending: the warm air dies before the shelf", limit=1200):
+        ride(240, N[2] - 1.9)
+    with t.choose("hy", spread(N[2] - 3.0, N[2] - 0.8, 45), need=3, what="how high to strike the shelf on the way up", unit="m") as hy:
+        ride(0, hy)
+    t.go("", "vx<=", 0.0)
+    t.go("RJ", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)
     W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
