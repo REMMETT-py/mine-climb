@@ -18,6 +18,7 @@ import sys
 
 import shaft as shaft_mod
 from shaft import Shaft
+from cinder import VENT_LIFT
 
 ROCK = "basalt"
 TIMBER = "timber"      # old scaffold planks: creak when stood on, fall a second later, back after 10 s
@@ -93,16 +94,27 @@ def build(world, t) -> list:
             t.go(K, cond, v)
             t.go(K + "J", "land", [to[2], to[0] - 0.3, to[1] + 0.3])
 
+    def hop(d, edge, to, off=0.3, what="the hop", steps=(4, 70, 3), need=3, wait_vx=True):
+        """From standing at the edge, a jump toward d holding the direction a
+        searched number of steps: a short, placed landing."""
+        K = "R" if d > 0 else "L"
+        t.go(K, "x>=" if d > 0 else "x<=", edge - d * off)
+        if wait_vx:
+            t.go("", "vx<=" if d > 0 else "vx>=", 0.0)
+        with t.choose(f"h{next(names)}", list(range(*steps)), need=need, what=what) as v:
+            t.go(K + "J", "steps", v)
+            t.go("J", "land", [to[2], to[0] - 0.3, to[1] + 0.3])
+
     def fall_to(d, edge, low, why, x_range=None, wait=0):
         """must_work: walk off `edge` toward d, and come down on the route at `low`.
         `wait`: steps to stand first (timber passed on the way has fallen by then)."""
         K = "R" if d > 0 else "L"
-        with t.must_work(why, limit=1500 + wait):
+        with t.must_work(why, limit=2400 + wait):
             if wait:
                 t.go("", "steps", wait)
             t.go(K, "x>=" if d > 0 else "x<=", edge + d * 0.6)
             t.go("", "landed")
-            t.go("", "steps", 200)
+            t.go("", "steps", 900)   # through any old board it lands on, down to where it stops
             lo, hi = (low, low) if not isinstance(low, tuple) else low
             chk = {"y": [lo - 0.05, hi + 0.05], "grounded": True}
             if x_range:
@@ -216,11 +228,157 @@ def build(world, t) -> list:
     go_on(-1, T3, edge=T2[0], lo=-0.4, hi=0.4, n=9, what="back over to the third board")
     go_on(-1, L3, edge=T3[0], lo=-0.3, hi=0.4, n=8, what="off the third board to the wall")
     done(L2, L3)
+
+    # ---------------------------------------------------------------- O02 Steam Under the Board
+    room("B08-S02-O02", ["ember_updraft", "timber_collapse"], -1, 1.0, 21.0, 51, 7.0)
+    # A pipe on an iron grating breathes steam straight up. Hold jump in it
+    # and it carries you past any jump, to an old board; the board drops
+    # under you, so on at once to the far wall.
+    K1 = rock(X(5.0), X(8.0), Y(22.4), IRON)
+    B2 = plank(X(8.7), X(10.4), Y(26.5))
+    R3 = rock(X(12.8), SR, Y(28.0))
+    W.vent(X(6.5), Y(22.4), w=1.2, h=6.6, lift=VENT_LIFT)
+    leap(1, L3[1], K1, lo=0.0, hi=1.0, n=11, what="onto the grating", back=False)
+    with t.must_fail("a jump without the steam falls short of the board", limit=700):
+        t.go("R", "x>=", X(7.6))
+        t.go("RJ", "land", [B2[2], B2[0] - 0.3, B2[1] + 0.3])
+    t.go("L", "x<=", X(6.6))
+    t.go("", "vx>=", 0.0)
+    t.go("", "steps", 10)
+    with t.choose(f"v{next(names)}", spread(Y(24.5), Y(28.0), 15), need=3, what="where to lean out of the steam", unit="m") as v:
+        t.go("J", "y>=", v)
+        t.go("RJ", "land", [B2[2], B2[0] - 0.3, B2[1] + 0.3])
+    go_on(1, R3, edge=B2[1], lo=-0.3, hi=0.9, n=13, what="off the board before it drops")
+    fall_to(-1, R3[0], (F, K1[2]), "a miss under the board drops onto the route below", wait=150)
+    done(K1, R3)
+
+    # ---------------------------------------------------------------- O03 Ash and Timber
+    room("B08-S02-O03", ["crumble_ledge", "timber_collapse", "edge_landing"], 1, 18.6, 28.0, 52, 7.0)
+    # Back across: an old board, then a crust of ash on a bracket (it sags
+    # and goes faster than timber), then the left wall.
+    B3 = plank(X(9.8), X(11.4), Y(29.9))
+    A1 = plank(X(7.0), X(8.6), Y(31.6), ASH, thick=0.35)
+    L4 = rock(X(2.4), X(6.0), Y(33.4))
+    leap(-1, R3[0], B3, lo=0.0, hi=1.4, n=12, what="out to the board")
+    go_on(-1, A1, edge=B3[0], lo=-0.2, hi=0.6, n=9, what="on to the ash crust")
+    go_on(-1, L4, edge=A1[0], lo=-0.3, hi=0.4, n=8, what="off the crust before it breaks")
+    fall_to(1, L4[1], (F, K1[2]), "a miss off the wall shelf drops onto the route below", wait=150)
+    done(R3, L4)
+
+    # ================================================================ S03 The Winch (teach: winch_counterweight)
+    room("B08-S03-O01", ["winch_counterweight"], -1, 4.4, 33.4, 53, 5.0)
+    W.sign(X(4.2), Y(35.6), "B08_SIGN_WINCH")
+    # The First Winch: an iron cage hangs at the end of the shelf, a lever on
+    # a post beside it. Strike the lever from the shelf and the cage goes up
+    # empty; stand in the cage and strike it, and you ride up as its
+    # counterweight comes down past you. Step off at the top while it holds.
+    C1 = (X(0.3), X(2.3), Y(33.4))
+    lever1 = (X(2.65), Y(34.75))
+    W.machine("lever", C1[0], C1[2] - 0.3, C1[1], C1[2], IRON, lever=list(lever1), rise=4.8, go=240, hold=300, back=240)
+    W.machine("lever", X(-0.75), Y(36.4), X(-0.15), Y(37.3), IRON, lever=list(lever1), rise=4.5, go=240, hold=300, back=240, invert=True)
+    R5 = rock(X(4.6), X(7.4), Y(39.0), IRON)
+
+    def strike(px, py, wait=20):
+        t.go("S", "steps", 2, pt(px, py))
+        t.go("", "steps", wait, pt(px, py))
+
+    with t.must_fail("struck from the shelf, the cage goes up without you", limit=1400):
+        t.go("L", "x<=", lever1[0] + 1.0)
+        t.go("", "vx>=", 0.0)
+        strike(*lever1)
+        t.go("", "steps", 260)
+        t.go("L", "x<=", C1[1] + 0.2)
+        t.go("", "steps", 20)
+        t.go("R", "x>=", C1[1] - 0.3)
+        t.go("RJ", "land", [R5[2], R5[0] - 0.3, R5[1] + 0.3])
+    t.go("L", "x<=", C1[1] - 0.55)
+    t.go("", "vx>=", 0.0)
+    t.go("", "steps", 10)
+    t.go("", "check", {"x": [C1[0] + 0.3, C1[1] - 0.3], "y": [C1[2] - 0.05, C1[2] + 0.05]})
+    t.go("R", "steps", 1, pt(*lever1))
+    strike(*lever1)
+    t.go("", "mach_y>=", [C1[0] + 1.0, C1[2] - 0.1, C1[2] + 4.79], pt(*lever1))
+    with t.choose(f"w{next(names)}", list(range(0, 240, 10)), need=4, what="when to jump off the top of the winch") as v:
+        t.go("", "steps", v)
+        t.go("R", "x>=", C1[1] - 0.5)
+        t.go("RJ", "land", [R5[2], R5[0] - 0.3, R5[1] + 0.3])
+    fall_to(-1, R5[0], (F, L4[2]), "a miss off the iron shelf drops onto the route below", wait=600)
+    done(L4, R5)
+
+    # ---------------------------------------------------------------- O02 The Far Lever
+    room("B08-S03-O02", ["winch_counterweight", "edge_landing"], 1, 6.6, 39.0, 54, 7.0)
+    # A second cage, and its lever on the far side of it. Cross the cage,
+    # strike the lever from the wall shelf, and jump into the cage as it rises.
+    C2 = (X(8.6), X(10.6), Y(39.0))
+    R6 = rock(X(12.0), X(14.6), Y(39.0), IRON)
+    lever2 = (X(12.4), Y(40.35))
+    W.machine("lever", C2[0], C2[2] - 0.3, C2[1], C2[2], IRON, lever=list(lever2), rise=5.0, go=480, hold=300, back=300)
+    W.machine("lever", X(10.9), Y(42.4), X(11.4), Y(43.3), IRON, lever=list(lever2), rise=4.6, go=480, hold=300, back=300, invert=True)
+    K2 = rock(X(3.5), X(7.5), Y(44.8), IRON)
+    hop(1, R5[1], C2, what="across into the cage")
+    hop(1, C2[1], R6, what="out of the cage to the far grating")
+    t.go("R", "x>=", lever2[0] + 0.2)
+    t.go("", "vx<=", 0.0)
+    t.go("L", "x<=", lever2[0] + 0.7)
+    t.go("", "vx>=", 0.0)
+    with t.must_fail("from inside the cage the far lever is out of reach", limit=900):
+        t.go("L", "x<=", C2[0] + 1.0)
+        t.go("", "vx>=", 0.0)
+        strike(*lever2)
+        t.go("", "steps", 320)
+        t.go("L", "x<=", C2[0] + 0.3)
+        t.go("LJ", "land", [K2[2], K2[0] - 0.3, K2[1] + 0.3])
+    strike(*lever2, wait=4)
+    with t.choose(f"w{next(names)}", list(range(0, 120, 3)), need=4, what="when to jump into the rising cage") as v:
+        t.go("", "steps", v)
+        t.go("L", "x<=", R6[0] + 0.3)
+        t.go("LJ", "steps", 14)
+        t.go("J", "landed")
+        t.go("", "check", {"x": [C2[0] - 0.3, C2[1] + 0.3]})
+        t.go("", "check", {"y": [C2[2] + 0.2, C2[2] + 2.5]})
+        t.go("", "mach_y>=", [C2[0] + 1.0, C2[2] - 0.1, C2[2] + 4.99])
+        t.go("L", "x<=", C2[0] + 0.4)
+        t.go("LJ", "land", [K2[2], K2[0] - 0.3, K2[1] + 0.3])
+    fall_to(1, K2[1], (F, R6[2]), "a miss off the grating drops onto the route below", wait=600)
+    done(R5, K2)
+
+    # ---------------------------------------------------------------- O03 Ride the Weight
+    room("B08-S03-O03", ["winch_counterweight", "edge_landing"], -1, 4.6, 44.8, 55, 8.0)
+    # The third winch carries no one: strike it, and its counterweight comes
+    # down level with you. Get on it; when the cage comes back down, the
+    # weight carries you up.
+    C3 = (X(0.4), X(2.4), Y(44.8))
+    lever3 = (X(3.85), Y(46.15))
+    W3 = (X(9.0), X(10.6), Y(50.2))
+    W.machine("lever", C3[0], C3[2] - 0.3, C3[1], C3[2], IRON, lever=list(lever3), rise=4.6, go=200, hold=360, back=300)
+    W3low = W3[2] - 4.9     # a counterweight is built where its run ends, and rests `rise` higher
+    W.machine("lever", W3[0], W3low - 0.9, W3[1], W3low, IRON, lever=list(lever3), rise=4.9, go=200, hold=360, back=300, invert=True)
+    K3 = rock(X(12.5), X(16.0), Y(51.4), IRON)
+    with t.must_fail("the weight at rest is far out of reach", limit=700):
+        t.go("R", "x>=", K2[1] - 0.3)
+        t.go("RJ", "land", [W3[2], W3[0] - 0.3, W3[1] + 0.3])
+    t.go("L", "x<=", lever3[0] + 0.8)
+    t.go("", "vx>=", 0.0)
+    strike(*lever3, wait=4)
+    t.go("", "mach_y<=", [W3[0] + 0.5, W3low - 0.2, W3low + 0.01])
+    t.go("R", "x>=", K2[1] - 0.3)
+    t.go("RJ", "landed")
+    t.go("", "check", {"x": [W3[0] - 0.25, W3[1] + 0.25], "y": [W3low - 0.05, W3[2]]})
+    t.go("R", "x>=", W3[0] + 0.6)
+    t.go("", "vx<=", 0.0)
+    t.go("", "mach_y>=", [W3[0] + 0.5, W3low - 0.2, W3[2] - 0.01])
+    with t.choose(f"w{next(names)}", list(range(0, 200, 8)), need=4, what="when to jump off the weight") as v:
+        t.go("", "steps", v)
+        t.go("R", "x>=", W3[1] - 0.3)
+        t.go("RJ", "land", [K3[2], K3[0] - 0.3, K3[1] + 0.3])
+    fall_to(1, K3[1], (F, K2[2]), "a miss off the top grating drops onto the route below", wait=800)
+    done(K2, K3)
+
     # (more rooms follow)
-    top = L3[2]
-    t.go("L", "x<=", SL + 1.0)
+    top = K3[2]
+    t.go("R", "x>=", K3[1] - 1.0)
     stop(60)
-    W.finish = (SL, top - 0.1, SL + 6.0, top + 2.0)
+    W.finish = (K3[0], top - 0.1, K3[1], top + 2.0)
     sh.close(top)
     _patch(W, cmd0)
     return keep
