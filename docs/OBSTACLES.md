@@ -4,7 +4,7 @@
 
 Every built obstacle set-up, rendered from `tools/obstacles.json`. `tools/check_obstacles.py` **fails the build** if two obstacles share the same signature (mechanics + modifiers + layout hash), if one lacks a recorded solution replay, or if a biome marked as built has fewer obstacles than its target.
 
-**Registered: 522 of 1324 planned.** 
+**Registered: 523 of 1324 planned.** 
 
 | # | Biome | Target | Registered | Planned in segments |
 |---|---|---|---|---|
@@ -15,7 +15,7 @@ Every built obstacle set-up, rendered from `tools/obstacles.json`. `tools/check_
 | 5 | Glow Forest | 68 | 68 | 68 |
 | 6 | Deep Water | 99 | 99 | 99 |
 | 7 | Singing Crystals | 94 | 91 | 94 |
-| 8 | Ghost Mine | 96 | 9 | 96 |
+| 8 | Ghost Mine | 96 | 10 | 96 |
 | 9 | Pitch Black | 98 | 0 | 98 |
 | 10 | Wild Wind | 100 | 0 | 100 |
 | 11 | Strange Pull | 101 | 0 | 101 |
@@ -543,10 +543,11 @@ Every built obstacle set-up, rendered from `tools/obstacles.json`. `tools/check_
 | B07-S16-O05 | B07-S16 | hook_shatter, resonance_note, swing_timing | fast | 67 | 6 | `18e443946d22830e` | `game/data/replays/world_route.json` |
 | B08-S01-O01 | B08-S01 | timber_collapse | none | 46 | 3.6 | `0bd5ca1dede8ea32` | `game/data/replays/world_route.json` |
 | B08-S01-O02 | B08-S01 | timber_collapse, edge_landing | none | 47 | 5.6 | `100b223e2b01b388` | `game/data/replays/world_route.json` |
-| B08-S01-O03 | B08-S01 | timber_collapse, run_momentum | none | 48 | 6.5 | `becd06d3f923308d` | `game/data/replays/world_route.json` |
+| B08-S01-O03 | B08-S01 | run_momentum, timber_collapse | none | 48 | 6.5 | `becd06d3f923308d` | `game/data/replays/world_route.json` |
 | B08-S02-O01 | B08-S02 | timber_collapse, edge_landing | none | 50 | 6 | `0f3ee7e4771aa0c7` | `game/data/replays/world_route.json` |
 | B08-S02-O02 | B08-S02 | ember_updraft, timber_collapse | none | 51 | 7 | `0e6456939b3ae59c` | `game/data/replays/world_route.json` |
 | B08-S02-O03 | B08-S02 | crumble_ledge, timber_collapse, edge_landing | none | 52 | 7 | `223fd4c334c5b8ae` | `game/data/replays/world_route.json` |
 | B08-S03-O01 | B08-S03 | winch_counterweight | none | 53 | 5 | `7e61309481d027de` | `game/data/replays/world_route.json` |
 | B08-S03-O02 | B08-S03 | winch_counterweight, edge_landing | none | 54 | 7 | `25210323612151ec` | `game/data/replays/world_route.json` |
-| B08-S03-O03 | B08-S03 | winch_counterweight, edge_landing | none | 55 | 8 | `7b4b3534634368cb` | `game/data/replays/world_route.json` |
+| B08-S03-O03 | B08-S03 | winch_counterweight, edge_landing | none | 55 | 7.5 | `7b4b3534634368cb` | `game/data/replays/world_route.json` |
+| B08-S04-O01 | B08-S04 | bounce_cap, timber_collapse, edge_landing | none | 57 | 7 | `d6b7867f2256f55b` | `game/data/replays/world_route.json` |

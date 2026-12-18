@@ -196,7 +196,7 @@ def build(world, t) -> list:
     done(L1, R2)
 
     # ---------------------------------------------------------------- O03 The Long Walkway
-    room("B08-S01-O03", ["timber_collapse", "run_momentum"], 1, 19.2, 10.8, 48, 6.5)
+    room("B08-S01-O03", ["run_momentum", "timber_collapse"], 1, 19.2, 10.8, 48, 6.5)
     # A walkway of four old planks right across the shaft: each falls a second
     # after it takes your weight. Run it end to end and jump for the left wall.
     walk = [plank(X(5.0 + 2.4 * k), X(7.4 + 2.4 * k), Y(12.2)) for k in range(4)]
@@ -343,7 +343,7 @@ def build(world, t) -> list:
     done(R5, K2)
 
     # ---------------------------------------------------------------- O03 Ride the Weight
-    room("B08-S03-O03", ["winch_counterweight", "edge_landing"], -1, 4.6, 44.8, 55, 8.0)
+    room("B08-S03-O03", ["winch_counterweight", "edge_landing"], -1, 4.6, 44.8, 55, 7.5)
     # The third winch carries no one: strike it, and its counterweight comes
     # down level with you. Get on it; when the cage comes back down, the
     # weight carries you up.

@@ -11477,8 +11477,8 @@
    "biome": "B08",
    "segment": "B08-S01",
    "mechanics": [
-    "timber_collapse",
-    "run_momentum"
+    "run_momentum",
+    "timber_collapse"
    ],
    "modifiers": [],
    "difficulty": 48,
@@ -11602,7 +11602,7 @@
    ],
    "modifiers": [],
    "difficulty": 55,
-   "fall_cost_m": 8.0,
+   "fall_cost_m": 7.5,
    "layout_hash": "7b4b3534634368cb",
    "replay": "game/data/replays/world_route.json",
    "area": [
