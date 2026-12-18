@@ -141,18 +141,28 @@ def build(world, t) -> list:
             drains.note_pit(W, t, x0, base, f, x_end, b0, b1)    # its steps may give way to a drain (D-070)
         return out[::-1]
 
-    def pit_back(e, f, low):
+    def pit_back(e, f, low, first=None):
         """must_work: off the edge at e into the pit at low, and back up its
         steps to f. Where the pit drains (D-070: less help back up, level by
-        level), drains.py turns it into the slide down the level."""
+        level), drains.py turns it into the slide down the level. `first`: where
+        the first pillar stands on the pit floor; with no room for the miner
+        between it and the steps, the proof steps off onto the top step and
+        jumps back from there."""
         way = floor_steps(e, f, low)
+        foot = (way[-1][1] if way else e) + 0.5
+        crowded = first is not None and first - 0.3 < foot - 0.15
         with t.must_work("from the pit, the steps lead back up", limit=2000):
-            t.go("R", "x>=", (way[-1][1] if way else e) + 0.5)
-            t.go("", "steps", 60)
-            t.go("", "check", {"y": [low - 0.05, low + 0.05]})
-            for a, b, top in reversed(way):
-                t.go("L", "x<=", b + 0.5)
-                t.go("LJ", "land", [top, a - 0.3, b + 0.3])
+            if crowded and way:
+                t.go("R", "x>=", e + 0.35)
+                t.go("L", "landed", 0)
+                t.go("", "check", {"y": [way[0][2] - 0.05, way[0][2] + 0.05]})
+            else:
+                t.go("R", "x>=", min(foot, first - 0.3) if first is not None else foot)
+                t.go("", "steps", 60)
+                t.go("", "check", {"y": [low - 0.05, low + 0.05]})
+                for a, b, top in reversed(way):
+                    t.go("L", "x<=", b + 0.5)
+                    t.go("LJ", "land", [top, a - 0.3, b + 0.3])
             t.go("L", "x<=", e + 0.5)
             t.go("LJ", "land", [f, e - 8.0, e + 0.3])
         drains.note_proof(W, e, low, "R")
@@ -227,7 +237,7 @@ def build(world, t) -> list:
                 pillar(a, b, y, f_low)
         paved(far[1] - far[0], far[2], ceil=rock_ceil)
         if f - f_low > 2.5 and ceil is None:
-            pit_back(x0, f, f_low)
+            pit_back(x0, f, f_low, min((a + (0.15 if what == "ash" else 0.0) for a, _b, _y, what, _k in pads[:-1]), default=None))
         prev = "rock"
         for i, (a, b, y, what, kind) in enumerate(pads):
             if i == 0:

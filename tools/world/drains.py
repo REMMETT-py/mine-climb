@@ -173,7 +173,7 @@ def _floor_mat(W, x, y):
     return None
 
 
-def _mouths(t, pit, W=None):
+def _mouths(t, pit, W=None, start=-1e9):
     """Earlier risers tall enough for a mouth, nearest first: (x, floor). The
     far wall of an earlier pit counts: a miss lands you in that pit, and you
     climb out of it its own way (its steps, or its own drain, further down)."""
@@ -181,7 +181,7 @@ def _mouths(t, pit, W=None):
     out = []
     for c, d in zip(cols, cols[1:]):
         xb = c["x1"]
-        if abs(d["x0"] - xb) > 1e-6 or xb > pit["e"] - 2.0 or xb < pit["e"] - REACH:
+        if abs(d["x0"] - xb) > 1e-6 or xb > pit["e"] - 2.0 or xb < max(pit["e"] - REACH, start):
             continue
         if c["x1"] - c["x0"] < 1.2 or d["f"] - c["f"] < 2.45 or pit["f"] - c["f"] < DROP_MIN:
             continue
@@ -336,6 +336,8 @@ def make(W, t):
         pits.sort(key=lambda p: (-bool(first & set(p.get("mech", []))), -RANK.get(purpose.get(p["room"][:7], "test"), 2),
                                  -p["difficulty"], -p["e"]))
         want = int(round(share * len(pits)))
+        # A drain sends you back down this level, never past its pylon into the last.
+        start = W.marks[level]["at"][0] if level in W.marks else -1e9
         done, kept, stuck, blocked = [], [], [], []
         # No chute runs just under the floor of a pit that is still to tip.
         rock.keep = [(p["e"] + HOLE, p["x1"], p["low"] - _tip(p, PIT_SLOPES[-1]) - 0.3) for p in pits[:want]]
@@ -347,7 +349,7 @@ def make(W, t):
                 continue
             found = None
             for water, least in ((False, MIN_SLOPE),) + (((True, 0.0),) if level in WET else ()):
-                for xb, fm in _mouths(t, p, W):
+                for xb, fm in _mouths(t, p, W, start):
                     for tip in PIT_SLOPES:
                         for k in range(0, 27):          # a shaft at most 12 m deep (the mountain allows no taller hollow)
                             yh = p["low"] - 1.4 - 0.4 * k
