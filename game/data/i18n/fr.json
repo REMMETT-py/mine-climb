@@ -158,5 +158,9 @@
   "B06_SIGN_RING_BELOW": "Un anneau sous l'eau : lâche, et tu jaillis",
   "FLY_LEVEL": "Niveau {n}",
   "MENU_FLY": "Vitesse de vol",
-  "OPENING_HOLD_SKIP": "Maintenir pour passer"
+  "OPENING_HOLD_SKIP": "Maintenir pour passer",
+  "B07_SIGN_LAMP": "Pointe ta lampe : le cristal s'éveille",
+  "B07_SIGN_NOTE": "[{pick}] un cristal : il tient tant qu'il chante",
+  "B07_SIGN_BEAM": "[{pick}] le prisme : la lumière tourne",
+  "B07_SIGN_SHATTER": "Les anneaux de cristal cassent après un balancement"
 }

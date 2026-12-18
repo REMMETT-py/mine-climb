@@ -158,5 +158,9 @@
   "B06_SIGN_RING_BELOW": "A ring under water: let go to fly out",
   "FLY_LEVEL": "Level {n}",
   "MENU_FLY": "Flying speed",
-  "OPENING_HOLD_SKIP": "Hold to skip"
+  "OPENING_HOLD_SKIP": "Hold to skip",
+  "B07_SIGN_LAMP": "Point your lamp: the glass wakes",
+  "B07_SIGN_NOTE": "[{pick}] a crystal: it holds while it sings",
+  "B07_SIGN_BEAM": "[{pick}] the prism: the light turns",
+  "B07_SIGN_SHATTER": "Crystal rings break after one swing"
 }

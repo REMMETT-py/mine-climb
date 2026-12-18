@@ -1,0 +1,330 @@
+extends GutTest
+## Singing Crystals (level 7, D-065): clouded crystal that turns solid where the
+## lamp's light (along the aim) or a beam falls on it and stays solid a fixed
+## moment after the light leaves; humming crystal that holds while its note
+## sounds after a strike; prisms that turn a beam; crystal rings that break
+## after one swing and grow back. All read from the keys, the aim and the
+## step count: no randomness.
+
+const R := Sim.IN_RIGHT
+const J := Sim.IN_JUMP
+const S := Sim.IN_SWING
+const AIM_RIGHT := 0
+const AIM_UP := 256
+const AIM_LEFT := 512
+const AIM_DOWN := 768
+var feel: Feel
+var LAMP: int
+var NOTE: int
+
+
+func before_each() -> void:
+	feel = load("res://data/feel.tres") as Feel
+	LAMP = SimWorld.material_index("lamp_crystal")
+	NOTE = SimWorld.material_index("note_crystal")
+
+
+## A floor up to x = 0, a pit, and a slab of crystal from 0.2 to 3.2 at floor height.
+func _bridge(mat: int) -> SimWorld:
+	var w := SimWorld.new()
+	w.add_box(-30.0, -1.0, 0.0, 0.0)
+	w.add_box(-30.0, -12.0, 30.0, -10.0)
+	w.add_box(0.2, -0.5, 3.2, 0.0, mat)
+	return w
+
+
+func _aim_at(s: PlayerSim, px: float, py: float) -> int:
+	return int(round(atan2(py - (s.y + feel.shoulder_height), px - s.x) / TAU * Sim.AIM_UNITS)) & (Sim.AIM_UNITS - 1)
+
+
+func test_clouded_crystal_starts_open_and_wakes_in_the_lamp() -> void:
+	var w := _bridge(LAMP)
+	var s := PlayerSim.new(feel, w)
+	s.place(-1.0, 0.0)
+	s.step(0, AIM_UP)
+	assert_eq(w.off[2], 1, "aimed away, the crystal is clouded: nothing to stand on")
+	s.step(0, _aim_at(s, 1.7, -0.25))
+	assert_eq(w.off[2], 0, "the lamp on it: solid")
+	assert_eq(s.ev_woke, 2)
+	for i in PlayerSim.LAMP_LINGER - 1:
+		s.step(0, AIM_UP)
+		assert_eq(w.off[2], 0, "it lingers a moment after the light leaves (step %d)" % i)
+	s.step(0, AIM_UP)
+	assert_eq(w.off[2], 1, "then it clouds over again, exactly LAMP_LINGER steps later")
+
+
+func test_the_lamp_has_a_range_and_a_cone() -> void:
+	var w := SimWorld.new()
+	w.add_box(-30.0, -1.0, 30.0, 0.0)
+	w.add_box(7.5, 1.0, 8.5, 1.5, LAMP)     # too far: beyond LAMP_RANGE
+	w.add_box(3.0, 4.5, 4.0, 5.0, LAMP)     # well above the aim line: outside the cone
+	var s := PlayerSim.new(feel, w)
+	s.place(0.0, 0.0)
+	for i in 5:
+		s.step(0, AIM_RIGHT)
+	assert_eq(w.off[1], 1, "the lamp does not reach 7.5 m")
+	assert_eq(w.off[2], 1, "nor 3 m above the line it points along")
+	for i in 5:
+		s.step(0, _aim_at(s, 3.5, 4.75))
+	assert_eq(w.off[2], 0, "aimed at, it wakes")
+
+
+func test_walk_across_while_the_lamp_holds_it_and_fall_when_it_fades() -> void:
+	var w := _bridge(LAMP)
+	var s := PlayerSim.new(feel, w)
+	s.place(-1.0, 0.0)
+	s.step(0)
+	for i in 80:
+		s.step(R, _aim_at(s, 2.5, -0.25))
+	assert_true(s.is_grounded(), "the lit crystal holds you")
+	assert_gt(s.x, 0.5)
+	assert_almost_eq(s.y, 0.0, 0.001)
+	for i in PlayerSim.LAMP_LINGER + 30:
+		s.step(0, AIM_UP)
+	assert_lt(s.y, -0.5, "aim the lamp away and it fades under you")
+
+
+func test_a_crystal_never_wakes_inside_the_miner() -> void:
+	var w := SimWorld.new()
+	w.add_box(-30.0, -1.0, 30.0, 0.0)
+	w.add_box(-0.5, 0.5, 0.5, 1.0, LAMP)    # across the miner's chest
+	var s := PlayerSim.new(feel, w)
+	s.place(0.0, 0.0)
+	for i in 10:
+		s.step(0, _aim_at(s, 0.0, 0.75))
+	assert_eq(w.off[1], 1, "it waits until the body is out of it")
+	for i in 60:
+		s.step(R, _aim_at(s, 0.0, 0.75))
+	assert_eq(w.off[1], 0, "walked out of it, the light wakes it")
+
+
+## A floor, and a slab of humming crystal at chest height beside the miner.
+func _shelf() -> SimWorld:
+	var w := SimWorld.new()
+	w.add_box(-30.0, -1.0, 30.0, 0.0)
+	w.add_box(0.6, 1.0, 3.6, 1.5, NOTE)
+	return w
+
+
+func test_humming_crystal_holds_while_the_note_sounds() -> void:
+	var w := _shelf()
+	var s := PlayerSim.new(feel, w)
+	s.place(0.0, 0.0)
+	s.step(0)
+	s.step(0, AIM_UP)
+	assert_eq(w.off[1], 1, "silent, it is only a ghost of glass")
+	var aim := _aim_at(s, 0.9, 1.25)
+	s.step(S, aim)
+	var struck := -1
+	for i in 40:
+		s.step(0, aim)
+		if s.ev_strike == PlayerSim.STRIKE_NOTE:
+			struck = i
+			assert_eq(s.ev_note, 1)
+	assert_gt(struck, -1, "the pick strikes it")
+	assert_eq(w.off[1], 0, "and it sounds: solid")
+	var hold := Sim.steps(w.mat(1, SimWorld.M_NOTE))
+	assert_eq(s.glow_left[1], hold - (39 - struck), "it counts down from the note's length")
+	for i in 30:
+		s.step(J | R if i < 20 else R)
+	for i in 80:
+		s.step(0)
+		if s.is_grounded():
+			break
+	assert_true(s.is_grounded(), "jump on: it holds you")
+	assert_almost_eq(s.y, 1.5, 0.001)
+	for i in s.glow_left[1] - 1:
+		s.step(0)
+	assert_eq(w.off[1], 0, "still sounding")
+	s.step(0)
+	assert_eq(w.off[1], 1, "the note dies: open again")
+	for i in 30:
+		s.step(0)
+	assert_almost_eq(s.y, 0.0, 0.001, "and you drop through it")
+
+
+func test_a_strike_while_it_sounds_starts_the_note_again() -> void:
+	var w := _shelf()
+	var s := PlayerSim.new(feel, w)
+	s.place(0.0, 0.0)
+	s.step(0)
+	var aim := _aim_at(s, 0.9, 1.25)
+	s.step(S, aim)
+	for i in 40:
+		s.step(0, aim)
+	var left := s.glow_left[1]
+	assert_gt(left, 0)
+	for i in 100:
+		s.step(0, aim)
+	s.step(S, aim)
+	for i in 40:
+		s.step(0, aim)
+	assert_gt(s.glow_left[1], left - 100, "struck again, the note starts over")
+
+
+## A beam enters at (0, 10) going down onto a prism at (0, 5); the prism sends
+## it right (first) or left (after a strike). Crystal slabs at both sides.
+func _prism_room() -> SimWorld:
+	var w := SimWorld.new()
+	w.add_box(-30.0, -1.0, 30.0, 0.0)
+	w.add_box(5.0, 4.0, 7.0, 4.5, LAMP)
+	w.add_box(-7.0, 4.0, -5.0, 4.5, LAMP)
+	w.add_beam(0.0, 10.0, AIM_DOWN, 30.0)
+	w.add_prism(0.0, 5.0, 0.35, PackedInt32Array([AIM_RIGHT - 10, AIM_LEFT + 10]))
+	return w
+
+
+func test_a_prism_turns_the_beam_onto_a_crystal() -> void:
+	var w := _prism_room()
+	var s := PlayerSim.new(feel, w)
+	s.place(0.0, 3.6)   # will fall to the floor
+	for i in 120:
+		s.step(0, AIM_DOWN)
+	assert_eq(w.off[1], 0, "the beam lights the right-hand slab")
+	assert_eq(w.off[2], 1, "not the left")
+	assert_eq(s.beam_pieces.size(), 8, "two pieces: down to the prism, then on")
+	assert_almost_eq(s.beam_pieces[2], 0.0, 0.001)
+	assert_almost_eq(s.beam_pieces[3], 5.0, 0.001)
+
+
+func test_striking_the_prism_turns_it() -> void:
+	var w := _prism_room()
+	var s := PlayerSim.new(feel, w)
+	s.place(0.0, 3.6)
+	for i in 120:
+		s.step(0, AIM_DOWN)
+	# Stand under the prism and strike up at it.
+	assert_true(s.is_grounded())
+	s.place(0.0, 3.6)
+	w.add_box(-1.0, 2.9, 1.0, 3.6)   # a step to strike from
+	s = PlayerSim.new(feel, w)
+	s.place(0.0, 3.6)
+	s.step(0)
+	s.step(S, AIM_UP)
+	var turned := false
+	for i in 40:
+		s.step(0, AIM_UP)
+		turned = turned or s.ev_strike == PlayerSim.STRIKE_PRISM
+	assert_true(turned, "the pick strikes the prism")
+	assert_eq(s.prism_k[0], 1)
+	for i in PlayerSim.LAMP_LINGER + 5:
+		s.step(0, AIM_UP)
+	assert_eq(w.off[2], 0, "now the left-hand slab is lit")
+	assert_eq(w.off[1], 1, "and the right one has faded")
+
+
+func test_rock_stops_a_beam() -> void:
+	var w := _prism_room()
+	w.add_box(2.0, 3.0, 2.5, 6.0)   # a wall between the prism and the right-hand slab
+	var s := PlayerSim.new(feel, w)
+	s.place(0.0, 0.0)
+	for i in 10:
+		s.step(0, AIM_DOWN)
+	assert_eq(w.off[1], 1, "the wall keeps the light off the slab")
+	assert_almost_eq(s.beam_pieces[6], 2.0, 0.001, "the beam ends on the wall")
+
+
+## A crystal ring over a pit, the miner jumping into it from a ledge.
+func test_dark_crystal_wakes_in_a_beam_never_in_the_lamp() -> void:
+	var dark := SimWorld.material_index("beam_crystal")
+	var w := _bridge(dark)
+	assert_eq(w.crystal_of[2], 3, "dark crystal is its own kind")
+	var s := PlayerSim.new(feel, w)
+	s.place(-1.0, 0.0)
+	for i in 30:
+		s.step(0, _aim_at(s, 1.7, -0.25))
+	assert_eq(w.off[2], 1, "the lamp full on it: dark crystal stays open")
+	w.add_beam(1.7, 5.0, AIM_DOWN, 30.0)
+	s = PlayerSim.new(feel, w)
+	s.place(-1.0, 0.0)
+	s.step(0, AIM_UP)
+	assert_eq(w.off[2], 0, "a beam through it: solid, wherever the lamp looks")
+	for i in 200:
+		s.step(0, AIM_UP)
+	assert_eq(w.off[2], 0, "and it stays solid while the beam lasts")
+
+
+func _ring_room() -> SimWorld:
+	var w := SimWorld.new()
+	w.add_box(-30.0, -1.0, 0.0, 0.0)
+	w.add_box(-30.0, -12.0, 30.0, -10.0)
+	w.add_hook_entry({"at": [2.0, 3.6], "r": 0.4, "chain": 1.5, "kind": "shatter"})
+	return w
+
+
+func _catch(s: PlayerSim) -> void:
+	s.place(-0.3, 0.0)
+	s.step(0)
+	for i in 200:
+		var keys := R | (J if i < 20 else 0) | (S if i > 6 else 0)
+		s.step(keys, _aim_at(s, 2.0, 3.6))
+		if s.mode == PlayerSim.Mode.HOOK:
+			return
+
+
+func test_a_crystal_ring_breaks_after_one_swing() -> void:
+	var w := _ring_room()
+	assert_eq(w.hook_shatter[0], 1)
+	var s := PlayerSim.new(feel, w)
+	_catch(s)
+	assert_eq(s.mode, PlayerSim.Mode.HOOK, "it takes your weight")
+	var turns := 0
+	var broke := -1
+	for i in 600:
+		s.step(S, _aim_at(s, 2.0, 3.6))
+		if s.ev_swing_turned:
+			turns += 1
+		if s.ev_shattered >= 0:
+			broke = i
+			break
+	assert_gt(broke, 0, "holding on, it breaks")
+	assert_eq(turns, PlayerSim.SHATTER_TURNS, "when the swing turns round the second time")
+	assert_eq(s.mode, PlayerSim.Mode.AIR, "and you fall")
+	assert_eq(s.shatter_left[0], PlayerSim.SHATTER_REGROW)
+
+
+func test_letting_go_breaks_it_and_it_grows_back() -> void:
+	var w := _ring_room()
+	var s := PlayerSim.new(feel, w)
+	_catch(s)
+	for i in 30:
+		s.step(S, _aim_at(s, 2.0, 3.6))
+	s.step(0)
+	assert_true(s.ev_released)
+	assert_eq(s.ev_shattered, 0, "let go and it breaks behind you")
+	# Back on the ledge and in again at once: there is nothing to catch.
+	var t := PlayerSim.new(feel, w)
+	t.copy_from(s)
+	_catch(t)
+	assert_ne(t.mode, PlayerSim.Mode.HOOK, "a broken ring cannot be caught")
+	for i in PlayerSim.SHATTER_REGROW:
+		s.step(0)
+	assert_eq(s.shatter_left[0], 0, "it grows back")
+	_catch(s)
+	assert_eq(s.mode, PlayerSim.Mode.HOOK, "and holds again")
+
+
+func test_crystal_runs_are_deterministic() -> void:
+	var w1 := _prism_room()
+	var w2 := _prism_room()
+	w1.add_box(1.5, 0.0, 3.0, 0.4, NOTE)
+	w2.add_box(1.5, 0.0, 3.0, 0.4, NOTE)
+	var a := PlayerSim.new(feel, w1)
+	var b := PlayerSim.new(feel, w2)
+	a.place(0.0, 0.0)
+	b.place(0.0, 0.0)
+	for i in 600:
+		var keys := (R if (i / 50) % 2 == 0 else 0) | (S if i % 37 == 0 else 0) | (J if i % 90 == 5 else 0)
+		var aim := (i * 13) % Sim.AIM_UNITS
+		a.step(keys, aim)
+		b.step(keys, aim)
+	assert_eq(a.snapshot(), b.snapshot())
+
+
+func test_worlds_without_crystal_keep_their_snapshot() -> void:
+	var w := SimWorld.new()
+	w.add_box(-30.0, -1.0, 30.0, 0.0)
+	var s := PlayerSim.new(feel, w)
+	s.place(0.0, 0.0)
+	s.step(R)
+	assert_false(s._crystal, "no crystal state joins the snapshot of an older level")

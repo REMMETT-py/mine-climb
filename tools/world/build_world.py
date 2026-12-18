@@ -26,6 +26,7 @@ import colonnade  # noqa: E402
 import mossbed  # noqa: E402
 import fungal  # noqa: E402
 import drip  # noqa: E402
+import crystal  # noqa: E402
 
 OUT = ROOT / "game" / "data" / "world"
 COMMANDS = ROOT / "tools" / "dev" / "world.commands.json"
@@ -53,6 +54,8 @@ class World:
         self.movers = []         # rising and sinking columns (D-053)
         self.waters = []         # real water: {"at": [x0, surface], "w", "depth", "flow"} (D-059)
         self.drips = []          # heavy drops on stalactites (Endless Rain): see drip()
+        self.beams = []          # shafts of light from cracks (Singing Crystals, D-065): see beam()
+        self.prisms = []         # crystals the pick turns, sending a beam on (D-065): see prism()
         self.beacons = []
         self.signs = []
         self.props = []          # visual dressing the game draws: {"type", "at", ...}
@@ -157,6 +160,25 @@ class World:
         if self._open is not None:
             self._open["boxes"].append(["drip", r(x), r(tip), r(floor), int(period), int(swell), int(push)])
         return len(self.drips) - 1
+
+    def beam(self, x, y, direction, length=40.0):
+        """A shaft of light from a crack at (x, y), going `direction` (1/1024
+        turns, 0 = right, 256 = up, 768 = down). Rock stops it; prisms turn it;
+        clouded and dark crystal it crosses turn solid (D-065)."""
+        b = {"at": [r(x), r(y)], "dir": int(direction) % 1024, "len": r(length)}
+        self.beams.append(b)
+        if self._open is not None:
+            self._open["boxes"].append(["beam", r(x), r(y), int(direction) % 1024, r(length)])
+        return len(self.beams) - 1
+
+    def prism(self, x, y, dirs, k=0, radius=0.35):
+        """A prism at (x, y): a beam passing within `radius` goes on in its
+        current direction, dirs[k]; each pick strike turns it to the next."""
+        p = {"at": [r(x), r(y)], "r": r(radius), "dirs": [int(d) % 1024 for d in dirs], "k": int(k)}
+        self.prisms.append(p)
+        if self._open is not None:
+            self._open["boxes"].append(["prism", r(x), r(y), r(radius)] + [int(d) % 1024 for d in dirs])
+        return len(self.prisms) - 1
 
     def hook(self, x, y, radius=0.4, chain=1.5, kind="ring"):
         """A red ring at (x, y) on a chain hanging `chain` below it. kind "chain"
@@ -290,7 +312,9 @@ class World:
                for b in o["boxes"] if b[0] == "mover"]
             + [("hook", round(b[1] - ox, 2), round(b[2] - oy, 2), b[3], b[4]) for b in o["boxes"] if b[0] == "hook"]
             + [("drip", round(b[1] - ox, 2), round(b[2] - oy, 2), round(b[3] - oy, 2), b[4], b[5], b[6])
-               for b in o["boxes"] if b[0] == "drip"])
+               for b in o["boxes"] if b[0] == "drip"]
+            + [(b[0], round(b[1] - ox, 2), round(b[2] - oy, 2)) + tuple(b[3:])
+               for b in o["boxes"] if b[0] in ("beam", "prism")])
         layout = hashlib.sha256(json.dumps(rel).encode()).hexdigest()[:16]
         seg = o["id"][:7]
         self.obstacles.append({
@@ -430,6 +454,9 @@ class World:
                 chunk(it["at"][1])[key].append(it)
         for it in self.drips:
             chunk(it["at"][1]).setdefault("drips", []).append(it)   # only chunks with drips carry the key
+        for key, items in (("beams", self.beams), ("prisms", self.prisms)):
+            for it in items:
+                chunk(it["at"][1]).setdefault(key, []).append(it)   # only chunks with light carry the keys
         for c in range(n):
             ch = chunks[c]
             spans = [(ch["y0"], ch["y1"])]
@@ -472,7 +499,8 @@ class World:
 # chain or a rope: those mean "grab me". Drawn behind the miner in the back
 # wall's colours (game/src/art/support_view.gd).
 SUPPORT_STYLE = {"crumble_ash": "timber", "ash": "timber", "moss": "root", "column": "stone",
-                 "column_tilt": "stone", "obsidian": "glass"}
+                 "column_tilt": "stone", "obsidian": "glass", "lamp_crystal": "crystal", "note_crystal": "crystal",
+                 "beam_crystal": "crystal"}
 
 
 def _noise(x, y, k) -> float:
@@ -913,6 +941,7 @@ def build_all(world: World) -> float:
     keep += mossbed.build(world, t)
     keep += fungal.build(world, t)
     keep += drip.build(world, t)
+    keep += crystal.build(world, t)
     t.finish(keep=keep)
     world.width = t.x
     return max(c.get("top", c["f"]) for c in t.cols) + 24.0

@@ -1015,7 +1015,9 @@ def build(world, t) -> list:
         t.go("RJ", "land", [P[1][2], P[1][0] - 0.25, P[1][1] + 0.25])
         t.go("R", "steps", 1)
         t.go("RJ", "land", [out, ex, ex + 5.0])
-    with t.choose("n", list(range(0, 120, 4)), need=4, what="when to run, by the first drip") as n:
+    # One drip period, searched from 40 steps on so the window is not cut
+    # in two by where the search starts.
+    with t.choose("n", list(range(40, 160, 4)), need=4, what="when to run, by the first drip") as n:
         t.go("", "steps", n)
         t.go("R", "x>=", e0 - 0.9)
         t.go("RJ", "land", [P[0][2], P[0][0] - 0.25, P[0][1] + 0.25])

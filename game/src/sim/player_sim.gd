@@ -17,6 +17,18 @@ const STRIKE_AIR: int = 1
 const STRIKE_ROCK: int = 2
 const STRIKE_VEIN: int = 3
 const STRIKE_RUBBLE: int = 4
+const STRIKE_NOTE: int = 5       # a humming crystal: it sounds, and holds (Singing Crystals)
+const STRIKE_PRISM: int = 6      # a prism: it turns the beam
+# Singing Crystals (D-065). The lamp's light is a triangle from the shoulder
+# along the aim: LAMP_RANGE long, LAMP_SPREAD wide on each side per metre.
+const LAMP_RANGE: float = 6.0
+const LAMP_SPREAD: float = 0.36          # tan of 20 degrees
+const LAMP_LINGER: int = 60              # steps a clouded crystal stays solid after the light leaves it (0.5 s)
+const BEAM_HALF: float = 0.3             # a beam lights crystal this close to its line (m)
+const PRISM_MARGIN: float = 0.2          # forgiveness around a prism for the pick
+const CRYSTAL_NEAR: float = 18.0         # crystal this far above or below the miner is worked out each step
+const SHATTER_TURNS: int = 2             # a crystal ring breaks when the swing turns round the second time
+const SHATTER_REGROW: int = 720          # steps until a broken crystal ring is whole again (6 s)
 
 var feel: Feel
 var world: SimWorld
@@ -67,6 +79,13 @@ var regrow_left := PackedInt32Array()  # per box: steps until it returns
 var crumbling := PackedInt32Array()    # boxes with a crumble or regrow timer running
 var bite_left: int = 0        # steps left hanging on the pickaxe in clay (Endless Rain), 0 = not
 var drip_hit := PackedInt32Array()     # per drip: the period whose drop last hit the miner (one hit per drop)
+var glow_left := PackedInt32Array()    # per box: steps a crystal stays solid (clouded: after the light leaves; humming: while it sounds); 0 = not solid
+var glowing := PackedInt32Array()      # crystal boxes with glow_left above 0
+var prism_k := PackedInt32Array()      # per prism: which of its ways it sends the beam
+var shatter_left := PackedInt32Array() # per hook: steps until a broken crystal ring is whole again, 0 = whole
+var shattered := PackedInt32Array()    # crystal rings that are broken now
+var hook_turns: int = 0                # turns of the swing since the catch (a crystal ring holds one swing)
+var beam_pieces := PackedFloat64Array()   # where the light goes this step: x0, y0, x1, y1 per piece
 
 # --- things that happened during the last step (for sound, dust, tests) ---
 var ev_jumped: bool = false
@@ -106,6 +125,10 @@ var ev_stacked: bool = false         # ... and the bounce added speed (momentum 
 var ev_drift: int = -1               # spore cloud pushing the miner this step
 var ev_drip: int = -1                # drip whose drop hit the miner this step (Endless Rain)
 var ev_bite: bool = false            # the pickaxe bit into clay this step: the fall stopped
+var ev_note: int = -1                 # humming crystal struck this step (it sounds)
+var ev_prism: int = -1                # prism struck this step (it turns)
+var ev_shattered: int = -1            # crystal ring that broke this step
+var ev_woke: int = -1                 # a clouded crystal turned solid this step (one of them)
 
 # --- derived from feel once ---
 var _hw: float
@@ -131,6 +154,7 @@ var _drip_lock_steps: int
 var _bite_steps: int
 var _rain := false                     # the world has drips or clay: their state joins the snapshot
 var _sea := false                      # the world has water: the dive's depth joins the snapshot
+var _crystal := false                  # the world has crystal, beams or crystal rings: their state joins the snapshot
 const SETTLE_M := 0.01                 # settle(): how far a floor may be off
 var _near := PackedInt32Array()        # boxes close enough to matter this step (ascending)
 
@@ -163,6 +187,7 @@ func _init(p_feel: Feel, p_world: SimWorld) -> void:
 	_sea = world.water_count() > 0
 	for b in world.box_count():
 		_rain = _rain or world.mat(b, SimWorld.M_BITE) > 0.0
+	_crystal = not world.crystal_boxes.is_empty() or world.beam_count() > 0 or world.hook_shatter.has(1)
 	reset_progress()
 	reset_world()
 
@@ -177,6 +202,19 @@ func reset_world() -> void:
 	regrow_left.resize(n)
 	regrow_left.fill(0)
 	crumbling.resize(0)
+	# Crystal starts clouded and silent, prisms as built, crystal rings whole.
+	glow_left.resize(n)
+	glow_left.fill(0)
+	glowing.resize(0)
+	for b in world.crystal_boxes:
+		gone[b] = 1
+	prism_k.resize(world.prism_count())
+	for p in world.prism_count():
+		prism_k[p] = int(world.prisms[p * SimWorld.PRISM_STRIDE + 5])
+	shatter_left.resize(world.hook_count())
+	shatter_left.fill(0)
+	shattered.resize(0)
+	beam_pieces.resize(0)
 	# Broken rubble stays broken: a recall puts crumbled ledges back, not rubble.
 	for b in mini(n, rubble_left.size()):
 		if rubble_left[b] == 0 and world.mat(b, SimWorld.M_HITS) > 0.0:
@@ -296,6 +334,10 @@ func step(input: int, aim_units: int = 0) -> void:
 	ev_drift = -1
 	ev_drip = -1
 	ev_bite = false
+	ev_note = -1
+	ev_prism = -1
+	ev_shattered = -1
+	ev_woke = -1
 	step_count += 1
 	_step_movers()
 	_near = world.near(y - 3.0, y + _h + 3.0)
@@ -304,6 +346,8 @@ func step(input: int, aim_units: int = 0) -> void:
 	if not world.drips.is_empty() and mode != Mode.HOOK and bite_left == 0:
 		_step_drips()
 	aim = aim_units & (Sim.AIM_UNITS - 1)
+	if _crystal:
+		_step_crystals()
 
 	var pressed := input & ~prev_input
 	prev_input = input
@@ -1102,7 +1146,7 @@ func _try_hook() -> bool:
 	var best_d2 := INF
 	var reach2 := feel.hook_grab_reach * feel.hook_grab_reach
 	for i in world.hook_count():
-		if i == last_hook:
+		if i == last_hook or (shatter_left.size() > i and shatter_left[i] > 0):
 			continue
 		var o := i * SimWorld.HOOK_STRIDE
 		var hx := world.hooks[o]
@@ -1161,6 +1205,7 @@ func _try_hook() -> bool:
 	buffer = 0
 	can_cut_jump = false
 	swing_left = 0
+	hook_turns = 0
 	ev_hooked = true
 	return true
 
@@ -1223,6 +1268,8 @@ func _release() -> void:
 		breaching = true
 		dive_depth = 0.0
 		ev_breach = true
+	if world.hook_shatter[hook] != 0:
+		_break_ring(hook)
 	last_hook = hook
 	regrab = _regrab_steps
 	hook = -1
@@ -1263,7 +1310,21 @@ func _step_hook() -> void:
 	if (above_lowest >= swing_top - 0.01 and swing_dir * gx > 0.0) or hit or absf(d - rope) > 0.05:
 		swing_dir = -swing_dir
 		ev_swing_turned = true
+		if world.hook_shatter[hook] != 0:
+			hook_turns += 1
 	_set_swing_speed()
+	if hook_turns >= SHATTER_TURNS and world.hook_shatter[hook] != 0:
+		# A crystal ring holds one swing, there and back: then it breaks, and
+		# the miner falls from where the swing turned, with its speed.
+		_break_ring(hook)
+		last_hook = hook
+		regrab = _regrab_steps
+		hook = -1
+		mode = Mode.AIR
+		ground = GROUND_NONE
+		coyote = 0
+		buffer = 0
+		can_cut_jump = false
 
 
 ## Moves while hanging. True if rock got in the way.
@@ -1362,6 +1423,13 @@ func copy_from(other: PlayerSim) -> void:
 	rubble_left = other.rubble_left.duplicate()
 	bite_left = other.bite_left
 	drip_hit = other.drip_hit.duplicate()
+	glow_left = other.glow_left.duplicate()
+	glowing = other.glowing.duplicate()
+	prism_k = other.prism_k.duplicate()
+	shatter_left = other.shatter_left.duplicate()
+	shattered = other.shattered.duplicate()
+	hook_turns = other.hook_turns
+	beam_pieces = other.beam_pieces.duplicate()
 
 
 # ---------------------------------------------------------------- drips
@@ -1446,6 +1514,10 @@ func _strike() -> void:
 			ev_vein_broken = true
 			bucket += int(world.veins[best * SimWorld.VEIN_STRIDE + 4])
 		return
+	var rock_box := world.last_box if t_rock <= 1.0 else -1
+	if _crystal and _strike_crystal(sx, sy, dx, dy, reach, t_rock, rock_box):
+		return
+	world.last_box = rock_box
 	var tip_at := t_rock * reach if t_rock <= 1.0 else reach
 	if t_rock <= 1.0 and world.last_box >= 0 and rubble_left[world.last_box] > 0:
 		var b := world.last_box
@@ -1476,6 +1548,137 @@ func _strike() -> void:
 	ev_strike_y = sy + dy * tip
 
 
+# ---------------------------------------------------------------- crystal (Singing Crystals, D-065)
+
+## The pick meets a humming crystal (sounding or silent) or a prism before it
+## meets rock: the crystal sounds and holds, the prism turns. True if so.
+func _strike_crystal(sx: float, sy: float, dx: float, dy: float, reach: float, t_rock: float, rock_box: int) -> bool:
+	var best_t := t_rock if t_rock <= 1.0 else 1.0
+	var note := -1
+	for b in world.crystals_near(y - 3.0, y + _h + 3.0):
+		if world.crystal_of[b] != 2:
+			continue
+		var i := b << 2
+		var t := SimWorld.ray_box(sx, sy, dx * reach, dy * reach, world.boxes[i], world.boxes[i + 1], world.boxes[i + 2], world.boxes[i + 3])
+		if t <= best_t + SimWorld.EPS and (note < 0 or t < best_t):
+			best_t = t
+			note = b
+	var prism := -1
+	var prism_along := best_t * reach + feel.pick_bite
+	for p in world.prism_count():
+		var o := p * SimWorld.PRISM_STRIDE
+		var rx := world.prisms[o] - sx
+		var ry := world.prisms[o + 1] - sy
+		var along := clampf(rx * dx + ry * dy, 0.0, reach)
+		var ox := rx - dx * along
+		var oy := ry - dy * along
+		var limit := world.prisms[o + 2] + PRISM_MARGIN
+		if ox * ox + oy * oy <= limit * limit and along <= prism_along:
+			prism = p
+			prism_along = along
+	if prism >= 0:
+		prism_k[prism] = (prism_k[prism] + 1) % int(world.prisms[prism * SimWorld.PRISM_STRIDE + 4])
+		ev_strike = STRIKE_PRISM
+		ev_prism = prism
+		ev_strike_x = world.prisms[prism * SimWorld.PRISM_STRIDE]
+		ev_strike_y = world.prisms[prism * SimWorld.PRISM_STRIDE + 1]
+		world.last_box = rock_box
+		return true
+	if note < 0:
+		return false
+	ev_strike = STRIKE_NOTE
+	ev_note = note
+	ev_strike_x = sx + dx * best_t * reach
+	ev_strike_y = sy + dy * best_t * reach
+	var hold := maxi(1, Sim.steps(world.mat(note, SimWorld.M_NOTE)))
+	if gone[note] == 0 or not _inside(note):
+		if glow_left[note] == 0:
+			glowing.append(note)
+		glow_left[note] = hold
+		gone[note] = 0
+		world.off = gone
+	world.last_box = rock_box
+	return true
+
+
+## True while the miner's body overlaps box b (a crystal never wakes inside him).
+func _inside(b: int) -> bool:
+	var i := b << 2
+	return x - _hw < world.boxes[i + 2] - SimWorld.EPS and x + _hw > world.boxes[i] + SimWorld.EPS \
+			and y < world.boxes[i + 3] - SimWorld.EPS and y + _h > world.boxes[i + 1] + SimWorld.EPS
+
+
+## Once a step, before the miner moves: broken crystal rings grow back, notes
+## die away, and clouded crystal turns solid where light falls on it, the
+## lamp's (along the aim) or a beam's, and stays solid LAMP_LINGER steps
+## after the light leaves it. Read from the state only: no randomness.
+func _step_crystals() -> void:
+	if not shattered.is_empty():
+		var whole := PackedInt32Array()
+		for h in shattered:
+			shatter_left[h] -= 1
+			if shatter_left[h] > 0:
+				whole.append(h)
+		shattered = whole
+	if world.crystal_boxes.is_empty():
+		return
+	if world.beam_count() > 0:
+		world.trace_beams(prism_k, beam_pieces, y, CRYSTAL_NEAR + SimWorld.BEAM_MAX)
+	var changed := false
+	if not glowing.is_empty():
+		var still := PackedInt32Array()
+		for b in glowing:
+			glow_left[b] -= 1
+			if glow_left[b] > 0:
+				still.append(b)
+			else:
+				gone[b] = 1
+				changed = true
+		glowing = still
+	var sx := x
+	var sy := y + feel.shoulder_height
+	var dx := AimTable.cos_of(aim)
+	var dy := AimTable.sin_of(aim)
+	var fx := sx + dx * LAMP_RANGE
+	var fy := sy + dy * LAMP_RANGE
+	var wx := -dy * LAMP_RANGE * LAMP_SPREAD
+	var wy := dx * LAMP_RANGE * LAMP_SPREAD
+	for b in world.crystals_near(y - CRYSTAL_NEAR, y + CRYSTAL_NEAR):
+		var kind := world.crystal_of[b]
+		if kind != 1 and kind != 3:
+			continue
+		var i := b << 2
+		var x0 := world.boxes[i]
+		var y0 := world.boxes[i + 1]
+		var x1 := world.boxes[i + 2]
+		var y1 := world.boxes[i + 3]
+		var lit := kind == 1 and SimWorld.tri_hits_box(sx, sy, fx + wx, fy + wy, fx - wx, fy - wy, x0, y0, x1, y1)
+		var k := 0
+		while not lit and k < beam_pieces.size():
+			lit = SimWorld.beam_hits_box(beam_pieces[k], beam_pieces[k + 1], beam_pieces[k + 2], beam_pieces[k + 3], BEAM_HALF, x0, y0, x1, y1)
+			k += 4
+		if not lit:
+			continue
+		if glow_left[b] == 0:
+			if _inside(b):
+				continue
+			glowing.append(b)
+			gone[b] = 0
+			changed = true
+			ev_woke = b
+		glow_left[b] = LAMP_LINGER
+	if changed:
+		world.off = gone
+
+
+## A crystal ring breaks: gone until SHATTER_REGROW steps have passed.
+func _break_ring(h: int) -> void:
+	if shatter_left[h] == 0:
+		shattered.append(h)
+	shatter_left[h] = SHATTER_REGROW
+	ev_shattered = h
+
+
 # ---------------------------------------------------------------- snapshots
 
 ## The full state as numbers, for determinism checks and (later) saves.
@@ -1500,4 +1703,12 @@ func snapshot() -> PackedFloat64Array:
 		state.append(bite_left)
 		for hit in drip_hit:
 			state.append(hit)
+	if _crystal:
+		state.append(hook_turns)
+		for b in world.crystal_boxes:
+			state.append(glow_left[b])
+		for k in prism_k:
+			state.append(k)
+		for left in shatter_left:
+			state.append(left)
 	return state

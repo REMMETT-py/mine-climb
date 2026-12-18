@@ -259,7 +259,9 @@ def main() -> int:
     registry = ROOT / "tools" / "obstacles.json"
     built = set()
     if registry.exists():
-        built = {o["biome"] for o in json.loads(registry.read_text(encoding="utf-8"))["obstacles"]}
+        # Declared built = complete (tools/world/build_world.py); a level
+        # still being written is reported below until it is.
+        built = set(json.loads(registry.read_text(encoding="utf-8")).get("built_biomes", []))
     errors, stats = check(world, plan, load("tools/curriculum.json"), built)
     for e in errors:
         print("plan:", e)

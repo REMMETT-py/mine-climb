@@ -112,6 +112,8 @@ var _regrow := {}                # box -> alpha, fading back in
 var _end_card: Label
 var _biome_list: Array = []
 var _glass_mat := SimWorld.material_index("obsidian")
+var _crystal_live: CrystalProps.Live = null   # the lamp's light, beams and prisms (Singing Crystals)
+var _woke_sound := 0.0                         # seconds until a waking crystal may chime again
 var _biome_seen := -1   # the highest biome whose name has been shown this session
 var _end_shown := false
 var _toast: PanelContainer
@@ -174,6 +176,11 @@ func _ready() -> void:
 	for layer: Node2D in [_walls, _backs, _rock_layer, _fx, _items]:
 		add_child(layer)
 	_build_effects()
+	if not world.crystal_boxes.is_empty() or world.beam_count() > 0:
+		_crystal_live = CrystalProps.Live.new()
+		_crystal_live.z_index = 1
+		_fx.add_child(_crystal_live)
+		_crystal_live.setup(sim)
 	_build_miner()
 	_build_rope()
 	_build_camera()
@@ -821,6 +828,25 @@ func _process(delta: float) -> void:
 				Sfx.play("kick", 0.75)
 				_dust.position = _to_screen(sim.x + sim.feel.half_width * float(sim.kick_side), sim.y + 0.8)
 				_dust.restart()
+			if sim.ev_note >= 0:
+				# A humming crystal struck: it rings, and holds while it sings.
+				_sparks.color = CrystalProps.LILAC
+				_sparks.position = _to_screen(sim.ev_strike_x, sim.ev_strike_y)
+				_sparks.restart()
+				Sfx.play("chime_a", 0.85, 0.75 + 0.05 * float(sim.ev_note % 5))
+			if sim.ev_prism >= 0:
+				_sparks.color = CrystalProps.WHITE
+				_sparks.position = _to_screen(sim.ev_strike_x, sim.ev_strike_y)
+				_sparks.restart()
+				Sfx.play("chime_c", 0.8, 1.25)
+			if sim.ev_woke >= 0 and _woke_sound <= 0.0:
+				Sfx.play("chime_a", 0.3, 1.6)
+				_woke_sound = 0.25
+			if sim.ev_shattered >= 0:
+				Sfx.play("glass", 0.9, 1.3)
+				var ring := _to_screen(world.hooks[sim.ev_shattered * SimWorld.HOOK_STRIDE], world.hooks[sim.ev_shattered * SimWorld.HOOK_STRIDE + 1])
+				var shards := Shards.burst(_fx, Rect2(ring - Vector2(30, 30), Vector2(60, 60)), HookView.COL_RING, CrystalProps.LILAC, true, 9100 + sim.ev_shattered)
+				shards.z_index = 1
 			if sim.ev_crumbled >= 0:
 				_break_box(sim.ev_crumbled, false)
 				Sfx.play("crumble", 0.8)
@@ -910,6 +936,7 @@ func _draw_frame(delta: float) -> void:
 		if _step_dist > 1.25:
 			_step_dist = 0.0
 			Sfx.play("step_a" if sim.step_count % 2 == 0 else "step_b", 0.55)
+	_draw_crystal(delta)
 	# A ledge that grows back fades in; it never pops.
 	for b: int in _regrow.keys():
 		_regrow[b] = float(_regrow[b]) + delta * 2.2
@@ -982,6 +1009,32 @@ func _to_screen(x: float, y: float) -> Vector2:
 
 static func _local(x: float, y: float, origin: float) -> Vector2:
 	return Vector2(Units.m(x), -Units.m(y - origin))
+
+
+## Singing Crystals (render only): clouded crystal shows clear while it holds,
+## humming crystal fades with its note, broken crystal rings are gone, and the
+## lamp's light, the beams and the prisms follow the simulation.
+func _draw_crystal(delta: float) -> void:
+	if _crystal_live == null:
+		return
+	_woke_sound = maxf(_woke_sound - delta, 0.0)
+	var near := world.crystals_near(sim.y - 10.0, sim.y + 12.0)
+	_crystal_live.origin = _origin
+	_crystal_live.update(delta, not near.is_empty() or not sim.beam_pieces.is_empty())
+	for b in world.crystals_near(sim.y - 24.0, sim.y + 24.0):
+		if not _chunks.has(_box_chunk[b]):
+			continue
+		var alpha := 0.2
+		if sim.glow_left[b] > 0:
+			if world.crystal_of[b] == 2:
+				var hold := float(maxi(1, Sim.steps(world.mat(b, SimWorld.M_NOTE))))
+				alpha = 0.5 + 0.5 * float(sim.glow_left[b]) / hold
+			else:
+				alpha = 1.0
+		(_chunks[_box_chunk[b]]["rocks"] as LevelView).set_box_alpha(b, alpha)
+	for i: int in _hooks:
+		if i < world.hook_shatter.size() and world.hook_shatter[i] != 0:
+			(_hooks[i] as HookView).visible = sim.shatter_left[i] == 0
 
 
 ## Shows or hides drawn box b, if its chunk is drawn (a crumbled ledge).
@@ -1229,8 +1282,8 @@ func _finish_chunk(c: int) -> void:
 		(job["moving"] as LevelView).mask.visible = true
 	# Ledges that went while this was being built stay gone.
 	for b in chunk["boxes"]:
-		if b < sim.gone.size() and sim.gone[b] != 0:
-			rocks.set_box_visible(b, false)
+		if b < sim.gone.size() and sim.gone[b] != 0 and world.crystal_of[b] == 0:
+			rocks.set_box_visible(b, false)   # crystal stays drawn, clouded (see _draw_crystal)
 	for key: String in ["wall", "back", "rocks", "items"]:
 		(_chunks[c][key] as Node2D).visible = true
 	rocks.mask.visible = true

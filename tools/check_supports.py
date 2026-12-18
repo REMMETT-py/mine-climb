@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parent.parent
 WORLD = ROOT / "game" / "data" / "world"
 EPS = 0.02           # metres: closer than this counts as touching
 CELL = 4.0           # metres: the spatial grid used to find neighbours
-STYLES = {"rock", "glass", "stone", "timber", "iron", "root"}
+STYLES = {"rock", "glass", "stone", "timber", "iron", "root", "crystal"}
 KINDS = {"pillar", "corbel", "boss", "stem", "strut", "bracket", "plate", "roots", "tangle"}
 BACK_KINDS = {"boss", "plate", "tangle"}   # held by the back wall: they need not reach other rock
 

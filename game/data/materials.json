@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Surface materials. grip scales running acceleration, slip scales stopping (low = slippery), speed scales top running speed. soft absorbs any fall and never ricochets; hard ricochets on fast falls (D-034). scrape: the pickaxe can drag along it to slow a fall. crumble: seconds after first touch before it falls away; regrow: seconds before it returns. tint: how the renderer colours it (visual only). hits: pickaxe strikes that break it away for good (0 = cannot be broken). kick: a wall of it can be kicked off in the air (moss, D-058). bounce: a cap you cannot stand on; touching its top throws you up (Feel.cap_bounce_low/high) times this (Glow Forest). bite: the pickaxe swung into it while falling sticks: the fall stops dead for Feel.bite_time (Endless Rain clay). throw: seconds of no steering after a ricochet off it: a glossy rib throws you (Endless Rain flowstone).",
+  "note": "Surface materials. grip scales running acceleration, slip scales stopping (low = slippery), speed scales top running speed. soft absorbs any fall and never ricochets; hard ricochets on fast falls (D-034). scrape: the pickaxe can drag along it to slow a fall. crumble: seconds after first touch before it falls away; regrow: seconds before it returns. tint: how the renderer colours it (visual only). hits: pickaxe strikes that break it away for good (0 = cannot be broken). kick: a wall of it can be kicked off in the air (moss, D-058). bounce: a cap you cannot stand on; touching its top throws you up (Feel.cap_bounce_low/high) times this (Glow Forest). bite: the pickaxe swung into it while falling sticks: the fall stops dead for Feel.bite_time (Endless Rain clay). throw: seconds of no steering after a ricochet off it: a glossy rib throws you (Endless Rain flowstone). lamp: clouded crystal, solid only while light (the lamp's or a beam's) falls on it (Singing Crystals, D-065); \"beam\": dark crystal, woken by a beam only. note: humming crystal, solid for this many seconds after the pickaxe strikes it.",
   "order": [
     "basalt",
     "ash",
@@ -19,7 +19,11 @@
     "jelly",
     "limestone",
     "flowstone",
-    "clay"
+    "clay",
+    "quartz",
+    "lamp_crystal",
+    "note_crystal",
+    "beam_crystal"
   ],
   "materials": {
     "basalt": {
@@ -259,6 +263,61 @@
       "kick": false,
       "bite": true,
       "tint": "#A0745099"
+    },
+    "quartz": {
+      "grip": 1.1,
+      "slip": 1.1,
+      "speed": 1.0,
+      "soft": false,
+      "hard": true,
+      "scrape": false,
+      "crumble": 0.0,
+      "regrow": 0.0,
+      "hits": 0,
+      "kick": false,
+      "tint": "#8C78E055"
+    },
+    "lamp_crystal": {
+      "grip": 1.0,
+      "slip": 0.9,
+      "speed": 1.0,
+      "soft": false,
+      "hard": true,
+      "scrape": false,
+      "crumble": 0.0,
+      "regrow": 0.0,
+      "hits": 0,
+      "kick": false,
+      "lamp": true,
+      "tint": "#B8A8FF88"
+    },
+    "note_crystal": {
+      "grip": 1.0,
+      "slip": 0.9,
+      "speed": 1.0,
+      "soft": false,
+      "hard": true,
+      "scrape": false,
+      "crumble": 0.0,
+      "regrow": 0.0,
+      "hits": 0,
+      "kick": false,
+      "note": 2.5,
+      "tint": "#E0B8FF88"
+    },
+    "beam_crystal": {
+      "grip": 1.0,
+      "slip": 0.9,
+      "speed": 1.0,
+      "soft": false,
+      "hard": true,
+      "scrape": false,
+      "crumble": 0.0,
+      "regrow": 0.0,
+      "hits": 0,
+      "kick": false,
+      "lamp": "beam",
+      "tint": "#7C6CF088"
     }
   }
 }

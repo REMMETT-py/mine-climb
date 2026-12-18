@@ -404,6 +404,45 @@ Ruben sent a final brief (`docs/FINAL-BRIEF.md`). It wins over the design bible 
 - **Deep Water's pylon and colours carry the level's key.** The rain caverns were written while they were a level of their own (key `drip`); in the 15-level plan they are the first part of Deep Water (key `flooded`). Their pylon still said `drip`, so the flyover from the Glow Forest pylon could not find it, and their blue look was never applied. The pylon, its flowstone carving (`game/data/beacons.json`) and the look (`game/data/looks.json`) now use `flooded`.
 - **The light-jelly waits from a known moment.** Two Glow Forest rooms (Off the Jelly, Under the Gills) walked back from the edge after the jelly left, then waited for it to return. If you arrived late in its time away, the walk ran into its rest and the recording jumped on a jelly that was already leaving. When level 4 grew, the recorded climb arrived at such a moment. Both rooms now wait for the jelly to come and go first, so the walk always starts at the beginning of its time away, whenever the climber arrives. Nothing changes for the player.
 
+## D-065 Singing Crystals mechanics (18 Dec 2026)
+
+Level 7's four new mechanics run inside the fixed 120 Hz simulation (`game/src/sim/player_sim.gd`, `sim_world.gd`), with no randomness. They are tested in `game/tests/unit/test_crystal.gd`. A world with no crystal skips all of it, so levels 1 to 6 step exactly as before, and their snapshots are unchanged.
+
+- **Clouded crystal** (material `lamp_crystal`, the old "lamp platform").
+  - It is solid only while light falls on it. Otherwise it is a pale violet ghost you pass through.
+  - The miner's lamp is a triangle from the shoulder along the aim: 6 m long (`LAMP_RANGE`), widening 0.36 m per metre, about 20 degrees each side (`LAMP_SPREAD`). A crystal block that overlaps the triangle wakes.
+  - A crystal also wakes within 0.3 m of a beam (below).
+  - After the light leaves, it stays solid exactly 60 steps, half a second (`LAMP_LINGER`). Then it clouds again.
+  - It never wakes while it overlaps the miner's body, so it can never trap or shove him.
+  - The aim the route already records is the lamp, so replays need nothing new.
+- **Humming crystal** (material `note_crystal`, "resonance note").
+  - Silent, it is a ghost.
+  - A pick strike makes it sing and turns it solid for its note: 2.5 s, set per material in `materials.json` (`note`).
+  - A new strike restarts the note.
+  - The strike is the ordinary pick swing. It reaches 1.3 m from the shoulder and lands 17 steps after the press, on the first humming block along the swing before rock.
+  - So a shelf is struck when it is beside you at chest height, never from on top of it.
+  - It never turns solid while it overlaps the body.
+  - Its brightness follows the note left, so you can see it fading.
+- **Beams and prisms** ("beam redirect").
+  - A beam is a straight ray from a crack (`beams` in a chunk: `at`, `dir` in 1/1024 turns, `len`).
+  - Rock stops it. Crystal and moving columns let it through.
+  - A prism (`prisms`: `at`, `r`, a list of directions, a start index `k`) lying within its radius of the ray sends the ray on in the prism's current direction.
+  - Each prism is visited once per ray, and a ray turns at most 8 times (`BEAM_PIECES`), so a loop cannot hang the step.
+  - Striking a prism (0.2 m of forgiveness) turns it to its next direction, in a cycle.
+  - Clouded crystal within 0.3 m of any piece of the beam is lit, as by the lamp.
+- **Dark crystal** (material `beam_crystal`, `"lamp": "beam"` in `materials.json`).
+  - A deeper violet slab that only a beam wakes. The lamp is too weak for it.
+  - It lingers the same 60 steps after the beam leaves it. While a prism keeps a beam on it, it stays solid wherever you look.
+  - Without it a beam would only ever do what the lamp already does. With it, "Turn the Beam" teaches something the lamp cannot.
+- **Crystal rings** (hook kind `shatter`, "hook shatter").
+  - The same red ring with its short chain (the hook look never changes); it bursts into shards when it breaks.
+  - It catches like any ring. It breaks the moment you let go, or when the swing turns round the second time, which drops you into the air as a release would.
+  - A broken ring cannot be caught. It grows back whole after 720 steps (6 s).
+  - One swing, no second try.
+- **Supports.** Crystal slabs are held like every platform, by drawn violet crystal struts (support style `crystal`, checked by `tools/check_supports.py`).
+- **Determinism.** All state is in the replay snapshot (glow timers, prism directions, ring timers) when the world has crystal. It is reset when the world resets: crystal clouded or silent, prisms at their start, rings whole.
+- **Recorder.** Rooms wait on these with ordinary route conditions: aims (`@x,y`) for the lamp, strikes, and step counts after a strike or a release. No arrival time is trusted.
+
 ## D-066 Level 6, the drowned galleries: dives, rings under water, and the height (18 Dec 2026)
 
 - **A deeper dive throws you higher, exactly.** Holding S now sinks you steadily (`swim_dive` 24, more than buoyancy). The body remembers how far under its float line this dive went (`dive_depth`); a jump out of the water as the head breaks the surface gets 2.2 m/s more for every metre of it, up to 3 m (`breach_depth_gain`, `breach_depth_max`): about 2 m over the water from a short dive, about 4.2 m from the deepest. A fall into water counts as a dive. Floating at rest, or leaving the water, spends it. This is what lets the drowned galleries climb: banks and walls higher than a jump, below the deepest breach, or higher than any breach where a ring is needed (`tests/unit/test_water.gd`).
