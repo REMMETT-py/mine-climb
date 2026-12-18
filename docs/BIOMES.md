@@ -22,9 +22,9 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 | 1 | **Rock Bottom** / Le Fond | 185 | 0-185 | 37 | 62 | 14 | 5 | 4 | none | 2 | no hooks yet | 500 |
 | 2 | **Ashfall** / Sous la Cendre | 200 | 185-385 | 41 | 64 | 15 | 11 | 6 | none | 187 | no hooks yet | 330 |
 | 3 | **Gold Pillars** / Piliers d'Or | 210 | 385-595 | 43 | 65 | 15 | 18 | 8 | none | 387 | 2.2 | 250 |
-| 4 | **Green Hollow** / Le Creux Vert | 215 | 595-810 | 47 | 67 | 15 | 24 | 16 | none | 597 | 2.0 | 170 |
+| 4 | **Green Hollow** / Le Creux Vert | 215 | 595-810 | 47 | 60 | 15 | 24 | 16 | none | 597 | 2.0 | 170 |
 | 5 | **Glow Forest** / La Forêt Lumineuse | 230 | 810-1040 | 51 | 68 | 16 | 31 | 18 | none | 812 | 1.8 | 135 |
-| 6 | **Deep Water** / Eaux Profondes | 340 | 1040-1380 | 80 | 92 | 32 | 37 | 20 | 35 | 1042 | 1.6 | 115 |
+| 6 | **Deep Water** / Eaux Profondes | 340 | 1040-1380 | 80 | 99 | 32 | 37 | 20 | 35 | 1042 | 1.6 | 115 |
 | 7 | **Singing Crystals** / Cristaux Chantants | 355 | 1380-1735 | 85 | 94 | 17 | 44 | 25 | none | 1382 | 1.4 | 100 |
 | 8 | **Ghost Mine** / La Mine Fantôme | 370 | 1735-2105 | 89 | 96 | 34 | 50 | 30 | 50 | 1737 | 1.25 | 85 |
 | 9 | **Pitch Black** / Nuit Noire | 385 | 2105-2490 | 92 | 98 | 18 | 56 | 35 | none | 2107 | 1.15 | 75 |
@@ -128,7 +128,7 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 
 *Title card:* **IV. Green Hollow: where life came back** / **IV. Le Creux Vert : là où la vie est revenue**
 
-- **Height:** 595 m to 810 m (215 m). **Time target:** 47 min. **Obstacles:** 67. **Segments:** B04-S01 to B04-S15.
+- **Height:** 595 m to 810 m (215 m). **Time target:** 47 min. **Obstacles:** 60. **Segments:** B04-S01 to B04-S15.
 - **Meaning:** Life returns, fed by the heat below. And the first sign of people: you are not the first to climb.
 - **Mood:** Soft, warm, humid. Relief.
 - **Colour grade:** green (vert).
@@ -182,7 +182,7 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 
 *Title card:* **VI. Deep Water: where the old sea still sleeps** / **VI. Eaux Profondes : là où dort encore la mer ancienne**
 
-- **Height:** 1040 m to 1380 m (340 m). **Time target:** 80 min. **Obstacles:** 92. **Segments:** B06-S01 to B06-S32.
+- **Height:** 1040 m to 1380 m (340 m). **Time target:** 80 min. **Obstacles:** 99. **Segments:** B06-S01 to B06-S32.
 - **Meaning:** Slow time, then the old sea. Stone made by water over ages, and water that catches you. Patience, and the first long way down.
 - **Mood:** Still and resonant in the rain caverns, then calm, weightless and blue. Never a death trap.
 - **Colour grade:** ocean blue (bleu océan).
