@@ -12030,6 +12030,28 @@
     10062.75,
     2174.0
    ]
+  },
+  {
+   "id": "B08-S13-O01",
+   "biome": "B08",
+   "segment": "B08-S13",
+   "mechanics": [
+    "hook_shatter",
+    "winch_counterweight",
+    "slick_rock",
+    "timber_collapse"
+   ],
+   "modifiers": [],
+   "difficulty": 70,
+   "fall_cost_m": 12.0,
+   "layout_hash": "6af36235fa17163f",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    10059.95,
+    2170.9,
+    10067.75,
+    2181.4
+   ]
   }
  ],
  "built_biomes": [

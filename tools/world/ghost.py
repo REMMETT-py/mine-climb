@@ -848,6 +848,20 @@ def build(world, t) -> list:
     t.go("", "vx<=", 0.0)
     done(K6, K7)
 
+    def drop_from(d, edge, lo, hi, wait=60, why="a miss drops onto the route below", tag="", steer=None):
+        """must_work: walk off `edge` toward d; whatever it bounces on, steered
+        off the way a player would, it comes to rest on the route between lo and hi."""
+        K = "R" if d > 0 else "L"
+        with proof(why, tag=tag, limit=3200 + wait):
+            if wait:
+                t.go("", "steps", wait)
+            t.go(K, "x>=" if d > 0 else "x<=", edge + d * 0.6)
+            t.go("", "steps", 300)
+            t.go(steer or ("L" if d > 0 else "R"), "steps", 60)
+            t.go("", "landed")
+            t.go("", "steps", 1200)
+            t.go("", "check", {"y": [lo - 0.05, hi + 0.05], "grounded": True})
+
     # ================================================================ S07 Lantern Rest (rest)
     # Station Kestrel's mess room, cut into the left wall: a shelf wide enough
     # to sit on, mugs on the table, a calendar stopped in 1974, a lantern
@@ -1246,7 +1260,57 @@ def build(world, t) -> list:
     t.go("", "vx>=", 0.0)
     done(L16, K12)
 
-    END = K12
+    # ================================================================ S13 The Kestrel Gallery (exam)
+    room("B08-S13-O01", ["hook_shatter", "winch_counterweight", "slick_rock", "timber_collapse"], 1, 7.9, 198.6, 70, 12.0)
+    # The Kestrel Gallery: wet scaffolds round the shaft, half fallen in.
+    # Strike the winch lever on the bracket and go: a greased board you
+    # cannot stop on, a ring grown from a vein of crystal (one swing, and it
+    # breaks), and the cage by the right wall, rising, caught from the ring
+    # before it stops. From its roof, back across to the gallery's bracket.
+    lever13 = (X(9.05), Y(199.95))
+    C13 = (X(17.8), X(19.8), Y(196.0))
+    W.machine("lever", C13[0], C13[2] - 0.3, C13[1], C13[2], IRON, lever=list(lever13), rise=8.0, go=600, hold=180, back=420)
+    P14 = plank(X(12.2), X(14.0), Y(199.8), OILY)
+    G15 = W.hook(X(16.0), Y(203.4), 0.4, 1.5, kind="shatter")
+    R17 = rock(X(13.0), X(15.4), Y(206.0), IRON)
+    W.prop("scaffold", R17[0], R17[2], w=2.4, low=Y(201.5))
+    lamp(X(19.4), Y(208.0))
+    with nope("the lever not struck: the cage waits far below the ring's swing", tag="y1", limit=1400):
+        t.go("R", "x>=", K12[1] - 0.3)
+        t.go("RJ", "land", [P14[2], P14[0] - 0.3, P14[1] + 0.3])
+        t.go("R", "x>=", P14[1] - 0.2)
+        t.go("RJ", "steps", 8)
+        grab(G15, "RJ")
+        t.go("S", "dir", 1, ring_aim(G15))
+        t.go("S", "x>=", G15["at"][0] + 1.4, ring_aim(G15))
+        t.go("R", "landed")
+        t.go("", "check", {"x": [C13[0] - 0.2, C13[1] + 0.2], "y": [C13[2] + 4.0, C13[2] + 8.1]})
+    t.go("L", "x<=", lever13[0] - 0.9)
+    t.go("", "vx>=", 0.0)
+    strike(*lever13, wait=2)
+    with t.choose(f"w{next(names)}", list(range(0, 400, 6)), need=3, what="how long after the lever to go") as w:
+        t.go("", "steps", w)
+        t.go("R", "x>=", K12[1] - 0.3)
+        t.go("RJ", "land", [P14[2], P14[0] - 0.3, P14[1] + 0.3])
+        t.go("R", "x>=", P14[1] - 0.2)
+        t.go("RJ", "steps", 8)
+        grab(G15, "RJ")
+        with t.choose(f"r{next(names)}", spread(G15["at"][0] - 0.4, G15["at"][0] + 1.8, 12), need=2, what="when to let go of the crystal ring for the cage", unit="m") as v:
+            t.go("S", "dir", 1, ring_aim(G15))
+            t.go("S", "x>=", v, ring_aim(G15))
+            t.go("R", "landed")
+            t.go("", "check", {"x": [C13[0] - 0.2, C13[1] + 0.2], "y": [C13[2] + 4.0, C13[2] + 8.1]})
+    t.go("R", "x>=", C13[0] + 1.0)
+    t.go("", "vx<=", 0.0)
+    t.go("", "mach_y>=", [C13[0] + 1.0, C13[2] - 0.1, C13[2] + 7.99])
+    t.go("L", "x<=", C13[0] + 0.5)
+    t.go("LJ", "land", [R17[2], R17[0] - 0.3, R17[1] + 0.3])
+    drop_from(1, R17[1], F, K12[2], wait=700, tag="y2")
+    t.go("L", "x<=", R17[0] + 0.8)
+    t.go("", "vx>=", 0.0)
+    done(K12, R17)
+
+    END = R17
     # (more rooms follow)
     top = END[2]
     stop(60)
