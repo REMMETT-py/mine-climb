@@ -228,7 +228,7 @@ func _build_hut(stage: Node2D) -> Dictionary:
 		# Two bare hands holding it by the bottom corners, thumbs on the paper,
 		# the cuffs of the work sweater.
 		for side: float in [-1.0, 1.0]:
-			_draw_hand(c, Vector2(side * 372.0, 236.0), side, MinerView.COL_SKIN, Color(0.36, 0.38, 0.44))
+			_draw_hand(c, Vector2(side * 374.0, 250.0), side, MinerView.COL_SKIN, Color(0.36, 0.38, 0.44))
 		c.draw_set_transform(Vector2.ZERO)
 		OpeningSets.grad(c, Rect2(-1100, -700, 2200, 300), Color(0, 0, 0, 0.6), Color(0, 0, 0, 0))
 	, 9, true)
@@ -279,9 +279,9 @@ func _draw_hand(c: CanvasItem, grip: Vector2, side: float, skin: Color, sleeve: 
 		c.draw_circle(tip, 17.0, line)
 		c.draw_circle(tip, 12.0, skin.darkened(0.08))
 	# The thumb across the paper: two joints, a nail.
-	var base := grip + Vector2(side * 6.0, 18.0)
-	var knuckle := base + Vector2(-side * 52.0, -26.0)
-	var tip_at := knuckle + Vector2(-side * 46.0, -12.0)
+	var base := grip + Vector2(side * 6.0, 26.0)
+	var knuckle := base + Vector2(-side * 30.0, -36.0)
+	var tip_at := knuckle + Vector2(-side * 16.0, -32.0)
 	for seg: Array in [[base, knuckle, 46.0], [knuckle, tip_at, 38.0]]:
 		c.draw_line(seg[0], seg[1], line, seg[2])
 	c.draw_circle(tip_at, 22.0, line)

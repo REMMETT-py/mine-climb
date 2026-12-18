@@ -685,9 +685,9 @@ static func draw_son_drawing(c: CanvasItem, r: Rect2, t: float, words: bool) -> 
 		var font := Ui.font(Ui.FONT_HEAD)
 		var size := int(9.0 * s)
 		var wide := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x * 1.08
-		if wide > 78.0 * s:
-			size = int(size * 78.0 * s / wide)
-			wide = 78.0 * s
+		if wide > 66.0 * s:
+			size = int(size * 66.0 * s / wide)
+			wide = 66.0 * s
 		var x := o.x + (r.size.x - wide) * 0.5
 		var y := o.y + 75.0 * s
 		var turned := text.length() / 3
