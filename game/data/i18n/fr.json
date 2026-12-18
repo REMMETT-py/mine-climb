@@ -162,5 +162,6 @@
   "B07_SIGN_LAMP": "Pointe ta lampe : le cristal s'éveille",
   "B07_SIGN_NOTE": "[{pick}] un cristal : il tient tant qu'il chante",
   "B07_SIGN_BEAM": "[{pick}] le prisme : la lumière tourne",
-  "B07_SIGN_SHATTER": "Les anneaux de cristal cassent après un balancement"
+  "B07_SIGN_SHATTER": "Les anneaux de cristal cassent après un balancement",
+  "B07_SIGN_BELL": "Un anneau à cloche fait chanter son cristal"
 }

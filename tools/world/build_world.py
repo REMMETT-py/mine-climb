@@ -180,13 +180,17 @@ class World:
             self._open["boxes"].append(["prism", r(x), r(y), r(radius)] + [int(d) % 1024 for d in dirs])
         return len(self.prisms) - 1
 
-    def hook(self, x, y, radius=0.4, chain=1.5, kind="ring"):
+    def hook(self, x, y, radius=0.4, chain=1.5, kind="ring", bell=None):
         """A red ring at (x, y) on a chain hanging `chain` below it. kind "chain"
         is a long chain and "rope" an old hemp rope: the pickaxe bites anywhere
-        on them, and where it bites sets the swing (D-058). Same red ring on top."""
+        on them, and where it bites sets the swing (D-058). Same red ring on top.
+        bell (x0, y0, x1, y1): a bell ring, hung from humming crystal; catching
+        it sounds every humming crystal in that rectangle (D-065)."""
         h = {"at": [r(x), r(y)], "r": r(radius), "chain": r(chain)}
         if kind != "ring":
             h["kind"] = kind
+        if bell is not None:
+            h["bell"] = [r(v) for v in bell]
         self.hooks.append(h)
         if self._open is not None:
             self._open["boxes"].append(["hook", r(x), r(y), r(radius), r(chain)])

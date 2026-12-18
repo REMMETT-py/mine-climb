@@ -439,6 +439,12 @@ Level 7's four new mechanics run inside the fixed 120 Hz simulation (`game/src/s
   - It catches like any ring. It breaks the moment you let go, or when the swing turns round the second time, which drops you into the air as a release would.
   - A broken ring cannot be caught. It grows back whole after 720 steps (6 s).
   - One swing, no second try.
+- **Crystal rings, the look** (added with the level's second half). The ring itself stays the same red ring. Only its mount changes: no bolted plate, its chain grows out of a small cluster of violet crystal on the rock. That cluster is the one sign that this ring breaks.
+- **Bell rings** (hook key `bell`: a rectangle `[x0, y0, x1, y1]`, "The Crystal Organ", set piece SP-0801). Added with the level's second half.
+  - The same red ring and chain, a static ring that holds as long as you like. Its chain hangs from a bell of rose crystal instead of a plate.
+  - Catching it sounds every humming crystal in its rectangle, exactly as a pick strike would: solid for the note's 2.5 s, restarted by a new catch, never inside the miner's body.
+  - Why: the plan asks for "a wall of rings, each a different note; hook them in the order the cave hums". A strike reaches 1.3 m, so with strikes alone a shelf can never be sung from a ring. The bell lets a ring sing a shelf far from it: the shelf you land on, the shelf under the next ring (a catch if you miss it), or a whole bridge whose note lasts just its length. The note's timer, not a new one, sets the rhythm.
+  - The world builder writes it as `W.hook(..., bell=(x0, y0, x1, y1))`. The sim keeps it in `SimWorld.hook_bell` and sounds it in `PlayerSim._ring_bell`, on the step of the catch (`ev_bell`). Tested in `test_crystal.gd`.
 - **Supports.** Crystal slabs are held like every platform, by drawn violet crystal struts (support style `crystal`, checked by `tools/check_supports.py`).
 - **Determinism.** All state is in the replay snapshot (glow timers, prism directions, ring timers) when the world has crystal. It is reset when the world resets: crystal clouded or silent, prisms at their start, rings whole.
 - **Recorder.** Rooms wait on these with ordinary route conditions: aims (`@x,y`) for the lamp, strikes, and step counts after a strike or a release. No arrival time is trusted.
