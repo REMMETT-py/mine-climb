@@ -4271,6 +4271,132 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
+    # ================================================================ S15 The Prism Lift (set piece SP-0803, exam)
+    # A shaft: down a chain into its foot, then up it by the light. One beam
+    # falls through the whole shaft; prism after prism turns it onto sleeping
+    # crystal, and the platforms wake one above another, all the way up.
+    if os.environ.get("CRYSTAL_HEIGHTS"):
+        print(f"S15 plan {at('B07-S15') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
+    seg_mark("B07S15")
+    paved(3.0, roof=12.0)
+
+    def aim_dir(x0, y0, x1, y1):
+        """The beam direction (aim units) from (x0, y0) toward (x1, y1)."""
+        return int(round(math.atan2(y1 - y0, x1 - x0) / (2.0 * math.pi) * 1024.0)) % 1024
+
+    t.begin("B07-S15-O01", ["chain_grip", "beam_redirect", "release_launch"], ["wide"], difficulty=64, fall_cost=8.0)
+    # Into the Shaft: the tunnel ends at the lip of the lift shaft. A chain
+    # hangs in it, and far across and below, a slab of dark crystal over the
+    # foot. Turn the prism at the lip and the light falls across the shaft
+    # onto the slab; then the chain, one long swing, and let go to drop onto
+    # the lit slab. Too early and you fall short; too late and you go over.
+    paved(1.0)
+    dev("B07S15a")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f, roof=14.0)
+    e = t.x
+    cx_ = round(e + 3.0, 2)
+    Ch = W.hook(cx_, f + 7.6, 0.4, 4.6, kind="chain")
+    D = dark(round(cx_ + 6.6, 2), round(cx_ + 7.6, 2), f - 6.0)
+    P = prism_on_floor(e - 0.4, f, [DOWN, aim_dir(e - 0.4, f + 0.35, (D[0] + D[1]) * 0.5, D[2] - 0.25)])
+    W.beam(P[0], f + 7.0, DOWN, 40.0)
+    face = round(D[1] + 0.8, 2)
+    xw = round(face + 0.2, 2)
+    out = D[2] + 0.6
+    low = f - 9.0
+    over(low, D[2], out)
+    floor(xw, low, roof=14.0)
+    # The way on is a low gallery out of the foot of the shaft: its lintel
+    # stops anything flying in from above, so only a low hop from the slab
+    # gets in under it.
+    t.box(face, out + 2.2, xw, out + 16.2)
+    paved(6.0, out, ceil=out + 2.2)
+    W.prop("lift_shaft", e, low, w=round(xw - e + 2.0, 2), h=22.0)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    with t.must_fail("the chain and the drop with the prism unturned: the slab is dark, the shaft takes you", limit=1500):
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(Ch))
+        t.go("S", "steps", 23, ring_aim(Ch))
+        t.go("R", "land", [D[2], D[0] - 0.25, D[1] + 0.25])
+    with t.must_fail("no chain, a running leap from the lip: the slab is far beyond it", limit=1500):
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJ", "land", [D[2], D[0] - 0.25, D[1] + 0.25])
+    for late in (1.0, 1.4, 1.8, 2.2, 2.6):
+        with t.must_fail(f"a late release, {late:.1f} m past the chain, straight for the ledge: it is out of reach", limit=1500):
+            t.go("R", "x>=", e - 0.3)
+            t.go("RJS", "mode", "HOOK", ring_aim(Ch))
+            t.go("S", "x>=", cx_ + late, ring_aim(Ch))
+            t.go("R", "land", [out, xw - 0.3, xw + 5.0])
+    t.go("R", "x>=", P[0] - 1.25)
+    t.go("", "vx<=", 0.0)
+    turn(P)
+    t.go("L", "x<=", P[0] - 2.4)
+    t.go("", "vx>=", 0.0)
+    t.go("R", "x>=", e - 0.3)
+    t.go("RJS", "mode", "HOOK", ring_aim(Ch))
+    with t.choose("k", list(range(0, 90)), need=3, what="when to let go of the chain over the lit slab", limit=1500) as k:
+        t.go("S", "steps", k, ring_aim(Ch))
+        t.go("R", "land", [D[2], D[0] - 0.25, D[1] + 0.25])
+    t.go("", "steps", 40)
+    t.go("L", "x<=", D[0] + 0.45)
+    t.go("", "vx>=", 0.0)
+    with t.choose("tk", spread(D[1] - 0.6, D[1] + 0.7, 27), need=3, what="the low hop from the slab in under the lintel", unit="m") as tk:
+        t.go("R", "x>=", tk)
+        t.go("RJ", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B07-S15-O02", ["beam_redirect", "column_steps", "chain_grip"], ["high"], difficulty=64, fall_cost=7.5)
+    # The Lift Wakes: the foot of the shaft. A crack in the far wall throws a
+    # thread of light along the floor into a prism, and it dies there. Strike
+    # the prism and the light stands up the shaft: two slabs of dark crystal
+    # wake one above the other. Up them, and from the top one leap for the
+    # chain hanging in the shaft, and swing out onto the high ledge.
+    paved(1.0)
+    dev("B07S15b")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    c = round(e + 1.65, 2)
+    xw = round(e + 5.3, 2)
+    out = f + 7.5
+    P = prism_on_floor(c, f, [DOWN, UP])
+    W.beam(round(xw - 0.05, 2), P[1], LEFT, 40.0)
+    S1 = dark(round(c - 0.15, 2), round(e + 3.3, 2), f + 2.2, thick=0.4)
+    S2 = dark(e, round(c + 0.15, 2), f + 4.4, thick=0.4)
+    Ch = W.hook(round(e + 2.9, 2), f + 12.0, 0.4, 4.6, kind="chain")
+    paved(xw - e, f, roof=13.5)
+    paved(6.0, out)
+    W.prop("lift_shaft", e, f, w=round(xw - e, 2), h=14.0)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    with t.must_fail("up onto the first slab with the prism unturned: dark, it lets you through", limit=600):
+        t.go("R", "x>=", e + 0.6)
+        t.go("RJ", "land", [S1[2], S1[0] - 0.25, S1[1] + 0.25])
+    t.go("R", "x>=", P[0] - 1.25)
+    t.go("", "vx<=", 0.0)
+    turn(P)
+    t.go("RJ", "land", [S1[2], S1[0] - 0.25, S1[1] + 0.25])
+    t.go("R", "x>=", e + 2.4)
+    t.go("", "vx<=", 0.0)
+    t.go("LJ", "land", [S2[2], S2[0] - 0.25, S2[1] + 0.25])
+    t.go("L", "x<=", e + 0.45)
+    t.go("", "vx>=", 0.0)
+    with t.must_fail("a leap for the ledge from the top slab: it is a body too high", limit=600):
+        t.go("R", "x>=", S2[1] - 0.3)
+        t.go("RJ", "land", [out, xw - 0.3, xw + 5.0])
+    t.go("R", "x>=", S2[1] - 0.3)
+    t.go("RJS", "mode", "HOOK", ring_aim(Ch))
+    with t.choose("k", list(range(0, 120)), need=3, what="when to let go of the chain for the high ledge", limit=1500) as k:
+        t.go("S", "steps", k, ring_aim(Ch))
+        t.go("R", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
     # ================================================================ the end of what is built
     if os.environ.get("CRYSTAL_HEIGHTS"):
         print(f"end plan +350.0, built {t.f - START:+.1f}", file=sys.stderr)
