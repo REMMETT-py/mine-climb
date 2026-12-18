@@ -225,15 +225,10 @@ func _build_hut(stage: Node2D) -> Dictionary:
 		c.draw_set_transform(breath, sin(c.t * 0.8) * 0.01)
 		c.draw_rect(Rect2(-388, -398, 776, 706), Color(0, 0, 0, 0.35))
 		OpeningSets.draw_son_drawing(c, Rect2(-380, -410, 760, 691), c.t, true)
-		# Two hands holding it at the bottom corners, sleeves of the work sweater.
+		# Two bare hands holding it by the bottom corners, thumbs on the paper,
+		# the cuffs of the work sweater.
 		for side: float in [-1.0, 1.0]:
-			var h := Vector2(side * 380.0, 250.0)
-			c.draw_colored_polygon(PackedVector2Array([h + Vector2(side * 30, 60), h + Vector2(side * 260, 260), h + Vector2(side * 420, 120), h + Vector2(side * 120, -40)]), Color(0.36, 0.38, 0.44))
-			c.draw_circle(h + Vector2(side * 30, 20), 66.0, CineActor.LINE)
-			c.draw_circle(h + Vector2(side * 30, 20), 60.0, MinerView.COL_SKIN)
-			c.draw_line(h + Vector2(-side * 20, -18), h + Vector2(-side * 70, -50), CineActor.LINE, 34.0)
-			c.draw_line(h + Vector2(-side * 20, -18), h + Vector2(-side * 70, -50), MinerView.COL_SKIN, 26.0)
-			c.draw_line(h + Vector2(-side * 50, 40), h + Vector2(side * 10, 70), MinerView.COL_SKIN.darkened(0.2), 3.0)
+			_draw_hand(c, Vector2(side * 372.0, 236.0), side, MinerView.COL_SKIN, Color(0.36, 0.38, 0.44))
 		c.draw_set_transform(Vector2.ZERO)
 		OpeningSets.grad(c, Rect2(-1100, -700, 2200, 300), Color(0, 0, 0, 0.6), Color(0, 0, 0, 0))
 	, 9, true)
@@ -241,6 +236,67 @@ func _build_hut(stage: Node2D) -> Dictionary:
 	insert.visible = false
 	parts["insert"] = insert
 	return parts
+
+
+## A bare hand holding a sheet by its edge at `grip`, seen by its owner: the
+## heel of the hand outside the sheet, the thumb lying on it, the sleeve's
+## knitted cuff coming in from below on `side` (-1 left, 1 right).
+func _draw_hand(c: CanvasItem, grip: Vector2, side: float, skin: Color, sleeve: Color) -> void:
+	var line := CineActor.LINE
+	var shade := skin.darkened(0.22)
+	var wrist := grip + Vector2(side * 84.0, 126.0)
+	# The sleeve, then its ribbed cuff.
+	var arm := PackedVector2Array([wrist + Vector2(-side * 64.0, -6), wrist + Vector2(side * 70.0, -44), wrist + Vector2(side * 400.0, 300), wrist + Vector2(side * 30.0, 330)])
+	c.draw_colored_polygon(arm, line)
+	var inner := PackedVector2Array()
+	var mid := wrist + Vector2(side * 120.0, 160)
+	for p in arm:
+		inner.append(p + (mid - p).normalized() * 6.0)
+	c.draw_colored_polygon(inner, sleeve)
+	var cuff_a := wrist + Vector2(-side * 60.0, 20)
+	var cuff_b := wrist + Vector2(side * 90.0, -18)
+	var down := Vector2(side * 26.0, 52.0)
+	c.draw_colored_polygon(PackedVector2Array([cuff_a, cuff_b, cuff_b + down, cuff_a + down]), sleeve.lightened(0.08))
+	for k in 9:
+		var u := (k + 0.5) / 9.0
+		c.draw_line(cuff_a.lerp(cuff_b, u) + Vector2(0, 4), cuff_a.lerp(cuff_b, u) + down - Vector2(0, 4), sleeve.darkened(0.25), 3.0)
+	# The heel of the hand and the side of the palm, outside the sheet.
+	var heel := PackedVector2Array()
+	var hc := grip + Vector2(side * 46.0, 44.0)
+	for k in 20:
+		var a := TAU * k / 20.0
+		var p := Vector2(cos(a) * 74.0, sin(a) * 60.0).rotated(side * 0.55)
+		heel.append(hc + p)
+	c.draw_colored_polygon(heel, line)
+	var heel_in := PackedVector2Array()
+	for p in heel:
+		heel_in.append(p + (hc - p).normalized() * 6.0)
+	c.draw_colored_polygon(heel_in, skin)
+	c.draw_arc(hc + Vector2(side * 10.0, 14), 46.0, PI * 0.2, PI * 0.8, 10, shade, 4.0)
+	# Curled fingers behind the sheet: their tips show at its edge.
+	for k in 3:
+		var tip := grip + Vector2(side * 6.0, -34.0 + k * 26.0)
+		c.draw_circle(tip, 17.0, line)
+		c.draw_circle(tip, 12.0, skin.darkened(0.08))
+	# The thumb across the paper: two joints, a nail.
+	var base := grip + Vector2(side * 6.0, 18.0)
+	var knuckle := base + Vector2(-side * 52.0, -26.0)
+	var tip_at := knuckle + Vector2(-side * 46.0, -12.0)
+	for seg: Array in [[base, knuckle, 46.0], [knuckle, tip_at, 38.0]]:
+		c.draw_line(seg[0], seg[1], line, seg[2])
+	c.draw_circle(tip_at, 22.0, line)
+	for seg: Array in [[base, knuckle, 36.0], [knuckle, tip_at, 28.0]]:
+		c.draw_line(seg[0], seg[1], skin, seg[2])
+	c.draw_circle(tip_at, 16.0, skin)
+	c.draw_circle(knuckle, 17.0, skin)
+	c.draw_line(knuckle + Vector2(side * 4.0, -12), knuckle + Vector2(-side * 2.0, 12), shade, 2.5)
+	var along := (tip_at - knuckle).normalized()
+	var across := Vector2(-along.y, along.x) * 7.0
+	var nail_at := tip_at - along * 2.0
+	var nail := PackedVector2Array([nail_at - across - along * 9.0, nail_at + across - along * 9.0, nail_at + across + along * 8.0, nail_at - across + along * 8.0])
+	c.draw_colored_polygon(nail, skin.lightened(0.28))
+	nail.append(nail[0])
+	c.draw_polyline(nail, shade, 2.0)
 
 
 func _shot_hut() -> void:
@@ -566,6 +622,26 @@ func _build_rim(stage: Node2D) -> Dictionary:
 	near_snow.color = Color(0.95, 0.97, 1.0, 0.45)
 	parts["near_snow"] = near_snow
 	parts["clip"] = OpeningSets.glow(stage, Vector2.ZERO, 60.0, Color(1.0, 0.9, 0.6, 0.0), 6)
+	# The end of the cable before it is clipped on: a swivel, a shackle, a hook.
+	var rope: Line2D = parts["cable"]
+	parts["cable_end"] = OpeningSets.paint(stage, func(c: OpeningSets.Paint) -> void:
+		if not c.get_meta("on", true) or rope.points.size() < 2:
+			return
+		var e: Vector2 = rope.points[rope.points.size() - 1]
+		var sway := sin(c.t * 1.7) * 0.12
+		c.draw_set_transform(e, sway)
+		var steel := Color(0.62, 0.64, 0.7)
+		var dark := Color(0.1, 0.1, 0.13)
+		c.draw_rect(Rect2(-6, -4, 12, 16), dark)
+		c.draw_rect(Rect2(-4, -2, 8, 12), steel)
+		c.draw_arc(Vector2(0, 20), 9.0, PI, TAU, 10, dark, 6.0)
+		c.draw_arc(Vector2(0, 20), 9.0, PI, TAU, 10, steel, 3.0)
+		c.draw_line(Vector2(-9, 20), Vector2(-9, 28), steel, 3.0)
+		c.draw_line(Vector2(9, 20), Vector2(9, 28), steel, 3.0)
+		c.draw_arc(Vector2(2, 42), 12.0, -PI * 0.1, PI * 1.1, 12, dark, 7.0)
+		c.draw_arc(Vector2(2, 42), 12.0, -PI * 0.1, PI * 1.1, 12, Color(0.85, 0.2, 0.15), 4.0)
+		c.draw_line(Vector2(-10, 30), Vector2(-10, 44), Color(0.85, 0.2, 0.15), 4.0)
+	, 5, true)
 	# Far down the hole, cave mouths open in the walls, each lit in the colour of
 	# a level below; at the very bottom, the red of Rock Bottom.
 	OpeningSets.paint(stage, func(c: OpeningSets.Paint) -> void:
@@ -784,7 +860,10 @@ func _shot_rim() -> void:
 	m.look_at = null
 	m.walk_to(OpeningSets.RIM_GATE_X - 46.0, 140.0)
 	_follow(m, Vector2(160, -60), 1.8, 1.25, 2.0)
-	await _wait(0.6)
+	await _wait(1.6)
+	ines.look_at = m
+	await _wait(1.0)
+	ines.look_at = null
 	ines.work = ""
 	ines.hands = ["rest", "rest"] as Array[String]
 	ines.walk_to(OpeningSets.RIM_GATE_X - 130.0, 130.0)
@@ -808,6 +887,7 @@ func _shot_rim() -> void:
 	ines.hand_at = [Vector2(OpeningSets.RIM_CABLE_X - 6.0, hook.y - 20.0), hook + Vector2(4, 2)] as Array[Vector2]
 	await _wait(0.6)
 	Sfx.play("clink", 0.8, 0.8)
+	(p["cable_end"] as Node).set_meta("on", false)
 	var clip: Sprite2D = p["clip"]
 	clip.position = hook
 	clip.modulate.a = 0.8
@@ -1004,7 +1084,7 @@ func _shot_shaft() -> void:
 	var jolted := false
 	var creak_at := 400.0
 	var sway := 0.0
-	var at_view := OpeningSets.shaft_y(55.0, ORE_Y)
+	var at_view := OpeningSets.shaft_y(47.0, ORE_Y)
 	var at_rope := OpeningSets.shaft_y(168.0, ORE_Y)
 	var at_slip := OpeningSets.shaft_y(214.0, ORE_Y)
 	var at_stop := OpeningSets.shaft_y(282.0, ORE_Y)
