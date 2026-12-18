@@ -988,7 +988,7 @@ func _process(delta: float) -> void:
 			if sim.ev_shattered >= 0:
 				Sfx.play("glass", 0.9, 1.3)
 				var ring := _to_screen(world.hooks[sim.ev_shattered * SimWorld.HOOK_STRIDE], world.hooks[sim.ev_shattered * SimWorld.HOOK_STRIDE + 1])
-				var shards := Shards.burst(_fx, Rect2(ring - Vector2(30, 30), Vector2(60, 60)), HookView.COL_RING, CrystalProps.LILAC, true, 9100 + sim.ev_shattered)
+				var shards := Shards.burst(_fx, Rect2(ring - Vector2(30, 30), Vector2(60, 60)), HookView.COL_FRAGILE, CrystalProps.LILAC, true, 9100 + sim.ev_shattered)
 				shards.z_index = 1
 			if sim.ev_crumbled >= 0:
 				_break_box(sim.ev_crumbled, false)
@@ -1177,7 +1177,9 @@ func _draw_crystal(delta: float) -> void:
 	for b in world.crystals_near(sim.y - 24.0, sim.y + 24.0):
 		if not _chunks.has(_box_chunk[b]):
 			continue
-		var alpha := 0.2
+		# Asleep: a ghost. Dark crystal keeps more of its colour, so it never
+		# passes for the clouded kind the lamp wakes.
+		var alpha := 0.42 if world.crystal_of[b] == 3 else 0.2
 		if sim.glow_left[b] > 0:
 			if world.crystal_of[b] == 2:
 				var hold := float(maxi(1, Sim.steps(world.mat(b, SimWorld.M_NOTE))))
@@ -1187,7 +1189,8 @@ func _draw_crystal(delta: float) -> void:
 		(_chunks[_box_chunk[b]]["rocks"] as LevelView).set_box_alpha(b, alpha)
 	for i: int in _hooks:
 		if i < world.hook_shatter.size() and world.hook_shatter[i] != 0:
-			(_hooks[i] as HookView).visible = sim.shatter_left[i] == 0
+			var left := sim.shatter_left[i]
+			(_hooks[i] as HookView).regrow = -1.0 if left == 0 else 1.0 - float(left) / float(PlayerSim.SHATTER_REGROW)
 
 
 ## Shows or hides drawn box b, if its chunk is drawn (a crumbled ledge).

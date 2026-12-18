@@ -23,10 +23,14 @@ const STRIKE_CLAY: int = 7       # clay, in a fall: the pick bites and holds (En
 # Singing Crystals (D-065). The lamp's light is a triangle from the shoulder
 # along the aim: LAMP_RANGE long, LAMP_SPREAD wide on each side per metre.
 const LAMP_RANGE: float = 6.0
-const LAMP_SPREAD: float = 0.36          # tan of 20 degrees
+const LAMP_SPREAD: float = 0.18          # tan of 10 degrees: a thin light, aimed with care (Ruben)
 const LAMP_LINGER: int = 60              # steps a clouded crystal stays solid after the light leaves it (0.5 s)
 const BEAM_HALF: float = 0.3             # a beam lights crystal this close to its line (m)
-const PRISM_MARGIN: float = 0.2          # forgiveness around a prism for the pick
+const PRISM_MARGIN: float = 0.2          # a prism this close to the pick's own swing is struck before anything else
+const PRISM_NEAR: float = 0.6            # a strike aimed this close to a prism still turns it (Ruben: easy to hit)
+const PRISM_REACH: float = 2.0           # how far along the aim a prism answers the pick (m), further than the pick itself
+const PRISM_HOLD: int = 360              # steps a struck prism holds the beam turned (3 s)
+const PRISM_FADE: int = 120              # steps the turned beam then fades (1 s) before it swings back
 const CRYSTAL_NEAR: float = 18.0         # crystal this far above or below the miner is worked out each step
 const SHATTER_TURNS: int = 2             # a crystal ring breaks when the swing turns round the second time
 const SHATTER_REGROW: int = 720          # steps until a broken crystal ring is whole again (6 s)
@@ -89,6 +93,8 @@ var drip_hit := PackedInt32Array()     # per drip: the period whose drop last hi
 var glow_left := PackedInt32Array()    # per box: steps a crystal stays solid (clouded: after the light leaves; humming: while it sounds); 0 = not solid
 var glowing := PackedInt32Array()      # crystal boxes with glow_left above 0
 var prism_k := PackedInt32Array()      # per prism: which of its ways it sends the beam
+var prism_left := PackedInt32Array()   # per prism: steps until a struck prism swings back to its resting way, 0 = at rest
+var prisms_turned := PackedInt32Array()   # prisms with prism_left above 0
 var shatter_left := PackedInt32Array() # per hook: steps until a broken crystal ring is whole again, 0 = whole
 var shattered := PackedInt32Array()    # crystal rings that are broken now
 var hook_turns: int = 0                # turns of the swing since the catch (a crystal ring holds one swing)
@@ -235,6 +241,9 @@ func reset_world() -> void:
 	prism_k.resize(world.prism_count())
 	for p in world.prism_count():
 		prism_k[p] = int(world.prisms[p * SimWorld.PRISM_STRIDE + 5])
+	prism_left.resize(world.prism_count())
+	prism_left.fill(0)
+	prisms_turned.resize(0)
 	shatter_left.resize(world.hook_count())
 	shatter_left.fill(0)
 	shattered.resize(0)
@@ -1760,6 +1769,8 @@ func copy_from(other: PlayerSim) -> void:
 	glow_left = other.glow_left.duplicate()
 	glowing = other.glowing.duplicate()
 	prism_k = other.prism_k.duplicate()
+	prism_left = other.prism_left.duplicate()
+	prisms_turned = other.prisms_turned.duplicate()
 	shatter_left = other.shatter_left.duplicate()
 	shattered = other.shattered.duplicate()
 	hook_turns = other.hook_turns
@@ -1965,6 +1976,9 @@ func _strike_crystal(sx: float, sy: float, dx: float, dy: float, reach: float, t
 		if t <= best_t + SimWorld.EPS and (note < 0 or t < best_t):
 			best_t = t
 			note = b
+	# A prism in the pick's own swing is struck first. Failing that, a humming
+	# crystal the pick meets sounds. Failing that, a strike aimed near a prism
+	# still turns it: a generous zone along a longer line, with no rock between.
 	var prism := -1
 	var prism_along := best_t * reach + feel.pick_bite
 	for p in world.prism_count():
@@ -1978,8 +1992,28 @@ func _strike_crystal(sx: float, sy: float, dx: float, dy: float, reach: float, t
 		if ox * ox + oy * oy <= limit * limit and along <= prism_along:
 			prism = p
 			prism_along = along
+	if prism < 0 and note < 0:
+		var nearest := INF
+		for p in world.prism_count():
+			var o := p * SimWorld.PRISM_STRIDE
+			var rx := world.prisms[o] - sx
+			var ry := world.prisms[o + 1] - sy
+			var along := clampf(rx * dx + ry * dy, 0.0, PRISM_REACH)
+			var ox := rx - dx * along
+			var oy := ry - dy * along
+			var limit := world.prisms[o + 2] + PRISM_NEAR
+			var away := rx * rx + ry * ry
+			if ox * ox + oy * oy > limit * limit or away >= nearest:
+				continue
+			# Rock between the shoulder and the prism's face stops the pick.
+			var dist := sqrt(away)
+			var t_wall := world.segment_hits_box(sx, sy, world.prisms[o], world.prisms[o + 1], _near)
+			if t_wall <= 1.0 and t_wall * dist < dist - world.prisms[o + 2] - PRISM_MARGIN:
+				continue
+			prism = p
+			nearest = away
 	if prism >= 0:
-		prism_k[prism] = (prism_k[prism] + 1) % int(world.prisms[prism * SimWorld.PRISM_STRIDE + 4])
+		_turn_prism(prism)
 		ev_strike = STRIKE_PRISM
 		ev_prism = prism
 		ev_strike_x = world.prisms[prism * SimWorld.PRISM_STRIDE]
@@ -2001,6 +2035,22 @@ func _strike_crystal(sx: float, sy: float, dx: float, dy: float, reach: float, t
 		world.off = gone
 	world.last_box = rock_box
 	return true
+
+
+## A struck prism turns to its next way that is not its resting way, and the
+## clock starts again: PRISM_HOLD steps turned, PRISM_FADE more while the
+## turned beam fades, then it swings back by itself (_step_crystals).
+func _turn_prism(p: int) -> void:
+	var o := p * SimWorld.PRISM_STRIDE
+	var ways := int(world.prisms[o + 4])
+	var rest := int(world.prisms[o + 5])
+	var k := (prism_k[p] + 1) % ways
+	if k == rest:
+		k = (k + 1) % ways
+	prism_k[p] = k
+	if prism_left[p] == 0:
+		prisms_turned.append(p)
+	prism_left[p] = PRISM_HOLD + PRISM_FADE
 
 
 ## A bell ring caught: every humming crystal in its rectangle sounds and holds,
@@ -2046,6 +2096,15 @@ func _step_crystals() -> void:
 			if shatter_left[h] > 0:
 				whole.append(h)
 		shattered = whole
+	if not prisms_turned.is_empty():
+		var held := PackedInt32Array()
+		for p in prisms_turned:
+			prism_left[p] -= 1
+			if prism_left[p] > 0:
+				held.append(p)
+			else:
+				prism_k[p] = int(world.prisms[p * SimWorld.PRISM_STRIDE + 5])
+		prisms_turned = held
 	if world.crystal_boxes.is_empty():
 		return
 	if world.beam_count() > 0:
@@ -2078,9 +2137,11 @@ func _step_crystals() -> void:
 		var y0 := world.boxes[i + 1]
 		var x1 := world.boxes[i + 2]
 		var y1 := world.boxes[i + 3]
+		# Clouded crystal answers the lamp only, dark crystal a beam only:
+		# neither light ever does the other's work.
 		var lit := kind == 1 and SimWorld.tri_hits_box(sx, sy, fx + wx, fy + wy, fx - wx, fy - wy, x0, y0, x1, y1)
 		var k := 0
-		while not lit and k < beam_pieces.size():
+		while kind == 3 and not lit and k < beam_pieces.size():
 			lit = SimWorld.beam_hits_box(beam_pieces[k], beam_pieces[k + 1], beam_pieces[k + 2], beam_pieces[k + 3], BEAM_HALF, x0, y0, x1, y1)
 			k += 4
 		if not lit:
@@ -2139,6 +2200,8 @@ func snapshot() -> PackedFloat64Array:
 			state.append(glow_left[b])
 		for k in prism_k:
 			state.append(k)
+		for left in prism_left:
+			state.append(left)
 		for left in shatter_left:
 			state.append(left)
 	return state

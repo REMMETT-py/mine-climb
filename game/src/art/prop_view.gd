@@ -196,31 +196,31 @@ func setup(entry: Dictionary, look: Look, glow_texture: Texture2D) -> void:
 		"drip_start":
 			DripProps.drip_start(self, width_m)
 		"geode_vault":
-			CrystalProps.geode_vault(self, width_m)
+			CrystalProps.geode_vault(self, entry)
 		"crystal_start":
 			CrystalProps.crystal_start(self, width_m)
 		"geode_heart":
-			CrystalProps.geode_heart(self, width_m)
+			CrystalProps.geode_heart(self, entry)
 		"crystal_curtain":
-			CrystalProps.crystal_curtain(self, width_m)
+			CrystalProps.crystal_curtain(self, entry)
 		"echo_crystal":
-			CrystalProps.echo_crystal(self, width_m)
+			CrystalProps.echo_crystal(self, entry)
 		"heartglass_crystal":
-			CrystalProps.heartglass_crystal(self, width_m)
+			CrystalProps.heartglass_crystal(self, entry)
 		"crossing_beams":
-			CrystalProps.crossing_beams(self, width_m)
+			CrystalProps.crossing_beams(self, entry)
 		"quartz_depths":
 			CrystalProps.quartz_depths(self, width_m)
 		"quartz_floor":
 			CrystalProps.quartz_floor(self, width_m)
 		"crystal_cascade":
-			CrystalProps.crystal_cascade(self, width_m)
+			CrystalProps.crystal_cascade(self, entry)
 		"bell_pillar":
-			CrystalProps.bell_pillar(self, width_m)
+			CrystalProps.bell_pillar(self, entry)
 		"cut_face":
-			CrystalProps.cut_face(self, width_m)
+			CrystalProps.cut_face(self, entry)
 		"crystal_organ":
-			CrystalProps.crystal_organ(self, width_m)
+			CrystalProps.crystal_organ(self, entry)
 		"lift_shaft":
 			CrystalProps.lift_shaft(self, entry)
 		"kestrel_rail":

@@ -5,6 +5,11 @@ extends RefCounted
 ## metres it answers the look there: a biome's own look, or a mix of two inside
 ## the zone where one biome turns into the next (biomes.json blend_zone_above).
 ## Answers are cached per 0.25 m, so asking per rock or per frame is cheap.
+##
+## A level never blends toward a biome that has no colours yet (looks.json
+## "biomes"): above the highest biome that has its own, everything keeps that
+## biome's look, with no blend zone, so the newest level holds its colour to
+## its top instead of sliding into the plain default (Ruben, level 7).
 
 const QUANTUM_M := 0.25
 
@@ -12,6 +17,7 @@ var look_id := ""
 var _biomes: Array = []          # [{key, y0, y1, zone: Vector2 or null}]
 var _looks := {}                 # biome key -> Look
 var _cache := {}                 # quantized height -> Look
+var _top := -1                   # index of the highest biome with colours of its own; -1: none, no limit
 
 
 func _init(p_look_id: String) -> void:
@@ -24,6 +30,9 @@ func _init(p_look_id: String) -> void:
 			var z: Array = b["blend_zone_above"]
 			zone = Vector2(float(z[0]), float(z[1]))
 		_biomes.append({"key": str(b["key"]), "y0": float(b["y0_m"]), "y1": float(b["y1_m"]), "zone": zone})
+	for i in _biomes.size():
+		if Look.has_biome_look(str(_biomes[i]["key"])):
+			_top = i
 
 
 func biome_look(key: String) -> Look:
@@ -37,6 +46,16 @@ func biome_look(key: String) -> Look:
 func keys_at(y: float) -> Array:
 	if _biomes.is_empty():
 		return ["", "", 0.0]
+	if _top >= 0 and y >= float(_biomes[_top]["y0"]):
+		# The highest biome with colours: it keeps them all the way up.
+		var own := str(_biomes[_top]["key"])
+		if _top > 0:
+			var below: Variant = _biomes[_top - 1]["zone"]
+			if below != null and y < (below as Vector2).y:
+				var zb: Vector2 = below
+				var ub := clampf((y - zb.x) / (zb.y - zb.x), 0.0, 1.0)
+				return [_biomes[_top - 1]["key"], own, ub * ub * (3.0 - 2.0 * ub)]
+		return [own, own, 0.0]
 	for i in _biomes.size():
 		var b: Dictionary = _biomes[i]
 		var zone: Variant = b["zone"]
