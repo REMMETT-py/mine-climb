@@ -235,6 +235,94 @@ func _build_hut(stage: Node2D) -> Dictionary:
 	insert.position = INSERT
 	insert.visible = false
 	parts["insert"] = insert
+	# Close, from below: the inside of the helmet, the drawing folded small and
+	# pushed under the webbing of the crown, where it will ride all the way down.
+	var lining := OpeningSets.paint(stage, func(c: OpeningSets.Paint) -> void:
+		var k: float = c.get_meta("k", 0.0)
+		var e := k * k * (3.0 - 2.0 * k)
+		OpeningSets.grad(c, Rect2(-1100, -700, 2200, 1400), Color(0.12, 0.07, 0.05), Color(0.24, 0.13, 0.08))
+		OpeningSets.radial(c, Vector2(-700, -500), 800.0, Color(1.0, 0.75, 0.4, 0.18))
+		var sway := Vector2(sin(c.t * 1.3) * 4.0, sin(c.t * 1.7) * 3.0)
+		c.draw_set_transform(sway, -0.06)
+		var shell := MinerView.COL_HELMET
+		# The brim and the shell, seen from inside: lit rim, shaded hollow.
+		var brim := PackedVector2Array()
+		var hollow := PackedVector2Array()
+		for j in 48:
+			var a := TAU * j / 48.0
+			brim.append(Vector2(cos(a) * 560.0, sin(a) * 420.0))
+			hollow.append(Vector2(cos(a) * 480.0, sin(a) * 350.0 + 10.0))
+		c.draw_colored_polygon(brim, CineActor.LINE)
+		var brim_in := PackedVector2Array()
+		for q in brim:
+			brim_in.append(q * 0.985)
+		c.draw_colored_polygon(brim_in, shell.darkened(0.15))
+		c.draw_colored_polygon(hollow, shell.darkened(0.55))
+		OpeningSets.radial(c, Vector2(-120, -90), 420.0, Color(shell.r, shell.g, shell.b, 0.35), 32)
+		# A scuffed sticker and the lamp's cable clip at the back.
+		c.draw_rect(Rect2(230, -250, 90, 60), Color(0.9, 0.9, 0.86))
+		c.draw_rect(Rect2(240, -240, 70, 12), Color(0.85, 0.3, 0.2))
+		c.draw_rect(Rect2(-40, -330, 80, 30), Color(0.15, 0.14, 0.16))
+		# The headband, with the owner's name written on it in marker.
+		var band := PackedVector2Array()
+		for j in 49:
+			var a := TAU * j / 48.0
+			band.append(Vector2(cos(a) * 340.0, sin(a) * 250.0 + 40.0))
+		c.draw_polyline(band, CineActor.LINE, 46.0)
+		c.draw_polyline(band, Color(0.26, 0.24, 0.24), 38.0)
+		for j in 24:
+			var a := TAU * j / 24.0
+			c.draw_circle(Vector2(cos(a) * 340.0, sin(a) * 250.0 + 40.0), 3.0, Color(0.42, 0.4, 0.4))
+		c.draw_string(Ui.font(Ui.FONT_HEAD), Vector2(-90, 312), tr("OP_NAME_MOREAU").to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 40, Color(0.85, 0.84, 0.8, 0.85))
+		# The folded drawing, sliding in under the crown strap.
+		var paper_at := Vector2(-300, 230).lerp(Vector2(-70, 30), e)
+		c.draw_set_transform(sway + paper_at.rotated(-0.06), -0.06 + lerpf(0.35, 0.08, e))
+		c.draw_rect(Rect2(-110, -80, 220, 160), Color(0, 0, 0, 0.3))
+		c.draw_rect(Rect2(-104, -86, 220, 160), Color(0.96, 0.93, 0.85))
+		c.draw_line(Vector2(6, -86), Vector2(6, 74), Color(0.8, 0.76, 0.68), 3.0)
+		c.draw_circle(Vector2(70, -40), 30.0, Color(1.0, 0.8, 0.25))
+		for j in 6:
+			var a := TAU * j / 6.0 + 0.3
+			c.draw_line(Vector2(70, -40) + Vector2.from_angle(a) * 36.0, Vector2(70, -40) + Vector2.from_angle(a) * 52.0, Color(1.0, 0.6, 0.15), 6.0)
+		c.draw_line(Vector2(-90, 50), Vector2(-20, -10), Color(0.3, 0.3, 0.55), 6.0)
+		c.draw_line(Vector2(-20, -10), Vector2(40, 40), Color(0.3, 0.3, 0.55), 6.0)
+		c.draw_set_transform(sway, -0.06)
+		# The crown straps cross over it.
+		for a: float in [0.75, 2.35]:
+			var from := Vector2(cos(a) * 340.0, sin(a) * 250.0 + 40.0)
+			var to := Vector2(cos(a + PI) * 340.0, sin(a + PI) * 250.0 + 40.0)
+			var mid := (from + to) * 0.5 + Vector2(0, -30)
+			for seg: Array in [[from, mid], [mid, to]]:
+				c.draw_line(seg[0], seg[1], CineActor.LINE, 62.0)
+				c.draw_line(seg[0], seg[1], Color(0.3, 0.3, 0.33), 54.0)
+				var along: Vector2 = (seg[1] - seg[0]).normalized()
+				var side := Vector2(-along.y, along.x)
+				for edge: float in [-20.0, 20.0]:
+					var p0: Vector2 = seg[0] + side * edge
+					var p1: Vector2 = seg[1] + side * edge
+					var n := int(p0.distance_to(p1) / 18.0)
+					for q in n:
+						c.draw_line(p0.lerp(p1, (q + 0.2) / n), p0.lerp(p1, (q + 0.6) / n), Color(0.55, 0.55, 0.57), 2.0)
+			# The clips where the straps hook into the band.
+			for end: Vector2 in [from, to]:
+				c.draw_rect(Rect2(end - Vector2(22, 16), Vector2(44, 32)), Color(0.16, 0.15, 0.17))
+		c.draw_circle(Vector2(0, -30), 46.0, CineActor.LINE)
+		c.draw_circle(Vector2(0, -30), 40.0, Color(0.36, 0.35, 0.37))
+		# A thumb pushing it home, then gone.
+		var away := clampf((k - 0.85) / 0.15, 0.0, 1.0)
+		var thumb_tip := paper_at + Vector2(-120, 70) + Vector2(-260, 260) * away
+		var thumb_base := thumb_tip + Vector2(-170, 160)
+		c.draw_line(thumb_base, thumb_tip, CineActor.LINE, 70.0)
+		c.draw_line(thumb_base, thumb_tip, MinerView.COL_SKIN, 58.0)
+		c.draw_circle(thumb_tip, 35.0, CineActor.LINE)
+		c.draw_circle(thumb_tip, 29.0, MinerView.COL_SKIN)
+		c.draw_circle(thumb_tip + Vector2(6, -6), 14.0, MinerView.COL_SKIN.lightened(0.25))
+		c.draw_set_transform(Vector2.ZERO)
+		OpeningSets.grad(c, Rect2(-1100, -700, 2200, 300), Color(0, 0, 0, 0.5), Color(0, 0, 0, 0))
+	, 9, true)
+	lining.position = INSERT
+	lining.visible = false
+	parts["lining"] = lining
 	return parts
 
 
@@ -396,12 +484,21 @@ func _shot_hut() -> void:
 	m.nod = 0.45
 	await _wait(0.5)
 	m.hand_at[1] = Vector2(26, -72)
-	await _wait(0.45)
-	m.props[1] = ""
-	Sfx.play("rustle", 0.3, 1.6)
+	await _wait(0.35)
+	# Close: the drawing, folded small, goes in under the webbing of the crown.
+	var lining: Node2D = p["lining"]
+	lining.set_meta("k", 0.0)
+	lining.visible = true
+	_cut(INSERT, 1.0)
+	_move(INSERT + Vector2(10, -16), 1.05, 2.0)
+	Sfx.play("rustle", 0.35, 1.5)
 	lamp.set_meta("on", true)
 	_say("OP_NAME_HALDEN", "OP_L_RADIO_ON", VOICE_HALDEN, true, 1.0)
-	await _wait(0.6)
+	create_tween().tween_method(func(v: float) -> void: lining.set_meta("k", v), 0.0, 1.0, 1.3).set_delay(0.15)
+	await _wait(1.7)
+	lining.visible = false
+	m.props[1] = ""
+	_cut(Vector2(-118, 6), 1.85)
 	m.hands = ["helmet", "helmet"] as Array[String]
 	m.nod = 0.0
 	await _wait(0.4)
