@@ -393,3 +393,38 @@ Ruben sent a final brief (`docs/FINAL-BRIEF.md`). It wins over the design bible 
 - **A colour and a theme for each level, blending up to the blizzard.** Ruben: "make sure from level 6 - 15 each level represents a unique colour and theme that transitions well from the last level up to the blizzard at the top." From level 6: ocean blue (Deep Water: rain, then the old sea), violet (Singing Crystals), magenta (Ghost Mine: lanterns, then furnaces), almost black (Pitch Black), rose (Wild Wind: the first daylight), lavender (Strange Pull: iron and aurora), pearl grey (Salt and Bone), ice blue (Blue Ice), silver (Breaking Point), white (White Storm). Each blends into the next through the height blend (D-056). Palettes in `tools/plan/biomes.py`.
 - **Tighter and tighter, with rhythm and pauses.** Ruben: "going up and up the jumps and timing need to get tighter and tigher with more rythem and pauses and extreme difficulty." Each level now has a tightest-timing target (`TIGHTEST_WINDOW_MS`, shown in `docs/BIOMES.md`): 500 ms at Rock Bottom, 170 ms in Green Hollow, 100 ms in Singing Crystals, 50 ms in Salt and Bone, 25 ms (three frames) at the Rim. The recorded route measures every window, and `tools/check_variety.py` already fails a level whose windows widen as it goes. Timed rooms come in rhythm: a timed run, then a ledge to pause on and read the next beat. The first is the **breathing stair** in Green Hollow: cracks in a wet stair breathe warm air on a shared beat; jump in as a breath starts (a 150 ms window), ride it up, wait on the ledge for the next one. Too early or too late drops you into the crack, and the next breath only lifts you back to the ledge you left.
 - **Rhythm modifier from level 6** (was level 10), dark from level 9, wind from level 10.
+
+## D-065 Singing Crystals mechanics (18 Dec 2026)
+
+Level 7's four new mechanics run inside the fixed 120 Hz simulation (`game/src/sim/player_sim.gd`, `sim_world.gd`), with no randomness. They are tested in `game/tests/unit/test_crystal.gd`. A world with no crystal skips all of it, so levels 1 to 6 step exactly as before, and their snapshots are unchanged.
+
+- **Clouded crystal** (material `lamp_crystal`, the old "lamp platform").
+  - It is solid only while light falls on it. Otherwise it is a pale violet ghost you pass through.
+  - The miner's lamp is a triangle from the shoulder along the aim: 6 m long (`LAMP_RANGE`), widening 0.36 m per metre, about 20 degrees each side (`LAMP_SPREAD`). A crystal block that overlaps the triangle wakes.
+  - A crystal also wakes within 0.3 m of a beam (below).
+  - After the light leaves, it stays solid exactly 60 steps, half a second (`LAMP_LINGER`). Then it clouds again.
+  - It never wakes while it overlaps the miner's body, so it can never trap or shove him.
+  - The aim the route already records is the lamp, so replays need nothing new.
+- **Humming crystal** (material `note_crystal`, "resonance note").
+  - Silent, it is a ghost.
+  - A pick strike makes it sing and turns it solid for its note: 2.5 s, set per material in `materials.json` (`note`).
+  - A new strike restarts the note.
+  - The strike is the ordinary pick swing. It reaches 1.3 m from the shoulder and lands 17 steps after the press, on the first humming block along the swing before rock.
+  - So a shelf is struck when it is beside you at chest height, never from on top of it.
+  - It never turns solid while it overlaps the body.
+  - Its brightness follows the note left, so you can see it fading.
+- **Beams and prisms** ("beam redirect").
+  - A beam is a straight ray from a crack (`beams` in a chunk: `at`, `dir` in 1/1024 turns, `len`).
+  - Rock stops it. Crystal and moving columns let it through.
+  - A prism (`prisms`: `at`, `r`, a list of directions, a start index `k`) lying within its radius of the ray sends the ray on in the prism's current direction.
+  - Each prism is visited once per ray, and a ray turns at most 8 times (`BEAM_PIECES`), so a loop cannot hang the step.
+  - Striking a prism (0.2 m of forgiveness) turns it to its next direction, in a cycle.
+  - Clouded crystal within 0.3 m of any piece of the beam is lit, as by the lamp.
+- **Crystal rings** (hook kind `shatter`, "hook shatter").
+  - The same red ring with its short chain, in violet crystal.
+  - It catches like any ring. It breaks the moment you let go, or when the swing turns round the second time, which drops you into the air as a release would.
+  - A broken ring cannot be caught. It grows back whole after 720 steps (6 s).
+  - One swing, no second try.
+- **Supports.** Crystal slabs are held like every platform, by drawn violet crystal struts (support style `crystal`, checked by `tools/check_supports.py`).
+- **Determinism.** All state is in the replay snapshot (glow timers, prism directions, ring timers) when the world has crystal. It is reset when the world resets: crystal clouded or silent, prisms at their start, rings whole.
+- **Recorder.** Rooms wait on these with ordinary route conditions: aims (`@x,y`) for the lamp, strikes, and step counts after a strike or a release. No arrival time is trusted.
