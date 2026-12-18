@@ -1094,7 +1094,7 @@ def build(world, t) -> list:
             t.go("", "vx<=", 0.05)
             t.go("RD", "x>=", e + 0.4)              # a crawl off the edge
             t.go("L", "land", [bed, e, xs])        # straight down by the wall, past the caps
-            t.go("R" if keys == "RJ" else "L", "x>=" if keys == "RJ" else "x<=", xs - 0.3 if keys == "RJ" else last[1] + 0.4)
+            t.go("R", "x>=", xs - 0.3 if keys == "RJ" else last[1] + 0.4)    # under the far wall / just past the last cap
             t.go(keys, "land", land_at)
     with t.choose("w", spread(e + 0.2, e + 1.2, 11), need=3, what="the walk off onto the first cap", unit="m") as w:
         t.go("R", "x>=", w)
