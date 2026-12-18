@@ -1058,6 +1058,113 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
+    t.begin("B07-S04-O03", ["bounce_cap", "resonance_note"], ["high"], difficulty=51, fall_cost=4.5)
+    # Ring, Then Bounce: a shelf of humming crystal juts from the ledge's
+    # edge, just over a jump. Strike it from the edge, run off under it onto
+    # the pale cap below with Space held, and drift back onto the shelf as
+    # the cap throws you up past it, while it still sings. Then up to the
+    # far ledge.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0)
+    e = t.x
+    N = note(e + 0.3, e + 1.6, f + 2.9)
+    hollow = f - 1.6
+    cap = (e + 1.9, e + 3.1, f - 0.6)
+    xw = e + 3.7
+    out = N[2] + 1.3
+    over(cap[2], N[2] - 0.3)
+    paved(xw - e, hollow)
+    t.box(cap[0], hollow, cap[1], cap[2], CAP)
+    paved(6.0, out)
+
+    def at_edge():
+        t.go("R", "x>=", e - 0.75)
+        t.go("", "vx<=", 0.0)
+        t.go("", "check", {"x": [e - 0.5, e + 0.0]})
+
+    def bounce(k, turn):
+        t.go("L", "x<=", e - 2.0)
+        t.go("", "vx>=", 0.0)
+        t.go("R", "x>=", e + 0.2)
+        t.go("RJ", "steps", k)
+        t.go("J", "vy>=", 6.0)
+        t.go("LJ", "land", [N[2], N[0] - 0.25, N[1] + 0.25])
+
+    t.go("R", "x>=", x0 - 1.0)
+    with t.must_fail("jumping for the shelf from the ledge, struck: it stands just over a jump"):
+        at_edge()
+        strike(N[0] + 0.1, N[2] - 0.45, 18)
+        t.go("L", "x<=", e - 1.6)
+        t.go("RJ", "land", [N[2], N[0] - 0.25, N[1] + 0.25])
+    with t.must_fail("the cap without a strike: you rise through the silent shelf"):
+        at_edge()
+        bounce(10, N[2] + 0.2)
+    with t.must_work("from the hollow, a jump back up to the ledge", limit=600):
+        t.go("R", "x>=", e + 1.0)
+        t.go("", "landed")
+        t.go("L", "x<=", e + 0.6)
+        t.go("LJ", "land", [f, e - 3.0, e + 0.3])
+    at_edge()
+    strike(N[0] + 0.1, N[2] - 0.45, 18)
+    with t.choose("k", list(range(0, 50, 1)), need=3, what="how long to keep running as you drop toward the cap") as k:
+        bounce(k, N[2] + 0.2)
+    t.go("", "vx>=", 0.0)
+    t.go("RJ", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B07-S04-O04", ["hook_static", "resonance_note", "release_launch"], difficulty=52, fall_cost=7.4)
+    # The Bell Perch: a red ring hangs high over a pit, out of reach from
+    # the ledge. Under it on the near side, a shelf of humming crystal: strike
+    # it, hop up, and leap for the ring from it before its note dies. Swing,
+    # let go, and land on the far ledge.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    N = note(e + 0.3, e + 2.2, f + 1.4)
+    A = W.hook(N[1] + 1.7, N[2] + 5.0, 0.4, 1.5)
+    ax = A["at"][0]
+    xw = round(ax + 2.4, 2)
+    out = N[2] + 3.8
+    low = f - DEEP
+    over(low, N[2], out)
+    floor(xw, low)
+    paved(6.0, out)
+    pit_back(e, f, low)
+
+    def perch():
+        t.go("R", "x>=", e - 0.9)
+        t.go("", "vx<=", 0.0)
+        strike(e + 0.6, N[2] - 0.2, 18)
+        t.go("RJ", "steps", 14)
+        t.go("J", "land", [N[2], N[0] - 0.25, N[1] + 0.25])
+        t.go("L", "x<=", N[0] + 0.6)
+        t.go("", "vx>=", 0.0)
+
+    t.go("R", "x>=", x0 - 1.0)
+    with t.must_fail("leaping for the ring from the ledge: it hangs out of reach", limit=700):
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(A))
+    with t.must_fail("a long wait on the shelf: its note dies under you", limit=900):
+        perch()
+        t.go("", "steps", 250)
+        t.go("R", "x>=", N[1] - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(A))
+    perch()
+    t.go("R", "x>=", N[1] - 0.3)
+    t.go("RJS", "mode", "HOOK", ring_aim(A))
+    t.go("S", "x<=", ax - 0.5, ring_aim(A))
+    t.go("S", "x>=", ax - 0.2, ring_aim(A))
+    with t.choose("r1", spread(ax + 0.2, ax + 1.7, 31), need=3, what="when to let go toward the far ledge", unit="m", limit=700) as r1:
+        t.go("S", "x>=", r1, ring_aim(A))
+        t.go("R", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)
     W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
