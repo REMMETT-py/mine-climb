@@ -72,6 +72,11 @@ static func load_biome_look(look_id: String, biome_key: String) -> Look:
 	return look
 
 
+## True when the biome has colours of its own in looks.json ("biomes").
+static func has_biome_look(biome_key: String) -> bool:
+	return not ((_file().get("biomes", {}) as Dictionary).get(biome_key, {}) as Dictionary).is_empty()
+
+
 static func load_look(look_id: String) -> Look:
 	var looks: Dictionary = _file().get("looks", {})
 	if not looks.has(look_id):

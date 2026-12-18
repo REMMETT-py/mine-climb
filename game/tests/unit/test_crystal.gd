@@ -575,3 +575,31 @@ func test_worlds_without_crystal_keep_their_snapshot() -> void:
 	s.place(0.0, 0.0)
 	s.step(R)
 	assert_false(s._crystal, "no crystal state joins the snapshot of an older level")
+
+
+## The look by height (LookBlend): a level never blends toward a biome that
+## has no colours yet. Singing Crystals went brown toward its top because it
+## blended into level 8, which has none (Ruben).
+func test_the_top_level_with_colours_keeps_them_to_its_top() -> void:
+	var blend := LookBlend.new("ember")
+	assert_true(Look.has_biome_look("crystal"), "level 7 has its violet")
+	var parsed: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/biomes.json"))
+	var top_key := ""
+	var top_y0 := 0.0
+	var keys := []
+	for b: Dictionary in parsed["biomes"]:
+		keys.append(str(b["key"]))
+		if Look.has_biome_look(str(b["key"])):
+			top_key = str(b["key"])
+			top_y0 = float(b["y0_m"])
+	for y: float in [top_y0 + 60.0, top_y0 + 330.0, top_y0 + 349.0, top_y0 + 360.0, top_y0 + 380.0, 4990.0]:
+		var k := blend.keys_at(y)
+		assert_eq(str(k[0]), top_key, "at %.0f m the look is still the highest coloured level's" % y)
+		assert_eq(str(k[1]), top_key, "with no blend toward a level that has no colours (%.0f m)" % y)
+	var own := blend.biome_look(top_key)
+	assert_eq(blend.at(top_y0 + 349.0).rock_top, own.rock_top, "the rock at the top of the level is its own colour")
+	# Below it the levels still blend into each other as before.
+	var below := blend.keys_at(top_y0 - 5.0)
+	assert_eq(str(below[1]), top_key, "the level under it blends up into it")
+	assert_ne(str(below[0]), top_key)
+	assert_gt(float(below[2]), 0.0)
