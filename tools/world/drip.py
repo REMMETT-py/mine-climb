@@ -4486,6 +4486,39 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
+    t.begin("B06-S26-O02", ["hook_underwater", "swim", "dive_breach"], ["low", "high"], difficulty=44, fall_cost=1.0)
+    # The Sump: a well of water no wider than a swing, a ring at the bottom
+    # of it and the way on above its far lip, higher than any breach. Dive
+    # the length of the well to the ring; the swing knocks from wall to wall,
+    # slow and heavy; let go going right and the water throws you up the well.
+    paved(1.0)
+    dev("B06S26b")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.5
+    a, b = pool(3.0, sfc - 9.0, sfc, roof=7.0)
+    R = W.hook(round(a + 1.4, 2), sfc - 5.0, 0.4, 1.5)
+    rx = R["at"][0]
+    X = (b, sfc + 4.9)                                        # higher than any breach
+    paved(6.0, X[1])
+    W.prop("still_pool", a, sfc, w=round(b - a, 2))
+    swim_in(120)
+    t.go("R", "x>=", rx - 0.2)
+    t.go("", "steps", 90)
+    with t.must_fail("the deepest breach up the well: the lip is higher still", limit=900):
+        dive_out(300, X[1], X[0] - 0.3, X[0] + 6.0)
+    t.go("D", "y<=", round(R["at"][1] - 3.6, 2))               # down past the ring: catch it on the way up
+    t.go("S", "mode", "HOOK", ring_aim(R))
+    t.go("S", "dir", -1, ring_aim(R))
+    with t.choose("r", spread(rx + 0.3, rx + 1.3, 21), need=3, what="when to let go, up the well", unit="m", limit=900) as r:
+        t.go("S", "dir", 1, ring_aim(R))
+        t.go("S", "x>=", r, ring_aim(R))
+        t.go("R", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
     # ================================================================ S27 Against the Flow (test: hook_underwater + current_ride)
     seg_mark("B06S27")
     paved(2.0)
@@ -4679,6 +4712,15 @@ def build(world, t) -> list:
         t.go("R", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
+    # ================================================================ S32 First Glints (rest)
+    # Points of colour in the rock, catching the lamp: the first crystals.
+    # The water is behind you; the singing caves are ahead.
+    seg_mark("B06S32")
+    paved(4.0)
+    W.prop("first_glints", t.x, t.f, w=10.0)
+    paved(10.0, roof=6.0)
+    paved(4.0)
 
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)
