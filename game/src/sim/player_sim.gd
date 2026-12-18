@@ -110,6 +110,7 @@ var hang_ux: float = 0.0               # hanging: the body's direction from the 
 var hang_uy: float = 1.0
 var spin: int = 0                      # steps S has been held on its own under water: the geyser's wind-up (0 = none)
 var slack: bool = false                # hanging with the chain slack (caught at or above the ring): falling until it is taut
+var turn_ago: int = 10000              # hanging: steps since the swing turned round at the top of a sway (10000: not lately)
 var beam_pieces := PackedFloat64Array()   # where the light goes this step: x0, y0, x1, y1 per piece
 # Ghost Mine (D-071): machines and rotten bolts.
 var mach_start := PackedInt32Array()   # per machine: a lever machine's run began at this step (-1: at rest); a cart's phase (0 rest, 1 rolling, 2 at the end, 3 rolling back)
@@ -195,6 +196,7 @@ var _buffer_steps: int
 var _swing_steps: int
 var _impact_left: int
 var _regrab_steps: int
+var _late_steps: int
 var _kick_v: float
 var _kick_lock_steps: int
 var _break_steps: int
@@ -240,6 +242,7 @@ func _init(p_feel: Feel, p_world: SimWorld) -> void:
 	_swing_steps = Sim.steps(feel.swing_time)
 	_impact_left = _swing_steps - int(round(_swing_steps * feel.swing_impact))
 	_regrab_steps = Sim.steps(feel.hook_regrab_time)
+	_late_steps = Sim.steps(feel.hook_late_release)
 	_kick_v = feel.wall_kick_speed_up()
 	_kick_lock_steps = Sim.steps(feel.wall_kick_lock)
 	_break_steps = Sim.steps(feel.coyote_time) + 6    # longer than coyote time: no jump out of a broken crust
@@ -367,6 +370,7 @@ func place(px: float, py: float) -> void:
 	hang_ux = 0.0
 	hang_uy = 1.0
 	slack = false
+	turn_ago = 10000
 	carry_vx = 0.0
 	tube = -1
 	tube_t = 0
@@ -1419,6 +1423,7 @@ func _try_hook(fx: float, fy: float) -> bool:
 	hang_ux = 0.0
 	hang_uy = 1.0
 	slack = false
+	turn_ago = 10000
 	var o := best * SimWorld.HOOK_STRIDE
 	var gx := x - world.hooks[o]
 	var gy := y + feel.hook_grip_height - world.hooks[o + 1]
@@ -1495,26 +1500,37 @@ func _ring_under_water() -> int:
 	return world.water_at(world.hooks[o], world.hooks[o + 1], 0.0)
 
 
+## Which way a release would throw the miner right now: the way the swing is
+## going, and for a moment after the swing has turned round at the top of a
+## sway, still the way it was going. The best throw (the front of the swing)
+## and the weakest (the back of the swing the other way) used to be one step
+## apart; a hand a hair late got the weak one, the other way.
+func release_dir() -> int:
+	return -swing_dir if turn_ago <= _late_steps else swing_dir
+
+
 ## Letting go: a fling in the swing's direction, higher the further forward
 ## and up the swing was. Never a drop straight down (D-037).
 func _release() -> void:
 	var o := hook * SimWorld.HOOK_STRIDE
 	var gx := x - world.hooks[o]
+	var dir := release_dir()
 	# How far forward the miner is along the arc: -1 at the back, +1 at the front.
 	var reach := rope * maxf(sqrt(maxf(1.0 - (1.0 - swing_top / rope) * (1.0 - swing_top / rope), 0.0)), 0.0001)
-	var forward := clampf(swing_dir * gx / reach, -1.0, 1.0)
+	var forward := clampf(dir * gx / reach, -1.0, 1.0)
 	mode = Mode.AIR
 	ground = GROUND_NONE
-	facing = swing_dir
+	facing = dir
 	hang_ux = 0.0
 	hang_uy = 1.0
 	slack = false
-	vx = swing_dir * feel.hook_fling_speed
+	turn_ago = 10000
+	vx = dir * feel.hook_fling_speed
 	if world.hook_sway[hook] >= 0:
 		# A ring that sways adds its own speed: let go as it swings your way
 		# and you fly further. It never turns the fling back.
 		var carried := vx + feel.sway_carry * world.hook_speed_x(hook, step_count)
-		vx = swing_dir * maxf(swing_dir * carried, feel.hook_fling_speed * 0.5)
+		vx = dir * maxf(dir * carried, feel.hook_fling_speed * 0.5)
 	vy = lerpf(feel.hook_fling_up_min, feel.hook_fling_up_max, (forward + 1.0) * 0.5)
 	if world.hook_machine[hook] >= 0:
 		# A ring that a machine carries (a counterweight's chain, a ring on a
@@ -1558,6 +1574,8 @@ func _step_hook() -> void:
 	var hy := world.hooks[o + 1]
 	var grip := feel.hook_grip_height
 	facing = swing_dir
+	if turn_ago < 10000:
+		turn_ago += 1
 	vy -= feel.hook_gravity * Sim.DT
 	var x0 := x
 	var y0 := y
@@ -1607,6 +1625,7 @@ func _step_hook() -> void:
 		var tried := (-gy * (nx - x0) + gx * (ny - y0))
 		swing_dir = -1 if tried > 0.0 else (1 if tried < 0.0 else -swing_dir)
 		swing_top = clampf(above_lowest, 0.0, rope)
+		turn_ago = 10000   # turned by rock: a release throws away from it at once
 		ev_swing_turned = true
 		ev_hang_hit = true
 		if world.hook_shatter[hook] != 0:
@@ -1614,6 +1633,7 @@ func _step_hook() -> void:
 	elif above_lowest >= swing_top - 0.01 and swing_dir * gx > 0.0:
 		# The top of the sway: turn round.
 		swing_dir = -swing_dir
+		turn_ago = 0
 		ev_swing_turned = true
 		if world.hook_shatter[hook] == 1:
 			hook_turns += 1
@@ -1910,6 +1930,7 @@ func copy_from(other: PlayerSim) -> void:
 	hang_ux = other.hang_ux
 	hang_uy = other.hang_uy
 	slack = other.slack
+	turn_ago = other.turn_ago
 	beam_pieces = other.beam_pieces.duplicate()
 	mach_start = other.mach_start.duplicate()
 	mach_s = other.mach_s.duplicate()
@@ -1928,6 +1949,40 @@ func copy_from(other: PlayerSim) -> void:
 	tube_x0 = other.tube_x0
 	tube_y0 = other.tube_y0
 
+
+
+## Puts the shared world back as this simulation left it: a copy stepped ahead
+## (the release hint) moves columns, swaying rings and machines, and turns
+## boxes on and off; the next real step would put them back anyway, but a
+## frame drawn before it must not show the copy's future.
+func restore_world() -> void:
+	if not (world.movers.is_empty() and world.sways.is_empty()):
+		world.place_movers(step_count)
+	world.off = gone
+	for m in mach_off.size() / 4:
+		world.place_machine(m, mach_off[m * 4 + 2], mach_off[m * 4 + 3])
+
+
+## The release hint (Ruben, 0.7.4: "the balls that show the trajectory"): where
+## the miner would be, every `every` steps, if the button were let go on the
+## next step and `input` held from then on. It runs this very simulation on
+## `ghost` (a scratch copy), so the release in it is the real one, step for
+## step: the dots and the throw can never disagree. A point's z is 1 while the
+## copy is still in the air, 0 once it has landed or caught something.
+func predict_release(ghost: PlayerSim, input: int, aim_units: int, count: int, every: int) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	ghost.copy_from(self)
+	var keys := input & ~Sim.IN_SWING
+	var alive := true
+	for i in count:
+		for _k in every:
+			if not alive:
+				break
+			ghost.step(keys, aim_units)
+			alive = ghost.mode == Mode.AIR
+		out.append(Vector3(ghost.x, ghost.y, 1.0 if alive else 0.0))
+	restore_world()
+	return out
 
 # ---------------------------------------------------------------- drips
 
@@ -2684,7 +2739,7 @@ func snapshot() -> PackedFloat64Array:
 		ground_box, bounces, fall_top, stagger, down_ago, swing_dir, swing_top,
 		kick_side, wall_side, wall_ago, kick_lock,
 		stroke, 1.0 if breaching else 0.0,
-		hang_ux, hang_uy, 1.0 if slack else 0.0, down_left, down_total,
+		hang_ux, hang_uy, 1.0 if slack else 0.0, down_left, down_total, turn_ago,
 	])
 	for i in gone.size():
 		state.append(gone[i] + 2 * crumble_left[i] + 100000 * regrow_left[i])

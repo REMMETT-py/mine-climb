@@ -1086,11 +1086,6 @@ func _draw_frame(delta: float) -> void:
 		hv.grip = Vector2(Units.m(x - sim.hook_x()), -Units.m(y + sim.feel.hook_grip_height - sim.hook_y()))
 		_rope_line.default_color = HookView.COL_ROPE if hv.kind == "rope" else Color(0.72, 0.7, 0.76)
 	_rope_line.visible = hooked
-	if hooked and not _hint.visible:
-		# A new catch: no dots until its own path is worked out.
-		_hint_next = 0
-		for dot in _hint.get_children():
-			(dot as Polygon2D).visible = false
 	_hint.visible = hooked
 	if hooked:
 		var ring := _to_screen(sim.hook_x(), sim.hook_y())
@@ -2107,44 +2102,24 @@ func _build_rope() -> void:
 		dot.material = _unshaded()
 		_hint.add_child(dot)
 	_ghost = PlayerSim.new(sim.feel, world)
-	_hint_at.resize(_hint.get_child_count())
 
 
 ## The faint release hint: where the miner would fly if they let go right now
-## and kept holding the same keys. It runs the real simulation on a copy, so
-## it is exact, and it stops where the copy would touch rock.
+## and kept holding the same keys. It runs the real release on a copy of the
+## simulation (PlayerSim.predict_release), worked out afresh every frame from
+## the state the next step starts from, so the dots and the throw agree exactly
+## (Ruben, 0.7.4: the dots promised a throw the miner never got). It stops
+## where the copy would land.
 func _update_hint() -> void:
-	# The prediction is worked out over two frames (half the dots each) and
-	# shown when complete: the same path, at half the cost per frame.
 	var dots := _hint.get_child_count()
-	if _hint_next == 0:
-		_ghost.copy_from(sim)
-		_ghost.step(_last_input & ~Sim.IN_SWING, sim.aim)
-		_hint_alive = true
-		_hint_input = _last_input & ~Sim.IN_SWING
-		_hint_aim = sim.aim
-	var stop := mini(dots, _hint_next + (dots + 1) / 2)
-	for i in range(_hint_next, stop):
-		for _k in 7:
-			if _ghost.mode != PlayerSim.Mode.AIR:
-				_hint_alive = false
-				break
-			_ghost.step(_hint_input, _hint_aim)
-		_hint_at[i] = Vector3(_ghost.x, _ghost.y + 0.8, 1.0 if _hint_alive else 0.0)
-	_hint_next = stop
-	if _hint_next >= dots:
-		_hint_next = 0
-		for i in dots:
-			var dot := _hint.get_child(i) as Polygon2D
-			dot.visible = _hint_at[i].z > 0.5
-			dot.position = _to_screen(_hint_at[i].x, _hint_at[i].y)
+	var path := sim.predict_release(_ghost, _last_input, sim.aim, dots, 7)
+	for i in dots:
+		var dot := _hint.get_child(i) as Polygon2D
+		dot.visible = path[i].z > 0.5
+		dot.position = _to_screen(path[i].x, path[i].y + 0.8)
 
 
-var _hint_next := 0
-var _hint_alive := true
-var _hint_input := 0
-var _hint_aim := 0
-var _hint_at: Array[Vector3] = []
+
 
 
 ## Beacons: the checkpoint monuments. Walking past one lights it for good;
