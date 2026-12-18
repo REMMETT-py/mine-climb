@@ -2358,6 +2358,56 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
+    t.begin("B07-S08-O04", ["crumble_ledge", "beam_redirect", "run_gap"], ["rhythm"], difficulty=57, fall_cost=4.4)
+    # Ash Shadow: the last of the floor is a crust of ash, and a shaft of
+    # light falls on it from the roof. Under the crust, on the pit floor, a
+    # prism waits to throw that light up onto a dark slab across the gap.
+    # The crust is the shadow: step on it, let it start to go, and leave it
+    # late enough that the light is through before you reach the slab.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0)
+    e = t.x
+    t.box(e, f - 0.3, e + 1.4, f, ASH)
+    A = (e, e + 1.4, f)
+    W.beam(e + 0.7, f + 6.6, DOWN, 12.5)
+    D = dark(e + 2.0, e + 5.0, f + 0.6)
+    xw = D[1] + 1.4
+    out = D[2] + 1.2
+    low = f - 2.2
+    over(low, D[2], out)
+    floor(xw, low, roof=8.0)
+    prism_on_floor(e + 0.7, low, [RIGHT + 139, DOWN])
+    paved(6.0, out)
+    with t.must_work("from the pit under the crust, the floor is one jump up", limit=1800):
+        t.go("R", "x>=", A[1] + 0.5)
+        t.go("", "steps", 60)
+        t.go("", "check", {"y": [low - 0.05, low + 0.05]})
+        t.go("L", "x<=", e + 0.5)
+        t.go("LJ", "land", [f, e - 8.0, e + 0.3])
+    t.go("R", "x>=", x0 + 0.5)
+    t.go("", "vx<=", 0.0)
+    with t.must_fail("running straight over the ash: the light comes through too late", limit=600):
+        t.go("R", "x>=", A[1] - 0.3)
+        t.go("RJ", "steps", 6)
+        t.go("R", "land", [D[2], D[0] - 0.25, D[1] + 0.25])
+    t.go("R", "x>=", e - 0.15)
+    t.go("", "vx<=", 0.0)
+    t.go("", "check", {"x": [e + 0.1, e + 0.7], "y": [f - 0.05, f + 0.05]})
+    with t.choose("w", list(range(0, 80, 2)), need=3, what="how long to stand on the ash before the run") as w:
+        t.go("", "steps", w)
+        t.go("R", "x>=", A[1] - 0.3)
+        t.go("RJ", "steps", 6)
+        t.go("R", "land", [D[2], D[0] - 0.25, D[1] + 0.25])
+        t.go("L", "vx<=", 0.0)
+        t.go("", "check", {"x": [D[0], D[1] - 0.3], "y": [D[2] - 0.05, D[2] + 0.05]})
+    t.go("L", "x<=", D[1] - 0.7)
+    t.go("", "vx>=", 0.0)
+    t.go("RJ", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)
     W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
