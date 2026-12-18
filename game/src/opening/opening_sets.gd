@@ -988,6 +988,7 @@ static func cab(parent: Node2D) -> Dictionary:
 
 const ICE_Y := 260.0
 const CAMP_PARK_X := 1560.0
+const SIGH_SECONDS := 6.5          # one slow breath of the hole
 
 ## The plain at dawn, `length` pixels long, the camp at the end of the track
 ## and the Sigh beyond it, breathing mist. Returns the maw's centre.
@@ -1103,6 +1104,23 @@ static func ice(parent: Node2D, length: float) -> Dictionary:
 			near.append(maw + Vector2(cos(a) * (rx + 4.0), sin(a) * (ry + 4.0)))
 		c.draw_polyline(near, Color(1.0, 0.86, 0.78, 0.8), 5.0)
 	, 1)
+	# The Sigh breathing: every few seconds a slow swell of mist rises out of
+	# the hole and sinks back (the crew say it sighs).
+	paint(parent, func(c: Paint) -> void:
+		var breath := pow(maxf(0.0, sin(c.t * TAU / SIGH_SECONDS - 1.2)), 3.0)
+		# A low breath of air as each swell begins, heard only while we are here.
+		var n := int(floor(c.t / SIGH_SECONDS - 1.2 / TAU))
+		if n != int(c.get_meta("n", n)) and c.is_visible_in_tree():
+			Sfx.play("whoosh", 0.22, 0.45)
+		c.set_meta("n", n)
+		for k in 6:
+			var rise := 40.0 + k * 50.0 + breath * (60.0 + k * 40.0)
+			var at := maw + Vector2(sin(k * 1.7 + c.t * 0.3) * 160.0, -rise)
+			var a := (0.05 + 0.11 * breath) * (1.0 - k / 7.0)
+			c.draw_set_transform(at, 0.0, Vector2(2.6, 0.7))
+			radial(c, Vector2.ZERO, 120.0 + k * 30.0 + breath * 40.0, Color(0.8, 0.86, 0.97, a), 24)
+		c.draw_set_transform(Vector2.ZERO)
+	, 2, true)
 	# Mist breathing out of the hole.
 	for k in 2:
 		var mist := smoke(parent, maw + Vector2(-80.0 + k * 160.0, -20), 18, Color(0.75, 0.82, 0.95, 0.16), 2, 4.0, -14.0 - k * 8.0)
