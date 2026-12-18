@@ -8176,6 +8176,95 @@
     6725.65,
     1246.15
    ]
+  },
+  {
+   "id": "B07-S01-O04",
+   "biome": "B07",
+   "segment": "B07-S01",
+   "mechanics": [
+    "lamp_platform",
+    "bounce_cap"
+   ],
+   "modifiers": [
+    "high"
+   ],
+   "difficulty": 43,
+   "fall_cost_m": 4.6,
+   "layout_hash": "cf6c3b6d7a3aebd4",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    6735.35,
+    1247.15,
+    6741.35,
+    1250.25
+   ]
+  },
+  {
+   "id": "B07-S01-O05",
+   "biome": "B07",
+   "segment": "B07-S01",
+   "mechanics": [
+    "lamp_platform",
+    "ledge_hop"
+   ],
+   "modifiers": [
+    "mirror"
+   ],
+   "difficulty": 44,
+   "fall_cost_m": 5.0,
+   "layout_hash": "c2e8a8e4273eb10e",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    6751.35,
+    1252.25,
+    6757.35,
+    1255.35
+   ]
+  },
+  {
+   "id": "B07-S02-O01",
+   "biome": "B07",
+   "segment": "B07-S02",
+   "mechanics": [
+    "lamp_platform",
+    "run_gap"
+   ],
+   "modifiers": [
+    "slow"
+   ],
+   "difficulty": 45,
+   "fall_cost_m": 6.5,
+   "layout_hash": "715f05b6fd4d6f7c",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    6781.55,
+    1255.05,
+    6786.55,
+    1258.15
+   ]
+  },
+  {
+   "id": "B07-S02-O02",
+   "biome": "B07",
+   "segment": "B07-S02",
+   "mechanics": [
+    "lamp_platform",
+    "run_gap",
+    "short_hop"
+   ],
+   "modifiers": [
+    "narrow"
+   ],
+   "difficulty": 46,
+   "fall_cost_m": 6.0,
+   "layout_hash": "edc9543f873b7186",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    6805.15,
+    1257.3,
+    6813.15,
+    1260.4
+   ]
   }
  ],
  "built_biomes": [

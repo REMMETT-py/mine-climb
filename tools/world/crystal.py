@@ -307,6 +307,181 @@ def build(world, t) -> list:
         t.go("", "top<=", [a + 1.0, f + 0.0005])
         t.go("LJ", "land", [f, a - 0.3, b + 0.3])
 
+    t.begin("B07-S01-O04", ["lamp_platform", "bounce_cap"], ["high"], difficulty=43, fall_cost=4.6)
+    # Cap to Glass: a pale cap grows in a hollow, and high over its far side a
+    # ledge of clouded crystal stands out from the wall. Land on the cap with
+    # Space held and it throws you higher than any jump: light the ledge on
+    # the way up and come down on it. Missed, you fall back to the cap.
+    paved(2.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0)
+    e = t.x
+    hollow = f - 1.6
+    cap = (e + 0.5, e + 2.1, f - 0.6)
+    G = glass(e + 2.7, e + 4.7, f + 2.9)
+    xw = G[1]
+    out = f + 4.1
+    over(f, G[2])
+    paved(xw - t.x, hollow)
+    t.box(cap[0], hollow, cap[1], cap[2], CAP)
+    paved(6.0, out)
+    with t.must_fail("the lamp turned down at the cap: the ledge stays a ghost and you fall back"):
+        t.go("R", "x>=", x0 - 0.5, pt(e + 1.0, f - 3.0))
+        t.go("R", "x>=", e - 2.0, pt(e + 1.0, f - 3.0))
+        t.go("RJ", "landed", 0, pt(e + 1.0, f - 3.0))
+        t.go("", "check", {"y": [G[2] - 0.05, G[2] + 0.05]})
+    with t.must_fail("the cap without Space: the low throw does not reach the ledge"):
+        t.go("R", "x>=", x0 - 0.5, mid(G))
+        t.go("R", "x>=", e + 0.5, mid(G))
+        t.go("R", "landed", 0, mid(G))
+        t.go("", "check", {"y": [G[2] - 0.05, G[2] + 0.05]})
+    t.go("R", "x>=", x0 - 1.6, mid(G))
+    with t.choose("tk", spread(e - 3.6, e - 2.2, 29), need=4, what="the jump onto the cap", unit="m") as tk:
+        t.go("R", "x>=", tk, mid(G))
+        t.go("RJ", "land", [G[2], G[0], G[1]], mid(G))     # a cap is no landing: it throws you on
+    t.go("", "steps", 4, mid(G))
+    t.go("L", "x<=", G[1] - 1.6, mid(G))
+    t.go("", "vx>=", 0.0, mid(G))
+    t.go("R", "x>=", G[1] - 0.6, mid(G))
+    t.go("RJ", "land", [out, xw, xw + 5.0], mid(G))
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B07-S01-O05", ["lamp_platform", "ledge_hop"], ["mirror"], difficulty=44, fall_cost=5.0)
+    # The Glass Stair: three ledges of clouded crystal up a tall room, right,
+    # left, right. On each one the lamp has to go ahead to the next: the
+    # ledge behind fades a moment later, so you keep moving. A miss drops you
+    # to the floor of the room.
+    paved(2.0)
+    f = t.f
+    x0 = t.x
+    G1 = glass(x0 + 5.6, x0 + 7.6, f + 1.5)
+    G2 = glass(x0 + 1.8, x0 + 3.8, f + 3.0)
+    G3 = glass(x0 + 5.0, x0 + 7.0, f + 4.3)
+    xw = x0 + 8.0
+    out = f + 5.1
+    over(f, G2[2], G3[2], out)
+    paved(xw - x0, f, roof=7.5)
+    paved(6.0, out)
+    with t.must_fail("the lamp kept on the floor: no ledge wakes"):
+        t.go("R", "x>=", G1[0] - 1.4, pt(x0 + 4.0, f - 2.0))
+        t.go("RJ", "land", [G1[2], G1[0], G1[1]], pt(x0 + 4.0, f - 2.0))
+    t.go("R", "x>=", G1[0] - 2.6, mid(G1))
+    with t.choose("tk", spread(G1[0] - 2.4, G1[0] - 0.4, 21), need=4, what="the hop onto the first ledge", unit="m") as tk:
+        t.go("R", "x>=", tk, mid(G1))
+        t.go("RJ", "land", [G1[2], G1[0], G1[1]], mid(G1))
+    t.go("R", "x>=", G1[1] - 0.6, mid(G1))
+    t.go("", "vx<=", 0.0, mid(G1))
+    with t.choose("n", list(range(0, 40, 2)), need=3, what="how long to stand on the first ledge, the lamp on the next") as n:
+        t.go("", "steps", n, mid(G2))
+        t.go("L", "x<=", G1[0] + 0.3, mid(G2))
+        t.go("LJ", "land", [G2[2], G2[0], G2[1]], mid(G2))
+    t.go("L", "x<=", G2[0] + 0.5, mid(G3))
+    t.go("R", "x>=", G2[1] - 0.3, mid(G3))
+    t.go("RJ", "land", [G3[2], G3[0], G3[1] + 0.25], mid(G3))
+    t.go("R", "x>=", G3[1] - 0.4, pt(xw + 1.0, out))
+    t.go("RJ", "land", [out, xw, xw + 5.0], pt(xw + 2.0, out))
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
+    # ================================================================ S02 Light Bridge (test: lamp_platform + run_gap)
+    if os.environ.get("CRYSTAL_HEIGHTS"):
+        print(f"S02 plan {at('B07-S02') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
+    seg_mark("B07S02")
+    paved(2.0)
+
+    t.begin("B07-S02-O01", ["lamp_platform", "run_gap"], ["slow"], difficulty=45, fall_cost=6.5)
+    # The Light Bridge: eight tiles of clouded crystal across a gulf, each a
+    # hand higher than the last. Run, and carry the light ahead of you: the
+    # bridge wakes in front and fades behind. At its end a running jump to
+    # the far ledge. Look back, or at the roof, and the bridge is not there.
+    f = t.f
+    x0 = t.x
+    paved(4.0)
+    e = t.x
+    tiles = [glass(e + 1.6 + 1.5 * k, e + 1.6 + 1.5 * (k + 1), f + 0.9) for k in range(8)]
+    end = tiles[-1][1]
+    a = round(end + 1.6, 2)
+    out = tiles[-1][2] + 1.9
+    low = f - DEEP
+    over(low, tiles[0][2], out)
+    floor(a, low)
+    paved(5.0, out)
+    with t.must_fail("the lamp held back over the shoulder: the tiles ahead stay ghosts"):
+        t.go("R", "x>=", e - 0.5, pt(e + 2.4, f + 0.6))
+        t.go("RJ", "land", [f + 0.9, tiles[0][0], tiles[1][1]], pt(e + 2.4, f + 0.6))
+        t.go("R", "x>=", tiles[3][0], pt(e - 6.0, f + 3.0))
+        t.go("", "steps", 30)
+        t.go("", "check", {"y": [f + 0.85, f + 3.0], "grounded": True})
+    pit_back(e, f, low, aim=pt(e + 1.0, low - 9.0))
+    t.go("R", "x>=", x0 - 1.0, pt(e + 2.4, f + 0.6))
+    t.go("R", "x>=", e - 0.5, pt(e + 2.4, f + 0.6))
+    t.go("RJ", "land", [f + 0.9, tiles[0][0], tiles[2][1]], pt(e + 4.0, f + 0.6))
+    for k in range(1, 8):
+        t.go("R", "x>=", tiles[k][0] + 0.75, pt(tiles[k][0] + 3.5, tiles[k][2] - 0.2))
+    with t.choose("tk", spread(end - 1.4, end + 0.27, 18), need=4, what="the jump off the end of the bridge", unit="m") as tk:
+        t.go("R", "x>=", tk, pt(end + 2.0, out - 0.5))
+        t.go("RJ", "land", [out, a, a + 5.0], pt(a + 3.0, out))
+    t.run_to(t.x - 1.5)
+    t.end(area=(a, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B07-S02-O02", ["lamp_platform", "run_gap", "short_hop"], ["narrow"], difficulty=46, fall_cost=6.0)
+    # Under the Lintel: tiles of clouded crystal under a low roof of rock,
+    # each a step higher, with gaps between them. A full jump strikes the roof
+    # and drops you short; a tap of Space clears each gap under it. The light
+    # goes ahead of every hop.
+    paved(2.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0)
+    e = t.x
+    gap = 1.6
+    w = 1.4
+    tiles = []
+    x = e + gap
+    for k in range(4):
+        tiles.append(glass(x, x + w, f + 0.45 * (k + 1)))
+        x += w + gap
+    a = round(x, 2)
+    out = tiles[-1][2] + 0.45
+    head = 2.35
+    for k, g in enumerate(tiles):
+        lo = g[0] - gap
+        t.box(lo, g[2] + head, g[1] + 0.001, g[2] + head + 6.0)           # the low roof, stepped with the tiles
+    t.box(a - gap, out + head, a + 1.0, out + head + 6.0)
+    low = f - DEEP
+    over(low, tiles[0][2], out)
+    floor(a, low, ceil=None)
+    paved(5.0, out, ceil=out + 2.6)
+    paved(3.0, out)
+    with t.must_fail("a full jump: the roof stops it and you fall short of the tile"):
+        t.go("R", "x>=", e - 0.3, mid(tiles[0]))
+        t.go("RJ", "land", [tiles[0][2], tiles[0][0], tiles[0][1]], mid(tiles[0]))
+        t.go("R", "x>=", tiles[0][1] - 0.3, mid(tiles[1]))
+        t.go("RJ", "land", [tiles[1][2], tiles[1][0], tiles[1][1]], mid(tiles[1]))
+    pit_back(e, f, low, aim=pt(e + 1.0, low - 9.0))
+    t.go("R", "x>=", x0 + 1.0, mid(tiles[0]))
+    t.go("", "steps", 1)
+    prev = (e, f)
+    for k, g in enumerate(tiles):
+        nxt = tiles[k + 1] if k + 1 < len(tiles) else (a, a + 3.0, out)
+        if k == 1:
+            with t.choose("hop", spread(prev[0] - 0.9, prev[0] - 0.1, 17), need=3, what="the hop onto the second tile", unit="m") as hop:
+                t.go("R", "x>=", hop, mid(g))
+                t.go("RJ", "steps", 3, mid(g))
+                t.go("R", "land", [g[2], g[0] - 0.25, g[1] + 0.25], mid(nxt))
+        else:
+            t.go("R", "x>=", prev[0] - 0.5, mid(g))
+            t.go("RJ", "steps", 3, mid(g))
+            t.go("R", "land", [g[2], g[0] - 0.25, g[1] + 0.25], mid(nxt))
+        prev = (g[1], g[2])
+    t.go("R", "x>=", prev[0] - 0.5, pt(a + 1.0, out - 0.4))
+    t.go("RJ", "steps", 3, pt(a + 1.0, out - 0.4))
+    t.go("R", "land", [out, a - 0.25, a + 5.0], pt(a + 3.0, out - 0.4))
+    t.run_to(t.x - 1.5)
+    t.end(area=(a, out - 0.1, t.x, out + 3.0))
+
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)
     W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
