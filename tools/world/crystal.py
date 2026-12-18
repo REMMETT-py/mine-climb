@@ -2718,6 +2718,49 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
+    t.begin("B07-S09-O04", ["beam_redirect", "column_steps", "short_hop"], ["narrow"], difficulty=59, fall_cost=6.2)
+    # The Lit Stair: three narrow posts of dark crystal climb out over the
+    # pit, each a step above the last, all on one slanting line from the
+    # prism at the edge. Turned, the light runs up the stair and every post
+    # holds; three short hops, each onto a top no wider than a boot-length.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0)
+    e = t.x
+    P = prism_on_floor(e - 1.2, f, [DOWN, RIGHT + 31])
+    W.beam(P[0], f + 6.6, DOWN, 13.4)
+    C1 = dark(e + 1.0, e + 1.8, f + 0.6)
+    C2 = dark(e + 2.8, e + 3.6, f + 1.4)
+    C3 = dark(e + 4.6, e + 5.4, f + 2.2)
+    xw = C3[1] + 1.4
+    out = C3[2] + 0.8
+    low = f - DEEP
+    over(low, C1[2], C2[2], C3[2], out)
+    floor(xw, low, roof=8.0)
+    paved(6.0, out)
+    pit_back(e, f, low)
+    t.go("R", "x>=", e - 1.1)
+    t.go("", "vx<=", 0.0)
+    with t.must_fail("the first post with the prism unturned: dark, it lets you through", limit=600):
+        with t.choose("kf", list(range(4, 60, 2)), need=1, what="any hold onto the dark post") as kf:
+            t.go("RJ", "steps", kf)
+            t.go("J", "land", [C1[2], C1[0] - 0.25, C1[1] + 0.25])
+    t.go("L", "x<=", P[0] - 0.7)
+    t.go("", "vx>=", 0.0)
+    turn(P)
+    t.go("R", "x>=", e - 1.1)
+    t.go("", "vx<=", 0.0)
+    for i, (C, name) in enumerate(((C1, "first"), (C2, "second"), (C3, "third"))):
+        with t.choose(f"k{i + 1}", list(range(2, 60, 2)), need=3, what=f"how long to hold right on the hop to the {name} post") as k:
+            t.go("RJ", "steps", k)
+            t.go("J", "land", [C[2], C[0] - 0.25, C[1] + 0.25])
+            t.go("", "vx<=", 0.0)
+            t.go("", "check", {"x": [C[0] - 0.1, C[1] + 0.1], "y": [C[2] - 0.05, C[2] + 0.05]})
+    t.go("RJ", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)
     W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
