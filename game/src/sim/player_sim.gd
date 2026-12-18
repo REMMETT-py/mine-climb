@@ -181,6 +181,12 @@ var tube: int = -1
 var tube_t: int = 0
 var tube_x0: float = 0.0
 var tube_y0: float = 0.0
+## A scratch copy run ahead (the release hint) sets this: only the moving
+## columns and rings within this many metres are placed each step. It changes
+## nothing the copy meets (see SimWorld.place_movers_near), only the cost.
+var ghost_band: float = 0.0
+var _beam_k := PackedInt32Array()      # a copy run ahead: the prisms' ways the beams were last traced for ...
+var _beam_y: float = INF               # ... and where
 
 # --- derived from feel once ---
 var _hw: float
@@ -932,7 +938,7 @@ func _move_grounded() -> void:
 			best = top
 			best_kind = GROUND_BOX
 			best_box = i >> 2
-	for r in world.ramp_count():
+	for r in world.ramps_near(y - feel.ground_snap - 1.0, y + 2.0):
 		var s := world.ramp_support(r, x, _hw)
 		if s >= y - feel.ground_snap and s <= y + 0.6 and s > best + SimWorld.EPS:
 			best = s
@@ -1007,7 +1013,7 @@ func _move_air() -> void:
 				_land(GROUND_BOX, impact)
 				return
 	# Sloped floors.
-	for r in world.ramp_count():
+	for r in world.ramps_near(y - 1.0, y + 3.0):
 		var s := world.ramp_support(r, x, _hw)
 		if y < s and s - y <= 0.6:
 			var tx := world.ramp_info[r * 3 + 1]
@@ -1115,7 +1121,10 @@ func _step_movers() -> void:
 	var riding := -1
 	if is_grounded() and ground == GROUND_BOX and ground_box >= 0:
 		riding = world.mover_of[ground_box]
-	world.place_movers(step_count)
+	if ghost_band > 0.0:
+		world.place_movers_near(step_count, y - ghost_band, y + ghost_band)
+	else:
+		world.place_movers(step_count)
 	if mode == Mode.HOOK and hook >= 0 and world.hook_sway[hook] >= 0:
 		# Hanging from a ring that sways: it carries you with it, and your own
 		# swing goes on around it.
@@ -1253,10 +1262,10 @@ func _wall_covers(side: int, prop: int, low: float, high: float) -> bool:
 	while grew and reach < high:
 		grew = false
 		for b in _near:
-			if world.off[b] != 0 or world.mat(b, prop) <= 0.0:
-				continue
 			var i := b << 2
 			if absf((world.boxes[i] if side > 0 else world.boxes[i + 2]) - face) >= WALL_TOUCH:
+				continue
+			if world.off[b] != 0 or world.mat(b, prop) <= 0.0:
 				continue
 			if world.boxes[i + 1] <= reach + 0.001 and world.boxes[i + 3] > reach + 0.001:
 				reach = world.boxes[i + 3]
@@ -1768,7 +1777,7 @@ static func hang_fold(uy: float) -> float:
 func _hang_free(px: float, py: float, ux: float, uy: float) -> bool:
 	if world.rect_hits_box(px - _hw, py, px + _hw, py + _h, _near):
 		return false
-	for r in world.ramp_count():
+	for r in world.ramps_near(py - 1.0, py + 2.0):
 		var support := world.ramp_support(r, px, _hw)
 		if py < support - 0.0001 and support - py <= 0.6:
 			return false
@@ -1932,6 +1941,8 @@ func copy_from(other: PlayerSim) -> void:
 	slack = other.slack
 	turn_ago = other.turn_ago
 	beam_pieces = other.beam_pieces.duplicate()
+	_beam_k = other.prism_k.duplicate()
+	_beam_y = other.y
 	mach_start = other.mach_start.duplicate()
 	mach_s = other.mach_s.duplicate()
 	mach_leg = other.mach_leg.duplicate()
@@ -1972,6 +1983,7 @@ func restore_world() -> void:
 func predict_release(ghost: PlayerSim, input: int, aim_units: int, count: int, every: int) -> PackedVector3Array:
 	var out := PackedVector3Array()
 	ghost.copy_from(self)
+	ghost.ghost_band = 12.0
 	var keys := input & ~Sim.IN_SWING
 	var alive := true
 	for i in count:
@@ -2317,7 +2329,13 @@ func _step_crystals() -> void:
 	if world.crystal_boxes.is_empty():
 		return
 	if world.beam_count() > 0:
-		world.trace_beams(prism_k, beam_pieces, y, CRYSTAL_NEAR + SimWorld.BEAM_MAX)
+		if ghost_band > 0.0 and _beam_k == prism_k and absf(_beam_y - y) < 4.0:
+			pass   # a copy run ahead: the light has not moved (no prism turned), and tracing it is the dearest part of a step
+		else:
+			world.trace_beams(prism_k, beam_pieces, y, CRYSTAL_NEAR + SimWorld.BEAM_MAX)
+			if ghost_band > 0.0:
+				_beam_k = prism_k.duplicate()
+				_beam_y = y
 	var changed := false
 	if not glowing.is_empty():
 		var still := PackedInt32Array()
