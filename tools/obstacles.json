@@ -11676,6 +11676,28 @@
     9994.52,
     2046.4
    ]
+  },
+  {
+   "id": "B08-S04-O04",
+   "biome": "B08",
+   "segment": "B08-S04",
+   "mechanics": [
+    "winch_counterweight",
+    "slope_slide",
+    "timber_collapse",
+    "run_momentum"
+   ],
+   "modifiers": [],
+   "difficulty": 60,
+   "fall_cost_m": 5.0,
+   "layout_hash": "9063fbe2ace6b68c",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    9974.52,
+    2043.3,
+    9994.52,
+    2051.8
+   ]
   }
  ],
  "built_biomes": [

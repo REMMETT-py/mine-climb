@@ -534,7 +534,60 @@ def build(world, t) -> list:
     t.go("", "vx>=", 0.0)
     done(R8, L8)
 
-    END = L8
+    # ---------------------------------------------------------------- O04 Cage to the Chute
+    room("B08-S04-O04", ["winch_counterweight", "slope_slide", "timber_collapse", "run_momentum"], -1, 1.2, 70.8, 60, 5.0)
+    # The chute's own lift: a cage beside the shelf, its lever on the cage's
+    # far post. Ride it to the head of the longest chute, slide, leap from
+    # the lip onto a run of old boards and keep running: they go behind you,
+    # and the far wall is only reached at a run.
+    C4 = (X(2.3), X(4.3), Y(70.8))
+    lever4 = (X(4.65), Y(72.15))
+    W.machine("lever", C4[0], C4[2] - 0.3, C4[1], C4[2], IRON, lever=list(lever4), rise=5.6, go=260, hold=150, back=260)
+    W.machine("lever", X(-0.75), Y(72.6), X(-0.15), Y(73.5), IRON, lever=list(lever4), rise=5.4, go=260, hold=150, back=260, invert=True)
+    H3 = rock(X(4.6), X(6.0), Y(76.4), IRON)
+    chute(X(6.0), Y(76.4), X(11.0), Y(73.8))
+    lip3 = rock(X(11.0), X(11.6), Y(73.8), OILY)
+    run4 = [plank(X(14.4 + 1.2 * k), X(15.55 + 1.2 * k), Y(74.4)) for k in range(3)]
+    R9 = rock(X(19.3), SR, Y(76.2))
+    W.prop("walkway", X(14.4), Y(74.4), w=3.7)
+    lamp(X(19.6), Y(75.0))
+    t.go("R", "x>=", C4[0] + 0.9)
+    t.go("", "vx<=", 0.0)
+    with t.must_fail("from the shelf the chute head is far out of reach", limit=600):
+        t.go("R", "x>=", C4[1] - 0.4)
+        t.go("RJ", "land", [H3[2], H3[0] - 0.3, H3[1] + 0.3])
+    t.go("R", "steps", 1, pt(*lever4))
+    strike(*lever4)
+    t.go("", "mach_y>=", [C4[0] + 1.0, C4[2] - 0.1, C4[2] + 5.59], pt(*lever4))
+    with t.choose(f"w{next(names)}", list(range(0, 300, 10)), need=4, what="when to step off the cage onto the chute head") as v:
+        t.go("", "steps", v)
+        t.go("R", "x>=", H3[0] + 0.3)
+        t.go("", "check", {"y": [H3[2] - 0.05, H3[2] + 0.05], "grounded": True})
+    with nope("a running jump from the head, over the chute: far short of the boards", tag="e0"):
+        t.go("R", "x>=", H3[1] - 0.2)
+        t.go("RJ", "land", [Y(74.4), run4[0][0] - 0.3, run4[-1][1] + 0.3])
+    with nope("stopping on the boards: they go under you", tag="e"):
+        t.go("R", "x>=", lip3[1] - 0.3)
+        t.go("RJ", "land", [Y(74.4), run4[0][0] - 0.3, run4[-1][1] + 0.3])
+        t.go("", "vx<=", 0.0)
+        t.go("", "steps", 300)
+        t.go("R", "x>=", run4[-1][1] - 0.4)
+        t.go("RJ", "land", [R9[2], R9[0] - 0.3, R9[1] + 0.3])
+    with proof("sliding off the lip without a jump: down onto the chute below", tag="f"):
+        t.go("R", "x>=", lip3[1] + 0.5)
+        t.go("", "landed")
+        t.go("", "steps", 900)
+        t.go("", "check", {"y": [F - 0.05, H2[2] + 0.05], "grounded": True})
+    with t.choose(f"s{next(names)}", spread(lip3[0] - 1.6, lip3[1] - 0.05, 12), need=3, what="where on the chute to jump for the boards", unit="m") as v:
+        t.go("R", "x>=", v)
+        t.go("RJ", "land", [Y(74.4), run4[0][0] - 0.3, run4[-1][1] + 0.3])
+    go_on(1, R9, edge=run4[-1][1], lo=-0.4, hi=0.8, n=13, what="off the last board for the wall")
+    fall_to(-1, R9[0], (F, H2[2]), "a miss off the wall shelf drops onto the route below", wait=200)
+    t.go("R", "x>=", X(19.6))
+    t.go("", "vx<=", 0.0)
+    done(L8, R9)
+
+    END = R9
     # (more rooms follow)
     top = END[2]
     stop(60)
