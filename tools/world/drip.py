@@ -3173,6 +3173,159 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
+    t.begin("B06-S14-O02", ["ember_updraft", "chain_grip", "edge_landing"], ["high"], difficulty=40, fall_cost=10.0)
+    # The Warm Gulf: under the second lantern warm air breathes up out of the
+    # gulf along a wet wall, and high on the wall a ledge no wider than a
+    # boot. Swing on the rope, and let go into the breath only while it
+    # blows: hold Space, ride it up, and step onto the lip.
+    paved(1.0)
+    dev("B06S14b")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    pit = DEEP
+    up = 5.4
+    hx, hy = e + 2.4, f + 6.5
+    d = bite(6.5)
+    rope(hx, hy, round(d + 1.0, 2))
+    rel = round(hx + 0.85 * 0.866 * d, 3)
+    v0, v1 = hx + 3.2, hx + 5.0                         # out of reach of any jump from the edge
+    low = f - pit
+    over(low, f + up)
+    floor(v1, low, roof=10.0)
+    xr = t.x
+    t.box(xr, low, xr + 0.6, f + up - 0.3, WET)
+    paved(0.9, f + up)                                  # the lip
+    lip = (xr, t.x)
+    paved(5.0, f + up + 1.3)                            # a step up from it: the way on
+    V = W.vent((v0 + v1) / 2, f + 0.5, w=v1 - v0, h=up + 0.9, lift=VENT_LIFT, period=600, on=380, phase=0)   # above any jump from the pit
+    t.go("", "vent_off", f"V{V}")
+    pit_back(e, f, low, far=v0 - 0.6)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("", "guard", f - 0.5)
+    with t.must_fail("a running jump for the warm air, without the rope", limit=600):
+        t.go("", "vent_on", f"V{V}")
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJ", "y>=", f + up + 0.6)
+    t.go("R", "x>=", e - 0.3)
+    t.go("RJ", "steps", 1)
+    t.go("RJS", "mode", "HOOK", on_rope(hx, hy, d * 0.6))
+    t.go("S", "vent_off", f"V{V}", on_rope(hx, hy, 0))
+    t.go("S", "vent_on", f"V{V}", on_rope(hx, hy, 0))
+    with t.choose("dd", list(range(0, 600, 6)), need=3, what="how long to swing after the warm air starts to blow", limit=1500) as dd:
+        t.go("S", "steps", dd, on_rope(hx, hy, 0))
+        t.go("S", "dir", -1, on_rope(hx, hy, 0))
+        t.go("S", "dir", 1, on_rope(hx, hy, 0))
+        t.go("S", "x>=", rel, on_rope(hx, hy, 0))
+        t.go("RJ", "land", [f + up, lip[0], lip[1] + 0.3])
+    t.go("", "guard", None)
+    t.go("R", "x>=", lip[1] - 0.3)
+    t.go("RJ", "land", [f + up + 1.3, lip[1], lip[1] + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(lip[1], f + up + 1.2, t.x, f + up + 4.3))
+
+    t.begin("B06-S14-O03", ["chain_grip", "hook_static", "edge_landing", "release_launch"], ["narrow", "chain"], difficulty=41, fall_cost=10.0)
+    # Rope to Ring: the third lantern hangs on a rope, and past it a red ring
+    # higher up, bolted to the roof by the old party's iron. Let go of the
+    # rope high, bite the ring, and let go of the ring onto a sill as wide as
+    # your boots, under a step.
+    paved(1.0)
+    dev("B06S14c")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    hx, hy = e + 2.4, f + 6.5
+    d = bite(6.5)
+    rope(hx, hy, round(d + 1.0, 2))
+    A = W.hook(round(hx + 4.4, 2), f + 7.4, 0.4, 1.5)
+    ax = A["at"][0]
+    X = (round(ax + 2.5, 2), f + 6.0)
+    low = f - DEEP
+    over(low, X[1])
+    floor(X[0], low, roof=10.0)
+    paved(1.0, X[1])                                     # the sill
+    sill = (X[0], t.x)
+    paved(5.0, X[1] + 1.4)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("", "guard", f - 0.5)
+    t.go("R", "x>=", e - 0.3)
+    t.go("RJ", "steps", 1)
+    t.go("RJS", "mode", "HOOK", on_rope(hx, hy, d * 0.6))
+    t.go("S", "dir", -1, on_rope(hx, hy, 0))
+    with t.choose("r1", spread(hx + 0.4, hx + 2.6, 23), need=3, what="when to let go of the rope", unit="m", limit=900) as r1:
+        t.go("S", "dir", 1, on_rope(hx, hy, 0))
+        t.go("S", "x>=", r1, on_rope(hx, hy, 0))
+        catch(A)
+    t.go("S", "x<=", ax - 0.4, ring_aim(A))
+    with t.must_fail("letting go of the ring at the very front: over the sill and into the step", limit=900):
+        t.go("S", "x>=", ax + 1.55, ring_aim(A))
+        t.go("R", "land", [X[1], sill[0] - 0.3, sill[1] + 0.3])
+    with t.choose("r2", spread(ax - 0.3, ax + 1.5, 19), need=3, what="when to let go of the ring", unit="m", limit=900) as r2:
+        t.go("S", "x>=", r2, ring_aim(A))
+        t.go("", "land", [X[1], sill[0] - 0.3, sill[1] + 0.3])
+    t.go("", "guard", None)
+    stop(20)
+    t.go("R", "x>=", sill[1] - 0.3)
+    t.go("RJ", "land", [X[1] + 1.4, sill[1], sill[1] + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(sill[1], X[1] + 1.3, t.x, X[1] + 4.4))
+
+    t.begin("B06-S14-O04", ["swing_transfer", "chain_grip", "edge_landing", "swing_timing"], ["chain", "wide"], difficulty=41, fall_cost=10.0)
+    # The Lantern Line: three lantern ropes across the widest part of the
+    # gulf, each a little higher than the last, and no plank between them.
+    # Rope to rope in the air, each bitten as low as you meet it, and from
+    # the last a lip under the far wall.
+    paved(1.0)
+    dev("B06S14d")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    hx, hy = e + 2.4, f + 6.5
+    d1 = bite(6.5)
+    rope(hx, hy, round(d1 + 1.0, 2))
+    h2x, h2y = round(hx + 3.9, 2), f + 7.3
+    rope(h2x, h2y, 4.6)
+    h3x, h3y = round(h2x + 3.9, 2), f + 8.1
+    rope(h3x, h3y, 5.0)
+    X = (round(h3x + 2.4, 2), f + 3.4)
+    low = f - DEEP
+    over(low, X[1])
+    floor(X[0], low, roof=10.0)
+    paved(6.0, X[1])
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("", "guard", f - 0.5)
+    t.go("R", "x>=", e - 0.3)
+    t.go("RJ", "steps", 1)
+    t.go("RJS", "mode", "HOOK", on_rope(hx, hy, d1 * 0.6))
+    t.go("S", "dir", -1, on_rope(hx, hy, 0))
+    with t.choose("r1", spread(hx + 0.4, hx + 2.6, 23), need=3, what="when to let go of the first rope", unit="m", limit=900) as r1:
+        t.go("S", "dir", 1, on_rope(hx, hy, 0))
+        t.go("S", "x>=", r1, on_rope(hx, hy, 0))
+        t.go("", "steps", 2)
+        t.go("S", "mode", "HOOK", on_rope(h2x, h2y, 2.6))
+    t.go("S", "dir", -1, on_rope(h2x, h2y, 0))
+    with t.choose("r2", spread(h2x + 0.4, h2x + 2.6, 23), need=3, what="when to let go of the second rope", unit="m", limit=900) as r2:
+        t.go("S", "dir", 1, on_rope(h2x, h2y, 0))
+        t.go("S", "x>=", r2, on_rope(h2x, h2y, 0))
+        t.go("", "steps", 2)
+        t.go("S", "mode", "HOOK", on_rope(h3x, h3y, 2.6))
+    t.go("S", "dir", -1, on_rope(h3x, h3y, 0))
+    with t.choose("r3", spread(h3x - 0.6, h3x + 2.6, 33), need=3, what="when to let go of the last rope", unit="m", limit=900) as r3:
+        t.go("S", "dir", 1, on_rope(h3x, h3y, 0))
+        t.go("S", "x>=", r3, on_rope(h3x, h3y, 0))
+        t.go("", "land", [X[1], X[0], X[0] + 6.0])
+    t.go("", "guard", None)
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)
     W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
