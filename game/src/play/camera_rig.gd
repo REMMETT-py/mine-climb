@@ -28,7 +28,7 @@ const KICK_DECAY := 9.0
 # --- state ---
 var position := Vector2.ZERO  # where the camera looks, metres
 var zoom := 1.0
-var area_zoom := 1.0           # set by the world: < 1 opens the view out over a vista
+var area_zoom := 1.0           # set by the world: < 1 opens the view out over a vista, > 1 draws it in (the dark walk)
 var _area_eased := 1.0
 var area_look := 0.0           # set by the world: metres the view leans up (+) or down (-) over a vista
 var _velocity := Vector2.ZERO
@@ -140,7 +140,10 @@ func update(delta: float, miner: Vector2, speed: Vector2, grounded: bool, hooked
 	var speed_share := clampf((speed.length() - 8.0) / 18.0, 0.0, 1.0)
 	wanted = lerpf(1.0, ZOOM_FAST, speed_share * zoom_effects)
 	_area_eased = lerpf(_area_eased, area_zoom, 1.0 - exp(-0.8 * delta))   # a vista opens slowly
-	wanted = minf(wanted, _area_eased)
+	if _area_eased > 1.0:
+		wanted *= lerpf(1.0, _area_eased, zoom_effects)   # a close, dark passage draws the view in
+	else:
+		wanted = minf(wanted, _area_eased)
 	if scout:
 		wanted = minf(wanted, lerpf(1.0, ZOOM_SCOUT, zoom_effects))
 	zoom = lerpf(zoom, wanted, 1.0 - exp(-1.6 * delta))

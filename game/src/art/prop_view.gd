@@ -52,7 +52,7 @@ static func back_kinds() -> PackedStringArray:
 		"geode_heart", "crystal_curtain", "echo_crystal", "heartglass_crystal", "crossing_beams", "quartz_depths",
 		"crystal_cascade", "bell_pillar", "cut_face", "crystal_organ", "lift_shaft", "sawn_beam",
 		"mine_start", "kestrel_gate", "scaffold", "walkway",
-		"pump_hall", "tube_piece", "pump_chamber", "daylight"])
+		"pump_hall", "tube_piece", "pump_chamber", "daylight", "glint"])
 
 
 func setup(entry: Dictionary, look: Look, glow_texture: Texture2D) -> void:
@@ -287,6 +287,8 @@ func setup(entry: Dictionary, look: Look, glow_texture: Texture2D) -> void:
 			FloodProps.rising_column(self, entry)
 		"first_glints":
 			FloodProps.first_glints(self, width_m)
+		"glint":
+			_glint(entry)
 		_:
 			pass   # "vista" and "shaft" are camera zones, read by the playground
 
@@ -309,6 +311,13 @@ func _process(delta: float) -> void:
 			DripProps.animate(self)
 		"clay_bank":
 			DripProps.clay_ready(self, delta)
+		"glint":
+			# Wet stone far ahead in the dark walk (Rock Bottom): each point
+			# catches the light now and then, on its own slow fixed rhythm.
+			for i in _glows.size():
+				var phase := float(i) * 2.399
+				var wink := maxf(0.0, sin(_time * (0.55 + 0.17 * float(i % 3)) + phase))
+				_glows[i].modulate.a = 0.08 + 0.5 * wink * wink * wink
 		"echo_crystal", "bell_pillar":
 			# Render only: it brightens, slowly, as the miner comes near, and
 			# fades again behind him, as if it were humming his steps back.
@@ -641,6 +650,19 @@ func _glow(center: Vector2, size: Vector2, color: Color, texture: Texture2D) -> 
 	add_child(s)
 	_glows.append(s)
 	return s
+
+
+## A few points of wet stone in the dark that catch the light (Rock Bottom's
+## dark walk): "pts" are offsets in metres from the anchor, "warm" tints them
+## like embers instead of water. Render only.
+func _glint(entry: Dictionary) -> void:
+	var warm := bool(entry.get("warm", false))
+	for p: Variant in entry.get("pts", []):
+		var at := Vector2(float(p[0]), -float(p[1])) * M
+		var c := Color(1.0, 0.62, 0.32) if warm else Color(0.7, 0.85, 1.0)
+		_poly(PackedVector2Array([at + Vector2(0, -5), at + Vector2(2, 0), at + Vector2(0, 3), at + Vector2(-2, 0)]), Color(c, 0.9))
+		var g := _glow(at, Vector2(28, 28), Color(c, 0.3), _glow_tex)
+		g.modulate.a = 0.1
 
 
 ## The miner's bucket, tipped on its side where it landed, a little ember-quartz spilled.
