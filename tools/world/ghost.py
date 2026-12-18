@@ -1119,7 +1119,52 @@ def build(world, t) -> list:
     t.go("", "vx<=", 0.0)
     done(L14, R16)
 
-    END = R16
+    # ---------------------------------------------------------------- O03 Weight, Cage and Bolt
+    room("B08-S10-O03", ["winch_counterweight", "hook_crumbling", "swing_transfer"], -1, 18.6, 165.6, 67, 10.0)
+    # The last weight: its ring sinks with you and a cage climbs in the
+    # middle of the shaft. It stops short. From its roof, one rotten bolt
+    # and one sway back over the cage to the bracket above it.
+    lv12 = (X(13.6), Y(172.0))
+    G12 = W.hook(X(13.6), Y(169.8), 0.4, 1.5, kind="lift", lever=list(lv12),
+                 lift={"lever": list(lv12), "rise": -3.0, "go": 300, "hold": 360, "back": 300})
+    C12 = (X(7.0), X(9.0), Y(162.6))
+    W.machine("lever", C12[0], C12[2] - 0.3, C12[1], C12[2], IRON, lever=list(lv12), rise=6.4, go=360, hold=360, back=360)
+    G13 = W.hook(X(4.4), Y(174.4), 0.4, 1.5, kind="rotten")
+    K11 = rock(X(7.8), X(10.6), Y(172.8), IRON)
+    W.prop("scaffold", K11[0], K11[2], w=3.0, low=Y(168.0))
+    t.go("L", "x<=", R16[0] + 0.3)
+    t.go("LJ", "steps", 8)
+    grab(G12, "LJ")
+    falls_to(F, L14[2], "the cage missed: down onto the route below", tag="v1",
+             pre=lambda: (t.go("S", "dir", -1, ring_aim(G12)), t.go("S", "x<=", G12["at"][0] + 0.4, ring_aim(G12)), t.go("L", "steps", 3)))
+    with t.choose(f"r{next(names)}", spread(G12["at"][0] + 0.2, G12["at"][0] - 2.6, 16), need=3, what="when to let go of the weight's ring for the cage", unit="m", limit=1200) as v:
+        t.go("S", "dir", -1, ring_aim(G12))
+        t.go("S", "x<=", v, ring_aim(G12))
+        t.go("L", "landed")
+        t.go("", "check", {"x": [C12[0] - 0.1, C12[1] + 0.1], "y": [C12[2], C12[2] + 6.45]})
+    t.go("L", "x<=", C12[0] + 1.0)
+    t.go("", "vx>=", 0.0)
+    t.go("", "mach_y>=", [C12[0] + 1.0, C12[2] - 0.1, C12[2] + 6.39])
+    with nope("from the cage's top the bracket is out of reach", tag="v2"):
+        t.go("R", "x>=", C12[1] - 0.4)
+        t.go("RJ", "land", [K11[2], K11[0] - 0.3, K11[1] + 0.3])
+    with t.choose(f"g{next(names)}", spread(C12[0] + 1.2, C12[0] - 0.1, 8), need=2, what="off the cage for the bolt", unit="m") as v:
+        t.go("L", "x<=", v)
+        t.go("LJ", "steps", 8)
+        grab(G13, "LJ")
+    fling(G13, 1, K11, lo=0.2, hi=2.8, n=18, what="when to let go of the rotten bolt for the bracket")
+    with proof("a miss off the bracket drops onto the route below", tag="v3", limit=3000):
+        t.go("R", "x>=", K11[1] + 0.6)
+        t.go("", "steps", 300)
+        t.go("L", "steps", 60)      # off the cap it bounces on, the way a player would
+        t.go("", "landed")
+        t.go("", "steps", 1200)
+        t.go("", "check", {"y": [F - 0.05, R16[2] + 0.05], "grounded": True})
+    t.go("L", "x<=", K11[0] + 0.8)
+    t.go("", "vx>=", 0.0)
+    done(R16, K11)
+
+    END = K11
     # (more rooms follow)
     top = END[2]
     stop(60)
