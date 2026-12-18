@@ -2,6 +2,17 @@
 
 What exists, newest first. Written for a reader who was not here.
 
+## 0.7.4 (18 Dec 2026): the swing, the opening's long break, Singing Crystals fixes, admin buttons
+
+- **The swing is solid:** hanging from a ring, the body stops against walls and ceilings instead of passing through. Rings are easier to catch, also under water and rising out of it (D-068).
+- **Big falls knock you down:** the miner tumbles limp, lands, lies a moment, pushes himself up (D-068).
+- **The geyser:** hold S alone in water to wind up a spin, let go to shoot straight up; A and D steer (D-068).
+- **The opening:** English names (Carter, Jess, Tom), a real hut door, the foreman on the snow, new heartglass crystals, and the long break: he mines on the way down, the danger comes one sign at a time, the crew shouts, he swings for the last crystal, the cable drops, the crystal cracks, he falls (D-067).
+- **Singing Crystals:** a thinner lamp, prisms that turn the beam for a few seconds then fade back, a wide strike zone, magenta crystal that only a beam wakes, pink cracked crystal rings, crystals rooted to rock, no brown at the top.
+- **Cave dressing:** drip spikes and shards hang from real rock or are not drawn, decorations stop at block edges, undersides drawn under open ledges, no wall over the Ashfall columns, the clay pick-catch dependable.
+- **Admin strip** under the pause menu: jump to any level's pylon, replay the opening.
+- Not re-recorded as one whole climb for this build (Ruben does the testing).
+
 ## 0.7.3 (18 Dec 2026): Deep Water complete, Singing Crystals begins, the opening redone
 
 - **Deep Water is complete** (1,044 m to about 1,475 m, 99 rooms, every one proven by the recorded route). After the rain caverns come the drowned galleries:
