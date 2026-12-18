@@ -40,10 +40,22 @@ func _notification(what: int) -> void:
 
 
 func _sync_layers() -> void:
-	var shown := is_visible_in_tree()
+	var shown := is_visible_in_tree() and not plain
 	for child in get_children():
 		if child is CanvasLayer:
 			(child as CanvasLayer).visible = shown
+	if _embers != null:
+		_embers.visible = not plain
+		_embers.emitting = not plain and _fade > 0.05
+
+
+## Performance mode (pause menu): every backdrop draws nothing but its ambient
+## light, which the rock and the miner still need.
+static var plain := false
+
+
+func refresh_plain() -> void:
+	_sync_layers()
 
 
 ## x_range: the world's horizontal extent in pixels (x = min, y = max).
@@ -142,7 +154,7 @@ func set_fade(all: float, sky: float) -> void:
 		if not _breath.has(item):
 			item.modulate.a = sky
 	if _embers != null:
-		_embers.emitting = all > 0.05
+		_embers.emitting = all > 0.05 and not plain
 
 
 ## The colour a far layer would have under the scene's ambient light (screen

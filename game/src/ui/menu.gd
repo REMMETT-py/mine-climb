@@ -7,6 +7,9 @@ extends CanvasLayer
 ## small buttons, apart from the player's, reported as "admin_...".
 
 signal chosen(id: String)
+## The Performance button in the bottom corner was pressed: the setting is
+## already changed and stored; whoever shows the world applies it at once.
+signal performance_changed(on: bool)
 
 const VIEW := Vector2(1920, 1080)
 const ADMIN_COLUMNS := 8        # level buttons in a line of the admin strip (15 levels: two lines)
@@ -27,9 +30,12 @@ var _admin: PanelContainer         # the admin strip, or null
 var _admin_title: Label
 var _admin_note: Label
 var _admin_levels: Array = []      # [{id, number, level}], level = its entry in biomes.json
+var _perf: Button                  # the small Performance toggle in the bottom corner, or null
+const PERF_EDGE := 24.0            # px from the Performance button to the screen's corner
 
 
-## ids: any of "new", "continue", "resume", "controls", "language", "fullscreen", "sound", "fly", "quit".
+## ids: any of "new", "continue", "resume", "controls", "language", "fullscreen", "sound", "fly", "quit",
+## and "performance" (a small toggle in the bottom right corner, not in the column).
 func setup(ids: Array, heading_key := "", dim := false, _unused := false, top := 560.0) -> void:
 	layer = 50
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -63,6 +69,14 @@ func setup(ids: Array, heading_key := "", dim := false, _unused := false, top :=
 			_fly_label = _slider_row(width, Progress.FLY_SLOWEST, Progress.FLY_FASTEST, 5.0, Progress.fly_speed, "%d m/s",
 				func(v: float) -> void: Progress.fly_speed = v)
 			continue
+		if id == "performance":
+			_perf = Ui.small_button("")
+			_perf.toggle_mode = true
+			_perf.button_pressed = Progress.performance
+			_perf.pressed.connect(_on_pressed.bind(id))
+			add_child(_perf)
+			_buttons[id] = _perf
+			continue
 		var b := Ui.button("")
 		b.pressed.connect(_on_pressed.bind(id))
 		_column.add_child(b)
@@ -73,6 +87,7 @@ func setup(ids: Array, heading_key := "", dim := false, _unused := false, top :=
 	_refresh_text()
 	_column.size = Vector2(width, 0)
 	_place()
+	_link_perf()
 
 
 ## The admin's strip: a thin panel along the bottom of the screen, apart from
@@ -145,6 +160,7 @@ func add_admin(levels: Array) -> void:
 	ending.focus_neighbor_bottom = ending.get_path()
 	_refresh_text()
 	_place()
+	_link_perf()
 
 
 func _admin_button(parent: Node, id: String, enabled: bool) -> Button:
@@ -166,6 +182,39 @@ func _place() -> void:
 		_admin.position = Vector2((VIEW.x - _admin.size.x) * 0.5, VIEW.y - ADMIN_EDGE - _admin.size.y).round()
 		top = maxf(24.0, minf(top, _admin.position.y - ADMIN_GAP - _column.get_combined_minimum_size().y))
 	_column.position = Vector2((VIEW.x - _width) * 0.5, top)
+	if _perf != null:
+		_perf.reset_size()
+		_perf.position = (VIEW - _perf.size - Vector2(PERF_EDGE, PERF_EDGE)).round()
+
+
+## Keys and controller reach the Performance button: right (or down) from the
+## last button of the column, right from the end of the admin strip; left or
+## up goes back.
+func _link_perf() -> void:
+	if _perf == null:
+		return
+	var last: Control = null
+	for child in _column.get_children():
+		if child is Button and (child as Button).focus_mode != Control.FOCUS_NONE:
+			last = child
+	var back := last
+	if last != null:
+		last.focus_neighbor_right = _perf.get_path()
+		if _admin == null:
+			last.focus_neighbor_bottom = _perf.get_path()
+	if _admin != null:
+		for id: String in ["admin_ending", "admin_opening"]:
+			var b: Button = _buttons.get(id)
+			if b != null and b.focus_mode != Control.FOCUS_NONE:
+				b.focus_neighbor_right = _perf.get_path()
+				back = b
+				break
+	if back != null:
+		_perf.focus_neighbor_left = back.get_path()
+	if last != null:
+		_perf.focus_neighbor_top = last.get_path()
+	_perf.focus_neighbor_right = _perf.get_path()
+	_perf.focus_neighbor_bottom = _perf.get_path()
 
 
 ## A setting on a slider: a label, the slider and its value. Returns the label
@@ -242,14 +291,24 @@ func _on_pressed(id: String) -> void:
 			window.mode = Window.MODE_WINDOWED if window.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
 			Progress.store_settings()
 			_refresh_text()
+		"performance":
+			Progress.performance = not Progress.performance
+			_perf.set_pressed_no_signal(Progress.performance)
+			Progress.store_settings()
+			_refresh_text()
+			performance_changed.emit(Progress.performance)
 		"controls":
 			_column.visible = false
+			if _perf != null:
+				_perf.visible = false
 			if _admin != null:
 				_admin.visible = false
 			var screen := ControlsScreen.new()
 			add_child(screen)
 			screen.closed.connect(func() -> void:
 				_column.visible = true
+				if _perf != null:
+					_perf.visible = true
 				if _admin != null:
 					_admin.visible = true
 				(_buttons["controls"] as Button).grab_focus.call_deferred())
@@ -265,6 +324,7 @@ func _refresh_text(_code := "") -> void:
 		"language": tr("MENU_LANGUAGE"), "quit": tr("MENU_QUIT"),
 		"fullscreen": tr("MENU_FULL_ON" if get_window() != null and get_window().mode == Window.MODE_FULLSCREEN else "MENU_FULL_OFF"),
 		"admin_opening": tr("ADMIN_OPENING"), "admin_ending": tr("ADMIN_ENDING"),
+		"performance": tr("MENU_PERF_ON" if Progress.performance else "MENU_PERF_OFF"),
 	}
 	for entry: Dictionary in _admin_levels:
 		texts[entry["id"]] = "%d · %s" % [entry["number"], str((entry["level"] as Dictionary).get("name_" + Loc.get_language(), ""))]
@@ -277,5 +337,5 @@ func _refresh_text(_code := "") -> void:
 		_fly_label.text = tr("MENU_FLY")
 	for id: String in _buttons:
 		(_buttons[id] as Button).text = str(texts.get(id, id))
-	if _admin != null:
-		_place()   # the strip is as wide as its words
+	if _admin != null or _perf != null:
+		_place()   # the strip and the corner button are as wide as their words

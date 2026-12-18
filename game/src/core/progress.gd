@@ -41,6 +41,7 @@ static func clear_save() -> void:
 const FLY_SLOWEST := 5.0
 const FLY_FASTEST := 200.0
 static var fly_speed := 15.0     # metres a second in free flight; set in the pause menu
+static var performance := false  # Performance mode: no backgrounds, effects or dressing (pause menu, bottom corner)
 
 
 static func load_settings() -> Dictionary:
@@ -49,7 +50,7 @@ static func load_settings() -> Dictionary:
 
 static func store_settings() -> void:
 	_write(SETTINGS, {"language": Loc.get_language(), "sound": Sfx.master, "bindings": Controls.to_dict(),
-		"fly_speed": fly_speed,
+		"fly_speed": fly_speed, "performance": performance,
 		"fullscreen": DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN})
 
 
@@ -62,6 +63,7 @@ static func apply_settings() -> void:
 		Sfx.master = float(s["sound"])
 	if s.has("fly_speed"):
 		fly_speed = clampf(float(s["fly_speed"]), FLY_SLOWEST, FLY_FASTEST)
+	performance = bool(s.get("performance", false))
 	if s.get("bindings") is Dictionary:
 		Controls.from_dict(s["bindings"])
 	if bool(s.get("fullscreen", false)) and DisplayServer.get_name() != "headless":

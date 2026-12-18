@@ -13,6 +13,8 @@ uniform vec4 rock_deep : source_color = vec4(0.23, 0.13, 0.17, 1.0);
 uniform vec4 ash_tint : source_color = vec4(0.54, 0.50, 0.55, 1.0);
 uniform vec4 vein_color : source_color = vec4(1.0, 0.48, 0.18, 1.0);
 uniform float vein_strength = 0.5;
+// Performance mode (pause menu): one flat colour, no mask, no grain.
+uniform float plain = 0.0;
 
 varying vec2 world;
 
@@ -25,6 +27,9 @@ float hash(vec2 p) {
 }
 
 void fragment() {
+	if (plain > 0.5) {
+		COLOR = vec4(mix(rock_top.rgb, rock_deep.rgb, 0.6), COLOR.a);
+	} else {
 	vec2 uv = SCREEN_UV;
 	vec2 near_r = mask_texel * 6.0 * zoom;
 	vec2 far_r = mask_texel * 22.0 * zoom;
@@ -80,4 +85,5 @@ void fragment() {
 	float ember = (1.0 - fracture) * smoothstep(0.62, 0.8, n1) * vein_strength;
 	col += vein_color.rgb * ember * (0.5 + 0.9 * depth);
 	COLOR = vec4(col, COLOR.a);
+	}
 }

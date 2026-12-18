@@ -167,6 +167,8 @@
   "B07_SIGN_RING_BELOW": "A ring under water: let go to fly out",
   "FLY_LEVEL": "Level {n}",
   "MENU_FLY": "Flying speed",
+  "MENU_PERF_OFF": "Performance: off",
+  "MENU_PERF_ON": "Performance: on",
   "OPENING_HOLD_SKIP": "Hold to skip",
   "B06_SIGN_LAMP": "Point your lamp: the glass wakes",
   "B06_SIGN_NOTE": "[{pick}] a crystal: it holds while it sings",

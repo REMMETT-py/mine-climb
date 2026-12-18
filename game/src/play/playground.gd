@@ -160,6 +160,8 @@ var _miner_drop := Vector2.ZERO  # cutscene only: the drawn miner, off the simul
 var _cut_walk := 0.0             # cutscene only: walking by itself, in m/s
 var _cut_air := false
 var _cut_spin := false           # cutscene only: the miner turns about the middle of the body
+var _performance_on := false     # Performance mode is applied (see set_performance)
+var _perf_rig := Vector2.ONE     # the camera's shake and zoom shares from before it, to give back
 
 
 func _ready() -> void:
@@ -228,6 +230,8 @@ func _ready() -> void:
 		_recall_text = ""
 		_refresh_text())
 	_refresh_text()
+	if Progress.performance:
+		set_performance(true)
 	if game_mode:
 		Sfx.loop("cave", 0.55)
 	if save_enabled:
@@ -237,6 +241,9 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if _performance_on:
+		Backdrop.plain = false
+		RenderingServer.set_default_clear_color(ProjectSettings.get_setting("rendering/environment/defaults/default_clear_color", Color.BLACK))
 	if game_mode:
 		Sfx.stop_all_loops()
 	get_tree().paused = false
@@ -409,6 +416,8 @@ func _water_surface() -> float:
 
 
 func _splash(at: Vector2, power := 1.0) -> void:
+	if _performance_on:
+		return
 	var drops := CPUParticles2D.new()
 	drops.one_shot = true
 	drops.explosiveness = 0.95
@@ -526,7 +535,8 @@ func _update_vignette(delta: float) -> void:
 		_vig_red = (0.1 + 0.3 * _beat_pulse) * _dizzy
 	else:
 		_vig_red = 0.0
-	_vignette.visible = _vig_dark > 0.002 or _vig_red > 0.002
+	# Performance mode keeps only the heartbeat's pulse, which the player times.
+	_vignette.visible = (_vig_dark > 0.002 or _vig_red > 0.002) and (_beat_on or not _performance_on)
 	var m := _vignette.material as ShaderMaterial
 	m.set_shader_parameter("dark", _vig_dark)
 	m.set_shader_parameter("red", _vig_red)
@@ -684,7 +694,9 @@ func _toggle_menu() -> void:
 	var ids := ["resume", "controls", "language", "fullscreen", "sound", "quit"]
 	if Admin.allowed():
 		ids.insert(ids.size() - 1, "fly")
+	ids.append("performance")
 	_menu.setup(ids, "MENU_PAUSED", true, false, 270.0)
+	_menu.performance_changed.connect(set_performance)
 	if Admin.allowed():
 		_menu.add_admin(admin_levels())
 	_menu.chosen.connect(func(id: String) -> void:
@@ -694,6 +706,66 @@ func _toggle_menu() -> void:
 			_toggle_menu()
 			admin_do(id))
 	get_tree().paused = true
+
+
+# ------------------------------------------------------------------ performance mode
+
+## What still shows in Performance mode, of the world's props: what you play
+## with or must read (water, vents, drips, currents, the bucket with the
+## pickaxe, slick or soft surfaces, caps, the glow maze, the tube, drains),
+## and the dark that hides the outside of the cave.
+const PERF_PROPS := ["bucket", "water", "pool", "still_pool", "still_lake", "vent", "drip", "spore_cloud",
+	"silt", "rising_column", "glass", "tilt", "quartz_floor", "clay_bank", "cap", "gills", "threads",
+	"tube_piece", "tube_head", "drain", "gloom"]
+
+
+## Performance mode (Ruben: "remove all FX and backgrounds to really optimise
+## the game a TON"), from the pause menu's bottom corner. On: no backdrop
+## (sky, parallax, veils, light shafts, embers, motes), no back wall or what
+## holds rock up, rock as one flat colour with its edges (no shading mask),
+## no dressing or decorative props, no particles, no vignette and no camera
+## shake, sway or zoom effects. Everything you play with stays. Render only:
+## the simulation never knows. Off gives back exactly what was there.
+func set_performance(on: bool) -> void:
+	if on == _performance_on:
+		return
+	_performance_on = on
+	Backdrop.plain = on
+	for backdrop: Backdrop in _backdrops.values():
+		backdrop.refresh_plain()
+	_walls.visible = not on
+	_rock_material.set_shader_parameter("plain", 1.0 if on else 0.0)
+	_mask_view.render_target_update_mode = SubViewport.UPDATE_DISABLED if on else SubViewport.UPDATE_ALWAYS
+	for view: PropView in _props.values():
+		_perf_prop(view)
+	for c: int in _chunks:
+		_perf_chunk(_chunks[c])
+	_sparks.visible = not on
+	_dust.visible = not on
+	if on:
+		_perf_rig = Vector2(_rig.shake, _rig.zoom_effects)
+		_rig.shake = 0.0
+		_rig.zoom_effects = 0.0
+		RenderingServer.set_default_clear_color(_perf_sky(_look))
+	else:
+		_rig.shake = _perf_rig.x
+		_rig.zoom_effects = _perf_rig.y
+		RenderingServer.set_default_clear_color(ProjectSettings.get_setting("rendering/environment/defaults/default_clear_color", Color.BLACK))
+
+
+func _perf_prop(view: PropView) -> void:
+	view.visible = not _performance_on or PERF_PROPS.has(view.kind)
+
+
+func _perf_chunk(entry: Dictionary) -> void:
+	for child in (entry["items"] as Node).get_children():
+		if child is DecorView:
+			(child as DecorView).visible = not _performance_on
+
+
+## The open air in Performance mode: the level's back-wall colour, darker.
+func _perf_sky(look: Look) -> Color:
+	return look.wall.darkened(0.6) if look != null else Color(0.02, 0.015, 0.025)
 
 
 # ------------------------------------------------------------------ the admin's tools
@@ -1173,7 +1245,7 @@ func _draw_frame(delta: float) -> void:
 
 func _place_camera() -> void:
 	var at := _rig.position + _rig.kick_offset()
-	if _dizzy > 0.0:
+	if _dizzy > 0.0 and not _performance_on:
 		# The head is still swimming: the view drifts, less and less (render only).
 		at += Vector2(sin(_dizzy_time * 0.83), sin(_dizzy_time * 1.31 + 1.0) * 0.6) * 0.22 * _dizzy
 	_camera.position = _to_screen(at.x, at.y)
@@ -1486,6 +1558,8 @@ func _finish_chunk(c: int) -> void:
 	for key: String in ["wall", "back", "rocks", "items"]:
 		(_chunks[c][key] as Node2D).visible = true
 	rocks.mask.visible = true
+	if _performance_on:
+		_perf_chunk(_chunks[c])
 	if float(job["origin"]) != _origin:
 		_place_chunk(c)
 	_refresh_signs()
@@ -1692,6 +1766,8 @@ func _update_biome_look() -> void:
 		backdrop.visible = key == from or key == to
 	if _backdrop.ambient_node != null:
 		_backdrop.ambient_node.color = look.ambient
+	if _performance_on:
+		RenderingServer.set_default_clear_color(_perf_sky(look))
 	_rock_material.set_shader_parameter("rock_top", look.rock_top)
 	_rock_material.set_shader_parameter("rock_deep", look.rock_deep)
 	_rock_material.set_shader_parameter("vein_color", look.detail_color)
@@ -1758,6 +1834,8 @@ func _build_prop(back: Node, front: Node, i: int, origin: float) -> void:
 	view.position = _local(at.x, at.y, origin)
 	(back if PropView.back_kinds().has(kind) else front).add_child(view)
 	_props[i] = view
+	if _performance_on:
+		_perf_prop(view)
 
 
 ## Props that mirror the miner (render only): water rings where he swims, and
@@ -2542,6 +2620,8 @@ func _read_dev_args() -> void:
 			_survey_out = arg.trim_prefix("--pg-survey-out=")
 		elif arg == "--pg-menu":
 			get_tree().create_timer(1.2).timeout.connect(_toggle_menu)
+		elif arg == "--pg-performance":
+			set_performance(true)
 		elif arg.begins_with("--pg-admin="):
 			# What a button of the admin strip does: --pg-admin=admin_level:3, --pg-admin=admin_opening
 			get_tree().create_timer(1.2).timeout.connect(admin_do.bind(arg.trim_prefix("--pg-admin=")))
