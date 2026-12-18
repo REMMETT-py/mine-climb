@@ -1203,11 +1203,12 @@
    "family": "machine",
    "uses": [
     "moving_platform",
-    "column_steps"
+    "column_steps",
+    "crumble_ledge"
    ],
    "teaches": [],
    "modifiers": [],
-   "signature": "moving_platform|column_steps||SP-0301",
+   "signature": "moving_platform|column_steps+crumble_ledge||SP-0301",
    "y0_m": 436.0,
    "y1_m": 454.0,
    "height_m": 18.0,
@@ -1226,7 +1227,7 @@
    "novelty": [
     "set piece"
    ],
-   "idea": "A hall of columns rising and falling in a slow travelling wave. Walk the crest of it across."
+   "idea": "A hall of columns rising and falling in a slow travelling wave. Walk the crest of it across. Once, the stone to rest on is a crust of drifted ash, and the crest comes faster."
   },
   {
    "id": "B03-S06",
@@ -1345,13 +1346,14 @@
    "family": "hook",
    "uses": [
     "hook_static",
-    "aim_pick"
+    "aim_pick",
+    "crumble_ledge"
    ],
    "teaches": [
     "hook_static"
    ],
    "modifiers": [],
-   "signature": "hook_static|aim_pick||SP-0302",
+   "signature": "hook_static|aim_pick+crumble_ledge||SP-0302",
    "y0_m": 495.0,
    "y1_m": 513.0,
    "height_m": 18.0,
@@ -1371,7 +1373,7 @@
     "teaches Hook basics",
     "set piece"
    ],
-   "idea": "One huge red ring on a short chain, above a soft ledge. Aim, click, and you are hanging. The first hook, impossible to miss."
+   "idea": "One huge red ring on a short chain, above a soft ledge. Aim, click, and you are hanging. The first hook, impossible to miss. Later one lands you on a lip of drifted ash: run on."
   },
   {
    "id": "B03-S10",

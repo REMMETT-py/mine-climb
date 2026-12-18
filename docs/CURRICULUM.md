@@ -39,7 +39,7 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 
 | Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
 |---|---|---|---|---|---|---|---|
-| **Crumbling ledges** | mechanic | Ash shelves sag, then drop a beat after you land: commit or leave. | B02-S01 | B02-S02, B02-S06 (+3) | B02-S04, B02-S12 (+2) | B02-S07, B02-S14 (+1) | B03, B08, B09, B10 |
+| **Crumbling ledges** | mechanic | Ash shelves sag, then drop a beat after you land: commit or leave. | B02-S01 | B02-S02, B02-S06 (+3) | B02-S04, B02-S12 (+3) | B02-S07, B02-S14 (+1) | B03, B08, B09, B10 |
 | **Edge-landing precision** | move | Land on narrow lips and corners; corner correction is generous but honest. | B02-S03 | B02-S06, B02-S11 (+12) | B02-S13, B06-S05 (+1) | B02-S07, B02-S14 (+4) | B03, B04, B05, B06, B07, B08, B09, B10, B11, B12 |
 | **Slope slide** | move | Hold S on a slope to slide and carry the speed into a jump. | B02-S05 | B02-S06, B02-S10 (+2) | B02-S13, B08-S04 | B02-S14, B11-S27 | B03, B08, B11 |
 | **Ember updrafts** | mechanic | Small warm vents lengthen a held jump. | B02-S09 | B02-S10, B02-S11 (+1) | B02-S12, B05-S07 (+2) | B02-S14, B08-S25 | B05, B08, B10 |
@@ -204,8 +204,8 @@ Aim-assist radius shrinks slowly from 2.2 ring radii in biome 3 to 0.3 in biome 
 | SP-0201 | **The Ash Stair** | 2 | B02-S04 | new | twist | A whole staircase of ash that falls away behind you, slowly, step by step. Never a chase: a steady walk is fast enough. |
 | SP-0202 | **Ember Breath** | 2 | B02-S11 | new | test | A fumarole the width of a house exhales every few seconds. Ride its breath across a gulf that looked impossible. Before it, two vents out of step with a crust of ash between them. |
 | SP-0203 | **The Obsidian Mirror** | 2 | B02-S13 | new | twist | A tall wall of black glass. You slide its whole face beside your own reflection and lamp, and leap from the bottom lip. |
-| SP-0301 | **The Giant's Causeway** | 3 | B03-S05 | new | twist | A hall of columns rising and falling in a slow travelling wave. Walk the crest of it across. |
-| SP-0302 | **The First Ring** | 3 | B03-S09 | new | teach | One huge red ring on a short chain, above a soft ledge. Aim, click, and you are hanging. The first hook, impossible to miss. |
+| SP-0301 | **The Giant's Causeway** | 3 | B03-S05 | new | twist | A hall of columns rising and falling in a slow travelling wave. Walk the crest of it across. Once, the stone to rest on is a crust of drifted ash, and the crest comes faster. |
+| SP-0302 | **The First Ring** | 3 | B03-S09 | new | teach | One huge red ring on a short chain, above a soft ledge. Aim, click, and you are hanging. The first hook, impossible to miss. Later one lands you on a lip of drifted ash: run on. |
 | SP-0303 | **The Colonnade Launch** | 3 | B03-S14 | new | exam | From a ring at the top of the great hall, one long release carries you over the whole colonnade to a far ledge. |
 | SP-0403 | **The Warm Spring Wall** | 4 | B04-S04 | new | twist | A steaming waterfall runs down one side of a chimney. Climb the dry mossy side, crossing the wet bands fast. |
 | SP-0402 | **The Hanging Garden** | 4 | B04-S12 | new | twist | Chains draped in moss and flowers hang through a tall green shaft. Swing from chain to chain and wall-kick up through it. |
