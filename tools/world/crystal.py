@@ -1590,6 +1590,56 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
+    # ================================================================ S06 The Hall of Reflections (set piece SP-0802: lamp_platform + moving_platform)
+    if os.environ.get("CRYSTAL_HEIGHTS"):
+        print(f"S06 plan {at('B07-S06') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
+    seg_mark("B07S06")
+    paved(2.0)
+    W.prop("geode_vault", t.x - 2.0, t.f, w=16.0)
+    paved(2.0)
+
+    t.begin("B07-S06-O01", ["lamp_platform", "ledge_hop"], ["mirror"], difficulty=55, fall_cost=2.8)
+    # The Mirror Shaft: a slab of clouded crystal on each wall of a shaft,
+    # one over the other, twins across the gap. Only the one your lamp faces
+    # is real: light the low one, hop, turn the lamp on its twin across the
+    # shaft and go before the one under you clouds again.
+    paved(2.0, roof=5.0)
+    f = t.f
+    s = t.x
+    sw = 4.4
+    R1 = glass(s + 2.4, s + sw, f + 1.4)
+    L2 = glass(s, s + 1.8, f + 2.8)
+    xw = s + sw
+    out = f + 4.2
+    over(f, L2[2], out)
+    paved(sw, f, roof=7.5)
+    paved(6.0, out)
+    t.go("R", "x>=", R1[0] - 1.3, mid(R1))
+    t.go("", "vx<=", 0.0, mid(R1))
+    t.go("RJ", "land", [R1[2], R1[0] - 0.25, R1[1] + 0.25], mid(R1))
+    t.go("", "vx<=", 0.0, mid(R1))
+    t.go("L", "x<=", R1[0] + 1.12, mid(R1))
+    t.go("", "vx>=", 0.0, mid(R1))
+    t.go("", "check", {"x": [R1[0] + 0.29, R1[0] + 0.75]})
+    with t.must_fail("the lamp turned up the shaft: the slab across stays a ghost"):
+        t.go("LJ", "steps", 40, pt(s + 2.2, f + 30.0))
+        t.go("J", "land", [L2[2], L2[0] - 0.25, L2[1] + 0.25], pt(s + 2.2, f + 30.0))
+    with t.must_fail("turning the lamp across and waiting: the slab under you clouds", limit=400):
+        t.go("", "steps", 70, mid(L2))
+        t.go("", "check", {"y": [R1[2] - 0.05, R1[2] + 0.05], "grounded": True})
+    with t.choose("w", list(range(0, 70, 2)), need=3, what="how long to wait after turning the lamp across") as w:
+        t.go("", "steps", w, mid(L2))
+        with t.choose("k", list(range(10, 70, 2)), need=3, what="how long to hold left on the hop across") as k:
+            t.go("LJ", "steps", k, mid(L2))
+            t.go("J", "land", [L2[2], L2[0] - 0.25, L2[1] + 0.25], mid(L2))
+    t.go("", "vx>=", 0.0, mid(L2))
+    t.go("L", "x<=", L2[0] + 0.4, mid(L2))
+    t.go("", "vx>=", 0.0, mid(L2))
+    t.go("R", "x>=", L2[1] - 0.3, mid(L2))
+    t.go("RJ", "land", [out, xw - 0.3, xw + 5.0], pt(xw + 1.0, out - 0.4))
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)
     W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
