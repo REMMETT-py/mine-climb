@@ -29,6 +29,7 @@ import fungal  # noqa: E402
 import drip  # noqa: E402
 import crystal  # noqa: E402
 import drains  # noqa: E402
+import ghost  # noqa: E402
 
 OUT = ROOT / "game" / "data" / "world"
 COMMANDS = ROOT / "tools" / "dev" / "world.commands.json"
@@ -115,6 +116,8 @@ class World:
         self.beams = []          # shafts of light from cracks (Singing Crystals, D-065): see beam()
         self.prisms = []         # crystals the pick turns, sending a beam on (D-065): see prism()
         self.beacons = []
+        self.tubes = []          # the water tube up to the Sigh (D-072): see tube()
+        self.open_shafts = []    # (x0, y0, x1, y1): open shafts taller than any cave, kept open (D-072)
         self.signs = []
         self.props = []          # visual dressing the game draws: {"type", "at", ...}
         self.commands = []
@@ -226,6 +229,32 @@ class World:
             self._open["boxes"].append(["mover", r(x0), r(y0), r(x1), r(y1), r(rise), int(period), int(hold)])
         return len(self.movers) - 1
 
+    def machine(self, kind, x0, y0, x1, y1, material="iron", **params):
+        """A Ghost Mine machine (D-071) moving the box x0..x1, y0..y1. kind
+        "lever": rests until the pick strikes params["lever"] (x, y), then runs
+        once: rises `rise` (and drifts `dx`) over `go` steps, holds `hold`,
+        comes back over `back`; "invert" goes the other way (a counterweight).
+        "clock": the same run every `period` steps from `phase`; "throw" (m)
+        makes it a piston that throws its rider at the top, "shove" (-1, 1) a
+        stamper that shoves a body it comes down on. "orbit": its top middle
+        goes round the circle `center`, `r`, from `turn` (0..1), once a
+        `period`. "cart": rolls along `legs` ([[dx, dy], [dx, dy]]) at `speed`
+        once stood on; `switch` (x, y) a lever that sends it along `alt`
+        instead; waits `hold` at the end, rolls back at `back`; `launch`
+        (m/s up, per second leg) throws its rider off the end."""
+        m = {"kind": kind, "box": [r(x0), r(y0), r(x1), r(y1), material]}
+        for k, v in params.items():
+            if isinstance(v, float):
+                v = r(v)
+            elif isinstance(v, (list, tuple)):
+                v = [[r(a) for a in e] if isinstance(e, (list, tuple)) else (r(e) if isinstance(e, float) else e) for e in v]
+            m[k] = v
+        self.movers.append(m)
+        if self._open is not None:
+            self._open["boxes"].append(["machine", r(x0), r(y0), r(x1), r(y1), kind,
+                                        json.dumps({k: v for k, v in m.items() if k not in ("kind", "box")}, sort_keys=True)])
+        return m
+
     def drip(self, x, tip, floor, period, phase=0, swell=90, push=-1):
         """A heavy drop on a stalactite tip at (x, tip), falling to `floor` on a
         fixed schedule of steps (120 a second): the bead swells `swell` steps
@@ -258,17 +287,27 @@ class World:
             self._open["boxes"].append(["prism", r(x), r(y), r(radius)] + [int(d) % 1024 for d in dirs])
         return len(self.prisms) - 1
 
-    def hook(self, x, y, radius=0.4, chain=1.5, kind="ring", bell=None):
+    def hook(self, x, y, radius=0.4, chain=1.5, kind="ring", bell=None, **extra):
         """A red ring at (x, y) on a chain hanging `chain` below it. kind "chain"
         is a long chain and "rope" an old hemp rope: the pickaxe bites anywhere
         on them, and where it bites sets the swing (D-058). Same red ring on top.
         bell (x0, y0, x1, y1): a bell ring, hung from humming crystal; catching
-        it sounds every humming crystal in that rectangle (D-065)."""
+        it sounds every humming crystal in that rectangle (D-065).
+        Ghost Mine (D-071): kind "rotten" pulls out `hold` steps after it takes
+        your weight; "lift" (a lever or clock run, see machine()) or "gear" (an
+        orbit) moves it; "lever" (x, y): catching it throws that lever."""
         h = {"at": [r(x), r(y)], "r": r(radius), "chain": r(chain)}
         if kind != "ring":
             h["kind"] = kind
         if bell is not None:
             h["bell"] = [r(v) for v in bell]
+        for k, v in extra.items():
+            if isinstance(v, dict):
+                v = {a: ([r(e) if isinstance(e, float) else e for e in b] if isinstance(b, (list, tuple))
+                         else (r(b) if isinstance(b, float) else b)) for a, b in v.items()}
+            elif isinstance(v, (list, tuple)):
+                v = [r(e) if isinstance(e, float) else e for e in v]
+            h[k] = v
         self.hooks.append(h)
         if self._open is not None:
             self._open["boxes"].append(["hook", r(x), r(y), r(radius), r(chain)])
@@ -286,6 +325,17 @@ class World:
         if fall is not None:
             extra["fall"] = r(fall)
         self.prop("water", x0, surface, **extra)
+
+    def tube(self, mouth, cx, top, land):
+        """The water tube (D-072): stepping into its mouth (x0, x1, floor y)
+        starts a scripted ride up to `top` at the bore's middle `cx`, and a
+        throw out of the head down to `land` (x, y)."""
+        self.tubes.append({"mouth": [r(v) for v in mouth], "cx": r(cx), "top": r(top), "land": [r(v) for v in land]})
+
+    def open_shaft(self, x0, y0, x1, y1):
+        """A shaft (the water tube's bore, the Sigh) whose open height is more
+        than any cave's: the mountain neither checks nor fills it (D-072)."""
+        self.open_shafts.append((r(x0), r(y0), r(x1), r(y1)))
 
     def sign(self, x, y, key):
         self.signs.append({"at": [r(x), r(y)], "key": key})
@@ -381,7 +431,7 @@ class World:
             raise SystemExit(f"{o['id']}: an obstacle needs geometry")
         # Layout hash: the shape relative to its own corner, rounded to the centimetre.
         geo = [b for b in o["boxes"] if not isinstance(b[0], str)]
-        corners = [(b[0], b[1]) for b in geo] + [(b[1], b[2]) for b in o["boxes"] if b[0] in ("mover", "hook")]
+        corners = [(b[0], b[1]) for b in geo] + [(b[1], b[2]) for b in o["boxes"] if b[0] in ("mover", "hook", "machine")]
         ox = min(c[0] for c in corners)
         oy = min(c[1] for c in corners)
         rel = sorted(
@@ -396,7 +446,9 @@ class World:
             + [("drip", round(b[1] - ox, 2), round(b[2] - oy, 2), round(b[3] - oy, 2), b[4], b[5], b[6])
                for b in o["boxes"] if b[0] == "drip"]
             + [(b[0], round(b[1] - ox, 2), round(b[2] - oy, 2)) + tuple(b[3:])
-               for b in o["boxes"] if b[0] in ("beam", "prism")])
+               for b in o["boxes"] if b[0] in ("beam", "prism")]
+            + [("machine", round(b[1] - ox, 2), round(b[2] - oy, 2), round(b[3] - ox, 2), round(b[4] - oy, 2)) + tuple(b[5:])
+               for b in o["boxes"] if b[0] == "machine"])
         layout = hashlib.sha256(json.dumps(rel).encode()).hexdigest()[:16]
         seg = o["id"][:7]
         self.obstacles.append({
@@ -461,11 +513,15 @@ class World:
                 profile.append((xa, xb, None, None))
                 continue
             reach = spans[0][1]
+            shafts = [sh for sh in self.open_shafts if sh[0] <= xa + 1e-9 and sh[2] >= xb - 1e-9]
             for a, b in spans[1:]:
-                if a - reach > MAX_CAVE_M:
+                if a - reach > MAX_CAVE_M and not any(sh[1] <= reach + 1e-6 and sh[3] >= a - 1e-6 for sh in shafts):
                     raise SystemExit(f"a hole in the mountain at x {xa:.1f} m: no rock between {reach:.1f} m and {a:.1f} m "
                                      f"(more than {MAX_CAVE_M:.0f} m). Fill it or make the cave lower.")
                 reach = max(reach, b)
+            for sh in shafts:
+                if sh[1] <= reach + 1e-6:
+                    reach = max(reach, sh[3])   # open up to the top of the shaft: no rock drawn over it
             profile.append((xa, xb, spans[0][0], reach))
         out = {}
         for c in range(n):
@@ -574,6 +630,8 @@ class World:
                 chunk(it["at"][1])[key].append(it)
         for it in self.drips:
             chunk(it["at"][1]).setdefault("drips", []).append(it)   # only chunks with drips carry the key
+        for it in self.tubes:
+            chunk(it["mouth"][2]).setdefault("tubes", []).append(it)   # only the chunk with the tube carries the key
         for key, items in (("beams", self.beams), ("prisms", self.prisms)):
             for it in items:
                 chunk(it["at"][1]).setdefault(key, []).append(it)   # only chunks with light carry the keys
@@ -620,7 +678,30 @@ class World:
 # wall's colours (game/src/art/support_view.gd).
 SUPPORT_STYLE = {"crumble_ash": "timber", "ash": "timber", "moss": "root", "column": "stone",
                  "column_tilt": "stone", "obsidian": "glass", "lamp_crystal": "crystal", "note_crystal": "crystal",
-                 "beam_crystal": "crystal"}
+                 "beam_crystal": "crystal", "timber": "timber", "iron": "iron", "rail": "iron", "oily": "iron",
+                 "belt": "iron", "belt_back": "iron", "belt_fast": "iron", "spoil": "timber"}
+
+
+def _swept(m):
+    """Everywhere a moving column or a machine's box ever is: x0, y0, x1, y1."""
+    b = m["box"]
+    kind = m.get("kind")
+    if kind is None:
+        return b[0] + min(0.0, m.get("dx", 0.0)), b[1], b[2] + max(0.0, m.get("dx", 0.0)), b[3] + m["rise"]
+    if kind in ("lever", "clock"):
+        dx, dy = m.get("dx", 0.0), m.get("rise", 0.0)
+        return b[0] + min(0.0, dx), b[1] + min(0.0, dy), b[2] + max(0.0, dx), b[3] + max(0.0, dy)
+    if kind == "orbit":
+        w, h = b[2] - b[0], b[3] - b[1]
+        cx, cy, rad = m["center"][0], m["center"][1], m["r"]
+        return cx - rad - w / 2, cy - rad - h, cx + rad + w / 2, cy + rad
+    pts = [(0.0, 0.0)]
+    legs = m["legs"]
+    pts.append((legs[0][0], legs[0][1]))
+    for second in legs[1:2] + ([m["alt"]] if "alt" in m else []):
+        pts.append((legs[0][0] + second[0], legs[0][1] + second[1]))
+    return (b[0] + min(p[0] for p in pts), b[1] + min(p[1] for p in pts),
+            b[2] + max(p[0] for p in pts), b[3] + max(p[1] for p in pts))
 
 
 def _noise(x, y, k) -> float:
@@ -655,8 +736,8 @@ class _Supports:
             for w in ch.get("waters", []):
                 self.blockers.append((w["at"][0], w["at"][1] - w["depth"], w["at"][0] + w["w"], w["at"][1] + 0.2))
             for m in ch.get("movers", []):
-                b = m["box"]
-                self.blockers.append((b[0] - 0.1, b[1], b[2] + 0.1, b[3] + m["rise"] + 0.1))
+                sx0, sy0, sx1, sy1 = _swept(m)
+                self.blockers.append((sx0 - 0.1, sy0, sx1 + 0.1, sy1 + 0.1))
             for d in ch.get("drips", []):
                 self.blockers.append((d["at"][0] - 0.3, d["floor"], d["at"][0] + 0.3, d["at"][1]))
 
@@ -749,7 +830,7 @@ class _Supports:
         sx0, sx1 = min(rc[0] for rc in seat), max(rc[2] for rc in seat)
         floor = self.floor_under(sx0 + 0.15, sx1 - 0.15, yb) if sx1 - sx0 > 0.3 else self.floor((sx0 + sx1) * 0.5, yb)
         gap_f = None if floor is None else yb - floor
-        if style == "timber":
+        if style in ("timber", "iron"):
             order = ["bracket", "strut", "plate"]
             if gap_f is not None and gap_f <= 1.2:
                 order = ["strut", "bracket", "plate"]
@@ -1064,6 +1145,7 @@ def build_all(world: World) -> float:
     keep += fungal.build(world, t)
     keep += crystal.build(world, t)
     keep += drip.build(world, t)
+    keep += ghost.build(world, t)
     t.finish(keep=keep)
     world.drain_report = drains.make(world, t)
     world.width = t.x

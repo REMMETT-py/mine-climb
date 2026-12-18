@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Surface materials. grip scales running acceleration, slip scales stopping (low = slippery), speed scales top running speed. soft absorbs any fall and never ricochets; hard ricochets on fast falls (D-034). scrape: the pickaxe can drag along it to slow a fall. crumble: seconds after first touch before it falls away; regrow: seconds before it returns. tint: how the renderer colours it (visual only). hits: pickaxe strikes that break it away for good (0 = cannot be broken). kick: a wall of it can be kicked off in the air (moss, D-058). bounce: a cap you cannot stand on; touching its top throws you up (Feel.cap_bounce_low/high) times this (Glow Forest). bite: the pickaxe swung into it while falling sticks: the fall stops dead for Feel.bite_time (Endless Rain clay). throw: seconds of no steering after a ricochet off it: a glossy rib throws you (Endless Rain flowstone). lamp: clouded crystal, solid only while light (the lamp's or a beam's) falls on it (Singing Crystals, D-065); \"beam\": dark crystal, woken by a beam only. note: humming crystal, solid for this many seconds after the pickaxe strikes it.",
+  "note": "Surface materials. grip scales running acceleration, slip scales stopping (low = slippery), speed scales top running speed. soft absorbs any fall and never ricochets; hard ricochets on fast falls (D-034). scrape: the pickaxe can drag along it to slow a fall. crumble: seconds after first touch before it falls away; regrow: seconds before it returns. tint: how the renderer colours it (visual only). hits: pickaxe strikes that break it away for good (0 = cannot be broken). kick: a wall of it can be kicked off in the air (moss, D-058). bounce: a cap you cannot stand on; touching its top throws you up (Feel.cap_bounce_low/high) times this (Glow Forest). bite: the pickaxe swung into it while falling sticks: the fall stops dead for Feel.bite_time (Endless Rain clay). throw: seconds of no steering after a ricochet off it: a glossy rib throws you (Endless Rain flowstone). lamp: clouded crystal, solid only while light (the lamp's or a beam's) falls on it (Singing Crystals, D-065); \"beam\": dark crystal, woken by a beam only. note: humming crystal, solid for this many seconds after the pickaxe strikes it. belt: a conveyor belt's top runs at this speed (m/s, + toward +x); standing on it you go its speed plus your own, and a jump keeps the sum (Ghost Mine, D-071).",
   "order": [
     "basalt",
     "ash",
@@ -23,7 +23,15 @@
     "quartz",
     "lamp_crystal",
     "note_crystal",
-    "beam_crystal"
+    "beam_crystal",
+    "timber",
+    "iron",
+    "rail",
+    "spoil",
+    "oily",
+    "belt",
+    "belt_back",
+    "belt_fast"
   ],
   "materials": {
     "basalt": {
@@ -318,6 +326,113 @@
       "kick": false,
       "lamp": "beam",
       "tint": "#7C6CF088"
+    },
+    "timber": {
+      "grip": 1.0,
+      "slip": 1.0,
+      "speed": 1.0,
+      "soft": false,
+      "hard": false,
+      "scrape": false,
+      "crumble": 1.0,
+      "regrow": 10.0,
+      "hits": 0,
+      "kick": false,
+      "tint": "#B08A5A77"
+    },
+    "iron": {
+      "grip": 1.05,
+      "slip": 0.95,
+      "speed": 1.0,
+      "soft": false,
+      "hard": true,
+      "scrape": false,
+      "crumble": 0.0,
+      "regrow": 0.0,
+      "hits": 0,
+      "kick": false,
+      "tint": "#7A6A7888"
+    },
+    "rail": {
+      "grip": 0.8,
+      "slip": 0.6,
+      "speed": 1.0,
+      "soft": false,
+      "hard": true,
+      "scrape": false,
+      "crumble": 0.0,
+      "regrow": 0.0,
+      "hits": 0,
+      "kick": false,
+      "tint": "#8A7A8488"
+    },
+    "spoil": {
+      "grip": 0.9,
+      "slip": 1.2,
+      "speed": 0.9,
+      "soft": true,
+      "hard": false,
+      "scrape": true,
+      "crumble": 0.0,
+      "regrow": 0.0,
+      "hits": 0,
+      "kick": false,
+      "tint": "#7A6058AA"
+    },
+    "oily": {
+      "grip": 0.45,
+      "slip": 0.2,
+      "speed": 1.1,
+      "soft": false,
+      "hard": true,
+      "scrape": false,
+      "crumble": 0.0,
+      "regrow": 0.0,
+      "hits": 0,
+      "kick": false,
+      "tint": "#3A304488"
+    },
+    "belt": {
+      "grip": 1.0,
+      "slip": 1.0,
+      "speed": 1.0,
+      "soft": false,
+      "hard": true,
+      "scrape": false,
+      "crumble": 0.0,
+      "regrow": 0.0,
+      "hits": 0,
+      "kick": false,
+      "belt": 3.0,
+      "tint": "#4A3A4488"
+    },
+    "belt_back": {
+      "grip": 1.0,
+      "slip": 1.0,
+      "speed": 1.0,
+      "soft": false,
+      "hard": true,
+      "scrape": false,
+      "crumble": 0.0,
+      "regrow": 0.0,
+      "hits": 0,
+      "kick": false,
+      "belt": -3.0,
+      "tint": "#4A3A4488"
+    },
+    "belt_fast": {
+      "grip": 1.0,
+      "slip": 1.0,
+      "speed": 1.0,
+      "soft": false,
+      "hard": true,
+      "scrape": false,
+      "crumble": 0.0,
+      "regrow": 0.0,
+      "hits": 0,
+      "kick": false,
+      "belt": 5.0,
+      "tint": "#4A3A4488"
     }
   }
 }

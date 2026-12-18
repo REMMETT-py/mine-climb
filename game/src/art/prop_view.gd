@@ -50,7 +50,9 @@ static func back_kinds() -> PackedStringArray:
 		"hanger", "drip_start", "metronome_hall", "spore_curtain", "cap_forest", "glade", "far_cap", "threads",
 		"hollow_stalk", "canopy_opening", "first_stalactites", "old_lamp", "specimen_book", "geode_vault", "crystal_start",
 		"geode_heart", "crystal_curtain", "echo_crystal", "heartglass_crystal", "crossing_beams", "quartz_depths",
-		"crystal_cascade", "bell_pillar", "cut_face", "crystal_organ", "lift_shaft", "sawn_beam"])
+		"crystal_cascade", "bell_pillar", "cut_face", "crystal_organ", "lift_shaft", "sawn_beam",
+		"mine_start", "kestrel_gate", "scaffold", "walkway",
+		"pump_hall", "tube_piece", "pump_chamber", "daylight"])
 
 
 func setup(entry: Dictionary, look: Look, glow_texture: Texture2D) -> void:
@@ -243,6 +245,28 @@ func setup(entry: Dictionary, look: Look, glow_texture: Texture2D) -> void:
 			FloodProps.forest_stalk(self, entry)
 		"lantern":
 			FloodProps.lantern(self)
+		"mine_start":
+			MineProps.mine_start(self, width_m)
+		"kestrel_gate":
+			MineProps.kestrel_gate(self, width_m)
+		"scaffold":
+			MineProps.scaffold(self, entry)
+		"walkway":
+			MineProps.walkway(self, entry)
+		"mine_lantern":
+			MineProps.small_lantern(self, Vector2.ZERO)
+		"pump_hall":
+			TubeProps.pump_hall(self, entry)
+		"tube_piece":
+			TubeProps.tube_piece(self, entry)
+		"pump_chamber":
+			TubeProps.pump_chamber(self, entry)
+		"tube_head":
+			TubeProps.tube_head(self, entry)
+		"sigh_floor":
+			TubeProps.sigh_floor(self, entry)
+		"daylight":
+			TubeProps.daylight(self, entry)
 		"plank":
 			FloodProps.plank(self, width_m)
 		"still_pool":
@@ -264,7 +288,7 @@ func setup(entry: Dictionary, look: Look, glow_texture: Texture2D) -> void:
 		"first_glints":
 			FloodProps.first_glints(self, width_m)
 		_:
-			pass   # "vista" is a camera zone, read by the playground
+			pass   # "vista" and "shaft" are camera zones, read by the playground
 
 
 func _process(delta: float) -> void:

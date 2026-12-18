@@ -20,6 +20,10 @@ extends SceneTree
 ##     | "ring_x>=" x / "ring_x<=" x (the ring the command aims at, "@k", will be at or right of /
 ##       at or left of x on the next step: waits on a swaying ring wherever the route starts)
 ##     | "wet>=" v / "wet<=" v (the share of the body under water)
+##     | "ring_y>=" y / "ring_y<=" y (the aimed ring "@k" is at or above / below y on the next step)
+##     | "mach_x>=" / "mach_x<=" / "mach_y>=" / "mach_y<=" [px, py, v] (Ghost Mine, D-071: the machine
+##       built at (px, py), its box's left side / top or its ring, will be at or past v on the next step)
+##     | "at_rest" [px, py] (that machine rests: its lever not running, its cart back at the start)
 ##     | "check" {"x": [a, b], "y": [a, b], "grounded": true, "mode": "HOOK"} (takes no step: fails unless all hold)
 ##     | "guard" y (takes no step: from here on, dropping below y fails at once; null clears it)
 ##
@@ -333,6 +337,13 @@ func _do(command: Array, env: Dictionary) -> bool:
 			"bitten": done = sim.bite_left > 0
 			"ring_x>=": done = aim_hook >= 0 and sim.world.hook_at(aim_hook, sim.step_count + 1).x >= float(value)
 			"ring_x<=": done = aim_hook >= 0 and sim.world.hook_at(aim_hook, sim.step_count + 1).x <= float(value)
+			"ring_y>=": done = aim_hook >= 0 and sim.world.hook_at(aim_hook, sim.step_count + 1).y >= float(value)
+			"ring_y<=": done = aim_hook >= 0 and sim.world.hook_at(aim_hook, sim.step_count + 1).y <= float(value)
+			"mach_x>=": done = _machine(value, 0) >= float(value[2])
+			"mach_x<=": done = _machine(value, 0) <= float(value[2])
+			"mach_y>=": done = _machine(value, 1) >= float(value[2])
+			"mach_y<=": done = _machine(value, 1) <= float(value[2])
+			"at_rest": done = _machine_rests(value)
 			"wet>=": done = sim.wet >= float(value)
 			"wet<=": done = sim.wet <= float(value)
 			"top>=": done = _mover_top(sim.world, float(value[0]), sim.step_count + 1) >= float(value[1])
@@ -371,6 +382,45 @@ func _check(want: Variant) -> bool:
 	if w.has("mode") and PlayerSim.Mode.keys()[sim.mode] != str(w["mode"]):
 		return false
 	return true
+
+
+## The machine built at (value[0], value[1]): its box holds that point, or its ring hangs there.
+func _machine_index(value: Variant) -> int:
+	var px := float(value[0])
+	var py := float(value[1])
+	var w := sim.world
+	for m in w.machine_count():
+		var o := m * SimWorld.MACH_STRIDE
+		var bx := w.machines[o + SimWorld.MF_X]
+		var by := w.machines[o + SimWorld.MF_Y]
+		if int(w.machines[o + SimWorld.MF_BOX]) >= 0:
+			if px >= bx - 0.001 and px <= bx + w.machines[o + SimWorld.MF_W] + 0.001 \
+					and py >= by - 0.001 and py <= by + w.machines[o + SimWorld.MF_H] + 0.001:
+				return m
+		elif absf(px - bx) < 0.3 and absf(py - by) < 0.3:
+			return m
+	push_error("no machine built at %s" % str(value))
+	return -1
+
+
+## Where that machine will be on the next step: axis 0 its left side (or ring x), 1 its top (or ring y).
+func _machine(value: Variant, axis: int) -> float:
+	var m := _machine_index(value)
+	if m < 0:
+		return NAN
+	var out := PackedFloat64Array([0.0, 0.0])
+	sim.machine_where(m, sim.step_count + 1, out)
+	return out[axis]
+
+
+func _machine_rests(value: Variant) -> bool:
+	var m := _machine_index(value)
+	if m < 0:
+		return false
+	var kind := int(sim.world.machines[m * SimWorld.MACH_STRIDE + SimWorld.MF_KIND])
+	if kind == SimWorld.MK_CART:
+		return sim.mach_start[m] == 0
+	return sim.mach_start[m] < 0
 
 
 ## The top of the moving column that spans x, at this step (-INF if none).

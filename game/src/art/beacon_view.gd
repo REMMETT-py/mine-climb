@@ -30,6 +30,10 @@ var _trim := Color.WHITE          # lit edges
 var _core := Color.ORANGE         # heartglass
 var _glow := Color.ORANGE
 var _seed := 1
+## The water tube's head is the pylon of the Sigh (D-072): set before setup().
+## The monument is not drawn; its lamp on the head, tube_dx metres from the
+## landing spot (the beacon's origin), is the core.
+var tube_dx := INF
 
 var _glow_amount := 0.0           # 0 dark .. 1 burning
 var _flare := 0.0                 # the ring that opens when it ignites
@@ -83,11 +87,11 @@ func setup(biome_key: String) -> void:
 	_light.texture = Backdrop.soft_dot(256)
 	_light.texture_scale = 5.0
 	_light.color = _glow
-	_light.position = Vector2(0, -CORE_HEIGHT * M)
+	_light.position = _core_center()
 	add_child(_light)
 
 	_motes = CPUParticles2D.new()
-	_motes.position = Vector2(0, -CORE_HEIGHT * M)
+	_motes.position = _core_center()
 	_motes.amount = 26
 	_motes.lifetime = 4.0
 	_motes.emitting = false
@@ -150,6 +154,19 @@ func _apply_light() -> void:
 
 # ------------------------------------------------------------------ shape
 
+const TUBE_LAMP_Y := 3.15   # the lamp on the tube's head, over the floor (m)
+
+
+## The lamp's cage on top of the tube's head (the head itself is a prop).
+func _draw_tube_lamp() -> void:
+	var c := _v(tube_dx, TUBE_LAMP_Y)
+	draw_rect(Rect2(c + Vector2(-0.24, 0.24) * M, Vector2(0.48, 0.08) * M), _dark)
+	draw_rect(Rect2(c + Vector2(-0.2, -0.3) * M, Vector2(0.4, 0.06) * M), _dark)
+	for k in 3:
+		var x := -0.2 + 0.2 * k
+		draw_line(c + Vector2(x, -0.26) * M, c + Vector2(x, 0.25) * M, _stone, 3.0)
+	draw_line(c + Vector2(0, -0.3) * M, c + Vector2(0, -0.45) * M, _dark, 3.0)
+
 static func _v(x_m: float, y_m: float) -> Vector2:
 	return Vector2(x_m * M, -y_m * M)
 
@@ -195,6 +212,9 @@ static func _rect_poly(r: Rect2) -> PackedVector2Array:
 # ------------------------------------------------------------------ body
 
 func _draw() -> void:
+	if tube_dx != INF:
+		_draw_tube_lamp()
+		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = _seed
 	var stone := _stone
@@ -518,12 +538,20 @@ func _snow_caps() -> void:
 # ------------------------------------------------------------------ core and light
 
 func _core_center() -> Vector2:
+	if tube_dx != INF:
+		return _v(tube_dx, TUBE_LAMP_Y)
 	return _v(0.0, CORE_HEIGHT + 0.06 * sin(_time * TAU / 4.5))
 
 
 ## The heartglass core: dim and dull until lit, then bright. Its facets turn slowly.
 func _draw_core() -> void:
 	var center := _core_center()
+	if tube_dx != INF:
+		# The lamp's glass: dull until the tube is reached, then burning.
+		var lamp := _core.darkened(0.55).lerp(_core.lightened(0.3), _glow_amount)
+		_core_layer.draw_rect(Rect2(center + Vector2(-0.16, -0.2) * M, Vector2(0.32, 0.4) * M), lamp)
+		_core_layer.draw_rect(Rect2(center + Vector2(-0.06, -0.12) * M, Vector2(0.12, 0.24) * M), lamp.lightened(0.4))
+		return
 	var color := _core.darkened(0.55).lerp(_core.lightened(0.25), _glow_amount)
 	var turn := sin(_time * 0.8) * 0.45
 	var points := _core_points()
@@ -598,7 +626,7 @@ func _draw_glow() -> void:
 		var clear := Color(_glow, 0.0)
 		_glow_layer.draw_polygon(beam, PackedColorArray([strong, strong, clear, clear]))
 		# Carved marks on the horns burn with the core.
-		for side: float in [-1.0, 1.0]:
+		for side: float in ([] if tube_dx != INF else [-1.0, 1.0]):
 			for t: float in [0.2, 0.42, 0.64]:
 				var a := _horn_point(side, t, -0.3)
 				var b := _horn_point(side, t + 0.05, 0.1)

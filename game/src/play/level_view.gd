@@ -194,14 +194,19 @@ func build_some(budget_usec: int) -> bool:
 			_holder = holder
 			var kind := SimWorld.material_name(world.box_mat[i])
 			var soft := kind == "ash" or kind == "crumble_ash"
-			if world.crystal_of[i] == 0:
-				# Crystal is not rock: it stays out of the rock's shading mask.
+			if world.crystal_of[i] == 0 and not kind in MineProps.KINDS:
+				# Crystal, timber and iron are not rock: they stay out of the rock's shading mask.
 				var shape := Polygon2D.new()
 				shape.polygon = _corners(_rects[i])
 				shape.color = Color(1.0, 1.0 if soft else 0.0, 0.0)
 				twin.add_child(shape)
 			if world.crystal_of[i] != 0:
 				CrystalProps.slab(holder, _rects[i], i, world.crystal_of[i] == 2, world.crystal_of[i] == 3)
+			elif kind in MineProps.KINDS:
+				MineProps.box(holder, _rects[i], i, kind)
+			elif kind == "rail":
+				_solid(_corners(_rects[i]))
+				MineProps.rail_top(holder, _rects[i], i)
 			elif kind == "rubble":
 				_rubble(_rects[i], i)
 			elif kind == "crumble_ash":
