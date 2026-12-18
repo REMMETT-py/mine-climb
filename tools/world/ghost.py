@@ -964,7 +964,46 @@ def build(world, t) -> list:
     t.go("", "vx>=", 0.0)
     done(R13, L13)
 
-    END = L13
+    # ================================================================ S09 Low Beams (test: cart_ride + short_hop + bounce_cap)
+    room("B08-S09-O01", ["cart_ride", "short_hop", "timber_collapse"], 1, 1.4, 137.6, 63, 9.0)
+    # Low Beams: a skip runs level along the shaft under two beams of the
+    # old gallery, too low to ride under. Hop out over each as the skip goes
+    # under it, and drop back in. Then up to the end of its rail, and off
+    # onto an old board by the right wall, and the wall shelf.
+    SK4 = cart_box(X(3.6), Y(137.72))
+    W.machine("cart", *SK4, IRON, legs=[[7.6, 0.0], [3.0, 2.8]], speed=3.5, back=3.0, hold=240)
+    BM1 = (X(7.6), Y(137.95), X(8.0), Y(138.4))
+    BM2 = (X(10.0), Y(137.95), X(10.4), Y(138.4))
+    for b in (BM1, BM2):
+        W.box(*b, IRON)
+    P11 = plank(X(11.2), X(12.8), Y(141.4))
+    R14 = rock(X(6.4), X(9.4), Y(143.4), IRON)
+    W.prop("scaffold", R14[0], R14[2], w=3.0, low=Y(139.0))
+    with nope("no hop: the first beam sweeps you off the skip", tag="t1", limit=1400):
+        t.go("R", "x>=", SK4[0] + 0.6)
+        t.go("", "vx<=", 0.0)
+        t.go("", "steps", 500)
+        t.go("", "check", {"y": [SK4[3] + 2.0, SK4[3] + 3.0]})
+    t.go("R", "x>=", SK4[0] + 0.6)
+    t.go("", "vx<=", 0.0)
+    for b in (BM1, BM2):
+        with t.choose(f"b{next(names)}", spread(b[0] - 1.6, b[0] - 0.2, 15), need=3, what="where to hop the beam", unit="m") as v:
+            t.go("", "x>=", v)
+            t.go("J", "steps", 8)
+            t.go("", "landed")
+            t.go("", "check", {"x": [b[2] + 0.1, b[2] + 2.0], "y": [SK4[3] - 0.05, SK4[3] + 0.05]})
+    t.go("", "mach_y>=", [SK4[0] + 0.8, SK4[3] - 0.1, SK4[3] + 2.79])
+    with t.choose(f"w{next(names)}", list(range(0, 200, 8)), need=4, what="when to jump from the skip to the board") as v:
+        t.go("", "steps", v)
+        t.go("LJ", "land", [P11[2], P11[0] - 0.3, P11[1] + 0.3])
+    t.go("", "steps", 2)
+    hop(-1, P11[0], R14, off=0.25, what="from the board up to the bracket", steps=(2, 50, 2), wait_vx=False)
+    fall_to(1, R14[1], (F, L13[2]), "a miss off the bracket drops onto the route below", wait=60)
+    t.go("L", "x<=", R14[0] + 0.8)
+    t.go("", "vx>=", 0.0)
+    done(L13, R14)
+
+    END = R14
     # (more rooms follow)
     top = END[2]
     stop(60)
