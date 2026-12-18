@@ -5128,6 +5128,56 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.0)
     t.end(area=(B - 0.5, L - 0.1, t.x, L + 2.2))
 
+    t.begin("B06-S31-O04", ["current_ride", "hook_underwater", "swing_transfer", "swim"], ["chain", "low", "fast"], difficulty=50, fall_cost=3.0)
+    # The Last Swim: the Old Sea's last current runs under a curtain of
+    # stone and on past a ring deep in it. Dive under the curtain and keep
+    # diving: bite the ring as the current takes you by. Its throw carries
+    # you up to a ring under the roof, and that one onto the way out of the
+    # sea, at the top of the far wall.
+    paved(1.0)
+    dev("B06S31d")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f, roof=3.0)
+    e = t.x
+    sfc = f - 0.5
+    a, b = pool(12.0, sfc - 8.0, sfc, roof=7.0, flow=(3.0, 0.0))
+    A = W.hook(round(b - 4.5, 2), sfc - 2.2, 0.4, 1.5)
+    ax = A["at"][0]
+    cx = round(ax - 3.4, 2)
+    t.box(cx, sfc - 1.6, cx + 0.8, sfc + 9.0)                  # the curtain
+    W.prop("lake_curtain", cx, sfc - 1.6, w=0.8)
+    B = W.hook(round(b - 1.6, 2), sfc + 7.4, 0.4, 1.5)
+    X = (b, sfc + 6.5)                                        # higher than the deep ring's throw
+    paved(6.0, X[1], roof=4.0)
+    W.prop("silt", a, sfc, w=round(b - a, 2))
+    t.go("R", "wet>=", 0.6)
+    with t.must_fail("riding the current at the surface: the curtain stops you", limit=600):
+        t.go("", "x>=", cx + 1.0)
+    t.go("R", "x>=", cx - 0.9)
+    t.go("D", "steps", 50)
+    t.go("RD", "x>=", cx + 1.0)
+    with t.must_fail("carried on to the far wall, the deepest breach: the way out is far higher", limit=1500):
+        t.go("", "x>=", b - 0.6)
+        t.go("", "steps", 60)
+        dive_out(300, X[1], X[0] - 0.3, X[0] + 6.0)
+    with t.choose("m", list(range(0, 90, 3)), need=3, what="how long to swim on under the water before biting for the ring", limit=900) as m:
+        t.go("D", "steps", m)
+        t.go("DS", "mode", "HOOK", ring_aim(A))
+    t.go("S", "dir", -1, ring_aim(A))
+    with t.choose("r", spread(ax + 0.1, ax + 1.6, 16), need=3, what="when to let go of the deep ring, for the high one", unit="m", limit=900) as r:
+        t.go("S", "dir", 1, ring_aim(A))
+        t.go("S", "x>=", r, ring_aim(A))
+        t.go("R", "steps", 26)
+        t.go("RS", "mode", "HOOK", ring_aim(B))
+    t.go("S", "dir", -1, ring_aim(B))
+    with t.choose("r2", spread(B["at"][0] + 0.7, B["at"][0] + 1.35, 14), need=3, what="when to let go of the high ring", unit="m", limit=900) as r2:
+        t.go("S", "dir", 1, ring_aim(B))
+        t.go("S", "x>=", r2, ring_aim(B))
+        t.go("R", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
     # ================================================================ S32 First Glints (rest)
     # Points of colour in the rock, catching the lamp: the first crystals.
     # The water is behind you; the singing caves are ahead.
