@@ -27,6 +27,11 @@ SPOIL = "spoil"
 ASH = "crumble_ash"
 MOSS = "moss"
 CAP = "cap"
+OILY = "oily"
+BELT = "belt"
+BELT_BACK = "belt_back"
+BELT_FAST = "belt_fast"
+RAIL = "rail"
 WALL_IN = 1.5          # a ledge on a wall reaches this far into the rock
 
 
@@ -415,11 +420,358 @@ def build(world, t) -> list:
     fall_to(1, L7[1], (F, L6[2]), "a miss off the wall shelf drops onto the route below", wait=150)
     done(K3, L7)
 
+    # ---------------------------------------------------------------- O02 The Plank Chute
+    def chute(x0, y0, x1, y1, mat=OILY):
+        """A greased ore chute: a tilted plate from (x0, y0) to (x1, y1), on its own bed."""
+        low = min(y0, y1)
+        W.box(x0, low - 0.45, x1, low, IRON)
+        W.ramp(x0, y0, x1, y1, mat)
+
+    def lamp(x, y):
+        W.prop("mine_lantern", x, y)
+
+    import contextlib
+    DBG = os.environ.get("GH_DBG", "")
+
+    @contextlib.contextmanager
+    def proof(why, limit=2400, tag=""):
+        """must_work; with GH_DBG=<tag> its commands run in the open (to read the trace) and the record stops there."""
+        if DBG and DBG == tag:
+            yield
+            t.go("", "check", {"y": [-2.0, -1.0]})
+        else:
+            with t.must_work(why, limit=limit):
+                yield
+
+    @contextlib.contextmanager
+    def nope(why, limit=900, tag=""):
+        if DBG and DBG == tag:
+            yield
+            t.go("", "check", {"y": [-2.0, -1.0]})
+        else:
+            with t.must_fail(why, limit=limit):
+                yield
+
+    room("B08-S04-O02", ["slope_slide", "timber_collapse", "run_momentum"], -1, 1.4, 61.0, 58, 10.0)
+    # The Plank Chute: a board and an iron head, and from the head Kestrel's
+    # ore chute, a greased plate tilted down across the shaft. Nobody stands
+    # on it: it takes you, faster than any run, and the speed is the jump to
+    # the far wall.
+    P7 = plank(X(3.3), X(4.6), Y(62.8))
+    H1 = rock(X(5.6), X(7.4), Y(64.6), IRON)
+    chute(X(7.4), Y(64.6), X(12.0), Y(62.2))
+    lip1 = rock(X(12.0), X(12.6), Y(62.2), OILY)
+    R8 = rock(X(17.1), SR, Y(63.6))
+    lamp(X(19.6), Y(63.0))
+    W.prop("scaffold", P7[0], P7[2], w=1.3, low=Y(61.0))
+    leap(1, L7[1], P7, lo=0.0, hi=1.2, n=13, what="onto the board", back=False)
+    go_on(1, H1, edge=P7[1], lo=-0.2, hi=0.6, n=9, what="off the board to the chute head")
+    with nope("run down the chute on your feet: too slow for the far shelf", tag="a"):
+        t.go("R", "x>=", lip1[1] - 0.15)
+        t.go("RJ", "land", [R8[2], R8[0] - 0.3, R8[1] + 0.9])
+    with proof("no jump off the chute's lip: under the far shelf, and down onto the route below", tag="b"):
+        t.go("D", "x>=", lip1[1] + 0.5)
+        t.go("L", "landed")
+        t.go("", "steps", 900)
+        t.go("", "check", {"y": [F - 0.05, L6[2] + 0.05], "grounded": True})
+    with t.choose(f"s{next(names)}", spread(lip1[0] - 1.6, lip1[1] - 0.05, 12), need=3, what="where on the chute to jump", unit="m") as v:
+        t.go("D", "x>=", v)
+        t.go("RJ", "land", [R8[2], R8[0] - 0.3, R8[1] + 0.9])
+    t.go("R", "x>=", X(19.0))
+    t.go("", "vx<=", 0.0)
+    done(L7, R8)
+
+    # ---------------------------------------------------------------- O03 Chute to Ring
+    def grab(h, keys=""):
+        """In the air, the button held on ring h until the pickaxe has it."""
+        t.go(keys + "S", "mode", "HOOK", ring_aim(h))
+        t.go("S", "check", {"x": [h["at"][0] - 2.4, h["at"][0] + 2.4], "y": [h["at"][1] - 5.0, h["at"][1] - 0.4]})
+
+    def fling(h, d, to, lo=0.2, hi=1.7, n=16, need=3, what="when to let go of the ring", keys=None, limit=900):
+        """Hanging on h: let go where the swing passes a searched x toward d, land on `to`."""
+        hx = h["at"][0]
+        K = keys if keys is not None else ("R" if d > 0 else "L")
+        with t.choose(f"r{next(names)}", spread(hx + d * lo, hx + d * hi, n), need=need, what=what, unit="m", limit=limit) as v:
+            t.go("S", "dir", d, ring_aim(h))
+            t.go("S", "x>=" if d > 0 else "x<=", v, ring_aim(h))
+            t.go(K, "land", [to[2], to[0] - 0.3, to[1] + 0.3])
+
+    room("B08-S04-O03", ["slope_slide", "ember_updraft", "hook_static", "release_launch"], 1, 19.0, 63.6, 59, 12.0)
+    # Chute to Ring: steam from a split pipe on the shelf carries you up to
+    # the head of a second chute, back across the shaft. This time nothing
+    # waits at the end of the leap but a red ring: hold the button on it as
+    # you fly, and let it throw you up onto the left wall.
+    W.vent(X(18.8), Y(63.6), w=1.2, h=7.8, lift=VENT_LIFT)
+    H2 = rock(X(14.0), X(17.0), Y(69.6), IRON)
+    chute(X(9.4), Y(67.3), X(14.0), Y(69.6))
+    lip2 = rock(X(8.8), X(9.4), Y(67.3), OILY)
+    G1 = W.hook(X(5.0), Y(72.0), 0.4, 1.5)
+    L8 = rock(SL, X(2.0), Y(70.8))
+    lamp(X(0.5), Y(70.2))
+    t.go("L", "x<=", X(18.9))
+    t.go("", "vx>=", 0.0)
+    t.go("", "steps", 10)
+    with t.choose(f"v{next(names)}", spread(Y(67.4), Y(71.2), 16), need=3, what="where to lean out of the steam", unit="m") as v:
+        t.go("J", "y>=", v)
+        t.go("LJ", "land", [H2[2], H2[0] - 0.3, H2[1] + 0.3])
+    with proof("no jump off the second chute: down onto the route below", tag="c"):
+        t.go("L", "x<=", H2[0] + 0.2)
+        t.go("D", "x<=", lip2[0] - 0.5)
+        t.go("", "landed")
+        t.go("L", "steps", 1200)
+        t.go("", "check", {"y": [F - 0.05, H1[2] + 0.05], "grounded": True})
+    with nope("off the chute's lip without the ring: short of the left wall", tag="d"):
+        t.go("L", "x<=", H2[0] + 0.2)
+        t.go("D", "x<=", lip2[1] + 0.3)
+        t.go("LJ", "land", [L8[2], L8[0] - 0.3, L8[1] + 0.3])
+    t.go("L", "x<=", H2[0] + 0.2)
+    with t.choose(f"s{next(names)}", spread(lip2[1] + 1.4, lip2[0] + 0.05, 12), need=3, what="where on the chute to jump for the ring", unit="m") as v:
+        t.go("D", "x<=", v)
+        t.go("LJ", "steps", 8)
+        grab(G1, "LJ")
+    fling(G1, -1, L8, lo=0.0, hi=1.7, n=18, what="when to let go of the ring for the wall")
+    t.go("L", "x<=", X(1.2))
+    t.go("", "vx>=", 0.0)
+    done(R8, L8)
+
+    # ---------------------------------------------------------------- O04 Cage to the Chute
+    room("B08-S04-O04", ["winch_counterweight", "slope_slide", "timber_collapse", "run_momentum"], -1, 1.2, 70.8, 60, 5.0)
+    # The chute's own lift: a cage beside the shelf, its lever on the cage's
+    # far post. Ride it to the head of the longest chute, slide, leap from
+    # the lip onto a run of old boards and keep running: they go behind you,
+    # and the far wall is only reached at a run.
+    C4 = (X(2.3), X(4.3), Y(70.8))
+    lever4 = (X(4.65), Y(72.15))
+    W.machine("lever", C4[0], C4[2] - 0.3, C4[1], C4[2], IRON, lever=list(lever4), rise=5.6, go=260, hold=150, back=260)
+    W.machine("lever", X(-0.75), Y(72.6), X(-0.15), Y(73.5), IRON, lever=list(lever4), rise=5.4, go=260, hold=150, back=260, invert=True)
+    H3 = rock(X(4.6), X(6.0), Y(76.4), IRON)
+    chute(X(6.0), Y(76.4), X(11.0), Y(73.8))
+    lip3 = rock(X(11.0), X(11.6), Y(73.8), OILY)
+    run4 = [plank(X(14.4 + 1.2 * k), X(15.55 + 1.2 * k), Y(74.4)) for k in range(3)]
+    R9 = rock(X(19.3), SR, Y(76.2))
+    W.prop("walkway", X(14.4), Y(74.4), w=3.7)
+    lamp(X(19.6), Y(75.0))
+    t.go("R", "x>=", C4[0] + 0.9)
+    t.go("", "vx<=", 0.0)
+    with t.must_fail("from the shelf the chute head is far out of reach", limit=600):
+        t.go("R", "x>=", C4[1] - 0.4)
+        t.go("RJ", "land", [H3[2], H3[0] - 0.3, H3[1] + 0.3])
+    t.go("R", "steps", 1, pt(*lever4))
+    strike(*lever4)
+    t.go("", "mach_y>=", [C4[0] + 1.0, C4[2] - 0.1, C4[2] + 5.59], pt(*lever4))
+    with t.choose(f"w{next(names)}", list(range(0, 300, 10)), need=4, what="when to step off the cage onto the chute head") as v:
+        t.go("", "steps", v)
+        t.go("R", "x>=", H3[0] + 0.3)
+        t.go("", "check", {"y": [H3[2] - 0.05, H3[2] + 0.05], "grounded": True})
+    with nope("a running jump from the head, over the chute: far short of the boards", tag="e0"):
+        t.go("R", "x>=", H3[1] - 0.2)
+        t.go("RJ", "land", [Y(74.4), run4[0][0] - 0.3, run4[-1][1] + 0.3])
+    with nope("stopping on the boards: they go under you", tag="e"):
+        t.go("R", "x>=", lip3[1] - 0.3)
+        t.go("RJ", "land", [Y(74.4), run4[0][0] - 0.3, run4[-1][1] + 0.3])
+        t.go("", "vx<=", 0.0)
+        t.go("", "steps", 300)
+        t.go("R", "x>=", run4[-1][1] - 0.4)
+        t.go("RJ", "land", [R9[2], R9[0] - 0.3, R9[1] + 0.3])
+    with proof("sliding off the lip without a jump: down onto the chute below", tag="f"):
+        t.go("R", "x>=", lip3[1] + 0.5)
+        t.go("", "landed")
+        t.go("", "steps", 900)
+        t.go("", "check", {"y": [F - 0.05, H2[2] + 0.05], "grounded": True})
+    with t.choose(f"s{next(names)}", spread(lip3[0] - 1.6, lip3[1] - 0.05, 12), need=3, what="where on the chute to jump for the boards", unit="m") as v:
+        t.go("R", "x>=", v)
+        t.go("RJ", "land", [Y(74.4), run4[0][0] - 0.3, run4[-1][1] + 0.3])
+    go_on(1, R9, edge=run4[-1][1], lo=-0.4, hi=0.8, n=13, what="off the last board for the wall")
+    fall_to(-1, R9[0], (F, H2[2]), "a miss off the wall shelf drops onto the route below", wait=200)
+    t.go("R", "x>=", X(19.6))
+    t.go("", "vx<=", 0.0)
+    done(L8, R9)
+
+    # ================================================================ S05 Rotten Anchor (teach: hook_crumbling)
+    def falls_to(lo, hi, why, pre=None, limit=2600, tag=""):
+        """must_work: whatever `pre` does, the miner comes to rest on the route between heights lo and hi."""
+        with proof(why, limit=limit, tag=tag):
+            if pre:
+                pre()
+            t.go("", "landed")
+            t.go("", "steps", 900)
+            t.go("", "check", {"y": [lo - 0.05, hi + 0.05], "grounded": True})
+
+    room("B08-S05-O01", ["hook_crumbling"], 1, 19.6, 76.2, 58, 9.0)
+    W.sign(X(18.0), Y(78.4), "B08_SIGN_ROTTEN")
+    # First Bolt: one ring, bolted into a slab of rotten rock hanging in the
+    # middle of the shaft. It takes your weight, and from that moment it is
+    # going: three seconds, and you can hear it. One swing is plenty: let go
+    # over the iron bracket on the far side.
+    G2 = W.hook(X(16.0), Y(79.9), 0.4, 1.5, kind="rotten")
+    K4 = rock(X(7.4), X(11.8), Y(78.7), IRON)
+    W.prop("scaffold", K4[0], K4[2], w=4.4, low=Y(75.0))
+    with nope("hung on past three seconds: the bolt pulls out", tag="g", limit=1400):
+        t.go("L", "x<=", R9[0] + 0.3)
+        t.go("LJ", "steps", 8)
+        grab(G2, "LJ")
+        t.go("S", "steps", 420, ring_aim(G2))
+        t.go("L", "land", [K4[2], K4[0] - 0.3, K4[1] + 0.3])
+
+    def hang_on_g2():
+        t.go("L", "x<=", R9[0] + 0.3)
+        t.go("LJ", "steps", 8)
+        grab(G2, "LJ")
+        t.go("S", "steps", 420, ring_aim(G2))
+        t.go("", "steps", 1)
+    falls_to(F, H2[2], "when the bolt pulls out you drop onto the chutes below", pre=hang_on_g2, tag="h")
+    t.go("L", "x<=", R9[0] + 0.3)
+    t.go("LJ", "steps", 8)
+    grab(G2, "LJ")
+    fling(G2, -1, K4, lo=0.2, hi=2.4, n=18, what="when to let go of the rotten bolt")
+    t.go("L", "x<=", K4[0] + 0.8)
+    t.go("", "vx>=", 0.0)
+    done(R9, K4)
+
+    def to_ring(h, d, h2, lo=0.2, hi=1.8, n=16, need=3, what="when to let go for the next ring", limit=900):
+        """Hanging on h: let go where the swing passes a searched x toward d, and catch h2 in the air."""
+        hx = h["at"][0]
+        K = "R" if d > 0 else "L"
+        with t.choose(f"q{next(names)}", spread(hx + d * lo, hx + d * hi, n), need=need, what=what, unit="m", limit=limit) as v:
+            t.go("S", "dir", d, ring_aim(h))
+            t.go("S", "x>=" if d > 0 else "x<=", v, ring_aim(h))
+            t.go(K, "steps", 3, ring_aim(h2))
+            t.go(K + "S", "mode", "HOOK", ring_aim(h2))
+            t.go("S", "check", {"x": [h2["at"][0] - 2.4, h2["at"][0] + 2.4], "y": [h2["at"][1] - 5.0, h2["at"][1] - 0.4]})
+
+    fall_to(-1, K4[0], (F, H3[2]), "a miss off the bracket drops onto the chutes below", wait=60)
+
+    # ---------------------------------------------------------------- O02 Bolt to Bolt
+    room("B08-S05-O02", ["hook_crumbling", "release_launch", "timber_collapse"], -1, 8.2, 78.7, 59, 9.0)
+    # Two bolts, and a board. The first bolt hangs out over the left of the
+    # shaft: catch it, and the swing back brings you under the second, high
+    # in the middle. Its three seconds start when it takes you; the old board
+    # by the right wall has one more. No standing anywhere.
+    G3 = W.hook(X(4.2), Y(82.6), 0.4, 1.5, kind="rotten")
+    G4 = W.hook(X(8.6), Y(83.8), 0.4, 1.5, kind="rotten")
+    P8 = plank(X(13.0), X(14.8), Y(81.9))
+    R10 = rock(X(17.4), SR, Y(83.7))
+    W.prop("scaffold", P8[0], P8[2], w=1.8, low=Y(80.6))
+    lamp(X(19.5), Y(83.1))
+    with nope("from the first bolt the board is out of reach: it needs the second", tag="i", limit=1400):
+        t.go("L", "x<=", K4[0] + 0.3)
+        t.go("LJ", "steps", 8)
+        grab(G3, "LJ")
+        t.go("S", "dir", 1, ring_aim(G3))
+        t.go("S", "x>=", G3["at"][0] + 1.6, ring_aim(G3))
+        t.go("R", "land", [P8[2], P8[0] - 0.3, P8[1] + 0.3])
+    def miss_g4():
+        t.go("L", "x<=", K4[0] + 0.3)
+        t.go("LJ", "steps", 8)
+        grab(G3, "LJ")
+        t.go("S", "dir", 1, ring_aim(G3))
+        t.go("S", "x>=", G3["at"][0] - 0.6, ring_aim(G3))
+        t.go("R", "steps", 2)
+    falls_to(F, K4[2], "the second bolt missed: down onto the route below", pre=miss_g4, tag="j")
+    t.go("L", "x<=", K4[0] + 0.3)
+    t.go("LJ", "steps", 8)
+    grab(G3, "LJ")
+    to_ring(G3, 1, G4, lo=0.0, hi=2.6, n=20, what="when to let go of the first bolt for the second")
+    fling(G4, 1, P8, lo=0.2, hi=2.6, n=18, what="when to let go of the second bolt for the board")
+    go_on(1, R10, edge=P8[1], lo=-0.3, hi=0.6, n=10, what="off the board before it drops")
+    fall_to(-1, R10[0], (F, K4[2]), "a miss off the wall shelf drops onto the route below", wait=200)
+    t.go("R", "x>=", X(19.4))
+    t.go("", "vx<=", 0.0)
+    done(K4, R10)
+
+    # ---------------------------------------------------------------- O03 The Bolt and the Cage
+    room("B08-S05-O03", ["hook_crumbling", "winch_counterweight", "release_launch"], 1, 18.6, 83.7, 60, 9.0)
+    # Strike the lever on the shelf and a cage starts up the far wall. The
+    # bolt in between gives three seconds: catch it too soon and it is out
+    # before the cage comes up to you; too late and the cage is on its way
+    # down again. Let go into the cage, and ride it to the top.
+    lever5 = (X(17.75), Y(85.05))
+    C5 = (X(4.9), X(6.9), Y(78.0))
+    W.machine("lever", C5[0], C5[2] - 0.3, C5[1], C5[2], IRON, lever=list(lever5), rise=8.0, go=600, hold=240, back=360)
+    W.machine("lever", X(3.4), Y(80.0), X(4.0), Y(80.9), IRON, lever=list(lever5), rise=7.8, go=600, hold=240, back=360, invert=True)
+    G5 = W.hook(X(12.8), Y(87.0), 0.4, 1.5, kind="rotten")
+    L10 = rock(SL, X(2.6), Y(87.6))
+    lamp(X(0.6), Y(89.0))
+    t.go("L", "x<=", lever5[0] + 0.7)
+    t.go("", "vx>=", 0.0)
+    with nope("the lever not struck: the cage rests far below the bolt's swing", tag="k", limit=1400):
+        t.go("L", "x<=", R10[0] + 0.3)
+        t.go("LJ", "steps", 8)
+        grab(G5, "LJ")
+        t.go("S", "dir", -1, ring_aim(G5))
+        t.go("S", "x<=", G5["at"][0] - 1.0, ring_aim(G5))
+        t.go("L", "landed")
+        t.go("", "check", {"x": [C5[0] - 0.2, C5[1] + 0.2], "y": [C5[2] + 3.0, C5[2] + 8.0]})
+    falls_to(F, K4[2], "the bolt out before the cage came: down onto the route below", tag="l",
+             pre=lambda: (t.go("L", "x<=", R10[0] + 0.3), t.go("LJ", "steps", 8), grab(G5, "LJ"), t.go("S", "steps", 420, ring_aim(G5))))
+    strike(*lever5, wait=2)
+    with t.choose(f"w{next(names)}", list(range(0, 420, 6)), need=4, what="how long to wait after the lever before the jump for the bolt") as w:
+        t.go("", "steps", w)
+        t.go("L", "x<=", R10[0] + 0.3)
+        t.go("LJ", "steps", 8)
+        grab(G5, "LJ")
+        with t.choose(f"r{next(names)}", spread(G5["at"][0] + 0.4, G5["at"][0] - 1.9, 16), need=2, what="when to let go of the bolt for the cage", unit="m") as v:
+            t.go("S", "dir", -1, ring_aim(G5))
+            t.go("S", "x<=", v, ring_aim(G5))
+            t.go("L", "landed")
+            t.go("", "check", {"x": [C5[0] - 0.2, C5[1] + 0.2], "y": [C5[2] + 3.0, C5[2] + 8.0]})
+    t.go("L", "x<=", C5[0] + 1.0)
+    t.go("", "vx>=", 0.0)
+    t.go("", "mach_y>=", [C5[0] + 1.0, C5[2] - 0.1, C5[2] + 7.99])
+    t.go("L", "x<=", C5[0] + 0.5)
+    t.go("LJ", "land", [L10[2], L10[0] - 0.3, L10[1] + 0.3])
+    fall_to(1, L10[1], (F, K4[2]), "a miss off the wall shelf drops onto the route below", wait=500)
+    t.go("L", "x<=", X(0.9))
+    t.go("", "vx>=", 0.0)
+    done(R10, L10)
+
+    # ================================================================ S06 Swing Now (test: hook_crumbling + swing_timing + moss_wall)
+    room("B08-S06-O01", ["hook_crumbling", "moss_wall", "timber_collapse"], -1, 0.9, 87.6, 61, 9.0)
+    # Swing Now: water seeps down the right wall here and moss has taken it.
+    # An old board, a rotten bolt out from it, and one sway: let go into the
+    # moss, kick off it, and land on the iron bracket above the bolt.
+    P9 = plank(X(5.4), X(7.0), Y(89.0))
+    P9b = plank(X(9.4), X(11.0), Y(90.0))
+    G6 = W.hook(X(14.6), Y(93.0), 0.4, 1.5, kind="rotten")
+    W.box(X(19.3), Y(89.6), SR + 1.5, Y(97.0), MOSS)
+    G6b = W.hook(X(16.4), Y(96.2), 0.4, 1.5, kind="rotten")
+    K5 = rock(X(8.4), X(11.8), Y(94.4), IRON)
+    W.prop("scaffold", P9[0], P9[2], w=5.6, low=Y(86.2))
+    leap(1, L10[1], P9, lo=0.0, hi=1.4, n=12, what="out to the board", back=False)
+    go_on(1, P9b, edge=P9[1], lo=-0.3, hi=0.5, n=9, what="on to the second board")
+    falls_to(F, L10[2], "the bolt missed: off the board, down onto the route below", tag="n",
+             pre=lambda: (t.go("R", "x>=", P9b[1] - 0.3), t.go("RJ", "steps", 8), t.go("R", "steps", 30)))
+    with nope("no kick: from the first bolt the second is out of reach", tag="m", limit=1400):
+        t.go("R", "x>=", P9b[1] - 0.3)
+        t.go("RJ", "steps", 8)
+        grab(G6, "RJ")
+        with t.choose(f"x{next(names)}", spread(G6["at"][0] + 0.2, G6["at"][0] + 2.6, 13), need=1, what="no kick") as v:
+            t.go("S", "dir", 1, ring_aim(G6))
+            t.go("S", "x>=", v, ring_aim(G6))
+            t.go("R", "steps", 2, ring_aim(G6b))
+            t.go("RS", "mode", "HOOK", ring_aim(G6b))
+    with t.choose(f"g{next(names)}", spread(P9b[1] - 0.8, P9b[1] + 0.1, 8), need=2, what="off the board for the bolt", unit="m") as v:
+        t.go("R", "x>=", v)
+        t.go("RJ", "steps", 8)
+        grab(G6, "RJ")
+    with t.choose(f"r{next(names)}", spread(G6["at"][0] + 0.2, G6["at"][0] + 2.6, 16), need=3, what="when to let go of the bolt for the moss", unit="m") as v:
+        t.go("S", "dir", 1, ring_aim(G6))
+        t.go("S", "x>=", v, ring_aim(G6))
+        t.go("R", "wall", 1)
+        t.go("LJ", "steps", 1)
+        t.go("L", "steps", 2, ring_aim(G6b))
+        t.go("LS", "mode", "HOOK", ring_aim(G6b))
+    fling(G6b, -1, K5, lo=0.2, hi=2.8, n=18, what="when to let go of the second bolt for the bracket")
+    fall_to(-1, K5[0], (F, L10[2]), "a miss off the bracket drops onto the route below", wait=60)
+    t.go("L", "x<=", K5[0] + 0.6)
+    t.go("", "vx>=", 0.0)
+    done(L10, K5)
+
+    END = K5
     # (more rooms follow)
-    top = L7[2]
-    t.go("L", "x<=", X(1.4))
+    top = END[2]
     stop(60)
-    W.finish = (L7[0], top - 0.1, L7[1], top + 2.0)
+    W.finish = (END[0] - 0.9, top - 0.1, END[1] + 0.9, top + 2.0)
     sh.close(top)
     _patch(W, cmd0)
     return keep
