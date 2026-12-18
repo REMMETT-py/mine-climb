@@ -29,6 +29,7 @@ from cinder import VENT_LIFT  # noqa: F401
 QUARTZ = "quartz"        # the geode's floor: high grip, hard
 GLASS = "lamp_crystal"   # clouded crystal: solid only while light falls on it
 NOTE = "note_crystal"    # humming crystal: solid while its note sounds (2.5 s after a strike)
+DARK = "beam_crystal"    # dark crystal: solid only while a beam crosses it
 LIME = "limestone"       # wet limestone from level 6: slick and fast
 CLAY = "clay"
 MOSS = "moss"
@@ -1987,6 +1988,75 @@ def build(world, t) -> list:
     with t.choose("k3", list(range(4, 70, 2)), need=3, what="how long to hold right on the jump to the lip") as k3:
         t.go("RJ", "steps", k3, pt(xw + 1.0, out - 0.4))
         t.go("J", "land", [out, xw - 0.3, xw + 5.0], pt(xw + 1.0, out - 0.4))
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
+    # ================================================================ S07 Turn the Beam (teach: beam_redirect)
+    if os.environ.get("CRYSTAL_HEIGHTS"):
+        print(f"S07 plan {at('B07-S07') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
+    seg_mark("B07S07")
+    t.sign(0.0, "B07_SIGN_BEAM")
+    paved(2.5)
+    DOWN, UP, RIGHT, LEFT = 768, 256, 0, 512
+
+    def dark(x0, x1, top, thick=0.5):
+        """A slab of dark crystal: solid only while a beam crosses it."""
+        t.box(x0, top - thick, x1, top, DARK)
+        return (x0, x1, top)
+
+    def prism_on_floor(x, floor_y, dirs, k=0):
+        """A prism growing out of the floor at x: its heart 0.35 m up."""
+        W.prism(x, floor_y + 0.35, dirs, k)
+        return (x, floor_y + 0.35)
+
+    def turn(p, wait=20):
+        """Swing the pick at prism p from beside it."""
+        strike(p[0], p[1], wait)
+
+    t.begin("B07-S07-O01", ["beam_redirect"], difficulty=48, fall_cost=4.5)
+    # Turn the Beam: a shaft of light falls from a crack onto a prism at the
+    # edge of a pit, and dies in the floor. Across the pit, two slabs of dark
+    # crystal, too dark for the lamp. Strike the prism and it swings the
+    # light out over the pit: the dark slabs wake in it, and hold.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0)
+    e = t.x
+    rise = 20                                             # the turned beam climbs gently
+    P = prism_on_floor(e - 1.2, f, [DOWN, RIGHT + rise])
+    W.beam(P[0], f + 6.6, DOWN, 12.0)
+    D1 = dark(e + 0.5, e + 2.5, f + 0.5)
+    D2 = dark(e + 3.7, e + 5.7, f + 1.2)
+    xw = D2[1] + 1.6
+    out = D2[2] + 0.6
+    low = f - DEEP
+    over(low, D1[2], D2[2], out)
+    floor(xw, low, roof=7.5)
+    paved(6.0, out)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 1.0)
+    with t.must_fail("the lamp full on the dark slab: it is too weak to wake it"):
+        t.go("R", "x>=", e - 0.6, mid(D1))
+        t.go("RJ", "steps", 4, mid(D1))
+        t.go("R", "land", [D1[2], D1[0] - 0.25, D1[1] + 0.25], mid(D1))
+    t.go("R", "x>=", P[0] - 1.25)
+    t.go("", "vx<=", 0.0)
+    t.go("", "check", {"x": [P[0] - 1.0, P[0] - 0.5]})
+    turn(P)
+    t.go("R", "x>=", e - 0.6)
+    t.go("RJ", "steps", 4)
+    t.go("R", "land", [D1[2], D1[0] - 0.25, D1[1] + 0.25])
+    t.go("", "vx<=", 0.0)
+    t.go("L", "x<=", D1[0] + 1.2)
+    t.go("", "vx>=", 0.0)
+    with t.choose("k", list(range(4, 80, 2)), need=3, what="how long to hold right on the hop to the second dark slab") as k:
+        t.go("RJ", "steps", k)
+        t.go("J", "land", [D2[2], D2[0] - 0.25, D2[1] + 0.25])
+    t.go("", "vx<=", 0.0)
+    t.go("L", "x<=", D2[0] + 1.2)
+    t.go("", "vx>=", 0.0)
+    t.go("RJ", "land", [out, xw - 0.3, xw + 5.0])
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
