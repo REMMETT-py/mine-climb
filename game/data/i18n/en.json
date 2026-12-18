@@ -136,7 +136,7 @@
   "B03_SIGN_SLIDE": "Slide, then up the steps",
   "B03_SIGN_RING": "Hold [{pick}] on the ring",
   "HINT_RECALL_FIRST": "Hold [{recall}] to come back here",
-  "HINT_RECALL_STUCK": "Stuck? Hold [{recall}]",
+  "HINT_RECALL_STUCK": "Stuck? Hold [{recall}] to respawn at the last checkpoint",
   "B04_SIGN_KICK": "[{jump}] at moss: kick off",
   "B04_SIGN_SCRAPE": "Hold [{pick}] on moss to slow down",
   "B04_SIGN_ROPE": "[{pick}] anywhere on the rope",

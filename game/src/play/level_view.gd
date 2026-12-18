@@ -637,7 +637,7 @@ static func _open(from: float, to: float, covers: Array[Vector2]) -> Array[Vecto
 const MOSS_DEEP := Color(0.13, 0.25, 0.1)
 const MOSS_MID := Color(0.27, 0.47, 0.18)
 const MOSS_LIT := Color(0.62, 0.84, 0.36)
-const WET_FILM := Color(0.2, 0.32, 0.4)
+const WET_FILM := Color(0.05, 0.12, 0.18)
 const WET_SHINE := Color(0.78, 0.92, 0.98)
 
 
@@ -809,7 +809,7 @@ func _fungus(rect: Rect2, kind: String, index: int) -> void:
 func _wet_face(rect: Rect2, index: int) -> void:
 	var film := Polygon2D.new()
 	film.polygon = _corners(rect)
-	film.color = Color(WET_FILM, 0.32)
+	film.color = Color(WET_FILM, 0.72)           # dark and slick: clearly rock, clearly not moss (Ruben, 579 m)
 	_put(film)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5519 + index * 173
@@ -821,10 +821,10 @@ func _wet_face(rect: Rect2, index: int) -> void:
 		run.points = PackedVector2Array([Vector2(x, top), Vector2(x + rng.randf_range(-2.0, 2.0), bottom)])
 		run.width = rng.randf_range(1.0, 2.0)
 		run.gradient = Gradient.new()
-		run.gradient.set_color(0, Color(WET_SHINE, 0.28))
+		run.gradient.set_color(0, Color(WET_SHINE, 0.6))
 		run.gradient.set_color(1, Color(WET_SHINE, 0.0))
 		_put(run)
-		x += rng.randf_range(14.0, 40.0)
+		x += rng.randf_range(9.0, 22.0)
 
 
 func _wet_top(x0: float, x1: float, y: float) -> void:
