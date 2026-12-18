@@ -1616,6 +1616,7 @@ def build(world, t) -> list:
     # for its throw. A brass plate on the wall marks how high it throws if
     # you press jump a hair before the top of its stroke.
     G21 = W.hook(X(5.4), Y(266.4), 0.4, 1.5)
+    W.box(SL - 0.6, Y(266.4), X(6.0), Y(266.7), IRON)   # an old iron arm out of the wall holds its chain (under the wheel above)
     K22 = rock(X(8.6), X(11.0), Y(263.0), IRON)
     W.prop("scaffold", K22[0], K22[2], w=2.4, low=Y(256.0))
     PS3 = (X(11.0), Y(262.7), X(12.6), Y(263.0))
