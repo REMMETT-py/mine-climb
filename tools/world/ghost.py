@@ -767,7 +767,52 @@ def build(world, t) -> list:
     t.go("", "vx>=", 0.0)
     done(L10, K5)
 
-    END = K5
+    # ---------------------------------------------------------------- O02 The Moss Flue
+    room("B08-S06-O02", ["moss_wall", "hook_crumbling", "swing_timing"], -1, 9.0, 94.4, 62, 9.0)
+    # Behind a fin of rock beside the right wall the seep has grown a flue
+    # of moss, wall to fin. A rotten bolt swings you in under the fin onto
+    # a ledge at its foot; then kick wall, fin, wall, fin up the flue, and
+    # the last kick carries you out over the fin onto the shelf beyond it.
+    G7 = W.hook(X(14.2), Y(96.4), 0.4, 1.5, kind="rotten")
+    W.box(X(16.1), Y(96.4), X(16.8), Y(102.0), ROCK)
+    W.box(X(16.8), Y(96.4), X(17.1), Y(102.0), MOSS)
+    W.box(X(19.3), Y(97.0), SR + 1.5, Y(106.0), MOSS)
+    R11 = rock(X(17.15), SR, Y(94.0))
+    K6 = rock(X(12.2), X(15.7), Y(102.0), IRON)
+    with t.choose(f"g{next(names)}", spread(K5[1] - 0.75, K5[1] + 0.0, 6), need=2, what="where to jump for the bolt", unit="m") as v:
+        t.go("R", "x>=", v)
+        t.go("RJ", "steps", 8)
+        grab(G7, "RJ")
+    fling(G7, 1, R11, lo=0.2, hi=2.8, n=16, what="when to let go of the bolt for the foot of the flue")
+    t.go("R", "x>=", X(18.4))
+    t.go("", "vx<=", 0.0)
+    t.go("L", "x<=", X(18.3))
+    t.go("", "vx>=", 0.0)
+    with nope("one wall is not a flue: kicks off the wall alone fall back", tag="o", limit=900):
+        t.go("RJ", "wall", 1)
+        t.go("LJ", "steps", 1)
+        t.go("R", "steps", 30)
+        t.go("RJ", "wall", 1)
+        t.go("LJ", "steps", 1)
+        t.go("L", "land", [K6[2], K6[0] - 0.3, K6[1] + 0.3])
+    t.go("J", "steps", 16)
+    t.go("LJ", "wall", -1)
+    t.go("L", "steps", 1)
+    for _ in range(1):
+        t.go("RJ", "steps", 1)
+        t.go("R", "wall", 1)
+        t.go("LJ", "steps", 1)
+        t.go("L", "wall", -1)
+    t.go("RJ", "steps", 1)
+    t.go("R", "wall", 1)
+    t.go("LJ", "steps", 1)
+    t.go("L", "land", [K6[2], K6[0] - 0.3, X(17.2)])
+    fall_to(-1, K6[0], (F, K5[2]), "a miss off the shelf drops onto the route below", wait=60)
+    t.go("L", "x<=", K6[0] + 0.8)
+    t.go("", "vx>=", 0.0)
+    done(K5, K6)
+
+    END = K6
     # (more rooms follow)
     top = END[2]
     stop(60)
