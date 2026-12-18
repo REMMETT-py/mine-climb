@@ -30,11 +30,15 @@ ROOT = Path(__file__).resolve().parents[2]
 # Share of each level's pits that drain instead of having steps (Ruben: "from
 # level 2 - 6 have less and less help with jumps", "from level 7 to 12 dont
 # have any help backup"). Ashfall keeps all of its ways back.
-SHARE = {"B02": 0.0, "B03": 0.3, "B04": 0.5, "B05": 0.7, "B06": 0.85, "B07": 1.0}
+SHARE = {"B02": 0.15, "B03": 0.3, "B04": 0.5, "B05": 0.7, "B06": 0.85, "B07": 1.0}
 # The chute's lining and slope, per level: the slick stone the level is made of.
-SLICK = {"B03": "column_tilt", "B04": "wet_rock", "B05": "wet_rock", "B06": "obsidian", "B07": "limestone"}
-KEY = {"B03": "basalt", "B04": "mossbed", "B05": "fungal", "B06": "crystal", "B07": "flooded"}
+SLICK = {"B02": "obsidian", "B03": "column_tilt", "B04": "wet_rock", "B05": "wet_rock", "B06": "obsidian", "B07": "limestone"}
+KEY = {"B02": "cinder", "B03": "basalt", "B04": "mossbed", "B05": "fungal", "B06": "crystal", "B07": "flooded"}
 RANK = {"exam": 5, "twist": 4, "set": 3, "test": 2, "teach": 1, "rest": 0}
+# Rooms that lose their way back before any other, per level. Green Hollow:
+# the rope and swing rooms (Ruben: "remove some of the help back up blocks on
+# a lot of the swing rope parts in moss level").
+FIRST = {"B04": {"chain_grip", "swing_timing", "release_launch", "hook_static"}}
 
 HOLE = 1.3          # m: the hole at the foot of the pit's near wall
 TUBE = 1.9          # m: inside height of the chute (the miner is 1.6 m)
@@ -51,7 +55,8 @@ def note_pit(W, t, e, f, low, x_end, b0, b1):
     f, whose steps are boxes b0..b1 (W.boxes indices)."""
     if W._open is None or len(W._stack) != 1 or f - low <= 2.5:
         return
-    W.pits.append({"room": W._open["id"], "difficulty": W._open["difficulty"], "e": e, "f": f, "low": low,
+    W.pits.append({"room": W._open["id"], "difficulty": W._open["difficulty"], "mech": list(W._open["mechanics"]),
+                   "e": e, "f": f, "low": low,
                    "x1": x_end, "steps": list(range(b0, b1)), "proofs": [], "fixed": False})
 
 
@@ -304,7 +309,9 @@ def make(W, t):
         pits = [p for p in W.pits if p["room"].startswith(level) and p["proofs"] and not p["fixed"]]
         if not pits or share <= 0:
             continue
-        pits.sort(key=lambda p: (-RANK.get(purpose.get(p["room"][:7], "test"), 2), -p["difficulty"], -p["e"]))
+        first = FIRST.get(level, set())
+        pits.sort(key=lambda p: (-bool(first & set(p.get("mech", []))), -RANK.get(purpose.get(p["room"][:7], "test"), 2),
+                                 -p["difficulty"], -p["e"]))
         want = int(round(share * len(pits)))
         done, kept, stuck, blocked = [], [], [], []
         for p in pits:

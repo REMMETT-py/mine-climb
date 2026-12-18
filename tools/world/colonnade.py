@@ -16,6 +16,7 @@ import math
 
 from hearth import FILL  # noqa: F401
 from cinder import reach, HOLD
+import drains
 
 COL = "column"           # columnar basalt: high grip, crisp edges, exact heights
 TILT = "column_tilt"     # a tilted column face: slippery, you slide down it
@@ -127,15 +128,34 @@ def build(world, t) -> list:
         """Open paved ground at height f from t.x to x_end: the catch under a gap.
         More than 2 m below where you came from, steps on its near side climb out.
         Returns the way out, right to left: [(x0, x1, top), ...], ending at the edge."""
-        base, x0 = t.f, t.x
+        base, x0, b0 = t.f, t.x, len(W.boxes)
         out = [(x0 - 4.0, x0, base)]
         for a, b, top in floor_steps(x0, base, f, tread):
             out.append((a, b, top))
             paved(b - a, top, ceil=ceil, roof=roof)
+        b1 = len(W.boxes)
         if x_end - t.x < 0.6:
             raise ValueError(f"open ground too short at x {t.x:.2f}")
         paved(x_end - t.x, f, ceil=ceil, roof=roof)
+        if tread == 1.4:
+            drains.note_pit(W, t, x0, base, f, x_end, b0, b1)    # its steps may give way to a drain (D-070)
         return out[::-1]
+
+    def pit_back(e, f, low):
+        """must_work: off the edge at e into the pit at low, and back up its
+        steps to f. Where the pit drains (D-070: less help back up, level by
+        level), drains.py turns it into the slide down the level."""
+        way = floor_steps(e, f, low)
+        with t.must_work("from the pit, the steps lead back up", limit=2000):
+            t.go("R", "x>=", (way[-1][1] if way else e) + 0.5)
+            t.go("", "steps", 60)
+            t.go("", "check", {"y": [low - 0.05, low + 0.05]})
+            for a, b, top in reversed(way):
+                t.go("L", "x<=", b + 0.5)
+                t.go("LJ", "land", [top, a - 0.3, b + 0.3])
+            t.go("L", "x<=", e + 0.5)
+            t.go("LJ", "land", [f, e - 8.0, e + 0.3])
+        drains.note_proof(W, e, low, "R")
 
     def spread(a, b, n):
         return [round(a + (b - a) * i / (n - 1), 3) for i in range(n)]
@@ -206,6 +226,8 @@ def build(world, t) -> list:
             else:
                 pillar(a, b, y, f_low)
         paved(far[1] - far[0], far[2], ceil=rock_ceil)
+        if f - f_low > 2.5 and ceil is None:
+            pit_back(x0, f, f_low)
         prev = "rock"
         for i, (a, b, y, what, kind) in enumerate(pads):
             if i == 0:
