@@ -3526,6 +3526,120 @@ def build(world, t) -> list:
     paved(8.0, roof=5.0)
     paved(6.0)
 
+    # ================================================================ S17 Buoyant (teach: swim)
+    # The drowned galleries: the old sea came up through the floor here and
+    # stayed. Step in and the water holds you; you float with your head out.
+    # There is no air to run out of and nothing down there to fear.
+    seg_mark("B06S17")
+    t.sign(0.0, "B06_SIGN_SWIM")
+    paved(2.0)
+
+    def pool(w, bottom, surface, roof=None, mat=CLAY, flow=(0.0, 0.0)):
+        """A pool from t.x, w wide: its floor at `bottom`, its surface at `surface`.
+        Returns its two ends."""
+        x0 = t.x
+        paved(w, bottom, roof=roof, mat=mat)
+        W.water(x0, bottom, t.x, surface, flow=flow)
+        return x0, t.x
+
+    def out_of(x1, top, keys="RJ", span=5.0):
+        """From floating, swim to the far bank of a pool and jump out onto it."""
+        t.go("R", "x>=", x1 - 1.2)
+        t.go(keys, "land", [top, x1 - 0.3, x1 + span])
+
+    t.begin("B06-S17-O01", ["swim"], difficulty=30, fall_cost=1.0)
+    # Step In: a pool too wide for any jump, its far bank just over the water.
+    # Walk in, float, swim across, and jump out where the bank meets you.
+    paved(1.0)
+    dev("B06S17a")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    surface = f - 0.6
+    a, b = pool(7.5, f - 3.4, surface, roof=6.0)
+    paved(3.0, surface + 0.1)
+    s1 = t.x
+    paved(5.0, surface + 1.3)
+    with t.must_fail("a running jump: the far bank is out of reach", limit=600):
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJ", "land", [surface + 0.1, b - 0.3, b + 3.0])
+    t.go("R", "wet>=", 0.6)
+    t.go("", "steps", 90)
+    t.go("", "check", {"grounded": False, "y": [surface - 1.3, surface - 0.9]})
+    out_of(b, surface + 0.1, span=3.0)
+    t.go("R", "x>=", s1 - 0.4)
+    t.go("RJ", "land", [surface + 1.3, s1, s1 + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(b, surface, t.x, surface + 4.3))
+
+    t.begin("B06-S17-O02", ["swim", "short_hop"], ["low"], difficulty=31, fall_cost=1.0)
+    # Under the Curtain: a curtain of stone hangs down into the water, its
+    # edge below where you float. Swim to it, hold S to go under, and let the
+    # water bring you up on the far side. The roof over the near bank is low:
+    # only a hop goes in without bumping it.
+    paved(1.0)
+    dev("B06S17b")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f, roof=2.2)
+    e = t.x
+    surface = f - 0.3
+    a, b = pool(8.0, f - 4.0, surface, roof=5.0)
+    cx = a + 3.6
+    t.box(cx, surface - 1.9, cx + 0.8, surface + 6.0)               # the curtain, down into the water
+    paved(3.0, surface + 0.1)
+    s1 = t.x
+    paved(5.0, surface + 1.4)
+    t.go("R", "wet>=", 0.6)
+    t.go("", "steps", 60)
+    with t.must_fail("swimming along the surface: the curtain stops you", limit=600):
+        t.go("R", "x>=", cx + 1.0)
+    t.go("R", "x>=", cx - 0.9)
+    with t.choose("n", list(range(10, 120, 4)), need=3, what="how long to dive before swimming under", limit=900) as n:
+        t.go("D", "steps", n)
+        t.go("RD", "x>=", cx + 1.1)
+        t.go("R", "wet<=", 0.8)
+    t.go("", "steps", 150)
+    out_of(b, surface + 0.1, span=3.0)
+    t.go("R", "x>=", s1 - 0.4)
+    t.go("RJ", "land", [surface + 1.4, s1, s1 + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(b, surface, t.x, surface + 4.4))
+
+    t.begin("B06-S17-O03", ["swim", "ledge_hop", "run_gap"], ["chain"], difficulty=31, fall_cost=1.5)
+    # Two Pools: out of the first pool onto a shelf, a jump up to a second
+    # shelf, and into a second pool higher than the first. Out of that one
+    # where the bank is lowest.
+    paved(1.0)
+    dev("B06S17c")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    s1_ = f - 0.5
+    a, b = pool(6.0, f - 3.6, s1_, roof=6.0)
+    paved(1.6, s1_ + 0.1)                                        # the shelf between
+    sh = t.x
+    paved(1.6, s1_ + 1.6)
+    s2_ = s1_ + 1.5
+    a2, b2 = pool(6.5, s2_ - 3.2, s2_, roof=6.0)
+    paved(3.0, s2_ + 0.1)
+    s3 = t.x
+    paved(5.0, s2_ + 1.4)
+    t.go("R", "wet>=", 0.6)
+    t.go("", "steps", 60)
+    out_of(b, s1_ + 0.1, span=1.6)
+    t.go("R", "x>=", sh - 0.35)
+    t.go("RJ", "land", [s1_ + 1.6, sh, sh + 1.7])
+    t.go("R", "wet>=", 0.6)
+    t.go("", "steps", 60)
+    out_of(b2, s2_ + 0.1, span=3.0)
+    t.go("R", "x>=", s3 - 0.4)
+    t.go("RJ", "land", [s2_ + 1.4, s3, s3 + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(b2, s2_, t.x, s2_ + 4.4))
+
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)
     W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)

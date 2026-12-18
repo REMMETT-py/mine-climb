@@ -142,6 +142,7 @@
   "B06_SIGN_RIB": "La roche qui brille te renvoie",
   "B06_SIGN_RINGS": "Lâche, puis [{pick}] l'anneau suivant",
   "B06_SIGN_LANTERNS": "Arrête-toi sur la planche, puis la corde",
+  "B06_SIGN_SWIM": "L'eau te porte : [{jump}] pour sortir",
   "FLY_LEVEL": "Niveau {n}",
   "MENU_FLY": "Vitesse de vol",
   "OPENING_HOLD_SKIP": "Maintenir pour passer"
