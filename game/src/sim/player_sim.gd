@@ -73,6 +73,8 @@ var stroke: int = 0         # steps until the next stroke under water
 var breaching: bool = false # jumping out of the water, until the jump is over
 var dive_depth: float = 0.0 # how far under the float line the feet have gone on this dive (the breach's strength)
 var stagger: int = 0          # steps of stagger left after a hard landing
+var down_left: int = 0        # steps left lying down after a big fall (keys do nothing), 0 = on his feet
+var down_total: int = 0       # how long this knock-down lasts in all (for drawing him get up)
 var down_ago: int = 10000     # steps since S was last pressed (soft landing)
 var gone := PackedByteArray()          # per box: 1 while crumbled away
 var crumble_left := PackedInt32Array() # per box: steps until it falls, 0 = not crumbling
@@ -90,6 +92,10 @@ var prism_k := PackedInt32Array()      # per prism: which of its ways it sends t
 var shatter_left := PackedInt32Array() # per hook: steps until a broken crystal ring is whole again, 0 = whole
 var shattered := PackedInt32Array()    # crystal rings that are broken now
 var hook_turns: int = 0                # turns of the swing since the catch (a crystal ring holds one swing)
+var hang_ux: float = 0.0               # hanging: the body's direction from the feet to the hands (upright: 0, 1)
+var hang_uy: float = 1.0
+var spin: int = 0                      # steps S has been held on its own under water: the geyser's wind-up (0 = none)
+var slack: bool = false                # hanging with the chain slack (caught at or above the ring): falling until it is taut
 var beam_pieces := PackedFloat64Array()   # where the light goes this step: x0, y0, x1, y1 per piece
 
 # --- things that happened during the last step (for sound, dust, tests) ---
@@ -135,6 +141,9 @@ var ev_prism: int = -1                # prism struck this step (it turns)
 var ev_shattered: int = -1            # crystal ring that broke this step
 var ev_bell: int = -1                 # bell ring caught this step: its humming crystal sounds
 var ev_woke: int = -1                 # a clouded crystal turned solid this step (one of them)
+var ev_geyser: bool = false           # letting go of S under water shot the miner up (the spin's geyser)
+var ev_downed: bool = false           # a big fall knocked the miner down this step
+var ev_hang_hit: bool = false         # the hanging body met rock: the swing stopped against it
 
 # --- derived from feel once ---
 var _hw: float
@@ -160,6 +169,8 @@ var _drip_lock_steps: int
 var _bite_steps: int
 var _bite_rest_steps: int
 var _clay := false                     # the world has clay: only then does a swung pick look for it
+var _geyser_min_steps: int
+var _geyser_full_steps: int
 var _rain := false                     # the world has drips or clay: their state joins the snapshot
 var _sea := false                      # the world has water: the dive's depth joins the snapshot
 var _crystal := false                  # the world has crystal, beams or crystal rings: their state joins the snapshot
@@ -190,6 +201,8 @@ func _init(p_feel: Feel, p_world: SimWorld) -> void:
 	_drip_lock_steps = Sim.steps(feel.drip_lock)
 	_bite_steps = maxi(1, Sim.steps(feel.bite_time))
 	_bite_rest_steps = maxi(1, Sim.steps(feel.bite_rest))
+	_geyser_min_steps = maxi(1, Sim.steps(feel.geyser_min_time))
+	_geyser_full_steps = maxi(_geyser_min_steps, Sim.steps(feel.geyser_full_time))
 	drip_hit.resize(world.drip_count())
 	drip_hit.fill(-1000000000)
 	_rain = world.drip_count() > 0
@@ -281,6 +294,12 @@ func place(px: float, py: float) -> void:
 	bite_left = 0
 	seeking = false
 	bite_rest = 0
+	down_left = 0
+	down_total = 0
+	spin = 0
+	hang_ux = 0.0
+	hang_uy = 1.0
+	slack = false
 
 
 ## Places the miner like place(), then sets it exactly on the floor under its
@@ -352,6 +371,9 @@ func step(input: int, aim_units: int = 0) -> void:
 	ev_shattered = -1
 	ev_bell = -1
 	ev_woke = -1
+	ev_hang_hit = false
+	ev_downed = false
+	ev_geyser = false
 	step_count += 1
 	_step_movers()
 	_near = world.near(y - 3.0, y + _h + 3.0)
@@ -363,8 +385,16 @@ func step(input: int, aim_units: int = 0) -> void:
 	if _crystal:
 		_step_crystals()
 
+	var held := input
+	var was_down := down_left > 0
+	if was_down:
+		# Knocked down by a big fall: he lies there, then gets up by himself.
+		# Keys do nothing meanwhile, and a key still held when he is up has to
+		# be pressed again.
+		down_left -= 1
+		input = 0
 	var pressed := input & ~prev_input
-	prev_input = input
+	prev_input = held if was_down else input
 
 	if regrab > 0:
 		regrab -= 1
@@ -434,6 +464,21 @@ func step(input: int, aim_units: int = 0) -> void:
 		ground = GROUND_NONE
 		coyote = 0
 	var swimming := _swimming()
+	if swimming and mode == Mode.AIR:
+		# The geyser (D-068): S held on its own under water winds up a spin;
+		# letting go shoots the miner straight up out of the water, as high as
+		# the wind-up earns. S with A or D is a plain dive.
+		if down and dir == 0:
+			spin = mini(spin + 1, _geyser_full_steps)
+		elif down:
+			spin = 0
+		elif spin >= _geyser_min_steps:
+			_geyser()
+			swimming = false
+		else:
+			spin = 0
+	else:
+		spin = 0
 	if is_grounded():
 		_update_slide_state(down, dir)
 		if mode == Mode.SLIDE:
@@ -477,14 +522,16 @@ func step(input: int, aim_units: int = 0) -> void:
 				vy = _cut_v
 			can_cut_jump = false
 
+	var fx := x
+	var fy := y
 	if is_grounded():
 		_move_grounded()
 	else:
 		_move_air()
-	if is_grounded():
-		last_hook = -1
-	elif (input & Sim.IN_SWING) != 0 and regrab == 0:
-		_try_hook()
+	if is_grounded() or (_swimming() and (input & Sim.IN_SWING) == 0):
+		last_hook = -1   # on your feet, or swimming with the button up: every ring can be caught again
+	if not is_grounded() and (input & Sim.IN_SWING) != 0 and regrab == 0:
+		_try_hook(fx, fy)
 	if mode == Mode.AIR:
 		fall_top = maxf(fall_top, y)
 		var side := _kick_wall_side()
@@ -686,6 +733,30 @@ func _swim_velocity(dir: int) -> void:
 			ev_stroke = true
 
 
+## 0..1: how far the geyser spin is wound up (for drawing it).
+func spin_charge() -> float:
+	return float(spin) / float(_geyser_full_steps) if spin > 0 else 0.0
+
+
+## Lets the wound-up spin go: straight up out of the water, the feet topping
+## out exactly geyser_top over the surface from a full wind-up, less from a
+## shorter one (the same heights a dive that long used to breach to).
+func _geyser() -> void:
+	var surface := world.waters[water * SimWorld.WATER_STRIDE + 3]
+	var r := 1.0 - clampf(float(spin) / float(_geyser_full_steps), 0.0, 1.0)
+	var top := surface + feel.geyser_top * (1.0 - r * sqrt(r))
+	spin = 0
+	vx = 0.0
+	vy = sqrt(2.0 * _g_up * maxf(top - y, 0.0))
+	breaching = true
+	dive_depth = 0.0
+	buffer = 0
+	coyote = 0
+	can_cut_jump = false
+	ev_geyser = true
+	ev_breach = true
+
+
 func _jump() -> void:
 	vy = _jump_v
 	mode = Mode.AIR
@@ -840,6 +911,14 @@ func _land(kind: int, speed: float) -> void:
 		else:
 			stagger = Sim.steps(feel.stagger_time)
 			ev_staggered = true
+			var fell := fall_top - y
+			if fell >= feel.down_fall:
+				# A big fall: he goes down, longer the further he fell (D-068).
+				var k := clampf((fell - feel.down_fall) / (feel.down_fall_far - feel.down_fall), 0.0, 1.0)
+				down_total = Sim.steps(lerpf(feel.down_time_min, feel.down_time_max, k))
+				down_left = down_total
+				stagger = maxi(stagger, down_left)
+				ev_downed = true
 	if ground_box >= 0 and speed >= feel.stagger_speed and world.mat(ground_box, SimWorld.M_CRUMBLE) > 0.0 \
 			and crumble_left[ground_box] == 0 and regrow_left[ground_box] == 0:
 		# A hard landing goes straight through packed ash (D-061): the crust is
@@ -909,8 +988,9 @@ func _step_movers() -> void:
 		# Hanging from a ring that sways: it carries you with it, and your own
 		# swing goes on around it.
 		var sw := world.hook_sway[hook]
-		_hook_move(world.sway_x(sw, step_count) - world.sway_x(sw, step_count - 1),
-			world.sway_y(sw, step_count) - world.sway_y(sw, step_count - 1))
+		_hang_move(x + world.sway_x(sw, step_count) - world.sway_x(sw, step_count - 1),
+			y + world.sway_y(sw, step_count) - world.sway_y(sw, step_count - 1),
+			world.hooks[hook * SimWorld.HOOK_STRIDE], world.hooks[hook * SimWorld.HOOK_STRIDE + 1])
 	for m in world.mover_count():
 		var o := m * SimWorld.MOVER_STRIDE
 		var b := int(world.movers[o])
@@ -1158,15 +1238,25 @@ func _fall(dy: float) -> bool:
 
 ## In the air with the button held, the pickaxe catches a ring it is aimed at
 ## (up to hook_ring_reach away, within the aim cone) or a chain right by the
-## hands (D-037). Rock in between blocks it.
-func _try_hook() -> bool:
+## hands (D-037). Rock in between blocks it. The hands are swept from where
+## they were at the start of the step (fx, fy: the feet then) to where they are
+## now, so a fast body never skips past a ring between two steps; every reach
+## has the same small margin on top (D-068).
+func _try_hook(fx: float, fy: float) -> bool:
 	var px := x
 	var py := y + feel.hook_grip_height
+	var qx := fx
+	var qy := fy + feel.hook_grip_height
+	var sx := px - qx
+	var sy := py - qy
+	var s2 := sx * sx + sy * sy
 	var ax := AimTable.cos_of(aim)
 	var ay := AimTable.sin_of(aim)
 	var best := -1
 	var best_d2 := INF
-	var reach2 := feel.hook_grab_reach * feel.hook_grab_reach
+	var chain_reach := feel.hook_grab_reach + feel.hook_grab_margin
+	var ring_reach := feel.hook_ring_reach + feel.hook_grab_margin
+	var reach2 := chain_reach * chain_reach
 	for i in world.hook_count():
 		if i == last_hook or (shatter_left.size() > i and shatter_left[i] > 0):
 			continue
@@ -1176,15 +1266,21 @@ func _try_hook() -> bool:
 		var chain_end := cy - world.hooks[o + 3]
 		var first := true
 		while cy >= chain_end - SimWorld.EPS:
-			var rx := hx - px
-			var ry := cy - py
+			# The hands' closest point to this part of the hook during the step.
+			var t := 1.0
+			if s2 > 1e-12:
+				t = clampf(((hx - qx) * sx + (cy - qy) * sy) / s2, 0.0, 1.0)
+			var hxp := qx + sx * t
+			var hyp := qy + sy * t
+			var rx := hx - hxp
+			var ry := cy - hyp
 			var d2 := rx * rx + ry * ry
 			var ok := d2 <= reach2
-			if first and not ok and d2 <= feel.hook_ring_reach * feel.hook_ring_reach:
+			if first and not ok and d2 <= ring_reach * ring_reach:
 				# The ring itself: further, but only where the pickaxe points.
 				var along := rx * ax + ry * ay
 				ok = along > 0.0 and along * along >= feel.hook_aim_cone * feel.hook_aim_cone * d2
-			if ok and d2 < best_d2 and world.segment_hits_box(px, py, hx, cy, _near) > 1.0:
+			if ok and d2 < best_d2 and world.segment_hits_box(hxp, hyp, hx, cy, _near) > 1.0:
 				best = i
 				best_d2 = d2
 			cy = (cy - world.hooks[o + 2] - 0.125) if first else cy - 0.25
@@ -1192,34 +1288,32 @@ func _try_hook() -> bool:
 	if best < 0:
 		return false
 	hook = best
+	hang_ux = 0.0
+	hang_uy = 1.0
+	slack = false
 	var o := best * SimWorld.HOOK_STRIDE
 	var gx := x - world.hooks[o]
 	var gy := y + feel.hook_grip_height - world.hooks[o + 1]
 	var d := sqrt(gx * gx + gy * gy)
 	rope = clampf(d, feel.hook_min_length, maxf(world.hooks[o + 3] + world.hooks[o + 2], feel.hook_min_length))
 	if d > rope:
-		# Caught from a little further than the chain: the pick pulls the miner in.
-		x = world.hooks[o] + gx / d * rope
-		y = world.hooks[o + 1] + gy / d * rope - feel.hook_grip_height
+		# Caught from a little further than the chain: the pick pulls the miner
+		# in, as far as the rock lets it (never through it). What is left over
+		# the chain's length, the pick holds further out on it.
+		_hang_move(world.hooks[o] + gx / d * rope, world.hooks[o + 1] + gy / d * rope - feel.hook_grip_height, INF, 0.0)
 		gx = x - world.hooks[o]
 		gy = y + feel.hook_grip_height - world.hooks[o + 1]
+		rope = maxf(rope, sqrt(gx * gx + gy * gy))
 	# The swing's direction is the way the miner was moving (or facing).
 	swing_dir = 1 if vx > 0.0 else (-1 if vx < 0.0 else facing)
 	# Every swing reaches the same height, unless caught higher already: then
 	# the first sway starts from where the catch was, as a pendulum let go from
 	# there (never a stall at the catch), and the sways settle down to the usual
 	# height within a sway or two. Caught level with the ring or above it, the
-	# chain goes taut just below level.
+	# chain is slack: the miner drops (as far as the rock lets him) until it
+	# goes taut, never snapped onto the arc.
 	var above_lowest := maxf(gy + rope, 0.0)
-	swing_top = clampf(above_lowest, rope * feel.hook_swing_rise, rope * HOOK_TOP_MAX)
-	if above_lowest > swing_top:
-		var side := signf(gx) if gx != 0.0 else -float(swing_dir)
-		var drop := rope - swing_top                     # how far below the ring the grip hangs at swing_top
-		var nx := world.hooks[o] + side * sqrt(maxf(rope * rope - drop * drop, 0.0))
-		var ny := world.hooks[o + 1] - drop - feel.hook_grip_height
-		if not world.rect_hits_box(nx - _hw, ny, nx + _hw, ny + _h, world.near(ny - 1.0, ny + _h + 1.0)):
-			x = nx
-			y = ny
+	swing_top = clampf(above_lowest, rope * feel.hook_swing_rise, rope)
 	_set_swing_speed()
 	mode = Mode.HOOK
 	ground = GROUND_NONE
@@ -1228,6 +1322,7 @@ func _try_hook() -> bool:
 	can_cut_jump = false
 	swing_left = 0
 	hook_turns = 0
+	spin = 0
 	ev_hooked = true
 	if world.hook_bell.has(best):
 		_ring_bell(best)
@@ -1248,6 +1343,10 @@ func _set_swing_speed() -> void:
 	# Tangent pointing in the swing's direction (counter-clockwise for +x at the bottom).
 	var tx := -gy / d
 	var ty := gx / d
+	if above_lowest >= swing_top - 0.01:
+		# At the very top of the arc (a catch level with the ring): the pendulum
+		# starts from rest, gathering what gravity gives it, never stalling.
+		speed = maxf(speed, swing_dir * (vx * tx + vy * ty))
 	vx = swing_dir * tx * speed
 	vy = swing_dir * ty * speed
 
@@ -1271,6 +1370,9 @@ func _release() -> void:
 	mode = Mode.AIR
 	ground = GROUND_NONE
 	facing = swing_dir
+	hang_ux = 0.0
+	hang_uy = 1.0
+	slack = false
 	vx = swing_dir * feel.hook_fling_speed
 	if world.hook_sway[hook] >= 0:
 		# A ring that sways adds its own speed: let go as it swings your way
@@ -1304,8 +1406,10 @@ func _release() -> void:
 
 
 ## Hanging from a ring: the swing runs by itself, the same height every sway,
-## with no keys at all. Rock in the way turns the swing round early instead
-## of stopping it.
+## with no keys at all. The hanging body (hands, chain-wise body and the
+## upright box) is solid: rock in the arc stops the swing against it, the
+## speed into the rock is lost, and the swing falls back from there and builds
+## up again (D-068). It never passes through, never snaps.
 func _step_hook() -> void:
 	var o := hook * SimWorld.HOOK_STRIDE
 	var hx := world.hooks[o]
@@ -1313,25 +1417,60 @@ func _step_hook() -> void:
 	var grip := feel.hook_grip_height
 	facing = swing_dir
 	vy -= feel.hook_gravity * Sim.DT
-	var hit := _hook_move(vx * Sim.DT, vy * Sim.DT)
-	# The chain: keep the grip exactly the chain's length from the ring.
-	var gx := x - hx
-	var gy := y + grip - hy
+	var x0 := x
+	var y0 := y
+	var nx := x + vx * Sim.DT
+	var ny := y + vy * Sim.DT
+	var gx := nx - hx
+	var gy := ny + grip - hy
 	var d := sqrt(gx * gx + gy * gy)
-	if d > 0.0001 and d != rope:
-		var pull := d - rope
-		hit = _hook_move(-gx / d * pull, -gy / d * pull) or hit
+	var taut := d >= rope - 0.0001
+	if taut and d > 0.0001:
+		# The chain: keep the grip exactly the chain's length from the ring.
+		nx = hx + gx / d * rope
+		ny = hy + gy / d * rope - grip
+	var hit := _hang_move(nx, ny, hx, hy)
 	gx = x - hx
 	gy = y + grip - hy
 	d = sqrt(gx * gx + gy * gy)
+	if not taut:
+		# Slack (caught at or above the ring): a plain fall inside the chain's
+		# reach until it goes taut again. Rock stops it like any fall.
+		slack = true
+		if hit:
+			vx = 0.0
+			vy = minf(vy, 0.0)
+		return
 	var above_lowest := gy + rope
-	# Caught higher than the usual sway: come down to it on the way up.
+	if slack:
+		# The chain goes taut: the jolt takes the fall's speed; the swing goes
+		# on the way the body was moving round the ring.
+		slack = false
+		swing_top = clampf(above_lowest, rope * feel.hook_swing_rise, rope)
+		var along := (-gy * vx + gx * vy)
+		if along != 0.0:
+			swing_dir = 1 if along > 0.0 else -1
 	var usual := rope * feel.hook_swing_rise_max
 	if swing_top > usual and swing_dir * gx > 0.0:
+		# Caught higher than the usual sway: come down to it on the way up.
 		swing_top = maxf(usual, maxf(swing_top - feel.hook_settle_rate * Sim.DT, above_lowest + 0.0001))
-	# Turn round at the top of the sway, or early where rock is in the way:
-	# the swing is never stopped and never stuck.
-	if (above_lowest >= swing_top - 0.01 and swing_dir * gx > 0.0) or hit or absf(d - rope) > 0.05:
+	if above_lowest > swing_top:
+		swing_top = minf(above_lowest, rope)
+	elif swing_top < rope * feel.hook_swing_rise:
+		# Stopped by rock earlier: the swing builds up again to its usual height.
+		swing_top = minf(rope * feel.hook_swing_rise, swing_top + feel.hook_settle_rate * Sim.DT)
+	if hit:
+		# Stopped against rock: the speed into it is gone. The swing falls back
+		# from here, away from the rock.
+		var tried := (-gy * (nx - x0) + gx * (ny - y0))
+		swing_dir = -1 if tried > 0.0 else (1 if tried < 0.0 else -swing_dir)
+		swing_top = clampf(above_lowest, 0.0, rope)
+		ev_swing_turned = true
+		ev_hang_hit = true
+		if world.hook_shatter[hook] != 0:
+			hook_turns += 1
+	elif above_lowest >= swing_top - 0.01 and swing_dir * gx > 0.0:
+		# The top of the sway: turn round.
 		swing_dir = -swing_dir
 		ev_swing_turned = true
 		if world.hook_shatter[hook] != 0:
@@ -1344,6 +1483,9 @@ func _step_hook() -> void:
 		last_hook = hook
 		regrab = _regrab_steps
 		hook = -1
+		hang_ux = 0.0
+		hang_uy = 1.0
+		slack = false
 		mode = Mode.AIR
 		ground = GROUND_NONE
 		coyote = 0
@@ -1351,44 +1493,205 @@ func _step_hook() -> void:
 		can_cut_jump = false
 
 
-## Moves while hanging. True if rock got in the way.
-func _hook_move(dx: float, dy: float) -> bool:
-	var hit := _sweep_x_hooked(dx)
-	if dy > 0.0:
-		var before := y
-		_rise(dy)
-		hit = hit or y < before + dy - 0.0001
-	elif dy < 0.0:
-		hit = _fall(dy) or hit
-	for r in world.ramp_count():
-		var support := world.ramp_support(r, x, _hw)
-		if y < support and support - y <= 0.6:
-			y = support
-			hit = true
-	return hit
+const HANG_TURN := 9.0       # rad/s: how fast the hanging body swings round to lie along the chain
+const HANG_R := 0.2          # the hanging body's half-thickness (m)
+const HANG_TOP := 0.1        # the head's top above the grip (m), as in the upright box
+const HANG_TILT_UY := 0.5    # the body leans at most 60 degrees off upright (cos 60)
+const HANG_SUB := 0.08       # the longest move between two collision checks (m)
+
+## Moves the hanging miner toward feet position (tx, ty), turning the body to
+## lie along the chain from the ring at (rx, ry) (or upright for rx = INF),
+## as far as the rock lets it. True if rock stopped it short.
+func _hang_move(tx: float, ty: float, rx: float, ry: float) -> bool:
+	var x0 := x
+	var y0 := y
+	var ux0 := hang_ux
+	var uy0 := hang_uy
+	# Where the body wants to lie: from the grip toward the ring.
+	var wx := 0.0
+	var wy := 1.0
+	if rx != INF:
+		var cx := rx - tx
+		var cy := ry - (ty + feel.hook_grip_height)
+		var cl := sqrt(cx * cx + cy * cy)
+		if cl > 0.0001:
+			wx = cx / cl
+			wy = cy / cl
+		if wy < HANG_TILT_UY:
+			# Never lying flatter than 60 degrees off upright: the body hangs.
+			wy = HANG_TILT_UY
+			wx = (1.0 if wx >= 0.0 else -1.0) * sqrt(1.0 - HANG_TILT_UY * HANG_TILT_UY)
+	# Turn toward it, never faster than HANG_TURN (a chord, so only sqrt is used).
+	var ex := wx - ux0
+	var ey := wy - uy0
+	var el := sqrt(ex * ex + ey * ey)
+	var turn := HANG_TURN * Sim.DT
+	var ux1 := wx
+	var uy1 := wy
+	if el > turn:
+		ux1 = ux0 + ex / el * turn
+		uy1 = uy0 + ey / el * turn
+		var ul := sqrt(ux1 * ux1 + uy1 * uy1)
+		ux1 /= ul
+		uy1 /= ul
+	var travel := maxf(absf(tx - x0), absf(ty - y0)) + 1.5 * maxf(absf(ux1 - ux0), absf(uy1 - uy0))
+	var n := maxi(1, ceili(travel / HANG_SUB))
+	if not _hang_free(x0, y0, ux0, uy0):
+		# Already touching (a moving ring dragged the body in): only a move that
+		# comes out clean is taken.
+		if _hang_free(tx, ty, ux1, uy1):
+			x = tx
+			y = ty
+			hang_ux = ux1
+			hang_uy = uy1
+			return false
+		return true
+	var free_s := 0.0
+	var hit_s := -1.0
+	for k in range(1, n + 1):
+		var sk := float(k) / float(n)
+		if _hang_free(x0 + (tx - x0) * sk, y0 + (ty - y0) * sk, ux0 + (ux1 - ux0) * sk, uy0 + (uy1 - uy0) * sk):
+			free_s = sk
+		else:
+			hit_s = sk
+			break
+	if hit_s >= 0.0:
+		# The body is what meets the rock (the feet on a ledge, the legs on a
+		# wall): the hands still go on round the arc while the body keeps the
+		# lie it has, or turns a little either way off the rock, as legs would.
+		for alt in 5:
+			var ax := ux0
+			var ay := uy0
+			if alt > 0:
+				var k := turn * (2.0 if alt <= 2 else 4.0) * (1.0 if alt % 2 == 1 else -1.0)
+				ax = ux0 - uy0 * k
+				ay = uy0 + ux0 * k
+				var al := sqrt(ax * ax + ay * ay)
+				ax /= al
+				ay /= al
+				if ay < 0.0:
+					continue   # never head down
+			if _hang_free(tx, ty, ax, ay) and _hang_free((x0 + tx) * 0.5, (y0 + ty) * 0.5, (ux0 + ax) * 0.5, (uy0 + ay) * 0.5):
+				x = tx
+				y = ty
+				hang_ux = ax
+				hang_uy = ay
+				return false
+		for _i in 8:
+			var mid := (free_s + hit_s) * 0.5
+			if _hang_free(x0 + (tx - x0) * mid, y0 + (ty - y0) * mid, ux0 + (ux1 - ux0) * mid, uy0 + (uy1 - uy0) * mid):
+				free_s = mid
+			else:
+				hit_s = mid
+	x = x0 + (tx - x0) * free_s
+	y = y0 + (ty - y0) * free_s
+	var bx := ux0 + (ux1 - ux0) * free_s
+	var by := uy0 + (uy1 - uy0) * free_s
+	var bl := sqrt(bx * bx + by * by)
+	hang_ux = bx / bl
+	hang_uy = by / bl
+	return hit_s >= 0.0
 
 
-## Sideways while hanging: rock simply stops the move (no ricochet). True if it did.
-func _sweep_x_hooked(dx: float) -> bool:
-	if dx == 0.0:
+## How much of its length the hanging body keeps, leaning this far off upright
+## (uy = 1 upright, 0 lying flat): the knees fold as it leans.
+static func hang_fold(uy: float) -> float:
+	return 0.55 + 0.45 * clampf(uy, 0.0, 1.0)
+
+
+## True if the hanging body at feet (px, py), lying along (ux, uy) from the
+## feet toward the hands, touches no rock: the upright box the body has on its
+## feet and in the air (so a release is always clean), and the body as it is
+## drawn, from the head to the boots along the chain.
+func _hang_free(px: float, py: float, ux: float, uy: float) -> bool:
+	if world.rect_hits_box(px - _hw, py, px + _hw, py + _h, _near):
 		return false
-	var limit := x + dx
-	var hit := false
+	for r in world.ramp_count():
+		var support := world.ramp_support(r, px, _hw)
+		if py < support - 0.0001 and support - py <= 0.6:
+			return false
+	var ul := sqrt(ux * ux + uy * uy)
+	if ul > 0.0001:
+		ux /= ul
+		uy /= ul
+	var gx := px
+	var gy := py + feel.hook_grip_height
+	var ax := gx + ux * (HANG_TOP - HANG_R)
+	var ay := gy + uy * (HANG_TOP - HANG_R)
+	# The further the body leans off upright, the more the knees fold: a body
+	# lying out along a chain tucks its legs (drawn the same way).
+	var reach := (feel.hook_grip_height - HANG_R) * hang_fold(uy)
+	var bx := gx - ux * reach
+	var by := gy - uy * reach
+	var lo_x := minf(ax, bx) - HANG_R
+	var hi_x := maxf(ax, bx) + HANG_R
+	var lo_y := minf(ay, by) - HANG_R
+	var hi_y := maxf(ay, by) + HANG_R
+	var r2 := HANG_R * HANG_R
 	for b in _near:
 		var i := b << 2
-		if world.off[i >> 2] == 0 and y < world.boxes[i + 3] - SimWorld.EPS and y + _h > world.boxes[i + 1] + SimWorld.EPS:
-			if dx > 0.0:
-				var face := world.boxes[i] - _hw
-				if face >= x - SimWorld.EPS and face < limit:
-					limit = face
-					hit = true
-			else:
-				var face := world.boxes[i + 2] + _hw
-				if face <= x + SimWorld.EPS and face > limit:
-					limit = face
-					hit = true
-	x = limit
-	return hit
+		if world.off[b] != 0:
+			continue
+		var x0 := world.boxes[i]
+		var y0 := world.boxes[i + 1]
+		var x1 := world.boxes[i + 2]
+		var y1 := world.boxes[i + 3]
+		if hi_x <= x0 or lo_x >= x1 or hi_y <= y0 or lo_y >= y1:
+			continue
+		if _seg_box_d2(ax, ay, bx, by, x0, y0, x1, y1) < r2 - 1e-9:
+			return false
+	return true
+
+
+## Squared distance from the segment a-b to the box (0 if they cross).
+static func _seg_box_d2(ax: float, ay: float, bx: float, by: float, x0: float, y0: float, x1: float, y1: float) -> float:
+	# Does the segment cross the box? (slabs)
+	var t0 := 0.0
+	var t1 := 1.0
+	var dx := bx - ax
+	var dy := by - ay
+	var crosses := true
+	for axis in 2:
+		var p := ax if axis == 0 else ay
+		var dp := dx if axis == 0 else dy
+		var lo := x0 if axis == 0 else y0
+		var hi := x1 if axis == 0 else y1
+		if absf(dp) < 1e-12:
+			if p < lo or p > hi:
+				crosses = false
+				break
+		else:
+			var ta := (lo - p) / dp
+			var tb := (hi - p) / dp
+			if ta > tb:
+				var sw := ta
+				ta = tb
+				tb = sw
+			t0 = maxf(t0, ta)
+			t1 = minf(t1, tb)
+			if t0 > t1:
+				crosses = false
+				break
+	if crosses:
+		return 0.0
+	var best := minf(_pt_box_d2(ax, ay, x0, y0, x1, y1), _pt_box_d2(bx, by, x0, y0, x1, y1))
+	var l2 := dx * dx + dy * dy
+	for c in 4:
+		var cx := x0 if (c & 1) == 0 else x1
+		var cy := y0 if (c & 2) == 0 else y1
+		var t := 0.0
+		if l2 > 1e-12:
+			t = clampf(((cx - ax) * dx + (cy - ay) * dy) / l2, 0.0, 1.0)
+		var ex := ax + dx * t - cx
+		var ey := ay + dy * t - cy
+		best = minf(best, ex * ex + ey * ey)
+	return best
+
+
+static func _pt_box_d2(px: float, py: float, x0: float, y0: float, x1: float, y1: float) -> float:
+	var ex := maxf(maxf(x0 - px, 0.0), px - x1)
+	var ey := maxf(maxf(y0 - py, 0.0), py - y1)
+	return ex * ex + ey * ey
 
 
 ## Where the grip would hang, for drawing: the ring's position, or (0, 0).
@@ -1428,6 +1731,9 @@ func copy_from(other: PlayerSim) -> void:
 	bounces = other.bounces
 	fall_top = other.fall_top
 	stagger = other.stagger
+	down_left = other.down_left
+	spin = other.spin
+	down_total = other.down_total
 	down_ago = other.down_ago
 	kick_side = other.kick_side
 	wall_side = other.wall_side
@@ -1457,6 +1763,9 @@ func copy_from(other: PlayerSim) -> void:
 	shatter_left = other.shatter_left.duplicate()
 	shattered = other.shattered.duplicate()
 	hook_turns = other.hook_turns
+	hang_ux = other.hang_ux
+	hang_uy = other.hang_uy
+	slack = other.slack
 	beam_pieces = other.beam_pieces.duplicate()
 
 
@@ -1807,6 +2116,7 @@ func snapshot() -> PackedFloat64Array:
 		ground_box, bounces, fall_top, stagger, down_ago, swing_dir, swing_top,
 		kick_side, wall_side, wall_ago, kick_lock,
 		stroke, 1.0 if breaching else 0.0,
+		hang_ux, hang_uy, 1.0 if slack else 0.0, down_left, down_total,
 	])
 	for i in gone.size():
 		state.append(gone[i] + 2 * crumble_left[i] + 100000 * regrow_left[i])
@@ -1816,6 +2126,7 @@ func snapshot() -> PackedFloat64Array:
 		state.append(left)
 	if _sea:
 		state.append(dive_depth)
+		state.append(spin)
 	if _rain:
 		state.append(bite_left)
 		state.append(1.0 if seeking else 0.0)

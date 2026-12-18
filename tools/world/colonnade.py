@@ -265,6 +265,8 @@ def build(world, t) -> list:
     W.beacon(t.x - 6.0, t.f, "basalt")
     W.prop("dais", t.x - 6.0, t.f, w=7.0)
     t.run_to(t.x - 6.0)
+    t.go("", "steps", 40)
+    W.mark("B03", t.x - 5.6, t.f)    # the recorder can start here (D-068)
     paved(3.0)
     t.begin("B03-S01-O01", ["column_steps"], difficulty=6, fall_cost=1.6)
     # Three column tops, each a different height, a metre above the floor.

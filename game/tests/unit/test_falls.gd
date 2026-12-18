@@ -136,7 +136,8 @@ func test_a_hard_landing_staggers_and_a_soft_landing_does_not() -> void:
 	assert_true(hard.ev_staggered, "an 8 m drop onto rock staggers")
 	hard.step(Sim.IN_JUMP)
 	assert_false(hard.ev_jumped, "no jumping while staggered")
-	for _i in Sim.steps(feel.stagger_time):
+	assert_gt(hard.down_left, 0, "an 8 m drop also knocks the miner down for a moment (D-068)")
+	for _i in maxi(Sim.steps(feel.stagger_time), hard.down_left):
 		hard.step(0)
 	hard.step(Sim.IN_JUMP)
 	assert_true(hard.ev_jumped, "then it passes")

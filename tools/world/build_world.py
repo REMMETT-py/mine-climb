@@ -975,6 +975,8 @@ def text(data) -> str:
 def build_all(world: World) -> float:
     """Every built biome, in climbing order, as one continuous tunnel."""
     t, keep = hearth.build(world)
+    # The start of the climb, as a mark like the others (D-068).
+    world.marks["B01"] = {"index": 0, "at": [r(world.spawn[0]), r(world.spawn[1])]}
     keep += cinder.build(world, t)
     keep += colonnade.build(world, t)
     keep += mossbed.build(world, t)

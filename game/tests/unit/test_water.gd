@@ -53,8 +53,8 @@ func test_swimming_across_and_stroking_up() -> void:
 	var x0 := s.x
 	_run(s, Sim.IN_RIGHT, 120)
 	assert_between(s.x - x0, 1.5, s.feel.swim_speed + 0.4, "a second of swimming covers about the swim speed")
-	# Dive with S, then stroke back up with Space.
-	_run(s, Sim.IN_DOWN, 90)
+	# Dive with S (and A: on its own S winds up the geyser), then stroke back up with Space.
+	_run(s, Sim.IN_DOWN | Sim.IN_LEFT, 90)
 	assert_almost_eq(s.wet, 1.0, 0.001, "holding S takes you under")
 	var deep := s.y
 	var stroked := false
@@ -226,3 +226,70 @@ func test_letting_go_under_water_throws_you_clear() -> void:
 	assert_gt(sea, _release_top(false) + 1.0, "higher over the water than the same release in the open air")
 	assert_gt(sea, _dive_breach(400), "from a ring this deep, higher than the deepest breach")
 	assert_eq(_release_top(true), sea, "exactly, every time")
+
+
+## The geyser (D-068): S held on its own under water winds up a spin; letting
+## go shoots the miner straight up. Returns how high the feet top out over
+## the surface (7.0), and where they are sideways then.
+func _geyser(hold: int, steer := 0) -> Vector2:
+	var s := _pool(7.0)
+	s.place(0.0, 7.0)
+	_run(s, 0, 300)
+	_run(s, Sim.IN_DOWN, hold)
+	var top := -INF
+	var at := 0.0
+	for i in 400:
+		s.step(steer, 0)
+		if s.y > top:
+			top = s.y
+			at = s.x
+	return Vector2(at, top - 7.0)
+
+
+func test_holding_s_winds_a_spin_and_letting_go_shoots_you_up() -> void:
+	var s := _pool(7.0)
+	s.place(0.0, 7.0)
+	_run(s, 0, 300)
+	_run(s, Sim.IN_DOWN, 60)
+	assert_gt(s.spin, 0, "S on its own under water winds up the spin")
+	assert_gt(s.spin_charge(), 0.3)
+	s.step(0, 0)
+	assert_true(s.ev_geyser, "let go of S: the geyser")
+	assert_gt(s.vy, 10.0, "straight up, fast")
+	assert_eq(s.spin, 0)
+	var full := _geyser(400).y
+	var feel: Feel = load("res://data/feel.tres")
+	assert_almost_eq(full, feel.geyser_top, 0.02, "a full wind-up tops out exactly at the geyser's height")
+	assert_almost_eq(full, 4.24, 0.05, "as high as the deepest dive's breach was: Deep Water stays solvable")
+
+
+func test_a_longer_wind_up_goes_higher_up_to_a_cap() -> void:
+	var a := _geyser(30).y
+	var b := _geyser(90).y
+	var c := _geyser(150).y
+	assert_gt(a, 0.3, "even a short spin clears the water")
+	assert_gt(b, a + 0.8)
+	assert_gt(c, b + 0.5)
+	assert_almost_eq(_geyser(180).y, _geyser(600).y, 0.01, "past the full wind-up, no higher")
+	assert_eq(_geyser(90), _geyser(90), "exactly the same every time")
+
+
+func test_a_and_d_steer_the_rise_and_s_with_a_or_d_is_a_plain_dive() -> void:
+	var straight := _geyser(150)
+	var steered := _geyser(150, Sim.IN_RIGHT)
+	assert_almost_eq(straight.x, 0.0, 0.01, "straight up on its own")
+	assert_gt(steered.x, 1.0, "D steers him sideways on the way up")
+	assert_gt(steered.y, straight.y - 0.3, "and he still goes up as high")
+	var s := _pool(7.0)
+	s.place(0.0, 7.0)
+	_run(s, 0, 300)
+	_run(s, Sim.IN_DOWN | Sim.IN_RIGHT, 60)
+	assert_eq(s.spin, 0, "S with D: a dive, no wind-up")
+	s.step(Sim.IN_RIGHT, 0)
+	assert_false(s.ev_geyser, "and no geyser")
+	var tap := _pool(7.0)
+	tap.place(0.0, 7.0)
+	_run(tap, 0, 300)
+	_run(tap, Sim.IN_DOWN, 6)
+	tap.step(0, 0)
+	assert_false(tap.ev_geyser, "a tap of S is not a wind-up")

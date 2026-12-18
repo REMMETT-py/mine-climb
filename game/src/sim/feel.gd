@@ -99,6 +99,10 @@ func jump_cut_speed() -> float:
 @export var stagger_time: float = 0.3         ## no jumping and weak steering while staggered
 @export var stagger_control: float = 0.4
 @export var soft_land_window: float = 0.15    ## pressing S this soon before touching down cancels the stagger
+@export var down_fall: float = 6.0            ## a hard landing after a fall this high knocks the miner down (D-068) ...
+@export var down_fall_far: float = 20.0       ## ... longer the further, up to a fall this high
+@export var down_time_min: float = 0.6        ## seconds down after the shortest such fall ...
+@export var down_time_max: float = 1.5        ## ... and after the longest. Keys do nothing until he is up
 @export var scrape_speed: float = 4.0         ## dragging the pickaxe on a soft wall slows a fall to this ...
 @export var scrape_decel: float = 100.0       ## ... shedding speed this fast (more than gravity). It never holds you: no climbing
 
@@ -118,6 +122,9 @@ func jump_cut_speed() -> float:
 @export var breach_carry := 1.2        # times your rising speed added to it (dive, rise, jump: higher)
 @export var breach_depth_gain := 2.2   # m/s more for every metre the dive went under the float line (Deep Water)
 @export var breach_depth_max := 3.0    # metres of dive that count: deeper than this adds nothing
+@export var geyser_min_time := 0.15    # s: S held alone under water at least this long winds up the geyser spin (D-068) ...
+@export var geyser_full_time := 1.5    # s: ... fully wound after this long
+@export var geyser_top := 4.24         # m over the surface the feet reach from a full wind-up: the deepest dive's breach, exactly as high
 @export var wade_slow := 0.55          # share of run speed lost when wading at the float line
 
 @export_group("Wall kick")
@@ -134,6 +141,7 @@ func jump_cut_speed() -> float:
 ## in the air: no click, no aiming (D-031). Hold S to fall past without grabbing.
 @export var hook_grab_reach: float = 0.75     ## from the hands to a chain, in metres
 @export var hook_ring_reach: float = 2.0      ## the pickaxe reaches a ring this far along the aim (shrinks across the game)
+@export var hook_grab_margin: float = 0.15    ## a small fixed margin on every grab reach, chain and ring (D-068)
 @export var hook_aim_cone: float = 0.55       ## cosine of the widest angle between the aim and a ring that still catches (0.55 is about 57 degrees)
 @export var hook_grip_height: float = 1.5     ## where the miner hangs from, above the feet
 @export var hook_gravity: float = 24.0        ## the swing's gravity: sets how long one sway takes

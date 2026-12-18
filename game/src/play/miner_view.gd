@@ -36,6 +36,7 @@ var swim := 0.0               # 0 dry .. 1 swimming under water
 var rope := Vector2.ZERO      # while hooked: from the grip to the ring, in pixels
 var bite := Vector2.INF       # while the pick is in clay: where it went in, from the feet, in pixels (INF: not)
 var bite_free := 0.0          # 0 just bitten .. 1 about to come free
+var hang_body := Vector2(0, 1)   # while hooked: the simulation's body line, feet to hands (y up): drawn exactly so
 var has_helmet := true        # the opening starts without gear
 var has_pick := true
 var has_pack := true
@@ -52,6 +53,21 @@ var _hang := 0.0              # body angle along the chain, eased so a catch nev
 var _flail := 0.0             # 0..1: a real fall, arms and legs fighting the air
 var _flail_t := 0.0
 var crawl := false               # holding S on the flat (set by the game each frame)
+var fall_m := 0.0                # how far he has fallen so far in this fall (m), 0 when not falling
+var down := -1.0                 # 0..1 through a knock-down after a big fall (D-068), -1 on his feet
+var spin := 0.0                  # 0..1: the geyser spin wound up under water (D-068), 0 when not
+var _spin_phase := 0.0
+var _spin_show := 0.0            # eased, so the swirl grows and fades, never pops
+var _jet := 0.0                  # 1 -> 0 after the geyser lets go: bubbles trail below the feet
+const SPIN_TURNS := 2.4          # turns a second at full wind-up: a quick turn on the spot, never a blur
+const COL_SWIRL := Color(0.72, 0.9, 1.0)
+var _limp := 0.0                 # 0..1: a long fall, the body gone slack
+var _tumble := 0.0               # radians: the slow turn of a slack body, then lying and getting up
+var _down_from := 0.0            # the turn he hit the ground with
+var _lie := 0.0                  # lying on his back or front: +-PI/2
+var _was_down := false
+const TUMBLE_RATE := 1.3         # rad/s at most: a slow roll, never a spin
+const LIMP_FROM := 4.0           # metres of fall before the body goes slack
 
 
 func advance(delta: float, moved_m: float) -> void:
@@ -78,11 +94,41 @@ func advance(delta: float, moved_m: float) -> void:
 	if bite != Vector2.INF:
 		_flail = 0.0            # both hands on the pick at once: the catch must read in one frame
 	_flail_t += delta * (0.6 + 0.4 * _flail)
+	_spin_show = lerpf(_spin_show, spin, 1.0 - exp(-10.0 * delta))
+	if spin > 0.0:
+		_spin_phase = fposmod(_spin_phase + delta * TAU * (0.7 + (SPIN_TURNS - 0.7) * spin), TAU)
+	else:
+		_spin_phase = lerp_angle(_spin_phase, 0.0, 1.0 - exp(-12.0 * delta))
+	_jet = maxf(_jet - delta * 1.6, 0.0)
+	# A long fall: the body goes slack and turns over slowly, arms and legs
+	# trailing. Landing from it he lies a moment, pushes himself up, stands.
+	var limp_target := 1.0 if mode == PlayerSim.Mode.AIR and fall_m > LIMP_FROM and swim < 0.3 and swing < 0.0 else 0.0
+	_limp = lerpf(_limp, limp_target, 1.0 - exp(-(2.5 if limp_target > _limp else 9.0) * delta))
+	if down >= 0.0:
+		if not _was_down:
+			var w := wrapf(_tumble, -PI, PI)
+			_lie = (PI * 0.5 if w > 0.0 else -PI * 0.5) if absf(w) > 0.3 else -PI * 0.5 * facing
+			_down_from = _lie + wrapf(w - _lie, -PI, PI)
+			_was_down = true
+		if down < 0.5:
+			_tumble = lerpf(_down_from, _lie, _ease(down / 0.15))     # down onto the rock
+		elif down < 0.8:
+			_tumble = lerpf(_lie, _lie * 0.35, _ease((down - 0.5) / 0.3))   # pushes himself up
+		else:
+			_tumble = lerpf(_lie * 0.35, 0.0, _ease((down - 0.8) / 0.2))  # and stands
+	else:
+		_was_down = false
+		if _limp > 0.02:
+			_tumble += delta * TUMBLE_RATE * _limp * facing
+		else:
+			_tumble = lerp_angle(_tumble, 0.0, 1.0 - exp(-10.0 * delta))
 	var hang_target := 0.0
-	if mode == PlayerSim.Mode.HOOK and rope.length() > 1.0:
-		hang_target = atan2(rope.x, -rope.y)
+	if mode == PlayerSim.Mode.HOOK:
+		# The simulation turns the hanging body and stops it against rock: draw
+		# exactly that line (D-068), so the body never shows inside a wall.
+		hang_target = atan2(hang_body.x, hang_body.y)
 	# Catching swings the body in under the hands; letting go rights it again.
-	_hang = lerp_angle(_hang, hang_target, 1.0 - exp(-(16.0 if mode == PlayerSim.Mode.HOOK else 10.0) * delta))
+	_hang = lerp_angle(_hang, hang_target, 1.0 - exp(-(40.0 if mode == PlayerSim.Mode.HOOK else 10.0) * delta))
 	# Arms ease toward the cursor instead of snapping: they should feel alive.
 	_aim_smooth = lerp_angle(_aim_smooth, aim_angle, 1.0 - exp(-22.0 * delta))
 	# Standing still or swinging, the miner faces the cursor; moving, the way they run.
@@ -97,8 +143,17 @@ func advance(delta: float, moved_m: float) -> void:
 	queue_redraw()
 
 
+static func _ease(t: float) -> float:
+	var c := clampf(t, 0.0, 1.0)
+	return c * c * (3.0 - 2.0 * c)
+
+
 func on_landed(impact_speed: float) -> void:
 	_squash = clampf(impact_speed / 26.0, 0.08, 0.35)
+
+
+func on_geyser() -> void:
+	_jet = 1.0
 
 
 func on_jumped() -> void:
@@ -110,12 +165,29 @@ func _draw() -> void:
 	var sx := 1.0 + _squash * 0.6
 	var hang := _hang
 	# The body turns about the hands (eased), on top of the lean and squash.
+	# The geyser spin turns him on the spot: the body narrows and flips as it
+	# goes round (a turn about the upright, drawn flat).
+	var turning := cos(_spin_phase) if _spin_show > 0.02 else 1.0
+	if absf(turning) < 0.18:
+		turning = 0.18 * (1.0 if turning >= 0.0 else -1.0)
+	sx *= turning
 	var body := Transform2D(_lean, Vector2(sx, sy), 0.0, Vector2.ZERO)
 	var about_hands := Transform2D(hang, GRIP - GRIP.rotated(hang))
-	draw_set_transform_matrix(about_hands * body)
+	# A slack fall turns the body about its middle; lying and getting up, the
+	# turned body rests on the rock under the feet.
+	var turn := _tumble
+	var middle := Vector2(0, -70)
+	var rest := 0.0
+	var push := 0.0      # 0..1: on hands and knees, pushing up
+	if down >= 0.0:
+		rest = 70.0 - (62.0 * absf(cos(turn)) + 14.0 * absf(sin(turn)))
+		push = clampf((down - 0.5) / 0.3, 0.0, 1.0) * (1.0 - clampf((down - 0.8) / 0.2, 0.0, 1.0))
+	var about_middle := Transform2D(turn, middle - middle.rotated(turn) + Vector2(0, rest))
+	draw_set_transform_matrix(about_middle * about_hands * body)
 	var f := float(_look)
 	var breath := sin(Time.get_ticks_msec() * 0.0025) * 1.2
 	var crouch := 30.0 if crawl else (22.0 if mode == PlayerSim.Mode.SLIDE else 0.0)
+	crouch = maxf(crouch, 30.0 * push)
 	var hip := Vector2(0, -66.0 + crouch)
 	var shoulder := Vector2(2.0 * f, -103 + crouch + breath * 0.5)
 	var head := shoulder + Vector2(2.0 * f, -21)
@@ -150,8 +222,11 @@ func _draw() -> void:
 				foot_b = Vector2(14.0 * f, -3)
 		PlayerSim.Mode.HOOK:
 			var trail := clampf(-speed_x / 8.0, -1.0, 1.0)
-			foot_a = Vector2(-7.0 + 10.0 * trail, -2)
-			foot_b = Vector2(7.0 + 14.0 * trail, -8)
+			# Leaning out along the chain the knees fold, exactly as far as
+			# the simulation folds the hanging body (D-068).
+			var tuck := (1.0 - PlayerSim.hang_fold(hang_body.y)) * 104.0
+			foot_a = Vector2(-7.0 + 10.0 * trail, -2.0 - tuck)
+			foot_b = Vector2(7.0 + 14.0 * trail, -8.0 - tuck)
 
 	# Where the hands are.
 	var front_shoulder := shoulder + Vector2(5.0 * f, 3)
@@ -216,9 +291,9 @@ func _draw() -> void:
 		hand_front += Vector2(10.0 * f, -22.0)
 		hand_back += Vector2(-10.0 * f, -16.0)
 
-	if _flail > 0.01:
+	if _flail * (1.0 - _limp) > 0.01 and down < 0.0:
 		# Legs kick, the free arm wheels, the pickaxe is held up and out in one fist.
-		var k := _flail
+		var k := _flail * (1.0 - _limp)
 		var ft := _flail_t * 9.0
 		foot_a = foot_a.lerp(Vector2(-6.0 * f + sin(ft) * 16.0, -16.0 + cos(ft) * 10.0), k)
 		foot_b = foot_b.lerp(Vector2(8.0 * f - sin(ft) * 16.0, -6.0 - cos(ft) * 10.0), k)
@@ -233,6 +308,44 @@ func _draw() -> void:
 			side = f
 		else:
 			hand_front = hand_front.lerp(front_shoulder + Vector2.from_angle(ft * 0.85 - PI * 0.5) * 36.0, k)
+		hand_front = _within(front_shoulder, hand_front, UPPER_ARM + FOREARM - 1.0)
+		hand_back = _within(back_shoulder, hand_back, UPPER_ARM + FOREARM - 1.0)
+
+	if _limp > 0.01 and down < 0.0:
+		# Slack: arms and legs trail up behind the falling body, loose and slow.
+		var k := _limp
+		var up := Vector2(0, -1).rotated(-turn)        # the way the air pushes, in the body's frame
+		var across := Vector2(-up.y, up.x)
+		var t := _flail_t * 2.2
+		hand_back = hand_back.lerp(back_shoulder + up * 30.0 - across * (14.0 + 3.0 * sin(t)), k)
+		hand_front = hand_front.lerp(front_shoulder + up * 30.0 + across * (14.0 + 3.0 * sin(t + 1.3)), k)
+		foot_a = foot_a.lerp(hip + Vector2(-9.0, 58.0).lerp(up * 40.0, 0.3) + across * 2.0 * sin(t + 0.6), k)
+		foot_b = foot_b.lerp(hip + Vector2(9.0, 56.0).lerp(up * 40.0, 0.25) - across * 2.0 * sin(t + 2.0), k)
+		if has_pick:
+			pick_dir = pick_dir.lerp(up.rotated(0.5 * f), k).normalized()
+			pick_from = pick_from.lerp(hand_front - pick_dir * 12.0, k)
+		hand_front = _within(front_shoulder, hand_front, UPPER_ARM + FOREARM - 1.0)
+		hand_back = _within(back_shoulder, hand_back, UPPER_ARM + FOREARM - 1.0)
+	elif down >= 0.0:
+		# Lying still, then hands to the rock and up onto the feet.
+		var ground := Vector2(0, 1).rotated(-turn)      # the rock, in the body's frame
+		var lying := 1.0 - clampf((down - 0.45) / 0.15, 0.0, 1.0)
+		var flat_back := back_shoulder + Vector2(-4.0 * f, 40.0)
+		var flat_front := front_shoulder + Vector2(6.0 * f, 40.0)
+		var braced_back := back_shoulder + ground * 38.0
+		var braced_front := front_shoulder + ground * 38.0
+		var up_k := 1.0 - clampf((down - 0.8) / 0.2, 0.0, 1.0)
+		hand_back = hand_back.lerp(flat_back.lerp(braced_back, 1.0 - lying), up_k)
+		hand_front = hand_front.lerp(flat_front.lerp(braced_front, 1.0 - lying), up_k)
+		if lying > 0.0:
+			foot_a = foot_a.lerp(Vector2(-6.0, 0.0), lying)
+			foot_b = foot_b.lerp(Vector2(8.0, -2.0), lying)
+		if has_pick:
+			# Lying, the pick lies along him; getting up, it comes up in his fist.
+			var upright := Vector2(0.45 * f, -1.0).rotated(-turn).normalized()
+			var along := Vector2(0, 1).lerp(upright, 1.0 - lying).normalized()
+			pick_dir = along.lerp(pick_dir, 1.0 - up_k).normalized()
+			pick_from = hand_front - pick_dir * (20.0 if lying > 0.5 else 12.0)
 		hand_front = _within(front_shoulder, hand_front, UPPER_ARM + FOREARM - 1.0)
 		hand_back = _within(back_shoulder, hand_back, UPPER_ARM + FOREARM - 1.0)
 
@@ -305,6 +418,40 @@ func _draw() -> void:
 	draw_circle(hand_front, 6.0, COL_LINE)
 	draw_circle(hand_front, 4.8, COL_SKIN)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	_draw_water_swirl()
+
+
+## The geyser's water: rings of current wound round the miner that grow with
+## the spin, bubbles drawn up into them; after the release, a trail of bubbles.
+## Soft and pale, never a flash.
+func _draw_water_swirl() -> void:
+	var k := _spin_show
+	var mid := Vector2(0, -70)
+	var t := _flail_t + Time.get_ticks_msec() * 0.001
+	if k > 0.02:
+		for i in 3:
+			var r := 46.0 + 16.0 * i + 10.0 * k
+			var a0 := -_spin_phase * (1.0 + 0.25 * i) + i * 2.1
+			var col := COL_SWIRL
+			col.a = (0.12 + 0.3 * k) * (1.0 - 0.22 * i)
+			# Squashed rings read as a whirl round the body, not a halo.
+			draw_set_transform(mid, 0.0, Vector2(1.0, 0.42 + 0.5 * k))
+			draw_arc(Vector2.ZERO, r, a0, a0 + 1.6 + 1.6 * k, 20, col, 3.0 - 0.6 * i)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		for i in 8:
+			var a := -_spin_phase * 1.3 + i * TAU / 8.0
+			var rise := fposmod(t * 70.0 + i * 37.0, 150.0)
+			var r := (60.0 - rise * 0.25) * (0.6 + 0.4 * k)
+			var p := Vector2(cos(a) * r, 40.0 - rise + sin(a) * r * 0.35)
+			var col := COL_SWIRL
+			col.a = (0.2 + 0.4 * k) * (1.0 - rise / 150.0)
+			draw_arc(p, 2.5 + 1.5 * k, 0.0, TAU, 10, col, 1.5)
+	if _jet > 0.0:
+		for i in 10:
+			var p := Vector2(sin(t * 3.0 + i * 1.7) * 10.0, 10.0 + i * 16.0 * (1.2 - _jet * 0.4))
+			var col := COL_SWIRL
+			col.a = 0.45 * _jet * (1.0 - i / 10.0)
+			draw_arc(p, 3.0 + (i % 3), 0.0, TAU, 10, col, 1.5)
 
 
 ## `to`, pulled in so it is no further than `reach` from `from`.

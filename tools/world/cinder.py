@@ -192,6 +192,8 @@ def build(world, t) -> list:
     W.beacon(t.x - 6.0, t.f, "cinder")
     W.prop("slag", t.x - 10.5, t.f, w=3.0)
     t.run_to(t.x - 6.0)
+    t.go("", "steps", 40)
+    W.mark("B02", t.x - 5.6, t.f)    # the recorder can start here (D-068)
     t.col(3.0, mat="ash")
     t.sign(0.0, "B02_SIGN_ASH")
     t.begin("B02-S01-O01", ["crumble_ledge"], difficulty=5, fall_cost=1.0)
