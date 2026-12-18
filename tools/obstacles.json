@@ -12194,6 +12194,27 @@
     10069.75,
     2230.0
    ]
+  },
+  {
+   "id": "B08-S22-O01",
+   "biome": "B08",
+   "segment": "B08-S22",
+   "mechanics": [
+    "piston_launch",
+    "conveyor",
+    "bounce_cap"
+   ],
+   "modifiers": [],
+   "difficulty": 67,
+   "fall_cost_m": 8.0,
+   "layout_hash": "32ce0b7b0f235237",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    10052.35,
+    2226.9,
+    10068.75,
+    2237.0
+   ]
   }
  ],
  "built_biomes": [

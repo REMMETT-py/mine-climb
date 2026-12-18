@@ -1563,11 +1563,52 @@ def build(world, t) -> list:
         t.go("", "steps", v)
         t.go("L", "land", [K21[2], K21[0] - 0.3, K21[1] + 0.3])
     drop_from(-1, K21[0], F, R21[2], wait=0, tag="p3", why="a miss off the bracket drops onto the route below")
-    t.go("L", "x<=", X(13.4))
+    t.go("L", "x<=", X(14.6))
     t.go("", "vx>=", 0.0)
     done(R21, K21)
 
-    END = K21
+    # ================================================================ S22 Belt to Piston (test: piston_launch + conveyor + bounce_cap)
+    room("B08-S22-O01", ["piston_launch", "conveyor", "bounce_cap"], -1, 13.8, 254.6, 67, 8.0)
+    # Belt to Piston: a belt runs left off the bracket to a gap, and over the
+    # gap a piston knocks. Hop onto its plate and it throws you up beside a
+    # pale cap that has rooted on an iron arm; drop onto the cap with the
+    # jump held and it throws you up to the left wall.
+    BT4 = (X(8.0), X(12.6), Y(255.4))
+    W.box(BT4[0], BT4[2] - 0.4, BT4[1], BT4[2], BELT_BACK)
+    W.box(BT4[0], BT4[2] - 0.8, BT4[1], BT4[2] - 0.4, IRON)
+    PS2 = (X(5.6), Y(255.1), X(7.2), Y(255.4))
+    W.machine("clock", *PS2, IRON, rise=1.0, period=240, phase=0, go=30, hold=50, back=100, throw=4.0)
+    CP3 = (X(2.6), X(4.2), Y(258.4))
+    W.box(CP3[0], CP3[2] - 1.0, CP3[1], CP3[2] - 0.4, IRON)
+    W.box(CP3[0], CP3[2] - 0.4, CP3[1], CP3[2], CAP)
+    L21 = rock(SL, X(2.0), Y(261.6))
+    lamp(X(0.5), Y(261.6))
+    hop(-1, K21[0], BT4, off=0.3, what="up onto the belt", steps=(4, 60, 2))
+    drop_from(-1, BT4[0], F, K21[2], wait=0, tag="q1", why="carried off the belt's end without a hop: down the gap onto the route below")
+    t.go("", "x<=", BT4[0] + 0.6)
+    with t.choose(f"s{next(names)}", list(range(2, 40, 2)), need=3, what="how long to lean in the hop over the gap onto the piston") as v:
+        t.go("LJ", "steps", v)
+        t.go("J", "landed")
+        t.go("", "check", {"x": [PS2[0], PS2[2]], "y": [PS2[3] - 0.05, PS2[3] + 1.05]})
+    t.go("", "vy>=", 5.0)
+    with nope("the throw alone: short of the wall shelf", tag="q2", limit=900):
+        t.go("L", "steps", 40)
+        t.go("", "land", [L21[2], L21[0] - 0.3, L21[1] + 0.3])
+    with proof("thrown and leaning right: back onto the belt or the bracket (and round again)", tag="q3"):
+        t.go("R", "steps", 30)
+        t.go("", "landed")
+        t.go("", "check", {"y": [K21[2] - 0.05, BT4[2] + 0.05], "grounded": True})
+    with t.choose(f"c{next(names)}", list(range(4, 60, 2)), need=3, what="how long to lean left in the throw for the cap") as v:
+        t.go("LJ", "steps", v)
+        t.go("J", "vy<=", -1.0)
+        t.go("J", "vy>=", 2.0)
+        t.go("LJ", "land", [L21[2], L21[0] - 0.3, L21[1] + 0.3])
+    drop_from(1, L21[1], F, CP3[2], wait=0, tag="q4", steer="R", why="a miss off the wall shelf drops onto the cap or the route below")
+    t.go("L", "x<=", X(0.8))
+    t.go("", "vx>=", 0.0)
+    done(K21, L21)
+
+    END = L21
     # (more rooms follow)
     top = END[2]
     stop(60)
