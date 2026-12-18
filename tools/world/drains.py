@@ -352,8 +352,14 @@ def make(W, t):
         # A drain sends you back down this level, never past its pylon into the last.
         start = W.marks[level]["at"][0] if level in W.marks else -1e9
         done, kept, stuck, blocked = [], [], [], []
-        # No chute runs just under the floor of a pit that is still to tip.
-        rock.keep = [(p["e"] + HOLE, p["x1"], p["low"] - _tip(p, PIT_SLOPES[-1]) - 0.3) for p in pits[:want]]
+        if share >= 1.0:
+            # Every pit drains: the nearest the level's start first, so each
+            # floor has tipped before the chutes of the pits after it run under.
+            pits.sort(key=lambda p: p["e"])
+            rock.keep = []
+        else:
+            # No chute runs just under the floor of a pit that is still to tip.
+            rock.keep = [(p["e"] + HOLE, p["x1"], p["low"] - _tip(p, PIT_SLOPES[-1]) - 0.3) for p in pits[:want]]
         for n, p in enumerate(pits):
             if n < len(rock.keep):
                 rock.keep[n] = (0.0, -1.0, 0.0)          # this one is being placed now

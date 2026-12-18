@@ -39,9 +39,9 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 
 | Skill or mechanic | Kind | What it is | Taught | Tested | Twisted | Examined | Returns later in |
 |---|---|---|---|---|---|---|---|
-| **Crumbling ledges** | mechanic | Ash shelves sag, then drop a beat after you land: commit or leave. | B02-S01 | B02-S02, B08-S02 | B02-S04, B02-S12 (+2) | B02-S07, B02-S14 (+1) | B03, B08, B09, B10 |
+| **Crumbling ledges** | mechanic | Ash shelves sag, then drop a beat after you land: commit or leave. | B02-S01 | B02-S02, B02-S06 (+3) | B02-S04, B02-S12 (+2) | B02-S07, B02-S14 (+1) | B03, B08, B09, B10 |
 | **Edge-landing precision** | move | Land on narrow lips and corners; corner correction is generous but honest. | B02-S03 | B02-S06, B02-S11 (+12) | B02-S13, B06-S05 (+1) | B02-S07, B02-S14 (+4) | B03, B04, B05, B06, B07, B08, B09, B10, B11, B12 |
-| **Slope slide** | move | Hold S on a slope to slide and carry the speed into a jump. | B02-S05 | B02-S06, B03-S06 (+1) | B02-S13, B08-S04 | B02-S14, B11-S27 | B03, B08, B11 |
+| **Slope slide** | move | Hold S on a slope to slide and carry the speed into a jump. | B02-S05 | B02-S06, B02-S10 (+2) | B02-S13, B08-S04 | B02-S14, B11-S27 | B03, B08, B11 |
 | **Ember updrafts** | mechanic | Small warm vents lengthen a held jump. | B02-S09 | B02-S10, B02-S11 (+1) | B02-S12, B05-S07 (+2) | B02-S14, B08-S25 | B05, B08, B10 |
 
 ### 3. Gold Pillars
@@ -202,7 +202,7 @@ Aim-assist radius shrinks slowly from 2.2 ring radii in biome 3 to 0.3 in biome 
 | SP-0102 | **The Gentle Drop** | 1 | B01-S08 | new | teach | A crust of cooled lava gives way under you. The camera shows the ash bed below before it goes. Three metres down, a soft landing, and a short walk back up. |
 | SP-0103 | **The Ember Lake** | 1 | B01-S12 | new | test | The tunnel opens over a calm lake of lava, far below and far away. Basalt stacks cross it, with a broad catch shelf beneath. The first vista: how big this place is. |
 | SP-0201 | **The Ash Stair** | 2 | B02-S04 | new | twist | A whole staircase of ash that falls away behind you, slowly, step by step. Never a chase: a steady walk is fast enough. |
-| SP-0202 | **Ember Breath** | 2 | B02-S11 | new | test | A fumarole the width of a house exhales every few seconds. Ride its breath across a gulf that looked impossible. |
+| SP-0202 | **Ember Breath** | 2 | B02-S11 | new | test | A fumarole the width of a house exhales every few seconds. Ride its breath across a gulf that looked impossible. Before it, two vents out of step with a crust of ash between them. |
 | SP-0203 | **The Obsidian Mirror** | 2 | B02-S13 | new | twist | A tall wall of black glass. You slide its whole face beside your own reflection and lamp, and leap from the bottom lip. |
 | SP-0301 | **The Giant's Causeway** | 3 | B03-S05 | new | twist | A hall of columns rising and falling in a slow travelling wave. Walk the crest of it across. |
 | SP-0302 | **The First Ring** | 3 | B03-S09 | new | teach | One huge red ring on a short chain, above a soft ledge. Aim, click, and you are hanging. The first hook, impossible to miss. |
@@ -210,7 +210,7 @@ Aim-assist radius shrinks slowly from 2.2 ring radii in biome 3 to 0.3 in biome 
 | SP-0403 | **The Warm Spring Wall** | 4 | B04-S04 | new | twist | A steaming waterfall runs down one side of a chimney. Climb the dry mossy side, crossing the wet bands fast. |
 | SP-0402 | **The Hanging Garden** | 4 | B04-S12 | new | twist | Chains draped in moss and flowers hang through a tall green shaft. Swing from chain to chain and wall-kick up through it. |
 | SP-0401 | **The Moth Lantern** | 4 | B04-S13 | 4 | test | Glow-moths gather to your lamp and settle on ledges you could not see. Walk slowly: the path appears where they land. |
-| SP-0503 | **The Great Cap** | 5 | B05-S05 | new | twist | A mushroom the size of a tower, in tiers. Bounce from tier to tier, kicking off its stalk. |
+| SP-0503 | **The Great Cap** | 5 | B05-S05 | new | twist | A mushroom the size of a tower, in tiers. Bounce from tier to tier, kicking off its stalk. Nothing catches a miss off the crown: it drops you to the foot of the tower. |
 | SP-0502 | **The Light-Jelly** | 5 | B05-S12 | 27 | test | A drifting, glowing jelly as wide as a table floats between ledges on the spore wind. Step on. It sinks a little, and carries you. |
 | SP-0501 | **The Glow Maze** | 5 | B05-S14 | 22 | twist | A garden grown shut. Threads of light in the fungus brighten along the true way through; every other turn loops back to where it began. |
 | SP-0802 | **The Hall of Reflections** | 6 | B06-S06 | 19 | twist | A hall of mirror-crystal. Each platform has a twin across the room; only the one your lamp faces is real. |

@@ -931,7 +931,6 @@ def build(world, t) -> list:
     G = {"T1": (c0, c0 + 1.7, f + 3.6), "T2": (c0 + 2.6, c0 + 4.0, f + 8.2), "T3": (c0, c0 + 1.4, f + 12.4)}
     S0, S1 = c0 + 4.0, c0 + 6.0               # the stalk
     CR = (c0 + 1.8, c0 + 8.6, f + 17.0)       # the crown
-    SH = (S1, c0 + 12.0, f + 13.4)            # the gill shelf behind the stalk: it catches a fall from the crown
     XT = f + 20.5                             # the top of the far wall: the way on
     xw = c0 + 12.0                            # where the far wall starts
 
@@ -1021,31 +1020,28 @@ def build(world, t) -> list:
         t.go("", "check", {"y": [CR[2] - 0.05, CR[2] + 0.05]})
     t.end(area=(CR[0], CR[2] - 0.1, CR[1], CR[2] + 3.0))
 
-    t.begin("B05-S05-O05", ["spore_drift", "bounce_cap"], ["wide"], difficulty=31, fall_cost=8.0)
-    t.box(SH[0], SH[2] - 0.5, SH[1], SH[2], GREAT)
+    t.begin("B05-S05-O05", ["spore_drift", "bounce_cap"], ["wide"], difficulty=31, fall_cost=17.0)
     paved(6.0, XT, roof=8.0)
     W.prop("great_cap", c0, f, w=12.0, stalk=[S0, S1, round(f + 1.9, 3), round(CR[2] - 0.6, 3)], crown=[CR[0], CR[1], CR[2]],
-           tiers=[[a, b, y] for a, b, y in G.values()], shelf=[SH[0], SH[1], SH[2]], top=XT)
-    cloud(CR[0], xw + 2.0, CR[2] + 2.0, XT + 4.0, 3.4, 10.0)   # above where the shelf throws you
+           tiers=[[a, b, y] for a, b, y in G.values()], top=XT)
+    cloud(CR[0], xw + 2.0, CR[2] + 2.0, XT + 4.0, 3.4, 10.0)   # above where the crown throws you
     # The Crown: the top of the Great Cap breathes spores out over the
     # chamber. Its bounce and the wind together carry you over the far wall.
     # You come onto the crown fast: brake over it, then hold Space on it.
+    # Nothing catches a miss any more (Ruben: "way too forgiving in mushroom
+    # level"): it drops you to the floor of the chamber, at the foot of the
+    # Great Cap, and the climb starts again from its bed.
     with t.must_fail("a tap of Space on the crown: nowhere near the top of the far wall"):
         t.go("L", "steps", 24)
         t.go("R", "vy<=", -0.5)
         t.go("R", "vy>=", 1.0)
         t.go("R", "land", [XT, xw, xw + 6.0])
-    with t.must_work("missing the far wall, the gill shelf catches you and throws you back up to the crown", limit=2000):
+    with t.must_work("missing the far wall, you fall to the foot of the Great Cap and climb it again", limit=2000):
         t.go("R", "x>=", CR[1] + 0.5)
-        t.go("", "vy<=", -0.5)
+        t.go("", "land", [f, S0, xw])
+        t.go("L", "x<=", c0 + 3.0)
         t.go("", "vy>=", 1.0)
-        t.go("", "check", {"y": [SH[2] - 0.05, SH[2] + 0.05]})
-        t.go("J", "vy<=", -0.5)
-        t.go("J", "vy>=", 1.0)
-        t.go("", "check", {"y": [SH[2] - 0.05, SH[2] + 0.05]})
-        t.go("LJ", "vy<=", -0.5)
-        t.go("LJ", "vy>=", 1.0)
-        t.go("", "check", {"y": [CR[2] - 0.05, CR[2] + 0.05]})
+        t.go("", "check", {"x": [c0, c0 + 4.0], "y": [f, f + 3.0]})
     with t.choose("d", list(range(0, 60, 2)), need=4, what="how long to brake over the crown") as d:
         t.go("L", "steps", d)
         t.go("J", "vy<=", -0.5)
@@ -1055,29 +1051,31 @@ def build(world, t) -> list:
     t.run_to(t.x - 2.0)
     t.end(area=(xw, XT - 0.1, t.x, XT + 3.0))
 
-    t.begin("B05-S05-O06", ["bounce_cap", "edge_landing"], ["rhythm"], difficulty=30, fall_cost=7.2)
+    t.begin("B05-S05-O06", ["bounce_cap", "edge_landing"], ["rhythm"], difficulty=30, fall_cost=8.2)
     # Down the Far Side: caps of the Great Cap's children, each lower than the
-    # last. Let them bounce you down, low, one, two, three; then hold Space
-    # on the last for the way on.
+    # last. Let them bounce you down, low, one, two, three, four, on caps a
+    # metre wide; then hold Space on the last for the way on.
     e, f = t.x, t.f
     # The caps hang from the gills on roots, each 1.0 m lower than the last,
     # placed where a low bounce with the run held comes down (the speed grows
     # a little at every bounce). Space would throw you over the next one.
     steps_ = []
     x, y, vx, vy = e + 0.28, f, RUN, 0.0
-    for k in range(4):
+    for k in range(5):
         land = down_at(arc(x, y, vx, vy, 1), f - 1.2 - 1.0 * k)
         top = f - 1.2 - 1.0 * k
-        steps_.append((land - 0.6, land + 1.0, top))
+        steps_.append((land - 0.45, land + 0.55, top))
         x, y, vx, vy = land, top, min(max(vx, RUN) + 2.0, 11.0), boing(LOW)
     last = steps_.pop()
     bed = last[2] - 3.0
-    xs = last[1] + 1.2                         # a gap before the far wall: room to bounce up out of the bed
+    xs = last[1] + 1.2                         # a gap before the far wall
     out = last[2] + 2.0                        # over a low bounce, under a high one
     over(bed, out)
     t.box(e - 0.6, bed, e, f, "basalt")
-    paved(xs - e, bed, mat=CAP)
-    W.prop("cap_patch", e, bed, w=round(xs - e, 3))
+    # Under the caps, a bed of soft mulch: it was a bed of caps that threw a
+    # miss straight back up (Ruben: "way too forgiving in mushroom level").
+    # Now a miss stays down there: hold R, back to the pylon.
+    paved(xs - e, bed, mat=SOFT)
     for a_, b_, yy in steps_ + [last]:
         hung(a_, b_, yy, CAP, thick=CAP_T, up=round(out + 7.0 - yy, 3))
     paved(5.0, out)
@@ -1089,14 +1087,13 @@ def build(world, t) -> list:
         t.go("RJ", "vy<=", -0.5)
         t.go("RJ", "vy>=", 1.0)
         t.go("", "check", {"y": [steps_[1][2] - 0.05, steps_[1][2] + 0.05]})
-    with t.must_work("from the bed of caps under the steps, Space carries you back up", limit=1500):
-        t.go("R", "x>=", e + 0.3)
-        t.go("R", "y<=", bed + 1.0)
-        t.go("J", "y>=", last[2] + 0.2)
-        t.go("LJ", "steps", 24)
-        t.go("J", "vy>=", 1.0)
-        t.go("", "check", {"y": [last[2] - 0.05, last[2] + 0.05]})
-        t.go("RJ", "land", [out, xs, xs + 12.0])
+    for way, keys, land_at in (("on to the far wall", "RJ", [out, xs, xs + 12.0]),
+                               ("back up onto the last cap", "LJ", [last[2], last[0], last[1]])):
+        with t.must_fail(f"a dead end: from the mulch under the caps no jump gets {way}, hold R", limit=900):
+            t.go("R", "x>=", e + 0.3)
+            t.go("L", "land", [bed, e, xs])        # straight down by the wall, past the caps
+            t.go("R" if keys == "RJ" else "L", "x>=" if keys == "RJ" else "x<=", xs - 0.3 if keys == "RJ" else last[1] + 0.4)
+            t.go(keys, "land", land_at)
     with t.choose("w", spread(e + 0.2, e + 1.2, 11), need=3, what="the walk off onto the first cap", unit="m") as w:
         t.go("R", "x>=", w)
         t.go("R", "vy<=", -0.5)
@@ -1118,32 +1115,38 @@ def build(world, t) -> list:
     seg_mark("B05S06")
     paved(7.0)
     t.begin("B05-S06-O01", ["momentum_stack", "bounce_cap"], difficulty=30, fall_cost=3.0)
-    # Carry It: three caps over a shallow pit, each a little higher and
+    # Carry It: five narrow caps over a shallow pit, each a little higher and
     # farther. Keep the run held through every bounce and each throws you
     # faster than the last; the far ledge is out of reach of a plain run.
+    # (Ruben: "way too forgiving": five bounces in a row, on caps a metre
+    # wide, where there were three broad ones.)
     e, f = t.x, t.f
-    tops = [f - 0.9, f - 0.3, f + 0.1]
-    lands = chain(e + 0.28, f, RUN, 0.0, 1, tops + [f + 0.4], [LOW] * 4)
-    caps_ = [(lx - 0.5, lx + 0.9, top) for (lx, _), top in zip(lands, tops)]
+    tops = [f - 0.9, f - 0.6, f - 0.3, f, f + 0.2]
+    n = len(tops)
+    lands = chain(e + 0.28, f, RUN, 0.0, 1, tops + [f + 0.5], [LOW] * (n + 1))
+    caps_ = [(lx - 0.4, lx + 0.6, top) for (lx, _), top in zip(lands, tops)]
     caps_[0] = (e, caps_[0][1], tops[0])      # the first grows out of the near wall
-    ledge = lands[3][0] - 0.6
-    slow, _ = fly(lands[2][0], tops[2], RUN, boing(LOW), 1, f + 0.4)
+    ledge = lands[n][0] - 0.6
+    slow, _ = fly(lands[n - 1][0], tops[n - 1], RUN, boing(LOW), 1, f + 0.5)
     if slow > ledge - 0.6:
         raise ValueError(f"B05-S06-O01: a plain run reaches the ledge ({slow:.2f} vs {ledge:.2f})")
+    for (a_, b_, _y), (c_, _d, _z) in zip(caps_, caps_[1:]):
+        if c_ - b_ < 0.6:
+            raise ValueError(f"B05-S06-O01: caps too close ({b_:.2f} to {c_:.2f})")
     low = f - 2.5
-    over(low, f + 0.4)
+    over(low, f + 0.5)
     floor(ledge, low)
     cap(caps_[0][0], caps_[0][1], tops[0], side=-1)
     for a_, b_, yy in caps_[1:]:
         hung(a_, b_, yy, CAP, thick=CAP_T, up=round(f + 7.4 - yy, 3))
-    paved(6.0, f + 0.4)
+    paved(6.0, f + 0.5)
     with t.must_fail("without the run held as you land, every cap throws you no faster"):
         t.go("R", "x>=", e + 0.3)
-        for k in range(3):
+        for k in range(n):
             t.go("R", "vy<=", -0.5)
             t.go("", "vy>=", 1.0)
             t.go("", "check", {"y": [tops[k] - 0.05, tops[k] + 0.05]})
-        t.go("R", "land", [f + 0.4, ledge, ledge + 6.0])
+        t.go("R", "land", [f + 0.5, ledge, ledge + 6.0])
     with t.must_work("from the pit, the first cap throws you back out", limit=1800):
         t.go("R", "x>=", e + 0.3)
         t.go("", "y<=", low + 0.3)
@@ -1154,13 +1157,13 @@ def build(world, t) -> list:
         t.go("", "check", {"y": [tops[0] - 0.05, tops[0] + 0.05]})
         t.go("LJ", "land", [f, e - 8.0, e + 0.3])
     t.go("R", "x>=", e + 0.3)
-    for k in range(3):
+    for k in range(n):
         t.go("R", "vy<=", -0.5)
         t.go("R", "vy>=", 1.0)
         t.go("", "check", {"y": [tops[k] - 0.05, tops[k] + 0.05]})
-    t.go("R", "land", [f + 0.4, ledge, ledge + 6.0])
+    t.go("R", "land", [f + 0.5, ledge, ledge + 6.0])
     t.run_to(t.x - 2.0)
-    t.end(area=(ledge, f + 0.3, t.x, f + 3.0))
+    t.end(area=(ledge, f + 0.4, t.x, f + 3.0))
 
     # Back the Other Way and The Gold Spore: one hall, crossed twice. Along
     # its floor to a cap bed at the far end; up onto a shelf and back left

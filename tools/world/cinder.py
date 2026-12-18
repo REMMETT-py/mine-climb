@@ -405,30 +405,40 @@ def build(world, t) -> list:
     t.reach(PLAN["B02-S06"], steps=True)
     t.col(3.0)
 
-    def slide_and_stick(oid, length, drop, gap, width, rise, release, diff, cost, mech=("slope_slide", "edge_landing")):
+    def slide_and_stick(oid, length, drop, gap, width, rise, release, diff, cost, mech=("slope_slide", "edge_landing"),
+                        crust=False):
         """Slide, leap off the glass lip, let go of right in the air at `release`
-        metres past the lip, land on a narrow glass ledge and stop on it."""
-        t.begin(oid, list(mech), ["wide"], difficulty=diff, fall_cost=cost)
+        metres past the lip, land on a narrow glass ledge and stop on it.
+        crust: the ledge is a crust of ash (Ruben: "more mechanic mix ups"):
+        no stopping on it, run off it at once onto the rock beyond."""
+        t.begin(oid, list(mech), ["wide", "crumble"] if crust else ["wide"], difficulty=diff, fall_cost=cost)
         t.run_to(t.x - 0.2)
         glass_down(length, drop)
         e, f = t.x, t.f
         t.col(0.8, f, GLASS)
         a = e + 0.8 + gap
-        ground(a + width + 2.6, f - cost)
-        ledge(a, a + width, f + rise, mat="basalt")   # glass to slide on, rock to stick to
+        ground(a + width + (1.8 if crust else 2.6), f - cost)
+        if crust:
+            shelf(a, a + width, f + rise)
+        else:
+            ledge(a, a + width, f + rise, mat="basalt")   # glass to slide on, rock to stick to
         t.col(3.0, f + rise + 0.6)
         t.go("RD", "x>=", e + 0.5)
         t.go("RDJ", "x>=", e + release)
-        t.go("J", "land", f + rise)
-        stop(40)
-        jump("stand", f + rise + 0.6)
+        if crust:
+            t.go("RJ", "land", f + rise)
+            again(f + rise + 0.6)
+        else:
+            t.go("J", "land", f + rise)
+            stop(40)
+            jump("stand", f + rise + 0.6)
         t.run_to(t.x - 1.2)
         t.end()
 
-    slide_and_stick("B02-S06-O01", 5.0, 2.5, 4.6, 1.6, 0.0, 3.0, 10, 2.5)
+    slide_and_stick("B02-S06-O01", 5.0, 2.5, 4.6, 1.6, 0.0, 3.0, 10, 2.5, ("crumble_ledge", "slope_slide", "run_gap"), crust=True)
     slide_and_stick("B02-S06-O02", 6.0, 3.0, 5.4, 1.4, -0.4, 3.6, 11, 2.8)
     slide_and_stick("B02-S06-O03", 4.0, 2.4, 4.9, 1.3, 0.4, 2.8, 11, 2.6)
-    slide_and_stick("B02-S06-O04", 7.0, 3.4, 6.5, 1.3, -0.8, 4.0, 12, 3.0, ("slope_slide", "edge_landing", "run_gap"))
+    slide_and_stick("B02-S06-O04", 7.0, 3.4, 6.5, 1.3, -0.8, 4.0, 12, 3.0, ("crumble_ledge", "slope_slide", "run_gap"), crust=True)
     slide_and_stick("B02-S06-O05", 4.5, 2.6, 4.8, 1.3, 0.2, 2.9, 12, 2.7)
 
     t.begin("B02-S06-O06", ["edge_landing", "run_gap"], difficulty=12, fall_cost=3.0)
@@ -540,25 +550,44 @@ def build(world, t) -> list:
     t.reach(PLAN["B02-S10"], steps=True)
     t.col(3.0)
 
-    def vent_gap(oid, width, rise, centre, cost, diff, mech=("ember_updraft", "run_gap")):
+    def vent_gap(oid, width, rise, centre, cost, diff, mech=("ember_updraft", "run_gap"), mods=("mirror",), crust=None,
+                 glass=None):
         """A gap too wide to jump with warm air in it: jump in, stop over the
-        air, rise above the far side, drift across."""
-        t.begin(oid, list(mech), ["mirror"], difficulty=diff, fall_cost=cost)
+        air, rise above the far side, drift across. Mixed with older things
+        (Ruben: "more mechanic mix ups"): crust (dh, w) puts a crust of ash in
+        the gap before the air, landed on and left at once; glass (length, drop)
+        is a glass slope down to the gap, slid down and leapt off into the air."""
+        t.begin(oid, list(mech), list(mods), difficulty=diff, fall_cost=cost)
+        if glass:
+            t.run_to(t.x - 0.2)
+            glass_down(*glass)
+            t.col(0.8, t.f, GLASS)
         x0, f = t.x, t.f
         t.col(width, f - cost, "ash")
         h = cost + rise + 3.4
         vent(x0 + centre, f - cost, 1.8, h)
+        if crust:
+            a = x0 - 0.3 + reach("full", crust[0]) - 0.45
+            shelf(a, a + crust[1], f + crust[0])
         t.col(2.8, f + rise)
-        t.go("R", "x>=", x0 - 0.3)
+        if glass:
+            t.go("RD", "x>=", x0 - 0.6)
+        else:
+            t.go("R", "x>=", x0 - 0.3)
+        if crust:
+            t.go("RJ", "land", f + crust[0])
+            t.go("R", "steps", 1)
         ride(x0 + centre - 0.7, f + rise + 1.6)
         t.go("RJ", "land", f + rise)
         t.run_to(t.x - 0.8)
         t.end()
 
-    vent_gap("B02-S10-O01", 6.0, 0.0, 4.2, 2.0, 11)
+    # A crust of ash in the gap, landed on and left at once for the air.
+    vent_gap("B02-S10-O01", 8.6, 0.0, 6.4, 2.0, 11, ("crumble_ledge", "ember_updraft", "run_gap"), ("crumble",), crust=(0.4, 1.6))
     vent_gap("B02-S10-O02", 6.0, 0.8, 4.2, 2.4, 12)
     vent_gap("B02-S10-O03", 6.3, -0.6, 4.5, 2.6, 12)
-    vent_gap("B02-S10-O04", 6.2, 1.2, 4.4, 3.0, 13)
+    # Down a glass slope and off its lip into the air: brake hard over it.
+    vent_gap("B02-S10-O04", 6.2, 1.2, 4.4, 3.0, 13, ("slope_slide", "ember_updraft", "run_gap"), ("fast",), glass=(4.0, 1.4))
     vent_gap("B02-S10-O05", 6.4, 0.4, 4.6, 2.8, 13)
 
     # ---------------------------------------------------------- S11 Ember Breath (SP-0202)
@@ -581,17 +610,21 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.0)
     t.end()
 
-    t.begin("B02-S11-O02", ["ember_updraft"], difficulty=14, fall_cost=2.5)
-    # Two breathing vents out of step: ride one, then the other.
+    t.begin("B02-S11-O02", ["crumble_ledge", "ember_updraft"], ["rhythm", "crumble"], difficulty=14, fall_cost=2.5)
+    # Two breathing vents out of step, a crust of ash between: ride one, drop
+    # onto the crust as the other wakes, and leave it at once for that one.
     x0, f = t.x, t.f
     t.col(8.4, f - 2.5, "ash")
     v1 = vent(x0 + 2.6, f - 2.5, 1.8, 5.5, period=420, on=300, phase=0)
     v2 = vent(x0 + 5.8, f - 2.5, 1.8, 6.5, period=420, on=300, phase=210)
+    shelf(x0 + 3.7, x0 + 4.7, f + 0.6)
     t.col(3.0, f + 0.8)
     breath(v1, x0 - 1.6)
     t.go("R", "x>=", x0 - 0.3)
     ride(x0 + 1.9, f + 1.2)
     t.go("J", "vent_on", v2)
+    t.go("RJ", "land", [f + 0.6, x0 + 3.6, x0 + 4.8])
+    t.go("R", "steps", 1)
     t.go("RJ", "x>=", x0 + 5.1)
     t.go("LJ", "vx<=", 0.3)
     t.go("J", "y>=", f + 2.4)
