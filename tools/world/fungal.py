@@ -3224,8 +3224,9 @@ def build(world, t) -> list:
         t.go("S", "dir", -1, ring_aim(ch))
         t.go("S", "x<=", e + 2.6, ring_aim(ch))
         t.go("L", "land", [H[2], H[0], H[1]])
-        t.go("R", "x>=", H[1] + 0.3)
-        t.go("L", "land", [f, e - 8.0, e + 0.3])     # off the lip and back left, onto the way in
+        t.go("", "vx>=", -0.05)
+        t.go("RD", "x>=", H[1] + 0.3)                # a crawl off the lip,
+        t.go("L", "land", [f, e - 8.0, e + 0.3])     # and back left, onto the way in
     with t.choose("r", list(range(0, 300, 3)), need=3, what="when to let go for the far ledge", limit=1200) as r:
         t.go("S", "steps", r, ring_aim(ch))
         t.go("R", "land", [X[1], X[0], X[0] + 6.0])
