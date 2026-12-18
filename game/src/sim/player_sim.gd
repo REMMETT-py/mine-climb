@@ -1477,6 +1477,7 @@ func _step_hook() -> void:
 const HANG_TURN := 9.0       # rad/s: how fast the hanging body swings round to lie along the chain
 const HANG_R := 0.2          # the hanging body's half-thickness (m)
 const HANG_TOP := 0.1        # the head's top above the grip (m), as in the upright box
+const HANG_TILT_UY := 0.5    # the body leans at most 60 degrees off upright (cos 60)
 const HANG_SUB := 0.08       # the longest move between two collision checks (m)
 
 ## Moves the hanging miner toward feet position (tx, ty), turning the body to
@@ -1497,6 +1498,10 @@ func _hang_move(tx: float, ty: float, rx: float, ry: float) -> bool:
 		if cl > 0.0001:
 			wx = cx / cl
 			wy = cy / cl
+		if wy < HANG_TILT_UY:
+			# Never lying flatter than 60 degrees off upright: the body hangs.
+			wy = HANG_TILT_UY
+			wx = (1.0 if wx >= 0.0 else -1.0) * sqrt(1.0 - HANG_TILT_UY * HANG_TILT_UY)
 	# Turn toward it, never faster than HANG_TURN (a chord, so only sqrt is used).
 	var ex := wx - ux0
 	var ey := wy - uy0
@@ -1532,6 +1537,27 @@ func _hang_move(tx: float, ty: float, rx: float, ry: float) -> bool:
 			hit_s = sk
 			break
 	if hit_s >= 0.0:
+		# The body is what meets the rock (the feet on a ledge, the legs on a
+		# wall): the hands still go on round the arc while the body keeps the
+		# lie it has, or turns a little either way off the rock, as legs would.
+		for alt in 5:
+			var ax := ux0
+			var ay := uy0
+			if alt > 0:
+				var k := turn * (2.0 if alt <= 2 else 4.0) * (1.0 if alt % 2 == 1 else -1.0)
+				ax = ux0 - uy0 * k
+				ay = uy0 + ux0 * k
+				var al := sqrt(ax * ax + ay * ay)
+				ax /= al
+				ay /= al
+				if ay < 0.0:
+					continue   # never head down
+			if _hang_free(tx, ty, ax, ay) and _hang_free((x0 + tx) * 0.5, (y0 + ty) * 0.5, (ux0 + ax) * 0.5, (uy0 + ay) * 0.5):
+				x = tx
+				y = ty
+				hang_ux = ax
+				hang_uy = ay
+				return false
 		for _i in 8:
 			var mid := (free_s + hit_s) * 0.5
 			if _hang_free(x0 + (tx - x0) * mid, y0 + (ty - y0) * mid, ux0 + (ux1 - ux0) * mid, uy0 + (uy1 - uy0) * mid):
@@ -1548,6 +1574,12 @@ func _hang_move(tx: float, ty: float, rx: float, ry: float) -> bool:
 	return hit_s >= 0.0
 
 
+## How much of its length the hanging body keeps, leaning this far off upright
+## (uy = 1 upright, 0 lying flat): the knees fold as it leans.
+static func hang_fold(uy: float) -> float:
+	return 0.55 + 0.45 * clampf(uy, 0.0, 1.0)
+
+
 ## True if the hanging body at feet (px, py), lying along (ux, uy) from the
 ## feet toward the hands, touches no rock: the upright box the body has on its
 ## feet and in the air (so a release is always clean), and the body as it is
@@ -1559,12 +1591,19 @@ func _hang_free(px: float, py: float, ux: float, uy: float) -> bool:
 		var support := world.ramp_support(r, px, _hw)
 		if py < support - 0.0001 and support - py <= 0.6:
 			return false
+	var ul := sqrt(ux * ux + uy * uy)
+	if ul > 0.0001:
+		ux /= ul
+		uy /= ul
 	var gx := px
 	var gy := py + feel.hook_grip_height
 	var ax := gx + ux * (HANG_TOP - HANG_R)
 	var ay := gy + uy * (HANG_TOP - HANG_R)
-	var bx := gx - ux * (feel.hook_grip_height - HANG_R)
-	var by := gy - uy * (feel.hook_grip_height - HANG_R)
+	# The further the body leans off upright, the more the knees fold: a body
+	# lying out along a chain tucks its legs (drawn the same way).
+	var reach := (feel.hook_grip_height - HANG_R) * hang_fold(uy)
+	var bx := gx - ux * reach
+	var by := gy - uy * reach
 	var lo_x := minf(ax, bx) - HANG_R
 	var hi_x := maxf(ax, bx) + HANG_R
 	var lo_y := minf(ay, by) - HANG_R

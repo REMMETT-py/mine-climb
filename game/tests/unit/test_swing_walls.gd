@@ -30,6 +30,8 @@ func _hang_run(s: PlayerSim, w: SimWorld, steps: int, input: int = HOLD, aim: in
 		s.step(input, aim)
 		if _inside_rock(s, w):
 			return "inside rock at step %d (%.3f, %.3f)" % [n, s.x, s.y]
+		if s.mode == PlayerSim.Mode.HOOK and not s._hang_free(s.x, s.y, s.hang_ux, s.hang_uy):
+			return "the hanging body (as drawn) in rock at step %d (%.3f, %.3f)" % [n, s.x, s.y]
 		if Vector2(s.x, s.y).distance_to(last) > 0.5:
 			return "snapped %.2f m at step %d" % [Vector2(s.x, s.y).distance_to(last), n]
 		last = Vector2(s.x, s.y)
@@ -136,3 +138,30 @@ func test_a_release_into_a_wall_never_tunnels() -> void:
 				bad = _hang_run(s, w, 120, Sim.IN_RIGHT, AIM_RIGHT)
 			assert_eq(bad, "", "gap %.1f, let go after %d: %s" % [gap, hold, bad])
 			assert_lt(s.x + feel.half_width, gap + 0.001, "still on the near side of the wall")
+
+
+func test_a_catch_level_with_a_ring_beside_a_ledge_swings_off_it() -> void:
+	# Walk off a ledge and catch a ring level with the hands: the body swings
+	# down past the ledge's corner (the knees fold), never pinned on it.
+	var w := SimWorld.new()
+	w.add_box(-50.0, -32.0, 50.0, -30.0)
+	w.add_box(-6.0, -10.0, 0.0, 0.0)
+	w.add_hook(2.25, 1.6, 0.4, 1.5)
+	var s := PlayerSim.new(feel, w)
+	s.place(-1.0, 0.0)
+	for _i in 30:
+		s.step(Sim.IN_RIGHT)
+		if s.x > 0.35:
+			break
+	var n := 0
+	while s.mode != PlayerSim.Mode.HOOK and n < 30:
+		s.step(Sim.IN_RIGHT | HOLD, AIM_RIGHT)
+		n += 1
+	assert_eq(s.mode, PlayerSim.Mode.HOOK, "caught")
+	var bad := _hang_run(s, w, 60)
+	assert_eq(bad, "", bad)
+	var furthest := s.x
+	for _i in 120:
+		s.step(HOLD, AIM_RIGHT)
+		furthest = maxf(furthest, s.x)
+	assert_gt(furthest, 3.0, "it swings on, out past the ring")

@@ -216,8 +216,11 @@ func _draw() -> void:
 				foot_b = Vector2(14.0 * f, -3)
 		PlayerSim.Mode.HOOK:
 			var trail := clampf(-speed_x / 8.0, -1.0, 1.0)
-			foot_a = Vector2(-7.0 + 10.0 * trail, -2)
-			foot_b = Vector2(7.0 + 14.0 * trail, -8)
+			# Leaning out along the chain the knees fold, exactly as far as
+			# the simulation folds the hanging body (D-068).
+			var tuck := (1.0 - PlayerSim.hang_fold(hang_body.y)) * 104.0
+			foot_a = Vector2(-7.0 + 10.0 * trail, -2.0 - tuck)
+			foot_b = Vector2(7.0 + 14.0 * trail, -8.0 - tuck)
 
 	# Where the hands are.
 	var front_shoulder := shoulder + Vector2(5.0 * f, 3)
