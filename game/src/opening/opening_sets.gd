@@ -2093,25 +2093,44 @@ static func fall_band(parent: Node2D, y0: float, band: float, biome: Dictionary,
 	paint(parent, func(c: CanvasItem) -> void:
 		var r := RandomNumberGenerator.new()
 		r.seed = seed_value * 3 + 1
-		# The far wall behind the fall, faint, in the level's own colour.
-		var mid := PackedVector2Array()
-		var steps := 12
-		for i in steps + 1:
-			var y := y0 + band * i / steps
-			mid.append(Vector2(fall_centre(y), y))
+		# The back of the shaft: the level's own far colour, darkest straight
+		# ahead, a little lighter where it turns toward us at the sides.
+		var far_next := Color(str(npal["far"]))
+		var steps := 16
 		for i in steps:
-			var a := mid[i]
-			var b := mid[i + 1]
-			var w := fall_half(a.y) * 0.9
-			var k := float(i) / steps
-			var fc := far_c.lerp(Color(str(npal["far"])), k)
-			c.draw_rect(Rect2(a.x - w, a.y, w * 2.0, b.y - a.y + 1.0), fc.darkened(0.25))
-		for i in 12:
-			var y := y0 + r.randf_range(0, band)
-			var cx := fall_centre(y) + r.randf_range(-380, 380)
-			var len := r.randf_range(60, 240)
-			c.draw_line(Vector2(cx - len, y), Vector2(cx + len, y + r.randf_range(-12, 12)), Color(far_c.lightened(0.15), 0.28), r.randf_range(2, 5))
-		# Both near walls.
+			var ya := y0 + band * i / steps
+			var yb := y0 + band * (i + 1) / steps + 1.0
+			var fa := far_c.lerp(far_next, float(i) / steps)
+			var fb := far_c.lerp(far_next, float(i + 1) / steps)
+			for s: float in [-1.0, 1.0]:
+				c.draw_polygon(PackedVector2Array([Vector2(fall_centre(ya), ya), Vector2(fall_centre(ya) + s * (fall_half(ya) + 160.0), ya),
+					Vector2(fall_centre(yb) + s * (fall_half(yb) + 160.0), yb), Vector2(fall_centre(yb), yb)]),
+					PackedColorArray([fa.darkened(0.6), fa.darkened(0.18), fb.darkened(0.18), fb.darkened(0.6)]))
+		# Its strata, faint and broad, dipping the same way as ours.
+		var fy := y0
+		var fband := 0
+		while fy < y0 + band - 30.0:
+			var h := minf(r.randf_range(60, 170), y0 + band - fy)
+			var w := fall_half(fy) + 160.0
+			var cx := fall_centre(fy)
+			var tone := Color(far_c.lightened(0.1), 0.05) if fband % 2 == 0 else Color(0, 0, 0, 0.07)
+			c.draw_colored_polygon(PackedVector2Array([Vector2(cx - w, fy), Vector2(cx + w, fy + 14.0), Vector2(cx + w, fy + h + 14.0), Vector2(cx - w, fy + h)]), tone)
+			fy += h
+			fband += 1
+		# A side passage or two on the far wall: a dark mouth with the level's light inside.
+		for i in 2:
+			var my := y0 + band * (0.22 + 0.5 * i) + r.randf_range(-100, 100)
+			var at := Vector2(fall_centre(my) + r.randf_range(-240, 240), my)
+			var mr := r.randf_range(50, 95)
+			var mouth := PackedVector2Array()
+			for q in 9:
+				var a := TAU * q / 9.0
+				mouth.append(at + Vector2(cos(a) * mr * r.randf_range(0.8, 1.15), sin(a) * mr * 1.3 * r.randf_range(0.8, 1.1) + (mr * 0.3 if sin(a) > 0.0 else 0.0)))
+			c.draw_colored_polygon(mouth, Color(0.0, 0.0, 0.0, 0.5))
+			radial(c, at + Vector2(0, mr * 0.5), mr * 0.9, Color(glow_c, 0.26), 24)
+			c.draw_polyline(PackedVector2Array([mouth[1], mouth[2], mouth[3]]), Color(rim, 0.12), 3.0)
+		# The two near walls: their jagged edges first, so each can shade the far wall.
+		var edges: Array[PackedVector2Array] = []
 		for side: float in [-1.0, 1.0]:
 			var edge := PackedVector2Array()
 			var y := y0
@@ -2123,41 +2142,44 @@ static func fall_band(parent: Node2D, y0: float, band: float, biome: Dictionary,
 				y += r.randf_range(50, 130) if kind != "columns" else 80.0
 			edge.append(Vector2(fall_centre(y0 + band) + side * fall_half(y0 + band), y0 + band))
 			edge[0] = Vector2(fall_centre(y0) + side * fall_half(y0), y0)
+			edges.append(edge)
+		for e in 2:
+			var side := -1.0 if e == 0 else 1.0
+			var edge: PackedVector2Array = edges[e]
+			# Shadow the wall throws on the back of the shaft.
 			for i in edge.size() - 1:
 				var a := edge[i]
 				var b := edge[i + 1]
-				var ka := (a.y - y0) / band
-				var kb := (b.y - y0) / band
-				var ca := solid.lerp(solid_next, ka)
-				var cb := solid.lerp(solid_next, kb)
-				var ra := rim.lerp(rim_next, ka)
+				c.draw_polygon(PackedVector2Array([a, b, b - Vector2(side * 150.0, 0), a - Vector2(side * 150.0, 0)]),
+					PackedColorArray([Color(0, 0, 0, 0.5), Color(0, 0, 0, 0.5), Color(0, 0, 0, 0.0), Color(0, 0, 0, 0.0)]))
+			# The rock itself, lit at the face, going dark inside.
+			for i in edge.size() - 1:
+				var a := edge[i]
+				var b := edge[i + 1]
+				var ca := solid.lerp(solid_next, (a.y - y0) / band)
+				var cb := solid.lerp(solid_next, (b.y - y0) / band)
 				c.draw_polygon(PackedVector2Array([a, b, Vector2(b.x + side * 1500.0, b.y), Vector2(a.x + side * 1500.0, a.y)]),
 					PackedColorArray([ca, cb, cb.darkened(0.82), ca.darkened(0.82)]))
-				c.draw_polygon(PackedVector2Array([a, b, b + Vector2(side * 80.0, 0), a + Vector2(side * 80.0, 0)]),
-					PackedColorArray([Color(ra, 0.4), Color(ra, 0.4), Color(ra, 0.0), Color(ra, 0.0)]))
-				c.draw_line(a, b, ra, 4.0)
-			# Strata across the wall, joints between them, stones set in the rock.
-			for i in 14:
-				var sy := y0 + r.randf_range(0, band)
-				var sx := fall_centre(sy) + side * (fall_half(sy) + r.randf_range(80, 160))
-				var ex := sx + side * r.randf_range(200, 700)
-				var ey := sy + r.randf_range(-24, 24)
-				c.draw_line(Vector2(sx, sy), Vector2(ex, ey), Color(solid.darkened(0.45), 0.75), r.randf_range(3, 9))
-				c.draw_line(Vector2(sx, sy + 3), Vector2(lerpf(sx, ex, 0.6), lerpf(sy, ey, 0.6) + 3), Color(rim, 0.18), 2.0)
-				for j in 2:
-					var jx := lerpf(sx, ex, r.randf_range(0.1, 0.9))
-					var jy := lerpf(sy, ey, 0.5)
-					c.draw_line(Vector2(jx, jy), Vector2(jx + r.randf_range(-8, 8), jy + r.randf_range(30, 70)), Color(solid.darkened(0.55), 0.6), 2.5)
-			for i in 10:
-				var sy := y0 + r.randf_range(0, band)
-				var sx := fall_centre(sy) + side * (fall_half(sy) + r.randf_range(30, 260))
-				var sr := r.randf_range(6, 18)
+			_wall_strata(c, edge, side, y0, band, r, solid, rim, stone, glow_c, kind)
+			# Stones set in the rock.
+			for i in 6:
+				var sy := y0 + r.randf_range(20, band - 20)
+				var sx := _edge_x(edge, sy) + side * r.randf_range(40, 300)
+				var sr := r.randf_range(6, 16)
 				var pebble := PackedVector2Array()
 				for j in 6:
 					pebble.append(Vector2(sx, sy) + Vector2.from_angle(TAU * j / 6.0 + r.randf()) * sr * r.randf_range(0.7, 1.1))
 				var kk := (sy - y0) / band
-				c.draw_colored_polygon(pebble, stone.lerp(solid.lerp(solid_next, kk), 0.4).darkened(0.25 + 0.4 * absf(sx - fall_centre(sy)) / 2000.0))
+				c.draw_colored_polygon(pebble, stone.lerp(solid.lerp(solid_next, kk), 0.55).darkened(0.3 + 0.4 * absf(sx - fall_centre(sy)) / 2000.0))
 				c.draw_line(pebble[4], pebble[5], Color(rim, 0.35), 2.0)
+			# The face catches the light last, over everything on it.
+			for i in edge.size() - 1:
+				var a := edge[i]
+				var b := edge[i + 1]
+				var ra := rim.lerp(rim_next, (a.y - y0) / band)
+				c.draw_polygon(PackedVector2Array([a, b, b + Vector2(side * 80.0, 0), a + Vector2(side * 80.0, 0)]),
+					PackedColorArray([Color(ra, 0.4), Color(ra, 0.4), Color(ra, 0.0), Color(ra, 0.0)]))
+				c.draw_line(a, b, ra, 4.0)
 		# Ledges and what grows, hangs or stands on them.
 		for spot: Array in spots:
 			var side: float = spot[0]
@@ -2179,6 +2201,89 @@ static func fall_band(parent: Node2D, y0: float, band: float, biome: Dictionary,
 			var lx := fall_centre(ly) + side * (fall_half(ly) - 10.0 - float(spot[2]) * 0.5)
 			var strength := 0.42 if kind == "lava" else 0.26
 			glows.append(glow(parent, Vector2(lx, ly - 30), 220.0 if kind == "lava" else 160.0, Color(glow_c.r, glow_c.g, glow_c.b, strength), 2))
+
+
+## Where a jagged wall edge sits at a height.
+static func _edge_x(edge: PackedVector2Array, y: float) -> float:
+	for i in edge.size() - 1:
+		if y <= edge[i + 1].y:
+			var u := clampf((y - edge[i].y) / maxf(edge[i + 1].y - edge[i].y, 0.001), 0.0, 1.0)
+			return lerpf(edge[i].x, edge[i + 1].x, u)
+	return edge[edge.size() - 1].x
+
+
+## The level's rock in beds: broad bands of its own shades dipping into the
+## wall, a dark parting and a lit lip between them, joints that cut each
+## bed into blocks, and a vein of the level's mineral now and then. Every
+## shade fades into the dark inside the wall, so nothing jumps out at speed.
+static func _wall_strata(c: CanvasItem, edge: PackedVector2Array, side: float, y0: float, band: float, r: RandomNumberGenerator,
+		solid: Color, rim: Color, stone: Color, glow_c: Color, kind: String) -> void:
+	var icy := kind in ["ice", "slabs"]
+	var dip := r.randf_range(0.0, 0.1)
+	var depth := 900.0
+	var tints: Array[Color] = [Color(0, 0, 0, 0.2), Color(solid.lightened(0.35), 0.12), Color(stone.lerp(solid, 0.4), 0.14), Color(0, 0, 0, 0.1), Color(solid.lightened(0.2), 0.08)]
+	if icy:
+		tints = [Color(0.04, 0.08, 0.16, 0.16), Color(1, 1, 1, 0.14), Color(0.6, 0.8, 1.0, 0.12), Color(0.04, 0.08, 0.16, 0.08)]
+	var ya := y0
+	var bed := r.randi_range(0, tints.size() - 1)
+	while ya < y0 + band - 12.0:
+		var yb := minf(ya + (r.randf_range(26, 70) if icy else r.randf_range(60, 190)), y0 + band)
+		var tint: Color = tints[bed % tints.size()]
+		var ys: Array[float] = [ya]
+		for p: Vector2 in edge:
+			if p.y > ya and p.y < yb:
+				ys.append(p.y)
+		ys.append(yb)
+		for i in ys.size() - 1:
+			if ys[i + 1] - ys[i] < 1.0:
+				continue
+			# Beds only dip downward, so what runs past the band's foot lies
+			# under the next band's rock, which is drawn after this one.
+			var p0 := Vector2(_edge_x(edge, ys[i]), ys[i])
+			var p1 := Vector2(_edge_x(edge, ys[i + 1]), ys[i + 1])
+			var f0 := Vector2(p0.x + side * depth, p0.y + dip * depth)
+			var f1 := Vector2(p1.x + side * depth, p1.y + dip * depth)
+			c.draw_polygon(PackedVector2Array([p0, p1, f1, f0]), PackedColorArray([tint, tint, Color(tint, 0.0), Color(tint, 0.0)]))
+		# The parting at the top of the bed, and the lip just under it catching the light.
+		var top := PackedVector2Array()
+		var lip := PackedVector2Array()
+		var top_c := PackedColorArray()
+		var lip_c := PackedColorArray()
+		var x0 := _edge_x(edge, ya)
+		for k in 6:
+			var u := k / 5.0
+			var at := Vector2(x0 + side * u * 700.0, minf(ya + dip * u * 700.0 + sin(u * 5.0 + ya) * 3.0, y0 + band))
+			top.append(at)
+			top_c.append(Color(solid.darkened(0.6), 0.55 * (1.0 - u)))
+			lip.append(at + Vector2(0, 4))
+			lip_c.append(Color(rim, 0.22 * (1.0 - u) * (1.0 - u)))
+		c.draw_polyline_colors(top, top_c, 3.0 if not icy else 2.0)
+		c.draw_polyline_colors(lip, lip_c, 2.0)
+		# Joints: short cracks from parting to parting, closer together near the face.
+		if not icy and yb - ya > 50.0:
+			var jx := 30.0
+			while jx < 520.0:
+				jx += r.randf_range(60, 180) * (1.0 + jx / 400.0)
+				var jy0 := ya + 5.0 + dip * jx
+				var jy1 := yb - 5.0 + dip * jx
+				if jy1 > y0 + band or jy0 < y0:
+					continue
+				var bx := _edge_x(edge, ya) + side * jx
+				c.draw_line(Vector2(bx, jy0), Vector2(bx + r.randf_range(-6, 6), jy1), Color(solid.darkened(0.65), 0.5 * (1.0 - jx / 700.0)), 2.0)
+		# A vein of the level's mineral running along the bed.
+		if not icy and r.randf() < 0.35:
+			var vy := lerpf(ya, yb, r.randf_range(0.3, 0.7))
+			var vein := PackedVector2Array()
+			var vcol := PackedColorArray()
+			var vx := _edge_x(edge, vy) + side * 6.0
+			for k in 8:
+				var u := k / 7.0
+				vein.append(Vector2(vx + side * u * 480.0, vy + dip * u * 480.0 + r.randf_range(-7, 7)))
+				vcol.append(Color(glow_c.lightened(0.2), 0.5 * (1.0 - u)))
+			if vein[vein.size() - 1].y < y0 + band and vein[vein.size() - 1].y > y0:
+				c.draw_polyline_colors(vein, vcol, 2.5)
+		ya = yb
+		bed += 1 + r.randi_range(0, 1)
 
 
 static func _fall_feature(c: CanvasItem, kind: String, root: Vector2, tip: Vector2, side: float, w: float, glow_c: Color, stone: Color, rim: Color, col: Color, seed_value: int) -> void:
