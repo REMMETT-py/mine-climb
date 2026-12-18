@@ -39,6 +39,7 @@ Before that, fifteen levels, not eighteen (Ruben, 17 Dec 2026, D-063): Endless R
 
 - [x] Fall-cost budget per section, checked by a tool
 - [x] Early ring misses land on a step nearby
+- [~] Less and less help back up out of pits, none from Deep Water on (D-070, D-073). Pits that keep their steps: Ashfall 7 of 8, Gold Pillars 4 of 6, Green Hollow 11 of 23, Glow Forest 10 of 34, Singing Crystals 10 of 66, Deep Water 0 of 38. The others drain down the level (a chute or, in Deep Water, a flume) or, where no chute fits under the rock, are dead ends (hold R): Gold Pillars 1, Glow Forest 7, Singing Crystals 24, Deep Water 19. Proven by the recorder: Ashfall, Gold Pillars, Green Hollow, Glow Forest. Not yet: Singing Crystals and Deep Water re-recorded with the steeper pit floors. Not changed: Gold Pillars' two walk-backs, Green Hollow's bespoke ways back (warm-air flues, the breathing stair), Deep Water's ways back that are not stepped pits (pools, chutes, clay).
 - [ ] Each level ramps from warm-up to its hardest stretch before the next pylon (tool check on the built difficulty curve)
 - [ ] Speedrun timer and splits per level
 - [ ] Fall counter and stats screen

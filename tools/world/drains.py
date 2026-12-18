@@ -41,14 +41,19 @@ RANK = {"exam": 5, "twist": 4, "set": 3, "test": 2, "teach": 1, "rest": 0}
 FIRST = {"B04": {"chain_grip", "swing_timing", "release_launch", "hook_static"}}
 
 HOLE = 1.3          # m: the hole at the foot of the pit's near wall
-TUBE = 1.9          # m: inside height of the chute (the miner is 1.6 m)
+TUBE = 1.9          # m: inside height of the chute (the miner is 1.6 m), more on a steep one (_tube)
 SKIN = 0.45         # m of rock kept all round the chute
 MIN_SLOPE = 0.13    # a slick slope slides from about 0.114 (feel: slide_friction / slide_gravity)
+PIT_SLOPES = (0.2, 0.16, 0.13)   # the pit floor tips toward the hole, so a miss slides in (steepest that fits)
 MAX_SLOPE = 1.1     # steeper looks like a fall, not a gutter
 DROP_MIN = 6.0      # m: a drain always costs at least this much climb
 WET = {"B07"}       # levels whose drains are flumes: water carries you, so they may run level
 FLOW = 7.0          # m/s: a flume's current (a swimmer makes 3.2)
 REACH = 300.0       # m: how far back along the level a chute may run
+# A riser faced with these is part of a room (a wall to kick off, a stalk, clay
+# to bite): no mouth is cut into it.
+FACE_DENY = {"moss", "stalk", "clay", "cap", "cap_great", "jelly", "crumble_ash", "lamp_crystal", "note_crystal",
+             "beam_crystal", "ice", "timber", "iron", "metal", "belt", "belt_back", "belt_fast", "rail", "oily"}
 NOT_ROCK = {"lamp_crystal", "note_crystal", "beam_crystal", "crumble_ash", "cap", "cap_great", "jelly"}
 
 
@@ -90,6 +95,7 @@ class Rock:
                 self.bins.setdefault(k, []).append(b)
         self.open = list(W.carves)
         self.cache = {}
+        self.keep = []      # (x0, x1, y): no chute above y there (a pit floor that may tip yet)
 
     def spans(self, x):
         key = round(x, 3)
@@ -171,7 +177,7 @@ def _floor_mat(W, x, y):
     return None
 
 
-def _mouths(t, pit, W=None):
+def _mouths(t, pit, W=None, start=-1e9):
     """Earlier risers tall enough for a mouth, nearest first: (x, floor). The
     far wall of an earlier pit counts: a miss lands you in that pit, and you
     climb out of it its own way (its steps, or its own drain, further down)."""
@@ -179,7 +185,7 @@ def _mouths(t, pit, W=None):
     out = []
     for c, d in zip(cols, cols[1:]):
         xb = c["x1"]
-        if abs(d["x0"] - xb) > 1e-6 or xb > pit["e"] - 2.0 or xb < pit["e"] - REACH:
+        if abs(d["x0"] - xb) > 1e-6 or xb > pit["e"] - 2.0 or xb < max(pit["e"] - REACH, start):
             continue
         if c["x1"] - c["x0"] < 1.2 or d["f"] - c["f"] < 2.45 or pit["f"] - c["f"] < DROP_MIN:
             continue
@@ -187,26 +193,44 @@ def _mouths(t, pit, W=None):
             continue
         if W is not None and _floor_mat(W, xb - 0.3, c["f"]) in NOT_ROCK:
             continue                                   # a cap bounces, crust gives, crystal is a ghost
+        if W is not None and any(abs(b[0] - xb) < 0.05 and b[1] < c["f"] + TUBE and b[3] > c["f"] + 0.05
+                                 and b[4] in FACE_DENY for b in W.boxes):
+            continue
         out.append((xb, c["f"]))
     out.sort(key=lambda m: -m[0])
     return out
 
 
-def _fits(rock, pit, xb, fm, yh, min_slope=MIN_SLOPE):
+def _tube(s):
+    """Inside height of a chute of slope s: the miner's box tilts no corner
+    into its roof on the way down."""
+    return round(TUBE + 0.6 * s, 3)
+
+
+def _tip(pit, slope):
+    """How far the pit floor sinks toward the hole: steep enough to slide on
+    from anywhere in the pit (a long pit sinks further)."""
+    return round(max(0.35, slope * (pit["x1"] - pit["e"] - HOLE)), 3)
+
+
+def _fits(rock, pit, xb, fm, yh, min_slope=MIN_SLOPE, tip=PIT_SLOPES[0]):
     e = pit["e"]
     xr = e + HOLE
+    drop = _tip(pit, tip)
     s = (yh - fm) / (xr - xb)
     if not min_slope <= s <= MAX_SLOPE:
         return False
-    if yh - s * HOLE > pit["low"] - min(0.9, max(0.35, 0.13 * (pit["x1"] - xr))) - 0.6:
+    if yh - s * HOLE > pit["low"] - drop - 0.6:
         return False                                  # the hole must drop below the tipped floor, never a lip
     for x in (xb - 0.3, xb - 0.8, xb - 1.3):                   # open floor in front of the mouth
         if not rock.clear(x, fm + 0.1, fm + TUBE):
             return False
     for x in _frange(xb + 0.3, xr, 0.25):
         y = fm + s * (x - xb)
-        if not rock.solid(x, y - SKIN, y + TUBE + SKIN):
+        if not rock.solid(x, y - SKIN, y + _tube(s) + SKIN):
             return False
+        if any(x0 <= x <= x1 and y + _tube(s) + SKIN > y_under for x0, x1, y_under in rock.keep):
+            return False                              # under another pit's floor, which may tip yet
     for x in _frange(e - 0.35, xr + 0.35, 0.25):
         if not rock.solid(x, yh - SKIN, pit["low"] - 0.6):
             return False
@@ -214,8 +238,9 @@ def _fits(rock, pit, xb, fm, yh, min_slope=MIN_SLOPE):
         roof = min((a for a, _c in rock.spans(x) if a > pit["low"]), default=None)
         if roof is None or roof - (yh - s * HOLE) > 25.0:      # the mountain allows no taller hollow
             return False
-    drop = min(0.9, max(0.35, 0.13 * (pit["x1"] - xr)))
     for x in _frange(xr + 0.05, pit["x1"] - 0.05, 0.5):
+        if not rock.solid(x, pit["low"] - drop - 0.3, pit["low"] - 0.01):
+            return False                              # rock under the tipped floor
         roof = min((a for a, _c in rock.spans(x) if a > pit["low"]), default=None)
         if roof is None or roof - (pit["low"] - drop) > 25.5:
             return False
@@ -252,14 +277,14 @@ def _stuck(pit):
         block["limit"] = 900
 
 
-def _build(W, rock, pit, xb, fm, yh, level, water=False):
+def _build(W, rock, pit, xb, fm, yh, tip, level, water=False):
     e, low, x1 = pit["e"], pit["low"], pit["x1"]
     xr = e + HOLE
     s = (yh - fm) / (xr - xb)
     slick = SLICK[level]
     _sink(W, rock, pit)
     # The pit floor tips toward the hole.
-    drop = round(min(0.9, max(0.35, 0.13 * (x1 - xr))), 3)        # as in _fits
+    drop = _tip(pit, tip)                                         # as in _fits
     rock.carve((round(xr, 4), round(low - drop - 0.05, 4), round(x1, 4), round(low + 0.01, 4)))
     W.ramp(xr, low - drop, x1, low, slick)
     # Walls of real rock where the chute runs through the mountain, then the
@@ -268,7 +293,7 @@ def _build(W, rock, pit, xb, fm, yh, level, water=False):
     # A flume (water) runs nearly level: long pieces, each with its water.
     step = min(8.0, 0.3 / max(s, 0.0375)) if water else min(1.0, 0.3 / s)
     xs = _frange(xb, e, step)
-    pieces = [(round(a, 4), round(fm + s * (a - xb) - 0.05, 4), round(b, 4), round(fm + s * (b - xb) + TUBE, 4))
+    pieces = [(round(a, 4), round(fm + s * (a - xb) - 0.05, 4), round(b, 4), round(fm + s * (b - xb) + _tube(s), 4))
               for a, b in zip(xs, xs[1:])]
     shaft = (round(e, 4), round(yh - s * HOLE - 0.05, 4), round(xr, 4), round(low + 0.01, 4))
     for x0, y0, x1, y1 in pieces + [shaft]:
@@ -286,7 +311,7 @@ def _build(W, rock, pit, xb, fm, yh, level, water=False):
         for (a, y0, b, _y1) in pieces + [(xs[-1], round(fm + s * (xs[-1] - xb) - 0.05, 4), xr, 0.0)]:
             fl = round(y0 + 0.05 + s * (b - a), 4)
             W.water(a, y0 + 0.05, b, round(fl + 1.3, 4), flow=(-FLOW, 0.0))
-    W.prop("drain", xb, fm, key=KEY[level], tube=TUBE, top=[round(xr, 3), round(yh, 3)],
+    W.prop("drain", xb, fm, key=KEY[level], tube=_tube(s), top=[round(xr, 3), round(yh, 3)],
            hole=[round(e, 3), round(low, 3)], step=round(s * step, 3), mat=slick, **({"water": True} if water else {}))
     return {"mouth": [xb, fm], "slope": round(s, 3), "length": round(xr - xb, 1), "drop": round(pit["f"] - fm, 1),
             "water": water}
@@ -324,20 +349,35 @@ def make(W, t):
         pits.sort(key=lambda p: (-bool(first & set(p.get("mech", []))), -RANK.get(purpose.get(p["room"][:7], "test"), 2),
                                  -p["difficulty"], -p["e"]))
         want = int(round(share * len(pits)))
+        # A drain sends you back down this level, never past its pylon into the last.
+        start = W.marks[level]["at"][0] if level in W.marks else -1e9
         done, kept, stuck, blocked = [], [], [], []
-        for p in pits:
+        if share >= 1.0:
+            # Every pit drains: the nearest the level's start first, so each
+            # floor has tipped before the chutes of the pits after it run under.
+            pits.sort(key=lambda p: p["e"])
+            rock.keep = []
+        else:
+            # No chute runs just under the floor of a pit that is still to tip.
+            rock.keep = [(p["e"] + HOLE, p["x1"], p["low"] - _tip(p, PIT_SLOPES[-1]) - 0.3) for p in pits[:want]]
+        for n, p in enumerate(pits):
+            if n < len(rock.keep):
+                rock.keep[n] = (0.0, -1.0, 0.0)          # this one is being placed now
             if len(done) >= want:
                 kept.append(p)
                 continue
             found = None
             for water, least in ((False, MIN_SLOPE),) + (((True, 0.0),) if level in WET else ()):
-                for xb, fm in _mouths(t, p, W):
-                    for k in range(0, 27):          # a shaft at most 12 m deep (the mountain allows no taller hollow)
-                        yh = p["low"] - 1.4 - 0.4 * k
-                        if yh - fm < least * (p["e"] + HOLE - xb):
-                            break
-                        if _fits(rock, p, xb, fm, yh, least):
-                            found = (xb, fm, yh)
+                for xb, fm in _mouths(t, p, W, start):
+                    for tip in PIT_SLOPES:
+                        for k in range(0, 27):          # a shaft at most 12 m deep (the mountain allows no taller hollow)
+                            yh = p["low"] - 1.4 - 0.4 * k
+                            if yh - fm < least * (p["e"] + HOLE - xb):
+                                break
+                            if _fits(rock, p, xb, fm, yh, least, tip):
+                                found = (xb, fm, yh, tip)
+                                break
+                        if found:
                             break
                     if found:
                         break

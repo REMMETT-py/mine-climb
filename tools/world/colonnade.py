@@ -141,18 +141,28 @@ def build(world, t) -> list:
             drains.note_pit(W, t, x0, base, f, x_end, b0, b1)    # its steps may give way to a drain (D-070)
         return out[::-1]
 
-    def pit_back(e, f, low):
+    def pit_back(e, f, low, first=None):
         """must_work: off the edge at e into the pit at low, and back up its
         steps to f. Where the pit drains (D-070: less help back up, level by
-        level), drains.py turns it into the slide down the level."""
+        level), drains.py turns it into the slide down the level. `first`: where
+        the first pillar stands on the pit floor; with no room for the miner
+        between it and the steps, the proof steps off onto the top step and
+        jumps back from there."""
         way = floor_steps(e, f, low)
+        foot = (way[-1][1] if way else e) + 0.5
+        crowded = first is not None and first - 0.3 < foot - 0.15
         with t.must_work("from the pit, the steps lead back up", limit=2000):
-            t.go("R", "x>=", (way[-1][1] if way else e) + 0.5)
-            t.go("", "steps", 60)
-            t.go("", "check", {"y": [low - 0.05, low + 0.05]})
-            for a, b, top in reversed(way):
-                t.go("L", "x<=", b + 0.5)
-                t.go("LJ", "land", [top, a - 0.3, b + 0.3])
+            if crowded and way:
+                t.go("R", "x>=", e + 0.35)
+                t.go("L", "landed", 0)
+                t.go("", "check", {"y": [way[0][2] - 0.05, way[0][2] + 0.05]})
+            else:
+                t.go("R", "x>=", min(foot, first - 0.3) if first is not None else foot)
+                t.go("", "steps", 60)
+                t.go("", "check", {"y": [low - 0.05, low + 0.05]})
+                for a, b, top in reversed(way):
+                    t.go("L", "x<=", b + 0.5)
+                    t.go("LJ", "land", [top, a - 0.3, b + 0.3])
             t.go("L", "x<=", e + 0.5)
             t.go("LJ", "land", [f, e - 8.0, e + 0.3])
         drains.note_proof(W, e, low, "R")
@@ -227,7 +237,7 @@ def build(world, t) -> list:
                 pillar(a, b, y, f_low)
         paved(far[1] - far[0], far[2], ceil=rock_ceil)
         if f - f_low > 2.5 and ceil is None:
-            pit_back(x0, f, f_low)
+            pit_back(x0, f, f_low, min((a + (0.15 if what == "ash" else 0.0) for a, _b, _y, what, _k in pads[:-1]), default=None))
         prev = "rock"
         for i, (a, b, y, what, kind) in enumerate(pads):
             if i == 0:
@@ -473,12 +483,14 @@ def build(world, t) -> list:
     W.prop("causeway", t.x, t.f, w=70.0)
     wave_period = 2 * WAVE["hold"] + 2 * WAVE["travel"]
 
-    def wave(oid, count, width, gap, depth, climb, mech, diff, cost, island=None, step=None):
+    def wave(oid, count, width, gap, depth, climb, mech, diff, cost, island=None, step=None, crust=False):
         """A rank of columns rising and falling in a travelling wave over a pit
         `depth` deep: each column comes up `step` steps after the one before it,
         so the crest travels to the right. Wait on the crest, walk on with it.
         climb: each column stands this much higher than the last.
-        island: index after which a fixed stone stands (a place to rest)."""
+        island: index after which a fixed stone stands (a place to rest).
+        crust: that stone is a crust of drifted ash on a broken column (Ashfall's,
+        Ruben: "more mechanic mix ups"): no rest on it, the next crest is near."""
         step = step or WAVE["step"]
         t.begin(oid, mech, difficulty=diff, fall_cost=cost)
         x0, f = t.x, t.f
@@ -495,7 +507,11 @@ def build(world, t) -> list:
             x += width + gap
             if island is not None and k == island:
                 t.x = x - gap
-                t.box(x - gap, low - FILL, x + 1.4, f + climb * (k + 1), COL)
+                if crust:
+                    t.box(x + 0.15, low - FILL, x + 1.25, f + climb * (k + 1) - 0.35, COL)
+                    t.box(x - gap, f + climb * (k + 1) - 0.35, x + 1.4, f + climb * (k + 1), ASH)
+                else:
+                    t.box(x - gap, low - FILL, x + 1.4, f + climb * (k + 1), COL)
                 cols.append((x, x + 1.4, None))
                 x += 1.4 + gap
         t.x = x0
@@ -515,7 +531,8 @@ def build(world, t) -> list:
             mid = (a + b) * 0.5
             if top_k is None:
                 t.go("R", "x>=", mid - 0.35)
-                stop(30)
+                if not crust:
+                    stop(30)
                 continue
             t.go("", "top>=", [mid, top_k - 0.0005])
             if top_k - prev_top > 0.14:
@@ -531,7 +548,7 @@ def build(world, t) -> list:
     paved(2.0)
     wave("B03-S05-O02", 6, 1.3, 0.2, 2.2, 0.12, ["moving_platform", "column_steps"], 12, 3.2)
     paved(2.0)
-    wave("B03-S05-O03", 6, 1.3, 0.2, 2.4, 0.0, ["moving_platform"], 12, 2.4, island=2)
+    wave("B03-S05-O03", 6, 1.3, 0.2, 2.4, 0.0, ["crumble_ledge", "moving_platform"], 12, 2.4, island=2, step=60, crust=True)
     paved(2.0)
     wave("B03-S05-O04", 5, 1.2, 0.2, 2.2, 0.1, ["moving_platform", "column_steps"], 13, 2.9, step=100)
     paved(2.0)
@@ -776,14 +793,16 @@ def build(world, t) -> list:
         t.go("", "land", y)
 
     def ring_gap(oid, mech, mods, diff, *, dx=2.2, lift=0.0, r=0.4, pit=1.6, far_h=1.0, far_at=None, k=0.6,
-                 far_len=4.0, pit_mat="ash", run_up=True):
+                 far_len=4.0, pit_mat="ash", run_up=True, far_crust=0.0):
         """A gap no jump crosses, a ring over it. The near edge is t.x at t.f; the ring
         hangs dx past the edge, HANG + lift above the floor; the far ledge is far_h
         above the floor and starts far_at past the ring (default: where a release at
         the bottom of the swing still lands, and no running jump does). Under it all,
         a soft pit `pit` deep, deepened until the far ledge stands NO_JUMP over it
         (steps on its near side climb out of a pit deeper than 2 m).
-        The route lets go at ring + k. Returns the fall cost."""
+        The route lets go at ring + k. Returns the fall cost.
+        far_crust: the far ledge starts with that much drifted ash over the pit
+        (Ashfall's crust, Ruben: "more mechanic mix ups"): land, and run on at once."""
         E, f = t.x, t.f
         hx, hy = E + dx, f + HANG + lift
         h = far_h - lift                       # the far ledge above the lowest point of the swing
@@ -800,12 +819,14 @@ def build(world, t) -> list:
         if brushes(far_at, h):
             raise ValueError(f"{oid}: the swing would brush the far ledge")
         t.begin(oid, mech, mods, difficulty=diff, fall_cost=pit)
-        floor(hx + far_at, f - pit, ceil=hy + 2.0)
+        floor(hx + far_at + far_crust, f - pit, ceil=hy + 2.0)
         t.cols[-1]["ceil"] = hy + 2.0
+        if far_crust:
+            t.box(hx + far_at, f + far_h - 0.35, hx + far_at + far_crust, f + far_h, ASH)
         paved(far_len, f + far_h)
         ring(hx, hy, r)
         no_jump_across(f"{oid}: no running jump reaches the far ledge without the ring",
-                       E, hx + far_at - 0.4, hx + far_at + far_len, f + far_h)
+                       E, hx + far_at - 0.4, hx + far_at + far_crust + far_len, f + far_h)
         if run_up:
             t.go("R", "x>=", E - 0.3)
             t.go("RJ", "steps", 1)
@@ -814,6 +835,8 @@ def build(world, t) -> list:
             t.go("RJ", "steps", 1)
         hang(hx, hy)
         let_go_at(hx + k, hx, hy, f + far_h)
+        if far_crust:
+            t.go("R", "x>=", hx + far_at + far_crust + 0.5)
         t.run_to(t.x - 1.5)
         t.end()
         return pit
@@ -833,8 +856,8 @@ def build(world, t) -> list:
     # The usual ring now, as every ring from here on: smaller, same red.
     ring_gap("B03-S09-O03", RING, [], 10, far_h=1.0, k=0.6)
     paved(1.0)
-    # A lower ledge across a deeper hollow.
-    ring_gap("B03-S09-O04", RING, [], 11, pit=2.0, far_h=0.8, k=0.6)
+    # A lower ledge across a deeper hollow, its lip a crust of drifted ash: run on.
+    ring_gap("B03-S09-O04", ["crumble_ledge"] + RING, ["crumble"], 11, pit=2.0, far_h=0.8, k=0.6, far_crust=1.4)
     paved(1.0)
 
     t.begin("B03-S09-O05", RING, [], difficulty=12, fall_cost=1.6)

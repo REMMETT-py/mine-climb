@@ -698,13 +698,14 @@
    "family": "slide",
    "uses": [
     "slope_slide",
-    "edge_landing"
+    "edge_landing",
+    "crumble_ledge"
    ],
    "teaches": [],
    "modifiers": [
     "high"
    ],
-   "signature": "slope_slide|edge_landing|high|",
+   "signature": "slope_slide|crumble_ledge+edge_landing|high|",
    "y0_m": 249.5,
    "y1_m": 263.0,
    "height_m": 13.5,
@@ -721,7 +722,7 @@
    "secret": null,
    "landmark": null,
    "novelty": [],
-   "idea": "Slide, leap, and land on a narrow lip. The slope sets the speed, so the jump is always the same."
+   "idea": "Slide, leap, and land on a narrow lip. The slope sets the speed, so the jump is always the same. Two of the lips are crusts of ash: no stopping on those, straight on."
   },
   {
    "id": "B02-S07",
@@ -840,13 +841,15 @@
    "family": "lift",
    "uses": [
     "ember_updraft",
-    "run_gap"
+    "run_gap",
+    "crumble_ledge",
+    "slope_slide"
    ],
    "teaches": [],
    "modifiers": [
     "low"
    ],
-   "signature": "ember_updraft|run_gap|low|",
+   "signature": "ember_updraft|crumble_ledge+run_gap+slope_slide|low|",
    "y0_m": 299.5,
    "y1_m": 313.0,
    "height_m": 13.5,
@@ -863,7 +866,7 @@
    "secret": null,
    "landmark": null,
    "novelty": [],
-   "idea": "Gaps too wide for a jump alone, each with a vent halfway."
+   "idea": "Gaps too wide for a jump alone, each with a vent halfway. One has a crust of ash before the air; one is reached off a glass slope, braking hard over the vent."
   },
   {
    "id": "B02-S11",
@@ -875,11 +878,12 @@
    "family": "lift",
    "uses": [
     "ember_updraft",
-    "edge_landing"
+    "edge_landing",
+    "crumble_ledge"
    ],
    "teaches": [],
    "modifiers": [],
-   "signature": "ember_updraft|edge_landing||SP-0202",
+   "signature": "ember_updraft|crumble_ledge+edge_landing||SP-0202",
    "y0_m": 313.0,
    "y1_m": 329.5,
    "height_m": 16.5,
@@ -898,7 +902,7 @@
    "novelty": [
     "set piece"
    ],
-   "idea": "A fumarole the width of a house exhales every few seconds. Ride its breath across a gulf that looked impossible."
+   "idea": "A fumarole the width of a house exhales every few seconds. Ride its breath across a gulf that looked impossible. Before it, two vents out of step with a crust of ash between them."
   },
   {
    "id": "B02-S12",
@@ -1199,11 +1203,12 @@
    "family": "machine",
    "uses": [
     "moving_platform",
-    "column_steps"
+    "column_steps",
+    "crumble_ledge"
    ],
    "teaches": [],
    "modifiers": [],
-   "signature": "moving_platform|column_steps||SP-0301",
+   "signature": "moving_platform|column_steps+crumble_ledge||SP-0301",
    "y0_m": 436.0,
    "y1_m": 454.0,
    "height_m": 18.0,
@@ -1222,7 +1227,7 @@
    "novelty": [
     "set piece"
    ],
-   "idea": "A hall of columns rising and falling in a slow travelling wave. Walk the crest of it across."
+   "idea": "A hall of columns rising and falling in a slow travelling wave. Walk the crest of it across. Once, the stone to rest on is a crust of drifted ash, and the crest comes faster."
   },
   {
    "id": "B03-S06",
@@ -1341,13 +1346,14 @@
    "family": "hook",
    "uses": [
     "hook_static",
-    "aim_pick"
+    "aim_pick",
+    "crumble_ledge"
    ],
    "teaches": [
     "hook_static"
    ],
    "modifiers": [],
-   "signature": "hook_static|aim_pick||SP-0302",
+   "signature": "hook_static|aim_pick+crumble_ledge||SP-0302",
    "y0_m": 495.0,
    "y1_m": 513.0,
    "height_m": 18.0,
@@ -1367,7 +1373,7 @@
     "teaches Hook basics",
     "set piece"
    ],
-   "idea": "One huge red ring on a short chain, above a soft ledge. Aim, click, and you are hanging. The first hook, impossible to miss."
+   "idea": "One huge red ring on a short chain, above a soft ledge. Aim, click, and you are hanging. The first hook, impossible to miss. Later one lands you on a lip of drifted ash: run on."
   },
   {
    "id": "B03-S10",
@@ -2294,7 +2300,7 @@
    "expected_min": 4.1,
    "t0_min": 179.2,
    "difficulty": 41,
-   "fall_cost_m": 9.0,
+   "fall_cost_m": 17.0,
    "big_drop": false,
    "obstacles": 6,
    "checkpoint": false,
@@ -2306,7 +2312,7 @@
    "novelty": [
     "set piece"
    ],
-   "idea": "A mushroom the size of a tower, in tiers. Bounce from tier to tier, kicking off its stalk."
+   "idea": "A mushroom the size of a tower, in tiers. Bounce from tier to tier, kicking off its stalk. Nothing catches a miss off the crown: it drops you to the foot of the tower."
   },
   {
    "id": "B05-S06",
