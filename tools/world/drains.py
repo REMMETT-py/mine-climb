@@ -157,7 +157,14 @@ def _frange(a, b, step):
 
 
 # ---------------------------------------------------------------- one drain
-def _mouths(t, pit):
+def _floor_mat(W, x, y):
+    for b in W.boxes:
+        if b[0] <= x <= b[2] and abs(b[3] - y) < 0.02:
+            return b[4]
+    return None
+
+
+def _mouths(t, pit, W=None):
     """Earlier risers tall enough for a mouth, nearest first: (x, floor). The
     far wall of an earlier pit counts: a miss lands you in that pit, and you
     climb out of it its own way (its steps, or its own drain, further down)."""
@@ -171,6 +178,8 @@ def _mouths(t, pit):
             continue
         if "top" in c:
             continue
+        if W is not None and _floor_mat(W, xb - 0.3, c["f"]) in NOT_ROCK:
+            continue                                   # a cap bounces, crust gives, crystal is a ghost
         out.append((xb, c["f"]))
     out.sort(key=lambda m: -m[0])
     return out
@@ -182,8 +191,11 @@ def _fits(rock, pit, xb, fm, yh):
     s = (yh - fm) / (xr - xb)
     if not MIN_SLOPE <= s <= MAX_SLOPE:
         return False
-    if not rock.clear(xb - 0.3, fm + 0.1, fm + TUBE):          # open floor in front of the mouth
-        return False
+    if yh - s * HOLE > pit["low"] - min(0.9, max(0.35, 0.13 * (pit["x1"] - xr))) - 0.6:
+        return False                                  # the hole must drop below the tipped floor, never a lip
+    for x in (xb - 0.3, xb - 0.8, xb - 1.3):                   # open floor in front of the mouth
+        if not rock.clear(x, fm + 0.1, fm + TUBE):
+            return False
     for x in _frange(xb + 0.3, xr, 0.25):
         y = fm + s * (x - xb)
         if not rock.solid(x, y - SKIN, y + TUBE + SKIN):
@@ -195,7 +207,7 @@ def _fits(rock, pit, xb, fm, yh):
         roof = min((a for a, _c in rock.spans(x) if a > pit["low"]), default=None)
         if roof is None or roof - (yh - s * HOLE) > 25.0:      # the mountain allows no taller hollow
             return False
-    drop = max(0.35, 0.12 * (pit["x1"] - xr))
+    drop = min(0.9, max(0.35, 0.13 * (pit["x1"] - xr)))
     for x in _frange(xr + 0.05, pit["x1"] - 0.05, 0.5):
         roof = min((a for a, _c in rock.spans(x) if a > pit["low"]), default=None)
         if roof is None or roof - (pit["low"] - drop) > 25.5:
@@ -240,7 +252,7 @@ def _build(W, rock, pit, xb, fm, yh, level):
     slick = SLICK[level]
     _sink(W, rock, pit)
     # The pit floor tips toward the hole.
-    drop = round(max(0.35, 0.12 * (x1 - xr)), 3)        # as in _fits
+    drop = round(min(0.9, max(0.35, 0.13 * (x1 - xr))), 3)        # as in _fits
     rock.carve((round(xr, 4), round(low - drop - 0.05, 4), round(x1, 4), round(low + 0.01, 4)))
     W.ramp(xr, low - drop, x1, low, slick)
     # Walls of real rock where the chute runs through the mountain, then the
@@ -271,8 +283,11 @@ def _prove(W, pit, xb, fm):
         aim = [p["aim"]] if p["aim"] is not None else []
         cmds = [list(c) for c in p["before"]]
         cmds.append([p["keys"], "x>=", round(pit["e"] + 0.4, 4)] + aim)
-        cmds.append(["", "x<=", round(xb - 1.0, 4)] + aim)
-        cmds.append(["", "check", {"y": [round(fm - 0.06, 4), round(fm + 0.06, 4)]}])
+        cmds.append(["", "x<=", round(xb - 0.2, 4)] + aim)
+        cmds.append(["", "vx>=", -0.05] + aim)
+        # At rest out of the mouth, on the route below: wherever the slide ends,
+        # at least DROP_MIN lower than the ledge the jump was made from.
+        cmds.append(["", "check", {"y": [round(fm - 40.0, 4), round(pit["f"] - DROP_MIN + 0.5, 4)], "x": [round(xb - 60.0, 4), round(xb, 4)]}])
         block["must_work"] = cmds
         block["why"] = f"from the pit, the drain slides you back down the level, {pit['f'] - fm:.0f} m lower"
         block["limit"] = 6000
@@ -297,9 +312,9 @@ def make(W, t):
                 kept.append(p)
                 continue
             found = None
-            for xb, fm in _mouths(t, p):
-                for k in range(0, 23):          # a shaft at most 12 m deep (the mountain allows no taller hollow)
-                    yh = p["low"] - 1.0 - 0.5 * k
+            for xb, fm in _mouths(t, p, W):
+                for k in range(0, 27):          # a shaft at most 12 m deep (the mountain allows no taller hollow)
+                    yh = p["low"] - 1.4 - 0.4 * k
                     if yh - fm < MIN_SLOPE * (p["e"] + HOLE - xb):
                         break
                     if _fits(rock, p, xb, fm, yh):
