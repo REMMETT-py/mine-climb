@@ -902,51 +902,54 @@ def build(world, t) -> list:
     t.go("", "vx<=", 0.0)
     t.go("", "mach_y>=", [SK1[0] + 0.8, SK1[3] - 0.1, SK1[3] + 7.19])
     t.go("", "mach_x<=", [SK1[0] + 0.8, SK1[3] - 0.1, SK1[0] - 8.99])
+    falls_to(F, REST1[2], "walked off the end of the skip without a jump: down onto the route below", tag="s2b",
+             pre=lambda: (t.go("", "steps", 2), t.go("L", "steps", 40)))
     with proof("stayed in the skip: it rolls back down to the mess room", tag="s2", limit=3000):
         t.go("", "at_rest", [SK1[0] + 0.8, SK1[3] - 0.1])
         t.go("", "check", {"y": [REST1[2] - 0.05, SK1[3] + 0.05], "x": [SK1[0], SK1[2]]})
     with t.choose(f"w{next(names)}", list(range(0, 240, 8)), need=4, what="when to step off the skip") as v:
         t.go("", "steps", v)
         t.go("L", "x<=", SK1[0] - 9.0 + 0.4)
-        t.go("LJ", "land", [L12[2], L12[0] - 0.3, L12[1] + 0.3])
-    fall_to(1, L12[1], (F, REST1[2]), "a miss off the left shelf drops onto the route below", wait=60)
-    t.go("L", "x<=", X(3.0))
+        t.go("LJ", "land", [L12[2], X(2.8), L12[1] + 0.3])
+    t.go("L", "x<=", X(4.0))
     t.go("", "vx>=", 0.0)
     done(REST1, L12)
 
     # ---------------------------------------------------------------- O02 The Jump-Switch
-    room("B08-S08-O02", ["cart_ride", "aim_pick"], 1, 3.0, 121.4, 61, 9.0)
+    room("B08-S08-O02", ["cart_ride", "aim_pick"], -1, 3.6, 121.4, 61, 9.0)
     # A second skip at the end of the shelf. Its rail climbs out over the
     # shaft and forks: along to a dead end, or up a steep spur. A switch on a
     # post beside the rail: strike it with the pick as you pass and the skip
     # takes the spur, up beside the right wall's shelf.
-    SK2 = cart_box(X(4.8), Y(121.52))
-    sw2 = (X(10.6), Y(124.95))
-    W.machine("cart", *SK2, IRON, legs=[[7.0, 3.0], [4.0, 0.0]], alt=[2.0, 5.0], switch=list(sw2), speed=3.0, back=2.5, hold=240)
+    SK2 = cart_box(X(1.0), Y(121.52))
+    sw2 = (X(10.6), Y(125.2))
+    W.machine("cart", *SK2, IRON, legs=[[10.8, 3.0], [4.0, 0.0]], alt=[2.0, 5.0], switch=list(sw2), speed=3.0, back=2.5, hold=240)
     R13 = rock(X(17.0), SR, Y(130.6))
     lamp(X(19.4), Y(130.0))
-    t.go("R", "x>=", SK2[0] + 0.7)
-    t.go("", "vx<=", 0.0)
+    t.go("L", "x<=", SK2[2] - 0.2)
+    t.go("", "vx>=", 0.0)
+    t.go("", "check", {"x": [SK2[0] + 0.2, SK2[2]], "y": [SK2[3] - 0.05, SK2[3] + 1.0]})
     with nope("no strike: the skip runs on to the end of the fork, far under the shelf", tag="s3", limit=1400):
-        t.go("", "mach_x>=", [SK2[0] + 0.8, SK2[3] - 0.1, SK2[0] + 10.99])
-        t.go("R", "x>=", SK2[0] + 11.0 + 1.2)
+        t.go("", "mach_x>=", [SK2[0] + 0.8, SK2[3] - 0.1, SK2[0] + 14.79])
+        t.go("R", "x>=", SK2[0] + 14.8 + 1.2)
         t.go("RJ", "land", [R13[2], R13[0] - 0.3, R13[1] + 0.3])
     falls_to(F, L12[2], "no strike: back down with the skip, or off its end onto the route below", tag="s4",
-             pre=lambda: (t.go("", "mach_x>=", [SK2[0] + 0.8, SK2[3] - 0.1, SK2[0] + 10.99]), t.go("R", "x>=", SK2[0] + 12.6)))
+             pre=lambda: (t.go("", "mach_x>=", [SK2[0] + 0.8, SK2[3] - 0.1, SK2[0] + 14.79]), t.go("R", "x>=", SK2[0] + 16.4)))
+    def short_of_r13():
+        t.go("", "x>=", X(9.9))
+        t.go("S", "steps", 2, pt(*sw2))
+        t.go("", "steps", 10, pt(*sw2))
+        t.go("", "mach_y>=", [SK2[0] + 0.8, SK2[3] - 0.1, SK2[3] + 7.99])
+        t.go("LJ", "steps", 10)
+        t.go("L", "steps", 30)
+    falls_to(F, L12[2] + 0.15, "struck, up the spur, and out of the skip the wrong way: down onto the route below", pre=short_of_r13, tag="s5")
     with t.choose(f"k{next(names)}", spread(X(8.6), X(11.2), 14), need=3, what="where to strike the switch", unit="m") as v:
         t.go("", "x>=", v)
         t.go("S", "steps", 2, pt(*sw2))
         t.go("", "steps", 10, pt(*sw2))
         t.go("", "mach_y>=", [SK2[0] + 0.8, SK2[3] - 0.1, SK2[3] + 7.99])
-        t.go("R", "x>=", SK2[0] + 9.0 + 1.0)
+        t.go("R", "x>=", SK2[0] + 12.8 + 1.0)
         t.go("RJ", "land", [R13[2], R13[0] - 0.3, R13[1] + 0.3])
-    with proof("a miss off the right shelf drops onto the route below", tag="s5", limit=3000):
-        t.go("", "steps", 60)
-        t.go("L", "x<=", R13[0] - 0.6)
-        t.go("", "landed")
-        t.go("", "at_rest", [SK2[0] + 0.8, SK2[3] - 0.1])
-        t.go("", "steps", 2)
-        t.go("", "check", {"y": [F - 0.05, SK2[3] + 0.05]})
     t.go("R", "x>=", X(18.6))
     t.go("", "vx<=", 0.0)
     done(L12, R13)
@@ -958,21 +961,21 @@ def build(world, t) -> list:
     # left wall's shelf high above the rail's end. Jump out early and you
     # come up short.
     SK3 = cart_box(X(15.6), Y(130.72))
-    W.machine("cart", *SK3, IRON, legs=[[-5.0, 1.6], [-5.0, 1.6]], speed=5.0, back=2.5, hold=180, launch=[17.0])
+    W.machine("cart", *SK3, IRON, legs=[[-4.3, 1.6], [-4.3, 1.6]], speed=5.0, back=2.5, hold=180, launch=[19.5])
     L13 = rock(SL, X(3.6), Y(137.6))
     lamp(X(0.8), Y(135.4))
     t.go("L", "x<=", SK3[2] - 0.8)
     t.go("", "vx>=", 0.0)
     with nope("a jump out before the buffer: short of the shelf", tag="s6", limit=1200):
-        t.go("", "mach_x<=", [SK3[0] + 0.8, SK3[3] - 0.1, SK3[0] - 9.0])
+        t.go("", "mach_x<=", [SK3[0] + 0.8, SK3[3] - 0.1, SK3[0] - 7.6])
         t.go("LJ", "land", [L13[2], L13[0] - 0.3, L13[1] + 0.3])
-    with t.choose(f"c{next(names)}", list(range(0, 40, 2)), need=3, what="how long to hold left in the throw") as v:
-        t.go("", "mach_x<=", [SK3[0] + 0.8, SK3[3] - 0.1, SK3[0] - 9.99])
+    falls_to(F, R13[2] + 0.2, "out of the skip before the buffer: down onto the route below", tag="s7",
+             pre=lambda: (t.go("", "mach_x<=", [SK3[0] + 0.8, SK3[3] - 0.1, SK3[0] - 5.0]), t.go("RJ", "steps", 10), t.go("R", "steps", 30)))
+    with t.choose(f"c{next(names)}", list(range(0, 80, 2)), need=3, what="when in the throw to steer left for the shelf") as v:
+        t.go("", "mach_x<=", [SK3[0] + 0.8, SK3[3] - 0.1, SK3[0] - 8.59])
         t.go("", "steps", 3)
-        t.go("L", "steps", v)
-        t.go("", "vy<=", 0.0)
-        t.go("L", "land", [L13[2], L13[0] - 0.3, L13[1] + 0.3])
-    fall_to(1, L13[1], (F, R13[2]), "a miss off the left shelf drops onto the route below", wait=60)
+        t.go("", "steps", v)
+        t.go("L", "land", [L13[2], L13[0] - 0.3, L13[1] - 0.1])
     t.go("L", "x<=", X(1.2))
     t.go("", "vx>=", 0.0)
     done(R13, L13)
@@ -989,7 +992,8 @@ def build(world, t) -> list:
     BM2 = (X(10.0), Y(137.95), X(10.4), Y(138.4))
     for b in (BM1, BM2):
         W.box(*b, IRON)
-    P11 = plank(X(11.2), X(12.8), Y(141.4))
+    P11 = rock(X(11.8), X(13.9), Y(141.4), IRON, thick=0.4)
+    W.prop("scaffold", P11[0], P11[2], w=2.1, low=Y(138.0))
     R14 = rock(X(6.4), X(9.4), Y(143.4), IRON)
     W.prop("scaffold", R14[0], R14[2], w=3.0, low=Y(139.0))
     with nope("no hop: the first beam sweeps you off the skip", tag="t1", limit=1400):
@@ -1006,25 +1010,28 @@ def build(world, t) -> list:
             t.go("", "landed")
             t.go("", "check", {"x": [b[2] + 0.1, b[2] + 2.0], "y": [SK4[3] - 0.05, SK4[3] + 0.05]})
     t.go("", "mach_y>=", [SK4[0] + 0.8, SK4[3] - 0.1, SK4[3] + 2.79])
+    # The skip stops under the next rail's beam: step to its front before the jump.
+    t.go("L", "x<=", SK4[0] + 10.6 + 0.4)
+    t.go("", "vx>=", 0.0)
     with t.choose(f"w{next(names)}", list(range(0, 200, 8)), need=4, what="when to jump from the skip to the board") as v:
         t.go("", "steps", v)
         t.go("LJ", "land", [P11[2], P11[0] - 0.3, P11[1] + 0.3])
     t.go("", "steps", 2)
-    hop(-1, P11[0], R14, off=0.25, what="from the board up to the bracket", steps=(2, 50, 2), wait_vx=False)
-    fall_to(1, R14[1], (F, L13[2]), "a miss off the bracket drops onto the route below", wait=60)
-    t.go("L", "x<=", R14[0] + 0.8)
     t.go("", "vx>=", 0.0)
-    done(L13, R14)
+    drop_from(1, P11[1], F, L13[2], wait=300, tag="t0")
+    t.go("R", "x>=", P11[1] - 0.6)
+    t.go("", "vx<=", 0.0)
+    done(L13, P11)
 
     # ---------------------------------------------------------------- O02 Cap at the Rail's End
-    room("B08-S09-O02", ["bounce_cap", "cart_ride", "short_hop"], 1, 8.6, 143.4, 64, 9.0)
+    room("B08-S09-O02", ["bounce_cap", "cart_ride", "short_hop"], 1, 12.8, 141.4, 64, 9.0)
     # A skip by the bracket runs right under one more beam, then climbs the
     # right wall and stops under a shelf it cannot reach. A pale cap has
     # rooted on a bracket beside the rail: jump onto it from the skip with
     # the jump held, and it throws you up beside the shelf.
     SK5 = cart_box(X(10.0), Y(143.52))
     W.machine("cart", *SK5, IRON, legs=[[5.0, 0.0], [3.0, 7.0]], speed=3.5, back=3.0, hold=300)
-    BM3 = (X(13.0), Y(143.75), X(13.4), Y(144.2))
+    BM3 = (X(15.2), Y(143.75), X(15.6), Y(144.2))
     W.box(*BM3, IRON)
     CP2 = (X(14.4), X(16.0), Y(149.8))
     W.box(CP2[0], CP2[2] - 1.0, CP2[1], CP2[2] - 0.4, IRON)
@@ -1032,8 +1039,8 @@ def build(world, t) -> list:
     R15 = rock(X(10.2), X(13.0), Y(153.4), IRON)
     W.prop("scaffold", R15[0], R15[2], w=2.8, low=Y(149.0))
     lamp(X(19.4), Y(152.0))
-    t.go("R", "x>=", SK5[0] + 0.6)
-    t.go("", "vx<=", 0.0)
+    hop(-1, P11[0], (SK5[0], SK5[2], SK5[3]), off=0.6, what="up into the skip", steps=(4, 50, 2))
+    t.go("", "check", {"x": [SK5[0], SK5[2]], "y": [SK5[3] - 0.05, SK5[3] + 0.05]})
     with t.choose(f"b{next(names)}", spread(BM3[0] - 1.6, BM3[0] - 0.2, 15), need=3, what="where to hop the beam", unit="m") as v:
         t.go("", "x>=", v)
         t.go("J", "steps", 8)
@@ -1055,7 +1062,7 @@ def build(world, t) -> list:
     fall_to(-1, R15[0], (F, R14[2]), "a miss off the bracket drops onto the route below", wait=60)
     t.go("L", "x<=", R15[0] + 0.8)
     t.go("", "vx>=", 0.0)
-    done(R14, R15)
+    done(P11, R15)
 
     # ================================================================ S10 The Counterweights (set piece SP-0903)
     room("B08-S10-O01", ["winch_counterweight", "hook_static", "swing_transfer"], -1, 11.0, 153.4, 64, 9.0)
@@ -1090,7 +1097,8 @@ def build(world, t) -> list:
     t.go("", "mach_y>=", [C9[0] + 1.0, C9[2] - 0.1, C9[2] + 8.99])
     t.go("R", "x>=", C9[1] - 0.5)
     t.go("RJ", "land", [L14[2], L14[0] - 0.3, L14[1] + 0.3])
-    fall_to(1, L14[1], (F, R15[2]), "a miss off the shelf drops onto the route below", wait=500)
+    # (the next room's cage waits just below the shelf's end: a step back up)
+    fall_to(1, L14[1], (F, Y(159.2)), "a miss off the shelf drops onto the route below, or the cage waiting under it", wait=500)
     t.go("L", "x<=", L14[0] + 0.8)
     t.go("", "vx>=", 0.0)
     done(R15, L14)
@@ -1140,8 +1148,10 @@ def build(world, t) -> list:
     lv12 = (X(13.6), Y(172.0))
     G12 = W.hook(X(13.6), Y(169.8), 0.4, 1.5, kind="lift", lever=list(lv12),
                  lift={"lever": list(lv12), "rise": -3.0, "go": 300, "hold": 360, "back": 300})
-    C12 = (X(7.0), X(9.0), Y(162.6))
-    W.machine("lever", C12[0], C12[2] - 0.3, C12[1], C12[2], IRON, lever=list(lv12), rise=6.4, go=360, hold=360, back=360)
+    # The cage waits low, under the swing of the room below's weights.
+    C12 = (X(7.6), X(9.6), Y(159.2))
+    rise12 = 9.8
+    W.machine("lever", C12[0], C12[2] - 0.3, C12[1], C12[2], IRON, lever=list(lv12), rise=rise12, go=520, hold=360, back=520)
     G13 = W.hook(X(4.4), Y(174.4), 0.4, 1.5, kind="rotten")
     K11 = rock(X(7.8), X(10.6), Y(172.8), IRON)
     W.prop("scaffold", K11[0], K11[2], w=3.0, low=Y(168.0))
@@ -1154,10 +1164,10 @@ def build(world, t) -> list:
         t.go("S", "dir", -1, ring_aim(G12))
         t.go("S", "x<=", v, ring_aim(G12))
         t.go("L", "landed")
-        t.go("", "check", {"x": [C12[0] - 0.1, C12[1] + 0.1], "y": [C12[2], C12[2] + 6.45]})
+        t.go("", "check", {"x": [C12[0] - 0.1, C12[1] + 0.1], "y": [C12[2], C12[2] + rise12 + 0.05]})
     t.go("L", "x<=", C12[0] + 1.0)
     t.go("", "vx>=", 0.0)
-    t.go("", "mach_y>=", [C12[0] + 1.0, C12[2] - 0.1, C12[2] + 6.39])
+    t.go("", "mach_y>=", [C12[0] + 1.0, C12[2] - 0.1, C12[2] + rise12 - 0.01])
     with nope("from the cage's top the bracket is out of reach", tag="v2"):
         t.go("R", "x>=", C12[1] - 0.4)
         t.go("RJ", "land", [K11[2], K11[0] - 0.3, K11[1] + 0.3])
@@ -1187,7 +1197,7 @@ def build(world, t) -> list:
     A2 = plank(X(11.4), X(13.0), Y(177.0), ASH, thick=0.35)
     P13 = plank(X(7.4), X(9.0), Y(178.8))
     L16 = rock(SL, X(5.0), Y(180.6))
-    lamp(X(0.6), Y(180.6))
+    lamp(X(4.4), Y(180.6))
     falls_to(F, R16[2], "the bolt missed: off the board, down onto the right shelf below", tag="w2",
              pre=lambda: (t.go("R", "x>=", K11[1] - 0.3), t.go("RJ", "land", [P12[2], P12[0] - 0.3, P12[1] + 0.3]), t.go("R", "steps", 30)))
     t.go("R", "x>=", K11[1] - 0.3)
@@ -1207,66 +1217,59 @@ def build(world, t) -> list:
         t.go("", "landed")
         t.go("", "steps", 1200)
         t.go("", "check", {"y": [F - 0.05, R16[2] + 0.05], "grounded": True})
-    t.go("L", "x<=", X(2.6))
+    t.go("L", "x<=", X(3.2))
     t.go("", "vx>=", 0.0)
     done(K11, L16)
 
     # ================================================================ S12 The Long Rail (set piece SP-0902)
-    room("B08-S12-O01", ["cart_ride", "run_gap", "release_launch"], 1, 2.0, 180.6, 69, 12.0)
+    room("B08-S12-O01", ["cart_ride", "run_gap", "release_launch"], -1, 3.6, 180.6, 69, 12.0)
     # The Long Rail: Kestrel's ore line climbs out of the shaft on two skips.
     # The first carries you up and out over the middle; at its end the
     # second waits, a step away: jump across before the first rolls back.
     # The second climbs to the right wall, turns back, and its buffer throws
     # you up onto the old loading bracket.
-    SKA = cart_box(X(3.2), Y(180.72))
-    W.machine("cart", *SKA, IRON, legs=[[5.0, 5.0], [5.0, 3.0]], speed=4.0, back=3.0, hold=150)
+    SKA = cart_box(X(0.6), Y(180.72))
+    W.machine("cart", *SKA, IRON, legs=[[7.6, 5.0], [5.0, 3.0]], speed=4.0, back=3.0, hold=150)
     SKB = cart_box(X(16.2), Y(188.72))
     W.box(X(16.0), Y(187.9), X(18.0), Y(188.6), IRON)
-    W.machine("cart", *SKB, IRON, legs=[[1.8, 5.0], [-3.0, 1.6]], speed=4.0, back=3.0, hold=150, launch=[16.0])
-    K12 = rock(X(7.6), X(10.4), Y(198.6), IRON)
-    W.prop("scaffold", K12[0], K12[2], w=2.8, low=Y(193.0))
+    W.machine("cart", *SKB, IRON, legs=[[1.8, 5.0], [-6.6, 1.6]], speed=4.0, back=3.0, hold=150, launch=[16.0])
+    K12 = rock(X(6.4), X(10.0), Y(198.6), IRON)
+    W.prop("scaffold", K12[0], K12[2], w=3.6, low=Y(193.0))
     lamp(X(19.4), Y(190.0))
-    t.go("R", "x>=", SKA[0] + 0.6)
-    t.go("", "vx<=", 0.0)
+    t.go("L", "x<=", SKA[2] - 0.4)
+    t.go("", "vx>=", 0.0)
     t.go("", "mach_y>=", [SKA[0] + 0.8, SKA[3] - 0.1, SKA[3] + 7.99])
     with nope("stayed in the first skip: it goes back down", tag="x1", limit=1600):
         t.go("", "steps", 400)
         t.go("", "check", {"y": [SKA[3] + 7.0, SKA[3] + 9.0]})
     with t.choose(f"w{next(names)}", list(range(0, 150, 6)), need=3, what="when to jump from the first skip to the second") as v:
         t.go("", "steps", v)
-        t.go("R", "x>=", SKA[0] + 10.0 + 1.2)
+        t.go("R", "x>=", SKA[0] + 12.6 + 1.2)
         t.go("RJ", "steps", 10)
         t.go("", "landed")
         t.go("", "check", {"x": [SKB[0] - 0.1, SKB[2] + 0.1], "y": [SKB[3] - 0.05, SKB[3] + 0.05]})
     t.go("", "vx<=", 0.0)
-    falls_to(F, R16[2], "a jump out of the second skip as it turns: down the shaft onto the route below", tag="x2",
+    falls_to(F, K11[2], "a jump out of the second skip as it turns: down the shaft onto the route below", tag="x2",
              pre=lambda: (t.go("", "mach_y>=", [SKB[0] + 0.8, SKB[3] - 0.1, SKB[3] + 5.0]), t.go("RJ", "steps", 30), t.go("R", "steps", 60), t.go("L", "steps", 200)))
     with t.choose(f"c{next(names)}", list(range(0, 50, 2)), need=3, what="how long to hold left in the throw") as v:
-        t.go("", "mach_x<=", [SKB[0] + 0.8, SKB[3] - 0.1, SKB[0] - 0.59])
+        t.go("", "mach_x<=", [SKB[0] + 0.8, SKB[3] - 0.1, SKB[0] - 4.19])
         t.go("", "steps", 3)
         t.go("L", "steps", v)
         t.go("", "vy<=", 0.0)
         t.go("L", "land", [K12[2], K12[0] - 0.3, K12[1] + 0.3])
-    with proof("a miss off the bracket drops onto the route below", tag="x3", limit=3200):
-        t.go("", "steps", 300)
-        t.go("R", "x>=", K12[1] + 0.6)
-        t.go("", "steps", 300)
-        t.go("L", "steps", 60)      # off any cap it bounces on
-        t.go("", "landed")
-        t.go("", "steps", 1200)
-        t.go("", "check", {"y": [F - 0.05, L16[2] + 0.05], "grounded": True})
+    drop_from(1, K12[1], F, L16[2], wait=300, why="a miss off the bracket drops onto the route below", tag="x3")
     t.go("L", "x<=", K12[0] + 0.8)
     t.go("", "vx>=", 0.0)
     done(L16, K12)
 
     # ================================================================ S13 The Kestrel Gallery (exam)
-    room("B08-S13-O01", ["hook_shatter", "winch_counterweight", "slick_rock", "timber_collapse"], 1, 7.9, 198.6, 70, 12.0)
+    room("B08-S13-O01", ["hook_shatter", "winch_counterweight", "slick_rock", "timber_collapse"], 1, 6.7, 198.6, 70, 12.0)
     # The Kestrel Gallery: wet scaffolds round the shaft, half fallen in.
     # Strike the winch lever on the bracket and go: a greased board you
     # cannot stop on, a ring grown from a vein of crystal (one swing, and it
     # breaks), and the cage by the right wall, rising, caught from the ring
     # before it stops. From its roof, back across to the gallery's bracket.
-    lever13 = (X(9.05), Y(199.95))
+    lever13 = (X(7.85), Y(199.95))
     C13 = (X(17.8), X(19.8), Y(196.0))
     W.machine("lever", C13[0], C13[2] - 0.3, C13[1], C13[2], IRON, lever=list(lever13), rise=8.0, go=600, hold=180, back=420)
     P14 = plank(X(12.2), X(14.0), Y(199.8), OILY)
@@ -1305,8 +1308,8 @@ def build(world, t) -> list:
     t.go("L", "x<=", C13[0] + 0.5)
     t.go("LJ", "land", [R17[2], R17[0] - 0.3, R17[1] + 0.3])
     drop_from(1, R17[1], F, K12[2], wait=700, tag="y2")
-    t.go("L", "x<=", R17[0] + 0.8)
-    t.go("", "vx>=", 0.0)
+    t.go("R", "x>=", X(14.2))
+    t.go("", "vx<=", 0.0)
     done(K12, R17)
 
     # ================================================================ S14 The Kestrel Elevator (set piece SP-0904)
