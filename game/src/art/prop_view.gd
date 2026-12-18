@@ -219,6 +219,10 @@ func setup(entry: Dictionary, look: Look, glow_texture: Texture2D) -> void:
 			FloodProps.drop_mark(self)
 		"old_sea":
 			FloodProps.old_sea(self, width_m)
+		"rising_column":
+			FloodProps.rising_column(self, entry)
+		"first_glints":
+			FloodProps.first_glints(self, width_m)
 		_:
 			pass   # "vista" is a camera zone, read by the playground
 

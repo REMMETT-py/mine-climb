@@ -4717,8 +4717,63 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
 
+    # ================================================================ S30 The Rising Column (set piece SP-0701)
+    # A column of water flowing upward through the middle of a cavern, in
+    # two reaches, tossing you from ledge to ledge. Trust it.
+    seg_mark("B06S30")
+    paved(2.0)
+
+    t.begin("B06-S30-O01", ["current_ride", "dive_breach", "swim", "edge_landing"], ["high", "chain"], difficulty=49, fall_cost=1.0)
+    # The Rising Column: out of the lake a column of water stands up into the
+    # dark, flowing upward, and beside it a stone pillar; past the pillar a
+    # second reach of the column, higher, and above it the way on. Swim into
+    # the first and it carries you up; breach onto the pillar, step off into
+    # the second, dive in it against the flow and breach for the top. Every
+    # miss falls back into water.
+    paved(1.0)
+    dev("B06S30a")
+    f = t.f
+    x0 = t.x
+    paved(2.0, f)
+    e = t.x
+    sfc = f - 0.5
+    bot = sfc - 4.0
+    a = t.x
+    c1 = (round(a + 2.0, 2), round(a + 4.0, 2), sfc + 4.0)    # the first reach: x0, x1, its top
+    P1 = (round(a + 4.6, 2), round(a + 6.0, 2), sfc + 4.5)    # the pillar
+    c2 = (round(a + 6.6, 2), round(a + 8.6, 2), sfc + 8.5)    # the second reach
+    W.water(c1[0], bot, c1[1], c1[2], flow=(0.0, 4.0))        # first, so it wins over the lake
+    W.water(c2[0], sfc + 3.5, c2[1], c2[2], flow=(0.0, 4.0))
+    _, b = pool(9.2, bot, sfc, roof=6.0)
+    t.box(P1[0], bot, P1[1], P1[2])
+    t.box(round(a + 1.5, 2), sfc + 7.0, round(a + 6.3, 2), sfc + 20.0)   # the overhang: no breach goes past the pillar
+    X = (b, sfc + 10.0)
+    paved(6.0, X[1], roof=4.0)
+    W.prop("rising_column", c1[0], c1[2], w=2.0, h=round(c1[2] - sfc, 2))
+    W.prop("rising_column", c2[0], c2[2], w=2.0, h=5.0)
+    t.go("R", "wet>=", 0.6)
+    t.go("", "steps", 40)
+    t.go("R", "x>=", c1[0] + 0.6)
+    t.go("", "steps", 300)
+    t.go("", "check", {"y": [c1[2] - 1.6, c1[2]]})
+    with t.choose("n", list(range(0, 150, 6)), need=3, what="how long to dive in the first reach, for the pillar", limit=900) as n:
+        t.go("D", "steps", n)
+        t.go("", "vy>=", 0.3)
+        t.go("", "wet<=", 0.965)
+        t.go("RJ", "land", [P1[2], P1[0] - 0.3, P1[1] + 0.3])
+    t.go("R", "x>=", P1[1] - 0.4)
+    t.go("R", "x>=", P1[1] + 0.3)
+    t.go("", "wet>=", 0.6)
+    with t.must_fail("carried to the top and floating there, a jump out: the way on is higher", limit=900):
+        t.go("", "steps", 300)
+        t.go("RJ", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    with t.choose("d", list(range(0, 160, 2)), need=3, what="when to jump, as the column throws you out of its top", limit=900) as d:
+        t.go("", "steps", d)
+        t.go("RJ", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(X[0], X[1] - 0.1, t.x, X[1] + 3.0))
+
     # ================================================================ S31 The Old Sea (exam: hook_underwater + current_ride + swing_transfer)
-    # (S30, the Rising Column, is a set piece still to build.)
     seg_mark("B06S31")
     paved(2.0)
 

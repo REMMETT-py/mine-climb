@@ -203,3 +203,38 @@ static func old_sea(view: PropView, width_m: float) -> void:
 		pts.append(Vector2(x + r + 0.25 * M, -h))
 		pts.append(Vector2(x + r + 0.25 * M, 0))
 		_line(view, pts, Color(STONE, 0.1), 3.0)
+
+
+# ---------------------------------------------------------------- the Rising Column, First Glints
+
+## A reach of the Rising Column: water standing in the dark and flowing up.
+## Origin at the left of its top; entry w, h (metres down to its foot).
+## Pale threads of bubbles run up it, so the flow reads before you trust it.
+static func rising_column(view: PropView, entry: Dictionary) -> void:
+	var w := float(entry.get("w", 2.0)) * M
+	var h := float(entry.get("h", 5.0)) * M
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 6351 + int(h)
+	for i in int(w / (0.3 * M)):
+		var x := (float(i) + rng.randf_range(0.3, 0.7)) * 0.3 * M
+		var y := h
+		while y > 0.2 * M:
+			var ln := rng.randf_range(0.15, 0.4) * M
+			_line(view, PackedVector2Array([Vector2(x, y), Vector2(x, maxf(y - ln, 0.1 * M))]), Color(SEA_LIT, rng.randf_range(0.12, 0.3)), 1.5, true)
+			y -= ln + rng.randf_range(0.3, 0.9) * M
+	# The lip where it spills, bright against the dark above it.
+	_line(view, PackedVector2Array([Vector2(0, 0.02 * M), Vector2(w, 0.02 * M)]), Color(SEA_LIT, 0.5), 2.5, true)
+
+
+## First Glints: points of colour in the rock, catching the lamp. The first
+## crystals, violet and blue, the colours of the singing caves above.
+static func first_glints(view: PropView, width_m: float) -> void:
+	var w := width_m * M
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 6361
+	for i in int(width_m * 1.6):
+		var p := Vector2(rng.randf_range(0.0, w), -rng.randf_range(0.6, 4.5) * M)
+		var c := Color(0.72, 0.6, 1.0).lerp(Color(0.55, 0.85, 1.0), rng.randf())
+		var r := rng.randf_range(0.04, 0.1) * M
+		_poly(view, PackedVector2Array([p + Vector2(0, -r * 1.8), p + Vector2(r, 0), p + Vector2(0, r * 0.8), p + Vector2(-r, 0)]), Color(c, 0.85), true)
+		CinderProps._sprite_glow(view, view._glow_tex, p, Vector2(0.5, 0.5) * M, Color(c, 0.12))
