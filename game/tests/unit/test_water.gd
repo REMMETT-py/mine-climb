@@ -157,3 +157,68 @@ func test_floating_at_rest_spends_the_dive() -> void:
 func s_jump_height() -> float:
 	var feel: Feel = load("res://data/feel.tres")
 	return feel.jump_height
+
+
+## A ring 2.5 m under the surface of a deep pool (Deep Water, Ring Below), or
+## the same ring in the open air, with the miner caught just under it.
+func _ring(under_water: bool) -> PlayerSim:
+	var w := SimWorld.new()
+	w.add_box(-30.0, -20.0, 30.0, -10.0, 0)
+	if under_water:
+		w.add_water(-30.0, -10.0, 30.0, 2.5)
+	w.add_hook(0.0, 0.0, 0.4, 1.5)
+	var feel: Feel = load("res://data/feel.tres")
+	var s := PlayerSim.new(feel, w)
+	s.place(0.0, -feel.hook_grip_height - 1.0)
+	s.vx = 1.0
+	s.step(Sim.IN_SWING, 256)
+	return s
+
+
+## Steps between the first two turns of the swing.
+func _sway_steps(s: PlayerSim) -> int:
+	var turns: Array[int] = []
+	for i in 2000:
+		s.step(Sim.IN_SWING, 256)
+		if s.ev_swing_turned:
+			turns.append(i)
+			if turns.size() == 3:
+				break
+	return turns[2] - turns[1]
+
+
+func test_a_ring_under_water_swings_slow_and_heavy() -> void:
+	var dry := _ring(false)
+	var sea := _ring(true)
+	assert_eq(dry.mode, PlayerSim.Mode.HOOK, "caught in the air")
+	assert_eq(sea.mode, PlayerSim.Mode.HOOK, "caught under water: the pick holds the same")
+	var t_dry := _sway_steps(dry)
+	var t_sea := _sway_steps(sea)
+	assert_gt(t_sea, t_dry * 1.5, "the same arc, taken much slower under water")
+	assert_eq(_sway_steps(_ring(true)), t_sea, "and exactly the same every time")
+
+
+## Swings up to the front of a sway, lets go there, and returns how high the
+## feet rise above the surface (2.5).
+func _release_top(under_water: bool) -> float:
+	var s := _ring(under_water)
+	var turns := 0
+	for i in 2000:
+		s.step(Sim.IN_SWING, 256)
+		if s.ev_swing_turned:
+			turns += 1
+		if turns >= 1 and s.vy > 0.0 and s.vy < 0.6:
+			break
+	var y0 := s.y
+	var top := -INF
+	for i in 400:
+		s.step(0, 256)
+		top = maxf(top, s.y)
+	return top - (2.5 if under_water else y0)
+
+
+func test_letting_go_under_water_throws_you_clear() -> void:
+	var sea := _release_top(true)
+	assert_gt(sea, 1.0, "let go at the front under water and you fly clear of the surface")
+	assert_gt(sea, _release_top(false) - 0.3, "as high over the water as the same release in the open air")
+	assert_eq(_release_top(true), sea, "exactly, every time")

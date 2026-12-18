@@ -1174,11 +1174,21 @@ func _set_swing_speed() -> void:
 	var d := maxf(sqrt(gx * gx + gy * gy), 0.0001)
 	var above_lowest := gy + rope
 	var speed := sqrt(maxf(2.0 * feel.hook_gravity * (swing_top - above_lowest), 0.0))
+	if _ring_under_water() >= 0:
+		speed *= feel.hook_water_slow   # under water the swing is slow and heavy: the same arc, taken slower
 	# Tangent pointing in the swing's direction (counter-clockwise for +x at the bottom).
 	var tx := -gy / d
 	var ty := gx / d
 	vx = swing_dir * tx * speed
 	vy = swing_dir * ty * speed
+
+
+## The water the hanging miner's ring is in (-1 if its ring is in the air).
+func _ring_under_water() -> int:
+	if hook < 0 or world.waters.is_empty():
+		return -1
+	var o := hook * SimWorld.HOOK_STRIDE
+	return world.water_at(world.hooks[o], world.hooks[o + 1], 0.0)
 
 
 ## Letting go: a fling in the swing's direction, higher the further forward
@@ -1199,6 +1209,15 @@ func _release() -> void:
 		var carried := vx + feel.sway_carry * world.hook_speed_x(hook, step_count)
 		vx = swing_dir * maxf(swing_dir * carried, feel.hook_fling_speed * 0.5)
 	vy = lerpf(feel.hook_fling_up_min, feel.hook_fling_up_max, (forward + 1.0) * 0.5)
+	var sea := _ring_under_water()
+	if sea >= 0 and wet > 0.0:
+		# Let go under water: the water gives the fling back. The miner leaves
+		# the surface exactly as fast as a release in the open air, then flies.
+		var depth := maxf(world.waters[sea * SimWorld.WATER_STRIDE + 3] - y, 0.0)
+		vy = sqrt(vy * vy + 2.0 * _g_up * depth)
+		breaching = true
+		dive_depth = 0.0
+		ev_breach = true
 	last_hook = hook
 	regrab = _regrab_steps
 	hook = -1

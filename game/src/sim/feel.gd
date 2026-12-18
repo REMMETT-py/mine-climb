@@ -144,6 +144,7 @@ func jump_cut_speed() -> float:
 @export var hook_fling_speed: float = 7.0     ## letting go flings you this fast in the swing's direction
 @export var hook_fling_up_min: float = 6.5    ## upward speed when letting go at the back of the swing
 @export var hook_fling_up_max: float = 12.5   ## ... and at the front, high on the upswing (about a full jump)
+@export var hook_water_slow: float = 0.55    ## a ring under water (Deep Water): the swing runs at this share of its speed, slow and heavy
 @export var hook_regrab_time: float = 0.2     ## after letting go, another hook can be caught this soon; the same one only after landing
 
 
