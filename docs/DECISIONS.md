@@ -421,7 +421,7 @@ Level 7's four new mechanics run inside the fixed 120 Hz simulation (`game/src/s
   - Striking a prism (0.2 m of forgiveness) turns it to its next direction, in a cycle.
   - Clouded crystal within 0.3 m of any piece of the beam is lit, as by the lamp.
 - **Crystal rings** (hook kind `shatter`, "hook shatter").
-  - The same red ring with its short chain, in violet crystal.
+  - The same red ring with its short chain (the hook look never changes); it bursts into shards when it breaks.
   - It catches like any ring. It breaks the moment you let go, or when the swing turns round the second time, which drops you into the air as a release would.
   - A broken ring cannot be caught. It grows back whole after 720 steps (6 s).
   - One swing, no second try.
