@@ -24,6 +24,8 @@ import math
 import os
 import sys
 
+from cinder import VENT_LIFT  # noqa: F401
+
 QUARTZ = "quartz"        # the geode's floor: high grip, hard
 GLASS = "lamp_crystal"   # clouded crystal: solid only while light falls on it
 NOTE = "note_crystal"    # humming crystal: solid while its note sounds (2.5 s after a strike)
@@ -587,6 +589,96 @@ def build(world, t) -> list:
     t.go("", "vx>=", 0.0, mid(G2))
     t.go("R", "x>=", G2[1] - 0.3, pt(xw + 1.0, out - 0.4))
     t.go("RJ", "land", [out, xw - 0.25, xw + 5.0], pt(xw + 3.0, out - 0.4))
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
+    def drip(x, tip, floor_y, period, phase=0, swell=96, push=-1, roof=None):
+        """A heavy drop on a stalactite at (x, tip), falling to floor_y (level 6).
+        Returns its name for the route ("D<k>", patched to the game's number)."""
+        fall = math.ceil(math.sqrt(2.0 * (tip - floor_y) / 30.0) * 120)
+        if period <= swell + fall:
+            raise ValueError(f"a drip at x {x:.2f}: period {period} too short for a swell of {swell} and a fall of {fall} steps")
+        k = W.drip(x, tip, floor_y, period, phase, swell, push)
+        W.props[-1]["len"] = round((roof if roof is not None else tip + 1.0) - tip, 3)
+        return f"D{k}"
+
+    t.begin("B07-S02-O05", ["lamp_platform", "ember_updraft", "run_gap"], ["high"], difficulty=47, fall_cost=7.4)
+    # Warm Air, Cold Glass: warm air rises out of a pit beside a ledge of
+    # clouded crystal far above the floor. Jump into the air with Space held
+    # and it carries you up; at the top light the ledge and drift onto it.
+    # Missed, the warm air catches you on the way down.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    low = f - DEEP
+    G = glass(e + 3.3, e + 5.3, f + 4.4)
+    xw = G[1] + 1.2
+    out = f + 5.6
+    over(low, G[2], out)
+    floor(xw, low, roof=9.0)
+    paved(5.0, out)
+    W.vent(e + 2.15, low, w=1.9, h=G[2] + 1.4 - low, lift=VENT_LIFT)
+    pit_back(e, f, low, far=G[0], aim=pt(e + 1.0, low - 9.0))
+    t.go("R", "x>=", x0 - 0.6, mid(G))
+    stop(20)
+    with t.must_fail("the lamp up at the crack the air rises to: the ledge stays a ghost"):
+        t.go("R", "x>=", e - 0.4, pt(e + 2.0, G[2] + 30.0))
+        t.go("RJ", "x>=", e + 1.4, pt(e + 2.0, G[2] + 30.0))
+        t.go("LJ", "vx<=", 0.3, pt(e + 2.0, G[2] + 30.0))
+        t.go("J", "y>=", G[2] + 0.4, pt(e + 2.0, G[2] + 30.0))
+        t.go("RJ", "land", [G[2], G[0], G[1]], pt(e + 2.0, G[2] + 30.0))
+    with t.choose("hy", spread(G[2] - 0.2, G[2] + 1.1, 14), need=3, what="how high to ride before drifting off", unit="m") as hy:
+        t.go("R", "x>=", e - 0.4, mid(G))
+        t.go("RJ", "x>=", e + 1.4, mid(G))
+        t.go("LJ", "vx<=", 0.3, mid(G))
+        t.go("J", "y>=", hy, mid(G))
+        t.go("RJ", "land", [G[2], G[0] - 0.25, G[1] + 0.25], mid(G))
+    t.go("L", "x<=", G[0] + 0.5, mid(G))
+    t.go("", "vx>=", 0.0, mid(G))
+    t.go("R", "x>=", G[1] - 0.3, pt(xw + 1.0, out - 0.4))
+    t.go("RJ", "land", [out, xw - 0.25, xw + 5.0], pt(xw + 3.0, out - 0.4))
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B07-S02-O06", ["lamp_platform", "drip_timing", "run_gap"], ["rhythm"], difficulty=48, fall_cost=6.0)
+    # Drops on the Glass: three tiles of clouded crystal climb over a pit,
+    # and over the middle one a heavy drop gathers and falls on its slow
+    # clock. Watch it fall, then go: light, jump, light, jump, before the
+    # next bead is heavy. Caught under it, it shoves you off into the pit.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0, f)
+    e = t.x
+    T = [glass(e + 2.6, e + 4.4, f + 0.8), glass(e + 7.0, e + 8.8, f + 1.6), glass(e + 11.4, e + 13.2, f + 2.4)]
+    xw = T[2][1] + 2.0
+    out = f + 3.2
+    low = f - DEEP
+    over(low, T[0][2], out)
+    floor(xw, low, roof=8.0)
+    paved(5.0, out)
+    D = drip((T[1][0] + T[1][1]) / 2, T[1][2] + 4.4, T[1][2], 300, phase=0, swell=90, push=-1, roof=T[1][2] + 7.5)
+    pit_back(e, f, low, aim=pt(e + 1.0, low - 9.0))
+
+    def run_tiles():
+        t.go("R", "x>=", e - 0.3, mid(T[0]))
+        t.go("RJ", "land", [T[0][2], T[0][0] - 0.25, T[0][1] + 0.25], mid(T[1]))
+        for k in (1, 2):
+            t.go("R", "x>=", T[k - 1][1] - 0.3, mid(T[k]))
+            t.go("RJ", "land", [T[k][2], T[k][0] - 0.25, T[k][1] + 0.25], mid(T[k] if k == 2 else T[k + 1]))
+        t.go("R", "x>=", T[2][1] - 0.3, pt(xw + 1.0, out - 0.4))
+        t.go("RJ", "land", [out, xw - 0.25, xw + 5.0], pt(xw + 3.0, out - 0.4))
+    t.go("R", "x>=", x0 - 0.5, mid(T[0]))
+    stop(20)
+    t.go("", "drip_falls", D)
+    with t.must_fail("going as the next bead gathers: the drop meets you on the middle tile", limit=1200):
+        t.go("", "steps", 138)
+        run_tiles()
+    with t.choose("n", list(range(0, 300, 6)), need=3, what="when to go, after a drop falls") as n:
+        t.go("", "steps", n)
+        run_tiles()
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
