@@ -2,6 +2,14 @@
 
 What exists, newest first. Written for a reader who was not here.
 
+## Unreleased (after 0.7.6): drains that work, a harder Glow Forest, mixed rooms
+
+- **Drains that really drain** (D-073): a pit that drains now tips its floor toward the hole steeply enough to slide on (long pits lay flat before, so a miss just stood there); no chute opens into a moss wall a room kicks off; steep chutes are taller inside; a drain never sends you below the level's own pylon.
+- **How much help back up is left:** Ashfall 7 of 8 pits keep their steps, Gold Pillars 4 of 6 (one drain, one dead end), Green Hollow 11 of 23, Glow Forest 10 of 34, Singing Crystals 10 of 66, Deep Water none (half drain down the level, half are dead ends: hold R).
+- **Glow Forest is harder:** nothing catches a miss off the Great Cap's crown (back to the foot of the tower); Down the Far Side is five narrow caps over mulch you cannot leave; Carry It is five narrow caps in a row.
+- **More mixed rooms in Ashfall and Gold Pillars:** crusts of ash in Slide and Stick, Vent Hopping and Ember Breath, a glass slope into warm air, a crust in the Giant's Causeway, an ash lip after a ring.
+- **Deep Water's coda** has five notes, closer together.
+
 ## 0.7.6 (18 Dec 2026): twelve levels, the water tube, Ghost Mine begins straight up
 
 - **Twelve levels, 4,000 m** (Ruben, D-070): Singing Crystals is level 6, Deep Water level 7, and at the top of Deep Water a glass water tube carries you up to the floor of the Sigh at 2,000 m (D-072). The tube is a pylon: recall to it and you rise out of the dark and pop out of its head again.
