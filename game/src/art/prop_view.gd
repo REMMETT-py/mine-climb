@@ -52,7 +52,7 @@ static func back_kinds() -> PackedStringArray:
 		"geode_heart", "crystal_curtain", "echo_crystal", "heartglass_crystal", "crossing_beams", "quartz_depths",
 		"crystal_cascade", "bell_pillar", "cut_face", "crystal_organ", "lift_shaft", "sawn_beam",
 		"mine_start", "kestrel_gate", "scaffold", "walkway",
-		"pump_hall", "tube_piece", "pump_chamber", "daylight"])
+		"pump_hall", "tube_piece", "pump_chamber", "daylight", "glint"])
 
 
 func setup(entry: Dictionary, look: Look, glow_texture: Texture2D) -> void:
@@ -75,6 +75,8 @@ func setup(entry: Dictionary, look: Look, glow_texture: Texture2D) -> void:
 			_chute(entry)
 		"drain":
 			_drain(entry)
+		"flume":
+			_flume(entry)
 		"gloom":
 			var gw := width_m * M
 			var gh := float(entry.get("h", 4.0)) * M
@@ -287,6 +289,8 @@ func setup(entry: Dictionary, look: Look, glow_texture: Texture2D) -> void:
 			FloodProps.rising_column(self, entry)
 		"first_glints":
 			FloodProps.first_glints(self, width_m)
+		"glint":
+			_glint(entry)
 		_:
 			pass   # "vista" and "shaft" are camera zones, read by the playground
 
@@ -309,6 +313,13 @@ func _process(delta: float) -> void:
 			DripProps.animate(self)
 		"clay_bank":
 			DripProps.clay_ready(self, delta)
+		"glint":
+			# Wet stone far ahead in the dark walk (Rock Bottom): each point
+			# catches the light now and then, on its own slow fixed rhythm.
+			for i in _glows.size():
+				var phase := float(i) * 2.399
+				var wink := maxf(0.0, sin(_time * (0.55 + 0.17 * float(i % 3)) + phase))
+				_glows[i].modulate.a = 0.08 + 0.5 * wink * wink * wink
 		"echo_crystal", "bell_pillar":
 			# Render only: it brightens, slowly, as the miner comes near, and
 			# fades again behind him, as if it were humming his steps back.
@@ -718,6 +729,19 @@ func _glow(center: Vector2, size: Vector2, color: Color, texture: Texture2D) -> 
 	return s
 
 
+## A few points of wet stone in the dark that catch the light (Rock Bottom's
+## dark walk): "pts" are offsets in metres from the anchor, "warm" tints them
+## like embers instead of water. Render only.
+func _glint(entry: Dictionary) -> void:
+	var warm := bool(entry.get("warm", false))
+	for p: Variant in entry.get("pts", []):
+		var at := Vector2(float(p[0]), -float(p[1])) * M
+		var c := Color(1.0, 0.62, 0.32) if warm else Color(0.7, 0.85, 1.0)
+		_poly(PackedVector2Array([at + Vector2(0, -5), at + Vector2(2, 0), at + Vector2(0, 3), at + Vector2(-2, 0)]), Color(c, 0.9))
+		var g := _glow(at, Vector2(28, 28), Color(c, 0.3), _glow_tex)
+		g.modulate.a = 0.1
+
+
 ## The miner's bucket, tipped on its side where it landed, a little ember-quartz spilled.
 func _bucket() -> void:
 	var body := PackedVector2Array([Vector2(-26, -4), Vector2(22, -10), Vector2(26, -44), Vector2(-20, -50)])
@@ -851,6 +875,50 @@ func _ash_fall() -> void:
 ## the water and the falls have worn it: a smooth lining over the steps of its
 ## roof, a polished floor that catches the lamp, worn lips at the hole and the
 ## mouth, and a little of the level it runs under.
+## A flume (Deep Water, Ruben 0.7.4): a straight water channel under the
+## rock, from a slot in a gap's floor back to a lake's wall. Drawn like the
+## drains: a worn roof over the cut, a polished bed, a rounded mouth, the
+## slot's lips worn smooth, and a few drips from the roof. Render only.
+func _flume(entry: Dictionary) -> void:
+	var w := float(entry.get("w", 4.0)) * M
+	var h := float(entry.get("h", 2.2)) * M
+	var slot: Array = entry.get("slot", [0.0, 0.0])
+	var at_x := float(entry["at"][0])
+	var at_y := float(entry["at"][1])
+	var s0 := (float(slot[0]) - at_x) * M
+	var s1 := (float(slot[1]) - at_x) * M
+	var top := -(float(entry.get("top", at_y)) - at_y) * M
+	var deep := _look.rock_deep if _look else Color(0.1, 0.1, 0.12)
+	var face := Color(0.3, 0.4, 0.47)   # flooded stone, worn smooth
+	var rim := Color(0.62, 0.8, 0.9)    # wet stone catching the lamp: the water's own tint, never the hazard red
+	OpeningSets.paint(self, func(c: CanvasItem) -> void:
+		c.draw_rect(Rect2(0, -h, w, h), Color(deep.darkened(0.55), 0.55))
+		c.draw_rect(Rect2(s0, top, s1 - s0, -h - top), Color(deep.darkened(0.55), 0.55))
+		# The worn roof: a smooth band along the cut, curving up into the slot.
+		c.draw_rect(Rect2(0, -h - 7, s0, 7), face.darkened(0.45))
+		c.draw_line(Vector2(0, -h), Vector2(s0, -h), Color(rim, 0.22), 2.0)
+		# The polished bed, and its sheen.
+		c.draw_line(Vector2(0, 0), Vector2(w, 0), Color(rim, 0.7), 3.0)
+		c.draw_line(Vector2(0, 7), Vector2(w, 7), Color(rim, 0.16), 6.0)
+		# The mouth in the lake's wall: a worn round arch.
+		var arch := PackedVector2Array()
+		for i in 13:
+			var a := PI * 0.5 + PI * i / 12.0
+			arch.append(Vector2(0.18 * M * cos(a) + 2.0, -h * 0.5 - h * 0.52 * sin(a)))
+		c.draw_polyline(arch, face, 6.0)
+		c.draw_polyline(arch, Color(rim, 0.35), 2.0)
+		# The slot's lips, worn by the water that falls through it.
+		for x: float in [s0, s1]:
+			c.draw_arc(Vector2(x, top + 0.16 * M), 0.16 * M, PI * 1.15, PI * 1.85, 6, Color(rim, 0.5), 2.0)
+		# Drips from the roof, fixed by position (no randomness).
+		var x := 0.6 * M
+		while x < s0 - 0.4 * M:
+			var k := fposmod(x * 0.0123 * 1.618, 1.0)
+			c.draw_line(Vector2(x, -h), Vector2(x, -h + 8.0 + 10.0 * k), Color(rim, 0.4), 2.0)
+			x += (1.1 + 0.9 * k) * M
+	)
+
+
 func _drain(entry: Dictionary) -> void:
 	var at := Vector2(entry["at"][0], entry["at"][1])
 	var top := Vector2(entry["top"][0], entry["top"][1])

@@ -1370,7 +1370,9 @@ def build(world, t) -> list:
     over(low, fe + up)
     floor(a, low, roof=HALL)
     paved(5.0, fe + up, roof=HALL)
-    D = [tick(s0 + 1.5 * (k + 1), f + 0.6 * (k + 1), beat, swell=40, height=3.6) for k, beat in enumerate((0, 14, 28))]
+    # Four notes, the last at the top of the slope (check_variety: the coda was
+    # easier than the hall below it).
+    D = [tick(s0 + 1.5 * (k + 1), f + 0.6 * (k + 1), beat, swell=40, height=3.6) for k, beat in enumerate((0, 14, 28, 42))]
     pit_back(e, fe, low, below=2.4, far=a)
 
     def run_of_notes(n):
@@ -3994,7 +3996,7 @@ def build(world, t) -> list:
     float_by(b - 0.9)
     t.go("", "drip_falls", D)
     with t.must_fail("diving late: the next drop meets you on the lip", limit=900):
-        t.go("", "steps", 120)
+        t.go("", "steps", 180)                                     # since the geyser (D-068) the rise is quicker
         dive_out(110, top, lip[0] - 0.3, lip[1] + 0.3)
         t.go("", "steps", 30)
         t.go("R", "x>=", lip[1] - 0.3)
@@ -4151,6 +4153,7 @@ def build(world, t) -> list:
     e = t.x
     sfc = f - 0.4
     a, b = pool(12.0, sfc - 6.5, sfc, roof=10.0)
+    lake = (a, b, sfc)                                        # the flume under the Pull brings a miss back here
     px = round(a + 6.4, 2)
     P = sway(px, sfc + 12.4, 6.4, 0.5, 600, phase=0)
     X = (b, sfc + 5.4)                                        # higher than any breach
@@ -4230,11 +4233,36 @@ def build(world, t) -> list:
     t.box(b - 0.6, bot, b, sfc - 0.3)                              # the weir where it turns down, just under the surface
     gap = 2.6
     lip = (round(b + gap, 2), sfc + 0.1)
-    paved(gap, sfc - 3.0)                                          # the gap: a dry pit, steps back to the water
+    paved(gap, sfc - 3.0)                                          # the gap over the weir
     paved(6.0, lip[1])
     W.prop("silt", a, sfc, w=round(b - a, 2))
+    # The flume (Ruben, 0.7.4: stuck in a dry notch at 1,382 m; "make a water
+    # source flow under this and push you back a ton to the closest exit that
+    # makes sense ... and prevents you from swimming back through"). The water
+    # that turns down over the weir falls through a slot in the gap's floor
+    # into a flume under the gallery, and runs back, faster than any swimmer,
+    # under the Spring and out of the wall of the Still Lake, into the lake
+    # below its swaying ring: the last room, again. Its roof rides just over
+    # the water, so a breach in it goes nowhere.
+    la, lb, ls = lake
+    fs = round(ls + 0.7, 3)                                        # the flume's water, a little over the lake's
+    fbed, froof = round(fs - 1.4, 3), round(fs + 0.8, 3)
+    W.carve(b, froof - 0.01, round(b + gap, 3), sfc - 3.0 + 0.01)  # the slot, the gap's whole floor
+    W.carve(lb, fbed, round(b + gap, 3), froof)                   # the flume, out of the lake's far wall
+    W.water(lb, fbed, round(b + gap, 3), fs, flow=(-7.0, 0.0))
+    W.prop("silt", lb, fs, w=round(b + gap - lb, 2))
+    W.prop("flume", lb, fbed, w=round(b + gap - lb, 2), h=round(froof - fbed, 3), slot=[b, round(b + gap, 3)],
+           top=round(sfc - 3.0, 3), key="flooded")
     t.go("R", "wet>=", 0.6)
     t.go("", "steps", 40)
+    with t.must_work("carried over the weir: down the slot, and the flume runs you back into the Still Lake", limit=3000):
+        t.go("", "x>=", b - 1.2)                                   # pinned to the weir: a jump with no dive
+        t.go("RJ", "steps", 12)
+        t.go("R", "y<=", fs + 0.5)                                 # short of the lip, down the slot
+        t.go("R", "steps", 240)                                    # swimming back against it: no use
+        t.go("", "x<=", lb - 0.6)
+        t.go("", "steps", 240)
+        t.go("", "check", {"x": [la, lb], "y": [ls - 2.0, ls + 0.3]})
     with t.must_fail("swimming against the current and jumping out at the end: no speed, short of the lip", limit=900):
         t.go("L", "steps", 120)
         t.go("", "x>=", b - 2.4)
@@ -4568,10 +4596,15 @@ def build(world, t) -> list:
     paved(2.0, f)
     e = t.x
     sfc = f - 0.5
-    a, b = pool(3.0, sfc - 9.0, sfc, roof=7.0)
-    R = W.hook(round(a + 1.4, 2), sfc - 5.0, 0.4, 1.5)
+    # Ruben (0.7.4): "impossible jump". The well was 3 m wide with the ring 5 m
+    # down: the slow swing knocked from wall to wall and the throw that clears
+    # the lip lasted a tenth of a second. Now the well is wider, the ring a
+    # little higher and nearer the near wall, and it is caught the way a
+    # player does it: hold S to sink, hold the mouse on the ring as you pass.
+    a, b = pool(4.4, sfc - 9.0, sfc, roof=7.0)
+    R = W.hook(round(a + 1.5, 2), sfc - 4.0, 0.4, 1.5)
     rx = R["at"][0]
-    X = (b, sfc + 4.9)                                        # higher than any breach
+    X = (b, sfc + 4.7)                                        # higher than any breach or geyser
     paved(6.0, X[1])
     W.prop("still_pool", a, sfc, w=round(b - a, 2))
     swim_in(120)
@@ -4579,10 +4612,14 @@ def build(world, t) -> list:
     t.go("", "steps", 90)
     with t.must_fail("the deepest breach up the well: the lip is higher still", limit=900):
         dive_out(300, X[1], X[0] - 0.3, X[0] + 6.0)
-    t.go("D", "y<=", round(R["at"][1] - 3.6, 2))               # down past the ring: catch it on the way up
-    t.go("S", "mode", "HOOK", ring_aim(R))
+    with t.must_fail("the geyser, fully wound: the lip is higher still", limit=900):
+        t.go("R", "x>=", b - 0.9)
+        t.go("D", "steps", 240)
+        t.go("R", "land", [X[1], X[0] - 0.3, X[0] + 6.0])
+    t.go("D", "y<=", round(R["at"][1] + 1.2, 2))              # sink: S held alone sinks you (and winds the geyser)
+    t.go("DS", "mode", "HOOK", ring_aim(R))                   # and bite the ring as it passes
     t.go("S", "dir", -1, ring_aim(R))
-    with t.choose("r", spread(rx + 0.3, rx + 1.3, 21), need=3, what="when to let go, up the well", unit="m", limit=900) as r:
+    with t.choose("r", spread(rx - 0.4, rx + 1.9, 47), need=3, what="when to let go, up the well", unit="m", limit=900) as r:
         t.go("S", "dir", 1, ring_aim(R))
         t.go("S", "x>=", r, ring_aim(R))
         t.go("R", "land", [X[1], X[0] - 0.3, X[0] + 6.0])

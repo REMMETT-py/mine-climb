@@ -169,6 +169,78 @@ def r4(v):
     return round(v, 4)
 
 
+def _rock(t, W, up, h, down, ceil=None):
+    """A stone in the floor to walk over: a slope up `h` over `up`, and down
+    again over `down`. Low and gentle enough to walk (no jump is taught yet)."""
+    x0, f0 = t.x, t.f
+    t.col(up, f0, "basalt", ceil=ceil)
+    W.ramp(x0, f0, x0 + up, f0 + h)
+    t.cols[-1]["top"] = f0 + h
+    x1 = t.x
+    t.col(down, f0, "basalt", ceil=ceil)
+    W.ramp(x1, f0 + h, x1 + down, f0)
+    t.cols[-1]["top"] = f0 + h
+
+
+def _dip(t, W, run, depth, ceil=None, mat="ash"):
+    """The floor sags a little and comes back up."""
+    x0, f0 = t.x, t.f
+    t.col(run, f0 - depth, mat, ceil=ceil)
+    W.ramp(x0, f0, x0 + run, f0 - depth)
+    x1 = t.x
+    t.col(run, f0 - depth, mat, ceil=ceil)
+    W.ramp(x1, f0 - depth, x1 + run, f0)
+    t.f = f0
+
+
+def dark_walk(t, W):
+    """Out of the pool and into the dark (Ruben, 18 Dec 2026: "50 - 100 meter of
+    straight line running with a couple mini rocks ... so it gives the player a
+    ton of suspense not knowing where they are walking to"). About 70 m of
+    near-flat walking: the roof comes down until it nearly brushes the helmet,
+    small stones lie in the way, a sound now and then from somewhere ahead,
+    wet stone glinting where the lamp does not reach. Then the roof lifts away
+    into a tall dark room, and the pylon stands in it. Nothing here can be
+    failed: it is walked, and no jump is needed (ledge_hop is taught after)."""
+    x0 = t.x
+    t.col(4.0, 0.0, "ash", roof=7.5)
+    _rock(t, W, 0.7, 0.13, 0.8)                   # a kerb of stone, walked over
+    t.col(5.0, 0.0, "ash", ceil=4.4)               # the roof starts to come down
+    t.col(4.0, 0.0, "ash", ceil=3.7)
+    _rock(t, W, 1.3, 0.38, 1.5, ceil=3.7)         # the first real stone
+    t.col(6.0, 0.0, "ash", ceil=3.2)
+    _dip(t, W, 2.2, 0.35, ceil=3.2)
+    t.col(3.0, 0.0, "basalt", ceil=2.9)
+    _rock(t, W, 0.6, 0.12, 0.6, ceil=2.9)
+    t.col(5.5, 0.0, "ash", ceil=2.6)               # the lowest: the helmet nearly scrapes
+    _rock(t, W, 0.9, 0.24, 1.1, ceil=2.75)
+    t.col(4.5, 0.0, "ash", ceil=2.7)
+    _rock(t, W, 1.5, 0.45, 1.7, ceil=3.1)          # the last stone, the biggest
+    t.col(4.0, 0.0, "basalt", ceil=3.3)
+    _dip(t, W, 1.8, 0.25, ceil=3.6)
+    t.col(4.0, 0.0, "ash", ceil=4.3)
+    t.col(3.0, 0.0, "ash", ceil=5.4)               # and the roof lifts away
+    _rock(t, W, 0.6, 0.13, 0.7, ceil=None)
+    hall = t.x
+    t.col(13.0, 0.0, "ash", roof=11.0)             # a tall dark room: the pylon waits in it
+    end = t.x
+    # The dark: the edges close in and the view draws near toward the middle of
+    # the walk, and open again in the room (render only, Playground "hush").
+    W.prop("hush", x0, 0.0, w=round(end - x0 - 4.0, 2), **{"in": 0.3, "out": 0.72})
+    # Sounds from ahead, each once as you pass: water, a stone settling, an old
+    # cable creaking far off, a low rumble, then the hum of something waiting.
+    for x, sound, vol, pitch in ((x0 + 6.0, "drip", 0.22, 0.7), (x0 + 17.0, "rubble_break", 0.12, 0.5),
+                                 (x0 + 28.0, "creak", 0.16, 0.55), (x0 + 36.0, "drip", 0.18, 0.62),
+                                 (x0 + 44.0, "cine_boom", 0.18, 0.55), (hall - 6.0, "beacon", 0.1, 0.6)):
+        W.prop("echo", x, 0.0, sound=sound, vol=vol, pitch=pitch)
+    # Wet stone catching light ahead, where the lamp does not reach; the last
+    # are warm, the glow of the pylon on the rock of the room.
+    W.prop("glint", x0 + 14.0, 0.0, pts=[[0.0, 2.1], [3.1, 1.4], [5.6, 2.4], [9.0, 0.9]])
+    W.prop("glint", x0 + 30.0, 0.0, pts=[[0.0, 1.9], [2.4, 0.8], [6.2, 2.0], [8.8, 1.2], [11.0, 2.2]])
+    W.prop("glint", hall - 3.0, 0.0, warm=True, pts=[[0.0, 1.0], [2.5, 2.6], [4.0, 4.4], [6.2, 1.6], [8.0, 6.0]])
+    W.prop("speck", hall + 6.0, 0.0)               # the faintest light from very far up
+
+
 # =================================================================== the biome
 def build(world) -> float:
     import json
@@ -203,14 +275,16 @@ def build(world) -> float:
     W.prop("chute", lip_x, lip_y, top=[back_x, back_y], land=[lip_x + 1.05, surface], roof=mouth,
            shore=[r4(bank_x - 0.3), surface])
     W.spawn = (bank_x + 0.9, 0.0)
-    # The Hearth pylon stands just past where you wake (D-055): touch it and a
-    # fall can bring you back here.
-    t.col(17.0 - bank_x, 0.0, "ash", roof=8.5)
-    W.beacon(bank_x + 7.0, 0.0, "hearth")
-    t.run_to(bank_x + 7.0)
+    # Where the water left the gear (Playground.play_intro: spawn + 2.4 to 4.8 m).
+    t.col(16.0 - bank_x, 0.0, "ash", roof=8.5)
+    t.sign(-5.5, "B01_SIGN_RUN")
+    dark_walk(t, W)
+    # The Hearth pylon stands at the end of the dark walk (D-055, Ruben 18 Dec
+    # 2026): touch it and a fall can bring you back here.
+    W.beacon(t.x - 9.0, t.f, "hearth")
+    t.run_to(t.x - 9.0)
 
     # ---------------------------------------------------------- S01 The Landing (run_momentum)
-    t.sign(1.0, "B01_SIGN_RUN")
     t.begin("B01-S01-O01", ["run_momentum"], difficulty=1, fall_cost=0.0)
     t.col(10.0, 0.0, "ash")
     t.run_to(t.x)

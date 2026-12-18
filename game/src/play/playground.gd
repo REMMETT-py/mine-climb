@@ -28,6 +28,8 @@ var has_bucket := true          # false until the miner finds the bucket (a worl
 var _bucket_prop := -1
 var _props := {}                # prop index -> PropView (loaded chunks only)
 var _vista_zoom := 1.0
+var _hush := 0.0                # 0..1 the dark walk at the start (Rock Bottom): the edges close in, the view draws near
+var _echoes_heard := {}         # "echo" props already heard this session (one sound each, as you pass)
 var _perf: Replay = null         # development: play the recorded climb live and time each frame (-- --pg-perf)
 var _perf_i := 0
 var _building := {}              # chunk -> its build so far, while it is spread over frames
@@ -536,9 +538,10 @@ func _update_vignette(delta: float) -> void:
 	else:
 		_vig_red = 0.0
 	# Performance mode keeps only the heartbeat's pulse, which the player times.
-	_vignette.visible = (_vig_dark > 0.002 or _vig_red > 0.002) and (_beat_on or not _performance_on)
+	var dark := maxf(_vig_dark, 0.62 * _hush * _rig.zoom_effects)
+	_vignette.visible = (dark > 0.002 or _vig_red > 0.002) and (_beat_on or not _performance_on)
 	var m := _vignette.material as ShaderMaterial
-	m.set_shader_parameter("dark", _vig_dark)
+	m.set_shader_parameter("dark", dark)
 	m.set_shader_parameter("red", _vig_red)
 
 
@@ -1901,6 +1904,7 @@ func _update_props(delta: float) -> void:
 		show_toast(tr("HUD_PICKED_UP"))
 	var zoom := 1.0
 	var lean := 0.0
+	var hush := 0.0
 	var vent_sound := 0.0
 	for i: int in _props:
 		var view: PropView = _props[i]
@@ -1936,6 +1940,23 @@ func _update_props(delta: float) -> void:
 			if sim.x > at.x - half and sim.x < at.x + half and absf(sim.y - at.y) < 20.0:
 				zoom = minf(zoom, float(entry.get("zoom", 0.75)))
 				lean = float(entry.get("lean", 0.0))
+		elif str(entry["type"]) == "hush":
+			# The dark walk (Ruben, 18 Dec 2026): darker and closer toward its
+			# middle, opening again where the pylon waits. Render only.
+			var at: Vector2 = entry["at"]
+			var w := float(entry.get("w", 60.0))
+			if sim.x > at.x and sim.x < at.x + w and absf(sim.y - at.y) < 6.0:
+				var u := (sim.x - at.x) / w
+				hush = maxf(hush, smoothstep(0.0, float(entry.get("in", 0.25)), u) \
+						* (1.0 - smoothstep(float(entry.get("out", 0.8)), 1.0, u)))
+		elif str(entry["type"]) == "echo":
+			# A faint sound somewhere ahead in the dark, once, as you pass its spot.
+			var at: Vector2 = entry["at"]
+			var key := "%.2f,%.2f" % [at.x, at.y]
+			if game_mode and not _echoes_heard.has(key) and sim.x >= at.x and sim.x < at.x + 6.0 \
+					and absf(sim.y - at.y) < 6.0:
+				_echoes_heard[key] = true
+				Sfx.play(str(entry.get("sound", "drip")), float(entry.get("vol", 0.2)), float(entry.get("pitch", 1.0)))
 		elif str(entry["type"]) == "shaft":
 			# The Sigh (D-072): a little wider, and leaning up to show what is above.
 			var at: Vector2 = entry["at"]
@@ -1948,6 +1969,9 @@ func _update_props(delta: float) -> void:
 		lean = 2.0
 	if game_mode:
 		Sfx.loop("vent", vent_sound * 0.6)
+	_hush = move_toward(_hush, hush, delta * 0.35)
+	if _hush > 0.0 and zoom >= 1.0:
+		zoom = 1.0 + 0.14 * _hush    # the view draws in: what lies ahead stays in the dark
 	_vista_zoom = zoom
 	_rig.area_zoom = _vista_zoom
 	_rig.area_look = lean

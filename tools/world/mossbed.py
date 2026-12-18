@@ -24,6 +24,7 @@ import contextlib
 import math
 
 from cinder import reach, HOLD, VENT_LIFT
+import drains
 from hearth import FILL
 
 MOSS = "moss"            # very high grip, soft: absorbs falls, kicked off in the air
@@ -189,14 +190,34 @@ def build(world, t) -> list:
     def floor(x_end, f, ceil=None, roof=None, mat=MOSS):
         """Open low ground at height f from t.x to x_end, with steps on its near
         side out of anything deeper than 2 m: the way back is behind you."""
-        base = t.f
+        base, e0, b0 = t.f, t.x, len(W.boxes)
         depth = base - f
         steps = math.ceil(depth / 1.7) - 1 if depth > 2.0 else 0
         for k in range(steps):
             paved(1.4, base - depth * (k + 1) / (steps + 1), ceil=ceil, roof=roof, mat=mat)
+        b1 = len(W.boxes)
         if x_end - t.x < 0.6:
             raise ValueError(f"open ground too short at x {t.x:.2f}")
         paved(x_end - t.x, f, ceil=ceil, roof=roof, mat=mat)
+        drains.note_pit(W, t, e0, base, f, x_end, b0, b1)    # its steps may give way to a drain (D-070)
+
+    def pit_back(e, f, low):
+        """must_work: off the edge at e into the pit at low, and back up its
+        steps to f. Where the pit drains (D-070, Ruben: "remove some of the help
+        back up blocks on a lot of the swing rope parts"), drains.py turns this
+        into the slide down the level, or a dead end."""
+        depth = f - low
+        steps = math.ceil(depth / 1.7) - 1 if depth > 2.0 else 0
+        with t.must_work("from the pit, the steps lead back up", limit=1800):
+            t.go("R", "x>=", e + 1.4 * steps + 0.5)
+            t.go("", "steps", 60)
+            t.go("", "check", {"y": [low - 0.05, low + 0.05]})
+            for k in range(steps, 0, -1):
+                t.go("L", "x<=", e + 1.4 * k + 0.5)
+                t.go("LJ", "land", [f - depth * k / (steps + 1), e + 1.4 * (k - 1) - 0.3, e + 1.4 * k + 0.3])
+            t.go("L", "x<=", e + 0.5)
+            t.go("LJ", "land", [f, e - 8.0, e + 0.3])
+        drains.note_proof(W, e, low, "R")
 
     def pad(a, b, y, mat, base):
         """A stone standing from the floor at base to y, its top of mat."""
@@ -993,6 +1014,8 @@ def build(world, t) -> list:
         floor(a, f - pit, ceil=ceil_over)
         paved(max(far_len, width, WET_REST + 1.6 if far_mat == WET else 0.0), f + far_h, mat=far_mat)
         rope(hx, hy, length, kind)
+        if pit > 2.5 and len(W._stack) == 1 and ceil_over is None:
+            pit_back(E, f, f - pit)
         t.go("R", "x>=", E - 0.3)
         t.go("RJ", "steps", 1)
         t.go("RJS", "mode", "HOOK", f"@{round(hx, 4)},{round(hy - d * 0.6, 4)}")
@@ -1064,6 +1087,8 @@ def build(world, t) -> list:
         paved(far_len, f + far_h, mat=far_mat)
         rope(ax, ay, max(d1 + 1.0, 3.0), kinds[0])
         rope(bx, by, round(H2 - 0.8 + pit - 2.0, 2), kinds[1])
+        if pit > 2.5:
+            pit_back(E, f, f - pit)
         t.go("R", "x>=", E - 0.3)
         t.go("RJ", "steps", 1)
         t.go("RJS", "mode", "HOOK", f"@{round(ax, 4)},{round(ay - d1 * 0.6, 4)}")
@@ -1230,6 +1255,8 @@ def build(world, t) -> list:
         floor(a, f - pit)
         paved(far_len, f + far_h, mat=far_mat)
         W.hook(hx, hy, 0.4, 1.5)
+        if pit > 2.5:
+            pit_back(E, f, f - pit)
         t.go("R", "x>=", E - 0.3)
         t.go("RJ", "steps", 1)
         t.go("RJS", "mode", "HOOK", f"@{round(hx, 4)},{round(hy, 4)}")

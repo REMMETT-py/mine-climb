@@ -16,6 +16,8 @@ Plan: tools/segments.json (B02-S01 to B02-S15).
 """
 import math
 
+import drains
+
 from hearth import Tunnel, FILL  # noqa: F401  (Tunnel: the shared column builder)
 
 ASH = "crumble_ash"      # packed ash: holds a beat after you land, falls, comes back
@@ -75,14 +77,32 @@ def build(world, t) -> list:
     def ground(x_end, floor, ceil=None, roof=None):
         """Open ground at height `floor` from t.x to x_end: the catch under a gap.
         More than 2 m below where you came from, steps on its near side climb out."""
-        base = t.f
+        base, e0, b0 = t.f, t.x, len(W.boxes)
         depth = base - floor
         steps = math.ceil(depth / 1.7) - 1 if depth > 2.0 else 0
         for k in range(steps):
             t.col(1.4, base - depth * (k + 1) / (steps + 1), "ash", ceil=ceil, roof=roof)
+        b1 = len(W.boxes)
         if x_end - t.x < 0.6:
             raise ValueError(f"open ground too short at x {t.x:.2f}")
         t.col(x_end - t.x, floor, "ash", ceil=ceil, roof=roof)
+        drains.note_pit(W, t, e0, base, floor, x_end, b0, b1)    # its steps may give way to a drain (D-070)
+
+    def pit_back(e, f, low):
+        """must_work: off the edge at e into the pit at low, and back up its steps
+        to f. In Ashfall most pits keep them; the hardest drain (D-070)."""
+        depth = f - low
+        steps = math.ceil(depth / 1.7) - 1 if depth > 2.0 else 0
+        with t.must_work("from the pit, the steps lead back up", limit=1800):
+            t.go("R", "x>=", e + 1.4 * steps + 0.5)
+            t.go("", "steps", 60)
+            t.go("", "check", {"y": [low - 0.05, low + 0.05]})
+            for k in range(steps, 0, -1):
+                t.go("L", "x<=", e + 1.4 * k + 0.5)
+                t.go("LJ", "land", [f - depth * k / (steps + 1), e + 1.4 * (k - 1) - 0.3, e + 1.4 * k + 0.3])
+            t.go("L", "x<=", e + 0.5)
+            t.go("LJ", "land", [f, e - 8.0, e + 0.3])
+        drains.note_proof(W, e, low, "R")
 
     # ------------------------------------------------------------ route
     def stop(steps=30):
@@ -155,6 +175,8 @@ def build(world, t) -> list:
         for a, b, y, what, _ in pads[:-1]:
             (shelf if what == "ash" else ledge)(a, b, y)
         t.col(far[1] - far[0], far[2], ceil=rock_ceil)
+        if f - floor > 2.5 and ceil is None:
+            pit_back(x0, f, floor)
         prev = "rock"
         for i, (a, b, y, what, kind) in enumerate(pads):
             if i == 0:
