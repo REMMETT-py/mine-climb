@@ -253,13 +253,13 @@ func _shot_hut() -> void:
 	_move(Vector2(-790, 165), 2.45, 7.0)
 	await _fade_to(0.0, 1.8)
 	_show_caption("OP_CAP_CAMP")
-	await _wait(0.8)
+	await _wait(0.5)
 	lamp.set_meta("on", true)
 	await _say("OP_NAME_HALDEN", "OP_L_MORNING", VOICE_HALDEN, true, 0.6)
 	lamp.set_meta("on", false)
 	m.eyes_closed = false
 	m.look_at = OpeningSets.HUT_RADIO
-	await _wait(1.0)
+	await _wait(0.7)
 	# Cut wide: sitting on the edge of the bunk, rubbing a face that slept badly.
 	(p["blanket"] as Node).set_meta("up", 1.0)
 	m.rotation = 0.0
@@ -273,15 +273,15 @@ func _shot_hut() -> void:
 	_cut(Vector2(-300, 20), 1.3)
 	_move(Vector2(-260, 10), 1.22, 4.5)
 	Sfx.play("rustle", 0.5)
-	await _wait(1.5)
+	await _wait(1.2)
 	m.hands = ["stretch", "stretch"] as Array[String]
 	m.nod = -0.2
-	await _wait(1.1)
+	await _wait(0.85)
 	m.hands = ["rest", "rest"] as Array[String]
 	m.nod = 0.0
 	m.sit = 0.0
 	Sfx.play("step_a", 0.6)
-	await _wait(0.6)
+	await _wait(0.35)
 	# One step to the drawing pinned by the bunk; take it down.
 	m.step_gain = 0.7
 	m.walk_to(-440.0, 140.0)
@@ -289,7 +289,7 @@ func _shot_hut() -> void:
 	await _arrive(m)
 	m.hands[0] = "reach"
 	m.hand_at[0] = OpeningSets.HUT_DRAWING
-	await _wait(0.5)
+	await _wait(0.4)
 	(p["drawing"] as Node2D).visible = false
 	Sfx.play("rustle", 0.4, 1.4)
 	m.props[1] = "paper"
@@ -299,14 +299,14 @@ func _shot_hut() -> void:
 	m.hand_at[1] = Vector2(26, -80)
 	m.look_at = null
 	m.nod = 0.4
-	await _wait(0.7)
+	await _wait(0.5)
 	# Close: the drawing. A sun too big for the mountain, and his words.
 	var insert: Node2D = p["insert"]
 	insert.visible = true
 	_cut(INSERT, 1.0)
-	_move(INSERT + Vector2(0, -20), 1.06, 4.0)
-	await _wait(1.3)
-	await _say("OP_NAME_MOREAU", "OP_L_HOME", VOICE_YOU, false, 0.9)
+	_move(INSERT + Vector2(0, -20), 1.06, 3.4)
+	await _wait(0.9)
+	await _say("OP_NAME_MOREAU", "OP_L_HOME", VOICE_YOU, false, 0.8)
 	insert.visible = false
 	# Back: coat, then the helmet, and the drawing goes into its lining.
 	m.nod = 0.0
@@ -350,15 +350,19 @@ func _shot_hut() -> void:
 	m.hat = "helmet"
 	Sfx.play("clink", 0.3, 1.3)
 	m.look_at = OpeningSets.HUT_RADIO
-	await _wait(0.6)
+	await _wait(0.5)
 	m.hands = ["helmet", "rest"] as Array[String]
-	await _wait(0.6)
+	await _wait(0.4)
 	lamp.set_meta("on", false)
 	m.look_at = null
 	m.hands = ["rest", "rest"] as Array[String]
-	# Across the room for the pickaxe, then the door, and the cold.
-	_follow(m, Vector2(220, -30), 1.6, 1.15, 2.0, Vector2(-600, 380))
-	m.walk_to(OpeningSets.HUT_PICK_X - 60.0, 190.0)
+	# Cut on the move: across the room for the pickaxe, then the door, and the cold.
+	m.position.x = 150.0
+	m.walk_to(OpeningSets.HUT_PICK_X - 60.0, 180.0)
+	m.snap()
+	m.set("_vel", 150.0)
+	_cut(Vector2(330, -20), 1.2)
+	_follow(m, Vector2(200, -30), 1.2, 1.15, 3.0, Vector2(-600, 380))
 	await _arrive(m)
 	m.hands[0] = "reach"
 	m.hand_at[0] = Vector2(OpeningSets.HUT_PICK_X + 20.0, 120.0)
@@ -379,7 +383,7 @@ func _shot_hut() -> void:
 	await _arrive(m)
 	m.hunch = 1.0
 	m.walk_to(OpeningSets.HUT_DOOR.end.x + 140.0, 150.0)
-	await _wait(0.9)
+	await _wait(0.7)
 	await _fade_to(1.0, 0.9)
 
 
@@ -643,13 +647,13 @@ func _shot_rim() -> void:
 	_fade_to(0.0, 1.0)
 	m.walk_to(-740.0, 150.0)
 	tomas.look_at = m
-	await _wait(2.4)
+	await _wait(2.0)
 	boss.work = ""
 	boss.hands = ["rest", "hold"] as Array[String]
 	boss.hand_at[1] = Vector2(10, -60)
 	boss.facing = -1
 	boss.look_at = m
-	await _wait(0.8)
+	await _wait(0.6)
 	boss.walk_to(-610.0, 80.0)
 	await _arrive(m)
 	tomas.look_at = null
@@ -707,8 +711,8 @@ func _shot_rim() -> void:
 	var cert: Node2D = p["cert"]
 	cert.visible = true
 	_cut(INSERT, 1.0)
-	_move(INSERT + Vector2(-20, 30), 1.08, 3.2)
-	await _wait(3.0)
+	_move(INSERT + Vector2(-20, 30), 1.08, 2.8)
+	await _wait(2.6)
 	cert.visible = false
 	m.nod = 0.0
 	m.look_at = boss
@@ -766,18 +770,18 @@ func _shot_rim() -> void:
 	ines.hands = ["gesture", "rest"] as Array[String]
 	await _say("OP_NAME_INES", "OP_L_CLIPPED", VOICE_INES, false, 0.4, ines)
 	m.hands = ["shoulder", "helmet"] as Array[String]
-	await _wait(0.9)
+	await _wait(0.7)
 	m.hands = ["shoulder", "rest"] as Array[String]
 	# A look down the hole: ice, then dark, and far below, faint colours.
 	ines.look_at = null
 	ines.hands = ["rest", "rest"] as Array[String]
 	ines.walk_to(-244.0, 140.0)
-	_move(Vector2(OpeningSets.RIM_CABLE_X + 240.0, y + 1300.0), 0.8, 3.2)
-	await _wait(1.8)
+	_move(Vector2(OpeningSets.RIM_CABLE_X + 240.0, y + 1300.0), 0.8, 3.0)
+	await _wait(1.6)
 	_show_caption("OP_CAP_DEPTH")
-	await _wait(3.0)
-	_move(Vector2(OpeningSets.RIM_CABLE_X - 120.0, y - 90.0), 1.35, 2.2)
-	await _wait(2.2)
+	await _wait(2.6)
+	_move(Vector2(OpeningSets.RIM_CABLE_X - 120.0, y - 90.0), 1.35, 2.0)
+	await _wait(1.9)
 	ines.facing = 1
 	ines.hands = ["work", "work"] as Array[String]
 	ines.work = "lever"

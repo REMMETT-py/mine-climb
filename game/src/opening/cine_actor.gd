@@ -99,11 +99,13 @@ func _process(delta: float) -> void:
 	_t += delta
 	if not is_nan(goal_x):
 		var dx := goal_x - position.x
-		# Ease in and out: speed builds over a step or two and bleeds off before the stop.
-		var want := clampf(dx * 1.9, -max_speed, max_speed)
-		_vel = move_toward(_vel, want, max_speed * 1.9 * delta)
+		# Speed builds over a step or two; the stop takes one or two steps, like a person's.
+		var brake := max_speed * 2.6
+		var want := signf(dx) * minf(max_speed, sqrt(2.0 * brake * absf(dx)))
+		var slowing := absf(want) < absf(_vel) and signf(want) == signf(_vel)
+		_vel = move_toward(_vel, want, (brake * 1.3 if slowing else max_speed * 1.9) * delta)
 		position.x += _vel * delta
-		if absf(dx) < 1.5 and absf(_vel) < 14.0:
+		if absf(dx) < 3.0 and absf(_vel) < 70.0:
 			position.x = goal_x
 			_vel = 0.0
 			goal_x = NAN
