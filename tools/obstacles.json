@@ -11340,6 +11340,52 @@
     9801.12,
     1825.1
    ]
+  },
+  {
+   "id": "B07-S16-O02",
+   "biome": "B07",
+   "segment": "B07-S16",
+   "mechanics": [
+    "hook_shatter",
+    "resonance_note",
+    "release_launch"
+   ],
+   "modifiers": [
+    "fast"
+   ],
+   "difficulty": 66,
+   "fall_cost_m": 6.0,
+   "layout_hash": "aea0832dff9906ea",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    9825.02,
+    1826.8,
+    9831.02,
+    1829.9
+   ]
+  },
+  {
+   "id": "B07-S16-O03",
+   "biome": "B07",
+   "segment": "B07-S16",
+   "mechanics": [
+    "beam_redirect",
+    "hook_shatter",
+    "swing_transfer"
+   ],
+   "modifiers": [
+    "chain"
+   ],
+   "difficulty": 66,
+   "fall_cost_m": 6.0,
+   "layout_hash": "f4e9d9a66f33f2d2",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    9858.12,
+    1828.0,
+    9864.12,
+    1831.1
+   ]
   }
  ],
  "built_biomes": [

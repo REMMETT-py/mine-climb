@@ -4826,6 +4826,109 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
+    def down_to(y):
+        """Down a few shelves between rooms to height y: a breath, never a test."""
+        while t.f > y + 0.25:
+            paved(2.2, t.f - min(1.5, t.f - y), roof=9.0)
+        paved(2.0, roof=9.0)
+
+    t.begin("B07-S16-O02", ["hook_shatter", "resonance_note", "release_launch"], ["fast"], difficulty=66, fall_cost=6.0)
+    # The Glass Bell: a crystal ring hung from a bell. Catch it and the long
+    # bar of humming crystal past it starts to sing: one swing, let go onto
+    # the bar, and run its whole length before the note dies. The ring is
+    # gone behind you either way.
+    paved(1.0)
+    dev("B07S16b")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f, roof=10.0)
+    e = t.x
+    ax = round(e + 1.9, 2)
+    N = note(round(ax + 3.6, 2), round(ax + 16.6, 2), f + 4.0)
+    A = W.hook(ax, f + 5.6, 0.4, 1.5, kind="shatter", bell=bell_of(N))
+    xw = round(N[1] + 1.4, 2)
+    out = N[2] + 0.8
+    low = f - 4.0
+    over(low, N[2], out)
+    floor(xw, low, roof=10.0)
+    paved(6.0, out)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("R", "x>=", e - 0.3)
+    t.go("RJS", "mode", "HOOK", ring_aim(A))
+    with t.must_fail("riding the back swing first: the crystal ring breaks under the pick", limit=900):
+        t.go("S", "dir", -1, ring_aim(A))
+        t.go("S", "dir", 1, ring_aim(A))
+        t.go("S", "x>=", ax + 0.6, ring_aim(A))
+        t.go("R", "land", [N[2], N[0] - 0.25, N[1] + 0.25])
+    with t.choose("r", spread(ax - 0.4, ax + 1.8, 45), need=3, what="when to let go onto the singing bar", unit="m", limit=900) as r:
+        t.go("S", "x>=", r, ring_aim(A))
+        t.go("R", "land", [N[2], N[0] - 0.25, N[1] + 0.25])
+        t.go("R", "x>=", N[1] - 0.3)
+        t.go("RJ", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+    down_to(f + 0.6)
+
+    t.begin("B07-S16-O03", ["beam_redirect", "hook_shatter", "swing_transfer"], ["chain"], difficulty=66, fall_cost=6.0)
+    # Light for the Last Ring: turn the prism at the edge and the beam lays
+    # itself on a dark ledge far out over the gallery. Two crystal rings lead
+    # there, each breaking as you leave it: no second try at either.
+    paved(1.0)
+    dev("B07S16c")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f, roof=10.0)
+    e = t.x
+    A = W.hook(round(e + 1.9, 2), f + 5.6, 0.4, 1.5, kind="shatter")
+    ax = A["at"][0]
+    B = W.hook(round(ax + 6.2, 2), f + 5.6, 0.4, 1.5, kind="shatter")
+    bx = B["at"][0]
+    D = dark(round(bx + 2.6, 2), round(bx + 4.0, 2), f + 4.4)
+    P = prism_on_floor(e - 0.4, f, [DOWN, aim_dir(e - 0.4, f + 0.35, (D[0] + D[1]) * 0.5, D[2] - 0.25)])
+    W.beam(P[0], f + 6.6, DOWN, 40.0)
+    xw = round(D[1] + 2.4, 2)
+    out = D[2] + 1.0
+    low = f - 4.5
+    over(low, D[2], out)
+    floor(xw, low, roof=11.0)
+    paved(6.0, out)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    t.go("R", "x>=", P[0] - 1.25)
+    t.go("", "vx<=", 0.0)
+    with t.must_fail("both rings with the prism unturned: the ledge is dark", limit=1200):
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJS", "mode", "HOOK", ring_aim(A))
+        t.go("S", "x>=", ax + 1.3, ring_aim(A))
+        catch(B)
+        t.go("S", "x>=", bx + 1.3, ring_aim(B))
+        t.go("R", "land", [D[2], D[0] - 0.25, D[1] + 0.25])
+    turn(P)
+    t.go("R", "x>=", e - 0.3)
+    t.go("RJS", "mode", "HOOK", ring_aim(A))
+    with t.choose("r1", spread(ax - 0.2, ax + 1.7, 39), need=3, what="when to let go of the first crystal ring", unit="m", limit=700) as r1:
+        t.go("S", "x>=", r1, ring_aim(A))
+        catch(B)
+    for late in (1.4, 1.6, 1.8, 2.0, 2.2):
+        with t.must_fail(f"a late release, {late:.1f} m past the ring, for the rock beyond the ledge: out of reach", limit=700):
+            t.go("S", "x>=", bx + late, ring_aim(B))
+            t.go("R", "land", [out, xw - 0.3, xw + 6.0])
+    with t.choose("r2", spread(bx - 0.2, bx + 2.3, 51), need=3, what="when to let go of the second onto the lit ledge", unit="m", limit=700) as r2:
+        t.go("S", "x>=", r2, ring_aim(B))
+        t.go("R", "land", [D[2], D[0] - 0.25, D[1] + 0.25])
+        t.go("L", "vx<=", 0.0)
+        t.go("", "check", {"y": [D[2] - 0.05, D[2] + 0.05], "grounded": True})
+    t.go("L", "x<=", D[0] + 0.3)
+    t.go("", "vx>=", 0.0)
+    t.go("R", "x>=", D[1] - 0.3)
+    t.go("RJ", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+    down_to(f + 0.6)
+
     # ================================================================ the end of what is built
     if os.environ.get("CRYSTAL_HEIGHTS"):
         print(f"end plan +350.0, built {t.f - START:+.1f}", file=sys.stderr)
