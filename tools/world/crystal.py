@@ -1790,6 +1790,45 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
+    t.begin("B07-S06-O05", ["lamp_platform", "column_steps", "edge_landing"], ["narrow"], difficulty=57, fall_cost=4.5)
+    # Glass Needles: three thin needles of clouded crystal over a pit, each
+    # a little higher. Land on one, turn the lamp on the next and go: the
+    # one under you clouds half a second after the light leaves it.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0)
+    e = t.x
+    P = []
+    x = e + 2.2
+    for k in range(3):
+        P.append(glass(x, x + 0.9, f + 0.5 * (k + 1)))
+        x += 0.9 + 1.6
+    xw = round(x, 2)
+    out = P[-1][2] + 0.5
+    low = f - DEEP
+    over(low, P[0][2], out)
+    floor(xw, low)
+    paved(6.0, out)
+    pit_back(e, f, low, aim=pt(e - 20.0, f + 20.0))
+    t.go("R", "x>=", e - 0.6, mid(P[0]))
+    t.go("", "vx<=", 0.0, mid(P[0]))
+    for k, p in enumerate(P):
+        with t.choose(f"k{k}", list(range(4, 70, 2)), need=3, what=f"how long to hold right on the hop to needle {k + 1}") as hk:
+            t.go("RJ", "steps", hk, mid(p))
+            t.go("J", "land", [p[2], p[0] - 0.25, p[1] + 0.25], mid(p))
+            t.go("", "vx<=", 0.0, mid(p))
+            t.go("", "check", {"x": [p[0] - 0.2, p[1] + 0.2], "y": [p[2] - 0.05, p[2] + 0.05]})
+        if k == 0:
+            with t.must_fail("turning the lamp on the next needle and waiting: the one under you clouds", limit=400):
+                t.go("", "steps", 70, mid(P[1]))
+                t.go("", "check", {"y": [p[2] - 0.05, p[2] + 0.05], "grounded": True})
+    with t.choose("k3", list(range(4, 70, 2)), need=3, what="how long to hold right on the jump to the lip") as hk:
+        t.go("RJ", "steps", hk, pt(xw + 1.0, out - 0.4))
+        t.go("J", "land", [out, xw - 0.3, xw + 5.0], pt(xw + 1.0, out - 0.4))
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)
     W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
