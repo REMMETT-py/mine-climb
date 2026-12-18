@@ -1003,7 +1003,48 @@ def build(world, t) -> list:
     t.go("", "vx>=", 0.0)
     done(L13, R14)
 
-    END = R14
+    # ---------------------------------------------------------------- O02 Cap at the Rail's End
+    room("B08-S09-O02", ["bounce_cap", "cart_ride", "short_hop"], 1, 8.6, 143.4, 64, 9.0)
+    # A skip by the bracket runs right under one more beam, then climbs the
+    # right wall and stops under a shelf it cannot reach. A pale cap has
+    # rooted on a bracket beside the rail: jump onto it from the skip with
+    # the jump held, and it throws you up beside the shelf.
+    SK5 = cart_box(X(10.0), Y(143.52))
+    W.machine("cart", *SK5, IRON, legs=[[5.0, 0.0], [3.0, 7.0]], speed=3.5, back=3.0, hold=300)
+    BM3 = (X(13.0), Y(143.75), X(13.4), Y(144.2))
+    W.box(*BM3, IRON)
+    CP2 = (X(14.4), X(16.0), Y(149.8))
+    W.box(CP2[0], CP2[2] - 1.0, CP2[1], CP2[2] - 0.4, IRON)
+    W.box(CP2[0], CP2[2] - 0.4, CP2[1], CP2[2], CAP)
+    R15 = rock(X(10.2), X(13.0), Y(153.4), IRON)
+    W.prop("scaffold", R15[0], R15[2], w=2.8, low=Y(149.0))
+    lamp(X(19.4), Y(152.0))
+    t.go("R", "x>=", SK5[0] + 0.6)
+    t.go("", "vx<=", 0.0)
+    with t.choose(f"b{next(names)}", spread(BM3[0] - 1.6, BM3[0] - 0.2, 15), need=3, what="where to hop the beam", unit="m") as v:
+        t.go("", "x>=", v)
+        t.go("J", "steps", 8)
+        t.go("", "landed")
+        t.go("", "check", {"x": [BM3[2] + 0.1, BM3[2] + 2.0], "y": [SK5[3] - 0.05, SK5[3] + 0.05]})
+    t.go("", "mach_y>=", [SK5[0] + 0.8, SK5[3] - 0.1, SK5[3] + 6.99])
+    with nope("onto the cap without the jump held: too low", tag="t3", limit=900):
+        t.go("LJ", "steps", 6)
+        t.go("L", "vy<=", -1.0)
+        t.go("", "vy>=", 2.0)
+        t.go("L", "land", [R15[2], R15[0] - 0.3, R15[1] + 0.3])
+    falls_to(F, R14[2], "off the skip and past the cap: down onto the route below", tag="t4",
+             pre=lambda: (t.go("L", "steps", 60)))
+    with t.choose(f"c{next(names)}", list(range(20, 90, 2)), need=4, what="how long to hold left in the jump for the cap") as v:
+        t.go("LJ", "steps", v)
+        t.go("J", "vy<=", -1.0)
+        t.go("J", "vy>=", 2.0)
+        t.go("LJ", "land", [R15[2], R15[0] - 0.3, R15[1] + 0.3])
+    fall_to(-1, R15[0], (F, R14[2]), "a miss off the bracket drops onto the route below", wait=60)
+    t.go("L", "x<=", R15[0] + 0.8)
+    t.go("", "vx>=", 0.0)
+    done(R14, R15)
+
+    END = R15
     # (more rooms follow)
     top = END[2]
     stop(60)
