@@ -1789,7 +1789,25 @@ def build(world, t) -> list:
     t.go("", "vx>=", 0.0)
     done(R25, K26)
 
-    END = K26
+    # ================================================================ S26 Rust Rest (rest)
+    # A control gallery cut into the left wall, its window over the engines:
+    # a step across from the gantry, gauges and pipes, and quiet.
+    L24 = rock(SL, X(6.8), Y(288.0))
+    W.carve(SL - 4.6, Y(288.0), SL + 0.02, Y(291.4))
+    W.box(SL - 5.0, Y(286.8), SL + 0.02, Y(288.0))
+    W.prop("kestrel_gate", SL + 0.2, Y(288.0), w=4.6)
+    W.prop("wall_pipes", SL + 0.6, Y(291.4), h=12.0, n=3)
+    W.prop("wall_pipes", SR - 0.4, Y(283.0), h=14.0, n=2)
+    lamp(X(5.6), Y(288.0))
+    drop_from(-1, K26[0], F, K26[2], wait=0, tag="k1", why="a miss off the gantry for the gallery drops onto the route below")
+    t.go("L", "x<=", K26[0] + 0.3)
+    t.go("LJ", "land", [L24[2], SL - 4.6, L24[1] + 0.3])
+    t.go("L", "x<=", X(-1.4))
+    t.go("", "vx>=", 0.0)
+    mark("B08S26", X(-1.4), Y(288.0))
+    t.go("", "steps", 120)
+
+    END = L24
     # (more rooms follow)
     top = END[2]
     stop(60)
