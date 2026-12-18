@@ -109,7 +109,7 @@ class Shaft:
         """The shaft is built up to `top`: open above it for view_m more."""
         self.top = top + view_m
         self.walls(self.F - 2.0, self.top)
-        self.w.open_shaft(self.SL, self.F - 2.0, self.SR, self.top)
+        self.w.open_shaft(self.SL - 1.2, self.F - 2.0, self.SR + 1.2, self.top)
         y = self.F
         while y < self.top - 1e-6:
             self.w.prop("daylight", self.SL, y, w=INNER_M, h=round(min(32.0, self.top - y), 3), k=round((y - self.F) / 600.0, 3))
