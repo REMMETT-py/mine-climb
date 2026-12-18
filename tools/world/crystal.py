@@ -38,7 +38,7 @@ CAP = "cap"
 
 # The simulation's crystal rules (game/src/sim/player_sim.gd), to place rock.
 LAMP_RANGE = 6.0
-LAMP_SPREAD = 0.36
+LAMP_SPREAD = 0.18
 LAMP_LINGER = 60
 NOTE_STEPS = 300
 SHOULDER = 1.3
@@ -57,6 +57,15 @@ def build(world, t) -> list:
     keep = []
     DEEP = 3.0
     cmd0 = len(W.commands)
+
+    # Every room starts with a mark named after it ("B07S02O06"), so one room
+    # can be recorded alone while it is written: record_route.sh --from=B07S02O06.
+    begin_room = t.begin
+
+    def begin(oid, *args, **kwargs):
+        W.mark(oid.replace("-", ""), t.x - 1.0, t.f)
+        begin_room(oid, *args, **kwargs)
+    t.begin = begin
 
     # ------------------------------------------------------------ route
     def stop(steps=40):
@@ -239,11 +248,16 @@ def build(world, t) -> list:
     x0 = t.x
     paved(3.0, f)
     e = t.x
-    A = W.hook(e + 1.9, f + 5.8, 0.4, 1.5)
+    # The ring hangs 5.4 m up: a jump from anywhere in the two metres before it
+    # catches it. At 5.8 m only the top of a full jump reached the last link of
+    # its chain, from a strip of floor 0.6 m wide that nothing marked (Ruben).
+    A = W.hook(e + 1.9, f + 5.4, 0.4, 1.5)
     ax = A["at"][0]
-    G = glass(round(ax + 2.4, 2), round(ax + 4.6, 2), f + 4.9)
+    # The ledge is long and no higher than the swing throws you from most of
+    # its upswing: the let-go has room (it was 0.45 m of swing, under 100 ms).
+    G = glass(round(ax + 2.6, 2), round(ax + 6.0, 2), f + 4.0)
     xw = G[1]
-    out = f + 6.0
+    out = f + 5.2
     over(f, G[2])
     paved(xw - t.x, f, roof=9.0)                       # a miss drops you to the floor you started on
     paved(6.0, out)
@@ -254,7 +268,7 @@ def build(world, t) -> list:
         t.go("S", "x>=", ax + 0.9, ring_aim(A))
         t.go("R", "land", [G[2], G[0], G[1]], ring_aim(A))
     t.go("S", "x>=", ax - 0.2, mid(G))
-    with t.choose("r1", spread(ax + 0.2, ax + 1.7, 31), need=3, what="when to let go toward the lit ledge", unit="m", limit=700) as r1:
+    with t.choose("r1", spread(ax + 0.2, ax + 1.8, 33), need=8, what="when to let go toward the lit ledge", unit="m", limit=700) as r1:
         t.go("S", "x>=", r1, mid(G))
         t.go("R", "land", [G[2], G[0], G[1]], mid(G, -0.4))
     t.go("R", "x>=", G[1] - 0.9, mid(G, -0.4))
@@ -583,7 +597,7 @@ def build(world, t) -> list:
     t.go("R", "x>=", x0 - 1.5, mid(G1))
     with t.choose("tk", spread(e - 1.5, e + 0.27, 30), need=3, what="the jump off the wet runway", unit="m") as tk:
         t.go("R", "x>=", tk, mid(G1))
-        t.go("RJ", "land", [G1[2], G1[0] - 0.25, G1[1] + 0.25], mid(G2))
+        t.go("RJ", "land", [G1[2], G1[0] - 0.25, G1[1] + 0.25], mid(G1))      # the thin lamp: on the ledge you land on
     with t.choose("tk2", spread(G1[0], G1[1] + 0.27, 16), need=3, what="the jump on from the ledge, still sliding", unit="m") as tk2:
         t.go("R", "x>=", tk2, mid(G2))
         t.go("RJ", "land", [G2[2], G2[0] - 0.25, G2[1] + 0.25], mid(G2))
@@ -654,7 +668,9 @@ def build(world, t) -> list:
     x0 = t.x
     paved(3.0, f)
     e = t.x
-    T = [glass(e + 2.6, e + 4.4, f + 0.8), glass(e + 7.0, e + 8.8, f + 1.6), glass(e + 11.4, e + 13.2, f + 2.4)]
+    # The middle tile is short: the drop's shove takes you off it (with the lamp
+    # held on the tile you land on, a longer one let you ride the shove out).
+    T = [glass(e + 2.6, e + 4.4, f + 0.8), glass(e + 7.3, e + 8.5, f + 1.6), glass(e + 11.4, e + 13.2, f + 2.4)]
     xw = T[2][1] + 2.0
     out = f + 3.2
     low = f - DEEP
@@ -666,10 +682,10 @@ def build(world, t) -> list:
 
     def run_tiles():
         t.go("R", "x>=", e - 0.3, mid(T[0]))
-        t.go("RJ", "land", [T[0][2], T[0][0] - 0.25, T[0][1] + 0.25], mid(T[1]))
+        t.go("RJ", "land", [T[0][2], T[0][0] - 0.25, T[0][1] + 0.25], mid(T[0]))
         for k in (1, 2):
             t.go("R", "x>=", T[k - 1][1] - 0.3, mid(T[k]))
-            t.go("RJ", "land", [T[k][2], T[k][0] - 0.25, T[k][1] + 0.25], mid(T[k] if k == 2 else T[k + 1]))
+            t.go("RJ", "land", [T[k][2], T[k][0] - 0.25, T[k][1] + 0.25], mid(T[k]))      # the thin lamp stays on the tile you land on
         t.go("R", "x>=", T[2][1] - 0.3, pt(xw + 1.0, out - 0.4))
         t.go("RJ", "land", [out, xw - 0.25, xw + 5.0], pt(xw + 3.0, out - 0.4))
     t.go("R", "x>=", x0 - 0.5, mid(T[0]))
