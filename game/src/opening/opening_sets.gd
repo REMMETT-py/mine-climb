@@ -295,8 +295,37 @@ const HUT_FLOOR := 330.0
 const HUT_DRAWING := Vector2(-352.0, 30.0)
 const HUT_HOOK := Vector2(-90.0, -40.0)
 const HUT_PICK_X := 640.0
-const HUT_DOOR := Rect2(780, -170, 190, 500)
+const HUT_DOOR := Rect2(796, -170, 190, 500)   # its right post ends on a board edge
+const HUT_BOARD := 104.0
 const HUT_RADIO := Vector2(200.0, 146.0)
+
+## The hut's planked back wall from board `first` up to (not including) board
+## `last`, and the ceiling joist over them. Each board is a slightly different
+## brown, with grain and a knot or two, always the same for the same board.
+static func _hut_wall(c: CanvasItem, first: int, last: int) -> void:
+	var r := RandomNumberGenerator.new()
+	for i in range(first, last):
+		r.seed = 211 + i * 17
+		var x := -1500.0 + i * HUT_BOARD
+		var tone := r.randf_range(-0.03, 0.03)
+		grad(c, Rect2(x, -660, HUT_BOARD, HUT_FLOOR + 660), Color(0.2 + tone, 0.13 + tone, 0.1 + tone), Color(0.3 + tone, 0.19 + tone, 0.13 + tone))
+		c.draw_line(Vector2(x, -660), Vector2(x, HUT_FLOOR), Color(0.08, 0.05, 0.04, 0.7), 3.0)
+		c.draw_line(Vector2(x + 3, -660), Vector2(x + 3, HUT_FLOOR), Color(0.45, 0.3, 0.2, 0.18), 2.0)
+		for g in 3:
+			var gx := x + r.randf_range(18, 86)
+			c.draw_line(Vector2(gx, -660), Vector2(gx + r.randf_range(-6, 6), HUT_FLOOR), Color(0.1, 0.06, 0.05, 0.18), 1.5)
+		if r.randf() < 0.6:
+			var k := Vector2(x + r.randf_range(25, 80), r.randf_range(-500, 280))
+			c.draw_set_transform(k, 0.0, Vector2(1.0, 1.8))
+			c.draw_circle(Vector2.ZERO, 5.0, Color(0.12, 0.07, 0.05, 0.6))
+			c.draw_arc(Vector2.ZERO, 8.0, 0.0, TAU, 16, Color(0.12, 0.07, 0.05, 0.3), 1.5)
+			c.draw_set_transform(Vector2.ZERO)
+	# Ceiling joists.
+	var x0 := -1500.0 + first * HUT_BOARD
+	var wide := (last - first) * HUT_BOARD
+	c.draw_rect(Rect2(x0, -470, wide, 34), Color(0.14, 0.09, 0.07))
+	c.draw_line(Vector2(x0, -436), Vector2(x0 + wide, -436), Color(0.4, 0.27, 0.18, 0.5), 2.0)
+
 
 ## The bunk hut before dawn: two bunks (someone still asleep up top), the
 ## stove and its kettle, socks drying, the radio on the table, a bulb swinging
@@ -344,27 +373,7 @@ static func hut(parent: Node2D) -> Dictionary:
 	, -1, true)
 	# The room itself.
 	paint(parent, func(c: CanvasItem) -> void:
-		var r := RandomNumberGenerator.new()
-		r.seed = 211
-		# Planked walls, each board a slightly different brown, with grain and a knot or two.
-		for i in 29:
-			var x := -1500.0 + i * 104.0
-			var tone := r.randf_range(-0.03, 0.03)
-			grad(c, Rect2(x, -660, 104, HUT_FLOOR + 660), Color(0.2 + tone, 0.13 + tone, 0.1 + tone), Color(0.3 + tone, 0.19 + tone, 0.13 + tone))
-			c.draw_line(Vector2(x, -660), Vector2(x, HUT_FLOOR), Color(0.08, 0.05, 0.04, 0.7), 3.0)
-			c.draw_line(Vector2(x + 3, -660), Vector2(x + 3, HUT_FLOOR), Color(0.45, 0.3, 0.2, 0.18), 2.0)
-			for g in 3:
-				var gx := x + r.randf_range(18, 86)
-				c.draw_line(Vector2(gx, -660), Vector2(gx + r.randf_range(-6, 6), HUT_FLOOR), Color(0.1, 0.06, 0.05, 0.18), 1.5)
-			if r.randf() < 0.6:
-				var k := Vector2(x + r.randf_range(25, 80), r.randf_range(-500, 280))
-				c.draw_set_transform(k, 0.0, Vector2(1.0, 1.8))
-				c.draw_circle(Vector2.ZERO, 5.0, Color(0.12, 0.07, 0.05, 0.6))
-				c.draw_arc(Vector2.ZERO, 8.0, 0.0, TAU, 16, Color(0.12, 0.07, 0.05, 0.3), 1.5)
-				c.draw_set_transform(Vector2.ZERO)
-		# Ceiling joists.
-		c.draw_rect(Rect2(-1500, -470, 3000, 34), Color(0.14, 0.09, 0.07))
-		c.draw_line(Vector2(-1500, -436), Vector2(1500, -436), Color(0.4, 0.27, 0.18, 0.5), 2.0)
+		_hut_wall(c, 0, 29)
 		# Floor boards, a rug.
 		grad(c, Rect2(-1500, HUT_FLOOR, 3000, 320), Color(0.24, 0.15, 0.11), Color(0.07, 0.05, 0.04))
 		c.draw_line(Vector2(-1500, HUT_FLOOR), Vector2(1500, HUT_FLOOR), Color(0.55, 0.36, 0.24, 0.8), 4.0)
@@ -470,19 +479,11 @@ static func hut(parent: Node2D) -> Dictionary:
 		c.draw_rect(Rect2(HUT_HOOK + Vector2(-110, -14), Vector2(220, 14)), Color(0.38, 0.25, 0.17))
 		for k in 3:
 			c.draw_rect(Rect2(HUT_HOOK + Vector2(-80 + k * 80, 0), Vector2(8, 16)), Color(0.6, 0.55, 0.45))
-		# The door: planks, a bar, frost round its edges, light under it.
+		# The doorway: its frame, the dark of the opening (the leaf and the
+		# morning behind it are their own painters).
 		var d := HUT_DOOR
-		c.draw_rect(d.grow(10), Color(0.12, 0.08, 0.06))
-		for k in 4:
-			grad(c, Rect2(d.position.x + k * d.size.x / 4.0, d.position.y, d.size.x / 4.0 - 3, d.size.y), Color(0.33, 0.22, 0.15), Color(0.24, 0.15, 0.1))
-		c.draw_rect(Rect2(d.position.x, d.position.y + 90, d.size.x, 18), Color(0.2, 0.13, 0.09))
-		c.draw_rect(Rect2(d.position.x, d.end.y - 130, d.size.x, 18), Color(0.2, 0.13, 0.09))
-		c.draw_circle(d.position + Vector2(28, 250), 9.0, Color(0.75, 0.65, 0.4))
-		c.draw_rect(Rect2(d.position.x, d.end.y - 4, d.size.x, 4), Color(0.6, 0.72, 0.95, 0.7))
-		for k in 14:
-			var fy := 20.0 + fposmod(k * 137.0, d.size.y - 40.0)
-			c.draw_circle(d.position + Vector2(2.0 + float((k * 7) % 9), fy), 3.0 + float(k % 4), Color(0.86, 0.92, 1.0, 0.16))
-			c.draw_circle(Vector2(d.end.x - 2.0 - float((k * 5) % 8), d.position.y + fy), 2.0 + float(k % 3), Color(0.86, 0.92, 1.0, 0.12))
+		c.draw_rect(Rect2(d.position.x - 10, d.position.y - 10, d.size.x + 20, d.size.y + 10), Color(0.12, 0.08, 0.06))
+		c.draw_rect(Rect2(d.position.x - 10, d.position.y - 10, d.size.x + 20, d.size.y + 10), Color(0.38, 0.26, 0.17), false, 3.0)
 	, -2)
 	# Steam from the kettle; the fire behind its door; the light it throws.
 	paint(parent, func(c: Paint) -> void:
@@ -502,7 +503,7 @@ static func hut(parent: Node2D) -> Dictionary:
 			c.draw_circle(k0 + Vector2(58 + 20 * a + sin(c.t * 2.0 + n) * 6.0, -58 - 90 * a), 6.0 + 16.0 * a, Color(1, 1, 1, 0.22 * (1.0 - a)))
 		# Socks and a towel drying on a line over the stove.
 		var a := Vector2(300, -110)
-		var b := Vector2(840, -150)
+		var b := Vector2(770, -156)
 		sag(c, a, b, 26.0, Color(0.7, 0.66, 0.6), 2.0)
 		for n in 4:
 			var k := 0.2 + n * 0.19
@@ -629,18 +630,73 @@ static func hut(parent: Node2D) -> Dictionary:
 			c.draw_line(top + Vector2(0, 10), top.lerp(Vector2(top.x + 6.0, 262.0), 0.85), Color(0.45, 0.14, 0.12), 3.0)
 		c.draw_line(Vector2(pts[7].x, 250), Vector2(pts[6].x, 250), Color(0.45, 0.14, 0.12), 3.0)
 	, 4, true)
-	# Daylight behind the door, shown when it opens; snow blowing in.
-	var day := paint(parent, func(c: Paint) -> void:
+	# Outside, through the doorway: the first light over the camp, the snow
+	# going by, the truck's lamps, someone waiting. Hidden by the leaf until it opens.
+	paint(parent, func(c: Paint) -> void:
 		var d := HUT_DOOR
-		grad(c, d, Color(0.55, 0.66, 0.9), Color(0.94, 0.86, 0.84))
-		c.draw_rect(Rect2(d.position.x, d.end.y - 70, d.size.x, 70), Color(0.85, 0.9, 1.0))
-		far_figure(c, d.position + Vector2(130, d.size.y - 60), 70.0, Color(0.2, 0.24, 0.36), c.t, false)
-	, 0, true)
-	day.modulate.a = 0.0
-	out["day"] = day
-	out["day_glow"] = glow(parent, Vector2(870, 120), 760.0, Color(0.6, 0.75, 1.0, 0.0), 6)
+		grad(c, Rect2(d.position, Vector2(d.size.x, d.size.y * 0.62)), Color(0.2, 0.26, 0.5), Color(0.78, 0.68, 0.8))
+		grad(c, Rect2(d.position.x, d.position.y + d.size.y * 0.62, d.size.x, d.size.y * 0.1), Color(0.78, 0.68, 0.8), Color(0.96, 0.78, 0.7))
+		var base := d.position.y + d.size.y * 0.72
+		c.draw_colored_polygon(PackedVector2Array([Vector2(d.position.x, base), Vector2(d.position.x + 50, base - 34), Vector2(d.position.x + 110, base - 12),
+			Vector2(d.position.x + 150, base - 46), Vector2(d.end.x, base - 20), Vector2(d.end.x, base + 4), Vector2(d.position.x, base + 4)]), Color(0.36, 0.42, 0.62))
+		# Trodden snow from the horizon to the sill, blue where the hut shades it.
+		grad(c, Rect2(d.position.x, base, d.size.x, d.end.y - base), Color(0.8, 0.86, 0.98), Color(0.93, 0.95, 1.0))
+		c.draw_colored_polygon(PackedVector2Array([Vector2(d.position.x, d.end.y), Vector2(d.position.x, d.end.y - 40), Vector2(d.end.x, d.end.y - 16), Vector2(d.end.x, d.end.y)]), Color(0.62, 0.7, 0.9, 0.7))
+		for k in 4:
+			var fy := d.end.y - 14.0 - k * 22.0
+			c.draw_line(Vector2(d.position.x + 50 + k * 16, fy), Vector2(d.position.x + 74 + k * 16, fy - 3), Color(0.6, 0.68, 0.88, 0.8), 4.0)
+		# The truck waiting, lamps on, and someone beside it.
+		var cat := Vector2(d.position.x + 62, base + 6)
+		c.draw_rect(Rect2(cat + Vector2(-40, -30), Vector2(80, 26)), Color(0.62, 0.22, 0.16))
+		c.draw_rect(Rect2(cat + Vector2(8, -48), Vector2(32, 20)), Color(0.5, 0.18, 0.14))
+		c.draw_rect(Rect2(cat + Vector2(-42, -4), Vector2(84, 8)), Color(0.1, 0.1, 0.14))
+		radial(c, cat + Vector2(44, -18), 26.0, Color(1.0, 0.88, 0.55, 0.8), 16)
+		far_figure(c, Vector2(d.position.x + 138, base + 22), 52.0, Color(0.2, 0.24, 0.36), c.t, false)
+		# Snow going by on the wind.
+		for i in 26:
+			var sx := fposmod(i * 47.3 - c.t * (90.0 + (i % 5) * 26.0), d.size.x)
+			var sy := fposmod(i * 61.1 + c.t * (70.0 + (i % 3) * 30.0), d.size.y)
+			c.draw_circle(d.position + Vector2(sx, sy), 1.6 + (i % 3) * 0.9, Color(1, 1, 1, 0.8))
+	, -2, true)
+	# The leaf: planks, two bars, a latch, frost round its edges. Hinged on
+	# the left post; it opens outwards, away from us (`open` 0 shut .. 1 wide).
+	var leaf := paint(parent, func(c: Paint) -> void:
+		var d := HUT_DOOR
+		var open: float = c.get_meta("open", 0.0)
+		var wide := lerpf(d.size.x, 26.0, open)
+		var shade := 1.0 - 0.45 * open
+		for k in 4:
+			var r := Rect2(k * wide / 4.0, d.position.y, wide / 4.0 - lerpf(3.0, 1.0, open), d.size.y)
+			grad(c, r, Color(0.33 * shade, 0.22 * shade, 0.15 * shade), Color(0.24 * shade, 0.15 * shade, 0.1 * shade))
+		c.draw_rect(Rect2(0, d.position.y + 90, wide, 18), Color(0.2 * shade, 0.13 * shade, 0.09 * shade))
+		c.draw_rect(Rect2(0, d.end.y - 130, wide, 18), Color(0.2 * shade, 0.13 * shade, 0.09 * shade))
+		c.draw_circle(Vector2(wide - 28.0 * (wide / d.size.x), d.position.y + 250), 9.0 * (1.0 - 0.5 * open), Color(0.75, 0.65, 0.4))
+		# Its outer edge catches the morning once it is open.
+		c.draw_line(Vector2(wide, d.position.y), Vector2(wide, d.end.y), Color(0.75, 0.8, 0.95, 0.75 * open), 3.0)
+		if open < 0.05:
+			c.draw_rect(Rect2(0, d.end.y - 4, wide, 4), Color(0.6, 0.72, 0.95, 0.7))
+		for k in 14:
+			var fy := 20.0 + fposmod(k * 137.0, d.size.y - 40.0)
+			c.draw_circle(Vector2(2.0 + float((k * 7) % 9) * (wide / d.size.x), d.position.y + fy), 3.0 + float(k % 4), Color(0.86, 0.92, 1.0, 0.16))
+			c.draw_circle(Vector2(wide - 2.0 - float((k * 5) % 8) * (wide / d.size.x), d.position.y + fy), 2.0 + float(k % 3), Color(0.86, 0.92, 1.0, 0.12 * (1.0 - open)))
+	, -2, true)
+	leaf.position = Vector2(HUT_DOOR.position.x, 0)
+	out["door"] = leaf
+	# The wall to the right of the doorway and its post, painted again in
+	# front of the people: whoever steps out goes behind them, not through them.
+	paint(parent, func(c: CanvasItem) -> void:
+		var d := HUT_DOOR
+		var first := int(round((d.end.x + 10.0 + 1500.0) / HUT_BOARD))
+		_hut_wall(c, first, 29)
+		c.draw_rect(Rect2(d.end.x, d.position.y - 10, 10, d.size.y + 10), Color(0.12, 0.08, 0.06))
+		c.draw_line(Vector2(d.end.x + 10, d.position.y - 10), Vector2(d.end.x + 10, d.end.y), Color(0.38, 0.26, 0.17), 3.0)
+		c.draw_line(Vector2(d.end.x, d.position.y), Vector2(d.end.x, d.end.y), Color(0.7, 0.76, 0.92, 0.5), 2.0)
+		# The floor's edge runs on under the wall.
+		c.draw_line(Vector2(d.end.x, HUT_FLOOR), Vector2(1500, HUT_FLOOR), Color(0.55, 0.36, 0.24, 0.8), 4.0)
+	, 4)
+	out["day_glow"] = glow(parent, Vector2(890, 120), 760.0, Color(0.6, 0.75, 1.0, 0.0), 6)
 	var gust := snow(parent, 90, 520.0, 7, -1.0, Vector2(40, 240))
-	gust.position = Vector2(860, 80)
+	gust.position = Vector2(880, 80)
 	gust.emitting = false
 	out["gust"] = gust
 	# Soft dark corners.
@@ -1212,7 +1268,7 @@ static func ice(parent: Node2D, length: float) -> Dictionary:
 		beacon(c, top + Vector2(0, -8), Color(1.0, 0.3, 0.25), 0.6, 2.0)
 		# Floodlights into the hole.
 		floodlight(c, Vector2(2560, g), 300.0, Vector2(1.0, 0.7), 640.0, 180.0)
-		floodlight(c, Vector2(2840, g - 10), 230.0, Vector2(0.5, 1.0), 420.0, 140.0)
+		floodlight(c, Vector2(2840, g - 26), 214.0, Vector2(0.5, 1.0), 420.0, 140.0)   # its foot on the far lip, not on the wall of the hole
 	, 2, true)
 	smoke(parent, Vector2(1886, g - 170), 14, Color(0.85, 0.88, 0.95, 0.5), 1, 1.0)
 	smoke(parent, Vector2(1746, g - 170), 12, Color(0.85, 0.88, 0.95, 0.45), 1, 1.0)

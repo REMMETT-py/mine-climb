@@ -521,12 +521,15 @@ func _shot_hut() -> void:
 	m.look_at = null
 	m.hands = ["rest", "rest"] as Array[String]
 	# Cut on the move: across the room for the pickaxe, then the door, and the cold.
+	# The camera travels level with them; it never tips to the floor.
+	var door := OpeningSets.HUT_DOOR
+	var leaf: Node = p["door"]
 	m.position.x = 150.0
 	m.walk_to(OpeningSets.HUT_PICK_X - 60.0, 180.0)
 	m.snap()
 	m.set("_vel", 150.0)
 	_cut(Vector2(330, -20), 1.2)
-	_follow(m, Vector2(200, -30), 1.2, 1.15, 3.0, Vector2(-600, 380))
+	_follow(m, Vector2(200, -20.0 - OpeningSets.HUT_FLOOR), 1.2, 1.15, 3.0, Vector2(-600, 380))
 	await _arrive(m)
 	m.hands[0] = "reach"
 	m.hand_at[0] = Vector2(OpeningSets.HUT_PICK_X + 20.0, 120.0)
@@ -536,18 +539,41 @@ func _shot_hut() -> void:
 	m.props[0] = "shoulder_pick"
 	m.hands[0] = "shoulder"
 	await _wait(0.3)
-	m.walk_to(OpeningSets.HUT_DOOR.position.x + 40.0, 170.0)
-	await _wait(0.6)
-	var open := create_tween()
-	open.tween_property(p["day"], "modulate:a", 1.0, 0.6)
-	open.parallel().tween_property(p["day_glow"], "modulate:a", 0.55, 0.9)
+	# To the door: a hand on the latch.
+	m.walk_to(door.position.x + 70.0, 150.0)
+	await _arrive(m)
+	var latch := Vector2(door.end.x - 28.0, door.position.y + 250.0)
+	m.look_at = latch
+	m.hands[1] = "reach"
+	m.hand_at[1] = latch
+	await _wait(0.45)
+	Sfx.play("clink", 0.4, 0.8)
+	await _wait(0.15)
+	# It swings out into the morning: light and snow come in, the wind is loud.
+	var open := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	open.tween_method(func(v: float) -> void: leaf.set_meta("open", v), 0.0, 1.0, 0.8)
+	create_tween().tween_property(p["day_glow"], "modulate:a", 0.32, 1.1)
+	m.hand_at[1] = latch + Vector2(-70, 0)
 	(p["gust"] as CPUParticles2D).emitting = true
+	Sfx.play("creak", 0.18, 1.5)
 	Sfx.play("whoosh", 0.4, 0.6)
 	Sfx.loop("wind", 0.7)
-	await _arrive(m)
+	await _wait(0.55)
+	m.hands[1] = "rest"
+	m.look_at = null
+	await _wait(0.35)
+	# Out: over the sill and away to the right outside. The doorway's post and
+	# the wall beside it are in front of them from here on.
 	m.hunch = 1.0
-	m.walk_to(OpeningSets.HUT_DOOR.end.x + 140.0, 150.0)
-	await _wait(0.7)
+	_move(Vector2(470, -10), 1.3, 3.4)
+	m.walk_to(door.end.x + 190.0, 120.0)
+	var out := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	out.tween_property(m, "position:y", OpeningSets.HUT_FLOOR - 14.0, 0.9)
+	out.parallel().tween_property(m, "scale", Vector2.ONE * 2.18, 0.9)
+	out.parallel().tween_property(m, "modulate", Color(0.7, 0.74, 0.88), 0.9)
+	await _arrive(m)
+	# The open door, the snow blowing in over the boards.
+	await _wait(0.5)
 	await _fade_to(1.0, 0.9)
 
 
@@ -602,17 +628,19 @@ func _build_ice(stage: Node2D) -> Dictionary:
 	mech.work = "hammer"
 	mech.props = ["hammer", ""] as Array[String]
 	mech.offset_t = 0.4
-	var digger := _actor(stage, Vector2(2530.0, g + 8.0), 0.9, {"jacket": Color(0.55, 0.25, 0.22), "hat": "beanie", "hat_color": Color(0.85, 0.75, 0.3)})
+	var digger := _actor(stage, Vector2(2490.0, g + 8.0), 0.9, {"jacket": Color(0.55, 0.25, 0.22), "hat": "beanie", "hat_color": Color(0.85, 0.75, 0.3)})
 	digger.hands = ["work", "work"] as Array[String]
 	digger.work = "shovel"
 	digger.props = ["shovel", ""] as Array[String]
 	digger.facing = -1
 	digger.offset_t = 2.2
-	var boss := _actor(stage, Vector2(2860.0, g + 2.0), 0.9, BRAM)
+	# The foreman by the rig's near leg, on the snow well back from the lip,
+	# looking the rig over and writing it down.
+	var boss := _actor(stage, Vector2(2610.0, g + 10.0), 0.9, BRAM)
 	boss.hands = ["work", "work"] as Array[String]
 	boss.work = "write"
 	boss.props = ["", "clipboard"] as Array[String]
-	boss.facing = -1
+	boss.facing = 1
 	for a: CineActor in [marshal, mech, digger, boss]:
 		a.z_index = 4
 	# Someone carrying a crate along the camp, there and back.
