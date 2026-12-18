@@ -462,86 +462,161 @@ func _chute(entry: Dictionary) -> void:
 	var land := Vector2((float(entry["land"][0]) - at.x) * M, -(float(entry["land"][1]) - at.y) * M)
 	var dir := -top.normalized()                    # the way the stream runs
 	var out := Vector2(dir.y, -dir.x)              # up off the rock
-	# Falling water leaves the lip level and drops faster and faster: x grows
-	# evenly, y with the square. Moving along it evenly in time IS the speeding up.
-	var arc := func(u: float) -> Vector2:
+	var length := top.length()
+	# Ruben, build 0.7.4: "fix up the goofy ahh water flow into the cave". Real
+	# water, drawn soft-edged (no rectangle, no cut line): a shallow stream in a
+	# worn channel, a swell where it curls over the lip, a sheet that falls,
+	# breaks into ropes and spreads, and white water and mist where it lands.
+	# Everything is measured from this prop's own lip, mouth and landing.
+	var fall := func(u: float) -> Vector2:
+		# Off the lip level, faster and faster: x evenly, y with the square.
 		return Vector2(land.x * u, land.y * u * u)
-	var half := func(u: float, side: float, t: float) -> float:
-		# The fall is narrow and whole at the top, wider and torn lower down.
-		return (11.0 + 13.0 * u) * side + (1.0 + 4.0 * u) * sin(t * 7.0 + u * 13.0 + side * 1.9)
 	var water := OpeningSets.paint(self, func(c: OpeningSets.Paint) -> void:
-		var pale := Color(0.72, 0.9, 1.0)
-		var white := Color(0.94, 0.985, 1.0)
-		# The stream in the mouth: deep enough to carry a man, lost in the dark behind.
-		c.draw_polygon(PackedVector2Array([top, Vector2.ZERO, out * 20.0, top + out * 16.0]),
-			PackedColorArray([Color(0.25, 0.5, 0.66, 0.0), Color(0.42, 0.7, 0.86, 0.62), Color(0.62, 0.86, 0.98, 0.55), Color(0.4, 0.6, 0.75, 0.0)]))
-		var length := top.length()
-		for i in 30:
-			var along := fposmod(c.t * (330.0 + 45.0 * (i % 4)) + i * 97.0, length)
-			var p := top + dir * along + out * (3.0 + 15.0 * fposmod(i * 0.37, 1.0))
-			var near := clampf((along - length + 330.0) / 330.0, 0.0, 1.0)
-			c.draw_line(p, p + dir * (22.0 + 30.0 * near), Color(white, 0.5 * near), 2.0)
-		# The swell where it bends over the lip.
-		for i in 5:
-			var k := i / 4.0
-			c.draw_circle(Vector2(-26.0 + 30.0 * k, -15.0 + 9.0 * k + 1.5 * sin(c.t * 8.0 + i * 1.7)), 6.5 - 1.5 * k, Color(white, 0.34))
-		# The fall: a body of water, a brighter heart, and threads running down it.
-		var left := PackedVector2Array()
-		var right := PackedVector2Array()
-		var core_l := PackedVector2Array()
-		var core_r := PackedVector2Array()
-		var cols := PackedColorArray()
-		for j in 17:
-			var u := j / 16.0
-			var pt: Vector2 = arc.call(u)
-			left.append(pt + Vector2(half.call(u, -1.0, c.t), 0))
-			right.append(pt + Vector2(half.call(u, 1.0, c.t), 0))
-			core_l.append(pt + Vector2(0.45 * float(half.call(u, -1.0, c.t + 0.6)), 0))
-			core_r.append(pt + Vector2(0.45 * float(half.call(u, 1.0, c.t + 0.6)), 0))
-			cols.append(Color(0.46, 0.74, 0.92, 0.56 - 0.14 * u))
-		right.reverse()
-		core_r.reverse()
-		var body := left.duplicate()
-		body.append_array(right)
-		var body_cols := cols.duplicate()
-		var back := cols.duplicate()
-		back.reverse()
-		body_cols.append_array(back)
-		c.draw_polygon(body, body_cols)
-		var core := core_l.duplicate()
-		core.append_array(core_r)
-		var core_cols := PackedColorArray()
-		for j in core.size():
-			core_cols.append(Color(pale, 0.3))
-		c.draw_polygon(core, core_cols)
-		for i in 26:
-			var u := fposmod(c.t * (0.95 + 0.08 * (i % 3)) + i * 0.137, 1.0)
-			var lane := (fposmod(i * 0.618, 1.0) * 2.0 - 1.0) * 0.85
-			var u2 := minf(u + 0.05 + 0.05 * u, 1.0)
-			var p0: Vector2 = arc.call(u)
-			var p1: Vector2 = arc.call(u2)
-			c.draw_line(p0 + Vector2(lane * (11.0 + 13.0 * u), 0), p1 + Vector2(lane * (11.0 + 13.0 * u2), 0),
-				Color(white, 0.2 + 0.4 * fposmod(i * 0.41, 1.0)), 1.5 + 1.5 * fposmod(i * 0.29, 1.0))
-		# Where it lands: churned white water, and drops thrown up and out.
-		for i in 11:
-			var k := i / 10.0 * 2.0 - 1.0
-			var bob := sin(c.t * 5.0 + i * 2.1)
-			c.draw_circle(land + Vector2(k * 44.0 + 4.0 * bob, -2.0 - 5.0 * (1.0 - absf(k)) + 2.0 * bob), 6.0 + 7.0 * (1.0 - absf(k)) + 1.5 * bob, Color(white, 0.42))
+		var t := c.t
+		var body := Color(0.2, 0.36, 0.44)       # the water itself, dim in the dark
+		var pale := Color(0.6, 0.78, 0.86)
+		var white := Color(0.86, 0.93, 0.96)
+		var ember := Color(1.0, 0.64, 0.4)       # the lava's light caught on it
+		# -- The channel: rock worn smooth and dark by the water, under the stream.
+		var pts := PackedVector2Array()
+		var half := PackedFloat32Array()
+		var alpha := PackedFloat32Array()
+		for i in 41:
+			var s := i / 40.0
+			pts.append(top.lerp(Vector2.ZERO, s) - out * (4.0 + 1.5 * sin(s * 23.0)))
+			half.append(6.0 + 1.5 * sin(s * 37.0 + 1.0))
+			alpha.append(0.6 * smoothstep(0.0, 0.3, s))
+		soft_band(c, pts, half, alpha, Color(0.03, 0.02, 0.025), 0.35)
+		# -- The stream: shallow, in the channel, swelling as it nears the lip.
+		pts = PackedVector2Array()
+		half = PackedFloat32Array()
+		alpha = PackedFloat32Array()
+		for i in 41:
+			var s := i / 40.0
+			var swell := 2.6 * smoothstep(0.82, 1.0, s)
+			pts.append(top.lerp(Vector2.ZERO, s) + out * (1.5 + swell * 0.6 + 0.7 * sin(t * 2.1 + s * 29.0)))
+			half.append(6.5 + swell + 0.7 * sin(t * 3.1 - s * 41.0))
+			alpha.append(0.85 * smoothstep(0.02, 0.35, s))
+		soft_band(c, pts, half, alpha, body, 0.55)
+		# Its skin: a paler line that ripples, and light running down it.
+		for i in 41:
+			alpha[i] *= 0.32 * (0.6 + 0.4 * sin(i * 1.9 - t * 6.0))
+			half[i] = 1.6
+			pts[i] += out * 3.2
+		soft_band(c, pts, half, alpha, pale, 0.3)
 		for i in 16:
-			var age := fposmod(c.t * (1.3 + 0.1 * (i % 3)) + i / 16.0, 1.0)
+			var speed := 150.0 + 35.0 * (i % 3)
+			var along := fposmod(t * speed + i * 61.0, length)
+			var s0 := along / length
+			var dash := minf(12.0 + 14.0 * fposmod(i * 0.43, 1.0), length - along)
+			var lit := smoothstep(0.1, 0.4, s0)
+			var p0 := top + dir * along + out * (2.0 + 4.0 * fposmod(i * 0.37, 1.0))
+			var tint := ember if i % 5 == 0 else white
+			c.draw_line(p0, p0 + dir * dash, Color(tint, (0.22 if i % 5 == 0 else 0.3) * lit), 1.4)
+		# -- Over the lip and down. The top of the fall is one glassy sheet,
+		# curling over the edge; lower down it tears into ropes that thin and spread.
+		var base := out * 2.4
+		var sheet := PackedVector2Array()
+		var sheet_half := PackedFloat32Array()
+		var sheet_alpha := PackedFloat32Array()
+		for j in 25:
+			var u := j / 24.0
+			sheet.append(base + fall.call(u))
+			sheet_half.append(lerpf(9.0, 7.0, smoothstep(0.0, 0.3, u)) + 10.0 * smoothstep(0.3, 0.8, u))
+			sheet_alpha.append(0.82 * (1.0 - smoothstep(0.35, 0.85, u)) + 0.08)
+		soft_band(c, sheet, sheet_half, sheet_alpha, body.lerp(pale, 0.25), 0.55)
+		# The curl catches the light on its outer face.
+		var curl := PackedVector2Array()
+		var curl_half := PackedFloat32Array()
+		var curl_alpha := PackedFloat32Array()
+		for j in 9:
+			var u := j / 8.0 * 0.22
+			var tangent: Vector2 = (fall.call(u + 0.01) - fall.call(u)).normalized()
+			curl.append(base + fall.call(u) + Vector2(tangent.y, -tangent.x) * 4.5)
+			curl_half.append(1.8)
+			curl_alpha.append(0.5 * (1.0 - u / 0.22) * (0.8 + 0.2 * sin(t * 5.0)))
+		soft_band(c, curl, curl_half, curl_alpha, white, 0.3)
+		for k in 6:
+			var lane := (k / 5.0) * 2.0 - 1.0
+			var rope := PackedVector2Array()
+			var rope_half := PackedFloat32Array()
+			var rope_alpha := PackedFloat32Array()
+			for j in 25:
+				var u := j / 24.0
+				var spread := lane * 24.0 * smoothstep(0.25, 1.0, u) + 3.0 * u * sin(t * 2.6 + k * 1.7 + u * 7.0)
+				rope.append(base + fall.call(u) + Vector2(spread, 0))
+				rope_half.append(lerpf(5.5, 4.0, u) * (0.8 + 0.4 * fposmod(k * 0.37, 1.0)))
+				var broken := 0.55 + 0.45 * sin(u * 13.0 - t * 8.0 + k * 2.1)
+				rope_alpha.append((0.62 - 0.3 * u) * smoothstep(0.2, 0.5, u) * broken)
+			soft_band(c, rope, rope_half, rope_alpha, body.lerp(pale, 0.35 + 0.1 * (k % 2)), 0.45)
+		# Light running down the falling water.
+		for i in 14:
+			var u := fposmod(t * (0.9 + 0.08 * (i % 3)) + i * 0.137, 1.0)
+			var u2 := minf(u + 0.06, 1.0)
+			var lane := (fposmod(i * 0.618, 1.0) * 2.0 - 1.0) * 30.0
+			var p0: Vector2 = base + fall.call(u) + Vector2(lane * smoothstep(0.2, 1.0, u), 0)
+			var p1: Vector2 = base + fall.call(u2) + Vector2(lane * smoothstep(0.2, 1.0, u2), 0)
+			c.draw_line(p0, p1, Color(white, (0.12 + 0.22 * fposmod(i * 0.41, 1.0)) * (1.0 - 0.6 * u)), 1.3)
+		# -- Where it lands: churned white water under and on the surface,
+		# a few drops thrown out, and mist that rises and is gone.
+		var hit := land + Vector2(base.x, 0)
+		c.draw_set_transform(hit + Vector2(0, 12), 0.0, Vector2(2.6, 0.55))
+		OpeningSets.radial(c, Vector2.ZERO, 26.0, Color(pale, 0.2), 20)
+		c.draw_set_transform(Vector2.ZERO)
+		for i in 9:
+			var k := i / 8.0 * 2.0 - 1.0
+			var bob := sin(t * (2.4 + 0.3 * (i % 3)) + i * 2.1)
+			var r := 10.0 + 12.0 * (1.0 - absf(k)) + 1.6 * bob
+			OpeningSets.radial(c, hit + Vector2(k * 44.0 + 3.0 * bob, -3.0 - 7.0 * (1.0 - absf(k)) + 1.5 * bob), r, Color(white, 0.4), 14)
+		for i in 10:
+			var age := fposmod(t * (1.1 + 0.1 * (i % 3)) + i / 10.0, 1.0)
 			var side := -1.0 if i % 2 == 0 else 1.0
-			c.draw_circle(land + Vector2(side * (10.0 + (52.0 + 11.0 * (i % 4)) * age), -4.0 - (40.0 + 9.0 * (i % 3)) * sin(PI * age)),
-				3.2 * (1.0 - age) + 0.8, Color(white, 0.6 * (1.0 - age)))
+			c.draw_circle(hit + Vector2(side * (12.0 + (40.0 + 9.0 * (i % 4)) * age), -3.0 - (26.0 + 8.0 * (i % 3)) * sin(PI * age)),
+				1.0 + 1.4 * (1.0 - age), Color(white, 0.4 * (1.0 - age)))
+		for i in 3:
+			var age := fposmod(t * 0.22 + i / 3.0, 1.0)
+			OpeningSets.radial(c, hit + Vector2(sin(i * 2.4 + t * 0.3) * 18.0, -14.0 - 70.0 * age), 30.0 + 40.0 * age,
+				Color(pale, 0.07 * sin(PI * age)), 18)
 	, 0, true)
 	water.material = _unshaded()
-	for spot: Vector2 in [Vector2(-6, -8), land]:
+	for spot: Vector2 in [out * 6.0, land]:
 		var mist := Sprite2D.new()
 		mist.texture = _glow_tex
-		mist.scale = Vector2(1.5, 0.9) if spot == land else Vector2(0.9, 0.6)
-		mist.position = spot + Vector2(0, -18)
-		mist.modulate = Color(0.6, 0.83, 1.0, 0.16)
+		mist.scale = Vector2(1.4, 0.8) if spot == land else Vector2(0.7, 0.45)
+		mist.position = spot + Vector2(0, -16)
+		mist.modulate = Color(0.55, 0.75, 0.9, 0.11 if spot == land else 0.07)
 		mist.material = _unshaded(true)
 		add_child(mist)
+
+
+## A band along a path, soft at both edges: `pts` its middle, `half` its
+## half-width and `alpha` its strength at each point. One triangle list, so a
+## band that pinches to nothing is never a broken polygon.
+static func soft_band(c: CanvasItem, pts: PackedVector2Array, half: PackedFloat32Array, alpha: PackedFloat32Array, col: Color, core := 0.5) -> void:
+	var n := pts.size()
+	if n < 2:
+		return
+	var verts := PackedVector2Array()
+	var cols := PackedColorArray()
+	for j in n:
+		var tangent := (pts[mini(j + 1, n - 1)] - pts[maxi(j - 1, 0)]).normalized()
+		var nor := Vector2(-tangent.y, tangent.x)
+		var w := half[j]
+		var a := alpha[j]
+		verts.append(pts[j] - nor * w)
+		verts.append(pts[j] - nor * w * core)
+		verts.append(pts[j] + nor * w * core)
+		verts.append(pts[j] + nor * w)
+		cols.append(Color(col, 0.0))
+		cols.append(Color(col, a))
+		cols.append(Color(col, a))
+		cols.append(Color(col, 0.0))
+	var idx := PackedInt32Array()
+	for j in n - 1:
+		var b := j * 4
+		for k in 3:
+			idx.append_array(PackedInt32Array([b + k, b + k + 1, b + k + 5, b + k, b + k + 5, b + k + 4]))
+	RenderingServer.canvas_item_add_triangle_array(c.get_canvas_item(), idx, verts, cols)
 
 
 ## Where the real roof is over the local point p (pixels, y down): the local
