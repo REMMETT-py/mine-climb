@@ -11841,6 +11841,26 @@
     10072.35,
     2096.8
    ]
+  },
+  {
+   "id": "B08-S08-O02",
+   "biome": "B08",
+   "segment": "B08-S08",
+   "mechanics": [
+    "cart_ride",
+    "aim_pick"
+   ],
+   "modifiers": [],
+   "difficulty": 61,
+   "fall_cost_m": 9.0,
+   "layout_hash": "9290df90e865a744",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    10052.35,
+    2093.7,
+    10072.35,
+    2106.0
+   ]
   }
  ],
  "built_biomes": [

@@ -901,7 +901,44 @@ def build(world, t) -> list:
     t.go("", "vx>=", 0.0)
     done(REST1, L12)
 
-    END = L12
+    # ---------------------------------------------------------------- O02 The Jump-Switch
+    room("B08-S08-O02", ["cart_ride", "aim_pick"], 1, 3.0, 121.4, 61, 9.0)
+    # A second skip at the end of the shelf. Its rail climbs out over the
+    # shaft and forks: along to a dead end, or up a steep spur. A switch on a
+    # post beside the rail: strike it with the pick as you pass and the skip
+    # takes the spur, up beside the right wall's shelf.
+    SK2 = cart_box(X(4.8), Y(121.52))
+    sw2 = (X(10.6), Y(124.95))
+    W.machine("cart", *SK2, IRON, legs=[[7.0, 3.0], [4.0, 0.0]], alt=[2.0, 5.0], switch=list(sw2), speed=3.0, back=2.5, hold=240)
+    R13 = rock(X(17.0), SR, Y(130.6))
+    lamp(X(19.4), Y(130.0))
+    t.go("R", "x>=", SK2[0] + 0.7)
+    t.go("", "vx<=", 0.0)
+    with nope("no strike: the skip runs on to the end of the fork, far under the shelf", tag="s3", limit=1400):
+        t.go("", "mach_x>=", [SK2[0] + 0.8, SK2[3] - 0.1, SK2[0] + 10.99])
+        t.go("R", "x>=", SK2[0] + 11.0 + 1.2)
+        t.go("RJ", "land", [R13[2], R13[0] - 0.3, R13[1] + 0.3])
+    falls_to(F, L12[2], "no strike: back down with the skip, or off its end onto the route below", tag="s4",
+             pre=lambda: (t.go("", "mach_x>=", [SK2[0] + 0.8, SK2[3] - 0.1, SK2[0] + 10.99]), t.go("R", "x>=", SK2[0] + 12.6)))
+    with t.choose(f"k{next(names)}", spread(X(8.6), X(11.2), 14), need=3, what="where to strike the switch", unit="m") as v:
+        t.go("", "x>=", v)
+        t.go("S", "steps", 2, pt(*sw2))
+        t.go("", "steps", 10, pt(*sw2))
+        t.go("", "mach_y>=", [SK2[0] + 0.8, SK2[3] - 0.1, SK2[3] + 7.99])
+        t.go("R", "x>=", SK2[0] + 9.0 + 1.0)
+        t.go("RJ", "land", [R13[2], R13[0] - 0.3, R13[1] + 0.3])
+    with proof("a miss off the right shelf drops onto the route below", tag="s5", limit=3000):
+        t.go("", "steps", 60)
+        t.go("L", "x<=", R13[0] - 0.6)
+        t.go("", "landed")
+        t.go("", "at_rest", [SK2[0] + 0.8, SK2[3] - 0.1])
+        t.go("", "steps", 2)
+        t.go("", "check", {"y": [F - 0.05, SK2[3] + 0.05]})
+    t.go("R", "x>=", X(18.6))
+    t.go("", "vx<=", 0.0)
+    done(L12, R13)
+
+    END = R13
     # (more rooms follow)
     top = END[2]
     stop(60)
