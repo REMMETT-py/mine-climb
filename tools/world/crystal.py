@@ -1165,6 +1165,111 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(xw, out - 0.1, t.x, out + 3.0))
 
+    t.begin("B07-S04-O05", ["drip_timing", "resonance_note", "ledge_hop"], ["rhythm"], difficulty=52, fall_cost=6.0)
+    # Bells in the Rain: a low bridge of humming crystal over a pit, a higher
+    # shelf past its end, and over the bridge's end a heavy drop on its slow
+    # clock, just where you must stop to strike the shelf. Watch it fall,
+    # strike, run, strike again under the drip and hop up before the next
+    # bead is heavy, and before the bridge's note runs out.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0)
+    e = t.x
+    N1 = note(e + 0.3, e + 5.0, f + 1.0)
+    N2 = note(e + 5.6, e + 7.6, f + 2.4)
+    xw = N2[1] + 1.6
+    out = N2[2] + 0.6
+    low = f - DEEP
+    over(low, N1[2], N2[2], out)
+    floor(xw, low)
+    paved(6.0, out)
+    D = drip(N1[1] - 0.45, N1[2] + 4.4, N1[2], 300, phase=0, swell=80, push=-1, roof=N1[2] + 7.0)
+    pit_back(e, f, low)
+
+    def run_it(n, k=40):
+        t.go("", "steps", n)
+        strike(e + 0.6, N1[2] - 0.2, 18)
+        t.go("RJ", "steps", 12)
+        t.go("R", "land", [N1[2], N1[0] - 0.25, N1[1] + 0.25])
+        t.go("R", "x>=", N1[1] - 1.15)
+        t.go("", "vx<=", 0.0)
+        t.go("", "check", {"x": [N1[1] - 0.75, N2[0] - 0.3]})
+        strike(N2[0] + 0.2, N2[2] - 0.2, 18)
+        t.go("RJ", "steps", k)
+        t.go("J", "land", [N2[2], N2[0] - 0.25, N2[1] + 0.25])
+
+    t.go("R", "x>=", e - 0.9)
+    t.go("", "vx<=", 0.0)
+    t.go("", "drip_falls", D)
+    with t.must_fail("going as the next bead gathers: the drop shoves you off the bridge's end", limit=900):
+        run_it(180)
+    with t.choose("n", list(range(0, 300, 4)), need=3, what="when to strike and go, after a drop falls") as n:
+        run_it(n)
+    t.go("R", "x>=", N2[1] - 0.3)
+    t.go("RJ", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
+    t.begin("B07-S04-O06", ["resonance_note", "crumble_ledge", "ledge_hop"], ["crumble"], difficulty=53, fall_cost=6.4)
+    # The Falling Choir: a shelf of humming crystal, a ledge of ash over it,
+    # a second shelf over that. Strike, hop, hop, strike, hop. Linger on the
+    # ash and it drops you; if you are quick the first shelf is still singing
+    # and catches you, a last chance before the pit.
+    paved(1.0)
+    f = t.f
+    x0 = t.x
+    paved(3.0)
+    e = t.x
+    N1 = note(e + 0.3, e + 2.4, f + 1.2)
+    A = top_at(N1[1] - 0.5, N1[1] + 1.0, N1[2] + 1.2, ASH, 0.5)
+    N2 = note(A[1] + 0.1, A[1] + 1.9, A[2] + 1.3)
+    xw = N2[1] + 1.6
+    out = N2[2] + 0.6
+    low = f - DEEP
+    over(low, N1[2], A[2], N2[2], out)
+    floor(xw, low)
+    paved(6.0, out)
+    pit_back(e, f, low)
+
+    KASH = 30
+
+    def up_to_ash(k=KASH):
+        t.go("R", "x>=", e - 0.9)
+        t.go("", "vx<=", 0.0)
+        strike(e + 0.6, N1[2] - 0.2, 18)
+        t.go("RJ", "steps", 14)
+        t.go("J", "land", [N1[2], N1[0] - 0.25, N1[1] + 0.25])
+        t.go("", "vx<=", 0.0)
+        t.go("", "check", {"x": [N1[0] - 0.25, A[0] - 0.28]})
+        t.go("RJ", "steps", k)
+        t.go("J", "land", [A[2], A[0] - 0.25, A[1] + 0.1])
+        t.go("", "vx<=", 0.0)
+
+    t.go("R", "x>=", x0 - 1.0)
+    with t.must_fail("from the first shelf straight for the second, past the ash: too high"):
+        t.go("R", "x>=", e - 0.9)
+        t.go("", "vx<=", 0.0)
+        strike(e + 0.6, N1[2] - 0.2, 18)
+        t.go("RJ", "steps", 14)
+        t.go("J", "land", [N1[2], N1[0] - 0.25, N1[1] + 0.25])
+        strike(N2[0] + 0.2, N2[2] - 0.2, 18)
+        t.go("R", "x>=", N1[1] - 0.3)
+        t.go("RJ", "land", [N2[2], N2[0] - 0.25, N2[1] + 0.25])
+    with t.must_work("lingering on the ash: it drops you, and the first shelf, still singing, catches you", limit=900):
+        up_to_ash()
+        t.go("", "landed")
+        t.go("", "check", {"y": [N1[2] - 0.05, N1[2] + 0.05]})
+    with t.choose("ka", list(range(4, 80, 2)), need=3, what="how long to hold right on the hop onto the ash") as ka:
+        up_to_ash(ka)
+        t.go("", "check", {"x": [A[0], N2[0] - 0.3]})
+        strike(N2[0] + 0.2, N2[2] - 0.2, 18)
+        t.go("RJ", "land", [N2[2], N2[0] - 0.25, N2[1] + 0.25])
+    t.go("R", "x>=", N2[1] - 0.3)
+    t.go("RJ", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
     # ================================================================ the end of what is built
     paved(6.0, roof=8.0)
     W.finish = (t.x - 6.0, t.f - 0.1, t.x - 1.0, t.f + 2.0)
