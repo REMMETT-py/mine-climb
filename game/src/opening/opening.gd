@@ -146,6 +146,8 @@ func _process(delta: float) -> void:
 	_shake = maxf(0.0, _shake - delta * 14.0)
 	_camera.offset = Vector2(sin(Time.get_ticks_msec() * 0.09), cos(Time.get_ticks_msec() * 0.13)) * _shake
 	# Things close to the camera slide past faster than the set behind them.
+	# A stage that has been left is freed, and its layer goes with it.
+	_near = _near.filter(func(layer: Dictionary) -> bool: return is_instance_valid(layer["node"]))
 	for layer: Dictionary in _near:
 		var node: Node2D = layer["node"]
 		if node.is_visible_in_tree():
