@@ -13,6 +13,8 @@ const LILAC := Color(0.74, 0.69, 0.95)
 const WHITE := Color(0.96, 0.94, 1.0)
 const ROSE := Color(0.93, 0.62, 0.9)
 const BEAM := Color(1.0, 0.95, 0.82)
+const MAGENTA := Color(0.86, 0.1, 0.46)          # dark crystal, the kind only a beam wakes: deep magenta, never violet (Ruben)
+const MAGENTA_DEEP := Color(0.34, 0.03, 0.2)
 const LAMP_LIGHT := Color(0.86, 0.8, 1.0)
 
 
@@ -56,7 +58,10 @@ static func slab(parent: Node, rect: Rect2, index: int, humming: bool, dark := f
 	var low := rect.end.y
 	var x0 := rect.position.x
 	var x1 := rect.end.x
-	var tint := VIOLET.lerp(ROSE, 0.45) if humming else (VIOLET_DEEP.lerp(BEAM, 0.35) if dark else VIOLET)
+	if dark:
+		_dark_slab(parent, rect, rng)
+		return
+	var tint := VIOLET.lerp(ROSE, 0.45) if humming else VIOLET
 	_poly(parent, PackedVector2Array([rect.position, Vector2(x1, top), rect.end, Vector2(x0, low)]),
 		PackedColorArray([Color(tint.lerp(WHITE, 0.25), 0.9), Color(tint.lerp(WHITE, 0.25), 0.9),
 			Color(VIOLET_DEEP, 0.85), Color(VIOLET_DEEP, 0.85)]))
@@ -81,6 +86,39 @@ static func slab(parent: Node, rect: Rect2, index: int, humming: bool, dark := f
 		var py := rng.randf_range(top + 4.0, maxf(top + 5.0, low - 4.0))
 		_poly(parent, PackedVector2Array([Vector2(px, py - 3.0), Vector2(px + 1.5, py), Vector2(px, py + 3.0), Vector2(px - 1.5, py)]),
 			Color(WHITE, 0.8), true)
+
+
+## Dark crystal, the kind only a beam wakes (D-065): deep magenta where the
+## lamp's crystal is violet, cut in a row of diamonds like a prism's faces,
+## with a warm edge the colour of the beam. Told from clouded crystal at a
+## glance, awake or asleep, by its colour and by its cut.
+static func _dark_slab(parent: Node, rect: Rect2, rng: RandomNumberGenerator) -> void:
+	var top := rect.position.y
+	var low := rect.end.y
+	var x0 := rect.position.x
+	var x1 := rect.end.x
+	_poly(parent, PackedVector2Array([rect.position, Vector2(x1, top), rect.end, Vector2(x0, low)]),
+		PackedColorArray([Color(MAGENTA, 0.95), Color(MAGENTA, 0.95), Color(MAGENTA_DEEP, 0.95), Color(MAGENTA_DEEP, 0.95)]))
+	# A row of diamonds, the prism's own shape, all along the slab.
+	var h := low - top
+	var step := maxf(h * 1.1, 18.0)
+	var n := maxi(int((x1 - x0) / step), 1)
+	var pitch := (x1 - x0) / float(n)
+	for k in n:
+		var cx := x0 + pitch * (float(k) + 0.5)
+		var cy := (top + low) * 0.5
+		var rx := minf(pitch * 0.42, h * 0.7)
+		var ry := h * 0.36
+		_poly(parent, PackedVector2Array([Vector2(cx, cy - ry), Vector2(cx + rx, cy), Vector2(cx, cy + ry), Vector2(cx - rx, cy)]),
+			PackedColorArray([Color(BEAM, 0.75), Color(MAGENTA.lerp(WHITE, 0.3), 0.6), Color(MAGENTA_DEEP, 0.5), Color(MAGENTA.lerp(WHITE, 0.3), 0.6)]))
+	_line(parent, PackedVector2Array([Vector2(x0 + 1.0, top + 1.5), Vector2(x1 - 1.0, top + 1.5)]), Color(BEAM, 0.95), 3.0)
+	_line(parent, PackedVector2Array([Vector2(x0 + 1.0, low - 1.0), Vector2(x1 - 1.0, low - 1.0)]), Color(MAGENTA_DEEP.darkened(0.3), 0.9), 2.0)
+	for side: float in [x0 + 1.0, x1 - 1.0]:
+		_line(parent, PackedVector2Array([Vector2(side, top + 1.0), Vector2(side, low - 1.0)]), Color(MAGENTA.lerp(WHITE, 0.35), 0.9), 2.0)
+	for k in maxi(int(rect.size.x / 60.0), 1):
+		var px := rng.randf_range(x0 + 6.0, x1 - 6.0)
+		_poly(parent, PackedVector2Array([Vector2(px, top - 1.0), Vector2(px + 1.5, top + 2.0), Vector2(px, top + 5.0), Vector2(px - 1.5, top + 2.0)]),
+			Color(BEAM, 0.8), true)
 
 
 ## The geode the level opens into, behind the pylon: a vault of crystal points.
@@ -382,6 +420,8 @@ class Live:
 	var _beams: Array[Line2D] = []
 	var _cores: Array[Line2D] = []
 	var _prisms: Array[Polygon2D] = []
+	var _clocks: Array[Line2D] = []      # round each prism: how long its turned beam still holds
+	var _halos: Array[Polygon2D] = []    # where the pick can reach a prism: a soft disc
 	var _time := 0.0
 
 	func setup(p_sim: PlayerSim) -> void:
@@ -393,11 +433,33 @@ class Live:
 		_cone.material = add
 		add_child(_cone)
 		for p in sim.world.prism_count():
+			var halo := Polygon2D.new()
+			halo.material = add
+			var disc := PackedVector2Array()
+			var shades := PackedColorArray()
+			disc.append(Vector2.ZERO)
+			shades.append(Color(ROSE, 0.16))
+			for k in 25:
+				var a := TAU * float(k) / 24.0
+				disc.append(Vector2(cos(a), sin(a)) * Units.m(sim.world.prisms[p * SimWorld.PRISM_STRIDE + 2] + PlayerSim.PRISM_NEAR))
+				shades.append(Color(ROSE, 0.0))
+			halo.polygon = disc
+			halo.vertex_colors = shades
+			add_child(halo)
+			_halos.append(halo)
 			var gem := Polygon2D.new()
 			gem.material = add
 			gem.z_index = 1
 			add_child(gem)
 			_prisms.append(gem)
+			var clock := Line2D.new()
+			clock.material = add
+			clock.width = 5.0
+			clock.z_index = 1
+			clock.begin_cap_mode = Line2D.LINE_CAP_ROUND
+			clock.end_cap_mode = Line2D.LINE_CAP_ROUND
+			add_child(clock)
+			_clocks.append(clock)
 
 	func _px(x: float, y: float) -> Vector2:
 		return Vector2(Units.m(x), -Units.m(y - origin))
@@ -438,6 +500,9 @@ class Live:
 			_cone.vertex_colors = PackedColorArray([glow, Color(LAMP_LIGHT, 0.0), Color(LAMP_LIGHT, 0.0)])
 		var pieces := sim.beam_pieces
 		var n := pieces.size() / 4
+		# How strong each piece of light is: 1, or less down the beam from a
+		# prism whose turn is running out (its last PRISM_FADE steps).
+		var strength := 1.0
 		for i in maxi(n, _beams.size()):
 			var outer := _line_for(i, _beams, 22.0, Color(BEAM, 0.16))
 			var core := _line_for(i, _cores, 5.0, Color(BEAM, 0.55))
@@ -445,19 +510,63 @@ class Live:
 			outer.visible = shown
 			core.visible = shown
 			if shown:
+				var from_prism := _fade_at(pieces[i * 4], pieces[i * 4 + 1])
+				strength = 1.0 if from_prism < 0.0 else minf(strength, from_prism)
 				var pts := PackedVector2Array([_px(pieces[i * 4], pieces[i * 4 + 1]), _px(pieces[i * 4 + 2], pieces[i * 4 + 3])])
 				outer.points = pts
 				core.points = pts
 				var shimmer := 0.85 + 0.15 * sin(_time * 1.7 + float(i))
-				outer.default_color = Color(BEAM, 0.16 * shimmer)
+				# Fading, it also thins and trembles: plainly on its way out.
+				var tremble := 1.0 if strength >= 1.0 else 0.82 + 0.18 * sin(_time * 22.0)
+				outer.default_color = Color(BEAM, 0.16 * shimmer * strength * tremble)
+				core.default_color = Color(BEAM, 0.55 * (0.15 + 0.85 * strength) * tremble)
+				core.width = 5.0 * (0.4 + 0.6 * strength)
+				outer.width = 22.0 * (0.5 + 0.5 * strength)
+		var whole := float(PlayerSim.PRISM_HOLD + PlayerSim.PRISM_FADE)
 		for p in _prisms.size():
 			var o := p * SimWorld.PRISM_STRIDE
 			var at := _px(w.prisms[o], w.prisms[o + 1])
 			var r := Units.m(w.prisms[o + 2])
 			var dir := w.prism_dir(p, sim.prism_k[p] if p < sim.prism_k.size() else 0)
 			var ang := -TAU * float(dir) / float(Sim.AIM_UNITS)
+			var left := sim.prism_left[p] if p < sim.prism_left.size() else 0
 			var gem := _prisms[p]
 			gem.position = at
 			gem.rotation = ang
-			gem.polygon = PackedVector2Array([Vector2(r * 1.2, 0), Vector2(0, -r * 0.7), Vector2(-r * 0.8, 0), Vector2(0, r * 0.7)])
+			var swell := 1.0 + 0.1 * sin(_time * 3.0 + float(p))
+			if left > 0:
+				swell = 1.25
+			r *= swell
+			gem.polygon = PackedVector2Array([Vector2(r * 1.5, 0), Vector2(0, -r * 0.9), Vector2(-r * 1.0, 0), Vector2(0, r * 0.9)])
 			gem.vertex_colors = PackedColorArray([Color(WHITE, 0.95), Color(LILAC, 0.8), Color(VIOLET, 0.7), Color(ROSE, 0.8)])
+			_halos[p].position = at
+			_halos[p].modulate.a = 0.6 + 0.4 * sin(_time * 2.2 + float(p))
+			# The clock: a ring round a turned prism that runs down as its time
+			# does, white while it holds, rose and blinking while the beam fades.
+			var clock := _clocks[p]
+			clock.visible = left > 0
+			if left > 0:
+				var part := float(left) / whole
+				var arc := PackedVector2Array()
+				var steps := maxi(2, int(40.0 * part))
+				for k in steps + 1:
+					var a := -PI * 0.5 - TAU * part * float(k) / float(steps)
+					arc.append(at + Vector2(cos(a), sin(a)) * (Units.m(w.prisms[o + 2]) * 1.9 + 10.0))
+				clock.points = arc
+				var fading := left <= PlayerSim.PRISM_FADE
+				var blink := 0.55 + 0.45 * sin(_time * 24.0) if fading else 1.0
+				clock.default_color = Color(ROSE if fading else WHITE, 0.9 * blink)
+
+	## How strong the light leaving the prism at (x, y) is: 1 while it holds,
+	## falling to 0 over the last PRISM_FADE steps of its turn. -1 where no
+	## prism is (the crack a beam starts from).
+	func _fade_at(x: float, y: float) -> float:
+		var w := sim.world
+		for p in w.prism_count():
+			var o := p * SimWorld.PRISM_STRIDE
+			if is_equal_approx(w.prisms[o], x) and is_equal_approx(w.prisms[o + 1], y):
+				var left := sim.prism_left[p] if p < sim.prism_left.size() else 0
+				if left > 0 and left <= PlayerSim.PRISM_FADE:
+					return float(left) / float(PlayerSim.PRISM_FADE)
+				return 1.0
+		return -1.0

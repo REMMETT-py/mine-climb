@@ -1,8 +1,9 @@
 extends GutTest
 ## Singing Crystals (level 7, D-065): clouded crystal that turns solid where the
-## lamp's light (along the aim) or a beam falls on it and stays solid a fixed
-## moment after the light leaves; humming crystal that holds while its note
-## sounds after a strike; prisms that turn a beam; crystal rings that break
+## lamp's thin light (along the aim) falls on it and stays solid a fixed
+## moment after the light leaves; dark crystal that only a beam wakes; humming
+## crystal that holds while its note sounds after a strike; prisms that turn a
+## beam for a few seconds and swing back; crystal rings that break
 ## after one swing and grow back; bell rings whose catch sounds the humming
 ## crystal they are tuned to. All read from the keys, the aim and the step
 ## count: no randomness.
@@ -59,12 +60,17 @@ func test_the_lamp_has_a_range_and_a_cone() -> void:
 	w.add_box(-30.0, -1.0, 30.0, 0.0)
 	w.add_box(7.5, 1.0, 8.5, 1.5, LAMP)     # too far: beyond LAMP_RANGE
 	w.add_box(3.0, 4.5, 4.0, 5.0, LAMP)     # well above the aim line: outside the cone
+	w.add_box(4.0, 2.25, 5.0, 2.75, LAMP)   # 1.2 m above the line at 4.5 m: the old, wide lamp reached it
+	w.add_box(4.0, 0.3, 5.0, 0.7, LAMP)     # 0.6 m under the line at 4.5 m: inside the thin light
 	var s := PlayerSim.new(feel, w)
 	s.place(0.0, 0.0)
 	for i in 5:
 		s.step(0, AIM_RIGHT)
 	assert_eq(w.off[1], 1, "the lamp does not reach 7.5 m")
 	assert_eq(w.off[2], 1, "nor 3 m above the line it points along")
+	assert_eq(w.off[3], 1, "the light is thin (Ruben): 0.18 m to each side per metre, so 0.95 m off the line at 4 m is dark")
+	assert_eq(w.off[4], 0, "what lies within 0.18 m per metre of the line is lit")
+	assert_almost_eq(PlayerSim.LAMP_SPREAD, 0.18, 0.0001, "half the first lamp's 0.36")
 	for i in 5:
 		s.step(0, _aim_at(s, 3.5, 4.75))
 	assert_eq(w.off[2], 0, "aimed at, it wakes")
@@ -168,8 +174,9 @@ func test_a_strike_while_it_sounds_starts_the_note_again() -> void:
 func _prism_room() -> SimWorld:
 	var w := SimWorld.new()
 	w.add_box(-30.0, -1.0, 30.0, 0.0)
-	w.add_box(5.0, 4.0, 7.0, 4.5, LAMP)
-	w.add_box(-7.0, 4.0, -5.0, 4.5, LAMP)
+	var dark := SimWorld.material_index("beam_crystal")
+	w.add_box(5.0, 4.0, 7.0, 4.5, dark)
+	w.add_box(-7.0, 4.0, -5.0, 4.5, dark)
 	w.add_beam(0.0, 10.0, AIM_DOWN, 30.0)
 	w.add_prism(0.0, 5.0, 0.35, PackedInt32Array([AIM_RIGHT - 10, AIM_LEFT + 10]))
 	return w
@@ -208,10 +215,161 @@ func test_striking_the_prism_turns_it() -> void:
 		turned = turned or s.ev_strike == PlayerSim.STRIKE_PRISM
 	assert_true(turned, "the pick strikes the prism")
 	assert_eq(s.prism_k[0], 1)
+	assert_gt(s.prism_left[0], PlayerSim.PRISM_HOLD, "its clock is running")
 	for i in PlayerSim.LAMP_LINGER + 5:
 		s.step(0, AIM_UP)
 	assert_eq(w.off[2], 0, "now the left-hand slab is lit")
 	assert_eq(w.off[1], 1, "and the right one has faded")
+
+
+## Stands the miner on a step under the prism of _prism_room and strikes up at it.
+func _struck_prism_room() -> Array:
+	var w := _prism_room()
+	w.add_box(-1.0, 2.9, 1.0, 3.6)
+	var s := PlayerSim.new(feel, w)
+	s.place(0.0, 3.6)
+	s.step(0)
+	s.step(S, AIM_UP)
+	for i in 60:
+		s.step(0, AIM_UP)
+		if s.ev_strike == PlayerSim.STRIKE_PRISM:
+			break
+	return [w, s]
+
+
+func test_a_struck_prism_holds_then_fades_then_swings_back() -> void:
+	var made := _struck_prism_room()
+	var w: SimWorld = made[0]
+	var s: PlayerSim = made[1]
+	var whole := PlayerSim.PRISM_HOLD + PlayerSim.PRISM_FADE
+	assert_eq(PlayerSim.PRISM_HOLD, 360, "3 seconds turned")
+	assert_eq(PlayerSim.PRISM_FADE, 120, "then 1 second fading")
+	assert_eq(s.prism_left[0], whole)
+	assert_eq(s.prism_k[0], 1)
+	for i in whole - 1:
+		s.step(0, AIM_UP)
+		assert_eq(s.prism_k[0], 1, "turned through the hold and the fade (step %d)" % i)
+	assert_eq(w.off[2], 0, "the left-hand slab is held right to the end of the fade")
+	assert_eq(s.prism_left[0], 1)
+	s.step(0, AIM_UP)
+	assert_eq(s.prism_left[0], 0)
+	assert_eq(s.prism_k[0], 0, "exactly PRISM_HOLD + PRISM_FADE steps after the strike it is back as it was built")
+	assert_eq(w.off[1], 0, "the beam is back on the right-hand slab the same step")
+	for i in PlayerSim.LAMP_LINGER - 2:
+		s.step(0, AIM_UP)
+	assert_eq(w.off[2], 0, "the slab it left lingers LAMP_LINGER steps")
+	s.step(0, AIM_UP)
+	assert_eq(w.off[2], 1, "then it is a ghost again: nothing stays turned, nothing stays shut")
+
+
+func test_a_new_strike_starts_the_clock_again_and_never_turns_it_off() -> void:
+	var made := _struck_prism_room()
+	var s: PlayerSim = made[1]
+	for i in 300:
+		s.step(0, AIM_UP)
+	s.step(S, AIM_UP)
+	var again := false
+	for i in 40:
+		s.step(0, AIM_UP)
+		if s.ev_strike == PlayerSim.STRIKE_PRISM:
+			again = true
+			break
+	assert_true(again)
+	assert_eq(s.prism_k[0], 1, "a prism with two ways stays turned: a strike never sends it back to rest")
+	assert_eq(s.prism_left[0], PlayerSim.PRISM_HOLD + PlayerSim.PRISM_FADE, "and its clock starts again")
+
+
+func test_a_prism_with_three_ways_steps_round_the_turned_ones() -> void:
+	var w := SimWorld.new()
+	w.add_box(-30.0, -1.0, 30.0, 0.0)
+	w.add_beam(0.0, 6.0, AIM_DOWN, 30.0)
+	w.add_prism(0.0, 0.35, 0.35, PackedInt32Array([AIM_DOWN, AIM_RIGHT, AIM_UP + 100]))
+	var s := PlayerSim.new(feel, w)
+	s.place(-0.8, 0.0)
+	s.step(0)
+	var ways := []
+	for strike in 3:
+		s.step(S, _aim_at(s, 0.0, 0.35))
+		for i in 40:
+			s.step(0, _aim_at(s, 0.0, 0.35))
+		ways.append(s.prism_k[0])
+	assert_eq(ways, [1, 2, 1], "struck again and again it goes 1, 2, 1: its resting way comes back only with the clock")
+	for i in PlayerSim.PRISM_HOLD + PlayerSim.PRISM_FADE:
+		s.step(0, AIM_UP)
+	assert_eq(s.prism_k[0], 0)
+
+
+func test_a_prism_answers_a_strike_aimed_near_it() -> void:
+	# A prism on the floor 2.2 m away: further than the pick's 1.3 m reaches.
+	var w := SimWorld.new()
+	w.add_box(-30.0, -1.0, 30.0, 0.0)
+	w.add_beam(2.2, 6.0, AIM_DOWN, 30.0)
+	w.add_prism(2.2, 0.35, 0.35, PackedInt32Array([AIM_DOWN, AIM_RIGHT]))
+	var s := PlayerSim.new(feel, w)
+	s.place(0.0, 0.0)
+	s.step(0)
+	s.step(S, _aim_at(s, 2.2, 0.9))    # half a metre over it
+	var hit := false
+	for i in 40:
+		s.step(0, _aim_at(s, 2.2, 0.9))
+		hit = hit or s.ev_strike == PlayerSim.STRIKE_PRISM
+	assert_true(hit, "aimed half a metre off, from 2.2 m: it still turns (Ruben: easy to hit)")
+	# Aimed the other way it does not.
+	s = PlayerSim.new(feel, w)
+	s.place(0.0, 0.0)
+	s.step(0)
+	s.step(S, AIM_LEFT)
+	hit = false
+	for i in 40:
+		s.step(0, AIM_LEFT)
+		hit = hit or s.ev_strike == PlayerSim.STRIKE_PRISM
+	assert_false(hit, "a swing the other way leaves it alone")
+	# From 4 m it is out of reach, however well aimed.
+	s = PlayerSim.new(feel, w)
+	s.place(-1.8, 0.0)
+	s.step(0)
+	s.step(S, _aim_at(s, 2.2, 0.35))
+	hit = false
+	for i in 40:
+		s.step(0, _aim_at(s, 2.2, 0.35))
+		hit = hit or s.ev_strike == PlayerSim.STRIKE_PRISM
+	assert_false(hit, "4 m away is too far")
+
+
+func test_rock_between_keeps_the_pick_off_a_prism() -> void:
+	var w := SimWorld.new()
+	w.add_box(-30.0, -1.0, 30.0, 0.0)
+	w.add_box(0.8, 0.0, 1.2, 4.0)     # a wall between the miner and the prism
+	w.add_beam(2.0, 6.0, AIM_DOWN, 30.0)
+	w.add_prism(2.0, 0.35, 0.35, PackedInt32Array([AIM_DOWN, AIM_RIGHT]))
+	var s := PlayerSim.new(feel, w)
+	s.place(0.3, 0.0)
+	s.step(0)
+	s.step(S, _aim_at(s, 2.0, 0.35))
+	var hit := false
+	for i in 40:
+		s.step(0, _aim_at(s, 2.0, 0.35))
+		hit = hit or s.ev_strike == PlayerSim.STRIKE_PRISM
+	assert_false(hit, "the pick stops on the wall")
+
+
+func test_a_humming_crystal_in_the_swing_sounds_before_a_prism_nearby_turns() -> void:
+	var w := SimWorld.new()
+	w.add_box(-30.0, -1.0, 30.0, 0.0)
+	w.add_box(0.6, 1.0, 1.6, 1.5, NOTE)
+	w.add_beam(2.0, 6.0, AIM_DOWN, 30.0)
+	w.add_prism(2.0, 0.35, 0.35, PackedInt32Array([AIM_DOWN, AIM_RIGHT]))
+	var s := PlayerSim.new(feel, w)
+	s.place(0.0, 0.0)
+	s.step(0)
+	s.step(S, _aim_at(s, 1.0, 1.25))
+	var struck := -1
+	for i in 40:
+		s.step(0, _aim_at(s, 1.0, 1.25))
+		if s.ev_strike == PlayerSim.STRIKE_NOTE or s.ev_strike == PlayerSim.STRIKE_PRISM:
+			struck = s.ev_strike
+	assert_eq(struck, PlayerSim.STRIKE_NOTE, "the shelf the pick meets sings: the prism's wide zone never steals a note")
+	assert_eq(s.prism_left[0], 0)
 
 
 func test_rock_stops_a_beam() -> void:
@@ -243,6 +401,36 @@ func test_dark_crystal_wakes_in_a_beam_never_in_the_lamp() -> void:
 	for i in 200:
 		s.step(0, AIM_UP)
 	assert_eq(w.off[2], 0, "and it stays solid while the beam lasts")
+
+
+func test_clouded_crystal_ignores_a_beam() -> void:
+	var w := _bridge(LAMP)
+	w.add_beam(1.7, 5.0, AIM_DOWN, 30.0)
+	var s := PlayerSim.new(feel, w)
+	s.place(-1.0, 0.0)
+	for i in 30:
+		s.step(0, AIM_UP)
+	assert_eq(w.off[2], 1, "a beam straight through clouded crystal: still a ghost. Each light has its own crystal")
+	s.step(0, _aim_at(s, 1.7, -0.25))
+	assert_eq(w.off[2], 0, "the lamp wakes it")
+
+
+func test_the_prism_clock_is_in_the_snapshot_and_resets() -> void:
+	var made := _struck_prism_room()
+	var s: PlayerSim = made[1]
+	var before := s.snapshot()
+	s.step(0, AIM_UP)
+	assert_ne(before, s.snapshot(), "the running clock is state")
+	var copy := PlayerSim.new(feel, made[0])
+	copy.copy_from(s)
+	assert_eq(copy.prism_left[0], s.prism_left[0])
+	for i in 100:
+		s.step(0, AIM_UP)
+		copy.step(0, AIM_UP)
+	assert_eq(copy.snapshot(), s.snapshot(), "a copy runs down the same")
+	s.reset_world()
+	assert_eq(s.prism_left[0], 0, "a reset puts every prism back at rest")
+	assert_eq(s.prism_k[0], 0)
 
 
 func _ring_room() -> SimWorld:

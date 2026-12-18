@@ -14,6 +14,9 @@ const COL_MOSS := Color(0.36, 0.6, 0.3)
 const COL_CRYSTAL := Color(0.45, 0.31, 0.92, 0.9)
 const COL_CRYSTAL_LIT := Color(0.86, 0.82, 1.0, 0.9)
 const COL_BELL := Color(0.86, 0.5, 0.82, 0.92)
+const COL_FRAGILE := Color(1.0, 0.5, 0.96)          # a crystal ring: bright pink-violet, never the red of a ring that holds (Ruben)
+const COL_FRAGILE_DEEP := Color(0.62, 0.2, 0.78)
+const COL_FRAGILE_GLINT := Color(1.0, 0.93, 1.0)
 
 var radius_px := 36.0
 var chain_px := 120.0
@@ -22,7 +25,8 @@ var held := false             # the miner's pick is in it
 var grip := Vector2.ZERO      # while held: where the pick bites, from the ring, in pixels
 var kind := "ring"            # "ring", "chain" (long) or "rope" (hemp)
 var pivot := Vector2.INF      # a ring that sways on its own (Glow Forest): its stalk's root, from the ring, in pixels
-var crystal := false          # a crystal ring (Singing Crystals, D-065): the same red ring, its chain grown from a cluster of crystal
+var crystal := false          # a crystal ring (Singing Crystals, D-065): a ring of cracked pink-violet crystal, its chain grown from a cluster
+var regrow := -1.0            # a broken crystal ring: 0 just broken .. 1 whole again; below 0 = whole
 var bell := false             # a bell ring (D-065): the same red ring, its chain hung from a bell of humming crystal
 var ringing := 0.0            # seconds left of a bell's glow after it was caught
 
@@ -143,6 +147,9 @@ func _draw() -> void:
 		for bx in [-14.0, 14.0]:
 			draw_circle(top + Vector2(bx, 4.0), 2.6, COL_CHAIN)
 		_links(top + Vector2(0, 10), Vector2(0, -radius_px), 0.0)
+	if crystal and regrow >= 0.0:
+		_draw_regrowing()
+		return
 	# What hangs from the ring: what the pickaxe bites.
 	if not held:
 		var sway := sin(_time * (1.1 if kind == "ring" else 0.6)) * (0.05 if kind == "ring" else 0.025)
@@ -160,6 +167,9 @@ func _draw() -> void:
 				_rope(grip, tail)
 			else:
 				_links(grip, tail, 0.4)
+	if crystal:
+		_draw_fragile()
+		return
 	var color := COL_RING.lerp(COL_RING_HOT, _pulse)
 	draw_arc(Vector2.ZERO, radius_px * (1.0 + 0.12 * _pulse), 0.0, TAU, 40, color, maxf(8.0, radius_px * 0.26), true)
 	draw_arc(Vector2.ZERO, radius_px * (1.0 + 0.12 * _pulse) + radius_px * 0.1, -2.4, -0.9, 12, Color(1, 0.75, 0.65, 0.7), 2.0, true)
@@ -191,3 +201,75 @@ func _rope(from: Vector2, to: Vector2) -> void:
 		draw_line(a - side, a + side + span / n * 0.5, COL_ROPE_DARK, 1.6)
 	for k in 3:
 		draw_line(to, to + Vector2(-4.0 + k * 4.0, 9.0 + k % 2 * 3.0), COL_ROPE, 1.6)
+
+
+## The corners of a crystal ring: cut like a gem, twelve flat facets, never a
+## smooth circle. `scale` swells it on a catch.
+func _facet_points(r: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for k in 12:
+		var a := TAU * (float(k) + 0.5) / 12.0
+		pts.append(Vector2(cos(a), sin(a)) * r * (1.0 if k % 2 == 0 else 0.94))
+	return pts
+
+
+## A crystal ring (Ruben): bright pink-violet, faceted and visibly cracked, so
+## it reads as delicate at a glance: one swing and it breaks. As thick and as
+## bright as the red ring, with a glint that walks round it.
+func _draw_fragile() -> void:
+	var r := radius_px * (1.0 + 0.12 * _pulse)
+	var w := maxf(9.0, radius_px * 0.28)
+	var outer := _facet_points(r + w * 0.5)
+	var inner := _facet_points(r - w * 0.5)
+	var n := outer.size()
+	draw_circle(Vector2.ZERO, r + w * 1.5, Color(COL_FRAGILE, 0.1 + 0.05 * sin(_time * 2.3)))
+	for k in n:
+		var j := (k + 1) % n
+		# Each facet its own shade, lit from the upper left.
+		var mid := (outer[k] + outer[j]) * 0.5
+		var light := clampf(0.5 - 0.5 * mid.normalized().dot(Vector2(0.6, 0.8)), 0.0, 1.0)
+		var body := COL_FRAGILE_DEEP.lerp(COL_FRAGILE, 0.35 + 0.65 * light).lerp(COL_RING_HOT, _pulse * 0.5)
+		draw_colored_polygon(PackedVector2Array([outer[k], outer[j], inner[j], inner[k]]), body)
+		draw_line(outer[k], inner[k], Color(COL_FRAGILE_DEEP.darkened(0.45), 0.9), 1.5)
+	draw_polyline(outer + PackedVector2Array([outer[0]]), Color(COL_FRAGILE_GLINT, 0.9), 2.0, true)
+	draw_polyline(inner + PackedVector2Array([inner[0]]), Color(COL_FRAGILE_DEEP.darkened(0.3), 0.9), 1.5, true)
+	# The cracks: dark forked lines right through the ring, with a white edge.
+	for c: Array in [[0.9, 0.5], [2.75, -0.45], [4.6, 0.4]]:
+		var a := float(c[0])
+		var bend := float(c[1])
+		var p0 := Vector2(cos(a), sin(a)) * (r + w * 0.62)
+		var p1 := Vector2(cos(a + bend * 0.16), sin(a + bend * 0.16)) * r
+		var p2 := Vector2(cos(a - bend * 0.1), sin(a - bend * 0.1)) * (r - w * 0.62)
+		var fork := Vector2(cos(a + bend * 0.42), sin(a + bend * 0.42)) * (r + w * 0.3)
+		draw_polyline(PackedVector2Array([p0, p1, p2]), Color(0.1, 0.03, 0.16, 0.95), 3.0, true)
+		draw_line(p1, fork, Color(0.1, 0.03, 0.16, 0.95), 2.0, true)
+		draw_polyline(PackedVector2Array([p0 + Vector2(1.5, 1.0), p1 + Vector2(1.5, 1.0), p2 + Vector2(1.5, 1.0)]),
+			Color(COL_FRAGILE_GLINT, 0.75), 1.0, true)
+	# The shimmer: a glint walking round the facets, and a spark at its head.
+	var at := _time * 1.4
+	draw_arc(Vector2.ZERO, r + w * 0.2, at, at + 0.7, 8, Color(COL_FRAGILE_GLINT, 0.85), 3.0, true)
+	var head := Vector2(cos(at + 0.7), sin(at + 0.7)) * (r + w * 0.2)
+	var s := 5.0 + 2.0 * sin(_time * 5.0)
+	draw_line(head - Vector2(s, 0), head + Vector2(s, 0), Color(COL_FRAGILE_GLINT, 0.9), 1.5)
+	draw_line(head - Vector2(0, s), head + Vector2(0, s), Color(COL_FRAGILE_GLINT, 0.9), 1.5)
+
+
+## A broken crystal ring growing back (6 s): its stub on the cluster, and the
+## ring closing facet by facet, faint until it is whole. It cannot be caught
+## until then, and it does not look as if it could.
+func _draw_regrowing() -> void:
+	var r := radius_px
+	var w := maxf(9.0, radius_px * 0.28)
+	var outer := _facet_points(r + w * 0.5)
+	var inner := _facet_points(r - w * 0.5)
+	var n := outer.size()
+	var grown := int(floor(regrow * float(n)))
+	for k in n:
+		var j := (k + 1) % n
+		# It grows down both sides from the top, where the chain holds it.
+		var order := (k + 4) % n
+		var rank := mini(order, n - 1 - order) * 2
+		if rank < grown:
+			draw_colored_polygon(PackedVector2Array([outer[k], outer[j], inner[j], inner[k]]), Color(COL_FRAGILE, 0.28 + 0.25 * regrow))
+		else:
+			draw_line(outer[k], outer[j], Color(COL_FRAGILE, 0.22), 1.5, true)
