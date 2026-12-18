@@ -57,6 +57,9 @@ func test_walk_in_and_ride_up() -> void:
 	assert_almost_eq(s.x, 8.0, 0.01)
 	assert_almost_eq(s.y, 150.0, 0.001)
 	assert_eq(s.down_left, 0, "the landing never knocks him down")
+	for _i in 60:
+		s.step(R)
+	assert_gt(s.x, 9.0, "and he walks on at once, the key still held")
 
 
 func test_ride_ignores_keys() -> void:
