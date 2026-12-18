@@ -11318,6 +11318,28 @@
     9758.12,
     1833.9
    ]
+  },
+  {
+   "id": "B07-S16-O01",
+   "biome": "B07",
+   "segment": "B07-S16",
+   "mechanics": [
+    "beam_redirect",
+    "run_gap"
+   ],
+   "modifiers": [
+    "fast"
+   ],
+   "difficulty": 66,
+   "fall_cost_m": 4.0,
+   "layout_hash": "5680879b3c16819e",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    9795.12,
+    1822.0,
+    9801.12,
+    1825.1
+   ]
   }
  ],
  "built_biomes": [

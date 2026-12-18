@@ -4758,6 +4758,74 @@ def build(world, t) -> list:
     t.run_to(t.x - 1.5)
     t.end(area=(G[0], out - 0.1, t.x, out + 3.0))
 
+    # ================================================================ S16 Refraction (exam)
+    # Down a stair of shelves into a long gallery whose far wall is a face of
+    # crystal cut square by a saw. Everything the level taught, and now it
+    # fades as you use it: beams turned away from under you, notes, rings
+    # that break.
+    if os.environ.get("CRYSTAL_HEIGHTS"):
+        print(f"S16 plan {at('B07-S16') - START:+.1f}, built {t.f - START:+.1f}", file=sys.stderr)
+    seg_mark("B07S16")
+    paved(2.0, roof=10.0)
+    for _ in range(6):
+        paved(2.2, t.f - 1.5, roof=10.0)
+    W.prop("cut_face", t.x - 6.0, t.f, w=8.0)
+    paved(4.0, roof=10.0)
+
+    t.begin("B07-S16-O01", ["beam_redirect", "run_gap"], ["fast"], difficulty=66, fall_cost=4.0)
+    # Turn It Away: a prism hangs over the edge in a shaft of light. Strike it
+    # once and it lays the light on a dark slab below; jump down, and strike
+    # it again from the slab: the light swings on to a far slab, and the one
+    # under your feet holds half a second more. Run.
+    paved(1.0)
+    dev("B07S16a")
+    f = t.f
+    x0 = t.x
+    paved(3.0, f, roof=10.0)
+    e = t.x
+    D1 = dark(round(e + 1.2, 2), round(e + 4.8, 2), f - 1.0)
+    D2 = dark(round(D1[1] + 3.4, 2), round(D1[1] + 4.8, 2), f - 0.4)
+    px, py = round(e + 0.6, 2), f + 0.9
+    W.prism(px, py, [DOWN, aim_dir(px, py, (D1[0] + D1[1]) * 0.5, D1[2] - 0.25), aim_dir(px, py, (D2[0] + D2[1]) * 0.5, D2[2] - 0.25)])
+    W.beam(px, f + 7.0, DOWN, 40.0)
+    xw = round(D2[1] + 1.2, 2)
+    out = D2[2] + 0.6
+    low = D1[2] - 3.0
+    over(low, D1[2], D2[2], out)
+    floor(xw, low, roof=10.0)
+    paved(6.0, out)
+    pit_back(e, f, low)
+    t.go("R", "x>=", x0 - 0.6)
+    stop(20)
+    with t.must_fail("down onto the slab with the prism unturned: it is dark", limit=600):
+        t.go("R", "x>=", e - 0.3)
+        t.go("RJ", "land", [D1[2], D1[0] - 0.25, D1[1] + 0.25])
+    t.go("R", "x>=", e - 0.35)
+    t.go("", "vx<=", 0.0)
+    strike(px, py)
+    t.go("RJ", "steps", 10)
+    t.go("R", "land", [D1[2], D1[0] - 0.25, D1[1] + 0.25])
+    t.go("", "vx<=", 0.0)
+    t.go("L", "x<=", D1[0] + 0.5)
+    t.go("", "vx>=", 0.0)
+    t.go("", "check", {"x": [D1[0] - 0.1, D1[0] + 0.5]})
+    with t.must_fail("on for the far slab without the second strike: it is dark", limit=600):
+        t.go("R", "x>=", D1[1] - 0.3)
+        t.go("RJ", "land", [D2[2], D2[0] - 0.25, D2[1] + 0.25])
+    with t.must_fail("the second strike, and a breath: the slab fades under you", limit=600):
+        strike(px, py, 20)
+        t.go("", "steps", 70)
+        t.go("", "check", {"y": [D1[2] - 0.05, D1[2] + 0.05], "grounded": True})
+    t.go("S", "steps", 2, pt(px, py))
+    with t.choose("n", list(range(0, 60)), need=3, what="how long to wait after the second strike before running", limit=600) as n:
+        t.go("", "steps", n)
+        t.go("R", "x>=", D1[1] - 0.3)
+        t.go("RJ", "land", [D2[2], D2[0] - 0.25, D2[1] + 0.25])
+    t.go("R", "x>=", D2[1] - 0.3)
+    t.go("RJ", "land", [out, xw - 0.3, xw + 5.0])
+    t.run_to(t.x - 1.5)
+    t.end(area=(xw, out - 0.1, t.x, out + 3.0))
+
     # ================================================================ the end of what is built
     if os.environ.get("CRYSTAL_HEIGHTS"):
         print(f"end plan +350.0, built {t.f - START:+.1f}", file=sys.stderr)
