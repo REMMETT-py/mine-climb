@@ -293,3 +293,14 @@ func test_a_and_d_steer_the_rise_and_s_with_a_or_d_is_a_plain_dive() -> void:
 	_run(tap, Sim.IN_DOWN, 6)
 	tap.step(0, 0)
 	assert_false(tap.ev_geyser, "a tap of S is not a wind-up")
+
+
+func test_a_column_in_a_lake_wins_whatever_the_load_order() -> void:
+	# The lake first, as when its chunk streams in before the column's.
+	var w := SimWorld.new()
+	w.add_water(-10.0, 0.0, 10.0, 4.0)
+	w.add_water(-1.0, 0.0, 1.0, 8.0, 0.0, 4.0)
+	assert_eq(w.water_at(0.0, 2.0, 1.6), 1, "inside the column: the column, not the lake")
+	assert_eq(w.water_at(5.0, 2.0, 1.6), 0, "beside it: the lake")
+	assert_eq(w.water_at(0.0, 6.0, 1.6), 1, "above the lake: the column")
+	assert_eq(w.water_at(20.0, 2.0, 1.6), -1, "outside both: no water")

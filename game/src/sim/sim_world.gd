@@ -766,13 +766,20 @@ func water_count() -> int:
 
 
 ## The water a body with its feet at (px, py) and h tall stands or floats in, or -1.
+## Where bodies overlap (a rising column standing in a lake), the smallest one
+## wins, whatever order the chunks were loaded in.
 func water_at(px: float, py: float, h: float) -> int:
+	var best := -1
+	var best_size := INF
 	var i := 0
 	while i < waters.size():
 		if px >= waters[i] and px <= waters[i + 2] and py < waters[i + 3] and py + h > waters[i + 1]:
-			return i / WATER_STRIDE
+			var size := (waters[i + 2] - waters[i]) * (waters[i + 3] - waters[i + 1])
+			if size < best_size:
+				best = i / WATER_STRIDE
+				best_size = size
 		i += WATER_STRIDE
-	return -1
+	return best
 
 
 # ---------------------------------------------------------------- machines (Ghost Mine, D-071)

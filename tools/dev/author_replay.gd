@@ -88,6 +88,12 @@ func _init() -> void:
 				partial = true
 				if edge == "--from=":
 					first = int(marks[wanted]["index"])
+					# A mark inside a room: the room it is in names what follows.
+					var at_label := -1
+					for k: String in labels:
+						if int(k) <= first and int(k) > at_label:
+							at_label = int(k)
+							label = str(labels[k])
 					sim.place(float(marks[wanted]["at"][0]), float(marks[wanted]["at"][1]))
 					for _i in 30:
 						sim.step(0)
