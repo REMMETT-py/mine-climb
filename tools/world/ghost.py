@@ -628,7 +628,7 @@ def build(world, t) -> list:
     t.go("", "vx>=", 0.0)
     done(R9, K4)
 
-    def to_ring(h, d, h2, lo=0.2, hi=1.8, n=16, need=3, what="when to let go for the next ring", limit=900):
+    def to_ring(h, d, h2, lo=0.2, hi=1.8, n=16, need=3, what="when to let go for the next ring", limit=900, rise=0.0):
         """Hanging on h: let go where the swing passes a searched x toward d, and catch h2 in the air."""
         hx = h["at"][0]
         K = "R" if d > 0 else "L"
@@ -637,7 +637,7 @@ def build(world, t) -> list:
             t.go("S", "x>=" if d > 0 else "x<=", v, ring_aim(h))
             t.go(K, "steps", 3, ring_aim(h2))
             t.go(K + "S", "mode", "HOOK", ring_aim(h2))
-            t.go("S", "check", {"x": [h2["at"][0] - 2.4, h2["at"][0] + 2.4], "y": [h2["at"][1] - 5.0, h2["at"][1] - 0.4]})
+            t.go("S", "check", {"x": [h2["at"][0] - 2.4, h2["at"][0] + 2.4], "y": [h2["at"][1] - 5.0, h2["at"][1] - 0.4 + rise]})
 
     fall_to(-1, K4[0], (F, H3[2]), "a miss off the bracket drops onto the chutes below", wait=60)
 
@@ -1082,7 +1082,44 @@ def build(world, t) -> list:
     t.go("", "vx>=", 0.0)
     done(R15, L14)
 
-    END = L14
+    # ---------------------------------------------------------------- O02 Down One, Up the Other
+    room("B08-S10-O02", ["winch_counterweight", "swing_transfer", "release_launch"], 1, 4.0, 160.8, 66, 10.0)
+    # Two weights on one rope over a wheel in the dark above. Catch the
+    # ring of the near one and it sinks with you; the far one rises. Let go
+    # into the far ring while it climbs, ride it up, and throw yourself onto
+    # the right wall's shelf.
+    lv10 = (X(10.0), Y(170.0))
+    run10 = {"lever": list(lv10), "go": 360, "hold": 300, "back": 360}
+    G10 = W.hook(X(8.6), Y(165.6), 0.4, 1.5, kind="lift", lever=list(lv10), lift=dict(run10, rise=-3.0))
+    G11 = W.hook(X(13.0), Y(161.8), 0.4, 1.5, kind="lift", lift=dict(run10, rise=5.0))
+    R16 = rock(X(17.2), SR, Y(165.6))
+    lamp(X(19.4), Y(165.4))
+    with nope("the far ring at rest: below a throw to the shelf", tag="u3", limit=1400):
+        t.go("R", "x>=", L14[1] - 0.3)
+        t.go("RJ", "steps", 8)
+        grab(G10, "RJ")
+        with t.choose(f"x{next(names)}", spread(G10["at"][0] + 0.2, G10["at"][0] + 2.4, 12), need=1, what="no wait") as v:
+            t.go("S", "dir", 1, ring_aim(G10))
+            t.go("S", "x>=", v, ring_aim(G10))
+            t.go("R", "steps", 3, ring_aim(G11))
+            t.go("RS", "mode", "HOOK", ring_aim(G11))
+            t.go("S", "dir", 1, ring_aim(G11))
+            t.go("S", "steps", 6, ring_aim(G11))
+            t.go("R", "land", [R16[2], R16[0] - 0.3, R16[1] + 0.3])
+    t.go("R", "x>=", L14[1] - 0.3)
+    t.go("RJ", "steps", 8)
+    grab(G10, "RJ")
+    falls_to(F, L14[2], "the far ring missed: down onto the route below", tag="u4",
+             pre=lambda: (t.go("S", "dir", 1, ring_aim(G10)), t.go("S", "x>=", G10["at"][0] + 0.4, ring_aim(G10)), t.go("R", "steps", 3)))
+    to_ring(G10, 1, G11, lo=0.0, hi=2.4, n=16, what="when to let go of the sinking ring for the rising one", rise=5.0)
+    t.go("S", "ring_y>=", G11["at"][1] + 4.6, ring_aim(G11))
+    fling(G11, 1, R16, lo=0.2, hi=2.6, n=18, what="when to let go of the risen ring for the shelf", limit=1400)
+    fall_to(-1, R16[0], (F, L14[2]), "a miss off the shelf drops onto the route below", wait=60)
+    t.go("R", "x>=", X(18.6))
+    t.go("", "vx<=", 0.0)
+    done(L14, R16)
+
+    END = R16
     # (more rooms follow)
     top = END[2]
     stop(60)
