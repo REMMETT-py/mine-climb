@@ -1519,7 +1519,7 @@ def build(world, t) -> list:
     BT2 = (X(2.8), X(6.6), Y(250.0))
     W.box(BT2[0], BT2[2] - 0.4, BT2[1], BT2[2], BELT_FAST)
     W.box(BT2[0], BT2[2] - 0.8, BT2[1], BT2[2] - 0.4, IRON)
-    R21 = rock(X(12.6), SR, Y(250.6))
+    R21 = rock(X(12.6), X(17.4), Y(250.6))
     lamp(X(19.4), Y(250.4))
     hop(-1, K20[1], K20, off=0.5, what="up onto the wall step", steps=(4, 60, 2))
     t.go("L", "x<=", X(0.8))
@@ -1537,7 +1537,37 @@ def build(world, t) -> list:
     t.go("", "vx<=", 0.0)
     done(L19, R21)
 
-    END = R21
+    # ================================================================ S21 Piston (teach: piston_launch)
+    room("B08-S21-O01", ["piston_launch"], 1, 16.0, 250.6, 66, 6.0)
+    W.sign(X(14.0), Y(252.8), "B08_SIGN_PISTON")
+    # Piston: an iron plate in the shelf by the right wall, knocking up and
+    # down on a slow beat. Step on as it waits at the bottom: at the top of
+    # its stroke it throws you straight up, the same height every time.
+    # Lean left in the air for the bracket over the shelf.
+    PS1 = (X(17.4), Y(250.3), X(19.2), Y(250.6))
+    W.machine("clock", *PS1, IRON, rise=1.0, period=300, phase=0, go=30, hold=60, back=120, throw=4.0)
+    ps1 = [PS1[0] + 0.9, PS1[3] - 0.1]
+    R21b = rock(X(19.2), SR, Y(250.6))
+    K21 = rock(X(13.2), X(16.4), Y(254.6), IRON)
+    W.prop("scaffold", K21[0], K21[2], w=3.2, low=R21[2])
+    with nope("from the shelf the bracket is out of any jump", tag="p1", limit=900):
+        t.go("R", "x>=", X(17.0))
+        t.go("LJ", "land", [K21[2], K21[0] - 0.3, K21[1] + 0.3])
+    t.go("", "mach_y<=", ps1 + [PS1[3] + 0.01])
+    t.go("R", "x>=", PS1[0] + 0.7)
+    t.go("", "vx<=", 0.0)
+    t.go("", "vy>=", 5.0)
+    falls_to(F, R21[2], "thrown and leaning too far: past the bracket, down onto the route below", tag="p2",
+             pre=lambda: (t.go("L", "steps", 200),))
+    with t.choose(f"p{next(names)}", list(range(0, 60, 2)), need=4, what="when to lean left in the throw") as v:
+        t.go("", "steps", v)
+        t.go("L", "land", [K21[2], K21[0] - 0.3, K21[1] + 0.3])
+    drop_from(-1, K21[0], F, R21[2], wait=0, tag="p3", why="a miss off the bracket drops onto the route below")
+    t.go("L", "x<=", X(13.4))
+    t.go("", "vx>=", 0.0)
+    done(R21, K21)
+
+    END = K21
     # (more rooms follow)
     top = END[2]
     stop(60)
