@@ -2023,24 +2023,24 @@ def build(world, t) -> list:
             t.go("R", "land", [D28[2], D28[0] - 0.3, D28[1] + 0.3])
             t.go("R", "x>=", D28[1] - 0.3)
             t.go("RJ", "land", [R27[2], R27[0] - 0.3, X(18.2)])
-            t.go("L", "x<=", X(17.7))
+            t.go("L", "vx<=", 0.0)
+            t.go("", "check", {"x": [R27[0] + 0.1, X(18.45)], "y": [R27[2] - 0.05, R27[2] + 0.05]})
     with proof("a miss off the right wall's shelf falls into the sump or onto its wall below", tag="p3"):
         t.go("L", "x<=", R27[0] - 0.6)
         t.go("", "steps", 500)
         t.go("", "check", {"x": [TK[0] + 0.4, SR + 1.2], "y": [TK[2] - 0.1, TK[3] + 0.05]})
-    t.go("L", "x<=", X(17.7))
-    t.go("", "vx>=", 0.0)
+    t.go("", "steps", 20)
     done(L26, R27)
 
     # ================================================================ S29 The Steam Slalom (set: cart_ride + rhythm_gate + drip_timing + release_launch)
-    room("B08-S29-O01", ["cart_ride", "rhythm_gate", "drip_timing", "release_launch"], -1, 17.8, 324.6, 76, 14.0)
+    room("B08-S29-O01", ["cart_ride", "rhythm_gate", "drip_timing", "release_launch"], -1, 18.45, 324.6, 76, 14.0)
     # The Steam Slalom: a skip waits against the right wall. Its rail climbs
     # the wall, then runs right across the shaft under an iron girder: a
     # stamper hangs from the girder over the middle of the rail, and hot
     # water drips from it nearer the wall. The skip does not wait for either:
     # step in when the stamper's beat and the drip will both let you by. At
     # the far end a steam buffer throws the skip's rider up the left wall.
-    SK29 = cart_box(X(18.6), Y(324.72), w=1.4)
+    SK29 = cart_box(X(18.8), Y(324.72), w=1.2)
     W.machine("cart", *SK29, IRON, legs=[[0.0, 8.0], [-14.4, 2.0]], speed=3.0, back=2.5, hold=240, launch=[21.0])
     sk29 = [SK29[0] + 0.8, SK29[3] - 0.1]
     GD29 = (X(11.8), Y(341.4), SR + WALL_IN, Y(341.8))
