@@ -1549,6 +1549,7 @@ func _try_hook(fx: float, fy: float) -> bool:
 	buffer = 0
 	can_cut_jump = false
 	swing_left = 0
+	note_seek = 0   # the catch ends the swing: a pick held in a ring seeks no humming crystal when let go
 	hook_turns = 0
 	spin = 0
 	carry_vx = 0.0
