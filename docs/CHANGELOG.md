@@ -13,6 +13,9 @@ What exists, newest first. Written for a reader who was not here.
 - **Glow Forest is harder:** nothing catches a miss off the Great Cap's crown (back to the foot of the tower); Down the Far Side is five narrow caps over mulch you cannot leave; Carry It is five narrow caps in a row.
 - **More mixed rooms in Ashfall and Gold Pillars:** crusts of ash in Slide and Stick, Vent Hopping and Ember Breath, a glass slope into warm air, a crust in the Giant's Causeway, an ash lip after a ring.
 - **Deep Water's coda** has five notes, closer together.
+- **Inside the water tube** (Ruben, 0.7.6): the miner rides behind the glass, in the water, with bubbles, highlights and brass bands in front of him; he steps through the mouth's arch, rises behind the head's iron and pops out over its lip with a burst.
+- **Steady shaft walls** (Ruben, 0.7.6: "glitchy and flashing"): the rock's shading no longer slides and re-rolls under the camera, and the grain no longer jumps when the world shifts.
+- **Ghost Mine machines clear of everything** (Ruben, 0.7.6: "all colliding"): no cage, counterweight, skip or ring on a winch runs into a ring, a ring's swing, a ledge or another machine; the build checks it from level 8 on (D-076). Rooms moved: S03, S04-O03 to S06-O01, S09-O02, S10, S13; all re-proven.
 
 ## 0.7.6 (18 Dec 2026): twelve levels, the water tube, Ghost Mine begins straight up
 

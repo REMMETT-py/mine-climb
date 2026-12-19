@@ -88,6 +88,8 @@ var _rock_layer: Node2D
 var _items: Node2D
 var _glow_texture: GradientTexture2D
 const MASK_SCALE := 0.25        # the rock shading mask is drawn at a quarter of the screen
+const ROCK_WRAP_PX := 3000.0     # the rock grain repeats in this (rock.gdshader WRAP)
+const MASK_ZOOM_STEPS := 64.0    # its zoom moves in steps of 1/64, so it does not swim as the view eases
 var _mask_view: SubViewport
 var _mask_root: Node2D
 var _rock_material: ShaderMaterial
@@ -100,6 +102,7 @@ var save_enabled := false        # remember checkpoints on this computer (the re
 var _locked := false             # no player input (waking up, the recall beam)
 var flyovers := false            # the pylon flyover plays (the real game; off in tests and recorded runs)
 var _flyover: Flyover
+var _dev_fly := Vector2.ZERO      # development pictures only: a steady flight (m/s)
 var _flying := false             # Right Shift: free flight, for whoever Admin.allowed() says
 var _dropped_at := -1            # the pylon the admin's jump put the miner on: dark until he has left it
 var _cinema: Node                # a replayed cinematic and its fade, while one plays
@@ -674,6 +677,12 @@ func _beam(at: Vector2) -> void:
 func _fly_step(delta: float) -> void:
 	var dx := Input.get_axis("move_left", "move_right")
 	var dy := Input.get_axis("move_down", "move_up")
+	if _dev_fly != Vector2.ZERO:
+		# Development pictures: a steady flight (--pg-fly=vx,vy in m/s).
+		sim.place(sim.x + _dev_fly.x * delta, sim.y + _dev_fly.y * delta)
+		_prev_x = sim.x
+		_prev_y = sim.y
+		return
 	if Input.is_action_pressed("jump"):
 		dy = 1.0
 	var b := map.bounds
@@ -1256,10 +1265,27 @@ func _place_camera() -> void:
 		at += Vector2(sin(_dizzy_time * 0.83), sin(_dizzy_time * 1.31 + 1.0) * 0.6) * 0.22 * _dizzy
 	_camera.position = _to_screen(at.x, at.y)
 	_camera.zoom = Vector2.ONE * _rig.zoom
-	# The shading mask looks at exactly the same piece of world as the screen.
-	var z := _rig.zoom * MASK_SCALE
-	_mask_view.canvas_transform = Transform2D(0.0, Vector2(z, z), 0.0, Vector2(_mask_view.size) * 0.5 - _camera.position * z)
-	_rock_material.set_shader_parameter("zoom", _rig.zoom)
+	# The shading mask looks at the same piece of world as the screen, but it
+	# is held still on the world: its zoom moves in small steps (never above
+	# the screen's, so it always covers it) and its centre in whole mask
+	# texels. The shader reads it through the leftover scale and shift. Before
+	# (Ruben, 0.7.6: "the sides of the map going upwards are glitchy and
+	# flashing"), the quarter-size mask slid under the world with every
+	# sub-texel move of the camera, the edges of the rock jumped a texel back
+	# and forth, and the grain along every tall wall face flickered.
+	var zm := maxf(floorf(_rig.zoom * MASK_ZOOM_STEPS) / MASK_ZOOM_STEPS, 1.0 / MASK_ZOOM_STEPS)
+	var z := zm * MASK_SCALE
+	var held := (_camera.position * z).round() / z
+	_mask_view.canvas_transform = Transform2D(0.0, Vector2(z, z), 0.0, Vector2(_mask_view.size) * 0.5 - held * z)
+	_rock_material.set_shader_parameter("zoom", zm)
+	_rock_material.set_shader_parameter("mask_ratio", zm / _rig.zoom)
+	_rock_material.set_shader_parameter("mask_shift", (_camera.position - held) * z / Vector2(_mask_view.size))
+	# The grain is anchored to the whole world, not to the floating origin.
+	var origin_px := Vector2(0.0, -Units.m(_origin))
+	var wrap := ((_camera.position + origin_px) / ROCK_WRAP_PX).round() * ROCK_WRAP_PX
+	_rock_material.set_shader_parameter("world_shift", origin_px - wrap)
+	if WallView.shared_material is ShaderMaterial:
+		(WallView.shared_material as ShaderMaterial).set_shader_parameter("world_shift", origin_px)
 
 
 func _aim_units() -> int:
@@ -2317,6 +2343,21 @@ func _pylon_scene(index: int, first: bool) -> void:
 var _tube_layer: CanvasLayer
 var _tube_bars: Array[ColorRect] = []
 var _tube_t := 0.0
+var _tube_burst := false        # the miner has popped out of the head on this ride
+var _tube_heads := PackedInt32Array()   # the props that are tube heads (found once)
+var _tube_heads_found := false
+
+
+## The tube's head drawn over the miner (riding up through it) or as usual.
+func _tube_head_front(front: bool) -> void:
+	if not _tube_heads_found:
+		_tube_heads_found = true
+		for i in map.props.size():
+			if str(map.props[i]["type"]) == "tube_head":
+				_tube_heads.append(i)
+	for i in _tube_heads:
+		if _props.has(i):
+			(_props[i] as PropView).z_index = TubeProps.FRONT_Z if front else 0
 
 
 ## [dx, head height] of the water tube whose head is pylon i, or [] for an ordinary pylon.
@@ -2352,17 +2393,28 @@ func _tube_ride(into: bool) -> void:
 		Sfx.loop("rush", 0.75)
 		_tube_bars_show(true)
 		_tube_t = 0.0
+		_tube_burst = false
 	else:
 		Sfx.stop_loop("rush")
-		Sfx.play("gush", 0.9)
-		_splash(_to_screen(sim.x, sim.y + 0.4), 0.8)
+		if not _tube_burst:
+			Sfx.play("gush", 0.9)
+		_splash(_to_screen(sim.x, sim.y + 0.4), 0.5)
+		_tube_head_front(false)
 		_miner.rotation = 0.0
 		_tube_bars_show(false, 0.9)
 
 
 ## While riding: the miner turns slowly in the current, bubbles stream past.
+## The tube's head is lifted over him while he rises through it, and a burst
+## of water throws him out over its lip.
 func _tube_riding(delta: float) -> void:
 	_tube_t += delta
+	_tube_head_front(true)
+	var out_at := PlayerSim.TUBE_IN + PlayerSim.TUBE_RISE
+	if sim.tube_t >= out_at and not _tube_burst:
+		_tube_burst = true
+		Sfx.play("gush", 0.9)
+		_splash(_to_screen(sim.x, sim.y + 0.2), 0.8)
 	_miner.rotation = 0.35 * sin(_tube_t * 2.2)
 	if fmod(_tube_t, 0.12) < delta:
 		_splash(_miner.position + Vector2(0, -40), 0.15)
@@ -2387,11 +2439,19 @@ func _tube_arrival(from_start: bool) -> void:
 	await get_tree().create_timer(1.1).timeout
 	Sfx.set_loop_pitch("rush", 1.15)
 	await get_tree().create_timer(0.35).timeout
+	# Up through the head (drawn over him), then out over its lip.
+	_tube_head_front(true)
+	_miner.visible = true
+	_cut_air = true
+	var rise := func(u: float) -> void:
+		var at := Vector2(head.x, head.y - 2.2 * (1.0 - u))
+		_miner_drop = Vector2(Units.m(at.x - sim.x), -Units.m(at.y - sim.y))
+	var up := create_tween()
+	up.tween_method(rise, 0.0, 1.0, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await up.finished
 	Sfx.stop_loop("rush")
 	Sfx.play("gush", 0.95)
 	_splash(_to_screen(head.x, head.y), 0.9)
-	_miner.visible = true
-	_cut_air = true
 	var hop := PlayerSim.TUBE_HOP
 	var arc := func(u: float) -> void:
 		var at := Vector2(lerpf(head.x, land.x, u), lerpf(head.y, land.y, u) + 4.0 * hop * u * (1.0 - u))
@@ -2400,6 +2460,7 @@ func _tube_arrival(from_start: bool) -> void:
 	var out := create_tween()
 	out.tween_method(arc, 0.0, 1.0, float(PlayerSim.TUBE_OUT) / Sim.HZ)
 	await out.finished
+	_tube_head_front(false)
 	_cut_air = false
 	_miner_drop = Vector2.ZERO
 	_miner.rotation = 0.0
@@ -2651,6 +2712,11 @@ func _read_dev_args() -> void:
 			_lit[_recall_index] = true
 			_recall_wait = 0.0
 			_recall()
+		elif arg.begins_with("--pg-fly="):
+			var v := arg.trim_prefix("--pg-fly=").split(",")
+			if v.size() == 2:
+				_dev_fly = Vector2(float(v[0]), float(v[1]))
+				_flying = true
 		elif arg.begins_with("--pg-input="):
 			_forced_input = int(arg.trim_prefix("--pg-input="))
 		elif arg == "--pg-flyover":

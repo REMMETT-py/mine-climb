@@ -3,10 +3,13 @@ shader_type canvas_item;
 // world-anchored grain, soft bedding bands and the thin joints of basalt
 // columns. Still darker and calmer than anything you can stand on.
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
+// The floating origin, put back (playground._place_camera): the grain stays
+// on the world when the origin shifts.
+uniform vec2 world_shift = vec2(0.0);
 varying vec2 world;
 
 void vertex() {
-	world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
+	world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy + world_shift;
 }
 
 void fragment() {
