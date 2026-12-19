@@ -171,6 +171,10 @@ var _cut_air := false
 var _cut_spin := false           # cutscene only: the miner turns about the middle of the body
 var _performance_on := false     # Performance mode is applied (see set_performance)
 var _perf_rig := Vector2.ONE     # the camera's shake and zoom shares from before it, to give back
+var stats := PlayStats.new()     # play time, falls, best height, time per level (the real game; D-085)
+var _stats_save := 0.0           # seconds until the numbers are written to the save again
+const STATS_SAVE_S := 30.0
+const HUSH_FALL_M := 12.0        # a fall this long hushes the music for a while (MUSIC.md, "hush")
 
 
 func _ready() -> void:
@@ -243,6 +247,7 @@ func _ready() -> void:
 		set_performance(true)
 	if game_mode:
 		Sfx.loop("cave", 0.55)
+		Music.play_at(sim.y)
 	if save_enabled:
 		_load_progress()
 	if game_mode and Online.enabled:
@@ -259,6 +264,7 @@ func _exit_tree() -> void:
 		RenderingServer.set_default_clear_color(ProjectSettings.get_setting("rendering/environment/defaults/default_clear_color", Color.BLACK))
 	if game_mode:
 		Sfx.stop_all_loops()
+		Music.stop()
 	get_tree().paused = false
 
 
@@ -711,11 +717,14 @@ func _toggle_menu() -> void:
 		return
 	_menu = Menu.new()
 	add_child(_menu)
-	var ids := ["resume", "controls", "language", "fullscreen", "sound", "quit"]
+	var ids := ["resume", "controls", "language", "fullscreen", "sound", "music", "quit"]
 	if Admin.allowed():
 		ids.insert(ids.size() - 1, "fly")
 	ids.append("performance")
 	_menu.setup(ids, "MENU_PAUSED", true, false, 270.0)
+	if game_mode:
+		_menu.set_stats(stats.line)
+		_save_progress()   # a pause is a good moment to keep the numbers
 	_menu.performance_changed.connect(set_performance)
 	if Admin.allowed():
 		_menu.add_admin(admin_levels())
@@ -830,6 +839,7 @@ func admin_teleport(beacon: int) -> void:
 	sim.settle(at.x, at.y)
 	_prev_x = sim.x
 	_prev_y = sim.y
+	stats.reset_air(sim.y)
 	_dropped_at = beacon
 	_rig.snap_to(Vector2(sim.x, sim.y))
 	_follow_origin()
@@ -847,9 +857,9 @@ func admin_teleport(beacon: int) -> void:
 ## The top of the climb is reached: the ending plays over the stopped game,
 ## and the game comes back afterwards, so the climber can stay and explore
 ## (LORE §7). The credits' numbers: the ending's `take_stats` reads "play_seconds"
-## and "falls" from the saved game; nothing in the game counts them yet, and
-## a number not known is left out of the credits.
+## and "falls" from the saved game, written here just before (D-085).
 func play_ending() -> void:
+	_save_progress()
 	_play_cinematic(Admin.ENDING)
 
 
@@ -889,7 +899,11 @@ func _play_cinematic(scene_path: String) -> void:
 			layer.visible = false
 	visible = false
 	Sfx.stop_all_loops()
+	Music.stop()
 	var scene: Node = (load(scene_path) as PackedScene).instantiate()
+	if game_mode and scene_path == Admin.ENDING:
+		scene.set("play_seconds", stats.play_seconds)   # the numbers as they stand, saved or not
+		scene.set("falls", stats.falls)
 	_cinema.add_child(scene)
 	_cinema_fade(black, 0.0)
 	await scene.finished
@@ -903,6 +917,7 @@ func _play_cinematic(scene_path: String) -> void:
 	_camera.make_current()
 	if game_mode:
 		Sfx.loop("cave", 0.55)
+		Music.play_at(sim.y)
 	await _cinema_fade(black, 0.0)
 	_cinema.queue_free()
 	_cinema = null
@@ -926,6 +941,7 @@ func _load_progress() -> void:
 	if (bool(data.get("has_bucket", false)) or bool(data.get("has_pick", false))) and not has_bucket:
 		_pick_up()
 	sim.bucket = int(data.get("ore", 0))
+	stats.from_dict(data)
 	for i: int in _stones:
 		(_stones[i] as BeaconView).set_lit_now(_lit.has(i))
 	_respawn()
@@ -940,7 +956,38 @@ func _load_progress() -> void:
 
 func _save_progress() -> void:
 	if save_enabled:
-		Progress.store_save({"recall": _recall_index, "lit": _lit.keys(), "has_bucket": has_bucket, "ore": sim.bucket})
+		_stats_save = STATS_SAVE_S
+		Progress.store_save(stats.write_into({"recall": _recall_index, "lit": _lit.keys(), "has_bucket": has_bucket, "ore": sim.bucket}))
+
+
+# ------------------------------------------------------------------ play stats (D-085)
+
+## What a step did, for the numbers: read after PlayerSim.step, never inside it.
+func _count_step() -> void:
+	if not game_mode or _flying or _perf != null:
+		return
+	var supported := sim.is_grounded() or sim.hook >= 0 or sim.water >= 0 or sim.tube >= 0
+	var drop := stats.observe(sim.y, supported, sim.ev_landed or sim.ev_splash)
+	if drop >= HUSH_FALL_M:
+		Music.hush()
+
+
+## Time played: only while the player has the miner (this runs neither paused
+## nor during a cinematic, and waking up or a recall beam lock the controls).
+func _count_time(delta: float) -> void:
+	if not game_mode:
+		return
+	if _flying:
+		stats.reset_air(sim.y)
+	if _locked or _frozen or _perf != null:
+		return
+	if _biome_list.is_empty():
+		_biome_list = (JSON.parse_string(FileAccess.get_file_as_string("res://data/biomes.json")) as Dictionary)["biomes"]
+	stats.tick(delta, PlayStats.level_at(sim.y, _biome_list))
+	_stats_save -= delta
+	if _stats_save <= 0.0:
+		_save_progress()
+		_stats_save = STATS_SAVE_S
 
 
 func _respawn() -> void:
@@ -950,6 +997,7 @@ func _respawn() -> void:
 	sim.settle(spawn.x, spawn.y)
 	_prev_x = sim.x
 	_prev_y = sim.y
+	stats.reset_air(sim.y)
 	if _camera != null:
 		if absf(_rig.position.y - sim.y) > STREAM_NEAR_M:
 			# A long beam: cut straight there rather than streaming the whole way past.
@@ -1153,6 +1201,7 @@ func _process(delta: float) -> void:
 			if sim.ev_regrew >= 0:
 				_show_box(sim.ev_regrew, true)
 				_regrow[sim.ev_regrew] = 0.0
+			_count_step()
 	var t1 := Time.get_ticks_usec()
 	_update_props(delta)
 	var t2 := Time.get_ticks_usec()
@@ -1168,6 +1217,9 @@ func _process(delta: float) -> void:
 	if _stats_timer <= 0.0:
 		_stats_timer = 0.2
 		_refresh_stats()
+	_count_time(delta)
+	if game_mode:
+		Music.follow(sim.y)
 
 
 func _draw_frame(delta: float) -> void:

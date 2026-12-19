@@ -22,6 +22,9 @@ var _ids: Array = []
 var _heading: Label
 var _heading_key := ""
 var _sound_label: Label
+var _music_label: Label
+var _stats: Label                  # the climb's numbers under the pause heading, or null
+var _stats_text := Callable()      # gives that line in the current language
 var _fly_label: Label
 var _sliders: Array[HSlider] = []
 var _width := 380.0
@@ -35,7 +38,7 @@ var _account: Button               # the account button in the top corner (title
 const PERF_EDGE := 24.0            # px from the Performance button to the screen's corner
 
 
-## ids: any of "new", "continue", "resume", "controls", "language", "fullscreen", "sound", "fly", "quit",
+## ids: any of "new", "continue", "resume", "controls", "language", "fullscreen", "sound", "music", "fly", "quit",
 ## "performance" (a small toggle in the bottom right corner, not in the column)
 ## and "account" (who is signed in, top right corner; opens the account screen).
 func setup(ids: Array, heading_key := "", dim := false, _unused := false, top := 560.0) -> void:
@@ -66,6 +69,10 @@ func setup(ids: Array, heading_key := "", dim := false, _unused := false, top :=
 		if id == "sound":
 			_sound_label = _slider_row(width, 0.0, 100.0, 5.0, round(Sfx.master * 100.0), "%d%%",
 				func(v: float) -> void: Sfx.master = v / 100.0)
+			continue
+		if id == "music":
+			_music_label = _slider_row(width, 0.0, 100.0, 5.0, round(Music.volume * 100.0), "%d%%",
+				func(v: float) -> void: Music.volume = v / 100.0)
 			continue
 		if id == "fly":
 			_fly_label = _slider_row(width, Progress.FLY_SLOWEST, Progress.FLY_FASTEST, 5.0, Progress.fly_speed, "%d m/s",
@@ -102,6 +109,19 @@ func setup(ids: Array, heading_key := "", dim := false, _unused := false, top :=
 	_column.size = Vector2(width, 0)
 	_place()
 	_link_perf()
+
+
+## One short line of the climb's numbers under the heading (the pause menu):
+## "2 h 14 min · 37 falls · best 1,204 m". `text` gives it in the current language.
+func set_stats(text: Callable) -> void:
+	_stats_text = text
+	if _stats == null:
+		_stats = Ui.label("", 30, Ui.PAPER, Ui.FONT_HEAD)
+		_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_column.add_child(_stats)
+		_column.move_child(_stats, 1 if _heading != null else 0)
+	_refresh_text()
+	_place()
 
 
 ## The admin's strip: a thin panel along the bottom of the screen, apart from
@@ -365,8 +385,12 @@ func _refresh_text(_code := "") -> void:
 		_admin_note.text = tr("ADMIN_NOT_BUILT")
 	if _sound_label != null:
 		_sound_label.text = tr("MENU_SOUND")
+	if _music_label != null:
+		_music_label.text = tr("MENU_MUSIC")
 	if _fly_label != null:
 		_fly_label.text = tr("MENU_FLY")
+	if _stats != null and _stats_text.is_valid():
+		_stats.text = str(_stats_text.call())
 	for id: String in _buttons:
 		(_buttons[id] as Button).text = str(texts.get(id, id))
 	if _admin != null or _perf != null or _account != null:

@@ -22,6 +22,7 @@ config/icon="res://icon.svg"
 Loc="*res://src/core/loc.gd"
 Controls="*res://src/core/controls.gd"
 Sfx="*res://src/core/sfx.gd"
+Music="*res://src/core/music.gd"
 DevShot="*res://src/dev/dev_shot.gd"
 Online="*res://src/online/online.gd"
 

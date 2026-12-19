@@ -49,7 +49,7 @@ static func load_settings() -> Dictionary:
 
 
 static func store_settings() -> void:
-	_write(SETTINGS, {"language": Loc.get_language(), "sound": Sfx.master, "bindings": Controls.to_dict(),
+	_write(SETTINGS, {"language": Loc.get_language(), "sound": Sfx.master, "music": Music.volume, "bindings": Controls.to_dict(),
 		"fly_speed": fly_speed, "performance": performance,
 		"fullscreen": DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN})
 
@@ -61,6 +61,8 @@ static func apply_settings() -> void:
 		Loc.set_language(str(s["language"]))
 	if s.has("sound"):
 		Sfx.master = float(s["sound"])
+	if s.has("music"):
+		Music.volume = float(s["music"])
 	if s.has("fly_speed"):
 		fly_speed = clampf(float(s["fly_speed"]), FLY_SLOWEST, FLY_FASTEST)
 	performance = bool(s.get("performance", false))
