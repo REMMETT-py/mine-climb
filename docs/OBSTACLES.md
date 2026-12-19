@@ -567,7 +567,7 @@ Every built obstacle set-up, rendered from `tools/obstacles.json`. `tools/check_
 | B08-S10-O03 | B08-S10 | winch_counterweight, hook_crumbling, swing_transfer | none | 67 | 10 | `0ec7de855eca2c43` | `game/data/replays/world_route.json` |
 | B08-S11-O01 | B08-S11 | timber_collapse, hook_crumbling, crumble_ledge, swing_timing | none | 68 | 11 | `a5218530cc9d952d` | `game/data/replays/world_route.json` |
 | B08-S12-O01 | B08-S12 | cart_ride, run_gap, release_launch | none | 69 | 12 | `147ad2e97ded49f8` | `game/data/replays/world_route.json` |
-| B08-S13-O01 | B08-S13 | hook_shatter, winch_counterweight, slick_rock, timber_collapse | none | 70 | 12 | `7f0536c7350fe3fe` | `game/data/replays/world_route.json` |
+| B08-S13-O01 | B08-S13 | hook_shatter, winch_counterweight, slick_rock, timber_collapse | none | 70 | 12 | `258ddaa57f92ba19` | `game/data/replays/world_route.json` |
 | B08-S14-O01 | B08-S14 | hook_static, winch_counterweight, release_launch | none | 70 | 12 | `54287b4d7552016a` | `game/data/replays/world_route.json` |
 | B08-S15-O01 | B08-S15 | ember_updraft, hook_crumbling, timber_collapse, edge_landing | none | 72 | 20 | `144c2b1d17b45d53` | `game/data/replays/world_route.json` |
 | B08-S17-O01 | B08-S17 | rhythm_gate | none | 66 | 6 | `1c2dfd2f5dab2abb` | `game/data/replays/world_route.json` |

@@ -1290,7 +1290,7 @@ def build(world, t) -> list:
     C13 = (X(17.8), X(19.8), Y(196.0))
     W.machine("lever", C13[0], C13[2] - 0.3, C13[1], C13[2], IRON, lever=list(lever13), rise=8.0, go=600, hold=180, back=420)
     P14 = plank(X(12.2), X(14.0), Y(199.8), OILY)
-    G15 = W.hook(X(16.0), Y(203.4), 0.4, 1.5, kind="shatter")
+    G15 = W.hook(X(15.8), Y(203.4), 0.4, 1.5, kind="shatter")   # its swing just short of the cage's run
     R17 = rock(X(13.0), X(15.4), Y(206.0), IRON)
     W.prop("scaffold", R17[0], R17[2], w=2.4, low=Y(201.5))
     lamp(X(19.4), Y(208.0))
