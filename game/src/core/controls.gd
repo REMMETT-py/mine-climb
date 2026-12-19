@@ -40,6 +40,10 @@ const PAD_NAMES := {
 	JOY_BUTTON_DPAD_UP: "PAD_D_UP", JOY_BUTTON_DPAD_DOWN: "PAD_D_DOWN", JOY_BUTTON_DPAD_LEFT: "PAD_D_LEFT", JOY_BUTTON_DPAD_RIGHT: "PAD_D_RIGHT",
 }
 const STICK_DEAD := 0.35
+## The admin's own inputs (Admin Mode, D-092): fixed, not on the Controls
+## screen, each on a key and a controller button: F9 or the right stick's
+## click turns Admin Mode on and off; Right Ctrl or RB held flies in it.
+const ADMIN_ACTIONS := ["admin_mode", "admin_fly"]
 
 var keys := {}                   # action -> binding string (keyboard or mouse)
 var pads := {}                   # action -> binding string (controller)
@@ -56,10 +60,26 @@ func _ready() -> void:
 	for action: String in ACTIONS + ["action"]:
 		if not InputMap.has_action(action):
 			InputMap.add_action(action)
+	for action: String in ADMIN_ACTIONS:
+		if not InputMap.has_action(action):
+			InputMap.add_action(action)
+		InputMap.action_erase_events(action)
+		for binding: String in admin_bindings(action):
+			_add_binding(action, binding)
 	# Menus: A presses, B goes back (the engine only maps the keyboard).
 	_add_pad_button("ui_accept", JOY_BUTTON_A)
 	_add_pad_button("ui_cancel", JOY_BUTTON_B)
 	apply()
+
+
+## The fixed key and controller button of an admin action.
+static func admin_bindings(action: String) -> PackedStringArray:
+	match action:
+		"admin_mode":
+			return PackedStringArray(["key:%d" % KEY_F9, "pad:%d" % JOY_BUTTON_RIGHT_STICK])
+		"admin_fly":
+			return PackedStringArray(["key:%d:R" % KEY_CTRL, "pad:%d" % JOY_BUTTON_RIGHT_SHOULDER])
+	return PackedStringArray()
 
 
 func _add_pad_button(action: String, button: JoyButton) -> void:
@@ -248,6 +268,8 @@ func sample() -> int:
 func key_label(action: String) -> String:
 	if action == "menu":
 		return "Menu" if pad_active else tr("KEY_ESC")
+	if action in ADMIN_ACTIONS:
+		return label_for(admin_bindings(action)[1 if pad_active else 0])
 	if pad_active:
 		if STICK_ACTIONS.has(action):
 			return tr("PAD_STICK")

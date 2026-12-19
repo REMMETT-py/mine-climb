@@ -130,6 +130,15 @@ var _biome_seen := -1   # the highest biome whose name has been shown this sessi
 var _end_shown := false
 var _toast: PanelContainer
 var _live: LivePlayers = null    # other players, live (signed-in real game only, D-075); render only
+var admin_mode := false          # Admin Mode (D-092): nothing counts, every save write refused
+## Admin Mode was turned off and everything is back as it was (the beam home is still playing).
+signal admin_restored
+var _admin_snapshot: Dictionary = {}
+var _admin_flying := false       # flying because Right Ctrl (or RB) is held in Admin Mode
+var _admin_returning := false    # the beam back to the snapshot: the world holds still meanwhile
+var _admin_hud: PanelContainer
+var _admin_hud_text: Label
+var _admin_hud_keys: HBoxContainer
 var _scene_note := 0.0           # seconds until the crash marker hears where the miner is
 var _toast_time := 0.0
 const RECALL_WAIT_S := 15.0      # Ruben: 15 seconds between two returns to a pylon (D-046)
@@ -259,6 +268,12 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if admin_mode:
+		# Leaving the climb in Admin Mode (to the title, or quitting): nothing
+		# was kept, and the next start is a normal one from the last real save.
+		admin_mode = false
+		SaveGate.admin_mode = false
+		Online.set_admin_mode(false)
 	if _performance_on:
 		Backdrop.plain = false
 		RenderingServer.set_default_clear_color(ProjectSettings.get_setting("rendering/environment/defaults/default_clear_color", Color.BLACK))
@@ -728,6 +743,7 @@ func _toggle_menu() -> void:
 	_menu.performance_changed.connect(set_performance)
 	if Admin.allowed():
 		_menu.add_admin(admin_levels())
+		_menu.show_admin_mode(admin_mode)
 	_menu.chosen.connect(func(id: String) -> void:
 		if id == "quit":
 			get_tree().quit()
@@ -826,6 +842,136 @@ func admin_do(id: String) -> void:
 		replay_cinematic(Admin.OPENING)
 	elif id == "admin_ending":
 		replay_cinematic(Admin.ENDING)
+	elif id == "admin_mode":
+		set_admin_mode(not admin_mode)
+
+
+# ------------------------------------------------------------------ Admin Mode (D-092)
+
+## Admin Mode (bible §7, CLAUDE.md §6): while it is on nothing counts. The
+## SaveGate refuses every save write (the saved climb, the last position, the
+## flag), the server is told to refuse them too (Online.set_admin_mode), the
+## live miner others see stays where it was, and Right Ctrl (RB) held flies.
+## Turning it off puts back exactly what was there when it was turned on (the
+## miner's whole simulation, the pylons, the climb's numbers, the camera)
+## with the recall's beam. Off at every start. F9 (the right stick's click)
+## or the button in the pause menu's admin strip.
+func set_admin_mode(on: bool) -> void:
+	if on == admin_mode or not game_mode or not Admin.allowed() or _cinema != null or _recalling:
+		return
+	if on:
+		if _locked:
+			return
+		_admin_snapshot = admin_snapshot()
+		admin_mode = true
+		SaveGate.admin_mode = true
+		Online.set_admin_mode(true)
+		if _live != null:
+			_live.frozen = _live.snapshot(sim)
+		Sfx.play("ui_click")
+	else:
+		admin_mode = false
+		_admin_flying = false
+		_flying = false
+		await _admin_return()
+		# The door opens only once everything is back as it was.
+		SaveGate.admin_mode = false
+		Online.set_admin_mode(false)
+		if _live != null:
+			_live.frozen = {}
+		show_toast(tr("ADMIN_MODE_BACK"))
+	_refresh_admin_hud()
+
+
+## Everything Admin Mode puts back when it is turned off.
+func admin_snapshot() -> Dictionary:
+	return {"sim": StateCopy.capture(sim), "stats": StateCopy.capture(stats), "recall": _recall_index,
+		"lit": _lit.duplicate(true), "has_bucket": has_bucket, "has_pick": has_pick, "recall_wait": _recall_wait,
+		"best_y": _best_y, "since_best": _since_best, "below_time": _below_time, "stats_save": _stats_save,
+		"flying": _flying, "dropped_at": _dropped_at, "biome_seen": _biome_seen}
+
+
+func admin_restore(snap: Dictionary) -> void:
+	if snap.is_empty():
+		return
+	StateCopy.restore(sim, snap["sim"])
+	StateCopy.restore(stats, snap["stats"])
+	_recall_index = int(snap["recall"])
+	_lit = (snap["lit"] as Dictionary).duplicate(true)
+	has_bucket = bool(snap["has_bucket"])
+	has_pick = bool(snap["has_pick"])
+	_recall_wait = float(snap["recall_wait"])
+	_best_y = float(snap["best_y"])
+	_since_best = float(snap["since_best"])
+	_below_time = float(snap["below_time"])
+	_stats_save = float(snap["stats_save"])
+	_flying = bool(snap["flying"])
+	_dropped_at = int(snap["dropped_at"])
+	_biome_seen = int(snap["biome_seen"])
+	_prev_x = sim.x
+	_prev_y = sim.y
+	for i: int in _stones:
+		(_stones[i] as BeaconView).set_lit_now(_lit.has(i))
+	_rig.snap_to(Vector2(sim.x, sim.y))
+	_follow_origin()
+	_stream(true)
+	_place_camera()
+	_refresh_stats()
+
+
+## Back to the snapshot with the recall's beam: out where the admin is, in
+## where the miner was.
+func _admin_return() -> void:
+	var snap := _admin_snapshot
+	_admin_snapshot = {}
+	if not is_inside_tree() or _camera == null:
+		admin_restore(snap)
+		admin_restored.emit()
+		return
+	_locked = true
+	_admin_returning = true
+	Sfx.play("recall")
+	_beam(_miner.position)
+	var out := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	out.tween_property(_miner, "modulate:a", 0.0, 0.3)
+	out.parallel().tween_property(_miner, "scale", Vector2(0.45, 1.6), 0.3)
+	await out.finished
+	admin_restore(snap)
+	admin_restored.emit()
+	await get_tree().process_frame
+	_beam(_miner.position)
+	var back := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	back.tween_property(_miner, "modulate:a", 1.0, 0.35)
+	back.parallel().tween_property(_miner, "scale", Vector2.ONE, 0.35)
+	await back.finished
+	_admin_returning = false
+	_locked = false
+
+
+## Right Ctrl (RB) held in Admin Mode: free flight while it is held; let go
+## and he falls from there, as from any jump.
+func _admin_flight() -> void:
+	var held := admin_mode and not _locked and _menu == null and Input.is_action_pressed("admin_fly")
+	if held == _admin_flying:
+		return
+	_admin_flying = held
+	_flying = held
+	if not held:
+		sim.vx = 0.0
+		sim.vy = 0.0
+		stats.reset_air(sim.y)
+
+
+func _refresh_admin_hud() -> void:
+	if _admin_hud == null:
+		return
+	_admin_hud.visible = admin_mode
+	if not admin_mode:
+		return
+	_admin_hud_text.text = tr("ADMIN_MODE_ON")
+	Ui.fill_prompt(_admin_hud_keys, tr("ADMIN_MODE_HINT").format({"fly": Controls.key_label("admin_fly"), "mode": Controls.key_label("admin_mode")}), 22)
+	_admin_hud.reset_size()
+	_admin_hud.position = Vector2((Units.VIEW_W_PX - _admin_hud.size.x) * 0.5, 18).round()
 
 
 ## Puts the miner on a level's pylon, at once. Like free flight it earns
@@ -984,7 +1130,7 @@ func _count_time(delta: float) -> void:
 		return
 	if _flying:
 		stats.reset_air(sim.y)
-	if _locked or _frozen or _perf != null:
+	if _locked or _frozen or _admin_returning or _perf != null:
 		return
 	if _biome_list.is_empty():
 		_biome_list = (JSON.parse_string(FileAccess.get_file_as_string("res://data/biomes.json")) as Dictionary)["biomes"]
@@ -1037,7 +1183,8 @@ func _process(delta: float) -> void:
 	if _soak:
 		_soak_step()
 	var t0 := Time.get_ticks_usec()
-	var steps := 0 if _frozen else _clock.advance(delta)
+	var steps := 0 if _frozen or _admin_returning else _clock.advance(delta)
+	_admin_flight()
 	if _flying:
 		_fly_step(delta)
 		steps = 0
@@ -1787,6 +1934,9 @@ func loaded_chunk_count() -> int:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START and game_mode:
 		_toggle_menu()
+	if event.is_action_pressed("admin_mode") and game_mode and Admin.allowed() and _menu == null:
+		set_admin_mode(not admin_mode)
+		return
 	if event.is_action_pressed("fly") and Admin.allowed() and not _locked and _menu == null:
 		_flying = not _flying
 		show_toast(tr("HUD_FLY_ON" if _flying else "HUD_FLY_OFF").format({"fly": Controls.key_label("fly")}))
@@ -2654,6 +2804,19 @@ func _build_hud() -> void:
 	_hud_height.size = Vector2(328, 48)
 	_hud_height.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	layer.add_child(_hud_height)
+	_admin_hud = Ui.panel(Color(0.3, 0.06, 0.04, 0.85), Color(1.0, 0.55, 0.35, 0.7), 8, 14)
+	var admin_rows := VBoxContainer.new()
+	admin_rows.add_theme_constant_override("separation", 2)
+	_admin_hud.add_child(admin_rows)
+	_admin_hud_text = Ui.label("", 24, Ui.PAPER, Ui.FONT_HEAD)
+	_admin_hud_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	admin_rows.add_child(_admin_hud_text)
+	_admin_hud_keys = HBoxContainer.new()
+	_admin_hud_keys.alignment = BoxContainer.ALIGNMENT_CENTER
+	_admin_hud_keys.add_theme_constant_override("separation", 8)
+	admin_rows.add_child(_admin_hud_keys)
+	_admin_hud.visible = false
+	layer.add_child(_admin_hud)
 	_toast = Ui.panel(Ui.INK, Ui.EDGE, 12, 20)
 	_toast_row = HBoxContainer.new()
 	_toast_row.add_theme_constant_override("separation", 10)
@@ -2699,6 +2862,7 @@ func _hud_label(parent: Node, at: Vector2, align: HorizontalAlignment, font_size
 
 
 func _refresh_text() -> void:
+	_refresh_admin_hud()
 	var keys := {
 		"left": Controls.key_label("move_left"),
 		"right": Controls.key_label("move_right"),

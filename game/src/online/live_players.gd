@@ -50,6 +50,9 @@ var poles: Array = []            # [{node: FlagPole, ids: Array, x, y}]: the mar
 var _poles_key := "-"            # which markers the poles were built from
 var _beat_in := 5.0              # the first heartbeat soon after the climb starts
 var _markers_in := 2.0
+## Admin Mode (D-092): what others keep seeing of this miner, frozen where he
+## was when it was turned on; empty otherwise.
+var frozen: Dictionary = {}
 
 
 func setup(p_game: Node, p_online: Node, socket: RefCounted = null) -> void:
@@ -92,7 +95,7 @@ func tick(delta: float) -> void:
 	if game == null or not online.signed_in() or str(online.access_token) == "":
 		return
 	var sim: PlayerSim = game.sim
-	var lv := level_at(sim.y)
+	var lv := level_at(float(frozen["y"]) if not frozen.is_empty() else sim.y)
 	if lv != level:
 		level = lv
 		_clear()
@@ -102,7 +105,7 @@ func tick(delta: float) -> void:
 	_send_in -= delta
 	_since_sent += delta
 	if _send_in <= 0.0 and client.joined:
-		var msg := snapshot(sim)
+		var msg := snapshot(sim) if frozen.is_empty() else frozen
 		var still: bool = not _last_sent.is_empty() and _same(msg, _last_sent)
 		if not still or _since_sent >= ALONE_S:
 			if client.send_broadcast("pos", msg):

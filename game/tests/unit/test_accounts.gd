@@ -58,7 +58,8 @@ func test_sign_up_checks_the_name_then_creates_the_account() -> void:
 	mock.replies = [[200, null], [200, _session("Climber_7")], [200, [{"username": "Climber_7", "is_admin": false}]]]
 	online.sign_up("Climber_7", "longpassword", func(ok: bool, err: String) -> void: got[0] = ok; got[1] = err)
 	assert_eq(got, [true, ""])
-	assert_eq(mock.calls.size(), 3)
+	assert_eq(mock.calls.size(), 4, "the name, the account, the profile, then the player's flag (D-090)")
+	assert_string_contains(str(mock.calls[3]["url"]), "/rest/v1/mc_flags?select=design")
 	assert_eq(mock.calls[0]["url"], Supa.URL + "/rest/v1/rpc/mc_name_problem")
 	assert_eq(mock.calls[0]["body"], {"p_name": "Climber_7"})
 	assert_eq(mock.calls[1]["url"], Supa.URL + "/auth/v1/signup")

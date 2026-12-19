@@ -113,6 +113,12 @@ func setup(ids: Array, heading_key := "", dim := false, _unused := false, top :=
 	_link_perf()
 
 
+## Shows whether Admin Mode is on, on its button in the admin strip.
+func show_admin_mode(on: bool) -> void:
+	if _buttons.has("admin_mode"):
+		(_buttons["admin_mode"] as Button).set_pressed_no_signal(on)
+
+
 ## Gives the keys and the controller the first button again (after a screen over the menu closes).
 func grab_first() -> void:
 	for id: String in _ids:
@@ -178,6 +184,8 @@ func add_admin(levels: Array) -> void:
 	var opening := _admin_button(cinematics, "admin_opening", true)
 	var has_ending := Admin.ENDING != ""
 	var ending := _admin_button(cinematics, "admin_ending", has_ending)
+	var mode := _admin_button(cinematics, "admin_mode", true)
+	mode.toggle_mode = true
 	_admin_note = Ui.label("", 18, Ui.DIM)
 	_admin_note.add_theme_constant_override("outline_size", 0)
 	_admin_note.visible = not has_ending
@@ -204,9 +212,12 @@ func add_admin(levels: Array) -> void:
 	opening.focus_neighbor_left = opening.get_path()
 	opening.focus_neighbor_bottom = opening.get_path()
 	opening.focus_neighbor_right = ending.get_path() if has_ending else opening.get_path()
-	ending.focus_neighbor_right = ending.get_path()
+	ending.focus_neighbor_right = mode.get_path()
 	ending.focus_neighbor_left = opening.get_path()
 	ending.focus_neighbor_bottom = ending.get_path()
+	mode.focus_neighbor_left = ending.get_path() if has_ending else opening.get_path()
+	mode.focus_neighbor_right = mode.get_path()
+	mode.focus_neighbor_bottom = mode.get_path()
 	_refresh_text()
 	_place()
 	_link_perf()
@@ -255,7 +266,7 @@ func _link_perf() -> void:
 		if _admin == null:
 			last.focus_neighbor_bottom = _perf.get_path()
 	if _admin != null:
-		for id: String in ["admin_ending", "admin_opening"]:
+		for id: String in ["admin_mode", "admin_ending", "admin_opening"]:
 			var b: Button = _buttons.get(id)
 			if b != null and b.focus_mode != Control.FOCUS_NONE:
 				b.focus_neighbor_right = _perf.get_path()
@@ -385,7 +396,7 @@ func _refresh_text(_code := "") -> void:
 		"new": tr("MENU_NEW"), "continue": tr("MENU_CONTINUE"), "resume": tr("MENU_RESUME"), "controls": tr("MENU_CONTROLS"),
 		"language": tr("MENU_LANGUAGE"), "quit": tr("MENU_QUIT"),
 		"fullscreen": tr("MENU_FULL_ON" if get_window() != null and get_window().mode == Window.MODE_FULLSCREEN else "MENU_FULL_OFF"),
-		"admin_opening": tr("ADMIN_OPENING"), "admin_ending": tr("ADMIN_ENDING"),
+		"admin_opening": tr("ADMIN_OPENING"), "admin_ending": tr("ADMIN_ENDING"), "admin_mode": tr("ADMIN_MODE"),
 		"performance": tr("MENU_PERF_ON" if Progress.performance else "MENU_PERF_OFF"),
 		"account": tr("ACCOUNT_SIGNED_IN_AS").format({"name": Online.username}) if Online.signed_in() else tr("ACCOUNT_SIGN_IN"),
 	}

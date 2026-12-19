@@ -356,3 +356,23 @@ func test_the_rim_flags_are_fetched_on_reaching_the_last_level() -> void:
 	game.sim.place(2.0, float(live._levels[live._levels.size() - 1]) + 5.0)
 	live.tick(0.016)
 	assert_eq(online.rim_asks, [live._levels.size()])
+
+
+func test_in_admin_mode_others_see_the_miner_where_he_was() -> void:
+	var parts := _live()
+	var game: Node = parts[0]
+	var sock: MockSocket = parts[2]
+	var live: LivePlayers = parts[3]
+	game.sim.place(2.0, 1.0)
+	_join(sock, live)
+	live.frozen = live.snapshot(game.sim)
+	game.sim.place(9.0, 400.0)   # flying far away in Admin Mode
+	live.clock_offset += 3.0
+	live._since_sent = LivePlayers.ALONE_S
+	live._send_in = 0.0
+	live.tick(0.016)
+	var sent: Array = sock.of_event("broadcast")
+	var last: Dictionary = sent[sent.size() - 1]["payload"]["payload"]
+	assert_almost_eq(float(last["x"]), 2.0, 0.01, "frozen where Admin Mode was turned on")
+	assert_almost_eq(float(last["y"]), 1.0, 0.01)
+	assert_eq(live.level, 1, "and in that level's channel")
