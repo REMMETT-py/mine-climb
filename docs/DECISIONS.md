@@ -581,3 +581,13 @@ Ruben: "tons of performance issues when swinging on the rings", "constant crashe
   - Result: a step costs about 0.25 ms anywhere in the climb, and the hint 0.3 to 7 ms (the most is in deep water).
 - **Windows draws through ANGLE (Direct3D 11) instead of the graphics card's OpenGL driver.** OpenGL drivers on Windows, Intel's above all, are the usual cause of hard crashes in Godot's Compatibility renderer. Direct3D drivers are the ones every Windows game leans on. Godot's own fallback only switches when OpenGL is missing, not when it is unstable.
 - **Not found yet:** the exact cause of the crashes. The whole opening runs to the end under real rendering here (Linux, software GPU) with steady memory (about 350 MB) and no error. The next step is a crash report: after a crash, the game sends its log to the server on the next start (with the online work, D-075).
+
+## D-076 The shaft after Ruben's 0.7.6 report: inside the tube, steady walls, machines that clear everything (19 Dec 2026)
+
+Ruben: "going into the tube doesnt look like you are in the tube", "the sides of the map going upwards are glitchy and flashing", "elevators and rings etc its all colliding".
+
+- **The tube is drawn in two layers** round the miner: pipes, back glass and deep water behind him; the water veil, streaks, bubbles, front glass, highlights and brass bands in front. The head's window is lifted in front of him while he rides.
+- **The flicker:** the rock is shaded from a quarter-size mask of the screen. The mask moved with the camera, so every sub-texel move and every eased zoom shifted the rock's edges by a mask texel and re-rolled the grain hashed from it, all along the tall shaft walls. The mask is now held on the world (whole texels, zoom in 1/64 steps) and read through the leftover scale and shift; the grain is anchored to the whole world (not the floating origin) and wrapped every 3,000 px so it stays clean far from the start.
+- **check_placement checks every machine's travel** (lifts and their bars and chains, counterweights, pistons, stampers, carts, gear teeth, rings on lifts and wheels) against rock, ledges, walls, rings, the swing of rings and each other. Machines on one lever or clock are checked step by step; any two others path against path. A machine may leave a dock it rests in. It fails the build from level 8 on; older levels are reported only.
+- **A landing over a cage shaft has a slot for the winch chain** (S10), too narrow to fall through: a real cage shaft's landing.
+
