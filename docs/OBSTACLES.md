@@ -587,5 +587,5 @@ Every built obstacle set-up, rendered from `tools/obstacles.json`. `tools/check_
 | B08-S29-O01 | B08-S29 | cart_ride, rhythm_gate, drip_timing, release_launch | none | 76 | 14 | `5806f628077de4d9` | `game/data/replays/world_route.json` |
 | B08-S30-O01 | B08-S30 | hook_moving, swing_transfer, bounce_buffer, piston_launch | none | 77 | 12 | `590f22f8a8b266ca` | `game/data/replays/world_route.json` |
 | B08-S31-O01 | B08-S31 | piston_launch, hook_shatter, hook_gear, conveyor | none | 78 | 10 | `675cc53589d06bcc` | `game/data/replays/world_route.json` |
-| B08-S32-O01 | B08-S32 | moving_platform, cart_ride, edge_landing | none | 79 | 12 | `a11de33d07404d07` | `game/data/replays/world_route.json` |
+| B08-S32-O01 | B08-S32 | moving_platform, cart_ride, edge_landing | none | 79 | 12 | `162577bce950f3e9` | `game/data/replays/world_route.json` |
 | B08-S32-O02 | B08-S32 | hook_gear, release_launch, edge_landing | none | 80 | 14 | `e6e60ec59fb50427` | `game/data/replays/world_route.json` |

@@ -2203,13 +2203,13 @@ def build(world, t) -> list:
     room("B08-S32-O01", ["moving_platform", "cart_ride", "edge_landing"], 1, 6.6, 355.6, 79, 12.0)
     # The Drum: the plant's great winding drum turns over the second bell's
     # arm, four iron treads on its rim that stay level as it goes round. An
-    # ore skip waits at the end of the long shelf on a rail straight up the
-    # bell's arm: ride it up and step onto the arm, jump onto a tread as it sweeps past low, ride
+    # ore skip waits by the wall on a rail up the wall and across to the
+    # bell's arm: ride it and step onto the arm, jump onto a tread as it sweeps past low, ride
     # it up the wall and over the top, and leap off for the left wall's
     # shelf as the tread starts down.
     ARM = (X(10.6), SR, Y(362.5))
-    SK32 = cart_box(X(8.8), L30[2] + 0.12)
-    W.machine("cart", *SK32, IRON, legs=[[0.0, 3.5], [0.0, 3.4]], speed=3.0, back=2.5, hold=240)
+    SK32 = cart_box(X(0.4), L30[2] + 0.12)
+    W.machine("cart", *SK32, IRON, legs=[[0.0, 6.9], [7.6, 0.0]], speed=3.0, back=2.5, hold=240)
     sk32 = [SK32[0] + 0.8, SK32[3] - 0.1]
     DC, DR, DT = (X(14.6), Y(368.4)), 4.0, 1080
     TREADS = []
@@ -2225,11 +2225,11 @@ def build(world, t) -> list:
     lamp(X(0.6), Y(373.4))
     W.prop("wall_pipes", SL + 0.4, Y(357.0), h=14.0, n=2)
     with nope("no skip: the arm is out of any jump from the long shelf", tag="d1", limit=900):
-        t.go("R", "x>=", SK32[0] - 0.3)
+        t.go("R", "x>=", L30[1] - 0.3)
         t.go("RJ", "land", [ARM[2], ARM[0] - 0.3, ARM[1]])
-    t.go("R", "x>=", SK32[0] + 0.6)
-    t.go("", "vx<=", 0.0)
-    t.go("", "mach_y>=", sk32 + [SK32[3] + 6.89])
+    t.go("L", "x<=", SK32[0] + 1.0)
+    t.go("", "vx>=", 0.0)
+    t.go("", "mach_x>=", sk32 + [SK32[0] + 7.59])
     with t.choose(f"v{next(names)}", list(range(0, 200, 6)), need=3, what="when to step off the skip onto the arm") as v:
         t.go("", "steps", v)
         t.go("R", "land", [ARM[2], ARM[0] - 0.3, ARM[1]])
