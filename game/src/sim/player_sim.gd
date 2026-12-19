@@ -581,6 +581,12 @@ func step(input: int, aim_units: int = 0) -> void:
 	if (input & Sim.IN_LEFT) != 0:
 		dir -= 1
 	var down := (input & Sim.IN_DOWN) != 0
+	if water >= 0 and world.waters[water * SimWorld.WATER_STRIDE + 6] > 0.0:
+		# A drain's flume (D-076): the current carries you to its mouth. No
+		# stroke, no leap, no swimming back, no wind-up.
+		dir = 0
+		down = false
+		buffer = 0
 
 	if is_grounded() and wet >= feel.float_line + 0.04:
 		# Too deep to stand: the water lifts you off the bottom.

@@ -197,6 +197,10 @@ def _mouths(t, pit, W=None, start=-1e9):
         if W is not None and any(abs(b[0] - xb) < 0.05 and b[1] < c["f"] + TUBE and b[3] > c["f"] + 0.05
                                  and b[4] in FACE_DENY for b in W.boxes):
             continue
+        if W is not None and any(w["at"][0] < xb + 0.05 and w["at"][0] + w["w"] > xb - 1.5
+                                 and w["at"][1] - w["depth"] < c["f"] + TUBE and w["at"][1] > c["f"] + 0.1
+                                 for w in W.waters):
+            continue                                   # a mouth at the bottom of a pool: the current pins you to it
         out.append((xb, c["f"]))
     out.sort(key=lambda m: -m[0])
     return out
@@ -345,6 +349,7 @@ def _build(W, rock, pit, xb, fm, yh, tip, level, water=False):
             fl = round(y0 + 0.05 + s * (b - a), 4)
             W.water(a, y0 + 0.05, b, round(fl + 1.3, 4), flow=(-FLOW, 0.0))
             W.props.pop()                                         # drawn by the flume itself (prop_view, drain)
+            W.waters[-1]["flume"] = True                          # it carries you: no stroke, no leap (D-076)
     W.prop("drain", xb, fm, key=KEY[level], tube=_tube(s, water), top=[round(xr, 3), round(yh, 3)],
            hole=[round(e, 3), round(low, 3)], step=round(s * step, 3), mat=slick, pit=[round(pit["x1"], 3), round(pit["f"], 3)], bed=round(low - drop, 3), chunk_y=round((fm + low) * 0.5, 3),
            room=pit["room"], **({"water": True} if water else {}))

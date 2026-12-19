@@ -64,7 +64,7 @@ const EPS: float = 1e-9
 const VEIN_STRIDE: int = 5
 const HOOK_STRIDE: int = 4
 const VENT_STRIDE: int = 9
-const WATER_STRIDE: int = 6   # x0, bottom, x1, surface, flow x, flow y
+const WATER_STRIDE: int = 7   # x0, bottom, x1, surface, flow x, flow y, flume (1: a drain's flume, D-076)
 const MOVER_STRIDE: int = 10
 const DRIFT_STRIDE: int = 9
 const SWAY_STRIDE: int = 7
@@ -821,9 +821,10 @@ func add_vent_entry(v: Dictionary) -> void:
 
 ## A body of water from x0 to x1, its bottom at y0 and its surface at y1,
 ## with an optional steady current (metres a second).
-func add_water(x0: float, y0: float, x1: float, y1: float, flow_x := 0.0, flow_y := 0.0) -> void:
+## A flume (a drain's water, D-076) carries you: no stroke, no leap, no swimming back.
+func add_water(x0: float, y0: float, x1: float, y1: float, flow_x := 0.0, flow_y := 0.0, flume := false) -> void:
 	assert(x1 > x0 and y1 > y0, "water needs positive size")
-	waters.append_array(PackedFloat64Array([x0, y0, x1, y1, flow_x, flow_y]))
+	waters.append_array(PackedFloat64Array([x0, y0, x1, y1, flow_x, flow_y, 1.0 if flume else 0.0]))
 
 
 ## The water entry format of world chunks (docs/DATA-FORMATS.md): "at" is the
@@ -831,7 +832,8 @@ func add_water(x0: float, y0: float, x1: float, y1: float, flow_x := 0.0, flow_y
 func add_water_entry(v: Dictionary) -> void:
 	var at: Array = v["at"]
 	var flow: Array = v.get("flow", [0.0, 0.0])
-	add_water(float(at[0]), float(at[1]) - float(v["depth"]), float(at[0]) + float(v["w"]), float(at[1]), float(flow[0]), float(flow[1]))
+	add_water(float(at[0]), float(at[1]) - float(v["depth"]), float(at[0]) + float(v["w"]), float(at[1]), float(flow[0]), float(flow[1]),
+		bool(v.get("flume", false)))
 
 
 func water_count() -> int:

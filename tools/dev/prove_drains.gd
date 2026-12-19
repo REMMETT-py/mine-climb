@@ -104,7 +104,8 @@ func _one(map: WorldMap, d: Dictionary, sx: float, sy: float, k: int, drains: Ar
 		ly = sim.y
 		if sim.y > float((d["pit"] as Array)[1]) + 0.5 and sim.x > e - 1.0 and sim.x < x1 + 1.0:
 			return "climbed out of the pit at %.2f, %.2f" % [sim.x, sim.y]
-		if not out and sim.x < at.x - 0.3 and sim.y < at.y + 0.6 and sim.is_grounded():
+		# Out of the mouth (one who walks back into it is pushed out again).
+		if not out and sim.x < at.x + (0.05 if k != 0 else -0.3) and sim.y < at.y + 0.6 and sim.is_grounded():
 			out = true
 			if k != 0:
 				return ""

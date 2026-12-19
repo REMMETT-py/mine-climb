@@ -135,3 +135,38 @@ func test_the_slide_is_deterministic() -> void:
 		a.step(keys)
 		b.step(keys)
 	assert_eq(a.snapshot(), b.snapshot(), "same keys, same slide")
+
+
+func test_a_flume_carries_you_whatever_the_keys() -> void:
+	# A drain's flume (Deep Water): water running left over a chute floor,
+	# under a low roof. No stroke, no leap, no swimming back up it.
+	for keys: int in [0, R, J, R | J, D]:
+		var w := SimWorld.new()
+		w.add_box(-40.0, -2.0, 0.0, 0.0)
+		w.add_ramp(0.0, 0.0, 30.0, 1.5, SimWorld.material_index("chute"))
+		w.add_box(0.0, -2.0, 30.0, 0.0)
+		w.add_box(0.0, 3.2, 30.0, 6.0)                      # the roof
+		w.add_water(0.0, 0.0, 30.0, 2.8, -7.0, 0.0, true)
+		var s := PlayerSim.new(feel, w)
+		s.place(25.0, 2.0)
+		var top := s.y
+		var least := s.x
+		for i in 600:
+			s.step(keys if i % 2 == 0 else (keys & ~J))
+			least = minf(least, s.x)
+			if s.x > 0.5:
+				top = maxf(top, s.y)
+		# Walking back into the mouth, the water pushes you out again.
+		assert_lt(least, 0.0, "keys %d: carried out of the flume" % keys)
+		assert_lt(top, 2.8, "keys %d: never leapt out of its water" % keys)
+
+
+func test_ordinary_water_still_lets_you_swim_back() -> void:
+	var w := SimWorld.new()
+	w.add_box(-40.0, -4.0, 40.0, -2.0)
+	w.add_water(-40.0, -2.0, 40.0, 2.0, -2.0, 0.0)
+	var s := PlayerSim.new(feel, w)
+	s.place(0.0, 0.5)
+	for i in 600:
+		s.step(R)
+	assert_gt(s.x, 1.0, "a swimmer beats a gentle current")
