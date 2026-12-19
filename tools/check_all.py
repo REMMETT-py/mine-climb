@@ -19,6 +19,7 @@ CHECKS = [
     ["check_obstacles.py"],         # uniqueness registry
     ["check_variety.py"],           # no near-clone obstacles, mixed mechanics, rising difficulty, varied layouts
     ["check_docs.py"],              # required docs exist, rulebook is short, bible unchanged
+    ["check_online.py"],            # RLS on every mc_ table, username lists equal on game and server, publishable key only
 ]
 
 
