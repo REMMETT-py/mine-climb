@@ -645,3 +645,62 @@ static func lever(node: Node, switch: bool) -> Node2D:
 	_disc(arm, Vector2(0, -0.62 * M), 0.1 * M, MAGENTA.lightened(0.15) if switch else BRASS, 10)
 	_disc(node, Vector2(0, 0), 0.07 * M, BRASS.darkened(0.3), 8)
 	return arm
+
+
+## A shaft set on the back wall of the Sigh (D-095): the timber or iron frame
+## the old miners hung every few metres from wall to wall, dim and behind
+## everything. Origin: the left wall face at the beam's top; "w" the span.
+## "v" picks the dressing: 0 bare, 1 a slack cable, 2 a marker plate, 3 a
+## hanging chain stub with a hook, 4 a broken end (the beam sags off one bolt).
+static func shaft_set(view: PropView, entry: Dictionary) -> void:
+	var w := float(entry.get("w", 18.0)) * M
+	var v := int(entry.get("v", 0))
+	var iron := bool(entry.get("iron", false))
+	# Far back and dim, never read as a ledge (pillar 5): low contrast, part see-through.
+	var face := Color((IRON if iron else WOOD).darkened(0.72), 0.7)
+	var top := Color((IRON_LIGHT if iron else WOOD_LIGHT).darkened(0.8), 0.7)
+	var under := Color((IRON_DARK if iron else WOOD_DARK).darkened(0.4), 0.7)
+	var h := 0.2 * M
+	if v == 4:
+		# Broken: one end dropped off its bolt and hangs at a slant.
+		var drop := 0.9 * M
+		_poly(view, PackedVector2Array([Vector2(0, 0), Vector2(w * 0.62, 0), Vector2(w * 0.62, h), Vector2(0, h)]),
+			PackedColorArray([top, top, under, under]))
+		_poly(view, PackedVector2Array([Vector2(w * 0.64, 2.0), Vector2(w, drop), Vector2(w, drop + h), Vector2(w * 0.64, h + 2.0)]),
+			PackedColorArray([top, top, under, under]))
+	else:
+		_rect(view, 0.0, 0.0, w, h, PackedColorArray([top, top, under, under]))
+		_rect(view, 0.0, h * 0.35, w, h * 0.45, face.darkened(0.2))
+	# Bolted into the rock at both ends, with a strap every few metres.
+	for x in [0.12 * M, w - 0.12 * M]:
+		_rect(view, x - 0.1 * M, -0.12 * M, x + 0.1 * M, h + 0.12 * M, IRON_DARK.lightened(0.08))
+		_disc(view, Vector2(x, h * 0.5), 0.045 * M, IRON_LIGHT.darkened(0.55), 6)
+	var strap := 2.6 * M
+	var sx := strap
+	while sx < w - strap * 0.5:
+		_rect(view, sx - 3.0, -1.0, sx + 3.0, h + 1.0, RUST.darkened(0.55))
+		sx += strap
+	match v:
+		1:
+			var a := Vector2(w * 0.18, h)
+			var b := Vector2(w * 0.71, h)
+			var pts := PackedVector2Array()
+			for k in 13:
+				var t := k / 12.0
+				pts.append(a.lerp(b, t) + Vector2(0, sin(PI * t) * 0.7 * M))
+			_line(view, pts, RUBBER.lightened(0.12), 3.0)
+		2:
+			var x0 := w * 0.08
+			_rect(view, x0, h + 0.1 * M, x0 + 0.55 * M, h + 0.42 * M, Color(0.52, 0.44, 0.2).darkened(0.45))
+			for k in 4:
+				var bx := x0 + 0.04 * M + k * 0.13 * M
+				_poly(view, PackedVector2Array([Vector2(bx, h + 0.4 * M), Vector2(bx + 0.06 * M, h + 0.12 * M),
+					Vector2(bx + 0.11 * M, h + 0.12 * M), Vector2(bx + 0.05 * M, h + 0.4 * M)]), Color(0.08, 0.07, 0.08, 0.8))
+		3:
+			var cx := w * (0.3 + 0.4 * fposmod(float(entry["at"].x) * 7.31, 1.0))
+			var y := h
+			for k in 4:
+				_rect(view, cx - 3.0, y, cx + 3.0, y + 0.13 * M, CHAIN.darkened(0.55))
+				y += 0.15 * M
+			_line(view, PackedVector2Array([Vector2(cx, y), Vector2(cx, y + 0.12 * M), Vector2(cx + 0.1 * M, y + 0.16 * M)]),
+				IRON.darkened(0.4), 4.0)

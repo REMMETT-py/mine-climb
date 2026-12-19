@@ -183,7 +183,18 @@
   }
  ],
  "signs": [],
- "props": [],
+ "props": [
+  {
+   "type": "shaft_set",
+   "at": [
+    10105.57,
+    2368.8731
+   ],
+   "w": 21.6,
+   "v": 2,
+   "iron": false
+  }
+ ],
  "waters": [],
  "fills": [],
  "mountain": [

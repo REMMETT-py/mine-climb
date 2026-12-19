@@ -1162,12 +1162,36 @@ class _Supports:
         return parts
 
 
+SHAFT_DRESS = (1962.0, 2372.0)   # the Sigh's shaft: back-wall shaft sets from here to the pylon at the top
+SHAFT_MID_X = 10116.5
+
+
+def _dress_shaft(order, sup):
+    """Shaft sets on the back wall of the Sigh, every 5 to 8 m, wall to wall (D-095).
+    Drawn only, behind everything; the dressing varies by a fixed noise."""
+    y = SHAFT_DRESS[0] + 2.0
+    k = 0
+    while y < SHAFT_DRESS[1]:
+        left = sup.wall(SHAFT_MID_X, -1, y - 0.3, y + 0.1, 16.0)
+        right = sup.wall(SHAFT_MID_X, 1, y - 0.3, y + 0.1, 16.0)
+        if left is not None and right is not None and right - left > 4.0:
+            n = _noise(left, y, "set")
+            v = 3 if n < 0.25 else 2 if n < 0.45 else 1 if n < 0.7 else 0
+            c = min(max(int(y // CHUNK), 0), len(order) - 1)
+            order[c].setdefault("props", []).append({"type": "shaft_set", "at": [r(left), r(y)], "w": r(right - left),
+                                                     "v": v, "iron": k % 3 == 2})
+            k += 1
+        y += 5.0 + 3.0 * _noise(y, 0.0, "gap")
+
+
 def add_supports(chunks: dict) -> int:
     """Adds a "supports" list to every chunk (dict: index -> chunk); returns how many were made."""
     order = [chunks[c] for c in sorted(chunks)]
-    made = _Supports(order).all()
+    sup = _Supports(order)
+    made = sup.all()
     for ch in order:
         ch["supports"] = []
+    _dress_shaft(order, sup)
     for s in made:
         mid = (s["holds"][1] + s["holds"][3]) * 0.5
         c = min(max(int(mid // CHUNK), 0), len(order) - 1)

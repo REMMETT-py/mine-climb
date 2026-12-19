@@ -717,3 +717,13 @@ camera are never freed or cancelled. Shaft shelves were held by plates bolted
 to the back wall, which read as floating: from 1,960 m up a shelf first tries
 an iron girder to the nearer wall (reach 14 m, must clear hooks, vents, water
 and machines; check_supports verifies it reaches rock).
+
+## D-095: shaft sets dress the back wall of the Sigh (19 Dec 2026)
+
+Ruben: the higher the shaft, the barer and sloppier it looks. Every 5 to 8 m
+from 1,962 m to the pylon at the top, a shaft set (the frame old shafts hang
+wall to wall) is drawn on the back wall: timber, every third one iron, with
+straps and end bolts, some with a slack cable, a marker plate or a chain stub.
+Far back, dark and partly see-through so it never reads as a ledge; no broken
+or slanted variant (that read as a ramp). Placement is generated in
+build_world from the real wall faces, varied by a fixed noise.
