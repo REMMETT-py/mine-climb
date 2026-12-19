@@ -692,3 +692,15 @@ Ruben never picked a route in `MUSIC.md`; the rule is that no placeholder music 
 - **The server's half** (`mc_admin_mode`, migration `..._mc_admin_mode.sql`): `mc_admin_mode(true)` checks `mc_profiles.is_admin` and marks the account as in Admin Mode for 3 minutes; the game renews it every minute and lifts it when Admin Mode goes off; while the mark stands a trigger refuses the account's position writes and flag. A crashed game's mark runs out by itself. Nobody reads or writes the table through the API. The client asks only when the server's profile says admin, so it works as soon as Ruben's account is marked admin, whatever `SERVER_GATE` says.
 - **Honest limit (bible §7):** a modified game can ignore its own SaveGate; the server's mark only stops writes while it stands, and only for the admin's own account.
 - **Tested:** the client with a pretend server and in the real play scene (`test_admin_mode.gd`, 9 tests: the gate, the renewal, no request from a non-admin, the exact restore, flight only in Admin Mode, off at every start, the pause menu's button, keyboard and controller bindings). SQL tests in `supabase/tests/mc_admin_mode_test.sql`, run on the real database on 19 Dec 2026: **16 passed, no failures** (a player cannot turn it on or touch the table, the admin's position and flag are refused while marked, even for the project's own role, a lapsed mark no longer blocks, off clears the mark, not signed in is refused). The test needed one fix: it tried to backdate a position past the 10-second write limit, which the limit itself refuses; it now relies on the Admin Mode guard running first and clears the row between steps.
+
+## D-093 Online is required; forgot password through the admin; slide on RB (19 Dec 2026, Ruben)
+
+- **No climb without an account and the server.** Released builds open the account screen before the title menu until the player is signed in and the server has answered this run (`Online.ready_to_play()`). Start opens it again otherwise. Development runs keep playing offline unless started with `--require-online`.
+- **Admin tools are Ruben's alone.** `Admin.SERVER_GATE` is on. Ruben's account was marked admin by hand on the server, the only way an account becomes admin.
+- **Forgot password, no email.**
+  1. The player types their name and asks for a code (`mc_request_reset`). The server makes a six-digit one-time code, and an open request keeps its code.
+  2. The code shows only to an admin: "Password codes" on the account screen (`mc_reset_codes`).
+  3. Ruben hands the code on. The player types it with a new password (`mc_reset_password`), which sets the password, ends every session of that account, spends the code, and signs straight in.
+  - A code lasts 24 hours, and five wrong tries spend it. The table has RLS and no grants; only the three functions touch it.
+- **Controller slide on RB** as well as the stick (Ruben). Scout stays on LB. Admin flight moved from RB to the D-pad's up.
+- The account screen is opaque, and the name rule sits under the name. The "no email needed" line is gone (Ruben: "bloat text").

@@ -31,6 +31,7 @@ const DEFAULT_PAD := {
 ## Run with the stick on a controller: not a button, so not changeable.
 const STICK_ACTIONS := {"move_left": [JOY_AXIS_LEFT_X, -1.0], "move_right": [JOY_AXIS_LEFT_X, 1.0],
 	"move_up": [JOY_AXIS_LEFT_Y, -1.0], "move_down": [JOY_AXIS_LEFT_Y, 1.0]}
+const SLIDE_PAD := JOY_BUTTON_RIGHT_SHOULDER   # slide (and dive) on RB as well as the stick
 const ARROWS := {"move_left": KEY_LEFT, "move_right": KEY_RIGHT, "move_up": KEY_UP, "move_down": KEY_DOWN}
 const PAD_NAMES := {
 	JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTON_Y: "Y",
@@ -78,7 +79,7 @@ static func admin_bindings(action: String) -> PackedStringArray:
 		"admin_mode":
 			return PackedStringArray(["key:%d" % KEY_F9, "pad:%d" % JOY_BUTTON_RIGHT_STICK])
 		"admin_fly":
-			return PackedStringArray(["key:%d:R" % KEY_CTRL, "pad:%d" % JOY_BUTTON_RIGHT_SHOULDER])
+			return PackedStringArray(["key:%d:R" % KEY_CTRL, "pad:%d" % JOY_BUTTON_DPAD_UP])
 	return PackedStringArray()
 
 
@@ -105,6 +106,11 @@ func apply() -> void:
 			motion.axis = STICK_ACTIONS[action][0]
 			motion.axis_value = STICK_ACTIONS[action][1]
 			InputMap.action_add_event(action, motion)
+			if action == "move_down":
+				# Sliding has its own shoulder button (Ruben, 0.7.9: "a separate button for sliding like RB").
+				var slide := InputEventJoypadButton.new()
+				slide.button_index = SLIDE_PAD
+				InputMap.action_add_event(action, slide)
 		else:
 			_add_binding(action, str(pads.get(action, "")))
 		InputMap.action_set_deadzone(action, 0.45)
@@ -271,6 +277,8 @@ func key_label(action: String) -> String:
 	if action in ADMIN_ACTIONS:
 		return label_for(admin_bindings(action)[1 if pad_active else 0])
 	if pad_active:
+		if action == "move_down":
+			return PAD_NAMES[SLIDE_PAD]
 		if STICK_ACTIONS.has(action):
 			return tr("PAD_STICK")
 		return label_for(str(pads.get(action, "")))

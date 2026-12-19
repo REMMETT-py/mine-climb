@@ -211,3 +211,34 @@ func test_the_position_heartbeat_and_the_read_near_the_miner() -> void:
 	assert_string_contains(str(mock.last()["url"]), "level=eq.2&y=gte.0&y=lte.241")
 	online.fetch_names(["0b5c2b1e-6c2a-4b1e-9a35-0d6f2f9e7a11", "bad'id"], Callable())
 	assert_string_contains(str(mock.last()["url"]), "id=in.(0b5c2b1e-6c2a-4b1e-9a35-0d6f2f9e7a11)", "only real ids go into a query")
+
+
+func test_forgot_password_asks_for_a_code_then_sets_the_new_password_and_signs_in() -> void:
+	var got := _result()
+	mock.replies = [[204, null]]
+	online.request_reset("Climber_7", func(ok: bool, err: String) -> void: got[0] = ok; got[1] = err)
+	assert_eq(got, [true, ""])
+	assert_eq(mock.calls[0]["url"], Supa.URL + "/rest/v1/rpc/mc_request_reset")
+	assert_false(online.ready_to_play(), "a code alone does not sign in")
+	mock.replies = [[200, "wrong"]]
+	online.reset_password("Climber_7", "000000", "newpassword1", func(ok: bool, err: String) -> void: got[0] = ok; got[1] = err)
+	assert_eq(got, [false, "ACCOUNT_ERR_CODE"])
+	online.reset_password("Climber_7", "123456", "short", func(ok: bool, err: String) -> void: got[0] = ok; got[1] = err)
+	assert_eq(got, [false, "ACCOUNT_ERR_PASSWORD"], "too short never reaches the server")
+	mock.replies = [[200, "ok"], [200, _session("Climber_7")], [200, [{"username": "Climber_7", "is_admin": false}]]]
+	online.reset_password("Climber_7", "123456", "newpassword1", func(ok: bool, err: String) -> void: got[0] = ok; got[1] = err)
+	assert_eq(got, [true, ""])
+	assert_true(online.ready_to_play(), "signed straight in with the new password")
+
+
+func test_only_the_admin_sees_the_codes() -> void:
+	var rows: Array = [null]
+	online.reset_codes(func(r: Array) -> void: rows[0] = r)
+	assert_eq(rows[0], [], "not signed in: nothing, and nothing asked")
+	assert_eq(mock.calls.size(), 0)
+	mock.replies = [[200, _session("Ruben", "u-r")], [200, [{"username": "Ruben", "is_admin": true}]]]
+	online.sign_in("Ruben", "longpassword", func(_ok: bool, _err: String) -> void: pass)
+	mock.replies = [[200, [{"username": "Climber_7", "code": "123456", "asked_at": "2026-12-19T12:00:00Z"}]]]
+	online.reset_codes(func(r: Array) -> void: rows[0] = r)
+	assert_eq((rows[0] as Array).size(), 1)
+	assert_eq(str((rows[0] as Array)[0]["code"]), "123456")

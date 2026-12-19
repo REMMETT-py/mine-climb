@@ -1,7 +1,10 @@
 class_name AccountScreen
 extends CanvasLayer
 ## Sign in, create an account, sign out or delete it (D-075). A username and
-## a password, nothing else: no email. Opened from the title's corner button.
+## a password, nothing else. Released builds open it before the title's menu
+## until the player is signed in (Ruben, 19 Dec 2026). Forgot password asks
+## the server for a one-time code that the admin hands on (D-093); the admin
+## sees the open codes here.
 
 signal closed
 
@@ -28,13 +31,23 @@ var _message_key := ""
 var _message_name := ""
 var _busy := false
 var _delete_armed := false
+var _mode := "sign"          # "sign", "ask" (forgot: ask for a code), "set" (forgot: code and new password)
+var _forgot: Button
+var _code_label: Label
+var _code: LineEdit
+var _reset_row: HBoxContainer
+var _ask: Button
+var _set: Button
+var _cancel: Button
+var _codes_button: Button
+var _codes: Label
 
 
 func _ready() -> void:
 	layer = 60
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var shade := ColorRect.new()
-	shade.color = Color(0.02, 0.01, 0.02, 0.96)
+	shade.color = Color(0.02, 0.01, 0.02, 1.0)
 	shade.size = VIEW
 	add_child(shade)
 	var column := VBoxContainer.new()
@@ -61,13 +74,18 @@ func _ready() -> void:
 	_name = _field(false)
 	_name.max_length = 16
 	_form.add_child(_name)
+	_hint = Ui.label("", 22, Ui.DIM)
+	_form.add_child(_hint)
 	_pass_label = Ui.label("", 26, Ui.DIM, Ui.FONT_HEAD)
 	_form.add_child(_pass_label)
 	_pass = _field(true)
 	_pass.max_length = 72
 	_form.add_child(_pass)
-	_hint = Ui.label("", 22, Ui.DIM)
-	_form.add_child(_hint)
+	_code_label = Ui.label("", 26, Ui.DIM, Ui.FONT_HEAD)
+	_form.add_child(_code_label)
+	_code = _field(false)
+	_code.max_length = 6
+	_form.add_child(_code)
 	_gap(_form, 6)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
@@ -80,6 +98,24 @@ func _ready() -> void:
 	_sign_up.custom_minimum_size = Vector2((WIDTH - 16) * 0.5, 64)
 	_sign_up.pressed.connect(_do_sign_up)
 	row.add_child(_sign_up)
+	_forgot = Ui.small_button("", 24)
+	_forgot.pressed.connect(func() -> void: _set_mode("ask"))
+	_form.add_child(_forgot)
+	_reset_row = HBoxContainer.new()
+	_reset_row.add_theme_constant_override("separation", 16)
+	_form.add_child(_reset_row)
+	_ask = Ui.button("", 32)
+	_ask.custom_minimum_size = Vector2((WIDTH - 16) * 0.5, 64)
+	_ask.pressed.connect(_do_ask)
+	_reset_row.add_child(_ask)
+	_set = Ui.button("", 32)
+	_set.custom_minimum_size = Vector2((WIDTH - 16) * 0.5, 64)
+	_set.pressed.connect(_do_set)
+	_reset_row.add_child(_set)
+	_cancel = Ui.button("", 32)
+	_cancel.custom_minimum_size = Vector2((WIDTH - 16) * 0.5, 64)
+	_cancel.pressed.connect(func() -> void: _set_mode("sign"))
+	_reset_row.add_child(_cancel)
 
 	_signed = VBoxContainer.new()
 	_signed.add_theme_constant_override("separation", 14)
@@ -92,6 +128,14 @@ func _ready() -> void:
 	_delete.custom_minimum_size = Vector2(WIDTH, 64)
 	_delete.pressed.connect(_do_delete)
 	_signed.add_child(_delete)
+	_codes_button = Ui.button("", 32)
+	_codes_button.custom_minimum_size = Vector2(WIDTH, 64)
+	_codes_button.pressed.connect(_show_codes)
+	_signed.add_child(_codes_button)
+	_codes = Ui.label("", 26)
+	_codes.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_codes.custom_minimum_size = Vector2(WIDTH, 0)
+	_signed.add_child(_codes)
 
 	_message = Ui.label("", 28)
 	_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -104,7 +148,12 @@ func _ready() -> void:
 	column.add_child(_back)
 
 	_name.text_submitted.connect(func(_t: String) -> void: _pass.grab_focus())
-	_pass.text_submitted.connect(func(_t: String) -> void: _do_sign_in())
+	_pass.text_submitted.connect(func(_t: String) -> void:
+		if _mode == "set":
+			_do_set()
+		else:
+			_do_sign_in())
+	_code.text_submitted.connect(func(_t: String) -> void: _pass.grab_focus())
 	Online.account_changed.connect(_refresh)
 	Loc.language_changed.connect(func(_c: String) -> void: _refresh())
 	_refresh()
@@ -139,20 +188,38 @@ func _refresh() -> void:
 	var on := Online.signed_in()
 	_heading.text = tr("ACCOUNT_TITLE")
 	_status.text = tr("ACCOUNT_SIGNED_IN_AS").format({"name": Online.username}) if on else tr("ACCOUNT_SIGNED_OUT")
-	_why.text = tr("ACCOUNT_WHY")
+	_why.text = tr({"sign": "ACCOUNT_WHY", "ask": "ACCOUNT_FORGOT_WHY", "set": "ACCOUNT_CODE_WHY"}[_mode])
 	_why.visible = not on
 	_form.visible = not on
 	_signed.visible = on
 	_name_label.text = tr("ACCOUNT_NAME")
-	_pass_label.text = tr("ACCOUNT_PASSWORD")
+	_pass_label.text = tr("ACCOUNT_NEW_PASSWORD") if _mode == "set" else tr("ACCOUNT_PASSWORD")
+	_pass_label.visible = _mode != "ask"
+	_pass.visible = _mode != "ask"
+	_code_label.text = tr("ACCOUNT_CODE")
+	_code_label.visible = _mode == "set"
+	_code.visible = _mode == "set"
 	_hint.text = tr("ACCOUNT_HINT")
+	_hint.visible = _mode == "sign"
+	_sign_in.get_parent().visible = _mode == "sign"
+	_forgot.visible = _mode == "sign"
+	_reset_row.visible = _mode != "sign"
+	_ask.visible = _mode == "ask"
+	_set.visible = _mode == "set"
+	_forgot.text = tr("ACCOUNT_FORGOT")
+	_ask.text = tr("ACCOUNT_ASK_CODE")
+	_set.text = tr("ACCOUNT_SET_PASSWORD")
+	_cancel.text = tr("ACCOUNT_CANCEL")
 	_sign_in.text = tr("ACCOUNT_SIGN_IN")
 	_sign_up.text = tr("ACCOUNT_SIGN_UP")
 	_sign_out.text = tr("ACCOUNT_SIGN_OUT")
 	_delete.text = tr("ACCOUNT_DELETE_SURE") if _delete_armed else tr("ACCOUNT_DELETE")
-	_back.text = tr("ACCOUNT_BACK")
+	_codes_button.text = tr("ACCOUNT_RESET_CODES")
+	_codes_button.visible = Online.is_admin()
+	_codes.visible = Online.is_admin() and _codes.text != ""
+	_back.text = tr("ACCOUNT_PLAY") if on else tr("ACCOUNT_BACK")
 	_message.text = tr(_message_key).format({"name": _message_name}) if _message_key != "" else ""
-	for b: Button in [_sign_in, _sign_up, _sign_out, _delete]:
+	for b: Button in [_sign_in, _sign_up, _sign_out, _delete, _ask, _set, _forgot, _codes_button]:
 		b.disabled = _busy
 
 
@@ -215,6 +282,56 @@ func _do_delete() -> void:
 		_say("ACCOUNT_DELETED" if ok else error, not ok)
 		if ok:
 			_name.grab_focus.call_deferred())
+
+
+func _set_mode(mode: String) -> void:
+	_mode = mode
+	_message_key = ""
+	_code.text = ""
+	_pass.text = ""
+	_refresh()
+	_name.grab_focus.call_deferred()
+
+
+func _do_ask() -> void:
+	if _busy:
+		return
+	_start()
+	Online.request_reset(_name.text.strip_edges(), func(ok: bool, error: String) -> void:
+		_busy = false
+		if ok:
+			_mode = "set"
+			_say("ACCOUNT_CODE_ASKED", false)
+			_code.grab_focus.call_deferred()
+		else:
+			_say(error))
+
+
+func _do_set() -> void:
+	if _busy:
+		return
+	_start()
+	Online.reset_password(_name.text.strip_edges(), _code.text, _pass.text, func(ok: bool, error: String) -> void:
+		if ok:
+			_mode = "sign"
+			_code.text = ""
+		_finish(ok, error))
+
+
+## The admin's list of open reset codes, newest first.
+func _show_codes() -> void:
+	if _busy:
+		return
+	_start()
+	Online.reset_codes(func(rows: Array) -> void:
+		_busy = false
+		var lines := PackedStringArray()
+		for r: Variant in rows:
+			if r is Dictionary:
+				lines.append("%s    %s" % [str(r.get("username", "")), str(r.get("code", ""))])
+		_codes.text = "\n".join(lines) if not lines.is_empty() else tr("ACCOUNT_NO_CODES")
+		_message_key = ""
+		_refresh())
 
 
 func close() -> void:

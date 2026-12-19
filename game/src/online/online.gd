@@ -37,6 +37,7 @@ var expires_at := 0.0           # unix seconds
 var user_id := ""
 var username := ""
 var admin := false              # mc_profiles.is_admin, as the server said
+var reached := false            # the server gave this game a session this run (see ready_to_play)
 var _refreshing := false
 var names := {}                 # user id -> username, for the names over other miners
 
@@ -129,6 +130,17 @@ func send_pending_crash() -> void:
 
 
 # ------------------------------------------------------------------ accounts
+
+## Released builds need an account and the server to play (Ruben, 19 Dec
+## 2026). Development runs and tests play without, unless asked to check it.
+func required() -> bool:
+	return not OS.is_debug_build() or "--require-online" in OS.get_cmdline_user_args()
+
+
+## Signed in and the server answered this run: the climb may start.
+func ready_to_play() -> bool:
+	return signed_in() and reached
+
 
 func signed_in() -> bool:
 	return user_id != "" and refresh_token != ""
@@ -226,6 +238,55 @@ func delete_account(done: Callable) -> void:
 				done.call(false, "ACCOUNT_ERR_OFFLINE" if c == 0 else "ACCOUNT_ERR_SERVER"))
 
 
+## Forgot password (D-093): asks the server for a one-time code, which only
+## the admin sees and hands on. `done(ok, error)`; ok even for an unknown name.
+func request_reset(name: String, done: Callable) -> void:
+	if not enabled:
+		done.call(false, "ACCOUNT_ERR_OFFLINE")
+		return
+	if name.strip_edges() == "":
+		done.call(false, "ACCOUNT_ERR_NAME_LENGTH")
+		return
+	http.send(HTTPClient.METHOD_POST, Supa.rest("rpc/mc_request_reset"), Supa.headers(),
+		JSON.stringify({"p_name": name.strip_edges()}), func(c: int, _d: Variant) -> void:
+			if c >= 200 and c < 300:
+				done.call(true, "")
+			else:
+				done.call(false, "ACCOUNT_ERR_OFFLINE" if c == 0 else ("ACCOUNT_ERR_BUSY" if c == 429 else "ACCOUNT_ERR_SERVER")))
+
+
+## Spends the code on a new password, then signs in with it. `done(ok, error)`.
+func reset_password(name: String, code: String, password: String, done: Callable) -> void:
+	if AccountRules.password_problem(password) != "":
+		done.call(false, "ACCOUNT_ERR_PASSWORD")
+		return
+	if not enabled:
+		done.call(false, "ACCOUNT_ERR_OFFLINE")
+		return
+	http.send(HTTPClient.METHOD_POST, Supa.rest("rpc/mc_reset_password"), Supa.headers(),
+		JSON.stringify({"p_name": name.strip_edges(), "p_code": code.strip_edges(), "p_password": password}),
+		func(c: int, d: Variant) -> void:
+			if c == 200 and str(d) == "ok":
+				sign_in(name, password, done)
+			elif c == 200 and str(d) == "password":
+				done.call(false, "ACCOUNT_ERR_PASSWORD")
+			elif c == 200:
+				done.call(false, "ACCOUNT_ERR_CODE")
+			else:
+				done.call(false, "ACCOUNT_ERR_OFFLINE" if c == 0 else "ACCOUNT_ERR_SERVER"))
+
+
+## The admin's list of open reset codes: `done(rows: Array)`, each
+## {"username", "code", "asked_at"}; empty if not admin or out of reach.
+func reset_codes(done: Callable) -> void:
+	if not is_admin() or not enabled:
+		done.call([])
+		return
+	http.send(HTTPClient.METHOD_POST, Supa.rest("rpc/mc_reset_codes"), Supa.headers(access_token), "{}",
+		func(c: int, d: Variant) -> void:
+			done.call(d if c == 200 and d is Array else []))
+
+
 ## The translation key for a failed Auth answer.
 static func auth_error(code: int, data: Variant) -> String:
 	if code == 0:
@@ -249,6 +310,7 @@ static func auth_error(code: int, data: Variant) -> String:
 
 
 func _take_session(d: Dictionary, name: String) -> void:
+	reached = true
 	access_token = str(d.get("access_token", ""))
 	refresh_token = str(d.get("refresh_token", refresh_token))
 	expires_at = _now() + float(d.get("expires_in", 3600))
@@ -562,6 +624,7 @@ func _forget() -> void:
 	access_token = ""
 	refresh_token = ""
 	expires_at = 0.0
+	reached = false
 	user_id = ""
 	username = ""
 	admin = false

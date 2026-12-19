@@ -112,6 +112,9 @@ func _ready() -> void:
 			return
 		if id == "quit":
 			get_tree().quit()
+		elif Online.required() and not Online.ready_to_play():
+			# No climb without an account and the server (Ruben, 19 Dec 2026).
+			menu._on_pressed("account")
 		elif Online.needs_flag():
 			# Signed in and no flag yet: the banner maker comes before the first Start (D-090).
 			open_flag_maker(id == "new")
@@ -125,6 +128,12 @@ func _ready() -> void:
 		menu._on_pressed.call_deferred("account")   # development: screenshots of the account screen
 	if OS.is_debug_build() and ("--title-flag" in OS.get_cmdline_user_args() or "--flag-confirm" in OS.get_cmdline_user_args()):
 		open_flag_maker.call_deferred(null)   # development: screenshots of the banner maker
+	if Online.required() and not Online.ready_to_play():
+		# The account screen comes first; a remembered account usually signs
+		# itself back in within a moment, so give it that moment.
+		get_tree().create_timer(1.5).timeout.connect(func() -> void:
+			if is_inside_tree() and not Online.ready_to_play() and _maker == null and not _started:
+				menu._on_pressed("account"))
 	Sfx.loop("title", 0.6)
 	Loc.language_changed.connect(func(_c: String) -> void: _refresh())
 	_refresh()

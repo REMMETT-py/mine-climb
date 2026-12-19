@@ -11,11 +11,9 @@ const OPENING := "res://scenes/opening/opening.tscn"
 const ENDING := "res://scenes/ending/ending.tscn"
 
 
-## Until the server gate is switched on, the tools stay with every player, as
-## before online (CLAUDE.md: Right Shift flight for everyone until then). It
-## is switched on in the build after Ruben has made his account and it is
-## marked admin by hand (docs/YOUR-TODO.md), so he never loses them.
-const SERVER_GATE := false
+## On since 0.8.0: Ruben's account is marked admin on the server (19 Dec 2026),
+## so the tools are his alone in released builds.
+const SERVER_GATE := true
 
 
 ## Who may use the admin tools. In the released game, once SERVER_GATE is on:

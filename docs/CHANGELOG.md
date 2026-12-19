@@ -2,6 +2,14 @@
 
 What exists, newest first. Written for a reader who was not here.
 
+## 0.8.0 (19 Dec 2026): online for real
+
+- **Sign in to play.** The account screen comes first; no climb without an account and the server (D-093).
+- **Your flag** (D-090): a banner maker before your first climb (patterns, three colours, an emblem, a motto). Permanent, unique, never too close to anyone else's. Other players' flags are on the wall where they climbed; live players carry theirs.
+- **Admin tools only for Ruben's account**: the level buttons, the cinematics, flight, and Admin Mode (F9: nothing is saved while it is on; turning it off puts everything back exactly).
+- **Forgot password**: ask for a code, Ruben sees it under "Password codes" and gives it to you, type it with a new password and you are in (D-093).
+- **Controller: slide on RB** as well as the stick.
+
 ## Unreleased: flags and Admin Mode
 
 - **The banner maker (D-090).** After signing in, and before the first climb, every player makes their flag: one of 20 patterns, two colours for the cloth and one for the emblem from a palette of 24, one of 24 drawn emblems (or none), and a motto if they like. A live waving preview, the server's answer ("no other flag looks like this one" or "too close to another player's flag") as soon as the design rests, a clear warning that it can never be changed, and a last screen where the button must be held for two seconds. The server refuses a design too similar to another (same pattern family, emblem and colour families) and never lets a flag be changed or deleted.
