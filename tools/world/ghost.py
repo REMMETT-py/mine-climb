@@ -161,7 +161,7 @@ def build(world, t) -> list:
     W.beacons.append({"at": [round(land[0], 4), round(land[1], 4)], "biome": "workings",
                       "tube": [round(-shaft_mod.LAND_DX, 4), shaft_mod.HEAD_H]})
     W.prop("sigh_floor", SL, F, w=SR - SL)
-    W.prop("shaft", SL, F, w=SR - SL, h=600.0, lean=2.6, zoom=0.92)
+    W.prop("shaft", SL, F, w=SR - SL, h=600.0, lean=-0.8, zoom=0.92)   # Ruben 0.8.0: the miner near the middle, not low on screen
     # The route: along the pump house, into the mouth, up, and out.
     W.sign(mouth[0] - 4.0, hall_f + 2.2, "TUBE_SIGN")
     t.go("R", "x>=", mouth[0] + 0.01)

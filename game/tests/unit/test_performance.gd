@@ -87,8 +87,12 @@ func test_the_admin_strip_leads_to_it() -> void:
 	var menu := _menu()
 	menu.add_admin([{"beacon": 0, "number": 1, "level": {"name_en": "Rock Bottom", "name_fr": "Rock Bottom"}}])
 	var perf: Button = menu._buttons["performance"]
-	var ending: Button = menu._buttons["admin_ending"]
-	var last: Button = ending if ending.focus_mode != Control.FOCUS_NONE else menu._buttons["admin_opening"]
+	# The strip's last focusable button (Admin Mode, then the ending, then the opening).
+	var last: Button = menu._buttons["admin_opening"]
+	for id: String in ["admin_mode", "admin_ending"]:
+		if menu._buttons.has(id) and (menu._buttons[id] as Button).focus_mode != Control.FOCUS_NONE:
+			last = menu._buttons[id]
+			break
 	assert_eq(last.get_node(last.focus_neighbor_right), perf, "right from the end of the strip")
 	assert_eq(perf.get_node(perf.focus_neighbor_left), last, "and back")
 	assert_false(perf.get_rect().intersects(menu._admin.get_rect()), "clear of the strip")

@@ -175,12 +175,25 @@ func begin(world: SimWorld, look: Look, box_list := PackedInt32Array(), ramp_lis
 
 ## Does more of the build, for about `budget_usec` microseconds (0: all of it).
 ## Returns true once everything is built.
+static var slowest_step := 0     # development: the slowest single step of any build (--pg-chunk-bench)
+static var slowest_what := ""
+
 func build_some(budget_usec: int) -> bool:
 	var start := Time.get_ticks_usec()
 	var world := _world
+	var it0 := Time.get_ticks_usec()
+	var it_what := ""
 	while _phase < 4:
-		if budget_usec > 0 and Time.get_ticks_usec() - start > budget_usec:
+		var now := Time.get_ticks_usec()
+		if it_what != "" and now - it0 > slowest_step:
+			slowest_step = now - it0
+			slowest_what = it_what
+		it0 = now
+		if budget_usec > 0 and now - start > budget_usec:
 			return false
+		it_what = "phase %d" % _phase
+		if _phase == 0 and _next < _boxes.size():
+			it_what = "box " + SimWorld.material_name(world.box_mat[_boxes[_next]])
 		if _phase == 0:
 			if _next >= _boxes.size():
 				_phase = 1

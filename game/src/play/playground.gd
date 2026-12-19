@@ -7,10 +7,14 @@ extends Node2D
 ## loading). The simulation always holds the whole world.
 
 const LEVEL_PATH := "res://data/playground.json"
-const STREAM_NEAR_M := 30.0    # chunks within this of the camera are drawn (built a little each frame)
-const STREAM_FAR_M := 44.0     # and freed beyond this (hysteresis, so no flicker)
+const STREAM_NEAR_M := 48.0    # chunks within this of the camera are drawn (built a little each frame)
+const STREAM_FAR_M := 66.0     # and freed beyond this (hysteresis, so no flicker)
 const STREAM_URGENT_M := 10.0  # a chunk this close to the camera is finished at once
 const STREAM_BUDGET_USEC := 3000   # otherwise building takes at most this much of a frame
+const STREAM_FAST_BUDGET_USEC := 7000   # ... or this much while the camera moves fast (a fall, a chute)
+const STREAM_URGENT_BUDGET_USEC := 12000   # and never more than this on chunks about to show (0.8.1: a whole
+                                           # chunk at once could freeze a fall for a second)
+const STREAM_LEAD_S := 1.2     # chunks are built where the camera will be this soon, not only where it is
 const ORIGIN_LIMIT_M := 200.0  # shift the floating origin when the camera is this far from it
 const ORIGIN_STEP_M := 100.0   # and move it in whole steps of this
 const FEEL_PATH := "res://data/feel.tres"
@@ -1160,6 +1164,16 @@ func _respawn() -> void:
 
 
 func _process(delta: float) -> void:
+	var p0 := Time.get_ticks_usec()
+	_process_inner(delta)
+	if _frame_log:
+		_proc_worst = maxi(_proc_worst, Time.get_ticks_usec() - p0)
+		_proc_sum += Time.get_ticks_usec() - p0
+
+
+func _process_inner(delta: float) -> void:
+	if _frame_log:
+		_frame_log_tick()
 	_recall_wait = maxf(0.0, _recall_wait - delta)
 	if game_mode:
 		_scene_note -= delta
@@ -1628,7 +1642,16 @@ func _stream_work(all_now: bool) -> void:
 	# and the miner's own stretch stays built so the return costs nothing.
 	var cine := _flyover != null and _flyover.active
 	var at := _rig.position.y + (_flyover.lead if cine else 0.0)
-	var home := sim.y if cine else at
+	var home := sim.y if cine else _rig.position.y   # what is around the camera now is never let go
+	# Falling or riding a chute, the camera runs ahead of the build: stream
+	# around where it is going, so chunks are ready before they show.
+	var dt := maxf(get_process_delta_time(), 0.001)
+	var cam_v := (_rig.position.y - _stream_last_y) / dt if _stream_last_y != INF else 0.0
+	_stream_last_y = _rig.position.y
+	_stream_v = lerpf(_stream_v, clampf(cam_v, -60.0, 60.0), 0.2)
+	var fast := absf(_stream_v) > 10.0   # a fall or a chute, never a jump (a jump tops out near 7 m/s)
+	if not cine and fast:
+		at += clampf(_stream_v * STREAM_LEAD_S, -STREAM_NEAR_M * 0.5, STREAM_NEAR_M * 0.5)
 	for c: int in _chunks.keys():
 		var chunk := map.chunks[c]
 		if (chunk["y1"] < at - STREAM_FAR_M or chunk["y0"] > at + STREAM_FAR_M) \
@@ -1636,7 +1659,8 @@ func _stream_work(all_now: bool) -> void:
 			_free_chunk(c)
 	for c: int in _building.keys():
 		var chunk := map.chunks[c]
-		if chunk["y1"] < at - STREAM_FAR_M or chunk["y0"] > at + STREAM_FAR_M:
+		if (chunk["y1"] < at - STREAM_FAR_M or chunk["y0"] > at + STREAM_FAR_M) \
+				and (chunk["y1"] < home - STREAM_NEAR_M or chunk["y0"] > home + STREAM_NEAR_M):
 			_cancel_chunk(c)
 	var wanted := map.chunks_between(at - STREAM_NEAR_M, at + STREAM_NEAR_M)
 	# Nearest first, so the chunk on screen is never the one still waiting.
@@ -1644,17 +1668,24 @@ func _stream_work(all_now: bool) -> void:
 	order.sort_custom(func(a: int, b: int) -> bool:
 		return _chunk_gap(a, at) < _chunk_gap(b, at))
 	var start := Time.get_ticks_usec()
+	var cam := _rig.position.y
 	for c: int in order:
 		if _chunks.has(c):
 			continue
 		if not _building.has(c):
 			_begin_chunk(c)
-		if all_now or (not cine and _chunk_gap(c, at) < STREAM_URGENT_M):
-			# About to come on screen: finish it now rather than show a gap.
-			# (A flyover never needs this: its camera waits for the cave instead.)
+		if all_now:
 			_build_chunk_some(c, 0)
 			continue
-		var left := (Flyover.BUDGET_USEC if cine else STREAM_BUDGET_USEC) - (Time.get_ticks_usec() - start)
+		if not cine and _chunk_gap(c, cam) < STREAM_URGENT_M:
+			# About to come on screen: as much as a frame can spare, never a
+			# freeze. (A flyover never needs this: its camera waits for the cave.)
+			var spare := STREAM_URGENT_BUDGET_USEC - (Time.get_ticks_usec() - start)
+			if spare > 0:
+				_build_chunk_some(c, spare)
+			continue
+		var budget := Flyover.BUDGET_USEC if cine else (STREAM_FAST_BUDGET_USEC if fast else STREAM_BUDGET_USEC)
+		var left := budget - (Time.get_ticks_usec() - start)
 		if left <= 0 or not _build_chunk_some(c, left):
 			break
 
@@ -1799,10 +1830,18 @@ func _build_chunk_some(c: int, budget_usec: int) -> bool:
 			var back := Node2D.new()
 			back.visible = false
 			_backs.add_child(back)
-			for i in chunk.get("props", PackedInt32Array()):
-				_build_prop(back, items, i, o)
 			job["back"] = back
-			job["stage"] = 5
+			job["prop_next"] = 0
+			job["stage"] = 6
+		elif stage == 6:
+			# Props one at a time, so a chunk full of machines never holds up a frame.
+			var props: PackedInt32Array = chunk.get("props", PackedInt32Array())
+			var k: int = job["prop_next"]
+			if k >= props.size():
+				job["stage"] = 5
+			else:
+				_build_prop(job["back"], job["items"], props[k], o)
+				job["prop_next"] = k + 1
 		else:
 			_finish_chunk(c)
 			_perf_stage(stage, Time.get_ticks_usec() - _t0)
@@ -1811,6 +1850,32 @@ func _build_chunk_some(c: int, budget_usec: int) -> bool:
 	return true
 
 
+var _frame_log := false
+var _frame_n := 0
+var _frame_t := 0
+var _frame_worst := 0
+var _proc_worst := 0
+var _proc_sum := 0
+var _frame_sum := 0
+
+func _frame_log_tick() -> void:
+	var now := Time.get_ticks_usec()
+	if _frame_t > 0:
+		_frame_worst = maxi(_frame_worst, now - _frame_t)
+		_frame_sum += now - _frame_t
+	_frame_t = now
+	_frame_n += 1
+	_forced_input = (Sim.IN_JUMP if _frame_n % 60 < 3 else 0) if not "--pg-no-jump" in OS.get_cmdline_user_args() else 0
+	if _frame_n % 60 == 59:
+		print("frames %d worst %.1f avg %.1f | process worst %.1f avg %.1f ms y %.1f mode %d building %d" % [_frame_n, _frame_worst / 1000.0, _frame_sum / 60000.0, _proc_worst / 1000.0, _proc_sum / 60000.0, sim.y, sim.mode, _building.size()])
+		_frame_worst = 0
+		_frame_sum = 0
+		_proc_worst = 0
+		_proc_sum = 0
+
+
+var _stream_last_y := INF     # the camera's height last frame, for its speed (streaming ahead)
+var _stream_v := 0.0           # the camera's smoothed vertical speed, m/s
 var _perf_max := {}             # development: the slowest time of each build stage (--pg-perf)
 
 func _perf_stage(stage: int, us: int) -> void:
@@ -2227,7 +2292,7 @@ func _update_props(delta: float) -> void:
 			if sim.x > at.x and sim.x < at.x + float(entry.get("w", 20.0)) and sim.y > at.y - 1.0 \
 					and sim.y < at.y + float(entry.get("h", 400.0)):
 				zoom = minf(zoom, float(entry.get("zoom", 0.92)))
-				lean = float(entry.get("lean", 2.5))
+				lean = float(entry.get("lean", -0.8))
 	if sim.tube >= 0:
 		zoom = minf(zoom, 0.8)    # the ride up the tube: wide, the bore streaming past
 		lean = 2.0
@@ -2995,6 +3060,23 @@ func _read_dev_args() -> void:
 			var parts := arg.trim_prefix("--pg-stats=").split(",")
 			stats.from_dict({"play_seconds": float(parts[0]), "falls": int(parts[1]) if parts.size() > 1 else 0,
 				"best_m": float(parts[2]) if parts.size() > 2 else 0.0})
+		elif arg == "--pg-frame-log":
+			_frame_log = true   # development: print the slowest frames, with jump pressed every second
+		elif arg == "--pg-chunk-bench":
+			# development: build every chunk once, at once, and print what each costs
+			(func() -> void:
+				var worst := PackedStringArray()
+				for c in ([26, 29, 43] if "--pg-chunk-few" in OS.get_cmdline_user_args() else range(map.chunks.size())):
+					if _chunks.has(c):
+						_free_chunk(c)
+					var t := Time.get_ticks_usec()
+					_build_chunk(c)
+					var ms := (Time.get_ticks_usec() - t) / 1000.0
+					worst.append("%d:%.0f" % [c, ms])
+					_free_chunk(c)
+				print("chunk-bench ", " ".join(worst))
+				print("stage-max ", _perf_max, " slowest step ", LevelView.slowest_step / 1000.0, " ms ", LevelView.slowest_what)
+				get_tree().quit()).call_deferred()
 		elif arg == "--pg-performance":
 			set_performance(true)
 		elif arg.begins_with("--pg-admin="):
