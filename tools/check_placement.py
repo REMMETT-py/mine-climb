@@ -207,9 +207,13 @@ def check_rings(chunks, rock):
             where = f"ring at x {x:.2f}, y {y:.2f} m"
             # Its anchor is the rock straight above it: everything else must keep clear.
             close = None
-            for x0, y0, x1, y1 in rock.near(x - rad - RING_CLEAR, y - rad - RING_CLEAR, x + rad + RING_CLEAR, y + rad + RING_CLEAR):
+            near = list(rock.near(x - rad - RING_CLEAR, y - rad - RING_CLEAR, x + rad + RING_CLEAR, y + rad + RING_CLEAR))
+            anchors = [b for b in near if b[0] <= x <= b[2] and b[1] >= y]
+            for x0, y0, x1, y1 in near:
                 if x0 <= x <= x1 and y0 >= y:
                     continue            # the rock it hangs from
+                if y0 >= y + rad - 1e-6 and any(abs(y0 - a[1]) < 1e-6 and (abs(x0 - a[2]) < 1e-6 or abs(x1 - a[0]) < 1e-6) for a in anchors):
+                    continue            # a skin on the face of that rock (moss on a fin), level with its underside
                 dx = max(x0 - x, 0.0, x - x1)
                 dy = max(y0 - y, 0.0, y - y1)
                 gap = math.hypot(dx, dy) - rad
@@ -284,6 +288,8 @@ def check_props(chunks, rock):
 MACH_TOL = 0.03           # m: a machine may touch what it rests or runs on, never go into it
 MACH_RING = 0.25          # m: a machine keeps this far from a ring (beyond the ring's own radius)
 MACH_STEP = 0.08          # m: how finely a path is walked
+CAGE_M = 2.1              # m: a winch cage's bars over its floor (game/src/art/mine_props.gd)
+CHAIN_FRAME = 2.5         # m: its chain runs up to a frame this far over the bars at the top of its run
 
 
 def _smooth(t):
@@ -324,6 +330,9 @@ class Machine:
             self.box = tuple(entry["box"][:4])
             self.m = entry
             self.kind = entry.get("kind") or ("orbit" if "center" in entry else ("lever" if "lever" in entry else "clock"))
+            if self.kind == "lever" and not entry.get("invert"):
+                # A winch cage is its floor and the bars drawn round it (mine_props.gd CAGE_M).
+                self.box = (self.box[0], self.box[1], self.box[2], self.box[3] + CAGE_M)
             names = {"lever": "lift", "clock": "piston" if float(entry.get("rise", 0)) > 0 else "stamper",
                      "orbit": "gear tooth", "cart": "cart"}
             name = names.get(self.kind, self.kind)
@@ -481,6 +490,17 @@ def check_machines(chunks, rock):
             what = "a wall" if b[2] - b[0] > 6.0 else "a ledge"
             out.append((where, f"{mc.what}: its run goes into {what} (x {b[0]:.2f}..{b[2]:.2f}, y {b[1]:.2f}..{b[3]:.2f} m) "
                                 f"{math.hypot(dx, dy):.2f} m along"))
+        # A winch's chain, drawn from the cage's bars (or the weight) up to its
+        # frame: no ledge may cut across it.
+        if mc.kind == "lever" and mc.ring is None:
+            cx = 0.5 * (mc.box[0] + mc.box[2])
+            lo = mc.box[3] + max(float(mc.m.get("rise", 0.0)), 0.0)
+            hi = lo + CHAIN_FRAME
+            for b in rock.near(cx, lo, cx, hi):
+                if b[0] + MACH_TOL < cx < b[2] - MACH_TOL and b[1] < hi - MACH_TOL and b[3] > lo + MACH_TOL:
+                    out.append((where, f"{mc.what}: its chain up to the winch frame runs through a ledge "
+                                        f"(x {b[0]:.2f}..{b[2]:.2f}, y {b[1]:.2f}..{b[3]:.2f} m)"))
+                    break
         # Rings standing still: the ring itself and the arc of its swing.
         if mc.ring is None:
             for h in statics:
