@@ -12431,12 +12431,13 @@
    "mechanics": [
     "hook_moving",
     "swing_transfer",
-    "bounce_buffer"
+    "bounce_buffer",
+    "piston_launch"
    ],
    "modifiers": [],
    "difficulty": 77,
    "fall_cost_m": 12.0,
-   "layout_hash": "7e2c4d5ff892a69c",
+   "layout_hash": "590f22f8a8b266ca",
    "replay": "game/data/replays/world_route.json",
    "area": [
     10106.52,
@@ -12452,7 +12453,8 @@
    "mechanics": [
     "piston_launch",
     "hook_shatter",
-    "hook_gear"
+    "hook_gear",
+    "conveyor"
    ],
    "modifiers": [],
    "difficulty": 78,
@@ -12472,13 +12474,13 @@
    "segment": "B08-S32",
    "mechanics": [
     "moving_platform",
-    "ember_updraft",
+    "cart_ride",
     "edge_landing"
    ],
    "modifiers": [],
    "difficulty": 79,
    "fall_cost_m": 12.0,
-   "layout_hash": "d35fade32aebfc19",
+   "layout_hash": "a11de33d07404d07",
    "replay": "game/data/replays/world_route.json",
    "area": [
     10106.52,

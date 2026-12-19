@@ -23,7 +23,7 @@ GLOBAL_LANGUAGE = {
 # 2,000 m. Levels 8 to 12 are the tall shaft levels, about 400 m each, growing a
 # little toward the top, and the longest in time: hours each.
 HEIGHT_M = [185, 200, 210, 219, 230, 348, 608, 380, 390, 400, 410, 420]
-TIME_MIN = [37, 41, 43, 47, 51, 56, 80, 120, 125, 150, 175, 185]
+TIME_MIN = [37, 41, 43, 47, 51, 56, 80, 100, 125, 150, 175, 185]
 OBSTACLES = [62, 64, 65, 60, 68, 91, 99, 51, 115, 125, 130, 135]
 # Largest height a normal mistake may cost in the biome (metres), and the cap
 # for a deliberately marked, visible-in-advance "big drop".

@@ -2093,7 +2093,7 @@ def build(world, t) -> list:
     done(R27, L28)
 
     # ================================================================ S30 The Bells (set: hook_moving + swing_transfer + bounce_buffer)
-    room("B08-S30-O01", ["hook_moving", "swing_transfer", "bounce_buffer"], 1, 1.0, 339.4, 77, 12.0)
+    room("B08-S30-O01", ["hook_moving", "swing_transfer", "bounce_buffer", "piston_launch"], 1, 1.0, 339.4, 77, 12.0)
     # The Bells: two great bells hang across the shaft from iron arms, one
     # from each wall, swinging in turn on the plant's beat. Each clapper is a
     # red ring. The piston at the end of the shelf knocks on the same beat:
@@ -2108,7 +2108,8 @@ def build(world, t) -> list:
     W.box(X(10.6), Y(362.0), SR + WALL_IN, Y(362.5), IRON)           # the second's, high out of the right
     B1 = bell(X(5.6), Y(354.6), 5.4, 0.45, 480, 0)
     B2 = bell(X(12.8), Y(362.0), 11.7, 0.22, 480, 240)
-    rock(X(18.8), SR, Y(348.2))
+    W.box(X(18.8), Y(347.8), SR, Y(348.2), BELT)                       # an ore belt running back into the wall
+    W.box(X(18.8), Y(347.4), SR + WALL_IN, Y(347.8), IRON)
     R29 = (X(17.4), SR, Y(348.2))                   # its near end is the next room's piston, flush at rest
     PS31 = (X(17.4), Y(347.9), X(18.8), Y(348.2))
     W.machine("clock", *PS31, IRON, rise=1.0, period=360, phase=0, go=30, hold=60, back=120, throw=3.6)
@@ -2149,9 +2150,10 @@ def build(world, t) -> list:
     done(L28, R29)
 
     # ================================================================ S31 Worn Teeth (twist: piston_launch + hook_gear + hook_shatter)
-    room("B08-S31-O01", ["piston_launch", "hook_shatter", "hook_gear"], -1, 19.4, 348.2, 78, 10.0)
+    room("B08-S31-O01", ["piston_launch", "hook_shatter", "hook_gear", "conveyor"], -1, 19.4, 348.2, 78, 10.0)
     # Worn Teeth: a small gear turns under the second bell's arm, its ring a
-    # ring of cracked crystal. The piston at the shelf's end throws you
+    # ring of cracked crystal. The shelf is an ore belt running back into the
+    # wall: walk against it onto the piston at its end, and the piston throws you
     # straight up past its rim: catch the ring as it climbs away from you,
     # and it holds for one swing as the gear lifts you over: let go for the
     # long shelf on the left wall before it breaks.
@@ -2178,7 +2180,7 @@ def build(world, t) -> list:
             t.go("J", "vy>=", 5.0)
             t.go("LJ", "land", [L30[2], L30[0] - 0.3, L30[1] + 0.3])
     t.go("", "ring_y<=", WC31[1] - WR31 + 0.05, ring_aim(G28))
-    with t.choose(f"w{next(names)}", list(range(0, 2520, 6)), need=3, what="when to step onto the piston, by the gear's turn", limit=3400) as v:
+    with t.choose(f"w{next(names)}", list(range(0, 2520, 12)), need=3, what="when to step onto the piston, by the gear's turn", limit=3400) as v:
         t.go("", "steps", v)
         t.go("", "mach_y<=", ps31 + [PS31[3] + 0.01])
         t.go("L", "x<=", PS31[0] + 0.9)
@@ -2186,9 +2188,9 @@ def build(world, t) -> list:
         t.go("", "vy>=", 5.0)
         t.go("S", "steps", 56, ring_aim(G28))
         t.go("S", "check", {"mode": "HOOK", "y": [WC31[1] - WR31 - 4.6, WC31[1] + WR31]})
-    with t.choose(f"u{next(names)}", list(range(0, 160, 3)), need=3, what="when to let go of the crystal ring") as u:
-        t.go("S", "steps", u, ring_aim(G28))
-        t.go("L", "land", [L30[2], L30[0] - 0.3, L30[1] + 0.3])
+        with t.choose(f"u{next(names)}", list(range(0, 60, 3)), need=3, what="when to let go of the crystal ring") as u:
+            t.go("S", "steps", u, ring_aim(G28))
+            t.go("L", "land", [L30[2], L30[0] - 0.3, L30[1] + 0.3])
     with proof("a miss off the long shelf drops onto the piston's shelf, the girder or the skip's shelf", tag="n2", limit=3000):
         t.go("R", "x>=", L30[1] + 0.6)
         t.go("", "steps", 1200)
@@ -2198,15 +2200,17 @@ def build(world, t) -> list:
     done(R29, L30)
 
     # ================================================================ S32 The Drum (exam: moving_platform + ember_updraft + hook_gear)
-    room("B08-S32-O01", ["moving_platform", "ember_updraft", "edge_landing"], 1, 6.6, 355.6, 79, 12.0)
+    room("B08-S32-O01", ["moving_platform", "cart_ride", "edge_landing"], 1, 6.6, 355.6, 79, 12.0)
     # The Drum: the plant's great winding drum turns over the second bell's
-    # arm, four iron treads on its rim that stay level as it goes round. A
-    # cracked main breathes at the end of the long shelf: ride its breath up
-    # and over onto the arm, jump onto a tread as it sweeps past low, ride
+    # arm, four iron treads on its rim that stay level as it goes round. An
+    # ore skip waits at the end of the long shelf on a rail straight up the
+    # bell's arm: ride it up and step onto the arm, jump onto a tread as it sweeps past low, ride
     # it up the wall and over the top, and leap off for the left wall's
     # shelf as the tread starts down.
     ARM = (X(10.6), SR, Y(362.5))
-    V32 = W.vent(X(10.0), L30[2], w=1.0, h=8.4, lift=VENT_LIFT, cap=4.5, period=480, on=300, phase=0)
+    SK32 = cart_box(X(8.8), L30[2] + 0.12)
+    W.machine("cart", *SK32, IRON, legs=[[0.0, 3.5], [0.0, 3.4]], speed=3.0, back=2.5, hold=240)
+    sk32 = [SK32[0] + 0.8, SK32[3] - 0.1]
     DC, DR, DT = (X(14.6), Y(368.4)), 4.0, 1080
     TREADS = []
     for k in range(4):
@@ -2220,19 +2224,15 @@ def build(world, t) -> list:
     L31 = rock(SL, X(9.0), Y(373.4))
     lamp(X(0.6), Y(373.4))
     W.prop("wall_pipes", SL + 0.4, Y(357.0), h=14.0, n=2)
-    t.go("R", "x>=", X(8.9))
+    with nope("no skip: the arm is out of any jump from the long shelf", tag="d1", limit=900):
+        t.go("R", "x>=", SK32[0] - 0.3)
+        t.go("RJ", "land", [ARM[2], ARM[0] - 0.3, ARM[1]])
+    t.go("R", "x>=", SK32[0] + 0.6)
     t.go("", "vx<=", 0.0)
-    t.go("", "vent_off", V32)
-    with nope("the main not breathing: the arm is out of any jump", tag="d1", limit=900):
-        t.go("R", "x>=", L30[1] - 0.3)
-        t.go("RJ", "land", [ARM[2], ARM[0] - 0.3, ARM[1]])
-    t.go("", "vent_on", V32)
-    with t.choose(f"v{next(names)}", list(range(0, 300, 6)), need=3, what="how long into the breath to step in") as v:
+    t.go("", "mach_y>=", sk32 + [SK32[3] + 6.89])
+    with t.choose(f"v{next(names)}", list(range(0, 200, 6)), need=3, what="when to step off the skip onto the arm") as v:
         t.go("", "steps", v)
-        t.go("R", "x>=", X(9.7))
-        t.go("", "vx<=", 0.0)
-        t.go("J", "y>=", Y(362.9))
-        t.go("RJ", "land", [ARM[2], ARM[0] - 0.3, ARM[1]])
+        t.go("R", "land", [ARM[2], ARM[0] - 0.3, ARM[1]])
     t.go("R", "x>=", X(12.5))
     t.go("", "vx<=", 0.0)
     t.go("", "mach_y<=", tr + [TREADS[3][3] + 0.01])

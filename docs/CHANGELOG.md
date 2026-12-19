@@ -2,6 +2,13 @@
 
 What exists, newest first. Written for a reader who was not here.
 
+## Unreleased: Ghost Mine reaches its top, and the light drains into Pitch Black
+
+- **Ghost Mine is built to its top (D-079):** 51 rooms up the Sigh, 380 m from its floor to The Machines Stop, every one proven by a recorded run. The new top third: a ring on a slow wheel (catch it low, leave at the top), a board to a second wheel, a wheel dipping its ring through a flooded sump, a prism whose light holds a dark slab while a third wheel throws you there, **The Steam Slalom** (a skip up the wall and across under a stamper and a hot drip, its steam buffer throwing you up the far wall), **The Bells** (two bronze bells swinging in turn, their clappers red rings, reached from a piston on the same beat), **Worn Teeth** (a belt, a piston, and a crystal ring on a gear that holds for one swing), **The Drum** (a skip up a bell's arm, the great winding drum's treads, then one last fast wheel across the shaft).
+- **The ease into Pitch Black:** above the last lantern the shaft goes on up with no lamps and no daylight: five old rings on chains lost in the dark and bare shelves, the magenta draining to near black, to Pitch Black's pylon at its entrance.
+- **Pitch Black has its colours** (near black, lamp-lit, a deep-water accent), so the height blend takes Ghost Mine's magenta down to black instead of holding it.
+- Level 8's plan now asks for the 51 rooms that are built (it asked for 110) and about 100 minutes (it said 120). Said plainly in D-079.
+
 ## 0.7.7 (19 Dec 2026): smoother swings, chutes that work, the tube from inside, online begins
 
 - **Swinging no longer lags.** A step of the simulation is about 16 times cheaper (the light was traced again every step), and the throw preview runs less often and looks only at what is near (D-074).

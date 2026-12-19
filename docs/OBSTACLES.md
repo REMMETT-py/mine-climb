@@ -585,7 +585,7 @@ Every built obstacle set-up, rendered from `tools/obstacles.json`. `tools/check_
 | B08-S28-O01 | B08-S28 | hook_gear, hook_underwater, timber_collapse | none | 74 | 12 | `4b3362de4e4ae202` | `game/data/replays/world_route.json` |
 | B08-S28-O02 | B08-S28 | beam_redirect, hook_gear, release_launch | none | 75 | 14 | `6b39be061857229f` | `game/data/replays/world_route.json` |
 | B08-S29-O01 | B08-S29 | cart_ride, rhythm_gate, drip_timing, release_launch | none | 76 | 14 | `5806f628077de4d9` | `game/data/replays/world_route.json` |
-| B08-S30-O01 | B08-S30 | hook_moving, swing_transfer, bounce_buffer | none | 77 | 12 | `7e2c4d5ff892a69c` | `game/data/replays/world_route.json` |
-| B08-S31-O01 | B08-S31 | piston_launch, hook_shatter, hook_gear | none | 78 | 10 | `675cc53589d06bcc` | `game/data/replays/world_route.json` |
-| B08-S32-O01 | B08-S32 | moving_platform, ember_updraft, edge_landing | none | 79 | 12 | `d35fade32aebfc19` | `game/data/replays/world_route.json` |
+| B08-S30-O01 | B08-S30 | hook_moving, swing_transfer, bounce_buffer, piston_launch | none | 77 | 12 | `590f22f8a8b266ca` | `game/data/replays/world_route.json` |
+| B08-S31-O01 | B08-S31 | piston_launch, hook_shatter, hook_gear, conveyor | none | 78 | 10 | `675cc53589d06bcc` | `game/data/replays/world_route.json` |
+| B08-S32-O01 | B08-S32 | moving_platform, cart_ride, edge_landing | none | 79 | 12 | `a11de33d07404d07` | `game/data/replays/world_route.json` |
 | B08-S32-O02 | B08-S32 | hook_gear, release_launch, edge_landing | none | 80 | 14 | `e6e60ec59fb50427` | `game/data/replays/world_route.json` |

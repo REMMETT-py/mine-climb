@@ -18,7 +18,7 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 
 ## The numbers
 
-- **82 items** taught across 12 biomes: one new skill or mechanic every 13.5 expected minutes on average; the longest gap is 37.2 minutes.
+- **82 items** taught across 12 biomes: one new skill or mechanic every 13.3 expected minutes on average; the longest gap is 36.2 minutes.
 - **56 set pieces**, 7 optional shortcuts, 5 secret alcoves.
 - **60 base mechanics** (mechanic, hook and physics items) x 17 modifiers feed the obstacle registry.
 
@@ -42,7 +42,7 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 | **Crumbling ledges** | mechanic | Ash shelves sag, then drop a beat after you land: commit or leave. | B02-S01 | B02-S02, B02-S06 (+3) | B02-S04, B02-S12 (+4) | B02-S07, B02-S14 (+1) | B03, B05, B08, B09, B10 |
 | **Edge-landing precision** | move | Land on narrow lips and corners; corner correction is generous but honest. | B02-S03 | B02-S06, B02-S11 (+12) | B02-S13, B06-S05 (+1) | B02-S07, B02-S14 (+5) | B03, B04, B05, B06, B07, B08, B09, B10, B11, B12 |
 | **Slope slide** | move | Hold S on a slope to slide and carry the speed into a jump. | B02-S05 | B02-S06, B02-S10 (+2) | B02-S13, B08-S04 | B02-S14, B11-S27 | B03, B05, B08, B11 |
-| **Ember updrafts** | mechanic | Small warm vents lengthen a held jump. | B02-S09 | B02-S10, B02-S11 (+1) | B02-S12, B05-S07 (+2) | B02-S14, B08-S15 (+1) | B05, B08, B10 |
+| **Ember updrafts** | mechanic | Small warm vents lengthen a held jump. | B02-S09 | B02-S10, B02-S11 (+1) | B02-S12, B05-S07 (+1) | B02-S14, B08-S15 (+1) | B05, B08, B10 |
 
 ### 3. Gold Pillars
 
@@ -52,7 +52,7 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 | **Slope and stair rhythm** | move | Runs of steps and slopes taken in a steady cadence. | B03-S02 | B03-S06, B08-S18 (+2) | B07-S05, B11-S22 | B03-S07 | B07, B08, B10, B11 |
 | **Moving platforms** | mechanic | Slow rising and sinking columns; later lifts, plates and drums. | B03-S04 | B03-S06, B09-S04 | B03-S05, B06-S06 (+2) | B03-S07, B03-S14 (+3) | B06, B08, B09, B10 |
 | **Hook basics** | hook | Aim at the red ring, click to throw the pick, hang. | B03-S09 | B03-S10, B08-S14 | B03-S13, B06-S13 (+2) | B03-S14, B04-S14 | B04, B06, B07, B08 |
-| **Release launch** | hook | Let go of the mouse button: the swing flings you the way it is going, never straight down. | B03-S11 | B03-S12, B04-S11 (+4) | B03-S13, B05-S13 (+3) | B03-S14, B09-S16 | B04, B05, B06, B08, B09, B10, B11 |
+| **Release launch** | hook | Let go of the mouse button: the swing flings you the way it is going, never straight down. | B03-S11 | B03-S12, B04-S11 (+4) | B03-S13, B05-S13 (+4) | B03-S14, B08-S32 (+1) | B04, B05, B06, B08, B09, B10, B11 |
 
 ### 4. Green Hollow
 
@@ -71,7 +71,7 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 | **Bounce caps** | mechanic | Fungal caps throw you up; hold Space for height, chain them for distance. | B05-S01 | B05-S02, B08-S09 (+1) | B05-S05, B05-S07 (+4) | B05-S08, B05-S15 | B07, B08, B10 |
 | **Spore drift** | mechanic | Slow clouds push you sideways in the air; steer against them. | B05-S03 | B05-S04, B05-S12 | B05-S07, B10-S08 | B05-S08, B05-S15 | B10 |
 | **Momentum stacking** | technique | Carry speed through consecutive jumps and bounces. Optional here. | B05-S06 | B08-S20 | - | - | B08 |
-| **Moving hooks** | hook | Rings that sway: throw where the ring will be. | B05-S10 | B05-S11 | B05-S13, B06-S14 (+3) | B05-S15, B07-S15 (+2) | B06, B07, B08, B09, B11 |
+| **Moving hooks** | hook | Rings that sway: throw where the ring will be. | B05-S10 | B05-S11 | B05-S13, B06-S14 (+2) | B05-S15, B07-S15 (+3) | B06, B07, B08, B09, B11 |
 
 ### 6. Singing Crystals
 
@@ -90,7 +90,7 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 | **Telegraphed drips** | mechanic | A heavy drop gathers, falls and shoves you down a step. | B07-S03 | B07-S04 | B07-S05, B07-S13 (+2) | B07-S08 | B08, B11 |
 | **Pick-catch** | move | Stick the pick into soft rock mid-fall to arrest it, at a cost. | B07-S06 | - | B11-S49 | B07-S08, B09-S18 | B09, B11 |
 | **Reading ricochet walls** | concept | Glossy hard ribs bounce a fast fall; matte soft banks absorb it. | B07-S07 | - | - | B07-S31 | - |
-| **Swing-to-swing transfers** | hook | Release from one ring into reach of the next. | B07-S10 | B07-S11, B10-S31 (+2) | B07-S12, B07-S13 (+7) | B07-S15, B07-S31 (+1) | B08, B09, B10, B11 |
+| **Swing-to-swing transfers** | hook | Release from one ring into reach of the next. | B07-S10 | B07-S11, B10-S31 (+2) | B07-S12, B07-S13 (+6) | B07-S15, B07-S31 (+2) | B08, B09, B10, B11 |
 | **Swimming and buoyancy** | move | Water carries you; you always float up. | B07-S17 | B07-S18, B07-S21 | - | B07-S24 | - |
 | **Dive and breach** | move | Dive deep, rise fast, leap out higher than a jump. | B07-S19 | B07-S20, B07-S21 | B07-S23 | B07-S24, B07-S30 | - |
 | **Current riding** | mechanic | Currents carry you; leave them at the right moment. | B07-S22 | B07-S27, B12-S17 | B07-S23, B07-S28 | B07-S24, B07-S30 (+1) | B12 |
@@ -104,10 +104,10 @@ Kinds: *move* and *concept* (taught, then simply part of your hands), *technique
 | **Winches and counterweights** | mechanic | Strike a lever; the platform rises as the weight falls. | B08-S03 | B08-S14 | B08-S10, B11-S25 | B08-S13 | B11 |
 | **Cart riding** | mechanic | Ride rail carts; jump-switches change the track. | B08-S08 | B08-S09, B09-S05 | B08-S12, B08-S29 | B08-S32 | B09 |
 | **Crumbling hooks** | hook | Ring bolts that pull out seconds after they take your weight. | B08-S05 | B08-S06 | B08-S11, B10-S15 | B08-S15, B08-S25 | B10 |
-| **Rhythm timing** | mechanic | Stampers and shutters on a strict beat. They push, never crush. | B08-S17 | B08-S18, B11-S24 | B08-S24, B08-S29 (+2) | B08-S25 | B10, B11 |
+| **Rhythm timing** | mechanic | Stampers and shutters on a strict beat. They push, never crush. | B08-S17 | B08-S18, B11-S24 | B08-S24, B08-S29 (+1) | B08-S25 | B10, B11 |
 | **Conveyor momentum** | mechanic | Belts add or steal speed; jump with them or against them. | B08-S19 | B08-S20, B08-S22 (+1) | B08-S31 | B08-S25 | B10 |
-| **Piston launches** | mechanic | Step on at the bottom of the stroke and be thrown. | B08-S21 | B08-S22 | B08-S31, B10-S27 | B08-S32 | B10 |
-| **Bounce buffering** | technique | Press just before contact for the strongest launch. Optional here. | B08-S23 | B12-S34 | - | B12-S18 | B12 |
+| **Piston launches** | mechanic | Step on at the bottom of the stroke and be thrown. | B08-S21 | B08-S22 | B08-S31, B10-S27 | B08-S30 | B10 |
+| **Bounce buffering** | technique | Press just before contact for the strongest launch. Optional here. | B08-S23 | B12-S34 | - | B08-S30, B12-S18 | B12 |
 | **Hooks on gears** | hook | Rings riding the rims of great slow wheels. | B08-S27 | B08-S28 | B08-S31, B10-S34 | B08-S32 | B10 |
 
 ### 9. Pitch Black
@@ -227,9 +227,9 @@ Aim-assist radius shrinks slowly from 2.2 ring radii in biome 3 to 0.3 in biome 
 | SP-0902 | **The Long Rail** | 8 | B08-S12 | 6 | twist | Kestrel's ore line climbs out of the shaft on two skips. Ride the first out over the middle, jump across to the second before it rolls back, and its buffer throws you up onto the old loading bracket. |
 | SP-0904 | **The Kestrel Elevator** | 8 | B08-S14 | 25 | test | The station's main lift, dead for fifty years. Catch the ring on its breaker handle and it wakes, and carries you up past three levels of other people's lives cut into the far wall. |
 | SP-1003 | **The Gear Stair** | 8 | B08-S24 | 21 | twist | The shaft's old winding wheel, eight metres across, turns against the left wall with four level treads on its rim. A ring swings you onto a tread as it comes up; ride it over the top and step off. |
-| SP-1001 | **The Steam Slalom** | 8 | B08-S29 | 10 | twist | A skip climbs a rail laid along a bank of pipes, with vents that hiss in sequence. Strike the jump-switches to weave between the plumes. |
-| SP-1002 | **The Bells** | 8 | B08-S30 | 20 | twist | Great bells hang across the shaft, swinging in turn. Each clapper is a ring. Go bell to bell, wall to wall, and the shaft plays. |
-| SP-1004 | **The Drum** | 8 | B08-S32 | 8 | exam | A drum the size of a house turns in the shaft, and an ore skip rides a rail round its rim. Floor becomes wall becomes roof. Keep climbing what is, for now, the floor. |
+| SP-1001 | **The Steam Slalom** | 8 | B08-S29 | 10 | twist | A skip climbs the right wall and runs across the shaft under a stamper and a hot drip. Step in when both will let you by: at the far end its steam buffer throws you up the left wall. |
+| SP-1002 | **The Bells** | 8 | B08-S30 | 20 | exam | Two great bells swing across the shaft in turn, each clapper a red ring. A piston knocks on the same beat: press early and it throws you to the first clapper; swing to the second as it meets you, and on to the far wall. |
+| SP-1004 | **The Drum** | 8 | B08-S32 | 8 | exam | An ore skip rides a rail up a bell's arm, and the great winding drum turns over it, its treads level as it goes round. Ride one up the wall and over, leap for the far shelf, and one last small wheel throws you across the shaft. |
 | SP-1101 | **The Echo Corridor** | 9 | B09-S06 | 11 | twist | A long corridor with no light. Each ping returns a different chord from the walls, and the shape of the next step. |
 | SP-1102 | **The Thread** | 9 | B09-S14 | new | test | One thread of heartglass through total dark, and nothing else. Follow it from chain to chain up a shaft as tall as a tower while it brightens for you. |
 | SP-1103 | **The Chime Rings** | 9 | B09-S16 | new | exam | A cavern of hidden, swaying rings, each a different pitch. Climb the scale. |
