@@ -71,7 +71,7 @@ const SWAY_STRIDE: int = 7
 const DRIP_STRIDE: int = 8
 const DRIP_GRAVITY: float = 30.0       # m/s^2: how a drop falls (it bursts on whatever it meets)
 const DRIP_RADIUS: float = 0.2         # the drop's size, for hitting the miner
-const MAT_STRIDE: int = 16
+const MAT_STRIDE: int = 17
 # Offsets into a material record.
 const M_GRIP: int = 0
 const M_SLIP: int = 1
@@ -89,6 +89,7 @@ const M_THROW: int = 12   # seconds of no steering after a ricochet off it (Endl
 const M_LAMP: int = 13    # clouded crystal: solid only while light falls on it (Singing Crystals, D-065)
 const M_NOTE: int = 14    # humming crystal: seconds it holds after the pick strikes it (Singing Crystals, D-065)
 const M_BELT: int = 15    # a conveyor belt: m/s its top runs at, + toward +x (Ghost Mine, D-071)
+const M_CHUTE: int = 16   # a drain's gutter: the miner always slides down it at this speed (m/s, D-076)
 const BEAM_STRIDE: int = 4
 const PRISM_STRIDE: int = 6
 const BEAM_MAX: float = 40.0          # m: no beam reaches further than this, whatever it says
@@ -209,6 +210,7 @@ static func materials() -> PackedFloat64Array:
 				_lamp_kind(m.get("lamp", false)),
 				float(m.get("note", 0.0)),
 				float(m.get("belt", 0.0)),
+				float(m.get("chute", 0.0)),
 			]))
 	return _table
 

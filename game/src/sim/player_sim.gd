@@ -614,7 +614,9 @@ func step(input: int, aim_units: int = 0) -> void:
 		if wet > 0.0:
 			var wade := feel.run_speed * (1.0 - feel.wade_slow * minf(wet / feel.float_line, 1.0))
 			vx = clampf(vx, -wade, wade)
-		if buffer > 0 and stagger == 0 and not _stroke:
+		if _chute() > 0.0:
+			buffer = 0   # in a chute: no jump, the gutter carries you to its end
+		elif buffer > 0 and stagger == 0 and not _stroke:
 			_jump()
 			vy *= 1.0 - 0.4 * minf(wet / feel.float_line, 1.0)
 	elif swimming:
@@ -792,7 +794,9 @@ func _carry_velocity(dir: int) -> void:
 ## only on a slippery one. A slope too steep to stand on (a chute) is the one
 ## place you always slide: there is nothing to stand on.
 func _update_slide_state(down: bool, dir: int = 0) -> void:
-	if ground >= 0:
+	if _chute() > 0.0:
+		mode = Mode.SLIDE   # a drain's gutter (D-076): you always slide, whatever the keys
+	elif ground >= 0:
 		var steep := absf(world.ramp_info[ground * 3]) > feel.max_walk_slope
 		# Glass gives no footing to stand still on: you slip back down it.
 		var slick := world.ramp_value(ground, SimWorld.M_SLIP) < feel.slick_slip and dir == 0
@@ -802,6 +806,18 @@ func _update_slide_state(down: bool, dir: int = 0) -> void:
 
 
 func _slide_velocity(dir: int = 0) -> void:
+	var chute := _chute()
+	if chute > 0.0:
+		# A drain's gutter (D-076): a steady slide downhill at the chute's speed,
+		# reached fast from any landing. The keys do nothing: no standing, no
+		# walking back up, no stopping.
+		var info := world.ramp_info[ground * 3]
+		var downhill := 1.0 if info < 0.0 else -1.0
+		var along := (vx / world.ramp_info[ground * 3 + 1]) * downhill
+		along = Sim.approach(along, chute, feel.chute_accel * Sim.DT)
+		vx = along * downhill * world.ramp_info[ground * 3 + 1]
+		facing = int(downhill)
+		return
 	if ground >= 0:
 		var tx := world.ramp_info[ground * 3 + 1]
 		var ty := world.ramp_info[ground * 3 + 2]
@@ -830,6 +846,18 @@ func _slide_velocity(dir: int = 0) -> void:
 		facing = 1
 	elif vx < 0.0:
 		facing = -1
+
+
+## The speed of the drain's gutter under the feet (D-076), or 0 off one.
+func _chute() -> float:
+	if ground < 0 or (mode != Mode.GROUND and mode != Mode.SLIDE):
+		return 0.0
+	return world.ramp_value(ground, SimWorld.M_CHUTE)
+
+
+## True while a drain's gutter carries the miner (for drawing and sound).
+func in_chute() -> bool:
+	return _chute() > 0.0
 
 
 ## Where the body is in water, and how deep. A splash when it goes in.
@@ -952,6 +980,7 @@ func _vent_lift() -> float:
 
 func _move_grounded() -> void:
 	var slope_before := ground_slope()
+	var chute_before := _chute() > 0.0
 	var start_x := x
 	var start_y := y
 	_sweep_x(vx * Sim.DT, true)
@@ -977,7 +1006,7 @@ func _move_grounded() -> void:
 		mode = Mode.AIR
 		ground = GROUND_NONE
 		vy = vx * slope_before
-		coyote = _coyote_steps
+		coyote = 0 if chute_before else _coyote_steps   # off a chute's end: no late jump
 		if _ride_m >= 0 and int(world.machines[_ride_m * SimWorld.MACH_STRIDE + SimWorld.MF_KIND]) == SimWorld.MK_CART:
 			vx += _ride_vx
 			vy += _ride_vy
@@ -1054,7 +1083,12 @@ func _move_air() -> void:
 				continue
 			if into < 0.0:
 				var steep := absf(world.ramp_info[r * 3]) > feel.max_walk_slope
-				if steep or (prev_input & Sim.IN_DOWN) != 0:
+				var chute := world.ramp_value(r, SimWorld.M_CHUTE)
+				if chute > 0.0:
+					# Into a drain's gutter: away downhill at once, at least at its speed.
+					var downhill := 1.0 if world.ramp_info[r * 3] < 0.0 else -1.0
+					vx = maxf((vx * tx + vy * ty) * downhill, chute) * downhill * tx
+				elif steep or (prev_input & Sim.IN_DOWN) != 0:
 					vx = (vx * tx + vy * ty) * tx   # a fall turns into slide speed
 				ground_box = -1
 				_land(r, -into)

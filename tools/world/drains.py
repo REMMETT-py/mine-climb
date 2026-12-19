@@ -293,7 +293,7 @@ def _build(W, rock, pit, xb, fm, yh, tip, level, water=False):
     # The pit floor tips toward the hole.
     drop = _tip(pit, tip)                                         # as in _fits
     rock.carve((round(xr, 4), round(low - drop - 0.05, 4), round(x1, 4), round(low + 0.01, 4)))
-    W.ramp(xr, low - drop, x1, low, slick)
+    W.ramp(xr, low - drop, x1, low, "chute_bed")       # forced slide to the hole (D-076)
     # Walls of real rock where the chute runs through the mountain, then the
     # shaft down from the hole, then the chute in pieces short enough that its
     # stepped roof stays under the lining.
@@ -310,7 +310,7 @@ def _build(W, rock, pit, xb, fm, yh, tip, level, water=False):
     rock.carve(shaft)
     for pc in pieces:
         rock.carve(pc)
-    W.ramp(xb, fm, xr, yh, slick)
+    W.ramp(xb, fm, xr, yh, "chute")                     # forced slide to the mouth (D-076)
     if water:
         # Deep Water (Ruben: "fall into gutters that push you back a while"):
         # the chute runs with water, faster than any swimmer, its roof just over
@@ -319,7 +319,8 @@ def _build(W, rock, pit, xb, fm, yh, tip, level, water=False):
             fl = round(y0 + 0.05 + s * (b - a), 4)
             W.water(a, y0 + 0.05, b, round(fl + 1.3, 4), flow=(-FLOW, 0.0))
     W.prop("drain", xb, fm, key=KEY[level], tube=_tube(s, water), top=[round(xr, 3), round(yh, 3)],
-           hole=[round(e, 3), round(low, 3)], step=round(s * step, 3), mat=slick, **({"water": True} if water else {}))
+           hole=[round(e, 3), round(low, 3)], step=round(s * step, 3), mat=slick, pit=[round(x1, 3), round(pit["f"], 3)],
+           room=pit["room"], **({"water": True} if water else {}))
     return {"mouth": [xb, fm], "slope": round(s, 3), "length": round(xr - xb, 1), "drop": round(pit["f"] - fm, 1),
             "water": water}
 

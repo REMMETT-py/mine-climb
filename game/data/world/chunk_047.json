@@ -1978,21 +1978,21 @@
    1513.34,
    8671.09,
    1514.7,
-   "limestone"
+   "chute_bed"
   ],
   [
    8629.99,
    1507.06,
    8664.29,
    1512.9,
-   "limestone"
+   "chute"
   ],
   [
    8711.49,
    1529.4,
    8727.79,
    1534.3,
-   "limestone"
+   "chute"
   ]
  ],
  "hooks": [
@@ -2144,7 +2144,12 @@
     1514.7
    ],
    "step": 0.17,
-   "mat": "limestone"
+   "mat": "limestone",
+   "pit": [
+    8665.29,
+    1517.7
+   ],
+   "room": "B07-S10-O01"
   },
   {
    "type": "drain",
@@ -2163,7 +2168,12 @@
     1537.7
    ],
    "step": 0.3,
-   "mat": "limestone"
+   "mat": "limestone",
+   "pit": [
+    8728.79,
+    1540.7
+   ],
+   "room": "B07-S11-O01"
   }
  ],
  "waters": [],

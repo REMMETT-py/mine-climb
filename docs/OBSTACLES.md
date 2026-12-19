@@ -353,7 +353,7 @@ Every built obstacle set-up, rendered from `tools/obstacles.json`. `tools/check_
 | B06-S01-O03 | B06-S01 | moving_platform, lamp_platform | moving | 42 | 4.5 | `249c3b94a8006cfe` | `game/data/replays/world_route.json` |
 | B06-S01-O04 | B06-S01 | lamp_platform, bounce_cap | high | 43 | 4.6 | `cf6c3b6d7a3aebd4` | `game/data/replays/world_route.json` |
 | B06-S01-O05 | B06-S01 | lamp_platform, ledge_hop | mirror | 44 | 5 | `c2e8a8e4273eb10e` | `game/data/replays/world_route.json` |
-| B06-S02-O01 | B06-S02 | run_gap, lamp_platform | slow | 45 | 6.5 | `715f05b6fd4d6f7c` | `game/data/replays/world_route.json` |
+| B06-S02-O01 | B06-S02 | slope_slide, lamp_platform, run_gap | fast, wide | 45 | 6.5 | `71bc7bcc66216c6e` | `game/data/replays/world_route.json` |
 | B06-S02-O02 | B06-S02 | lamp_platform, run_gap, short_hop | narrow | 46 | 6 | `edc9543f873b7186` | `game/data/replays/world_route.json` |
 | B06-S02-O03 | B06-S02 | hook_moving, lamp_platform, run_gap | slow | 46 | 7 | `11da33a25aa99781` | `game/data/replays/world_route.json` |
 | B06-S02-O04 | B06-S02 | lamp_platform, run_momentum, run_gap | wide | 47 | 6.5 | `d50d917213121511` | `game/data/replays/world_route.json` |
@@ -544,31 +544,31 @@ Every built obstacle set-up, rendered from `tools/obstacles.json`. `tools/check_
 | B08-S02-O01 | B08-S02 | timber_collapse, edge_landing | none | 50 | 6 | `0f3ee7e4771aa0c7` | `game/data/replays/world_route.json` |
 | B08-S02-O02 | B08-S02 | ember_updraft, timber_collapse | none | 51 | 7 | `0e6456939b3ae59c` | `game/data/replays/world_route.json` |
 | B08-S02-O03 | B08-S02 | crumble_ledge, timber_collapse, edge_landing | none | 52 | 7 | `223fd4c334c5b8ae` | `game/data/replays/world_route.json` |
-| B08-S03-O01 | B08-S03 | winch_counterweight | none | 53 | 5 | `02e7955b47d0f91c` | `game/data/replays/world_route.json` |
-| B08-S03-O02 | B08-S03 | winch_counterweight, edge_landing | none | 54 | 7 | `7a7a56db097e2c4c` | `game/data/replays/world_route.json` |
-| B08-S03-O03 | B08-S03 | winch_counterweight, edge_landing | none | 55 | 7.5 | `5e715e1be8286f10` | `game/data/replays/world_route.json` |
+| B08-S03-O01 | B08-S03 | winch_counterweight | none | 53 | 5 | `5c7a7ab04c9824b2` | `game/data/replays/world_route.json` |
+| B08-S03-O02 | B08-S03 | winch_counterweight, edge_landing | none | 54 | 7 | `39298162cf9a459f` | `game/data/replays/world_route.json` |
+| B08-S03-O03 | B08-S03 | winch_counterweight, edge_landing | none | 55 | 7.5 | `ef5f052b47213542` | `game/data/replays/world_route.json` |
 | B08-S04-O01 | B08-S04 | bounce_cap, timber_collapse, edge_landing | none | 57 | 7 | `d6b7867f2256f55b` | `game/data/replays/world_route.json` |
 | B08-S04-O02 | B08-S04 | slope_slide, timber_collapse, run_momentum | none | 58 | 10 | `27c0f7221cbe91bc` | `game/data/replays/world_route.json` |
 | B08-S04-O03 | B08-S04 | slope_slide, ember_updraft, hook_static, release_launch | none | 59 | 12 | `aab93cefd507ffc0` | `game/data/replays/world_route.json` |
-| B08-S04-O04 | B08-S04 | winch_counterweight, slope_slide, timber_collapse, run_momentum | none | 60 | 5 | `25a22a43acbe822f` | `game/data/replays/world_route.json` |
+| B08-S04-O04 | B08-S04 | winch_counterweight, slope_slide, timber_collapse, run_momentum | none | 60 | 5 | `06f3d4ecaa057bc2` | `game/data/replays/world_route.json` |
 | B08-S05-O01 | B08-S05 | hook_crumbling | none | 58 | 9 | `1106adfe39a4f394` | `game/data/replays/world_route.json` |
 | B08-S05-O02 | B08-S05 | hook_crumbling, release_launch, timber_collapse | none | 59 | 9 | `2e5337160eecfdba` | `game/data/replays/world_route.json` |
-| B08-S05-O03 | B08-S05 | hook_crumbling, winch_counterweight, release_launch | none | 60 | 9 | `0b8abbbc74d6cb8d` | `game/data/replays/world_route.json` |
+| B08-S05-O03 | B08-S05 | hook_crumbling, winch_counterweight, release_launch | none | 60 | 9 | `bf7934daae75a4a2` | `game/data/replays/world_route.json` |
 | B08-S06-O01 | B08-S06 | hook_crumbling, moss_wall, timber_collapse | none | 61 | 9 | `00004c5c012bf691` | `game/data/replays/world_route.json` |
 | B08-S06-O02 | B08-S06 | moss_wall, hook_crumbling, swing_timing | none | 62 | 9 | `e8f5ff7e347e5c73` | `game/data/replays/world_route.json` |
 | B08-S06-O03 | B08-S06 | moss_wall, hook_crumbling, timber_collapse | none | 62 | 9.5 | `6fad3ddac97fcf06` | `game/data/replays/world_route.json` |
 | B08-S08-O01 | B08-S08 | cart_ride | none | 60 | 8 | `99debbe003b95bdf` | `game/data/replays/world_route.json` |
-| B08-S08-O02 | B08-S08 | cart_ride, aim_pick | none | 61 | 9 | `203787c69e243a8f` | `game/data/replays/world_route.json` |
+| B08-S08-O02 | B08-S08 | cart_ride, aim_pick | none | 61 | 9 | `ef31c0dd11b535d5` | `game/data/replays/world_route.json` |
 | B08-S08-O03 | B08-S08 | cart_ride, release_launch, edge_landing | none | 62 | 9 | `f89f168e6a05689e` | `game/data/replays/world_route.json` |
 | B08-S09-O01 | B08-S09 | cart_ride, short_hop, timber_collapse | none | 63 | 9 | `02933151bdc8bb16` | `game/data/replays/world_route.json` |
 | B08-S09-O02 | B08-S09 | bounce_cap, cart_ride, short_hop | none | 64 | 9 | `20d84f63e6e23105` | `game/data/replays/world_route.json` |
-| B08-S10-O01 | B08-S10 | winch_counterweight, hook_static, swing_transfer | none | 64 | 9 | `6e013fface873d5f` | `game/data/replays/world_route.json` |
+| B08-S10-O01 | B08-S10 | winch_counterweight, hook_static, swing_transfer | none | 64 | 9 | `e49005c1dcf78ee2` | `game/data/replays/world_route.json` |
 | B08-S10-O02 | B08-S10 | winch_counterweight, swing_transfer, release_launch | none | 66 | 10 | `c34c641ece43b4f0` | `game/data/replays/world_route.json` |
-| B08-S10-O03 | B08-S10 | winch_counterweight, hook_crumbling, swing_transfer | none | 67 | 10 | `fc770869aa613601` | `game/data/replays/world_route.json` |
+| B08-S10-O03 | B08-S10 | winch_counterweight, hook_crumbling, swing_transfer | none | 67 | 10 | `40c17a5ea5b1d556` | `game/data/replays/world_route.json` |
 | B08-S11-O01 | B08-S11 | timber_collapse, hook_crumbling, crumble_ledge, swing_timing | none | 68 | 11 | `a5218530cc9d952d` | `game/data/replays/world_route.json` |
 | B08-S12-O01 | B08-S12 | cart_ride, run_gap, release_launch | none | 69 | 12 | `147ad2e97ded49f8` | `game/data/replays/world_route.json` |
-| B08-S13-O01 | B08-S13 | hook_shatter, winch_counterweight, slick_rock, timber_collapse | none | 70 | 12 | `82b713f3f1c2c5a6` | `game/data/replays/world_route.json` |
-| B08-S14-O01 | B08-S14 | hook_static, winch_counterweight, release_launch | none | 70 | 12 | `154cf62593b55f2c` | `game/data/replays/world_route.json` |
+| B08-S13-O01 | B08-S13 | hook_shatter, winch_counterweight, slick_rock, timber_collapse | none | 70 | 12 | `fc88fbfc842df68a` | `game/data/replays/world_route.json` |
+| B08-S14-O01 | B08-S14 | hook_static, winch_counterweight, release_launch | none | 70 | 12 | `27b47a35e78af6ba` | `game/data/replays/world_route.json` |
 | B08-S15-O01 | B08-S15 | ember_updraft, hook_crumbling, timber_collapse, edge_landing | none | 72 | 20 | `144c2b1d17b45d53` | `game/data/replays/world_route.json` |
 | B08-S17-O01 | B08-S17 | rhythm_gate | none | 66 | 6 | `1c2dfd2f5dab2abb` | `game/data/replays/world_route.json` |
 | B08-S18-O01 | B08-S18 | rhythm_gate, stair_rhythm, run_gap | none | 68 | 7 | `a18439b64e95b66b` | `game/data/replays/world_route.json` |
@@ -577,6 +577,6 @@ Every built obstacle set-up, rendered from `tools/obstacles.json`. `tools/check_
 | B08-S21-O01 | B08-S21 | piston_launch | none | 66 | 6 | `31a990a31a5e620a` | `game/data/replays/world_route.json` |
 | B08-S22-O01 | B08-S22 | piston_launch, conveyor, bounce_cap | none | 67 | 8 | `32ce0b7b0f235237` | `game/data/replays/world_route.json` |
 | B08-S23-O01 | B08-S23 | bounce_buffer, hook_static, release_launch | none | 68 | 7 | `45f65c4e7c9101ea` | `game/data/replays/world_route.json` |
-| B08-S24-O01 | B08-S24 | moving_platform, rhythm_gate, column_steps, hook_static | none | 69 | 10 | `9656b39c6230bb4b` | `game/data/replays/world_route.json` |
+| B08-S24-O01 | B08-S24 | moving_platform, rhythm_gate, column_steps, hook_static | none | 69 | 10 | `30d41e91732135dc` | `game/data/replays/world_route.json` |
 | B08-S25-O01 | B08-S25 | timber_collapse, conveyor, rhythm_gate, run_gap | none | 72 | 12 | `6cd0a2eea6e45bf8` | `game/data/replays/world_route.json` |
 | B08-S25-O02 | B08-S25 | ember_updraft, hook_crumbling, swing_timing | none | 73 | 12 | `95186ccfcf2a10b1` | `game/data/replays/world_route.json` |

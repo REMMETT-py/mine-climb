@@ -45,6 +45,7 @@ extends Resource
 @export var slick_slip: float = 0.5            ## a slope whose material slips below this gives no footing
 @export var slick_uphill: float = 0.35         ## uphill speed on the slickest slope, as a share of running
 @export var ground_snap: float = 0.3
+@export var chute_accel: float = 30.0          ## a drain's gutter brings you to its speed this fast (m/s^2, D-076)
 
 @export_group("Warm air")
 @export var vent_idle_share: float = 0.3      ## share of a vent's lift you get without holding jump

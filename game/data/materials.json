@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Surface materials. grip scales running acceleration, slip scales stopping (low = slippery), speed scales top running speed. soft absorbs any fall and never ricochets; hard ricochets on fast falls (D-034). scrape: the pickaxe can drag along it to slow a fall. crumble: seconds after first touch before it falls away; regrow: seconds before it returns. tint: how the renderer colours it (visual only). hits: pickaxe strikes that break it away for good (0 = cannot be broken). kick: a wall of it can be kicked off in the air (moss, D-058). bounce: a cap you cannot stand on; touching its top throws you up (Feel.cap_bounce_low/high) times this (Glow Forest). bite: the pickaxe swung into it while falling sticks: the fall stops dead for Feel.bite_time (Endless Rain clay). throw: seconds of no steering after a ricochet off it: a glossy rib throws you (Endless Rain flowstone). lamp: clouded crystal, solid only while light (the lamp's or a beam's) falls on it (Singing Crystals, D-065); \"beam\": dark crystal, woken by a beam only. note: humming crystal, solid for this many seconds after the pickaxe strikes it. belt: a conveyor belt's top runs at this speed (m/s, + toward +x); standing on it you go its speed plus your own, and a jump keeps the sum (Ghost Mine, D-071).",
+  "note": "Surface materials. grip scales running acceleration, slip scales stopping (low = slippery), speed scales top running speed. soft absorbs any fall and never ricochets; hard ricochets on fast falls (D-034). scrape: the pickaxe can drag along it to slow a fall. crumble: seconds after first touch before it falls away; regrow: seconds before it returns. tint: how the renderer colours it (visual only). hits: pickaxe strikes that break it away for good (0 = cannot be broken). kick: a wall of it can be kicked off in the air (moss, D-058). bounce: a cap you cannot stand on; touching its top throws you up (Feel.cap_bounce_low/high) times this (Glow Forest). bite: the pickaxe swung into it while falling sticks: the fall stops dead for Feel.bite_time (Endless Rain clay). throw: seconds of no steering after a ricochet off it: a glossy rib throws you (Endless Rain flowstone). lamp: clouded crystal, solid only while light (the lamp's or a beam's) falls on it (Singing Crystals, D-065); \"beam\": dark crystal, woken by a beam only. note: humming crystal, solid for this many seconds after the pickaxe strikes it. belt: a conveyor belt's top runs at this speed (m/s, + toward +x); standing on it you go its speed plus your own, and a jump keeps the sum (Ghost Mine, D-071). chute: a drain's gutter (D-076): on it the miner always slides, downhill, at this speed (m/s), whatever the keys; he cannot stand, stop, walk back up or jump out. chute is the gutter inside the rock; chute_bed is a drained pit's tipped floor that carries a miss to the hole.",
   "order": [
     "basalt",
     "ash",
@@ -31,7 +31,9 @@
     "oily",
     "belt",
     "belt_back",
-    "belt_fast"
+    "belt_fast",
+    "chute",
+    "chute_bed"
   ],
   "materials": {
     "basalt": {
@@ -433,6 +435,34 @@
       "kick": false,
       "belt": 5.0,
       "tint": "#4A3A4488"
+    },
+    "chute": {
+      "grip": 0.3,
+      "slip": 0.1,
+      "speed": 1.0,
+      "soft": false,
+      "hard": false,
+      "scrape": false,
+      "crumble": 0.0,
+      "regrow": 0.0,
+      "hits": 0,
+      "kick": false,
+      "chute": 8.0,
+      "tint": "#00000000"
+    },
+    "chute_bed": {
+      "grip": 0.3,
+      "slip": 0.1,
+      "speed": 1.0,
+      "soft": false,
+      "hard": false,
+      "scrape": false,
+      "crumble": 0.0,
+      "regrow": 0.0,
+      "hits": 0,
+      "kick": false,
+      "chute": 5.0,
+      "tint": "#00000000"
     }
   }
 }
