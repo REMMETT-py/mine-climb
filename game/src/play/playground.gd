@@ -129,6 +129,8 @@ var _woke_sound := 0.0                         # seconds until a waking crystal 
 var _biome_seen := -1   # the highest biome whose name has been shown this session
 var _end_shown := false
 var _toast: PanelContainer
+var _live: LivePlayers = null    # other players, live (signed-in real game only, D-075); render only
+var _scene_note := 0.0           # seconds until the crash marker hears where the miner is
 var _toast_time := 0.0
 const RECALL_WAIT_S := 15.0      # Ruben: 15 seconds between two returns to a pylon (D-046)
 const RECALL_HOLD_S := 0.9       # Ruben: hold the key this long; a ring fills around the miner
@@ -243,6 +245,10 @@ func _ready() -> void:
 		Sfx.loop("cave", 0.55)
 	if save_enabled:
 		_load_progress()
+	if game_mode and Online.enabled:
+		_live = LivePlayers.new()
+		add_child(_live)
+		_live.setup(self, Online)
 	if intro:
 		_play_intro()
 
@@ -941,6 +947,11 @@ func _respawn() -> void:
 
 func _process(delta: float) -> void:
 	_recall_wait = maxf(0.0, _recall_wait - delta)
+	if game_mode:
+		_scene_note -= delta
+		if _scene_note <= 0.0:
+			_scene_note = 30.0   # for a crash report: where the miner was
+			Online.note_scene("game: %d m%s" % [int(sim.y), ", flying" if _flying else ""])
 	_update_vignette(delta)
 	if sim.tube >= 0:
 		_tube_riding(delta)
@@ -2681,6 +2692,8 @@ func _read_dev_args() -> void:
 	if not OS.is_debug_build():
 		return
 	for arg in OS.get_cmdline_user_args():
+		if arg == "--pg-ghosts":
+			DemoGhosts.attach(self)   # pretend players, for a screenshot of how others look
 		if arg.begins_with("--pg-at="):
 			var parts := arg.trim_prefix("--pg-at=").split(",")
 			if parts.size() == 2:

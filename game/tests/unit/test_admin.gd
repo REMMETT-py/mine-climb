@@ -25,7 +25,9 @@ func after_each() -> void:
 	Engine.time_scale = 1.0
 
 
-func test_the_admin_tools_are_for_everyone_until_there_are_accounts() -> void:
+func test_development_builds_keep_the_admin_tools() -> void:
+	# Released builds ask the server (mc_profiles.is_admin, D-075); test runs are debug builds.
+	assert_true(OS.is_debug_build())
 	assert_true(Admin.allowed())
 	assert_eq(Admin.ENDING, "", "the ending is not built: its button waits")
 

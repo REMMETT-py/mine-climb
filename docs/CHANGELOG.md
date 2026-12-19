@@ -2,6 +2,14 @@
 
 What exists, newest first. Written for a reader who was not here.
 
+## Unreleased: online, first part (D-075)
+
+- **Crash reports:** if the game did not close normally, the next start sends the end of its log, the version, Windows version, video card and where you were to the server, so crashes can finally be found. No account needed.
+- **Accounts:** top right of the title screen, **Sign in**: a name and a password, no email. Names are unique, 3 to 16 characters, and rude or reserved ones are refused. You stay signed in. Sign out and Delete account are on the same screen.
+- **Ruben is the admin:** in released builds, flight and the level buttons are only for the account named Ruben (the server says so; no game file can change it).
+- **Other players, live:** signed in, you see everyone climbing in your level as pale miners with their names, moving smoothly. They never block you and never change your climb.
+- **Where others stopped:** players who are not playing right now show as a small pile of stones with their name, where they last were.
+
 ## Unreleased (after 0.7.6): drains that work, a harder Glow Forest, mixed rooms
 
 - **Chutes you cannot stop in** (Ruben 0.7.6, D-076): once a miss is in a drained pit or its chute, the miner slides, quick and steady, whatever the keys: no standing, no walking back up, no jumping out, all the way to the mouth, where he comes out on his feet. Deep Water's flumes carry you the same way (no stroke, no leap). Pits where something stands on the floor, and mouths at the bottom of a pool, trapped a miss: those pits are now dead ends (hold R).

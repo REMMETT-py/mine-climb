@@ -31,11 +31,13 @@ var _admin_title: Label
 var _admin_note: Label
 var _admin_levels: Array = []      # [{id, number, level}], level = its entry in biomes.json
 var _perf: Button                  # the small Performance toggle in the bottom corner, or null
+var _account: Button               # the account button in the top corner (title), or null
 const PERF_EDGE := 24.0            # px from the Performance button to the screen's corner
 
 
 ## ids: any of "new", "continue", "resume", "controls", "language", "fullscreen", "sound", "fly", "quit",
-## and "performance" (a small toggle in the bottom right corner, not in the column).
+## "performance" (a small toggle in the bottom right corner, not in the column)
+## and "account" (who is signed in, top right corner; opens the account screen).
 func setup(ids: Array, heading_key := "", dim := false, _unused := false, top := 560.0) -> void:
 	layer = 50
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -69,6 +71,12 @@ func setup(ids: Array, heading_key := "", dim := false, _unused := false, top :=
 			_fly_label = _slider_row(width, Progress.FLY_SLOWEST, Progress.FLY_FASTEST, 5.0, Progress.fly_speed, "%d m/s",
 				func(v: float) -> void: Progress.fly_speed = v)
 			continue
+		if id == "account":
+			_account = Ui.small_button("", 26)
+			_account.pressed.connect(_on_pressed.bind(id))
+			add_child(_account)
+			_buttons[id] = _account
+			continue
 		if id == "performance":
 			_perf = Ui.small_button("")
 			_perf.toggle_mode = true
@@ -84,6 +92,12 @@ func setup(ids: Array, heading_key := "", dim := false, _unused := false, top :=
 	if not ids.is_empty() and _buttons.has(ids[0]):
 		(_buttons[ids[0]] as Button).grab_focus.call_deferred()
 	Loc.language_changed.connect(_refresh_text)
+	if _account != null:
+		Online.account_changed.connect(_refresh_text)
+		var first := _column.get_child(0) as Control
+		if first != null:
+			first.focus_neighbor_top = _account.get_path()
+			_account.focus_neighbor_bottom = first.get_path()
 	_refresh_text()
 	_column.size = Vector2(width, 0)
 	_place()
@@ -185,6 +199,9 @@ func _place() -> void:
 	if _perf != null:
 		_perf.reset_size()
 		_perf.position = (VIEW - _perf.size - Vector2(PERF_EDGE, PERF_EDGE)).round()
+	if _account != null:
+		_account.reset_size()
+		_account.position = Vector2(VIEW.x - _account.size.x - PERF_EDGE, PERF_EDGE).round()
 
 
 ## Keys and controller reach the Performance button: right (or down) from the
@@ -297,6 +314,15 @@ func _on_pressed(id: String) -> void:
 			Progress.store_settings()
 			_refresh_text()
 			performance_changed.emit(Progress.performance)
+		"account":
+			_column.visible = false
+			_account.visible = false
+			var screen := AccountScreen.new()
+			add_child(screen)
+			screen.closed.connect(func() -> void:
+				_column.visible = true
+				_account.visible = true
+				_account.grab_focus.call_deferred())
 		"controls":
 			_column.visible = false
 			if _perf != null:
@@ -325,6 +351,7 @@ func _refresh_text(_code := "") -> void:
 		"fullscreen": tr("MENU_FULL_ON" if get_window() != null and get_window().mode == Window.MODE_FULLSCREEN else "MENU_FULL_OFF"),
 		"admin_opening": tr("ADMIN_OPENING"), "admin_ending": tr("ADMIN_ENDING"),
 		"performance": tr("MENU_PERF_ON" if Progress.performance else "MENU_PERF_OFF"),
+		"account": tr("ACCOUNT_SIGNED_IN_AS").format({"name": Online.username}) if Online.signed_in() else tr("ACCOUNT_SIGN_IN"),
 	}
 	for entry: Dictionary in _admin_levels:
 		texts[entry["id"]] = "%d · %s" % [entry["number"], str((entry["level"] as Dictionary).get("name_" + Loc.get_language(), ""))]
@@ -337,5 +364,5 @@ func _refresh_text(_code := "") -> void:
 		_fly_label.text = tr("MENU_FLY")
 	for id: String in _buttons:
 		(_buttons[id] as Button).text = str(texts.get(id, id))
-	if _admin != null or _perf != null:
+	if _admin != null or _perf != null or _account != null:
 		_place()   # the strip and the corner button are as wide as their words
