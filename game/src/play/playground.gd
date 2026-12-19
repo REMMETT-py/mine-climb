@@ -2819,6 +2819,11 @@ func _read_dev_args() -> void:
 			_survey_out = arg.trim_prefix("--pg-survey-out=")
 		elif arg == "--pg-menu":
 			get_tree().create_timer(1.2).timeout.connect(_toggle_menu)
+		elif arg.begins_with("--pg-stats="):
+			# Pictures of the pause menu's line: --pg-stats=seconds,falls,best metres
+			var parts := arg.trim_prefix("--pg-stats=").split(",")
+			stats.from_dict({"play_seconds": float(parts[0]), "falls": int(parts[1]) if parts.size() > 1 else 0,
+				"best_m": float(parts[2]) if parts.size() > 2 else 0.0})
 		elif arg == "--pg-performance":
 			set_performance(true)
 		elif arg.begins_with("--pg-admin="):
