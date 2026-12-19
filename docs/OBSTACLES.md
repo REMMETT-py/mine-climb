@@ -4,7 +4,7 @@
 
 Every built obstacle set-up, rendered from `tools/obstacles.json`. `tools/check_obstacles.py` **fails the build** if two obstacles share the same signature (mechanics + modifiers + layout hash), if one lacks a recorded solution replay, or if a biome marked as built has fewer obstacles than its target.
 
-**Registered: 557 of 1124 planned.** 
+**Registered: 559 of 1124 planned.** 
 
 | # | Biome | Target | Registered | Planned in segments |
 |---|---|---|---|---|
@@ -15,7 +15,7 @@ Every built obstacle set-up, rendered from `tools/obstacles.json`. `tools/check_
 | 5 | Glow Forest | 68 | 68 | 68 |
 | 6 | Singing Crystals | 91 | 91 | 91 |
 | 7 | Deep Water | 99 | 99 | 99 |
-| 8 | Ghost Mine | 110 | 44 | 110 |
+| 8 | Ghost Mine | 110 | 46 | 110 |
 | 9 | Pitch Black | 115 | 0 | 115 |
 | 10 | Wild Wind | 125 | 0 | 125 |
 | 11 | Blue Ice | 130 | 0 | 130 |
@@ -580,5 +580,7 @@ Every built obstacle set-up, rendered from `tools/obstacles.json`. `tools/check_
 | B08-S24-O01 | B08-S24 | moving_platform, rhythm_gate, column_steps, hook_static | none | 69 | 10 | `30d41e91732135dc` | `game/data/replays/world_route.json` |
 | B08-S25-O01 | B08-S25 | timber_collapse, conveyor, rhythm_gate, run_gap | none | 72 | 12 | `6cd0a2eea6e45bf8` | `game/data/replays/world_route.json` |
 | B08-S25-O02 | B08-S25 | ember_updraft, hook_crumbling, swing_timing | none | 73 | 12 | `95186ccfcf2a10b1` | `game/data/replays/world_route.json` |
-| B08-S27-O01 | B08-S27 | hook_gear | none | 70 | 8 | `e90a1e314622fc5e` | `game/data/replays/world_route.json` |
-| B08-S27-O02 | B08-S27 | hook_gear, moss_wall, crumble_ledge | none | 71 | 8 | `be9610be4426649c` | `game/data/replays/world_route.json` |
+| B08-S27-O01 | B08-S27 | hook_gear | none | 70 | 8 | `add1d11ee01ab55d` | `game/data/replays/world_route.json` |
+| B08-S27-O02 | B08-S27 | hook_gear, timber_collapse, crumble_ledge | none | 71 | 8 | `8b70983c501b2e95` | `game/data/replays/world_route.json` |
+| B08-S28-O01 | B08-S28 | hook_gear, hook_underwater, timber_collapse | none | 74 | 12 | `f8a429250fdd3cf0` | `game/data/replays/world_route.json` |
+| B08-S28-O02 | B08-S28 | hook_gear, beam_redirect, release_launch | none | 75 | 14 | `4bc1f6c5d7515887` | `game/data/replays/world_route.json` |

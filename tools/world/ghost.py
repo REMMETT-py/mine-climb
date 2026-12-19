@@ -1962,7 +1962,75 @@ def build(world, t) -> list:
     t.go("", "vx>=", 0.0)
     done(L25, L26)
 
-    END = L26
+    # ---------------------------------------------------------------- O02 The Prism and the Wheel
+    room("B08-S28-O02", ["hook_gear", "beam_redirect", "release_launch"], 1, 1.0, 316.2, 75, 14.0)
+    # A crack in an old drift's roof lets a thread of daylight down onto a
+    # prism on the shelf, and it dies in the floor. Across the shaft, a slab
+    # of dark crystal, and a third wheel turning between. Strike the prism
+    # and the light runs over to the slab for a few seconds: in that time,
+    # catch the wheel's ring, ride it over the top, and let go for the slab
+    # while it still holds; then up to the right wall before it goes dark.
+    DOWN = 768
+    W.box(SL - WALL_IN, Y(324.8), X(6.0), Y(325.6))                 # the drift's roof over the shelf
+    PR28 = (X(5.6), L26[2] + 0.35)
+    D28 = (X(14.8), X(17.0), Y(322.4))
+    UPR = 82                                                          # aim units: up the shaft toward the slab
+    W.beam(PR28[0], Y(324.75), DOWN, 30.0)
+    W.prism(PR28[0], PR28[1], [DOWN, UPR], 0)
+    W.box(D28[0], D28[2] - 0.5, D28[1], D28[2], "beam_crystal")
+    WC30, WR30, WT30 = (X(9.2), Y(322.2)), 3.2, 660
+    G27 = W.hook(WC30[0], WC30[1] + WR30, 0.4, 1.5, kind="gear",
+                 gear={"center": [WC30[0], WC30[1]], "r": WR30, "turn": 0.25, "period": WT30, "dir": -1})
+    R27 = rock(X(18.6), SR, Y(324.6))
+    lamp(X(19.4), Y(324.6))
+    W.sign(X(2.4), Y(318.4), "B08_SIGN_PRISM")
+    t.go("R", "x>=", X(3.9))
+    t.go("", "vx<=", 0.0)
+    t.go("", "ring_y<=", WC30[1] - WR30 + 0.05, ring_aim(G27))
+    with nope("the prism left alone: the dark slab lets you through", tag="p1", limit=1600):
+        with t.choose(f"x{next(names)}", list(range(544, 704, 20)), need=1, what="any catch, no light") as v:
+            t.go("", "steps", v)
+            t.go("R", "x>=", L26[1] - 0.4)
+            t.go("RJ", "steps", 8)
+            t.go("RJS", "mode", "HOOK", ring_aim(G27))
+            t.go("S", "check", {"y": [WC30[1] - WR30 - 4.6, WC30[1] + WR30]})
+            t.go("S", "ring_y>=", WC30[1] + WR30 - 0.8, ring_aim(G27))
+            with t.choose(f"x{next(names)}", list(range(0, 90, 3)), need=1, what="any let go") as u:
+                t.go("S", "steps", u, ring_aim(G27))
+                t.go("R", "land", [D28[2], D28[0] - 0.3, D28[1] + 0.3])
+    with proof("a miss for the slab falls into the sump or onto its wall below", tag="p2", limit=1600):
+        t.go("", "steps", 600)
+        strike(*PR28, wait=20)
+        t.go("R", "x>=", L26[1] - 0.4)
+        t.go("RJ", "steps", 8)
+        t.go("RJS", "mode", "HOOK", ring_aim(G27))
+        t.go("S", "ring_y>=", WC30[1] + WR30 - 0.8, ring_aim(G27))
+        t.go("S", "steps", 100, ring_aim(G27))
+        t.go("R", "steps", 400)
+        t.go("", "check", {"x": [TK[0] + 0.4, SR + 1.2], "y": [TK[2] - 0.1, TK[3] + 0.05]})
+    t.go("", "ring_y<=", WC30[1] - WR30 + 0.05, ring_aim(G27))
+    with t.choose(f"w{next(names)}", list(range(0, WT30, 12)), need=3, what="when to strike the prism, by the wheel's turn", limit=1600) as v:
+        t.go("", "steps", v)
+        strike(*PR28, wait=20)
+        t.go("R", "x>=", L26[1] - 0.4)
+        t.go("RJ", "steps", 8)
+        t.go("RJS", "mode", "HOOK", ring_aim(G27))
+        t.go("S", "check", {"y": [WC30[1] - WR30 - 4.6, WC30[1] + WR30]})
+        t.go("S", "ring_y>=", WC30[1] + WR30 - 0.8, ring_aim(G27))
+        with t.choose(f"u{next(names)}", list(range(0, 120, 3)), need=3, what="when to let go for the lit slab") as u:
+            t.go("S", "steps", u, ring_aim(G27))
+            t.go("R", "land", [D28[2], D28[0] - 0.3, D28[1] + 0.3])
+            t.go("R", "x>=", D28[1] - 0.3)
+            t.go("RJ", "land", [R27[2], R27[0] - 0.3, R27[1] + 0.3])
+    with proof("a miss off the right wall's shelf falls into the sump or onto its wall below", tag="p3"):
+        t.go("L", "x<=", R27[0] - 0.6)
+        t.go("", "steps", 500)
+        t.go("", "check", {"x": [TK[0] + 0.4, SR + 1.2], "y": [TK[2] - 0.1, TK[3] + 0.05]})
+    t.go("R", "x>=", X(19.2))
+    t.go("", "vx<=", 0.0)
+    done(L26, R27)
+
+    END = R27
     # (more rooms follow)
     top = END[2]
     stop(60)
