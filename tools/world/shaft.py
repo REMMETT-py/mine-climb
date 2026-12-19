@@ -105,14 +105,16 @@ class Shaft:
             W.box(self.face(1, y), y, self.SR + WALL_M, yb)
             y = yb
 
-    def close(self, top, view_m=40.0):
-        """The shaft is built up to `top`: open above it for view_m more."""
+    def close(self, top, view_m=40.0, dark_from=None):
+        """The shaft is built up to `top`: open above it for view_m more.
+        dark_from: no daylight above that height (Pitch Black, level 9)."""
         self.top = top + view_m
         self.walls(self.F - 2.0, self.top)
         self.w.open_shaft(self.SL - 1.2, self.F - 2.0, self.SR + 1.2, self.top)
         y = self.F
-        while y < self.top - 1e-6:
-            self.w.prop("daylight", self.SL, y, w=INNER_M, h=round(min(32.0, self.top - y), 3), k=round((y - self.F) / 600.0, 3))
+        end = self.top if dark_from is None else min(self.top, dark_from)
+        while y < end - 1e-6:
+            self.w.prop("daylight", self.SL, y, w=INNER_M, h=round(min(32.0, end - y), 3), k=round((y - self.F) / 600.0, 3))
             y += 32.0
         self.t.cols.append({"x0": self.SL, "x1": self.SR, "f": self.F, "top": self.top - 24.0,
                             "ceil": self.top, "roof": None, "fill": 0.0})

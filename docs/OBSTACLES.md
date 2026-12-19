@@ -4,7 +4,7 @@
 
 Every built obstacle set-up, rendered from `tools/obstacles.json`. `tools/check_obstacles.py` **fails the build** if two obstacles share the same signature (mechanics + modifiers + layout hash), if one lacks a recorded solution replay, or if a biome marked as built has fewer obstacles than its target.
 
-**Registered: 563 of 1124 planned.** 
+**Registered: 564 of 1124 planned.** 
 
 | # | Biome | Target | Registered | Planned in segments |
 |---|---|---|---|---|
@@ -15,7 +15,7 @@ Every built obstacle set-up, rendered from `tools/obstacles.json`. `tools/check_
 | 5 | Glow Forest | 68 | 68 | 68 |
 | 6 | Singing Crystals | 91 | 91 | 91 |
 | 7 | Deep Water | 99 | 99 | 99 |
-| 8 | Ghost Mine | 110 | 50 | 110 |
+| 8 | Ghost Mine | 110 | 51 | 110 |
 | 9 | Pitch Black | 115 | 0 | 115 |
 | 10 | Wild Wind | 125 | 0 | 125 |
 | 11 | Blue Ice | 130 | 0 | 130 |
@@ -588,3 +588,4 @@ Every built obstacle set-up, rendered from `tools/obstacles.json`. `tools/check_
 | B08-S30-O01 | B08-S30 | hook_moving, swing_transfer, bounce_buffer | none | 77 | 12 | `7e2c4d5ff892a69c` | `game/data/replays/world_route.json` |
 | B08-S31-O01 | B08-S31 | piston_launch, hook_shatter, hook_gear | none | 78 | 10 | `675cc53589d06bcc` | `game/data/replays/world_route.json` |
 | B08-S32-O01 | B08-S32 | moving_platform, ember_updraft, edge_landing | none | 79 | 12 | `d35fade32aebfc19` | `game/data/replays/world_route.json` |
+| B08-S32-O02 | B08-S32 | hook_gear, release_launch, edge_landing | none | 80 | 14 | `e6e60ec59fb50427` | `game/data/replays/world_route.json` |

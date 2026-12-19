@@ -12486,6 +12486,27 @@
     10117.32,
     2344.0
    ]
+  },
+  {
+   "id": "B08-S32-O02",
+   "biome": "B08",
+   "segment": "B08-S32",
+   "mechanics": [
+    "hook_gear",
+    "release_launch",
+    "edge_landing"
+   ],
+   "modifiers": [],
+   "difficulty": 80,
+   "fall_cost_m": 14.0,
+   "layout_hash": "e6e60ec59fb50427",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    10106.52,
+    2340.9,
+    10126.52,
+    2350.6
+   ]
   }
  ],
  "built_biomes": [

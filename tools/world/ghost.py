@@ -2254,12 +2254,102 @@ def build(world, t) -> list:
     t.go("", "vx>=", 0.0)
     done(L30, L31)
 
-    END = L31
-    # (more rooms follow)
+    # ---------------------------------------------------------------- O02 The Last Wheel
+    room("B08-S32-O02", ["hook_gear", "release_launch", "edge_landing"], -1, 6.0, 373.4, 80, 14.0)
+    # The Last Wheel: the plant's last turning thing, a small fast wheel over
+    # the left wall's shelf, its red ring sweeping low past the shelf. Catch
+    # it as it passes, ride it up the wall and over the top, and let go for
+    # the gallery cut into the right wall, far across the shaft.
+    WC33, WR33, WT33 = (X(8.4), Y(380.6)), 2.4, 600
+    G29 = W.hook(WC33[0], WC33[1] + WR33, 0.4, 1.5, kind="gear",
+                 gear={"center": [WC33[0], WC33[1]], "r": WR33, "turn": 0.25, "period": WT33, "dir": -1})
+    R33 = rock(X(13.4), SR, Y(380.0))
+    with nope("from the left wall's shelf the gallery is out of any jump", tag="z1"):
+        t.go("R", "x>=", L31[1] - 0.3)
+        t.go("RJ", "land", [R33[2], R33[0] - 0.3, R33[1] + 0.3])
+    t.go("L", "x<=", X(6.0))
+    t.go("", "vx>=", 0.0)
+    t.go("", "ring_y<=", WC33[1] - WR33 + 0.05, ring_aim(G29))
+    with t.choose(f"w{next(names)}", list(range(0, WT33, 6)), need=3, what="when to jump for the ring, by the wheel's turn", limit=1400) as v:
+        t.go("", "steps", v)
+        t.go("R", "steps", 6)
+        t.go("RJ", "steps", 10)
+        t.go("RJS", "mode", "HOOK", ring_aim(G29))
+        t.go("S", "check", {"y": [WC33[1] - WR33 - 4.6, WC33[1] + WR33]})
+    ride(G29, WC33[1] + WR33 - 0.4, 1, R33, steps=(0, 150, 3), what="when to let go over the top for the gallery")
+    with proof("a miss off the gallery's lip falls onto the drum, the arm or the shelves below", tag="z2", limit=3000):
+        t.go("L", "x<=", R33[0] - 0.6)
+        t.go("", "steps", 1500)
+        t.go("", "check", {"y": [Y(355.5), Y(373.5)]})
+    t.go("R", "x>=", X(17.4))
+    t.go("", "vx<=", 0.0)
+    done(L31, R33)
+
+    # ================================================================ S33 The Machines Stop (rest)
+    # A gallery cut into the right wall at the top of the plant: the last
+    # lantern, and below, the knocking slows. Above, the daylight is gone.
+    W.carve(SR - 0.02, Y(380.0), SR + 4.8, Y(383.4))
+    W.box(SR - 0.02, Y(378.8), SR + 5.2, Y(380.0))
+    W.prop("kestrel_gate", SR - 0.2, Y(380.0), w=4.6)
+    W.prop("wall_pipes", SR - 0.4, Y(365.0), h=14.0, n=2)
+    lamp(X(19.2), Y(380.0))
+    t.go("R", "x>=", X(21.0))
+    t.go("", "vx<=", 0.0)
+    mark("B08S33", X(21.0), Y(380.0))
+    t.go("", "steps", 120)
+
+    # ================================================================ into Pitch Black (the ease, no rooms)
+    # The shaft goes on up, and the plant ends: old red rings on chains from
+    # axles lost in the dark, shelves of bare rock, no lanterns and no
+    # daylight. Each ring the same short swing; the colour drains away to
+    # black (the look's blend into Pitch Black), and at the top, on the right
+    # wall, Pitch Black's pylon: the first light that is not the mine's.
+    def ring_to(take, h, d, to, lo=0.2, hi=2.6):
+        """From the edge of `take` toward d: a running jump for ring h, let go onto `to`."""
+        K = "R" if d > 0 else "L"
+        edge = take[1] if d > 0 else take[0]
+        with t.choose(f"e{next(names)}", spread(edge - d * 1.2, edge - d * 0.1, 12), need=3, what="where to jump for the ring", unit="m") as v:
+            t.go(K, "x>=" if d > 0 else "x<=", v)
+            t.go(K + "J", "steps", 8)
+            grab(h, K + "J")
+        fling(h, d, to, lo=lo, hi=hi, n=18, what="when to let go of the ring")
+    t.go("L", "x<=", X(16.0))
+    t.go("", "vx>=", 0.0)
+    take, side = R33, 1                      # the ledge you leave from, and its wall (+1 right)
+    for k in range(5):
+        y0 = take[2]
+        if side > 0:
+            rx = take[0] - 2.6
+            ring = W.hook(rx, y0 + 5.4, 0.4, 1.5)
+            land = rock(SL, min(rx - 4.4, X(5.6)), y0 + 3.2)      # the first clear of the last wheel
+            up = rock(SL, X(2.8), y0 + 5.4)
+        else:
+            rx = take[1] + 3.0
+            ring = W.hook(rx, y0 + 5.4, 0.4, 1.5)
+            land = rock(rx + 4.0, SR, y0 + 3.2)
+            up = rock(X(15.2), SR, y0 + 5.4)
+        ring_to(take, ring, -side, land)
+        if side > 0:
+            t.go("L", "x<=", X(4.4))
+            t.go("", "vx>=", 0.0)
+            hop(-1, up[1] + 0.6, up, off=0.3, what="up onto the shelf", steps=(4, 60, 2))
+            t.go("L", "x<=", X(1.4))
+            t.go("", "vx>=", 0.0)
+        else:
+            t.go("R", "x>=", X(13.6))
+            t.go("", "vx<=", 0.0)
+            hop(1, up[0] - 0.6, up, off=0.3, what="up onto the shelf", steps=(4, 60, 2))
+            t.go("R", "x>=", X(18.6))
+            t.go("", "vx<=", 0.0)
+        take, side = up, -side
+    R37 = take
+    W.beacon(X(1.4) if side < 0 else X(18.0), R37[2], "quiet")    # Pitch Black's pylon, at its entrance
+    END = R37
+    # Pitch Black (level 9) goes on from here.
     top = END[2]
     stop(60)
     W.finish = (END[0] - 0.9, top - 0.1, END[1] + 0.9, top + 2.0)
-    sh.close(top)
+    sh.close(top, dark_from=Y(380.0))
     _patch(W, cmd0)
     return keep
 
