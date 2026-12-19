@@ -216,6 +216,32 @@ def _tip(pit, slope):
     return round(max(0.35, slope * (pit["x1"] - pit["e"] - HOLE)), 3)
 
 
+def _sinks(b, low):
+    """True for a step that _sink lowers into the pit floor (not a roof over the steps)."""
+    return not (b[1] >= low - 0.01 and b[3] - b[1] > 0.6 and b[1] > low + 0.6)
+
+
+def _bed_clear(W, pit):
+    """Nothing stands on the pit's floor between the hole and the far wall (a
+    pillar, a crust, a column that rises): the tipped floor carries a miss to
+    the hole without a stop (D-076, Ruben: "you just get fully stuck"). Such a
+    pit cannot drain; it becomes a dead end."""
+    xr, x1, low = pit["e"] + HOLE, pit["x1"], pit["low"]
+    steps = {id(W.boxes[i]) for i in pit["steps"] if _sinks(W.boxes[i], low)}
+    for b in W.boxes:
+        if id(b) in steps or b[2] <= xr + 0.05 or b[0] >= x1 - 0.05:
+            continue
+        if b[3] > low + 0.05 and b[1] < low + 2.3:
+            return False
+    for m in W.movers:
+        b = m["box"]
+        if b[2] <= xr + 0.05 or b[0] >= x1 - 0.05:
+            continue
+        if b[3] + max(float(m.get("rise", 0.0)), 0.0) > low + 0.05 and b[1] < low + 2.3:
+            return False
+    return True
+
+
 def _fits(rock, pit, xb, fm, yh, min_slope=MIN_SLOPE, tip=PIT_SLOPES[0], water=False):
     e = pit["e"]
     xr = e + HOLE
@@ -259,7 +285,7 @@ def _sink(W, rock, pit):
     low = pit["low"]
     for i in pit["steps"]:
         b = W.boxes[i]
-        if b[1] >= low - 0.01 and b[3] - b[1] > 0.6 and b[1] > low + 0.6:
+        if not _sinks(b, low):
             continue                                   # a roof over the steps, not a step
         if abs(b[3] - b[1] - 0.5) < 1e-3 and b[3] > low:
             b[1], b[3] = round(low - 0.5, 4), round(low, 4)
@@ -318,8 +344,9 @@ def _build(W, rock, pit, xb, fm, yh, tip, level, water=False):
         for (a, y0, b, _y1) in pieces + [(xs[-1], round(fm + s * (xs[-1] - xb) - 0.05, 4), xr, 0.0)]:
             fl = round(y0 + 0.05 + s * (b - a), 4)
             W.water(a, y0 + 0.05, b, round(fl + 1.3, 4), flow=(-FLOW, 0.0))
+            W.props.pop()                                         # drawn by the flume itself (prop_view, drain)
     W.prop("drain", xb, fm, key=KEY[level], tube=_tube(s, water), top=[round(xr, 3), round(yh, 3)],
-           hole=[round(e, 3), round(low, 3)], step=round(s * step, 3), mat=slick, pit=[round(x1, 3), round(pit["f"], 3)],
+           hole=[round(e, 3), round(low, 3)], step=round(s * step, 3), mat=slick, pit=[round(pit["x1"], 3), round(pit["f"], 3)], bed=round(low - drop, 3), chunk_y=round((fm + low) * 0.5, 3),
            room=pit["room"], **({"water": True} if water else {}))
     return {"mouth": [xb, fm], "slope": round(s, 3), "length": round(xr - xb, 1), "drop": round(pit["f"] - fm, 1),
             "water": water}
@@ -375,6 +402,9 @@ def make(W, t):
                 kept.append(p)
                 continue
             found = None
+            if not _bed_clear(W, p):
+                blocked.append(p)
+                continue
             for water, least in ((False, MIN_SLOPE),) + (((True, 0.0),) if level in WET else ()):
                 for xb, fm in _mouths(t, p, W, start):
                     for tip in PIT_SLOPES:

@@ -633,7 +633,7 @@ class World:
         for key, items in (("veins", self.veins), ("hooks", self.hooks), ("vents", self.vents), ("beacons", self.beacons),
                            ("signs", self.signs), ("props", self.props), ("waters", self.waters)):
             for it in items:
-                chunk(it["at"][1])[key].append(it)
+                chunk(it.get("chunk_y", it["at"][1]))[key].append(it)   # a long drain goes with its middle (D-076)
         for it in self.drips:
             chunk(it["at"][1]).setdefault("drips", []).append(it)   # only chunks with drips carry the key
         for it in self.tubes:

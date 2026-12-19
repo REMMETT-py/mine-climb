@@ -923,6 +923,39 @@ func _flume(entry: Dictionary) -> void:
 	)
 
 
+## The region a drain's bore, shaft and linings cover, in world metres: the
+## rock around it is shaded as deep rock (no lit rim along the cut), so the
+## tube reads as one pipe through solid stone (D-076).
+static func drain_bore(entry: Dictionary) -> PackedVector2Array:
+	var at := Vector2(entry["at"][0], entry["at"][1])
+	var top := Vector2(entry["top"][0], entry["top"][1])
+	var e := float(entry["hole"][0])
+	var low := float(entry["hole"][1])
+	var tube := float(entry.get("tube", 1.9))
+	var step := float(entry.get("step", 0.3))
+	var bed := float(entry.get("bed", low - 0.35))
+	var slope := (top.y - at.y) / maxf(top.x - at.x, 0.01)
+	var under := slope * step + 0.05
+	var fe := at.y + slope * (e - at.x)
+	var fr := top.y
+	var top_l := maxf(low, fe + tube)
+	return PackedVector2Array([Vector2(at.x, at.y - under - 0.2), Vector2(top.x + 0.18, fr - under - 0.2),
+		Vector2(top.x + 0.18, bed), Vector2(e, top_l), Vector2(e - 0.16, top_l),
+		Vector2(e - 0.16, fe + tube + under + 0.16), Vector2(at.x, at.y + tube + under + 0.16)])
+
+
+## A drain (D-070, redrawn for D-076): the hole at the foot of a pit's wall,
+## the shaft under it, and the chute that slides a missed jump back down the
+## level to a mouth in an earlier wall. Ruben (0.7.6): "the texture of the
+## tunnels on the outlines etc are fully broken". The rock is cut in short
+## square steps; this draws the chute as ONE tube over them: a dark bore with
+## faint rings, a lining that covers every step of the cut (floor, roof, the
+## shaft's walls), a worn lintel at the mouth, and the hole darkening down
+## into the rock. Each level lines it its own way: black glass with ember
+## seams (Ashfall), basalt with gold grit (Gold Pillars), a timber flume
+## (Green Hollow), worn stone with glowing spores (Glow Forest), a glassy
+## crystal channel (Singing Crystals), wet limestone or a running water flume
+## (Deep Water). Nothing is drawn outside the rock. Render only.
 func _drain(entry: Dictionary) -> void:
 	var at := Vector2(entry["at"][0], entry["at"][1])
 	var top := Vector2(entry["top"][0], entry["top"][1])
@@ -930,73 +963,164 @@ func _drain(entry: Dictionary) -> void:
 	var tube := float(entry.get("tube", 1.9))
 	var step := float(entry.get("step", 0.3))
 	var key := str(entry.get("key", ""))
+	var water := bool(entry.get("water", false))
+	var bed := float(entry.get("bed", hole.y - 0.35))
+	var slope := (top.y - at.y) / maxf(top.x - at.x, 0.01)
+	var e := hole.x
+	var low := hole.y
+	var xr := top.x
 	var px := func(x: float, y: float) -> Vector2:
 		return Vector2((x - at.x) * M, -(y - at.y) * M)
-	var slope := (top.y - at.y) / maxf(top.x - at.x, 0.01)
+	var fy := func(x: float) -> float:
+		return at.y + slope * (x - at.x)
 	var deep := _look.rock_deep if _look else Color(0.1, 0.1, 0.12)
-	var face := _look.rock_top if _look else Color(0.3, 0.3, 0.33)
 	var rim := _look.rim if _look else Color(0.9, 0.9, 0.9)
 	var glow := _look.glow if _look else Color(1, 1, 1)
+	# The lining (base, its lit edge) and a detail colour, per level.
+	var lining := Color(0.24, 0.23, 0.26)
+	var shine := Color(rim, 0.8)
+	var detail := glow
+	match key:
+		"cinder":
+			lining = Color(0.11, 0.09, 0.12)
+			shine = Color(0.78, 0.66, 0.74)
+			detail = Color(1.0, 0.45, 0.16)
+		"basalt":
+			lining = Color(0.2, 0.18, 0.17)
+			shine = Color(0.86, 0.74, 0.5)
+			detail = Color(0.95, 0.78, 0.36)
+		"mossbed":
+			lining = Color(0.33, 0.23, 0.14)
+			shine = Color(0.72, 0.56, 0.36)
+			detail = Color(0.16, 0.1, 0.06)
+		"fungal":
+			lining = Color(0.2, 0.18, 0.24)
+			shine = Color(0.66, 0.7, 0.8)
+			detail = Color(glow, 1.0)
+		"crystal":
+			lining = Color(0.3, 0.26, 0.46)
+			shine = Color(0.88, 0.84, 1.0)
+			detail = Color(0.72, 0.66, 1.0)
+		"flooded":
+			lining = Color(0.26, 0.34, 0.4)
+			shine = Color(0.66, 0.84, 0.94)
+			detail = Color(0.5, 0.75, 0.9)
+	var bore := deep.darkened(0.82)
+	bore.a = 1.0
+	var bore_low := bore.lerp(lining, 0.18)       # the floor of the bore catches a little light
+	var under := slope * step + 0.05               # the steps of the cut under the drawn lines
+	var lin_f := under + 0.2                       # floor lining depth
+	var lin_r := under + 0.16                      # roof lining depth
+	var x_end := e                                 # the bore runs to the shaft; the shaft to the hole
 	OpeningSets.paint(self, func(c: CanvasItem) -> void:
-		var n := maxi(2, int(ceil((top.x - at.x) / 0.5)))
-		var floor_line := PackedVector2Array()
-		var roof_in := PackedVector2Array()
-		var roof_out := PackedVector2Array()
-		for i in n + 1:
-			var x: float = at.x + (top.x - at.x) * i / n
-			var y: float = at.y + slope * (x - at.x)
-			floor_line.append(px.call(x, y))
-			roof_in.append(px.call(x, y + tube))
-			roof_out.append(px.call(x, y + tube + step + 0.08))
-		# The hollow: darker than the cave, so it reads as a tube into the rock.
-		var hollow := PackedVector2Array(floor_line)
-		var back := PackedVector2Array(roof_in)
-		back.reverse()
-		hollow.append_array(back)
-		c.draw_colored_polygon(hollow, Color(deep.darkened(0.55), 0.55))
-		# The shaft from the hole, the same.
-		var sx0: float = hole.x
-		var sx1: float = top.x
-		c.draw_colored_polygon(PackedVector2Array([px.call(sx0, top.y - slope * (sx1 - sx0)), px.call(sx1, top.y),
-			px.call(sx1, hole.y - 0.5), px.call(sx0, hole.y - 0.5)]), Color(deep.darkened(0.55), 0.55))
-		# The worn roof: one smooth band over the stepped cut.
-		var band := PackedVector2Array(roof_in)
-		var out := PackedVector2Array(roof_out)
-		out.reverse()
-		band.append_array(out)
-		c.draw_colored_polygon(band, face.darkened(0.45))
-		c.draw_polyline(roof_in, Color(rim, 0.22), 2.0)
-		# The polished floor: a bright worn line and a sheen under it.
-		c.draw_polyline(floor_line, Color(rim, 0.75), 3.0)
-		var sheen := PackedVector2Array()
-		for v in floor_line:
-			sheen.append(v + Vector2(0, 7))
-		c.draw_polyline(sheen, Color(rim, 0.18), 6.0)
-		# Worn lips: the mouth in the earlier wall, the hole at the pit's foot.
-		var arch := PackedVector2Array()
-		for i in 13:
-			var a := PI * 0.5 + PI * i / 12.0
-			arch.append(px.call(at.x + 0.18 * cos(a) + 0.02, at.y + tube * 0.5 + tube * 0.52 * sin(a)))
-		c.draw_polyline(arch, face, 6.0)
-		c.draw_polyline(arch, Color(rim, 0.35), 2.0)
-		for x: float in [hole.x, top.x]:
-			c.draw_arc(px.call(x, hole.y - 0.16), 0.16 * M, PI * 1.15, PI * 1.85, 6, Color(rim, 0.5), 2.0)
-		# A little of the level it runs under, fixed by position (no randomness).
-		for i in range(1, n, 3):
-			var x: float = at.x + (top.x - at.x) * i / n
-			var y: float = at.y + slope * (x - at.x) + tube
-			var p: Vector2 = px.call(x, y)
-			var k := fposmod(x * 1.618, 1.0)
-			if key == "crystal":
-				c.draw_colored_polygon(PackedVector2Array([p + Vector2(-5, 0), p + Vector2(5, 0), p + Vector2(1.5 * (k - 0.5) * 10.0, 14.0 + 12.0 * k)]),
-					Color(glow, 0.7))
-			elif key == "fungal":
-				c.draw_circle(p + Vector2(0, 10.0 + 8.0 * k), 2.5 + 2.0 * k, Color(glow, 0.5))
-			elif key == "flooded":
-				c.draw_line(p, p + Vector2(0, 8.0 + 10.0 * k), Color(rim, 0.4), 2.0)
-			elif key == "mossbed":
-				c.draw_circle(p + Vector2(0, 3), 4.0 + 3.0 * k, Color(glow.darkened(0.3), 0.6))
-			else:
-				c.draw_line(p + Vector2(-6, 2), p + Vector2(6, 2), Color(face, 0.8), 2.0)
+		var f0: float = fy.call(at.x)
+		var fe: float = fy.call(x_end)
+		var fr: float = fy.call(xr)
+		# The bore: one straight tube, darker at the roof.
+		c.draw_polygon(PackedVector2Array([px.call(at.x, f0), px.call(xr, fr), px.call(xr, fr + tube),
+			px.call(x_end, fe + tube), px.call(at.x, f0 + tube)]),
+			PackedColorArray([bore_low, bore_low, bore, bore, bore]))
+		# The shaft from the hole: black at the bottom, opening to the pit above.
+		var lip := minf(0.7, (low - fe - tube) * 0.5) if low > fe + tube else 0.0
+		var top_l := maxf(low, fe + tube)
+		c.draw_colored_polygon(PackedVector2Array([px.call(e, fe + tube), px.call(xr, fr + tube),
+			px.call(xr, bed - lip), px.call(e, top_l - lip)]), bore)
+		if lip > 0.0:
+			var clear := Color(bore, 0.0)
+			c.draw_polygon(PackedVector2Array([px.call(e, top_l - lip), px.call(xr, bed - lip), px.call(xr, bed), px.call(e, top_l)]),
+				PackedColorArray([bore, bore, clear, clear]))
+		# Rings along the bore, so it reads as a tube and not a slot.
+		var x := at.x + 0.9
+		while x < x_end - 0.3:
+			var y: float = fy.call(x)
+			c.draw_line(px.call(x, y + 0.12), px.call(x, y + tube - 0.12), Color(lining.lightened(0.1), 0.35), 3.0)
+			x += 1.6
+		# Water in a flume: it runs the length of the bore, its surface lit.
+		if water:
+			var surf := 1.3
+			var wcol := Color(0.2, 0.42, 0.55, 0.75)
+			c.draw_colored_polygon(PackedVector2Array([px.call(at.x, f0), px.call(xr, fr), px.call(xr, fr + surf),
+				px.call(at.x, f0 + surf)]), wcol)
+			c.draw_line(px.call(at.x, f0 + surf), px.call(xr, fr + surf), Color(shine, 0.7), 2.0)
+			var wx := at.x + 0.5
+			while wx < xr - 0.6:
+				var k := fposmod(wx * 0.7071, 1.0)
+				var wy: float = fy.call(wx) + surf - 0.15 - 0.4 * k
+				c.draw_line(px.call(wx, wy), px.call(wx + 0.5, wy + 0.5 * slope), Color(shine, 0.3), 2.0)
+				wx += 1.1 + 0.6 * k
+		# The floor lining: covers the stepped cut under the floor, polished on top.
+		c.draw_colored_polygon(PackedVector2Array([px.call(at.x, f0), px.call(xr, fr), px.call(xr + 0.18, fr - lin_f),
+			px.call(at.x, f0 - lin_f)]), lining)
+		c.draw_line(px.call(at.x, f0 - 0.03), px.call(xr, fr - 0.03), shine, 3.0)
+		c.draw_line(px.call(at.x, f0 - lin_f), px.call(xr + 0.18, fr - lin_f), lining.darkened(0.35), 2.0)
+		# The roof lining: covers the stepped roof.
+		c.draw_colored_polygon(PackedVector2Array([px.call(at.x, f0 + tube), px.call(x_end, fe + tube),
+			px.call(x_end - 0.16, fe + tube + lin_r), px.call(at.x, f0 + tube + lin_r)]), lining.darkened(0.2))
+		c.draw_line(px.call(at.x, f0 + tube + 0.02), px.call(x_end, fe + tube + 0.02), Color(shine, 0.3), 2.0)
+		c.draw_line(px.call(at.x, f0 + tube + lin_r), px.call(x_end - 0.16, fe + tube + lin_r), lining.darkened(0.5), 2.0)
+		# The shaft's walls, lined the same.
+		c.draw_colored_polygon(PackedVector2Array([px.call(xr, fr - lin_f + 0.1), px.call(xr + 0.18, fr - lin_f),
+			px.call(xr + 0.18, bed), px.call(xr, bed)]), lining)
+		c.draw_line(px.call(xr, fr), px.call(xr, bed), Color(shine, 0.45), 2.0)
+		if top_l > fe + tube + 0.05:
+			c.draw_colored_polygon(PackedVector2Array([px.call(e - 0.16, fe + tube + lin_r), px.call(e, fe + tube),
+				px.call(e, top_l), px.call(e - 0.16, top_l)]), lining.darkened(0.2))
+			c.draw_line(px.call(e, fe + tube), px.call(e, top_l), Color(shine, 0.3), 2.0)
+		# The hole's worn lips, inside the rock at the pit floor.
+		for corner: Vector2 in [Vector2(e, top_l), Vector2(xr, bed)]:
+			var side := 1.0 if corner.x == e else -1.0
+			var arc := PackedVector2Array()
+			for i in 7:
+				var a := PI * 0.5 * i / 6.0
+				arc.append(px.call(corner.x - side * 0.2 * (1.0 - cos(a)), corner.y - 0.2 * sin(a)))
+			c.draw_polyline(arc, Color(shine, 0.55), 2.5)
+		# The mouth: the top edge of the opening is worn round by every slide
+		# that came out of it (the rock above stays the wall's own).
+		var l0 := f0 + tube
+		var rr := 0.3
+		var corner := PackedVector2Array([px.call(at.x, l0 - 0.01)])
+		var edge := PackedVector2Array()
+		for i in 9:
+			var a := PI + PI * 0.5 * i / 8.0
+			var q: Vector2 = px.call(at.x + rr + rr * cos(a), l0 + rr + rr * sin(a) + slope * rr * (1.0 + cos(a)))
+			corner.append(q)
+			edge.append(q)
+		c.draw_colored_polygon(corner, bore)
+		c.draw_polyline(edge, Color(shine, 0.7), 3.0)
+		# The level's own touch, fixed by position (no randomness).
+		var d := at.x + 0.45
+		while d < xr - 0.2:
+			var k := fposmod(d * 1.618, 1.0)
+			var y: float = fy.call(d)
+			match key:
+				"cinder":
+					# Ember seams in the glass.
+					c.draw_line(px.call(d, y - 0.08), px.call(d + 0.25, y - 0.08 - 0.06 * k + slope * 0.25), Color(detail, 0.55), 2.0)
+				"basalt":
+					c.draw_circle(px.call(d, y - 0.1 - 0.06 * k), 1.6 + 1.2 * k, Color(detail, 0.7))
+				"mossbed":
+					# Plank joints of the timber flume, and its pegs.
+					c.draw_line(px.call(d, y), px.call(d, y - lin_f), Color(detail, 0.9), 2.0)
+					c.draw_circle(px.call(d + 0.12, y - lin_f * 0.5), 1.8, Color(shine, 0.6))
+					if d < x_end:
+						c.draw_line(px.call(d, y + tube), px.call(d, y + tube + lin_r), Color(detail, 0.8), 2.0)
+				"fungal":
+					if d < x_end:
+						c.draw_circle(px.call(d, y + tube + 0.08), 2.0 + 2.0 * k, Color(detail, 0.55))
+				"crystal":
+					# Glassy facets in the channel's lining.
+					var p0: Vector2 = px.call(d, y - 0.04)
+					c.draw_colored_polygon(PackedVector2Array([p0, p0 + Vector2(7, 0), p0 + Vector2(3.5 + 4.0 * (k - 0.5), 9.0 + 6.0 * k)]),
+						Color(detail, 0.5))
+					if d < x_end:
+						var q0: Vector2 = px.call(d, y + tube + 0.03)
+						c.draw_colored_polygon(PackedVector2Array([q0, q0 + Vector2(6, 0), q0 + Vector2(3.0, -8.0 - 5.0 * k)]),
+							Color(detail, 0.4))
+				"flooded":
+					if not water and d < x_end:
+						c.draw_line(px.call(d, y + tube), px.call(d, y + tube - 0.1 - 0.15 * k), Color(detail, 0.45), 2.0)
+			d += 0.9 + 0.5 * k
+		if key == "flooded" and not water:
+			# A thin run of water along the floor of the dry flume.
+			c.draw_line(px.call(at.x, f0 + 0.03), px.call(xr, fr + 0.03), Color(detail, 0.4), 3.0)
 	)
-

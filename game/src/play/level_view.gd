@@ -20,6 +20,7 @@ var _material: Material
 var mask: Node2D                       # this chunk's solids for the shading mask (lives in the mask viewport)
 var mountain: Array = []               # [[x0, y0, x1, y1], ...] metres: solid rock outside the cave, drawn only (set before begin)
 var fills: Array = []                  # [[x, y, x, y, ...], ...] metres: thin wedges of rock that are drawn only (a sloped roof)
+var bores: Array = []                  # [PackedVector2Array metres]: drains' tubes, shaded as solid rock around them (D-076)
 var map: WorldMap = null               # knows where the rock only meets more mountain (set before begin; may be null)
 var lifts := false                     # true: rising and sinking columns are drawn as lifts (set before begin)
 
@@ -233,7 +234,10 @@ func build_some(budget_usec: int) -> bool:
 				_solid(_corners(_rects[i]))
 			_holder = null
 		elif _phase == 1:
-			for ramp in _ramp_polys:
+			for k in _ramp_polys.size():
+				if _ramp_kinds[k] == "chute":
+					continue   # a drain's gutter: its floor is drawn whole by the drain itself (PropView, D-076)
+				var ramp := _ramp_polys[k]
 				_solid(ramp)
 				var shape := Polygon2D.new()
 				shape.polygon = ramp
@@ -248,6 +252,16 @@ func build_some(budget_usec: int) -> bool:
 				solid.polygon = _corners(block)
 				solid.color = Color(1.0, 0.0, 0.0)
 				mask.add_child(solid)
+			# A drain's tube is drawn over the cut by the drain itself: the rock
+			# around it is shaded as if solid, with no lit rim along the cut.
+			for bore: PackedVector2Array in bores:
+				var hush := PackedVector2Array()
+				for v in bore:
+					hush.append(Vector2(Units.m(v.x), -Units.m(v.y - _origin)))
+				var solid_bore := Polygon2D.new()
+				solid_bore.polygon = hush
+				solid_bore.color = Color(1.0, 0.0, 0.0)
+				mask.add_child(solid_bore)
 			# Thin wedges that turn a finely stepped roof into a slope.
 			for f: Array in fills:
 				var wedge := PackedVector2Array()
@@ -280,6 +294,8 @@ func build_some(budget_usec: int) -> bool:
 				if _blend != null:
 					_look = _blend.at(_origin - Units.to_m((ramp[0].y + ramp[1].y) * 0.5))
 				match _ramp_kinds[k]:
+					"chute":
+						pass
 					"wet_rock":
 						_wet_slope(ramp[0], ramp[1])
 					"moss":

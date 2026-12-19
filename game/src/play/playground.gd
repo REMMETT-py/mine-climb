@@ -1482,6 +1482,9 @@ func _build_chunk_some(c: int, budget_usec: int) -> bool:
 			_rock_layer.add_child(rocks)
 			rocks.mountain = chunk.get("mountain", [])
 			rocks.fills = chunk.get("fills", [])
+			for i: int in chunk.get("props", PackedInt32Array()):
+				if str(map.props[i]["type"]) == "drain":
+					rocks.bores.append(PropView.drain_bore(map.props[i]))
 			rocks.map = map
 			rocks.begin(world, _look, chunk["boxes"], chunk["ramps"], o, _rock_material, _blend)
 			rocks.mask.visible = false

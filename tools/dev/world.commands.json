@@ -15637,7 +15637,9 @@
    484.6
   ],
   {
-   "must_work": [
+   "why": "a dead end: no steps lead out of the pit, hold R",
+   "limit": 900,
+   "must_fail": [
     [
      "R",
      "x>=",
@@ -15645,31 +15647,24 @@
     ],
     [
      "",
+     "steps",
+     90
+    ],
+    [
+     "L",
      "x<=",
-     2892.7351
+     2905.4184
     ],
     [
-     "",
-     "vx>=",
-     -0.05
-    ],
-    [
-     "",
-     "check",
-     {
-      "y": [
-       433.3,
-       479.1
-      ],
-      "x": [
-       2832.9351,
-       2892.9351
-      ]
-     }
+     "LJ",
+     "land",
+     [
+      484.6,
+      2897.1184,
+      2905.4184
+     ]
     ]
-   ],
-   "why": "from the pit, the drain slides you back down the level, 11 m lower",
-   "limit": 12000
+   ]
   },
   [
    "R",

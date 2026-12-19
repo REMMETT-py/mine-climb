@@ -3,7 +3,8 @@ extends SceneTree
 ## slides down the hole and the chute without ever stopping, and comes out of
 ## the mouth onto the route below. Runs the real simulation on the built world.
 ##   godot --headless --path game -s ../tools/dev/prove_drains.gd [-- --only=X]
-## --only=X: only the drains whose mouth x starts with X (a quick look).
+## --only=X: only the drains whose mouth x starts with X (a quick look);
+## --room=B05-S12: only the drains of the pits in rooms starting with that.
 ## Exits 1 if any drain fails, and names it.
 
 const STEPS := 12000          # 100 s: a long chain of drains still ends
@@ -15,9 +16,12 @@ var feel: Feel
 func _init() -> void:
 	var args := OS.get_cmdline_user_args()
 	var only := ""
+	var room := ""
 	for a in args:
 		if a.begins_with("--only="):
 			only = a.trim_prefix("--only=")
+		if a.begins_with("--room="):
+			room = a.trim_prefix("--room=")
 	var map := WorldMap.load_path("res://data/world/index.json")
 	feel = load("res://data/feel.tres") as Feel
 	var drains: Array[Dictionary] = []
@@ -29,6 +33,8 @@ func _init() -> void:
 	for d in drains:
 		var at: Vector2 = d["at"]
 		if only != "" and not str(int(at.x)).begins_with(only):
+			continue
+		if room != "" and not str(d.get("room", "")).begins_with(room):
 			continue
 		n += 1
 		var why := _prove(map, d, drains)
@@ -51,9 +57,14 @@ func _prove(map: WorldMap, d: Dictionary, drains: Array[Dictionary]) -> String:
 	var f := float(pit[1])
 	var keys := [0, Sim.IN_RIGHT, Sim.IN_LEFT, Sim.IN_JUMP, Sim.IN_RIGHT | Sim.IN_JUMP, Sim.IN_DOWN,
 		Sim.IN_RIGHT | Sim.IN_UP, -1]
+	var low := float(hole[1])
 	for start: float in [e + 1.6, (e + x1) * 0.5, x1 - 0.45]:
+		# Just over the pit floor: a miss that reached the bottom (one that lands
+		# on the room's own pieces on the way down is the room's business).
+		if map.sim_world.rect_hits_box(start - feel.half_width, low + 0.3, start + feel.half_width, low + 0.3 + feel.height):
+			continue
 		for k: int in keys:
-			var why := _one(map, d, start, f, k, drains)
+			var why := _one(map, d, start, low + 0.3, k, drains)
 			if why != "":
 				return "from x %.1f, keys %d: %s" % [start, k, why]
 	return ""
@@ -71,7 +82,10 @@ func _one(map: WorldMap, d: Dictionary, sx: float, sy: float, k: int, drains: Ar
 	var lx := sim.x
 	var ly := sim.y
 	var out := false
+	var trace := OS.get_cmdline_user_args().has("--trace")
 	for i in STEPS:
+		if trace and i % 10 == 0:
+			print("  %d: %.2f, %.2f v %.2f, %.2f mode %d ground %d chute %s wet %.2f" % [i, sim.x, sim.y, sim.vx, sim.vy, sim.mode, sim.ground, sim.in_chute(), sim.wet])
 		var input := k
 		if k == -1:
 			# A player fighting it: right and jump, then left, then right again.
