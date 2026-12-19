@@ -1823,7 +1823,55 @@ def build(world, t) -> list:
     mark("B08S26", X(-1.4), Y(288.0))
     t.go("", "steps", 120)
 
-    END = L24
+    # ================================================================ S27 Ring on a Wheel (teach: hook_gear)
+    def ride(h, top_y, d, to, steps=(0, 150, 3), need=3, what="when to let go at the top of the wheel"):
+        """Hanging on ring h as its wheel carries it up: hold until it is at
+        top_y, then let go a searched number of steps later toward d, land on `to`."""
+        K = "R" if d > 0 else "L"
+        t.go("S", "ring_y>=", top_y, ring_aim(h))
+        with t.choose(f"u{next(names)}", list(range(*steps)), need=need, what=what) as v:
+            t.go("S", "steps", v, ring_aim(h))
+            t.go(K, "land", [to[2], to[0] - 0.3, to[1] + 0.3])
+
+    room("B08-S27-O01", ["hook_gear"], 1, 5.8, 288.0, 70, 8.0)
+    W.sign(X(3.4), Y(290.2), "B08_SIGN_WHEEL")
+    # The Ring on the Wheel: a slow wheel stands out from the gallery, a red
+    # ring bolted to its rim. Catch the ring as it comes round low, past the
+    # end of the gallery's shelf; hold on, and the wheel lifts you up its far
+    # side; let go at the top, and its turn throws you on to the bracket.
+    WC27, WR27, WT27 = (X(9.6), Y(295.6)), 3.6, 1200
+    G24 = W.hook(WC27[0], WC27[1] - WR27, 0.4, 1.5, kind="gear",
+                 gear={"center": [WC27[0], WC27[1]], "r": WR27, "turn": 0.75, "period": WT27, "dir": -1})
+    K27 = rock(X(14.4), X(17.4), Y(295.8), IRON)
+    W.prop("scaffold", K27[0], K27[2], w=3.0, low=Y(289.0))
+    lamp(X(17.0), Y(295.8))
+    t.go("R", "x>=", L24[1] - 0.6)
+    t.go("", "vx<=", 0.0)
+    with nope("from the gallery the bracket is out of any jump", tag="w1"):
+        t.go("R", "x>=", L24[1] - 0.3)
+        t.go("RJ", "land", [K27[2], K27[0] - 0.3, K27[1] + 0.3])
+    t.go("", "ring_y<=", WC27[1] - WR27 + 0.05, ring_aim(G24))
+    with proof("caught and let go at once: down onto the route below", tag="w2"):
+        t.go("R", "x>=", L24[1] - 0.3)
+        t.go("RJ", "steps", 8)
+        grab(G24, "RJ")
+        t.go("", "steps", 2)
+        t.go("", "landed")
+        t.go("", "steps", 600)
+        t.go("", "check", {"y": [F - 0.05, L24[2] + 0.05], "grounded": True})
+    t.go("", "ring_y<=", WC27[1] - WR27 + 0.05, ring_aim(G24))
+    with t.choose(f"w{next(names)}", list(range(0, WT27, 20)), need=3, what="when to jump for the ring, by the wheel's turn", limit=1600) as v:
+        t.go("", "steps", v)
+        t.go("R", "x>=", L24[1] - 0.3)
+        t.go("RJ", "steps", 8)
+        grab(G24, "RJ")
+    ride(G24, WC27[1] + WR27 - 0.05, 1, K27)
+    drop_from(-1, K27[0], F, L24[2], wait=0, tag="w3", why="a miss off the bracket drops onto the gallery or the route below")
+    t.go("R", "x>=", K27[1] - 0.8)
+    t.go("", "vx<=", 0.0)
+    done(L24, K27)
+
+    END = K27
     # (more rooms follow)
     top = END[2]
     stop(60)
