@@ -88,6 +88,8 @@ var _rock_layer: Node2D
 var _items: Node2D
 var _glow_texture: GradientTexture2D
 const MASK_SCALE := 0.25        # the rock shading mask is drawn at a quarter of the screen
+const ROCK_WRAP_PX := 3000.0     # the rock grain repeats in this (rock.gdshader WRAP)
+const MASK_ZOOM_STEPS := 64.0    # its zoom moves in steps of 1/64, so it does not swim as the view eases
 var _mask_view: SubViewport
 var _mask_root: Node2D
 var _rock_material: ShaderMaterial
@@ -100,6 +102,7 @@ var save_enabled := false        # remember checkpoints on this computer (the re
 var _locked := false             # no player input (waking up, the recall beam)
 var flyovers := false            # the pylon flyover plays (the real game; off in tests and recorded runs)
 var _flyover: Flyover
+var _dev_fly := Vector2.ZERO      # development pictures only: a steady flight (m/s)
 var _flying := false             # Right Shift: free flight, for whoever Admin.allowed() says
 var _dropped_at := -1            # the pylon the admin's jump put the miner on: dark until he has left it
 var _cinema: Node                # a replayed cinematic and its fade, while one plays
@@ -674,6 +677,12 @@ func _beam(at: Vector2) -> void:
 func _fly_step(delta: float) -> void:
 	var dx := Input.get_axis("move_left", "move_right")
 	var dy := Input.get_axis("move_down", "move_up")
+	if _dev_fly != Vector2.ZERO:
+		# Development pictures: a steady flight (--pg-fly=vx,vy in m/s).
+		sim.place(sim.x + _dev_fly.x * delta, sim.y + _dev_fly.y * delta)
+		_prev_x = sim.x
+		_prev_y = sim.y
+		return
 	if Input.is_action_pressed("jump"):
 		dy = 1.0
 	var b := map.bounds
@@ -1256,10 +1265,27 @@ func _place_camera() -> void:
 		at += Vector2(sin(_dizzy_time * 0.83), sin(_dizzy_time * 1.31 + 1.0) * 0.6) * 0.22 * _dizzy
 	_camera.position = _to_screen(at.x, at.y)
 	_camera.zoom = Vector2.ONE * _rig.zoom
-	# The shading mask looks at exactly the same piece of world as the screen.
-	var z := _rig.zoom * MASK_SCALE
-	_mask_view.canvas_transform = Transform2D(0.0, Vector2(z, z), 0.0, Vector2(_mask_view.size) * 0.5 - _camera.position * z)
-	_rock_material.set_shader_parameter("zoom", _rig.zoom)
+	# The shading mask looks at the same piece of world as the screen, but it
+	# is held still on the world: its zoom moves in small steps (never above
+	# the screen's, so it always covers it) and its centre in whole mask
+	# texels. The shader reads it through the leftover scale and shift. Before
+	# (Ruben, 0.7.6: "the sides of the map going upwards are glitchy and
+	# flashing"), the quarter-size mask slid under the world with every
+	# sub-texel move of the camera, the edges of the rock jumped a texel back
+	# and forth, and the grain along every tall wall face flickered.
+	var zm := maxf(floorf(_rig.zoom * MASK_ZOOM_STEPS) / MASK_ZOOM_STEPS, 1.0 / MASK_ZOOM_STEPS)
+	var z := zm * MASK_SCALE
+	var held := (_camera.position * z).round() / z
+	_mask_view.canvas_transform = Transform2D(0.0, Vector2(z, z), 0.0, Vector2(_mask_view.size) * 0.5 - held * z)
+	_rock_material.set_shader_parameter("zoom", zm)
+	_rock_material.set_shader_parameter("mask_ratio", zm / _rig.zoom)
+	_rock_material.set_shader_parameter("mask_shift", (_camera.position - held) * z / Vector2(_mask_view.size))
+	# The grain is anchored to the whole world, not to the floating origin.
+	var origin_px := Vector2(0.0, -Units.m(_origin))
+	var wrap := ((_camera.position + origin_px) / ROCK_WRAP_PX).round() * ROCK_WRAP_PX
+	_rock_material.set_shader_parameter("world_shift", origin_px - wrap)
+	if WallView.shared_material is ShaderMaterial:
+		(WallView.shared_material as ShaderMaterial).set_shader_parameter("world_shift", origin_px)
 
 
 func _aim_units() -> int:
@@ -2683,6 +2709,11 @@ func _read_dev_args() -> void:
 			_lit[_recall_index] = true
 			_recall_wait = 0.0
 			_recall()
+		elif arg.begins_with("--pg-fly="):
+			var v := arg.trim_prefix("--pg-fly=").split(",")
+			if v.size() == 2:
+				_dev_fly = Vector2(float(v[0]), float(v[1]))
+				_flying = true
 		elif arg.begins_with("--pg-input="):
 			_forced_input = int(arg.trim_prefix("--pg-input="))
 		elif arg == "--pg-flyover":

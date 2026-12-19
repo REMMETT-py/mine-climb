@@ -8,6 +8,10 @@ uniform sampler2D mask : filter_linear, repeat_disable;
 uniform sampler2D grain : filter_linear_mipmap, repeat_enable;
 uniform vec2 mask_texel = vec2(0.00208333, 0.0037037);
 uniform float zoom = 1.0;
+// The mask is held still on the world (playground._place_camera): where this
+// screen point is in it, from its zoom against the screen's and its shift.
+uniform float mask_ratio = 1.0;
+uniform vec2 mask_shift = vec2(0.0);
 uniform vec4 rock_top : source_color = vec4(0.63, 0.42, 0.40, 1.0);
 uniform vec4 rock_deep : source_color = vec4(0.23, 0.13, 0.17, 1.0);
 uniform vec4 ash_tint : source_color = vec4(0.54, 0.50, 0.55, 1.0);
@@ -16,10 +20,17 @@ uniform float vein_strength = 0.5;
 // Performance mode (pause menu): one flat colour, no mask, no grain.
 uniform float plain = 0.0;
 
+// Where the rock is in the whole world, wrapped to a few thousand pixels
+// round the camera (playground._place_camera): every pattern below repeats in
+// 3000 px, so the wrap never shows, the floating origin's shifts no longer
+// make the grain jump, and the numbers stay small enough for every graphics
+// card to sample and hash them cleanly ten kilometres from the start.
+uniform vec2 world_shift = vec2(0.0);
+const float WRAP = 3000.0;
 varying vec2 world;
 
 void vertex() {
-	world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
+	world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy + world_shift;
 }
 
 float hash(vec2 p) {
@@ -30,13 +41,13 @@ void fragment() {
 	if (plain > 0.5) {
 		COLOR = vec4(mix(rock_top.rgb, rock_deep.rgb, 0.6), COLOR.a);
 	} else {
-	vec2 uv = SCREEN_UV;
+	vec2 uv = vec2(0.5) + (SCREEN_UV - vec2(0.5)) * mask_ratio + mask_shift;
 	vec2 near_r = mask_texel * 6.0 * zoom;
 	vec2 far_r = mask_texel * 22.0 * zoom;
 	// The taps are turned and spread differently at every point of the rock
 	// (anchored to the world, so the grain stays put as the camera moves):
 	// the soft shading comes out as fine stone grain instead of bands.
-	vec2 cell = floor(world * 0.5);
+	vec2 cell = mod(floor(world * 0.5), WRAP * 0.5);
 	float turn = hash(cell) * 6.2831853;
 	float cs = cos(turn);
 	float sn = sin(turn);
