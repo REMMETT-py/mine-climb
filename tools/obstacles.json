@@ -12436,7 +12436,7 @@
    "modifiers": [],
    "difficulty": 77,
    "fall_cost_m": 12.0,
-   "layout_hash": "72cb721dbc99f3be",
+   "layout_hash": "7e2c4d5ff892a69c",
    "replay": "game/data/replays/world_route.json",
    "area": [
     10106.52,
@@ -12464,6 +12464,27 @@
     2315.7,
     10126.52,
     2326.2
+   ]
+  },
+  {
+   "id": "B08-S32-O01",
+   "biome": "B08",
+   "segment": "B08-S32",
+   "mechanics": [
+    "moving_platform",
+    "ember_updraft",
+    "edge_landing"
+   ],
+   "modifiers": [],
+   "difficulty": 79,
+   "fall_cost_m": 12.0,
+   "layout_hash": "d35fade32aebfc19",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    10106.52,
+    2323.1,
+    10117.32,
+    2344.0
    ]
   }
  ],

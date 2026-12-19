@@ -2105,7 +2105,7 @@ def build(world, t) -> list:
         h["sway"] = {"pivot": [round(px, 4), round(py, 4)], "angle": float(angle), "period": int(period), "phase": int(phase)}
         return h
     W.box(SL - WALL_IN, Y(354.6), X(6.4), Y(355.0), IRON)            # the first bell's arm, out of the left wall
-    W.box(X(12.0), Y(362.0), SR + WALL_IN, Y(362.5), IRON)           # the second's, high out of the right
+    W.box(X(10.6), Y(362.0), SR + WALL_IN, Y(362.5), IRON)           # the second's, high out of the right
     B1 = bell(X(5.6), Y(354.6), 5.4, 0.45, 480, 0)
     B2 = bell(X(12.8), Y(362.0), 11.7, 0.22, 480, 240)
     rock(X(18.8), SR, Y(348.2))
@@ -2197,7 +2197,64 @@ def build(world, t) -> list:
     t.go("", "vx>=", 0.0)
     done(R29, L30)
 
-    END = L30
+    # ================================================================ S32 The Drum (exam: moving_platform + ember_updraft + hook_gear)
+    room("B08-S32-O01", ["moving_platform", "ember_updraft", "edge_landing"], 1, 6.6, 355.6, 79, 12.0)
+    # The Drum: the plant's great winding drum turns over the second bell's
+    # arm, four iron treads on its rim that stay level as it goes round. A
+    # cracked main breathes at the end of the long shelf: ride its breath up
+    # and over onto the arm, jump onto a tread as it sweeps past low, ride
+    # it up the wall and over the top, and leap off for the left wall's
+    # shelf as the tread starts down.
+    ARM = (X(10.6), SR, Y(362.5))
+    V32 = W.vent(X(10.0), L30[2], w=1.0, h=8.4, lift=VENT_LIFT, cap=4.5, period=480, on=300, phase=0)
+    DC, DR, DT = (X(14.6), Y(368.4)), 4.0, 1080
+    TREADS = []
+    for k in range(4):
+        u = k / 4.0
+        px = DC[0] + DR * math.cos(2 * math.pi * u)
+        py = DC[1] + DR * math.sin(2 * math.pi * u)
+        box = (round(px - 0.9, 3), round(py - 0.3, 3), round(px + 0.9, 3), round(py, 3))
+        W.machine("orbit", *box, IRON, center=[DC[0], DC[1]], r=DR, turn=u, period=DT, dir=1)
+        TREADS.append(box)
+    tr = [TREADS[3][0] + 0.9, TREADS[3][3] - 0.1]          # the tread built at the bottom
+    L31 = rock(SL, X(9.0), Y(373.4))
+    lamp(X(0.6), Y(373.4))
+    W.prop("wall_pipes", SL + 0.4, Y(357.0), h=14.0, n=2)
+    t.go("R", "x>=", X(8.9))
+    t.go("", "vx<=", 0.0)
+    t.go("", "vent_off", V32)
+    with nope("the main not breathing: the arm is out of any jump", tag="d1", limit=900):
+        t.go("R", "x>=", L30[1] - 0.3)
+        t.go("RJ", "land", [ARM[2], ARM[0] - 0.3, ARM[1]])
+    t.go("", "vent_on", V32)
+    with t.choose(f"v{next(names)}", list(range(0, 300, 6)), need=3, what="how long into the breath to step in") as v:
+        t.go("", "steps", v)
+        t.go("R", "x>=", X(9.7))
+        t.go("", "vx<=", 0.0)
+        t.go("J", "y>=", Y(362.9))
+        t.go("RJ", "land", [ARM[2], ARM[0] - 0.3, ARM[1]])
+    t.go("R", "x>=", X(12.5))
+    t.go("", "vx<=", 0.0)
+    t.go("", "mach_y<=", tr + [TREADS[3][3] + 0.01])
+    with t.choose(f"w{next(names)}", list(range(0, DT // 4, 6)), need=3, what="when to jump onto a tread, by the drum's turn") as v:
+        t.go("", "steps", v)
+        t.go("RJ", "landed")
+        t.go("", "check", {"y": [DC[1] - DR - 0.1, DC[1] - DR + 1.4], "grounded": True})
+    t.go("", "vx<=", 0.0)
+    t.go("", "y>=", DC[1] + DR - 0.4)
+    with t.choose(f"u{next(names)}", list(range(0, 240, 4)), need=3, what="when to leap off the top of the drum") as v:
+        t.go("", "steps", v)
+        t.go("L", "steps", 6)
+        t.go("LJ", "land", [L31[2], L31[0] - 0.3, L31[1] + 0.3])
+    with proof("a miss off the left wall's shelf falls onto the drum, the arm or the long shelf", tag="d2", limit=3000):
+        t.go("R", "x>=", L31[1] + 0.6)
+        t.go("", "steps", 1500)
+        t.go("", "check", {"y": [Y(355.5), Y(373.0)]})
+    t.go("L", "x<=", X(6.0))
+    t.go("", "vx>=", 0.0)
+    done(L30, L31)
+
+    END = L31
     # (more rooms follow)
     top = END[2]
     stop(60)
