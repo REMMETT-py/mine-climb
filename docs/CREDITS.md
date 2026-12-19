@@ -18,7 +18,7 @@ Every third-party component in the repository or the game, with its licence. Not
 
 ## Art, audio, music
 
-No third-party art or audio. All art is drawn in code, and every sound effect and ambience loop is synthesized by `tools/audio/make_sounds.py` (original work, D-043). There is no music yet. When sampled instruments or recordings are added (see `MUSIC.md`), each library is listed here with its licence before it is used.
+No third-party art or audio. All art is drawn in code, every sound effect and ambience loop is synthesized by `tools/audio/make_sounds.py` (original work, D-043), and the music is composed and synthesized by `tools/audio/make_music.py` (original work, no samples, D-086). The music files are encoded with ffmpeg's libvorbis on the build machine; ffmpeg is a tool, nothing of it ships, and Godot's own Vorbis decoder (BSD) plays them. When sampled instruments or recordings are added (see `MUSIC.md`), each library is listed here with its licence before it is used.
 
 ## The game itself
 

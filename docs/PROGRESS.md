@@ -72,7 +72,7 @@ Before that, fifteen levels, not eighteen (Ruben, 17 Dec 2026, D-063): Endless R
 ## Look, colour, atmosphere (brief §9)
 
 - [~] One colour per level: levels 1 to 4 done (red, orange, gold, green). The rest come with their levels
-- [x] Gradual blend between levels (height-driven look blend). Open: sound and music blend
+- [x] Gradual blend between levels (height-driven look blend; music blends through the same zones, D-086). Open: ambience blend
 - [ ] 5 to 7 parallax layers and foreground silhouettes on every level (today: fewer layers)
 - [ ] Screen effects per level (heat haze, mist, caustics...) with a reduced-effects option
 - [ ] Tool that flags over-repeated props and textures
@@ -82,8 +82,8 @@ Before that, fifteen levels, not eighteen (Ruben, 17 Dec 2026, D-063): Endless R
 ## Polish (brief §10)
 
 - [~] Miner animation: idle, run, jump, land, fall, grip, swing, crawl, slide. Missing: flail, swim, recover
-- [~] Sound for every action: most. Ambient soundscape per level: partly. Music: none yet (route A, synthesized, unless Ruben says otherwise)
-- [~] Menus: title, pause, settings with volume, controls screen, controller support, English and French, save and continue. Missing: performance toggle, screen-shake slider, control remap, stats screen
+- [~] Sound for every action: most. Ambient soundscape per level: partly. Music: one synthesized loop per level for levels 1 to 9, blended by height, hush after a big fall (D-086). Open: levels 10 to 12, three pieces per level, adaptive stems, cues
+- [~] Menus: title, pause, settings with volume, controls screen, controller support, English and French, save and continue. Music slider and a stats line in the pause menu (D-085, D-086). Missing: screen-shake slider, a full stats screen
 
 ## Performance (brief §11)
 

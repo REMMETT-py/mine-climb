@@ -1,6 +1,6 @@
 # MINE CLIMB: music plan
 
-**Status: needs Ruben's decision** (which production route, section 2) before Phase 1 ends. No placeholder music will ever ship: until the decision, builds are silent or use only sound effects.
+**Status: route A, under way (D-086).** Ruben did not pick a route, and no placeholder music may ship, so the recommended route A is used: every piece composed in code and synthesized by `tools/audio/make_music.py` (no samples yet). Built: one seamless loop for each of levels 1 to 9, blended by height, with the son's motif in each. Still to come: levels 10 to 12, the second and third piece per level, the adaptive stems, the opening, the fall, the Rim finale and the credits. Any piece can still be replaced by a composer's file of the same name.
 
 ## 1. What the score has to do (from the brief, section 8)
 

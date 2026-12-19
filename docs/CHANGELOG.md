@@ -2,6 +2,11 @@
 
 What exists, newest first. Written for a reader who was not here.
 
+## Unreleased: music and the climb's numbers
+
+- **Music (D-086).** Every level from Rock Bottom to Pitch Black has its own quiet loop of about three minutes, composed in code and synthesized (no samples), each carrying the son's four-note motif in that level's instrument. The loops cross-fade by height through the same zones as the colours. A big fall hushes the music for a few seconds. A **Music** slider sits under Sound in the pause menu; Sound now sets the effects only.
+- **The climb's numbers (D-085).** Play time (only while actually playing), falls (any drop of more than 4 m), the best height and the time spent in each level are counted and kept in the save. The pause menu shows them in one line under its heading, and the ending's credits show the real time and falls.
+
 ## 0.7.8 (19 Dec 2026): Ghost Mine to the top, the ending
 
 - **Ghost Mine finished** to 380 m above the floor of the Sigh: Steam Slalom, the Bells, Worn Teeth, the Drum and the Last Wheel, then a rest gallery and a 30 m climb where the machines thin out and the light dies, up to Pitch Black's pylon at 2,379 m. 51 obstacles instead of the 110 planned (D-079).
