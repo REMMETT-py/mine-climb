@@ -550,12 +550,12 @@ Every built obstacle set-up, rendered from `tools/obstacles.json`. `tools/check_
 | B08-S04-O01 | B08-S04 | bounce_cap, timber_collapse, edge_landing | none | 57 | 7 | `d6b7867f2256f55b` | `game/data/replays/world_route.json` |
 | B08-S04-O02 | B08-S04 | slope_slide, timber_collapse, run_momentum | none | 58 | 10 | `27c0f7221cbe91bc` | `game/data/replays/world_route.json` |
 | B08-S04-O03 | B08-S04 | slope_slide, ember_updraft, hook_static, release_launch | none | 59 | 12 | `2952c1e212e26bc4` | `game/data/replays/world_route.json` |
-| B08-S04-O04 | B08-S04 | winch_counterweight, slope_slide, timber_collapse, run_momentum | none | 60 | 5 | `0e792f680ca54f5b` | `game/data/replays/world_route.json` |
+| B08-S04-O04 | B08-S04 | winch_counterweight, slope_slide, timber_collapse, run_momentum | none | 60 | 5 | `c134ff46ae6f2fa0` | `game/data/replays/world_route.json` |
 | B08-S05-O01 | B08-S05 | hook_crumbling | none | 58 | 9 | `1106adfe39a4f394` | `game/data/replays/world_route.json` |
-| B08-S05-O02 | B08-S05 | hook_crumbling, release_launch, timber_collapse | none | 59 | 9 | `2e5337160eecfdba` | `game/data/replays/world_route.json` |
-| B08-S05-O03 | B08-S05 | hook_crumbling, winch_counterweight, release_launch | none | 60 | 9 | `97cc2d13ae134c94` | `game/data/replays/world_route.json` |
-| B08-S06-O01 | B08-S06 | hook_crumbling, moss_wall, timber_collapse | none | 61 | 9 | `00004c5c012bf691` | `game/data/replays/world_route.json` |
-| B08-S06-O02 | B08-S06 | moss_wall, hook_crumbling, swing_timing | none | 62 | 9 | `e8f5ff7e347e5c73` | `game/data/replays/world_route.json` |
+| B08-S05-O02 | B08-S05 | hook_crumbling, release_launch, timber_collapse | none | 59 | 9 | `384290ad8379cad5` | `game/data/replays/world_route.json` |
+| B08-S05-O03 | B08-S05 | hook_crumbling, winch_counterweight, release_launch | none | 60 | 9 | `f16ee1cf272077f9` | `game/data/replays/world_route.json` |
+| B08-S06-O01 | B08-S06 | hook_crumbling, moss_wall, timber_collapse | none | 61 | 9 | `184feba585d44ae0` | `game/data/replays/world_route.json` |
+| B08-S06-O02 | B08-S06 | moss_wall, hook_crumbling, swing_timing | none | 62 | 9 | `872f9006d7d09d56` | `game/data/replays/world_route.json` |
 | B08-S06-O03 | B08-S06 | moss_wall, hook_crumbling, timber_collapse | none | 62 | 9.5 | `6fad3ddac97fcf06` | `game/data/replays/world_route.json` |
 | B08-S08-O01 | B08-S08 | cart_ride | none | 60 | 8 | `99debbe003b95bdf` | `game/data/replays/world_route.json` |
 | B08-S08-O02 | B08-S08 | cart_ride, aim_pick | none | 61 | 9 | `6955aeb9fe3ba08b` | `game/data/replays/world_route.json` |

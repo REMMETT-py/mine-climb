@@ -741,6 +741,7 @@ def build(world, t) -> list:
     P9b = plank(X(9.4), X(11.0), Y(90.0))
     G6 = W.hook(X(14.6), Y(93.0), 0.4, 1.5, kind="rotten")
     W.box(X(19.3), Y(89.6), SR + 1.5, Y(97.0), MOSS)
+    W.box(X(18.2), Y(87.0), SR + 1.5, Y(93.4), MOSS)   # a mossy buttress under the shelf of the flue, in reach of the swing
     G6b = W.hook(X(16.4), Y(96.0), 0.4, 1.5, kind="rotten")   # hung from the underside of the fin
     K5 = rock(X(8.4), X(11.8), Y(93.4), IRON)
     W.prop("scaffold", P9[0], P9[2], w=5.0, low=Y(86.2))
@@ -752,9 +753,6 @@ def build(world, t) -> list:
         t.go("R", "x>=", P9b[1] - 0.3)
         t.go("RJ", "steps", 8)
         grab(G6, "RJ")
-        t.go("S", "dir", -1, ring_aim(G6))
-        t.go("S", "dir", 1, ring_aim(G6))
-        t.go("S", "dir", -1, ring_aim(G6))
         with t.choose(f"x{next(names)}", spread(G6["at"][0] + 0.2, G6["at"][0] + 2.6, 13), need=1, what="no kick") as v:
             t.go("S", "dir", 1, ring_aim(G6))
             t.go("S", "x>=", v, ring_aim(G6))
@@ -764,10 +762,6 @@ def build(world, t) -> list:
         t.go("R", "x>=", v)
         t.go("RJ", "steps", 8)
         grab(G6, "RJ")
-    # One sway back first: the swing builds up to its full height (D-068).
-    t.go("S", "dir", -1, ring_aim(G6))
-    t.go("S", "dir", 1, ring_aim(G6))
-    t.go("S", "dir", -1, ring_aim(G6))
     with t.choose(f"r{next(names)}", spread(G6["at"][0] + 0.2, G6["at"][0] + 2.6, 31), need=3, what="when to let go of the bolt for the moss", unit="m") as v:
         t.go("S", "dir", 1, ring_aim(G6))
         t.go("S", "x>=", v, ring_aim(G6))
