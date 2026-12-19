@@ -39,10 +39,17 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub', adm, 'role', 'authenticated')::text, true);
   insert into public.mc_positions (user_id, x, y, level) values (adm, 3, 40, 1);
   passed := passed + 1;
-  -- On: every save write is refused by the server.
+  -- (The Admin Mode guard runs before the 10-second write limit, so the
+  -- refusals below are Admin Mode's, not the limit's.)
+  -- On: every save write is refused by the server, even the project's own role.
   if public.mc_admin_mode(true) then passed := passed + 1; else report := report || E'\nadmin could not turn it on'; end if;
   execute 'reset role';
-  update public.mc_positions set updated_at = now() - interval '1 minute' where user_id = adm;   -- past the 10 s guard
+  begin
+    update public.mc_positions set x = 7 where user_id = adm;
+    report := report || E'\nthe owner role wrote a position in Admin Mode';
+  exception when others then
+    if sqlerrm = 'mc_admin_mode' then passed := passed + 1; else report := report || E'\nowner position: ' || sqlerrm; end if;
+  end;
   execute 'set local role authenticated';
   begin
     insert into public.mc_positions (user_id, x, y, level) values (adm, 9, 900, 3)
@@ -69,7 +76,7 @@ begin
   if not public.mc_admin_mode(false) then passed := passed + 1; else report := report || E'\noff did not answer false'; end if;
   execute 'reset role';
   if not exists (select 1 from public.mc_admin_mode where user_id = adm) then passed := passed + 1; else report := report || E'\noff kept the mark'; end if;
-  update public.mc_positions set updated_at = now() - interval '1 minute' where user_id = adm;
+  delete from public.mc_positions where user_id = adm;   -- clear of the 10 s write limit
   execute 'set local role authenticated';
   insert into public.mc_positions (user_id, x, y, level) values (adm, 5, 50, 1)
     on conflict (user_id) do update set x = excluded.x, y = excluded.y, level = excluded.level;
