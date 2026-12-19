@@ -18,6 +18,17 @@ class FakeOnline:
 	var asked: Array = []
 	var saved: Array = []
 	var rows: Array = []
+	var flags := {}
+	var flag_asks: Array = []
+	var rim_asks: Array = []
+	func flag_of(id: String) -> Dictionary:
+		return flags.get(id, {})
+	func fetch_flags(ids: Array, done := Callable()) -> void:
+		flag_asks.append(ids.duplicate())
+		if done.is_valid():
+			done.call()
+	func prefetch_rim(level: int) -> void:
+		rim_asks.append(level)
 	func save_position(x: float, y: float, level: int) -> void:
 		saved.append([x, y, level])
 	func positions_near(_level: int, _y: float, _reach: float, done: Callable) -> void:
@@ -235,7 +246,7 @@ func test_signing_out_leaves_the_channel() -> void:
 	assert_eq(sock.state, WebSocketPeer.STATE_CLOSED)
 
 
-func test_the_last_position_is_written_once_a_minute_and_others_show_as_cairns() -> void:
+func test_the_last_position_is_written_once_a_minute_and_others_show_their_flags() -> void:
 	var parts := _live()
 	var game: Node = parts[0]
 	var online: FakeOnline = parts[1]
@@ -245,8 +256,9 @@ func test_the_last_position_is_written_once_a_minute_and_others_show_as_cairns()
 	online.rows = [
 		{"user_id": OTHER, "x": 5.0, "y": 1.0, "updated_at": "2026-12-19T00:00:00Z"},
 		{"user_id": online.user_id, "x": 2.0, "y": 1.0},
-		{"user_id": "0b5c2b1e-6c2a-4b1e-9a35-0d6f2f9e7a99", "x": 8.0, "y": 3.0},
+		{"user_id": "0b5c2b1e-6c2a-4b1e-9a35-0d6f2f9e7a99", "x": 12.0, "y": 3.0},
 	]
+	online.flags[OTHER] = FlagDesign.from_seed(3)
 	_join(sock, live)
 	for i in 8:
 		live.tick(1.0)
@@ -258,17 +270,89 @@ func test_the_last_position_is_written_once_a_minute_and_others_show_as_cairns()
 	assert_eq(online.saved.size(), 2, "then once a minute")
 	assert_eq(live.markers.size(), 2, "everyone but this player")
 	assert_true(live.markers.has(OTHER))
-	var cairn: Node2D = live.markers[OTHER]["node"]
-	assert_true(cairn.visible)
-	assert_almost_eq(cairn.position.x, Units.m(5.0), 0.5)
-	assert_eq(cairn._label.text, "Climber_7", "with the name")
-	assert_true(cairn._label.visible)
-	# He comes back and climbs live: the live miner shows, not his cairn.
+	assert_eq(live.poles.size(), 2, "two players far apart: two poles")
+	var pole: LivePlayers.FlagPole = null
+	for p: Dictionary in live.poles:
+		if p["ids"][0] == OTHER:
+			pole = p["node"]
+	assert_not_null(pole)
+	assert_true(pole.visible)
+	assert_almost_eq(pole.position.x, Units.m(5.0), 0.5)
+	assert_eq(pole.designs, [online.flags[OTHER]], "his own flag on the pole")
+	assert_eq(pole.text(), "Climber_7", "with the name")
+	assert_true(online.flag_asks.size() > 0 and OTHER in online.flag_asks[0], "designs asked of the cache")
+	# He comes back and climbs live: his miner carries the flag, the pole goes.
 	live._on_received("pos", {"u": OTHER, "x": 5.0, "y": 1.0})
 	live.tick(0.05)
-	assert_false(cairn.visible)
+	assert_eq(live.poles.size(), 1, "only the other one's pole stands")
+	var carried: LivePlayers.FlagPole = live.others[OTHER]["flag"]
+	assert_true(carried.visible, "the live miner carries his flag")
+	assert_eq(carried.designs, [online.flags[OTHER]])
+	assert_eq(carried.text(), "", "no name on the carried flag: the miner has his own")
 	# Flying (the admin's tool) writes nothing: the last real position stays.
 	game.set("_flying", true)
 	for i in 61:
 		live.tick(1.0)
 	assert_eq(online.saved.size(), 2)
+
+
+func test_poles_close_together_share_one_and_count_the_rest() -> void:
+	var parts := _live()
+	var game: Node = parts[0]
+	var online: FakeOnline = parts[1]
+	var live: LivePlayers = parts[3]
+	game.sim.place(2.0, 1.0)
+	var rows: Array = []
+	for i in 7:
+		var id := "0b5c2b1e-6c2a-4b1e-9a35-0d6f2f9e7a%02d" % i
+		rows.append({"user_id": id, "x": 6.0 + i * 0.3, "y": 1.0})
+		online.flags[id] = FlagDesign.from_seed(i)
+	rows.append({"user_id": OTHER, "x": 30.0, "y": 1.0})
+	live.set_markers(rows)
+	live._place_markers()
+	assert_eq(live.poles.size(), 2, "seven within a few metres share one pole")
+	var crowd: Dictionary = live.poles[0]
+	assert_eq((crowd["ids"] as Array).size(), 7)
+	var node: LivePlayers.FlagPole = crowd["node"]
+	assert_eq(node.designs.size(), LivePlayers.SHOWN_ON_POLE, "three flags drawn")
+	assert_eq(node.designs[0], online.flags[rows[0]["user_id"]], "the newest at the front")
+	assert_eq(node.more, 4, "and four more counted")
+	assert_string_contains(node.text(), "+4")
+	# Standing still costs nothing: nothing is redrawn while nothing changes.
+	var calls := [0]
+	node.draw.connect(func() -> void: calls[0] += 1)
+	await wait_process_frames(2)
+	var after: int = calls[0]
+	for i in 5:
+		live._place_markers()
+	await wait_process_frames(2)
+	assert_eq(calls[0], after, "no redraw")
+
+
+func test_a_pole_stands_on_the_ledge_below_where_he_stopped() -> void:
+	var world := SimWorld.new()
+	world.add_box(0.0, -1.0, 10.0, 0.0)      # a floor, its top at 0
+	world.add_box(4.0, 5.0, 6.0, 6.0)        # a ledge, its top at 6
+	world.add_box(10.0, -4.0, 14.0, -3.0)    # the bed of a pool, its top at -3
+	world.add_water(10.0, -3.0, 14.0, -0.5)
+	assert_eq(LivePlayers.ledge_below(world, 2.0, 3.5, 12.0), Vector2(2.0, 0.0), "mid-jump over the floor: on the floor")
+	assert_eq(LivePlayers.ledge_below(world, 5.0, 7.2, 12.0), Vector2(5.0, 6.0), "over the ledge: on the ledge")
+	assert_eq(LivePlayers.ledge_below(world, 5.0, 6.2, 12.0), Vector2(5.0, 6.0))
+	var bank := LivePlayers.ledge_below(world, 12.0, -1.0, 12.0)
+	assert_almost_eq(bank.y, 0.0, 0.001, "swimming: not on the bed of the pool, on the bank")
+	assert_almost_eq(bank.x, 9.8, 0.001)
+	assert_eq(LivePlayers.ledge_below(world, 40.0, 40.0, 12.0), Vector2(40.0, 40.0), "nothing under him: where he was")
+	assert_eq(LivePlayers.ledge_below(null, 1.0, 2.0, 12.0), Vector2(1.0, 2.0))
+
+
+func test_the_rim_flags_are_fetched_on_reaching_the_last_level() -> void:
+	var parts := _live()
+	var game: Node = parts[0]
+	var online: FakeOnline = parts[1]
+	var live: LivePlayers = parts[3]
+	game.sim.place(2.0, 1.0)
+	live.tick(0.016)
+	assert_eq(online.rim_asks, [])
+	game.sim.place(2.0, float(live._levels[live._levels.size() - 1]) + 5.0)
+	live.tick(0.016)
+	assert_eq(online.rim_asks, [live._levels.size()])

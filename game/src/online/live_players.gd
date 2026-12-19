@@ -9,7 +9,12 @@ extends Node2D
 ## a "pos" broadcast: 6 times a second when someone else is near, less when a
 ## crowd would flood the project's message limit, and once every 2 seconds
 ## when alone. Others are drawn as pale miners with their name over them,
-## eased toward where they are, never solid, at most MAX_DRAWN at once.
+## eased toward where they are, never solid, at most MAX_DRAWN at once, each
+## carrying their flag on a short pole on the back. Players who are not
+## climbing now show where they stopped: their flag on a small pole planted
+## on the nearest ledge below, faded; poles close together share one, which
+## carries up to three flags and says how many more stand there (D-091).
+## Designs are fetched once and kept (Online.fetch_flags).
 
 const MAX_DRAWN := 30
 const NEAR_M := 60.0             # someone this close: send often
@@ -23,7 +28,11 @@ const NAME_EVERY_S := 3.0
 const HEARTBEAT_S := 60.0        # the last position is written this often (mc_positions)
 const MARKERS_EVERY_S := 60.0    # and the others' last positions read this often
 const MARKER_REACH_M := 120.0    # within this height of the miner
-const MARKER_ALPHA := 0.55
+const MARKER_ALPHA := 0.7
+const CLUSTER_M := 3.0           # last positions closer than this share one pole
+const LEDGE_REACH_M := 12.0      # a pole looks this far below a last position for a ledge to stand on
+const SHOWN_ON_POLE := 3         # flags drawn on one pole; the rest are counted
+const CARRIED_ALPHA := 0.75      # a live miner's flag, a little clearer than the pale miner
 
 var game: Node                   # the Playground (sim, _to_screen)
 var online: Node                 # the Online autoload, or a stand-in in tests
@@ -36,7 +45,9 @@ var _since_sent := 0.0
 var _levels: Array = []          # [y0_m] of each level, bottom first
 var _names_wait := 0.0
 var _asking := {}                # user ids whose names were asked for
-var markers := {}                # user id -> {x, y, node}: where players who are not live stopped
+var markers := {}                # user id -> {x, y, ledge, order}: where players who are not live stopped
+var poles: Array = []            # [{node: FlagPole, ids: Array, x, y}]: the markers, grouped
+var _poles_key := "-"            # which markers the poles were built from
 var _beat_in := 5.0              # the first heartbeat soon after the climb starts
 var _markers_in := 2.0
 
@@ -86,6 +97,8 @@ func tick(delta: float) -> void:
 		level = lv
 		_clear()
 		client.set_topic("mc-level-%d" % level)
+		if level == _levels.size():
+			online.prefetch_rim(level)   # the ending's flags round the Rim, fetched once near the top
 	_send_in -= delta
 	_since_sent += delta
 	if _send_in <= 0.0 and client.joined:
@@ -147,7 +160,7 @@ func _on_received(event: String, p: Dictionary) -> void:
 		return
 	var o: Dictionary = others.get(id, {})
 	if o.is_empty():
-		o = {"id": id, "view": null, "label": null, "rope": null, "shown": Vector2.INF}
+		o = {"id": id, "view": null, "label": null, "rope": null, "flag": null, "shown": Vector2.INF}
 		others[id] = o
 	o["x"] = float(p.get("x", 0.0))
 	o["y"] = float(p.get("y", 0.0))
@@ -180,6 +193,7 @@ func _draw_others(delta: float, sim: PlayerSim) -> void:
 				(o["view"] as Node2D).visible = false
 				(o["label"] as Label).visible = false
 				(o["rope"] as Line2D).visible = false
+				(o["flag"] as Node2D).visible = false
 			continue
 		_place(o, delta, now)
 
@@ -201,6 +215,10 @@ func _place(o: Dictionary, delta: float, now: float) -> void:
 		rope.default_color = Color(0.72, 0.7, 0.76, GHOST_ALPHA)
 		add_child(rope)
 		o["rope"] = rope
+		var carried := FlagPole.new()
+		carried.carried = true
+		add_child(carried)
+		o["flag"] = carried
 	var view: MinerView = o["view"]
 	var label: Label = o["label"]
 	var rope_line: Line2D = o["rope"]
@@ -238,7 +256,15 @@ func _place(o: Dictionary, delta: float, now: float) -> void:
 	label.text = str(online.names.get(str(o["id"]), ""))
 	label.modulate.a = 0.85 * fade
 	rope_line.modulate.a = fade
-	label.position = view.position + Vector2(-label.size.x * 0.5, -Units.m(2.6))
+	label.position = view.position + Vector2(-label.size.x * 0.5, -Units.m(3.2))   # over his flag
+	# His flag on a short pole on his back, trailing behind him.
+	var carried: FlagPole = o["flag"]
+	carried.visible = true
+	carried.set_content([online.flag_of(str(o["id"]))], "", 0)
+	carried.position = view.position + Vector2(-view.facing * Units.m(0.22), -Units.m(0.9))
+	carried.scale.x = -view.facing
+	carried.rotation = sin(now * 1.7 + float(str(o["id"]).hash() % 100)) * 0.04 - clampf(float(o["vx"]) * 0.01, -0.12, 0.12) * view.facing
+	carried.modulate.a = CARRIED_ALPHA * fade
 
 
 ## Once a minute: write where this miner is, and read where others stopped.
@@ -259,10 +285,11 @@ func _heartbeat(delta: float, sim: PlayerSim) -> void:
 				set_markers(rows))
 
 
-## Shows these rows (from mc_positions) as small cairns, leaving out this
-## player and anyone climbing live right now.
+## Shows these rows (from mc_positions) as flags on poles, leaving out this
+## player. Rows come newest first; the newest flag stands at the front.
 func set_markers(rows: Array) -> void:
 	var keep := {}
+	var world: SimWorld = game.sim.world if game != null and game.get("sim") != null else null
 	for row: Variant in rows:
 		if not row is Dictionary:
 			continue
@@ -270,56 +297,165 @@ func set_markers(rows: Array) -> void:
 		if id == "" or id == str(online.user_id) or keep.has(id):
 			continue
 		keep[id] = true
+		var x := float(row.get("x", 0.0))
+		var y := float(row.get("y", 0.0))
 		var m: Dictionary = markers.get(id, {})
-		if m.is_empty():
-			var node := Cairn.new()
-			add_child(node)
-			m = {"node": node}
+		if m.is_empty() or float(m["x"]) != x or float(m["y"]) != y:
+			var spot := ledge_below(world, x, y, LEDGE_REACH_M)
+			m = {"x": x, "y": y, "spot_x": spot.x, "ledge": spot.y}
 			markers[id] = m
-		m["x"] = float(row.get("x", 0.0))
-		m["y"] = float(row.get("y", 0.0))
+		m["order"] = keep.size()
 	for id: String in markers.keys():
 		if not keep.has(id):
-			(markers[id]["node"] as Node).queue_free()
 			markers.erase(id)
+	_poles_key = "-"
+
+
+## Where a pole stands: on the highest dry floor under the last position
+## (no higher than half a metre over it, or over the water he swam in, and
+## no lower than `reach` under it),
+## moved sideways to the nearest dry floor when the one under him is the bed
+## of a pool, at most SIDE_M away. Where he stood when there is none (or no
+## world to look in).
+const SIDE_M := 8.0
+static func ledge_below(world: SimWorld, x: float, y: float, reach: float) -> Vector2:
+	if world == null:
+		return Vector2(x, y)
+	var best := Vector2(x, -INF)
+	var best_dx := INF
+	var highest := y + 0.5
+	var pool := world.water_at(x, y, 1.8)
+	if pool >= 0:
+		highest = maxf(highest, world.waters[pool * SimWorld.WATER_STRIDE + 3] + 0.5)   # swimming: the banks count
+	for b in world.near(y - reach, highest):
+		var i := b << 2
+		var top := world.boxes[i + 3]
+		if world.off[b] != 0 or top > highest or top < y - reach:
+			continue
+		var x0 := world.boxes[i]
+		var x1 := world.boxes[i + 2]
+		if x1 - x0 < 0.4:
+			continue   # too narrow to stand a pole on
+		var cx := clampf(x, x0 + 0.2, x1 - 0.2)
+		var dx := absf(cx - x)
+		if dx > SIDE_M or world.water_at(cx, top + 0.05, 0.1) >= 0:
+			continue
+		if dx < best_dx - 0.01 or (absf(dx - best_dx) <= 0.01 and top > best.y):
+			best = Vector2(cx, top)
+			best_dx = dx
+	return best if best.y > -INF else Vector2(x, y)
+
+
+## Groups the markers of players not climbing live into poles: each pole
+## stands at the spot of its newest flag and takes every other marker within
+## CLUSTER_M of it.
+func _build_poles() -> void:
+	for p: Dictionary in poles:
+		(p["node"] as Node).queue_free()
+	poles.clear()
+	var ids: Array = []
+	for id: String in markers:
+		if not others.has(id):
+			ids.append(id)
+	ids.sort_custom(func(a: String, b: String) -> bool: return int(markers[a]["order"]) < int(markers[b]["order"]))
+	var used := {}
+	for id: String in ids:
+		if used.has(id):
+			continue
+		var m: Dictionary = markers[id]
+		var group: Array = [id]
+		used[id] = true
+		for other: String in ids:
+			if used.has(other):
+				continue
+			var n: Dictionary = markers[other]
+			if absf(float(n["spot_x"]) - float(m["spot_x"])) <= CLUSTER_M and absf(float(n["ledge"]) - float(m["ledge"])) <= CLUSTER_M:
+				group.append(other)
+				used[other] = true
+		var node := FlagPole.new()
+		node.modulate.a = MARKER_ALPHA
+		add_child(node)
+		poles.append({"node": node, "ids": group, "x": float(m["spot_x"]), "y": float(m["ledge"])})
 
 
 func _place_markers() -> void:
+	var key := ""
 	for id: String in markers:
-		var m: Dictionary = markers[id]
-		var node: Cairn = m["node"]
-		var live: bool = others.has(id)
-		node.visible = not live
-		if live:
-			continue
-		node.position = game._to_screen(float(m["x"]), float(m["y"]))
-		node.set_name_text(str(online.names.get(id, "")))
+		if not others.has(id):
+			key += id + ","
+	if key != _poles_key:
+		_poles_key = key
+		_build_poles()
+	for p: Dictionary in poles:
+		var node: FlagPole = p["node"]
+		node.position = game._to_screen(float(p["x"]), float(p["y"]))
+		var ids: Array = p["ids"]
+		var designs: Array = []
+		for i in mini(ids.size(), SHOWN_ON_POLE):
+			designs.append(online.flag_of(str(ids[i])))
+		node.set_content(designs, str(online.names.get(str(ids[0]), "")), ids.size() - designs.size())
 
 
-## Where a player who is not here now last stood: three stones and a name.
-class Cairn:
+## A flag on a thin pole: where a player who is not here now last stood
+## (up to three flags on one pole, the rest counted, with the newest one's
+## name), or carried on a live miner's back. Drawn once, again only when what
+## it shows changes: a pole costs nothing while it stands still.
+class FlagPole:
 	extends Node2D
+	const POLE_H := 150.0          # px: a little under 2 m
+	const CARRIED_H := 120.0
+	const CLOTH := Vector2(72, 48)
+	var carried := false
+	var designs: Array = []
+	var more := 0
 	var _label: Label
 	func _init() -> void:
-		modulate = Color(1, 1, 1, MARKER_ALPHA)
-		var stones := [[Vector2(-14, 0), 12.0], [Vector2(12, 0), 10.0], [Vector2(-1, -15), 9.0]]
-		for s: Array in stones:
-			var p := Polygon2D.new()
-			var pts := PackedVector2Array()
-			for i in 7:
-				var a := TAU * i / 7.0
-				pts.append((s[0] as Vector2) + Vector2(cos(a) * float(s[1]) * 1.25, sin(a) * float(s[1]) * 0.8))
-			p.polygon = pts
-			p.color = Color(0.62, 0.6, 0.66)
-			add_child(p)
 		_label = Ui.label("", 20, Ui.PAPER, Ui.FONT_HEAD)
 		_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_label.size = Vector2(200, 24)
-		_label.position = Vector2(-100, -54)
+		_label.size = Vector2(220, 24)
+		_label.position = Vector2(-110, -POLE_H - 34)
 		add_child(_label)
-	func set_name_text(t: String) -> void:
-		if _label.text != t:
-			_label.text = t
+	func set_content(p_designs: Array, name: String, p_more: int) -> void:
+		if p_designs != designs or p_more != more:
+			designs = p_designs.duplicate()
+			more = p_more
+			queue_redraw()
+		var text := name
+		if more > 0:
+			text = (name + "  " if name != "" else "") + tr("FLAG_MORE").format({"count": more})
+		if _label.text != text:
+			_label.text = text
+		_label.visible = text != ""
+	func text() -> String:
+		return _label.text
+	func _draw() -> void:
+		var h := CARRIED_H if carried else POLE_H
+		if not carried:
+			# Three stones round its foot.
+			for st: Array in [[Vector2(-12, -2), 9.0], [Vector2(10, -1), 8.0], [Vector2(-1, -12), 7.0]]:
+				var pts := PackedVector2Array()
+				for k in 7:
+					var a := TAU * k / 7.0
+					pts.append((st[0] as Vector2) + Vector2(cos(a) * float(st[1]) * 1.25, sin(a) * float(st[1]) * 0.8))
+				draw_colored_polygon(pts, Color(0.5, 0.48, 0.52))
+		# Back flags first, each a little lower and to the side.
+		for k in range(designs.size() - 1, -1, -1):
+			var foot := Vector2(-k * 14.0, 0.0)
+			var top := foot + Vector2(0, -h + k * 16.0)
+			draw_line(foot, top, Color(0.08, 0.06, 0.08), 5.0)
+			draw_line(foot, top, Color(0.7, 0.68, 0.64), 3.0)
+			draw_circle(top + Vector2(0, -2), 3.5, Color(0.88, 0.76, 0.42))
+			var d: Dictionary = designs[k]
+			var at := top + Vector2(2, 2)
+			var size := CLOTH * (1.0 - k * 0.12)
+			var map := func(u: float, v: float) -> Vector2:
+				return at + Vector2(u * size.x, v * size.y * (1.0 - 0.1 * u) + u * u * 5.0 + sin(u * 4.0) * 2.0 * u)
+			if d.is_empty():
+				# Not fetched yet: a pale cloth until it comes.
+				draw_colored_polygon(PackedVector2Array([map.call(0, 0), map.call(0.5, 0), map.call(1, 0), map.call(1, 1), map.call(0.5, 1), map.call(0, 1)]), Color(0.82, 0.8, 0.76))
+			else:
+				FlagArt.draw(self, map, d, size.x / size.y, 1.0, true, 3)
+			draw_polyline(PackedVector2Array([map.call(0, 0), map.call(0.5, 0), map.call(1, 0), map.call(1, 0.5), map.call(1, 1)]), Color(0, 0, 0, 0.3), 1.5)
 
 
 func _ask_names() -> void:
@@ -330,6 +466,9 @@ func _ask_names() -> void:
 	for id: String in others:
 		if not online.names.has(id) and not _asking.has(id) and not missing.has(id):
 			missing.append(id)
+	var everyone: Array = markers.keys() + others.keys()
+	if not everyone.is_empty():
+		online.fetch_flags(everyone)   # cached: only designs not known yet are fetched, once
 	if missing.is_empty():
 		return
 	for id: String in missing:
@@ -345,15 +484,18 @@ func _drop(id: String) -> void:
 		(o["view"] as Node).queue_free()
 		(o["label"] as Node).queue_free()
 		(o["rope"] as Node).queue_free()
+		(o["flag"] as Node).queue_free()
 	others.erase(id)
 
 
 func _clear() -> void:
 	for id: String in others.keys():
 		_drop(id)
-	for id: String in markers.keys():
-		(markers[id]["node"] as Node).queue_free()
 	markers.clear()
+	for p: Dictionary in poles:
+		(p["node"] as Node).queue_free()
+	poles.clear()
+	_poles_key = "-"
 
 
 ## Seconds, for "how long since we heard him". Tests may move the clock.

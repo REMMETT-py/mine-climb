@@ -13,6 +13,11 @@ var names := {
 	"00000000-0000-0000-0000-0000000000a2": "Ruben",
 	"00000000-0000-0000-0000-0000000000a3": "Lucie",
 	"00000000-0000-0000-0000-0000000000a4": "Old_Tom",
+	"00000000-0000-0000-0000-0000000000a5": "Mira",
+	"00000000-0000-0000-0000-0000000000a6": "Jonas",
+	"00000000-0000-0000-0000-0000000000a7": "Kit",
+	"00000000-0000-0000-0000-0000000000a8": "Bea",
+	"00000000-0000-0000-0000-0000000000a9": "Sol",
 }
 var _game: Node
 var _live: LivePlayers
@@ -42,9 +47,27 @@ func save_position(_x: float, _y: float, _level: int) -> void:
 	pass
 
 
-## One player who is not here: his cairn stands a little up the cave.
-func positions_near(_level: int, y: float, _reach: float, done: Callable) -> void:
-	done.call([{"user_id": "00000000-0000-0000-0000-0000000000a4", "x": _game.sim.x + 2.5, "y": _game.sim.y}])
+## Every pretend player's flag, made up from their number.
+func flag_of(id: String) -> Dictionary:
+	return FlagDesign.from_seed(id.hash()) if names.has(id) else {}
+
+
+func fetch_flags(_ids: Array, done := Callable()) -> void:
+	if done.is_valid():
+		done.call()
+
+
+func prefetch_rim(_level: int) -> void:
+	pass
+
+
+## Players who are not here: one pole a little up the cave, and five who
+## stopped at nearly the same spot further on, sharing one pole.
+func positions_near(_level: int, _y: float, _reach: float, done: Callable) -> void:
+	var rows: Array = [{"user_id": "00000000-0000-0000-0000-0000000000a4", "x": _game.sim.x + 4.5, "y": _game.sim.y + 1.2}]
+	for i in 5:
+		rows.append({"user_id": "00000000-0000-0000-0000-0000000000a%d" % (5 + i), "x": _game.sim.x + 10.0 + i * 0.4, "y": _game.sim.y + 0.5})
+	done.call(rows)
 
 
 func _process(delta: float) -> void:
