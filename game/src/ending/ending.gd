@@ -469,11 +469,12 @@ func _build_dawn(stage: Node2D) -> Dictionary:
 	stage.add_child(layer)
 	var card := OpeningSets.paint(layer, func(c: OpeningSets.Paint) -> void:
 		var r := Rect2(Vector2(-250, -230), Vector2(500, 460))
-		c.draw_set_transform(Vector2(620, 470), -0.05 + sin(c.t * 0.8) * 0.01)
+		var base := Transform2D(-0.05 + sin(c.t * 0.8) * 0.01, Vector2(620, 470))
+		c.draw_set_transform_matrix(base)
 		c.draw_rect(Rect2(r.position + Vector2(12, 16), r.size), Color(0, 0, 0, 0.3))
 		c.draw_rect(r.grow(14), Color(0.96, 0.94, 0.88))
 		c.draw_rect(r.grow(14), Color(0.7, 0.66, 0.58), false, 2.0)
-		OpeningSets.draw_son_drawing(c, Rect2(r.position + Vector2(-10, 0), Vector2(520, 460)), c.t, true)
+		OpeningSets.draw_son_drawing(c, Rect2(r.position + Vector2(-10, 0), Vector2(520, 460)), c.t, true, base)
 		# The fold across the middle, from the helmet.
 		c.draw_line(Vector2(r.position.x - 14, 0), Vector2(r.end.x + 14, 0), Color(0.6, 0.56, 0.48, 0.35), 3.0)
 		c.draw_set_transform(Vector2.ZERO)
@@ -571,7 +572,7 @@ func _shot_dawn() -> void:
 	# ringed with the flags of everyone who reached the top.
 	m.look_at = Vector2(1500, 200)
 	son.look_at = Vector2(1500, 200)
-	_move(Vector2(1180, 120), 0.4, 14.0)
+	_move(Vector2(820, -120), 0.36, 14.0)
 	await _wait(9.0)
 	field.set_meta("shown", 1.0)
 	await _wait(5.5)
