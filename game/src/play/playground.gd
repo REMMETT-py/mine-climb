@@ -844,11 +844,26 @@ func admin_teleport(beacon: int) -> void:
 	_refresh_stats()
 
 
+## The top of the climb is reached: the ending plays over the stopped game,
+## and the game comes back afterwards, so the climber can stay and explore
+## (LORE §7). The credits' numbers: the ending's `take_stats` reads "play_seconds"
+## and "falls" from the saved game; nothing in the game counts them yet, and
+## a number not known is left out of the credits.
+func play_ending() -> void:
+	_play_cinematic(Admin.ENDING)
+
+
 ## Plays a cinematic (a scene with a `finished` signal, like the opening) over
 ## the stopped game, then gives the game back exactly as it was left: the
 ## whole climb stands still and unseen meanwhile, and nothing is saved.
 func replay_cinematic(scene_path: String) -> void:
-	if not Admin.allowed() or _cinema != null or _locked or scene_path == "":
+	if not Admin.allowed():
+		return
+	_play_cinematic(scene_path)
+
+
+func _play_cinematic(scene_path: String) -> void:
+	if _cinema != null or _locked or scene_path == "":
 		return
 	_locked = true
 	process_mode = Node.PROCESS_MODE_DISABLED   # from this frame: the miner is found where he was left
@@ -2034,8 +2049,20 @@ func _update_props(delta: float) -> void:
 	if game_mode and not _end_shown and f.size() == 4 and sim.is_grounded() \
 			and sim.x >= float(f[0]) and sim.x <= float(f[2]) and sim.y >= float(f[1]) and sim.y <= float(f[3]):
 		_end_shown = true
-		show_card(tr("END_OF_BUILD"), "", 6.0)
-		Sfx.play("beacon", 0.8)
+		if finish_is_the_top():
+			play_ending()
+		else:
+			show_card(tr("END_OF_BUILD"), "", 6.0)
+			Sfx.play("beacon", 0.8)
+
+
+## Whether the world's finish is the top of the climb (the top of the last
+## level in biomes.json) and not the end of a build still being climbed.
+func finish_is_the_top() -> bool:
+	var f := map.finish
+	if f.size() != 4 or _biome_list.is_empty():
+		return false
+	return float(f[3]) >= float((_biome_list[_biome_list.size() - 1] as Dictionary)["y1_m"]) - 5.0
 
 
 ## The name of each new biome, the first time you climb into it this session.

@@ -527,8 +527,8 @@ static func rim_dawn(parent: Node2D, flags: Array) -> Dictionary:
 	, 0, true)
 	out["field"] = field
 	var survey := P.paint(parent, func(c: P.Paint) -> void:
-		draw_survey_flag(c, Vector2(STAND_X - 420.0, LIP_Y + 3.0), 150.0, c.t, 0.4, 0.05)
-		draw_survey_flag(c, Vector2(STAND_X - 350.0, LIP_Y + 3.0), 138.0, c.t, 2.1, -0.04)
+		draw_survey_flag(c, Vector2(STAND_X - 340.0, LIP_Y + 3.0), 150.0, c.t, 0.4, 0.05)
+		draw_survey_flag(c, Vector2(STAND_X - 285.0, LIP_Y + 3.0), 138.0, c.t, 2.1, -0.04)
 	, 2, true)
 	out["survey"] = survey
 	return out

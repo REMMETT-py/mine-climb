@@ -164,6 +164,10 @@ func add_admin(levels: Array) -> void:
 		last.focus_neighbor_bottom = first.get_path()
 		for b: Button in from_above:
 			b.focus_neighbor_top = last.get_path()
+	# Left and right walk the levels in order, line after line, and stop at the ends.
+	for i in level_buttons.size():
+		level_buttons[i].focus_neighbor_left = level_buttons[maxi(i - 1, 0)].get_path()
+		level_buttons[i].focus_neighbor_right = level_buttons[mini(i + 1, level_buttons.size() - 1)].get_path()
 	var last_line := level_buttons.size() - 1 - (level_buttons.size() - 1) % grid.columns
 	for i in range(maxi(last_line, 0), level_buttons.size()):
 		level_buttons[i].focus_neighbor_bottom = opening.get_path()
@@ -171,6 +175,7 @@ func add_admin(levels: Array) -> void:
 	opening.focus_neighbor_bottom = opening.get_path()
 	opening.focus_neighbor_right = ending.get_path() if has_ending else opening.get_path()
 	ending.focus_neighbor_right = ending.get_path()
+	ending.focus_neighbor_left = opening.get_path()
 	ending.focus_neighbor_bottom = ending.get_path()
 	_refresh_text()
 	_place()

@@ -22,7 +22,9 @@ extends "res://src/opening/opening.gd"
 ## default flag and a fixed set of drawn flags stand in.
 ## Development: `-- --ending-at=N` starts at scene N, `--speed=X` runs faster,
 ## `--ending-times` prints each scene's length, `--ending-time=S` and
-## `--ending-falls=N` give the credits numbers to show.
+## `--ending-falls=N` give the credits numbers to show, `--ending-hold=T` runs
+## four times faster to T seconds (from the scene started) and stops the
+## clock there, so a still can be taken of that moment.
 
 const VOICE_SON := 1.55
 const SON := {"jacket": Color(0.24, 0.46, 0.86), "hat": "beanie", "hat_color": Color(0.98, 0.76, 0.2), "scarf": Color(0.95, 0.45, 0.15),
@@ -44,6 +46,7 @@ var _white: ColorRect
 var _tick := Callable()              # the scene on screen's own work, every frame
 var _cam_snow: Array[Node2D] = []    # snow that stays round the camera
 var _top_m := 4000.0
+var _hold_at := -1.0
 
 
 func _ready() -> void:
@@ -62,6 +65,8 @@ func _ready() -> void:
 			play_seconds = float(arg.trim_prefix("--ending-time="))
 		elif arg.begins_with("--ending-falls="):
 			falls = int(arg.trim_prefix("--ending-falls="))
+		elif arg.begins_with("--ending-hold="):
+			_hold_at = float(arg.trim_prefix("--ending-hold="))
 	if read_save and (play_seconds < 0.0 or falls < 0):
 		take_stats(Progress.load_save())
 	if player_flag.is_empty():
@@ -127,6 +132,8 @@ func _enter_stage(i: int) -> void:
 
 
 func _process(delta: float) -> void:
+	if _hold_at >= 0.0:
+		Engine.time_scale = 4.0 if _clock < _hold_at else 0.0
 	super._process(delta)
 	for node in _cam_snow:
 		if is_instance_valid(node):
@@ -248,7 +255,11 @@ func _build_far_lip(stage: Node2D) -> Dictionary:
 		var top := far_y(2600.0)
 		c.draw_colored_polygon(PackedVector2Array([Vector2(2560, top), Vector2(7000, top), Vector2(7000, y + 4), Vector2(2560, y + 4)]), Color(0.9, 0.84, 0.9))
 		c.draw_line(Vector2(2560, top), Vector2(7000, top), Color(1.0, 0.92, 0.9), 4.0)
-		OpeningSets.grad(c, Rect2(2560, y + 4, 4440, 1400), Color(0.3, 0.3, 0.42), Color(0.02, 0.02, 0.05))
+		# Under it, the hole's wall in shadow, banded, as the rim set draws it.
+		OpeningSets.grad(c, Rect2(1300, y + 4, 5700, 1400), Color(0.165, 0.185, 0.245), Color(0.02, 0.02, 0.05))
+		for k in 7:
+			var by := y + 26.0 + k * 34.0 + 6.0 * sin(k * 1.9)
+			c.draw_line(Vector2(1300, by), Vector2(7000, by + 4.0), Color(0.36, 0.42, 0.58, 0.22 - k * 0.025), 6.0 - k * 0.5)
 		var r := RandomNumberGenerator.new()
 		r.seed = 61
 		for i in 40:
@@ -273,7 +284,7 @@ func _build_far_lip(stage: Node2D) -> Dictionary:
 	tom.props = ["mug", ""] as Array[String]
 	tom.offset_t = 3.1
 	tom.z_index = 2
-	var m := _actor(stage, Vector2(3100, far_y(3100)), ACTOR, {"harness": true, "lamp": true, "step_gain": 0.6, "step_sound": "snow", "hunch": 0.5})
+	var m := _actor(stage, Vector2(2700, far_y(2700)), ACTOR, {"harness": true, "lamp": true, "step_gain": 0.6, "step_sound": "snow", "hunch": 0.5})
 	m.props = ["shoulder_pick", ""] as Array[String]
 	m.hands = ["shoulder", "rest"] as Array[String]
 	m.facing = -1
@@ -328,8 +339,8 @@ func _shot_far_lip() -> void:
 		for a in walkers:
 			a.position.y = far_y(a.position.x)
 	_tick.call(0.0)
-	_cut(Vector2(2400, -40), 1.0)
-	_follow(m, Vector2(-200, -150), 1.0, -1.0, 1.5, Vector2(1700, 4000))
+	_cut(Vector2(2400, -110), 1.0)
+	_follow(m, Vector2(-200, -190), 1.0, -1.0, 1.5, Vector2(1700, 4000))
 	m.walk_to(1520.0, 70.0)
 	# Out of the white: the storm thins behind him.
 	_white_to(0.0, 3.6)
@@ -380,7 +391,7 @@ func _shot_far_lip() -> void:
 	jess.hands = ["rest", "rest"] as Array[String]
 	for s: Node2D in snows:
 		s.modulate.a = 0.15
-	_cut(Vector2(1960, -40), 1.0)
+	_cut(Vector2(1960, -110), 1.0)
 	Sfx.loop("engine", 0.4)
 	Sfx.set_loop_pitch("engine", 0.75)
 	await _wait(1.0)
@@ -415,7 +426,7 @@ func _shot_far_lip() -> void:
 	m.hands = ["hold", "hold"] as Array[String]
 	m.hand_at = [Vector2(36, -70), Vector2(30, -62)] as Array[Vector2]
 	Sfx.play("snow_a", 0.5, 0.8)
-	_move(Vector2(m.position.x + 60.0, -90.0), 1.35, 4.0)
+	_move(Vector2(m.position.x + 60.0, -60.0), 1.4, 4.0)
 	await _lines_done()
 	await _wait(1.6)
 	bram2.look_at = m
@@ -577,9 +588,16 @@ func _build_credits(stage: Node2D) -> Dictionary:
 	var layer := CanvasLayer.new()
 	layer.layer = 8
 	stage.add_child(layer)
+	# The names rise from behind the lip of the hole and go under the top bar.
+	var clip := Control.new()
+	clip.clip_contents = true
+	clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	clip.position = Vector2(0, BAR * 0.6)
+	clip.size = Vector2(VIEW.x, 820.0 - BAR * 0.6)
+	layer.add_child(clip)
 	var roll := Control.new()
 	roll.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	layer.add_child(roll)
+	clip.add_child(roll)
 	# A lambda cannot change a captured local, so the running height lives in a dictionary.
 	var at := {"y": 0.0}
 	var add := func(label: Label, gap_before: float) -> void:
@@ -614,8 +632,9 @@ func _build_credits(stage: Node2D) -> Dictionary:
 	var thanks_at: float = at["y"]
 	add.call(Ui.label(tr("END_CR_THANKS"), 34, Ui.DIM), 24.0)
 	parts["roll"] = roll
+	parts["start_y"] = clip.size.y
 	# The roll ends with its last two lines held in the middle of the picture.
-	parts["end_y"] = (VIEW.y - BAR * 0.4) * 0.5 - thanks_at
+	parts["end_y"] = (VIEW.y - BAR * 0.4) * 0.5 - clip.position.y - thanks_at
 	return parts
 
 
@@ -645,11 +664,12 @@ func _shot_credits() -> void:
 	var p: Dictionary = _parts[3]
 	var roll: Control = p["roll"]
 	var end_y: float = p["end_y"]
-	roll.position.y = VIEW.y
+	var start_y: float = p["start_y"]
+	roll.position.y = start_y
 	_white.color.a = 0.0
 	Sfx.loop("wind", 0.18)
 	_fade_to(0.0, 2.0)
-	var travel := VIEW.y - end_y
+	var travel := start_y - end_y
 	var t := create_tween()
 	t.tween_property(roll, "position:y", end_y, travel / CREDITS_SPEED)
 	await t.finished

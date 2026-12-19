@@ -29,7 +29,8 @@ func test_development_builds_keep_the_admin_tools() -> void:
 	# Released builds ask the server (mc_profiles.is_admin, D-075); test runs are debug builds.
 	assert_true(OS.is_debug_build())
 	assert_true(Admin.allowed())
-	assert_eq(Admin.ENDING, "", "the ending is not built: its button waits")
+	assert_eq(Admin.ENDING, "res://scenes/ending/ending.tscn", "the ending is built: its button plays it")
+	assert_true(ResourceLoader.exists(Admin.ENDING))
 
 
 func test_the_levels_come_from_the_pylons_of_the_built_world() -> void:
@@ -121,17 +122,56 @@ func test_the_strip_names_every_level_in_both_languages() -> void:
 	Loc.set_language(before)
 
 
-func test_the_ending_button_waits_for_the_ending() -> void:
+func test_the_ending_button_is_awake() -> void:
 	var game := _game()
 	var menu := _menu(game)
 	var ending: Button = menu._buttons["admin_ending"]
-	assert_true(ending.disabled, "no ending yet")
-	assert_eq(ending.focus_mode, Control.FOCUS_NONE, "keys and controller pass over it")
-	assert_true(menu._admin_note.visible, "and a note says why")
+	assert_false(ending.disabled, "the ending is built")
+	assert_ne(ending.focus_mode, Control.FOCUS_NONE, "keys and controller reach it")
+	assert_false(menu._admin_note.visible, "no note that it waits")
 	assert_false((menu._buttons["admin_opening"] as Button).disabled)
-	game.replay_cinematic(Admin.ENDING)
-	assert_null(game._cinema, "asking for it anyway does nothing")
+	game.replay_cinematic("")
+	assert_null(game._cinema, "a cinematic with no scene does nothing")
 	assert_false(game._locked)
+
+
+func test_the_ending_replays_and_gives_the_game_back_as_it_was() -> void:
+	var game := _game()
+	var beacon := int(game.admin_levels()[1]["beacon"])
+	game.admin_teleport(beacon)
+	await wait_process_frames(30)
+	var x := game.sim.x
+	var y := game.sim.y
+	game._toggle_menu()
+	game._menu.chosen.emit("admin_ending")
+	assert_true(game._locked, "no input reaches the miner meanwhile")
+	await wait_until(func() -> bool: return game._cinema != null and game._cinema.get_child_count() == 2, 20.0)
+	var ending := game._cinema.get_child(1) as Node2D
+	assert_not_null(ending, "the ending plays")
+	assert_eq(ending.scene_file_path, Admin.ENDING)
+	assert_false(game.visible, "the game is out of sight")
+	assert_true(ending.is_visible_in_tree())
+	await wait_process_frames(20)
+	ending._finish()   # what the end of the credits, or holding jump for five seconds, does
+	await wait_until(func() -> bool: return game._cinema == null, 20.0)
+	assert_true(game.visible, "the game is back")
+	assert_false(game._locked)
+	assert_true(game._camera.is_current(), "on its own camera")
+	assert_eq(game.sim.x, x, "the miner is exactly where he was")
+	assert_eq(game.sim.y, y)
+
+
+func test_the_finish_plays_the_ending_only_at_the_top() -> void:
+	var game := _game()
+	await wait_process_frames(2)
+	var top := float((game._biome_list[game._biome_list.size() - 1] as Dictionary)["y1_m"])
+	var finish := game.map.finish.duplicate()
+	assert_eq(game.finish_is_the_top(), float(finish[3]) >= top - 5.0, "the built world's finish, as it stands")
+	game.map.finish = [finish[0], top - 2.0, finish[2], top + 0.5]
+	assert_true(game.finish_is_the_top(), "a finish at the top of the last level is the top")
+	game.map.finish = [finish[0], 1990.0, finish[2], 1992.0]
+	assert_false(game.finish_is_the_top(), "the end of a build still being climbed is not")
+	game.map.finish = finish
 
 
 func test_the_strip_fits_under_the_menu_in_both_languages() -> void:
@@ -213,7 +253,9 @@ func test_keys_and_controller_reach_every_button_of_the_strip() -> void:
 	_press("ui_down")
 	assert_eq(get_viewport().gui_get_focus_owner(), menu._buttons["admin_opening"], "down: the cinematics")
 	_press("ui_right")
-	assert_eq(get_viewport().gui_get_focus_owner(), menu._buttons["admin_opening"], "the waiting ending is passed over")
+	assert_eq(get_viewport().gui_get_focus_owner(), menu._buttons["admin_ending"], "right: the ending")
+	_press("ui_left")
+	assert_eq(get_viewport().gui_get_focus_owner(), menu._buttons["admin_opening"], "and back")
 	_press("ui_up")
 	assert_true(get_viewport().gui_get_focus_owner() in [first, second], "up: back among the levels")
 	_press("ui_up")
