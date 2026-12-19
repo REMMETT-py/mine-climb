@@ -30,7 +30,7 @@ const VOICE_SON := 1.55
 const SON := {"jacket": Color(0.24, 0.46, 0.86), "hat": "beanie", "hat_color": Color(0.98, 0.76, 0.2), "scarf": Color(0.95, 0.45, 0.15),
 	"skin": Color(0.92, 0.72, 0.6), "hair": Color(0.36, 0.22, 0.12), "tall": 0.92}
 const FLAG_COUNT := 44                 # drawn flags round the lip until the online ones come
-const CREDITS_SPEED := 64.0            # pixels a second the credits rise
+const CREDITS_SPEED := 80.0            # pixels a second the credits rise
 const ACTOR := 1.5                     # the cast's size on the surface, as at the opening's rim
 
 ## The climb's numbers for the credits; below zero: not known, left out.
@@ -196,7 +196,7 @@ func _shot_mouth() -> void:
 	_camera.position = m.position + Vector2(160, -170)
 	_camera.zoom = Vector2.ONE * 1.1
 	_follow(m, Vector2(160, -170), 1.6)
-	m.walk_to(EndingSets.RING_X - 34.0, 78.0)
+	m.walk_to(EndingSets.RING_X + 12.0, 78.0)
 	_fade_to(0.0, 2.2)
 	await _wait(2.6)
 	# Halden, somewhere above, in pieces.
@@ -350,14 +350,13 @@ func _shot_far_lip() -> void:
 	await _wait(2.4)
 	Sfx.loop("storm", 0.0)
 	_show_caption("END_CAP_SURFACE")
-	await _wait(_caption_seconds("END_CAP_SURFACE") + 0.6)
 	await _arrive(m)
 	if _done:
 		return
 	# Across the hole: the camp, seen from the other side.
 	m.look_at = jess
-	_move(Vector2(640, -40), 0.62, 5.5)
-	await _wait(3.0)
+	_move(Vector2(640, -40), 0.62, 4.5)
+	await _wait(2.5)
 	Sfx.loop("static", 0.0)
 	_say("OP_NAME_HALDEN", "END_L_LAMP", VOICE_HALDEN, true, 1.0)
 	await _lines_done()
@@ -374,16 +373,16 @@ func _shot_far_lip() -> void:
 	boss.look_at = m
 	await _lines_done()
 	boss.hands = ["wave", "pocket"] as Array[String]
-	await _wait(1.0)
+	await _wait(0.6)
 	m.hands = ["shoulder", "wave"] as Array[String]
-	await _wait(2.2)
+	await _wait(1.8)
 	m.hands = ["shoulder", "rest"] as Array[String]
 	boss.hands = ["pocket", "pocket"] as Array[String]
 	_say("OP_NAME_HALDEN", "END_L_COMING", VOICE_HALDEN, true, 1.0)
 	await _lines_done()
 	if _done:
 		return
-	await _fade_to(1.0, 1.4)
+	await _fade_to(1.0, 1.2)
 	# A while later: the truck has come round the hole.
 	m.look_at = null
 	m.facing = 1
@@ -394,12 +393,12 @@ func _shot_far_lip() -> void:
 	_cut(Vector2(1960, -110), 1.0)
 	Sfx.loop("engine", 0.4)
 	Sfx.set_loop_pitch("engine", 0.75)
-	await _wait(1.0)
-	_fade_to(0.0, 1.6)
-	await _wait(1.4)
+	await _wait(0.6)
+	_fade_to(0.0, 1.4)
+	await _wait(1.2)
 	Sfx.loop("engine", 0.0)
 	Sfx.play("thunk", 0.5, 0.9)
-	await _wait(0.7)
+	await _wait(0.5)
 	son.visible = true
 	son.position.x = 2950.0
 	son.walk_to(m.position.x + 46.0, 230.0)
@@ -428,15 +427,15 @@ func _shot_far_lip() -> void:
 	Sfx.play("snow_a", 0.5, 0.8)
 	_move(Vector2(m.position.x + 60.0, -60.0), 1.4, 4.0)
 	await _lines_done()
-	await _wait(1.6)
+	await _wait(1.0)
 	bram2.look_at = m
 	jess2.look_at = m
 	bram2.hands = ["pocket", "pocket"] as Array[String]
 	jess2.hands = ["cross", "cross"] as Array[String]
 	_say("OP_NAME_HALDEN", "END_L_WAIT", VOICE_HALDEN, true, 1.6)
 	await _lines_done()
-	await _wait(1.8)
-	await _fade_to(1.0, 1.6)
+	await _wait(1.2)
+	await _fade_to(1.0, 1.4)
 	Sfx.loop("wind", 0.0)
 
 
@@ -613,7 +612,7 @@ func _build_credits(stage: Node2D) -> Dictionary:
 		add.call(Ui.label("%s  ·  %s" % [tr(str(row[0])), str(row[1])], 36), 14.0)
 	for pair: Array in [["END_CR_BY", "Ruben"], ["END_CR_BUILT", "Claude (Anthropic)"], ["END_CR_SOUND", tr("END_CR_SOUND_HOW")],
 			["END_CR_TYPE", "Barlow · SIL Open Font License 1.1"], ["END_CR_ENGINE", "Godot Engine · MIT"]]:
-		add.call(Ui.label(tr(str(pair[0])), 28, Ui.DIM), 80.0)
+		add.call(Ui.label(tr(str(pair[0])), 28, Ui.DIM), 64.0)
 		add.call(Ui.heading(str(pair[1]), 46), 6.0)
 	# Godot's licence, as its terms ask (docs/CREDITS.md).
 	add.call(Ui.label(tr("END_CR_LICENCE"), 24, Ui.DIM), 80.0)

@@ -225,15 +225,18 @@ static func mouth(parent: Node2D) -> Dictionary:
 		var back := PackedVector2Array()
 		var cols := PackedColorArray()
 		var steps := 40
+		var surface := roof_y(LIP_X) - 70.0
+		# Past the lip there is no wall: it thins into the blowing white.
 		for i in steps + 1:
-			var x := lerpf(x0, CREST_X + 200.0, float(i) / steps)
-			back.append(Vector2(x, roof_y(minf(x, LIP_X)) - (0.0 if x <= LIP_X else 900.0)))
+			var x := lerpf(x0, CREST_X + 300.0, float(i) / steps)
+			back.append(Vector2(x, roof_y(x) if x <= LIP_X else surface))
 		for i in range(steps, -1, -1):
-			var x := lerpf(x0, CREST_X + 200.0, float(i) / steps)
+			var x := lerpf(x0, CREST_X + 300.0, float(i) / steps)
 			back.append(Vector2(x, ramp_y(x) + 40.0))
 		for p in back:
 			var lit := clampf((p.x - x0) / (CREST_X - x0), 0.0, 1.0)
-			cols.append(Color(0.14, 0.19, 0.32).lerp(Color(0.6, 0.68, 0.82), lit * lit))
+			var open := clampf((p.x - LIP_X + 60.0) / (CREST_X + 300.0 - LIP_X), 0.0, 1.0)
+			cols.append(Color(Color(0.14, 0.19, 0.32).lerp(Color(0.6, 0.68, 0.82), lit * lit), 1.0 - open))
 		c.draw_polygon(back, cols)
 		# Strata in the back wall, running with the slope; chalk arrows on it.
 		for k in 14:
@@ -255,26 +258,31 @@ static func mouth(parent: Node2D) -> Dictionary:
 		for i in 41:
 			var x := lerpf(x0, x1, i / 40.0)
 			roof.append(Vector2(x, roof_y(x)))
-		roof.append(Vector2(x1 + 30.0, roof_y(x1) - 60.0))
-		roof.append(Vector2(x1 - 40.0, -3200.0))
-		roof.append(Vector2(x0, -3200.0))
+		# Over the lip the ice ends at the surface of the glacier: the throat
+		# runs deeper under it the further down it goes.
+		roof.append(Vector2(x1 + 30.0, surface + 10.0))
+		roof.append(Vector2(x0, surface))
 		c.draw_colored_polygon(roof, Color(0.5, 0.62, 0.82))
-		# Its bands: lighter near the face, deeper in.
+		# Its bands: lighter near the face, deeper in; none above the surface.
 		for k in 9:
 			var band := PackedVector2Array()
 			for i in 41:
 				var x := lerpf(x0, x1 - 20.0 * k, i / 40.0)
-				band.append(Vector2(x, roof_y(x) - 40.0 - k * 70.0 - 10.0 * sin(x * 0.006 + k)))
-			c.draw_polyline(band, Color(0.62, 0.72, 0.88, 0.25 - k * 0.02), 10.0 - k * 0.6)
+				var by := roof_y(x) - 40.0 - k * 70.0 - 10.0 * sin(x * 0.006 + k)
+				if by > surface + 12.0:
+					band.append(Vector2(x, by))
+			if band.size() > 1:
+				c.draw_polyline(band, Color(0.62, 0.72, 0.88, 0.25 - k * 0.02), 10.0 - k * 0.6)
 		var face := PackedVector2Array()
 		for i in 41:
 			var x := lerpf(x0, x1, i / 40.0)
 			face.append(Vector2(x, roof_y(x)))
 		c.draw_polyline(face, Color(0.86, 0.93, 1.0, 0.9), 5.0)
 		# The lip: a lit edge, a cornice of snow, a fringe of icicles.
-		c.draw_line(Vector2(x1, roof_y(x1)), Vector2(x1 + 30.0, roof_y(x1) - 60.0), Color(0.95, 0.98, 1.0), 6.0)
-		c.draw_colored_polygon(PackedVector2Array([Vector2(x1 - 120, roof_y(x1 - 120) - 4), Vector2(x1 + 40, roof_y(x1) - 70), Vector2(x1 + 60, roof_y(x1) - 96),
-			Vector2(x1 - 160, roof_y(x1 - 160) - 60)]), Color(0.95, 0.97, 1.0))
+		c.draw_line(Vector2(x1, roof_y(x1)), Vector2(x1 + 30.0, surface + 10.0), Color(0.95, 0.98, 1.0), 6.0)
+		c.draw_colored_polygon(PackedVector2Array([Vector2(x0, surface + 6.0), Vector2(x0, surface - 16.0), Vector2(x1 - 220.0, surface - 22.0),
+			Vector2(x1 - 30.0, surface - 30.0), Vector2(x1 + 52.0, surface - 8.0), Vector2(x1 + 44.0, surface + 14.0), Vector2(x1 - 60.0, surface + 8.0)]), Color(0.95, 0.97, 1.0))
+		c.draw_polyline(PackedVector2Array([Vector2(x0, surface - 16.0), Vector2(x1 - 220.0, surface - 22.0), Vector2(x1 - 30.0, surface - 30.0), Vector2(x1 + 52.0, surface - 8.0)]), Color(1, 1, 1), 4.0)
 		for i in 26:
 			var x := x0 + 260.0 + i * ((x1 - x0 - 280.0) / 26.0) + r.randf_range(-20, 20)
 			var y := roof_y(x)
@@ -330,15 +338,15 @@ static func mouth(parent: Node2D) -> Dictionary:
 		c.draw_rect(Rect2(bolt + Vector2(-13, -2), Vector2(26, 8)), Color(0.45, 0.3, 0.26))
 		c.draw_circle(bolt + Vector2(0, 8), 7.0, line)
 		c.draw_circle(bolt + Vector2(0, 8), 4.0, Color(0.6, 0.6, 0.64))
-		# A short chain: four links.
+		# A short chain: three links.
 		var at := bolt + Vector2(0, 12)
-		for k in 4:
+		for k in 3:
 			var a := at + dir * (k * 17.0)
 			var b := a + dir * 19.0
 			var w := 5.0 if k % 2 == 0 else 2.5
 			c.draw_line(a, b, line, w + 4.0)
 			c.draw_line(a, b, Color(0.55, 0.55, 0.6), w)
-		var centre := at + dir * (4 * 17.0 + 22.0)
+		var centre := at + dir * (3 * 17.0 + 22.0)
 		c.draw_arc(centre, 22.0, 0.0, TAU, 28, line, 12.0)
 		c.draw_arc(centre, 22.0, 0.0, TAU, 28, Color(0.82, 0.12, 0.1), 7.0)
 		c.draw_arc(centre, 22.0, PI * 1.1, PI * 1.6, 8, Color(1.0, 0.5, 0.42), 2.5)
@@ -351,7 +359,7 @@ static func mouth(parent: Node2D) -> Dictionary:
 		c.draw_set_transform(Vector2.ZERO)
 	, 1, true)
 	out["ring"] = ring
-	out["ring_at"] = Vector2(RING_X, roof_y(RING_X) + 2.0 + 12.0 + 4 * 17.0 + 22.0)
+	out["ring_at"] = Vector2(RING_X, roof_y(RING_X) + 2.0 + 12.0 + 3 * 17.0 + 22.0)
 	return out
 
 
