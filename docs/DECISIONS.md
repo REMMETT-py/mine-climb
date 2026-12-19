@@ -630,3 +630,14 @@ Ruben: "going into the tube doesnt look like you are in the tube", "the sides of
 - **Checks made true, not loosened.** S06-O01 and S09-O01 list their mechanics in another order so no mechanic leads four rooms in a row; the ore plant's tests (S18, S20, S22) are rated 69 and The Deep Level (S15) 70 so the rating never drops back; the curriculum's exams and twists are where they are built: The Bells is an exam (piston and swaying rings), Worn Teeth's shelf is a real belt running back into the wall (the twist on belts), The Drum starts with a skip (the exam of skips).
 - **The ease into Pitch Black.** Above S33 the shaft goes on with no lanterns: five plain red rings on chains running up into the dark, alternating walls, each with an easy step up after it, to Pitch Black's pylon at its entrance, 411 m above the floor (about 2,379 m; the plan says 2,382). No daylight is drawn above 380 m (`Shaft.close(dark_from)`). Pitch Black now has its own colours in `game/data/looks.json` (near black, rim-lit rock, a deep-water accent), so the one height blend drains Ghost Mine's magenta to black between 2,356 and 2,404 m instead of holding it to the top.
 
+
+## D-080 The ending (19 Dec 2026)
+
+`scenes/ending/ending.tscn`, about 2 min 54 s. It plays by itself and can be skipped only by holding jump for 5 seconds (D-064). The scenes:
+1. The tunnel mouth in the storm, with the last red ring.
+2. White-out, then the camp seen across the hole and the son running in.
+3. The Rim at first light: the drawing, then the flag planted.
+4. The pull-back over a lip ringed with flags.
+5. Credits with height, time and falls.
+
+The final brief's reunion is followed where LORE.md had the son stay away; the final brief wins. "Replay ending" in the admin strip plays it. Reaching the top of the climb calls `Playground.play_ending()`. Play time and falls are read from the save once they are counted (not yet). Other players' flags come in through `other_flags` when online flags are drawn.

@@ -250,15 +250,25 @@ func test_keys_and_controller_reach_every_button_of_the_strip() -> void:
 	assert_eq(get_viewport().gui_get_focus_owner(), first, "down from Quit: the first level")
 	_press("ui_right")
 	assert_eq(get_viewport().gui_get_focus_owner(), second, "right: the next level")
-	_press("ui_down")
+	# Down through the rows of levels (more rows as more levels are built) to the cinematics.
+	for _row in 4:
+		_press("ui_down")
+		if get_viewport().gui_get_focus_owner() == menu._buttons["admin_opening"]:
+			break
 	assert_eq(get_viewport().gui_get_focus_owner(), menu._buttons["admin_opening"], "down: the cinematics")
 	_press("ui_right")
 	assert_eq(get_viewport().gui_get_focus_owner(), menu._buttons["admin_ending"], "right: the ending")
 	_press("ui_left")
 	assert_eq(get_viewport().gui_get_focus_owner(), menu._buttons["admin_opening"], "and back")
 	_press("ui_up")
-	assert_true(get_viewport().gui_get_focus_owner() in [first, second], "up: back among the levels")
-	_press("ui_up")
+	var level_buttons: Array = []
+	for entry: Dictionary in levels:
+		level_buttons.append(menu._buttons["admin_level:%d" % int(entry["beacon"])])
+	assert_true(get_viewport().gui_get_focus_owner() in level_buttons, "up: back among the levels")
+	for _row in 4:
+		_press("ui_up")
+		if get_viewport().gui_get_focus_owner() == quit:
+			break
 	assert_eq(get_viewport().gui_get_focus_owner(), quit, "up again: back in the player's menu")
 	# Every level button can be walked to, left to right.
 	first.grab_focus()

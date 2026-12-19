@@ -2,6 +2,11 @@
 
 What exists, newest first. Written for a reader who was not here.
 
+## 0.7.8 (19 Dec 2026): Ghost Mine to the top, the ending
+
+- **Ghost Mine finished** to 380 m above the floor of the Sigh: Steam Slalom, the Bells, Worn Teeth, the Drum and the Last Wheel, then a rest gallery and a 30 m climb where the machines thin out and the light dies, up to Pitch Black's pylon at 2,379 m. 51 obstacles instead of the 110 planned (D-079).
+- **The ending cinematic** (D-080): the tunnel mouth, white-out, the camp from the far side, the son, the Rim at first light, the flag, the pull-back over the flags, credits. "Replay ending" in the pause menu's admin strip.
+
 ## Unreleased: Ghost Mine reaches its top, and the light drains into Pitch Black
 
 - **Ghost Mine is built to its top (D-079):** 51 rooms up the Sigh, 380 m from its floor to The Machines Stop, every one proven by a recorded run. The new top third: a ring on a slow wheel (catch it low, leave at the top), a board to a second wheel, a wheel dipping its ring through a flooded sump, a prism whose light holds a dark slab while a third wheel throws you there, **The Steam Slalom** (a skip up the wall and across under a stamper and a hot drip, its steam buffer throwing you up the far wall), **The Bells** (two bronze bells swinging in turn, their clappers red rings, reached from a piston on the same beat), **Worn Teeth** (a belt, a piston, and a crystal ring on a gear that holds for one swing), **The Drum** (a skip up a bell's arm, the great winding drum's treads, then one last fast wheel across the shaft).
