@@ -11597,7 +11597,7 @@
    "modifiers": [],
    "difficulty": 54,
    "fall_cost_m": 7.0,
-   "layout_hash": "d54d7217d14216c8",
+   "layout_hash": "43110aaf92b2ca17",
    "replay": "game/data/replays/world_route.json",
    "area": [
     10091.43,
@@ -11617,7 +11617,7 @@
    "modifiers": [],
    "difficulty": 55,
    "fall_cost_m": 7.5,
-   "layout_hash": "5a89976b3a7b290a",
+   "layout_hash": "55933637c46c091f",
    "replay": "game/data/replays/world_route.json",
    "area": [
     10091.43,

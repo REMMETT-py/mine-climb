@@ -341,7 +341,7 @@ def build(world, t) -> list:
     R6 = rock(X(12.0), X(14.6), Y(39.0), IRON)
     lever2 = (X(12.4), Y(40.35))
     W.machine("lever", C2[0], C2[2] - 0.3, C2[1], C2[2], IRON, lever=list(lever2), rise=5.0, go=480, hold=300, back=300)
-    W.machine("lever", X(10.9), Y(42.4), X(11.4), Y(43.3), IRON, lever=list(lever2), rise=4.6, go=480, hold=300, back=300, invert=True)
+    W.machine("lever", X(15.0), Y(42.4), X(15.5), Y(43.3), IRON, lever=list(lever2), rise=4.6, go=480, hold=300, back=300, invert=True)
     K2 = rock(X(3.5), X(7.5), Y(44.8), IRON)
     hop(1, R5[1], C2, what="across into the cage")
     hop(1, C2[1], R6, what="out of the cage to the far grating")
@@ -377,11 +377,11 @@ def build(world, t) -> list:
     # weight carries you up.
     C3 = (X(0.4), X(2.4), Y(44.8))
     lever3 = (X(3.85), Y(46.15))
-    W3 = (X(9.0), X(10.6), Y(50.2))
+    W3 = (X(10.9), X(12.5), Y(50.2))     # beside the second cage's run, clear of its bars
     W.machine("lever", C3[0], C3[2] - 0.3, C3[1], C3[2], IRON, lever=list(lever3), rise=4.6, go=200, hold=360, back=300)
     W3low = W3[2] - 4.9     # a counterweight is built where its run ends, and rests `rise` higher
     W.machine("lever", W3[0], W3low - 0.9, W3[1], W3low, IRON, lever=list(lever3), rise=4.9, go=200, hold=360, back=300, invert=True)
-    K3 = rock(X(12.5), X(16.0), Y(51.4), IRON)
+    K3 = rock(X(13.1), X(16.0), Y(51.4), IRON)
     with t.must_fail("the weight at rest is far out of reach", limit=700):
         t.go("R", "x>=", K2[1] - 0.3)
         t.go("RJ", "land", [W3[2], W3[0] - 0.3, W3[1] + 0.3])
@@ -401,6 +401,8 @@ def build(world, t) -> list:
         t.go("", "steps", v)
         t.go("R", "x>=", W3[1] - 0.3)
         t.go("RJ", "land", [K3[2], K3[0] - 0.3, K3[1] + 0.3])
+    t.go("L", "x<=", K3[1] - 1.2)      # back off the cap beside the grating
+    t.go("", "vx>=", 0.0)
     fall_to(1, K3[1], (F, K2[2]), "a miss off the top grating drops onto the route below", wait=800)
     done(K2, K3)
 
