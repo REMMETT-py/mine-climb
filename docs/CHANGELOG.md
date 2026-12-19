@@ -2,6 +2,12 @@
 
 What exists, newest first. Written for a reader who was not here.
 
+## Unreleased: flags and Admin Mode
+
+- **The banner maker (D-090).** After signing in, and before the first climb, every player makes their flag: one of 20 patterns, two colours for the cloth and one for the emblem from a palette of 24, one of 24 drawn emblems (or none), and a motto if they like. A live waving preview, the server's answer ("no other flag looks like this one" or "too close to another player's flag") as soon as the design rests, a clear warning that it can never be changed, and a last screen where the button must be held for two seconds. The server refuses a design too similar to another (same pattern family, emblem and colour families) and never lets a flag be changed or deleted.
+- **Flags in the world (D-091).** Others climbing live carry their flag on their back. Players who are away leave their flag on a small pole on the nearest ledge where they stopped; poles close together share one and count the rest. Designs are fetched once and remembered. In the ending, the miner plants his own flag and the Rim is ringed with the highest climbers' flags.
+- **Admin Mode (D-092).** F9 (or the right stick's click, or the pause menu's admin strip): nothing is saved, on this computer or on the server, Right Ctrl held flies, and turning it off puts everything back exactly as it was. A red banner says so while it is on.
+
 ## 0.7.9 (19 Dec 2026): music and the climb's numbers
 
 - **Music** (D-086): an original loop for each built level, 1 to 9, all sharing the son's theme, cross-fading by height like the colours; a big fall hushes it for a moment. Music slider in the pause menu.

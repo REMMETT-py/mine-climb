@@ -187,3 +187,11 @@ Each entry, in metres (y up), lives in the chunk that holds the middle of the ro
 - `parts`, drawn in order: `{"poly": [x, y, ...]}` a filled shape; `{"line": [x, y, ...], "w": width}` a beam, brace or root; `{"bolt": [x, y]}` a bolt head. Any part may carry `"shade"` (-1 darker .. +1 lighter) and `"fade": [y_full, y_gone]` (fades out downward, into the back wall).
 
 Drawn by `game/src/art/support_view.gd` (one per chunk, a child of the chunk's back wall, so behind the rock, the props, the hooks and the miner) in the back wall's colours from the biome look: darker and flatter than anything you can stand on, never rim-lit. `world_map.gd` passes the list through as `chunk["supports"]`.
+
+## Flags (`game/data/online/flags.json`, `mc_flags.design`, D-090)
+
+`flags.json` holds the banner maker's choices: `palette` (24 `#rrggbb` colours, two shades per entry of `families`, so a colour's family is its index / 2), `patterns` (name -> pattern family), `emblems` (names, `none` first), `motto_max` (24). The server's functions in `supabase/migrations/*_mc_flag_rules.sql` carry the same lists (`tools/check_online.py`).
+
+A flag's design, stored in `mc_flags.design` and drawn by `FlagArt`: `{"v": 1, "pattern": "chevron", "field": 11, "second": 2, "mark": 4, "emblem": "sun_peak", "motto": ""}`. Every key is required, no other is allowed; colours are whole numbers. `mc_flags.similar_key` (server-written, unique) is `pattern family:emblem:field family:second family or -:mark family or -`.
+
+`user://flags.json`: the client's cache of other players' designs, `{user id: design}`, at most 5,000.
