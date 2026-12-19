@@ -940,8 +940,27 @@ static func drain_bore(entry: Dictionary) -> PackedVector2Array:
 	var fr := top.y
 	var top_l := maxf(low, fe + tube)
 	return PackedVector2Array([Vector2(at.x, at.y - under - 0.2), Vector2(top.x + 0.18, fr - under - 0.2),
-		Vector2(top.x + 0.18, bed), Vector2(e, top_l), Vector2(e - 0.16, top_l),
+		Vector2(top.x + 0.18, maxf(bed, fr - under - 0.15)), Vector2(e, maxf(top_l, fe + tube)), Vector2(e - 0.16, maxf(top_l, fe + tube)),
 		Vector2(e - 0.16, fe + tube + under + 0.16), Vector2(at.x, at.y + tube + under + 0.16)])
+
+
+## A polygon fill that is skipped when its outline cannot be filled (a
+## degenerate sliver at a very short drain), so the engine never complains.
+static var fill_skips := 0   # how many were skipped (tools/dev/prove_drains.gd --look counts them)
+
+
+static func _fill(c: CanvasItem, pts: PackedVector2Array, color: Color) -> void:
+	if not Geometry2D.triangulate_polygon(pts).is_empty():
+		c.draw_colored_polygon(pts, color)
+	else:
+		fill_skips += 1
+
+
+static func _shade(c: CanvasItem, pts: PackedVector2Array, colors: PackedColorArray) -> void:
+	if not Geometry2D.triangulate_polygon(pts).is_empty():
+		c.draw_polygon(pts, colors)
+	else:
+		fill_skips += 1
 
 
 ## A drain (D-070, redrawn for D-076): the hole at the foot of a pit's wall,
@@ -1017,18 +1036,22 @@ func _drain(entry: Dictionary) -> void:
 		var fe: float = fy.call(x_end)
 		var fr: float = fy.call(xr)
 		# The bore: one straight tube, darker at the roof.
-		c.draw_polygon(PackedVector2Array([px.call(at.x, f0), px.call(xr, fr), px.call(xr, fr + tube),
+		_shade(c, PackedVector2Array([px.call(at.x, f0), px.call(xr, fr), px.call(xr, fr + tube),
 			px.call(x_end, fe + tube), px.call(at.x, f0 + tube)]),
 			PackedColorArray([bore_low, bore_low, bore, bore, bore]))
 		# The shaft from the hole: black at the bottom, opening to the pit above.
 		var lip := minf(0.7, (low - fe - tube) * 0.5) if low > fe + tube else 0.0
 		var top_l := maxf(low, fe + tube)
-		c.draw_colored_polygon(PackedVector2Array([px.call(e, fe + tube), px.call(xr, fr + tube),
-			px.call(xr, bed - lip), px.call(e, top_l - lip)]), bore)
+		# Never below the bore's own roof: the outline stays one simple shape.
+		var sl := maxf(top_l - lip, fe + tube)
+		var sr := maxf(bed - lip, fr + tube)
+		if sl > fe + tube + 0.02 or sr > fr + tube + 0.02:
+			_fill(c, PackedVector2Array([px.call(e, fe + tube), px.call(xr, fr + tube),
+				px.call(xr, sr), px.call(e, sl)]), bore)
 		if lip > 0.0:
 			var clear := Color(bore, 0.0)
-			c.draw_polygon(PackedVector2Array([px.call(e, top_l - lip), px.call(xr, bed - lip), px.call(xr, bed), px.call(e, top_l)]),
-				PackedColorArray([bore, bore, clear, clear]))
+			_shade(c, PackedVector2Array([px.call(e, sl), px.call(xr, sr), px.call(xr, maxf(bed, sr + 0.05)),
+				px.call(e, maxf(top_l, sl + 0.05))]), PackedColorArray([bore, bore, clear, clear]))
 		# Rings along the bore, so it reads as a tube and not a slot.
 		var x := at.x + 0.9
 		while x < x_end - 0.3:
@@ -1039,7 +1062,7 @@ func _drain(entry: Dictionary) -> void:
 		if water:
 			var surf := 1.3
 			var wcol := Color(0.2, 0.42, 0.55, 0.75)
-			c.draw_colored_polygon(PackedVector2Array([px.call(at.x, f0), px.call(xr, fr), px.call(xr, fr + surf),
+			_fill(c, PackedVector2Array([px.call(at.x, f0), px.call(xr, fr), px.call(xr, fr + surf),
 				px.call(at.x, f0 + surf)]), wcol)
 			c.draw_line(px.call(at.x, f0 + surf), px.call(xr, fr + surf), Color(shine, 0.7), 2.0)
 			var wx := at.x + 0.5
@@ -1049,21 +1072,21 @@ func _drain(entry: Dictionary) -> void:
 				c.draw_line(px.call(wx, wy), px.call(wx + 0.5, wy + 0.5 * slope), Color(shine, 0.3), 2.0)
 				wx += 1.1 + 0.6 * k
 		# The floor lining: covers the stepped cut under the floor, polished on top.
-		c.draw_colored_polygon(PackedVector2Array([px.call(at.x, f0), px.call(xr, fr), px.call(xr + 0.18, fr - lin_f),
+		_fill(c, PackedVector2Array([px.call(at.x, f0), px.call(xr, fr), px.call(xr + 0.18, fr - lin_f),
 			px.call(at.x, f0 - lin_f)]), lining)
 		c.draw_line(px.call(at.x, f0 - 0.03), px.call(xr, fr - 0.03), shine, 3.0)
 		c.draw_line(px.call(at.x, f0 - lin_f), px.call(xr + 0.18, fr - lin_f), lining.darkened(0.35), 2.0)
 		# The roof lining: covers the stepped roof.
-		c.draw_colored_polygon(PackedVector2Array([px.call(at.x, f0 + tube), px.call(x_end, fe + tube),
+		_fill(c, PackedVector2Array([px.call(at.x, f0 + tube), px.call(x_end, fe + tube),
 			px.call(x_end - 0.16, fe + tube + lin_r), px.call(at.x, f0 + tube + lin_r)]), lining.darkened(0.2))
 		c.draw_line(px.call(at.x, f0 + tube + 0.02), px.call(x_end, fe + tube + 0.02), Color(shine, 0.3), 2.0)
 		c.draw_line(px.call(at.x, f0 + tube + lin_r), px.call(x_end - 0.16, fe + tube + lin_r), lining.darkened(0.5), 2.0)
 		# The shaft's walls, lined the same.
-		c.draw_colored_polygon(PackedVector2Array([px.call(xr, fr - lin_f + 0.1), px.call(xr + 0.18, fr - lin_f),
+		_fill(c, PackedVector2Array([px.call(xr, fr - lin_f + 0.1), px.call(xr + 0.18, fr - lin_f),
 			px.call(xr + 0.18, bed), px.call(xr, bed)]), lining)
 		c.draw_line(px.call(xr, fr), px.call(xr, bed), Color(shine, 0.45), 2.0)
 		if top_l > fe + tube + 0.05:
-			c.draw_colored_polygon(PackedVector2Array([px.call(e - 0.16, fe + tube + lin_r), px.call(e, fe + tube),
+			_fill(c, PackedVector2Array([px.call(e - 0.16, fe + tube), px.call(e, fe + tube),
 				px.call(e, top_l), px.call(e - 0.16, top_l)]), lining.darkened(0.2))
 			c.draw_line(px.call(e, fe + tube), px.call(e, top_l), Color(shine, 0.3), 2.0)
 		# The hole's worn lips, inside the rock at the pit floor.
@@ -1085,7 +1108,7 @@ func _drain(entry: Dictionary) -> void:
 			var q: Vector2 = px.call(at.x + rr + rr * cos(a), l0 + rr + rr * sin(a) + slope * rr * (1.0 + cos(a)))
 			corner.append(q)
 			edge.append(q)
-		c.draw_colored_polygon(corner, bore)
+		_fill(c, corner, bore)
 		c.draw_polyline(edge, Color(shine, 0.7), 3.0)
 		# The level's own touch, fixed by position (no randomness).
 		var d := at.x + 0.45
@@ -1110,11 +1133,11 @@ func _drain(entry: Dictionary) -> void:
 				"crystal":
 					# Glassy facets in the channel's lining.
 					var p0: Vector2 = px.call(d, y - 0.04)
-					c.draw_colored_polygon(PackedVector2Array([p0, p0 + Vector2(7, 0), p0 + Vector2(3.5 + 4.0 * (k - 0.5), 9.0 + 6.0 * k)]),
+					_fill(c, PackedVector2Array([p0, p0 + Vector2(7, 0), p0 + Vector2(3.5 + 4.0 * (k - 0.5), 9.0 + 6.0 * k)]),
 						Color(detail, 0.5))
 					if d < x_end:
 						var q0: Vector2 = px.call(d, y + tube + 0.03)
-						c.draw_colored_polygon(PackedVector2Array([q0, q0 + Vector2(6, 0), q0 + Vector2(3.0, -8.0 - 5.0 * k)]),
+						_fill(c, PackedVector2Array([q0, q0 + Vector2(6, 0), q0 + Vector2(3.0, -8.0 - 5.0 * k)]),
 							Color(detail, 0.4))
 				"flooded":
 					if not water and d < x_end:

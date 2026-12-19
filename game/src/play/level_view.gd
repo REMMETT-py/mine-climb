@@ -258,6 +258,8 @@ func build_some(budget_usec: int) -> bool:
 				var hush := PackedVector2Array()
 				for v in bore:
 					hush.append(Vector2(Units.m(v.x), -Units.m(v.y - _origin)))
+				if Geometry2D.triangulate_polygon(hush).is_empty():
+					continue
 				var solid_bore := Polygon2D.new()
 				solid_bore.polygon = hush
 				solid_bore.color = Color(1.0, 0.0, 0.0)

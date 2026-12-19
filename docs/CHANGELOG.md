@@ -4,6 +4,10 @@ What exists, newest first. Written for a reader who was not here.
 
 ## Unreleased (after 0.7.6): drains that work, a harder Glow Forest, mixed rooms
 
+- **Chutes you cannot stop in** (Ruben 0.7.6, D-076): once a miss is in a drained pit or its chute, the miner slides, quick and steady, whatever the keys: no standing, no walking back up, no jumping out, all the way to the mouth, where he comes out on his feet. Deep Water's flumes carry you the same way (no stroke, no leap). Pits where something stands on the floor, and mouths at the bottom of a pool, trapped a miss: those pits are now dead ends (hold R).
+- **Chutes drawn as one tube:** a dark bore through solid rock, lined per level (black glass, timber planks, worn stone with spores, glassy crystal, limestone or running water), a mouth worn round at the top, the hole darkening into the rock. No more slab of rock across the room, no ellipse ring, no stray line across the pit floor.
+- **Every drain proven:** `tools/dev/prove_drains.gd` drops a miss into every drained pit under eight key patterns; all come out of the mouth without stopping.
+- **Singing Crystals:** Slide to the Light (a glass slope into a gulf, the lamp carried ahead onto the far slab) is proven; a pick held in a ring no longer strikes a humming crystal seconds after you let go.
 - **Drains that really drain** (D-073): a pit that drains now tips its floor toward the hole steeply enough to slide on (long pits lay flat before, so a miss just stood there); no chute opens into a moss wall a room kicks off; steep chutes are taller inside; a drain never sends you below the level's own pylon.
 - **How much help back up is left:** Ashfall 7 of 8 pits keep their steps, Gold Pillars 4 of 6 (one drain, one dead end), Green Hollow 11 of 23, Glow Forest 10 of 34, Singing Crystals 10 of 66, Deep Water none (half drain down the level, half are dead ends: hold R).
 - **Glow Forest is harder:** nothing catches a miss off the Great Cap's crown (back to the foot of the tower); Down the Far Side is five narrow caps over mulch you cannot leave; Carry It is five narrow caps in a row.
