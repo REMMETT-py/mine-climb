@@ -2,6 +2,11 @@
 
 What exists, newest first. Written for a reader who was not here.
 
+## 0.7.9 (19 Dec 2026): music and the climb's numbers
+
+- **Music** (D-086): an original loop for each built level, 1 to 9, all sharing the son's theme, cross-fading by height like the colours; a big fall hushes it for a moment. Music slider in the pause menu.
+- **The climb's numbers** (D-085): play time, falls and best height, in the pause menu and in the ending's credits.
+
 ## Unreleased: music and the climb's numbers
 
 - **Music (D-086).** Every level from Rock Bottom to Pitch Black has its own quiet loop of about three minutes, composed in code and synthesized (no samples), each carrying the son's four-note motif in that level's instrument. The loops cross-fade by height through the same zones as the colours. A big fall hushes the music for a few seconds. A **Music** slider sits under Sound in the pause menu; Sound now sets the effects only.
