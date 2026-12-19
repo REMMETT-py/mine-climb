@@ -11,9 +11,16 @@ extends Node
 signal crash_report_sent
 ## Signed in, signed out, or the profile arrived.
 signal account_changed
+## This player's own flag is known now (made, found on the server, or none).
+signal flag_changed
 
 const ACCOUNT := "user://account.json"
 const REFRESH_EARLY_S := 120.0  # refresh the access token this long before it runs out
+const FLAG_CACHE := "user://flags.json"
+const FLAG_CACHE_MAX := 5000     # designs kept on disk (flags never change, so they never go stale)
+const FLAG_RETRY_S := 300.0      # a player with no flag yet is asked about again after this
+const ADMIN_RENEW_S := 60.0      # Admin Mode's mark on the server is renewed this often (it lasts 3 minutes)
+const RIM_FLAGS := 44            # flags shown round the Rim in the ending
 
 var http: Node                  # NetHttp, or a MockHttp in tests
 var enabled := false
@@ -32,6 +39,18 @@ var username := ""
 var admin := false              # mc_profiles.is_admin, as the server said
 var _refreshing := false
 var names := {}                 # user id -> username, for the names over other miners
+
+# Flags (D-090). Every design is fetched once, then kept here and on disk.
+var flag_cache_path := FLAG_CACHE
+var my_flag: Dictionary = {}    # this player's design, once known
+var flag_state := "unknown"     # "unknown" (not asked yet or no answer), "none", "have"
+var flags := {}                 # user id -> design
+var _flag_asked := {}           # user id -> when it was last asked for (no flag yet, or asking)
+var rim_flags: Array = []       # designs of the highest climbers, for the ending
+
+# Admin Mode on the server (D-092).
+var admin_mode := false         # this game asked the server to mark it as in Admin Mode
+var _admin_renew := 0.0
 
 
 func _ready() -> void:
@@ -52,6 +71,7 @@ func start(transport: Node) -> void:
 	enabled = true
 	_check_last_session()
 	_load_account()
+	_load_flag_cache()
 	if refresh_token != "":
 		refresh()
 
@@ -255,7 +275,8 @@ func _fetch_profile() -> void:
 				username = str(d[0].get("username", username))
 				admin = bool(d[0].get("is_admin", false))
 				_save_account()
-				account_changed.emit())
+				account_changed.emit()
+			fetch_my_flag())
 
 
 ## Asks the server for the names of these players (public in mc_profiles).
@@ -287,6 +308,8 @@ func fetch_names(ids: Array, done := Callable()) -> void:
 func save_position(x: float, y: float, level: int) -> void:
 	if not signed_in() or access_token == "" or http == null:
 		return
+	if not SaveGate.allows("position"):
+		return
 	http.send(HTTPClient.METHOD_POST, Supa.rest("mc_positions?on_conflict=user_id"),
 		Supa.headers(access_token, PackedStringArray(["Prefer: resolution=merge-duplicates,return=minimal"])),
 		JSON.stringify({"user_id": user_id, "x": snappedf(x, 0.01), "y": snappedf(y, 0.01), "level": level}),
@@ -305,6 +328,235 @@ func positions_near(level: int, y: float, reach: float, done: Callable) -> void:
 		done.call(d if c == 200 and d is Array else []))
 
 
+# ------------------------------------------------------------------ flags (D-090)
+
+## Does this player still have to make a flag before the first Start? Only
+## when the server said so: no network never locks anyone out of the climb.
+func needs_flag() -> bool:
+	return signed_in() and flag_state == "none"
+
+
+## Asks the server for this player's own flag. `done()` when answered.
+func fetch_my_flag(done := Callable()) -> void:
+	if not signed_in() or http == null:
+		if done.is_valid():
+			done.call()
+		return
+	var me := user_id
+	http.send(HTTPClient.METHOD_GET, Supa.rest("mc_flags?select=design&user_id=eq." + me.uri_encode()),
+		Supa.headers(access_token), "", func(c: int, d: Variant) -> void:
+			if me != user_id:
+				return
+			if c == 200 and d is Array:
+				if not d.is_empty() and d[0] is Dictionary and d[0].get("design") is Dictionary:
+					my_flag = FlagDesign.clean(d[0]["design"])
+					flag_state = "have"
+					_remember_flag(user_id, my_flag)
+				else:
+					my_flag = {}
+					flag_state = "none"
+				flag_changed.emit()
+			if done.is_valid():
+				done.call())
+
+
+## The server's word on a design before the hold-to-confirm: `done(problem)`,
+## "" when it can be made now, else a problem ("similar", "have", "contrast",
+## "rude"...) or "offline".
+func check_flag(design: Dictionary, done: Callable) -> void:
+	var local := FlagDesign.problem(design)
+	if local != "":
+		done.call(local)
+		return
+	if not signed_in() or http == null:
+		done.call("offline")
+		return
+	http.send(HTTPClient.METHOD_POST, Supa.rest("rpc/mc_flag_check"), Supa.headers(access_token),
+		JSON.stringify({"p_design": FlagDesign.clean(design)}), func(c: int, d: Variant) -> void:
+			if c == 200:
+				done.call(str(d) if d is String else "")
+			elif c == 0:
+				done.call("offline")
+			else:
+				done.call("server"))
+
+
+## Makes this player's flag, for good. `done(ok, problem)`: problem as in
+## check_flag, or "admin" while Admin Mode is on (the SaveGate is shut).
+func create_flag(design: Dictionary, done: Callable) -> void:
+	var clean := FlagDesign.clean(design)
+	var local := FlagDesign.problem(clean)
+	if local != "":
+		done.call(false, local)
+		return
+	if not signed_in() or http == null or access_token == "":
+		done.call(false, "offline")
+		return
+	if not SaveGate.allows("flag"):
+		done.call(false, "admin")
+		return
+	http.send(HTTPClient.METHOD_POST, Supa.rest("mc_flags"),
+		Supa.headers(access_token, PackedStringArray(["Prefer: return=minimal"])),
+		JSON.stringify({"user_id": user_id, "design": clean}), func(c: int, d: Variant) -> void:
+			if c >= 200 and c < 300:
+				my_flag = clean
+				flag_state = "have"
+				_remember_flag(user_id, clean)
+				flag_changed.emit()
+				done.call(true, "")
+			else:
+				var problem := flag_error(c, d)
+				if problem == "have":
+					fetch_my_flag()
+				done.call(false, problem))
+
+
+## What a refused flag means, from the server's answer.
+static func flag_error(code: int, data: Variant) -> String:
+	if code == 0:
+		return "offline"
+	var msg := ""
+	var details := ""
+	if data is Dictionary:
+		msg = str(data.get("message", ""))
+		details = str(data.get("details", "")) + " " + msg
+	if msg.begins_with("mc_flag_"):
+		return msg.trim_prefix("mc_flag_")
+	if msg == "mc_admin_mode":
+		return "admin"
+	if details.contains("mc_flags_pkey"):
+		return "have"
+	if details.contains("design_hash") or details.contains("similar_key"):
+		return "similar"
+	if code == 401 or code == 403:
+		return "offline"
+	return "server"
+
+
+## The designs of these players, from the cache or fetched once (the ones not
+## known yet, in one request). `done()` when the cache holds what there is.
+func fetch_flags(ids: Array, done := Callable()) -> void:
+	var now := _now()
+	var missing: PackedStringArray = []
+	for id in ids:
+		var s := str(id)
+		if flags.has(s) or not _valid_id(s) or missing.has(s):
+			continue
+		if _flag_asked.has(s) and now - float(_flag_asked[s]) < FLAG_RETRY_S:
+			continue
+		missing.append(s)
+	if missing.is_empty() or http == null or not signed_in():
+		if done.is_valid():
+			done.call()
+		return
+	for s in missing:
+		_flag_asked[s] = now
+	http.send(HTTPClient.METHOD_GET, Supa.rest("mc_flags?select=user_id,design&user_id=in.(" + ",".join(missing) + ")"),
+		Supa.headers(access_token), "", func(c: int, d: Variant) -> void:
+			var added := false
+			if c == 200 and d is Array:
+				for row: Variant in d:
+					if row is Dictionary and row.get("design") is Dictionary:
+						var design := FlagDesign.clean(row["design"])
+						if FlagDesign.problem(design) == "":
+							flags[str(row.get("user_id", ""))] = design
+							_flag_asked.erase(str(row.get("user_id", "")))
+							added = true
+			elif c == 0:
+				for s in missing:
+					_flag_asked.erase(s)   # no network: ask again next time
+			if added:
+				_save_flag_cache()
+			if done.is_valid():
+				done.call())
+
+
+func flag_of(id: String) -> Dictionary:
+	return flags.get(id, {})
+
+
+## The ending's flags round the Rim: the highest climbers' flags (the last
+## positions highest up in the last level), fetched once near the top.
+func prefetch_rim(last_level: int) -> void:
+	if not signed_in() or http == null:
+		return
+	http.send(HTTPClient.METHOD_GET, Supa.rest("mc_positions?select=user_id&level=eq.%d&order=y.desc&limit=%d" % [last_level, RIM_FLAGS]),
+		Supa.headers(access_token), "", func(c: int, d: Variant) -> void:
+			if c != 200 or not d is Array:
+				return
+			var ids: Array = []
+			for row: Variant in d:
+				if row is Dictionary and str(row.get("user_id", "")) != user_id:
+					ids.append(str(row.get("user_id", "")))
+			fetch_flags(ids, func() -> void:
+				rim_flags.clear()
+				for id: String in ids:
+					if flags.has(id):
+						rim_flags.append(flags[id])))
+
+
+func _valid_id(s: String) -> bool:
+	return s.length() == 36 and s.replace("-", "").is_valid_hex_number()
+
+
+func _remember_flag(id: String, design: Dictionary) -> void:
+	if id != "" and flags.get(id) != design:
+		flags[id] = design
+		_save_flag_cache()
+
+
+func _load_flag_cache() -> void:
+	if not FileAccess.file_exists(flag_cache_path):
+		return
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(flag_cache_path))
+	if d is Dictionary:
+		for id: String in d:
+			if d[id] is Dictionary:
+				var design := FlagDesign.clean(d[id])
+				if FlagDesign.problem(design) == "":
+					flags[id] = design
+
+
+func _save_flag_cache() -> void:
+	var keep := {}
+	for id: String in flags:
+		if keep.size() >= FLAG_CACHE_MAX:
+			break
+		keep[id] = flags[id]
+	var f := FileAccess.open(flag_cache_path, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(keep))
+		f.close()
+
+
+# ------------------------------------------------------------------ Admin Mode (D-092)
+
+## Tells the server that this admin's game is in Admin Mode (on) or not (off).
+## While marked, the server refuses every save write of the account; the mark
+## is renewed every minute and runs out by itself 3 minutes after the game
+## stops renewing it. Only for an account the server calls admin.
+## `done(ok)` with true when the server took it (or there was nothing to tell).
+func set_admin_mode(on: bool, done := Callable()) -> void:
+	admin_mode = on
+	_admin_renew = ADMIN_RENEW_S
+	if not is_admin() or http == null or access_token == "":
+		if done.is_valid():
+			done.call(not on)
+		return
+	http.send(HTTPClient.METHOD_POST, Supa.rest("rpc/mc_admin_mode"), Supa.headers(access_token),
+		JSON.stringify({"p_on": on}), func(c: int, _d: Variant) -> void:
+			if done.is_valid():
+				done.call(c >= 200 and c < 300))
+
+
+func _renew_admin_mode(delta: float) -> void:
+	if not admin_mode or not is_admin():
+		return
+	_admin_renew -= delta
+	if _admin_renew <= 0.0:
+		set_admin_mode(true)
+
+
 func _forget() -> void:
 	var was := signed_in()
 	access_token = ""
@@ -313,6 +565,9 @@ func _forget() -> void:
 	user_id = ""
 	username = ""
 	admin = false
+	my_flag = {}
+	flag_state = "unknown"
+	admin_mode = false
 	if FileAccess.file_exists(account_path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(account_path))
 	if was:
@@ -338,7 +593,8 @@ func _load_account() -> void:
 		admin = bool(d.get("is_admin", false))
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_renew_admin_mode(delta)
 	if enabled and refresh_token != "" and not _refreshing and expires_at > 0.0 and _now() > expires_at - REFRESH_EARLY_S:
 		refresh()
 

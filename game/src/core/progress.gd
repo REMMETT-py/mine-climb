@@ -29,11 +29,15 @@ static func load_save() -> Dictionary:
 	return _read(SAVE)
 
 
+## Through the SaveGate: nothing is kept while Admin Mode is on.
 static func store_save(data: Dictionary) -> void:
-	_write(SAVE, data)
+	if SaveGate.allows("save"):
+		_write(SAVE, data)
 
 
 static func clear_save() -> void:
+	if not SaveGate.allows("save"):
+		return
 	if FileAccess.file_exists(SAVE):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
 

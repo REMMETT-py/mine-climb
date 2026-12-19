@@ -104,12 +104,14 @@ func test_numbers_not_known_are_left_out() -> void:
 
 
 func test_flag_designs_come_from_data() -> void:
-	var d := EndingSets.design_from({"field": "#112233", "pattern": "cross", "emblem": "star"})
-	assert_eq(d["field"], Color.html("#112233"))
+	var data := {"v": 1.0, "pattern": "cross", "field": 0.0, "second": 18.0, "mark": 4.0, "emblem": "star", "motto": ""}
+	var d := EndingSets.design_from(data)
 	assert_eq(d["pattern"], "cross")
-	assert_eq(d["second"], EndingSets.player_default()["second"], "what is missing falls back to the default")
+	assert_typeof(d["field"], TYPE_INT, "JSON's floats become palette indices")
+	assert_eq(EndingSets.design_from({"pattern": "cross"}), EndingSets.player_default(), "an invalid design falls back to the default")
 	var a := EndingSets.sample_flags(12)
 	var b := EndingSets.sample_flags(12)
 	assert_eq(a, b, "the drawn stand-in flags are the same every time")
 	for f: Dictionary in a:
-		assert_ne(f["field"], f["second"], "two colours that can be told apart")
+		assert_eq(FlagDesign.problem(f), "", "every stand-in is a valid flag")
+		assert_ne(FlagDesign.family(f["field"]), FlagDesign.family(f["second"]), "two colours that can be told apart")

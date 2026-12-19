@@ -13,51 +13,29 @@ const P := preload("res://src/opening/opening_sets.gd")
 
 # ------------------------------------------------------------------ flags
 
-## A flag's design: {field, second, mark: Color, pattern, emblem: String}.
-## pattern: plain, band, split, diagonal, cross, chevron. emblem: none,
-## circle, star, sun_peak. Online, a design comes from the player's
-## permanent flag (mc_flags.design, D-078) once the banner maker exists;
-## until then `player_default` and `sample_flags` stand in, drawn the same way.
+## A flag's design is a FlagDesign (palette indices, a pattern, an emblem,
+## a motto; D-090), drawn by FlagArt the same way as in the banner maker and
+## in the world. Online, `player_flag` is the player's permanent flag and
+## `other_flags` the highest climbers' (Online.rim_flags); where they are
+## missing (no network, no account, few players yet) `player_default` and
+## `sample_flags` stand in.
 static func player_default() -> Dictionary:
-	return {"field": Color(0.13, 0.22, 0.45), "second": Color(0.96, 0.62, 0.18), "mark": Color(1.0, 0.84, 0.3),
-		"pattern": "chevron", "emblem": "sun_peak"}
+	return FlagDesign.starter()
 
 
-## Other climbers' flags, made up from a fixed seed (the same every time),
-## shown along the lip until the online flags are wired in.
+## Other climbers' flags, made up from a fixed seed (the same every time).
 static func sample_flags(count: int) -> Array[Dictionary]:
-	var colours: Array[Color] = [Color(0.78, 0.16, 0.18), Color(0.12, 0.35, 0.7), Color(0.96, 0.82, 0.24), Color(0.15, 0.55, 0.35),
-		Color(0.95, 0.95, 0.92), Color(0.08, 0.08, 0.12), Color(0.55, 0.22, 0.6), Color(0.95, 0.5, 0.15), Color(0.2, 0.65, 0.75)]
-	var patterns: Array[String] = ["plain", "band", "split", "diagonal", "cross", "chevron"]
-	var emblems: Array[String] = ["none", "circle", "star", "none", "circle"]
-	var r := RandomNumberGenerator.new()
-	r.seed = 4000
 	var out: Array[Dictionary] = []
 	for i in count:
-		var a := r.randi_range(0, colours.size() - 1)
-		var b := (a + r.randi_range(1, colours.size() - 1)) % colours.size()
-		var m := (b + r.randi_range(1, colours.size() - 1)) % colours.size()
-		if m == a:
-			m = (m + 1) % colours.size()
-		out.append({"field": colours[a], "second": colours[b], "mark": colours[m],
-			"pattern": patterns[r.randi_range(0, patterns.size() - 1)], "emblem": emblems[r.randi_range(0, emblems.size() - 1)]})
+		out.append(FlagDesign.from_seed(4000 + i * 7919))
 	return out
 
 
-## A design from JSON-like data (colours as "#rrggbb" strings), as the server
-## will hand them over; anything missing falls back to the player's default.
+## A design from the server's data; one that is not a valid flag falls back
+## to the player's default.
 static func design_from(data: Dictionary) -> Dictionary:
-	var out := player_default()
-	for key: String in ["field", "second", "mark"]:
-		var v: Variant = data.get(key)
-		if v is Color:
-			out[key] = v
-		elif v is String and Color.html_is_valid(v):
-			out[key] = Color.html(v)
-	for key: String in ["pattern", "emblem"]:
-		if data.get(key) is String:
-			out[key] = data[key]
-	return out
+	var d := FlagDesign.clean(data)
+	return d if FlagDesign.problem(d) == "" else player_default()
 
 
 ## A point of the cloth: u along it from the pole (0) to the fly (1), v from
@@ -66,18 +44,6 @@ static func _cloth(top: Vector2, size: Vector2, u: float, v: float, t: float, ph
 	var wave := sin(t * 5.5 + phase - u * 5.0) * size.y * 0.13 * u
 	var droop := (1.0 - lift) * u * u * size.y * 0.9
 	return top + Vector2(-size.x * u * (0.55 + 0.45 * lift), v * size.y * (1.0 - 0.12 * u) + wave + droop)
-
-
-## A shape on the cloth, its edges bent with the cloth.
-static func _uv_poly(c: CanvasItem, uv: Array[Vector2], col: Color, top: Vector2, size: Vector2, t: float, phase: float, lift: float) -> void:
-	var pts := PackedVector2Array()
-	for i in uv.size():
-		var a := uv[i]
-		var b := uv[(i + 1) % uv.size()]
-		for k in 6:
-			var q := a.lerp(b, k / 6.0)
-			pts.append(_cloth(top, size, q.x, q.y, t, phase, lift))
-	c.draw_colored_polygon(pts, col)
 
 
 ## A flag on its pole, planted at `foot`. `height` is the pole's; `lift` 0
@@ -91,45 +57,8 @@ static func draw_flag(c: CanvasItem, foot: Vector2, height: float, design: Dicti
 	c.draw_circle(top + Vector2(0, -w), w * 1.6, Color(0.85, 0.75, 0.4, fade))
 	var size := Vector2(height * 0.56, height * 0.36)
 	var at := top + Vector2(-w * 0.5, w)
-	var field: Color = design.get("field", Color.WHITE)
-	var second: Color = design.get("second", Color.BLACK)
-	var mark: Color = design.get("mark", Color.WHITE)
-	field.a = fade
-	second.a = fade
-	mark.a = fade
-	_uv_poly(c, [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)] as Array[Vector2], field, at, size, t, phase, lift)
-	match str(design.get("pattern", "plain")):
-		"band":
-			_uv_poly(c, [Vector2(0, 0.36), Vector2(1, 0.36), Vector2(1, 0.64), Vector2(0, 0.64)] as Array[Vector2], second, at, size, t, phase, lift)
-		"split":
-			_uv_poly(c, [Vector2(0, 0), Vector2(0.5, 0), Vector2(0.5, 1), Vector2(0, 1)] as Array[Vector2], second, at, size, t, phase, lift)
-		"diagonal":
-			_uv_poly(c, [Vector2(0, 1), Vector2(1, 0), Vector2(1, 1)] as Array[Vector2], second, at, size, t, phase, lift)
-		"cross":
-			_uv_poly(c, [Vector2(0.28, 0), Vector2(0.42, 0), Vector2(0.42, 1), Vector2(0.28, 1)] as Array[Vector2], second, at, size, t, phase, lift)
-			_uv_poly(c, [Vector2(0, 0.4), Vector2(1, 0.4), Vector2(1, 0.6), Vector2(0, 0.6)] as Array[Vector2], second, at, size, t, phase, lift)
-		"chevron":
-			_uv_poly(c, [Vector2(0, 0), Vector2(0.42, 0.5), Vector2(0, 1)] as Array[Vector2], second, at, size, t, phase, lift)
-	if lift > 0.6:
-		var centre := _cloth(at, size, 0.64, 0.5, t, phase, lift)
-		var r := size.y * 0.2
-		match str(design.get("emblem", "none")):
-			"circle":
-				c.draw_circle(centre, r, mark)
-			"star":
-				var star := PackedVector2Array()
-				for k in 10:
-					star.append(centre + Vector2.from_angle(-PI * 0.5 + k * PI / 5.0) * (r * 1.15 if k % 2 == 0 else r * 0.48))
-				c.draw_colored_polygon(star, mark)
-			"sun_peak":
-				# The son's drawing, sewn on: a white peak and a sun over it.
-				var base := _cloth(at, size, 0.64, 0.82, t, phase, lift)
-				c.draw_colored_polygon(PackedVector2Array([base + Vector2(-r * 1.6, 0), base + Vector2(0, -r * 1.7), base + Vector2(r * 1.6, 0)]), Color(0.96, 0.96, 1.0, fade))
-				var sun := centre + Vector2(0, -r * 0.6)
-				for k in 8:
-					var d := Vector2.from_angle(TAU * k / 8.0)
-					c.draw_line(sun + d * r * 0.75, sun + d * r * 1.15, mark, maxf(1.0, r * 0.18))
-				c.draw_circle(sun, r * 0.6, mark)
+	FlagArt.draw(c, func(u: float, v: float) -> Vector2: return _cloth(at, size, u, v, t, phase, lift),
+		design, size.x / size.y, fade, lift > 0.6)
 	# A thin dark edge along the top and the fly.
 	var edge := PackedVector2Array()
 	for k in 7:

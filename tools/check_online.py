@@ -3,6 +3,10 @@
 - every mc_ table created in supabase/migrations has row level security on;
 - the username lists the game checks (game/data/online/names.json) are the
   same as the server's (mc_name_problem in the accounts migration);
+- the banner maker's lists (game/data/online/flags.json: patterns and their
+  families, emblems, palette size, motto length) are the server's
+  (mc_flag_problem and mc_flag_pattern_family, D-090), and the motto's rude
+  words are the username lists;
 - the game's server address and key are the publishable ones only.
 Run by tools/check_all.py and CI."""
 import json
@@ -13,6 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 MIGRATIONS = ROOT / "supabase" / "migrations"
 NAMES = ROOT / "game" / "data" / "online" / "names.json"
+FLAGS = ROOT / "game" / "data" / "online" / "flags.json"
 SUPA = ROOT / "game" / "src" / "online" / "supa.gd"
 
 
@@ -22,6 +27,31 @@ def sql_array_after(text: str, marker: str) -> list[str]:
         return []
     m = re.search(r"array\[(.*?)\]", text[at:], re.S)
     return re.findall(r"'([^']*)'", m.group(1)) if m else []
+
+
+def check_flags(names: dict) -> list[str]:
+    problems = []
+    flags = json.loads(FLAGS.read_text(encoding="utf-8"))
+    rules = next((p.read_text(encoding="utf-8") for p in MIGRATIONS.glob("*_mc_flag_rules.sql")), "")
+    if not rules:
+        return ["no *_mc_flag_rules.sql migration"]
+    m = re.search(r"select '(\{.*?\})'::jsonb ->> p_pattern", rules, re.S)
+    if not m or json.loads(m.group(1)) != flags["patterns"]:
+        problems.append("flags.json 'patterns' differs from mc_flag_pattern_family")
+    if sql_array_after(rules, "emblems constant text[] := array[") != flags["emblems"]:
+        problems.append("flags.json 'emblems' differs from mc_flag_problem")
+    if f"::int > {len(flags['palette']) - 1} then" not in rules:
+        problems.append("flags.json palette size differs from mc_flag_problem's colour check")
+    if len(flags["palette"]) != 2 * len(flags["families"]):
+        problems.append("flags.json: two shades per colour family")
+    if f"char_length(v_motto) > {flags['motto_max']}" not in rules:
+        problems.append("flags.json motto_max differs from mc_flag_problem")
+    rude = rules[rules.find("function public.mc_text_rude"):]
+    if sorted(sql_array_after(rude, "unnest(")) != sorted(names["contains"]):
+        problems.append("mc_text_rude's 'contains' list differs from names.json")
+    if sorted(sql_array_after(rude, "x = any(")) != sorted(names["exact"]):
+        problems.append("mc_text_rude's 'exact' list differs from names.json")
+    return problems
 
 
 def main() -> int:
@@ -45,6 +75,7 @@ def main() -> int:
                 break
         if names["email_domain"] not in accounts:
             problems.append("email_domain in names.json differs from the sign-up trigger")
+    problems += check_flags(names)
     supa = SUPA.read_text(encoding="utf-8")
     key = re.search(r'const KEY := "([^"]*)"', supa)
     if not key or not key.group(1).startswith("sb_publishable_"):
