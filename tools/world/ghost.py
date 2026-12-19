@@ -1043,7 +1043,7 @@ def build(world, t) -> list:
     # the jump held, and it throws you up beside the shelf.
     SK5 = cart_box(X(10.0), Y(143.52))
     W.machine("cart", *SK5, IRON, legs=[[5.0, 0.0], [3.0, 7.0]], speed=3.5, back=3.0, hold=300)
-    BM3 = (X(15.2), Y(143.75), X(15.6), Y(144.2))
+    BM3 = (X(13.4), Y(143.75), X(13.8), Y(144.2))     # clear of the rail where it turns up the wall
     W.box(*BM3, IRON)
     CP2 = (X(14.4), X(16.0), Y(149.8))
     W.box(CP2[0], CP2[2] - 1.0, CP2[1], CP2[2] - 0.4, IRON)
