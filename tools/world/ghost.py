@@ -2104,11 +2104,15 @@ def build(world, t) -> list:
         h = W.hook(px, py - arm, 0.4, 1.5, kind="mine_bell")
         h["sway"] = {"pivot": [round(px, 4), round(py, 4)], "angle": float(angle), "period": int(period), "phase": int(phase)}
         return h
-    W.box(SL - WALL_IN, Y(355.2), X(6.4), Y(355.7), IRON)            # the first bell's arm, out of the left wall
-    W.box(X(12.0), Y(356.0), SR + WALL_IN, Y(356.5), IRON)           # the second's, out of the right
-    B1 = bell(X(5.6), Y(355.2), 6.0, 0.45, 480, 0)
-    B2 = bell(X(12.8), Y(356.0), 6.0, 0.45, 480, 240)
-    R29 = rock(X(17.4), SR, Y(348.2))
+    W.box(SL - WALL_IN, Y(354.6), X(6.4), Y(355.0), IRON)            # the first bell's arm, out of the left wall
+    W.box(X(12.0), Y(362.0), SR + WALL_IN, Y(362.5), IRON)           # the second's, high out of the right
+    B1 = bell(X(5.6), Y(354.6), 5.4, 0.45, 480, 0)
+    B2 = bell(X(12.8), Y(362.0), 11.7, 0.22, 480, 240)
+    rock(X(18.8), SR, Y(348.2))
+    R29 = (X(17.4), SR, Y(348.2))                   # its near end is the next room's piston, flush at rest
+    PS31 = (X(17.4), Y(347.9), X(18.8), Y(348.2))
+    W.machine("clock", *PS31, IRON, rise=1.0, period=360, phase=0, go=30, hold=60, back=120, throw=3.6)
+    ps31 = [PS31[0] + 0.7, PS31[3] - 0.1]
     lamp(X(19.4), Y(348.2))
     W.sign(X(0.9), Y(341.6), "B08_SIGN_BELLS")
     t.go("", "mach_y<=", ps30 + [PS30[3] + 0.01])
@@ -2140,11 +2144,60 @@ def build(world, t) -> list:
         t.go("", "landed")
         t.go("", "steps", 600)
         t.go("", "check", {"y": [Y(324.5), Y(341.9)]})
-    t.go("R", "x>=", X(19.0))
+    t.go("R", "x>=", X(19.4))
     t.go("", "vx<=", 0.0)
     done(L28, R29)
 
-    END = R29
+    # ================================================================ S31 Worn Teeth (twist: piston_launch + hook_gear + hook_shatter)
+    room("B08-S31-O01", ["piston_launch", "hook_shatter", "hook_gear"], -1, 19.4, 348.2, 78, 10.0)
+    # Worn Teeth: a small gear turns under the second bell's arm, its ring a
+    # ring of cracked crystal. The piston at the shelf's end throws you
+    # straight up past its rim: catch the ring as it climbs away from you,
+    # and it holds for one swing as the gear lifts you over: let go for the
+    # long shelf on the left wall before it breaks.
+    WC31, WR31, WT31 = (X(16.4), Y(356.0)), 2.0, 420
+    G28 = W.hook(WC31[0], WC31[1] + WR31, 0.4, 1.5, kind="shatter",
+                 gear={"center": [WC31[0], WC31[1]], "r": WR31, "turn": 0.25, "period": WT31, "dir": 1})
+    rock(SL, X(10.8), Y(355.6))          # on the first bell's arm
+    L30 = (SL, X(10.8), Y(355.6))
+    lamp(X(0.6), Y(355.6))
+    W.sign(X(19.2), Y(350.4), "B08_SIGN_TEETH")
+    with nope("from the shelf the gear's ring is out of any jump", tag="n1", limit=1400):
+        with t.choose(f"x{next(names)}", list(range(0, WT31, 25)), need=1, what="no piston", limit=1400) as v:
+            t.go("", "steps", v)
+            t.go("J", "steps", 20)
+            t.go("JS", "mode", "HOOK", ring_aim(G28))
+            t.go("S", "check", {"y": [WC31[1] - WR31 - 4.6, WC31[1] + WR31]})
+    with nope("thrown high with an early press and steered left: short of the long shelf", tag="n3", limit=1600):
+        t.go("", "mach_y<=", ps31 + [PS31[3] + 0.01])
+        t.go("L", "x<=", PS31[0] + 0.9)
+        t.go("", "vx>=", 0.0)
+        t.go("", "mach_y>=", ps31 + [PS31[3] + 0.02])
+        with t.choose(f"x{next(names)}", list(range(0, 30)), need=1, what="any press", limit=1200) as v:
+            t.go("", "steps", v)
+            t.go("J", "vy>=", 5.0)
+            t.go("LJ", "land", [L30[2], L30[0] - 0.3, L30[1] + 0.3])
+    t.go("", "ring_y<=", WC31[1] - WR31 + 0.05, ring_aim(G28))
+    with t.choose(f"w{next(names)}", list(range(0, 2520, 6)), need=3, what="when to step onto the piston, by the gear's turn", limit=3400) as v:
+        t.go("", "steps", v)
+        t.go("", "mach_y<=", ps31 + [PS31[3] + 0.01])
+        t.go("L", "x<=", PS31[0] + 0.9)
+        t.go("", "vx>=", 0.0)
+        t.go("", "vy>=", 5.0)
+        t.go("S", "steps", 56, ring_aim(G28))
+        t.go("S", "check", {"mode": "HOOK", "y": [WC31[1] - WR31 - 4.6, WC31[1] + WR31]})
+    with t.choose(f"u{next(names)}", list(range(0, 160, 3)), need=3, what="when to let go of the crystal ring") as u:
+        t.go("S", "steps", u, ring_aim(G28))
+        t.go("L", "land", [L30[2], L30[0] - 0.3, L30[1] + 0.3])
+    with proof("a miss off the long shelf drops onto the piston's shelf, the girder or the skip's shelf", tag="n2", limit=3000):
+        t.go("R", "x>=", L30[1] + 0.6)
+        t.go("", "steps", 1200)
+        t.go("", "check", {"y": [Y(324.5), Y(348.3)]})
+    t.go("L", "x<=", X(6.6))
+    t.go("", "vx>=", 0.0)
+    done(R29, L30)
+
+    END = L30
     # (more rooms follow)
     top = END[2]
     stop(60)

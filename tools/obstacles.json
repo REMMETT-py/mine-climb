@@ -12436,13 +12436,34 @@
    "modifiers": [],
    "difficulty": 77,
    "fall_cost_m": 12.0,
-   "layout_hash": "ee27227ca56e3ce0",
+   "layout_hash": "72cb721dbc99f3be",
    "replay": "game/data/replays/world_route.json",
    "area": [
     10106.52,
     2306.9,
     10126.52,
     2318.8
+   ]
+  },
+  {
+   "id": "B08-S31-O01",
+   "biome": "B08",
+   "segment": "B08-S31",
+   "mechanics": [
+    "piston_launch",
+    "hook_shatter",
+    "hook_gear"
+   ],
+   "modifiers": [],
+   "difficulty": 78,
+   "fall_cost_m": 10.0,
+   "layout_hash": "675cc53589d06bcc",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    10106.52,
+    2315.7,
+    10126.52,
+    2326.2
    ]
   }
  ],
