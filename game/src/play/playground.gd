@@ -2942,6 +2942,8 @@ func _read_dev_args() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--pg-ghosts":
 			DemoGhosts.attach(self)   # pretend players, for a screenshot of how others look
+		if arg == "--pg-admin":
+			set_admin_mode.call_deferred(true)   # a picture of Admin Mode
 		if arg.begins_with("--pg-at="):
 			var parts := arg.trim_prefix("--pg-at=").split(",")
 			if parts.size() == 2:
