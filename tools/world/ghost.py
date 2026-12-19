@@ -2022,7 +2022,7 @@ def build(world, t) -> list:
             t.go("S", "steps", u, ring_aim(G27))
             t.go("R", "land", [D28[2], D28[0] - 0.3, D28[1] + 0.3])
             t.go("R", "x>=", D28[1] - 0.3)
-            t.go("RJ", "land", [R27[2], R27[0] - 0.3, X(17.9)])
+            t.go("RJ", "land", [R27[2], R27[0] - 0.3, X(18.2)])
             t.go("L", "x<=", X(17.7))
     with proof("a miss off the right wall's shelf falls into the sump or onto its wall below", tag="p3"):
         t.go("L", "x<=", R27[0] - 0.6)
@@ -2040,7 +2040,7 @@ def build(world, t) -> list:
     # water drips from it nearer the wall. The skip does not wait for either:
     # step in when the stamper's beat and the drip will both let you by. At
     # the far end a steam buffer throws the skip's rider up the left wall.
-    SK29 = cart_box(X(18.4), Y(324.72))
+    SK29 = cart_box(X(18.6), Y(324.72), w=1.4)
     W.machine("cart", *SK29, IRON, legs=[[0.0, 8.0], [-14.4, 2.0]], speed=3.0, back=2.5, hold=240, launch=[21.0])
     sk29 = [SK29[0] + 0.8, SK29[3] - 0.1]
     GD29 = (X(11.8), Y(341.4), SR + WALL_IN, Y(341.8))
@@ -2068,7 +2068,7 @@ def build(world, t) -> list:
             t.go("LJ", "land", [L28[2], L28[0] - 0.3, L28[1] + 0.3])
     t.go("", "mach_y<=", st29 + [ST29[3] - 3.39])
     with proof("in the skip at the wrong moment: shoved out by the stamper or the drip, back down to the shelf or the shaft below", tag="q2", limit=2400):
-        with t.choose(f"x{next(names)}", list(range(0, 720, 30)), need=1, what="a wrong moment", limit=2400) as v:
+        with t.choose(f"x{next(names)}", list(range(0, 720, 12)), need=1, what="a wrong moment", limit=2400) as v:
             t.go("", "steps", v)
             t.go("R", "x>=", SK29[0] + 0.6)
             t.go("", "vx<=", 0.0)
