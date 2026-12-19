@@ -7,7 +7,7 @@
  },
  "total_height_m": 4000.0,
  "total_expected_min": 1110.0,
- "total_obstacles_target": 1124,
+ "total_obstacles_target": 1065,
  "total_segments": 306,
  "rim_y_m": 4000.0,
  "language": {
@@ -621,7 +621,7 @@
    "y1_m": 2380.0,
    "height_m": 380,
    "time_target_min": 120,
-   "obstacles_target": 110,
+   "obstacles_target": 51,
    "segments": 33,
    "first_segment": "B08-S01",
    "last_segment": "B08-S33",

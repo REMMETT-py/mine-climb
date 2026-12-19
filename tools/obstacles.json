@@ -11783,9 +11783,9 @@
    "biome": "B08",
    "segment": "B08-S06",
    "mechanics": [
+    "timber_collapse",
     "hook_crumbling",
-    "moss_wall",
-    "timber_collapse"
+    "moss_wall"
    ],
    "modifiers": [],
    "difficulty": 61,
@@ -11906,8 +11906,8 @@
    "biome": "B08",
    "segment": "B08-S09",
    "mechanics": [
-    "cart_ride",
     "short_hop",
+    "cart_ride",
     "timber_collapse"
    ],
    "modifiers": [],
@@ -12103,7 +12103,7 @@
     "edge_landing"
    ],
    "modifiers": [],
-   "difficulty": 72,
+   "difficulty": 70,
    "fall_cost_m": 20.0,
    "layout_hash": "144c2b1d17b45d53",
    "replay": "game/data/replays/world_route.json",
@@ -12143,7 +12143,7 @@
     "run_gap"
    ],
    "modifiers": [],
-   "difficulty": 68,
+   "difficulty": 69,
    "fall_cost_m": 7.0,
    "layout_hash": "a18439b64e95b66b",
    "replay": "game/data/replays/world_route.json",
@@ -12183,7 +12183,7 @@
     "momentum_stack"
    ],
    "modifiers": [],
-   "difficulty": 67,
+   "difficulty": 69,
    "fall_cost_m": 8.0,
    "layout_hash": "ab76ea4e9ed52ef9",
    "replay": "game/data/replays/world_route.json",
@@ -12223,7 +12223,7 @@
     "bounce_cap"
    ],
    "modifiers": [],
-   "difficulty": 67,
+   "difficulty": 69,
    "fall_cost_m": 8.0,
    "layout_hash": "32ce0b7b0f235237",
    "replay": "game/data/replays/world_route.json",
@@ -12516,6 +12516,7 @@
   "B04",
   "B05",
   "B06",
-  "B07"
+  "B07",
+  "B08"
  ]
 }

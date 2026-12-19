@@ -24,7 +24,7 @@ GLOBAL_LANGUAGE = {
 # little toward the top, and the longest in time: hours each.
 HEIGHT_M = [185, 200, 210, 219, 230, 348, 608, 380, 390, 400, 410, 420]
 TIME_MIN = [37, 41, 43, 47, 51, 56, 80, 120, 125, 150, 175, 185]
-OBSTACLES = [62, 64, 65, 60, 68, 91, 99, 110, 115, 125, 130, 135]
+OBSTACLES = [62, 64, 65, 60, 68, 91, 99, 51, 115, 125, 130, 135]
 # Largest height a normal mistake may cost in the biome (metres), and the cap
 # for a deliberately marked, visible-in-advance "big drop".
 FALL_MAX_M = [4, 6, 8, 17, 18, 25, 25, 35, 45, 60, 80, 100]

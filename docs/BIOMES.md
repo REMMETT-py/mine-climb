@@ -6,7 +6,7 @@ Eighteen chapters of one continuous tunnel, bottom to top. This file is generate
 `tools/plan/biomes.py`; the same numbers ship in `game/data/biomes.json` and drive the
 height-based blend system. Palettes are proposals until the Phase 1 art-direction checkpoint.
 
-**Total height 4000 m. Expected first-time climb 18.50 hours (1110 min) before falls. 1124 obstacles planned. 306 segments.**
+**Total height 4000 m. Expected first-time climb 18.50 hours (1110 min) before falls. 1065 obstacles planned. 306 segments.**
 
 ## Visual language that never changes
 
@@ -26,7 +26,7 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 | 5 | **Glow Forest** / La Forêt Lumineuse | 230 | 814-1044 | 51 | 68 | 16 | 38 | 18 | none | 816 | 1.8 | 135 |
 | 6 | **Singing Crystals** / Cristaux Chantants | 348 | 1044-1392 | 56 | 91 | 17 | 46 | 25 | none | 1046 | 1.6 | 115 |
 | 7 | **Deep Water** / Eaux Profondes | 608 | 1392-2000 | 80 | 99 | 32 | 54 | 25 | 35 | 1394 | 1.4 | 100 |
-| 8 | **Ghost Mine** / La Mine Fantôme | 380 | 2000-2380 | 120 | 110 | 33 | 62 | 35 | 50 | 2002 | 1.2 | 75 |
+| 8 | **Ghost Mine** / La Mine Fantôme | 380 | 2000-2380 | 120 | 51 | 33 | 62 | 35 | 50 | 2002 | 1.2 | 75 |
 | 9 | **Pitch Black** / Nuit Noire | 390 | 2380-2770 | 125 | 115 | 19 | 70 | 45 | 70 | 2382 | 1.0 | 60 |
 | 10 | **Wild Wind** / Vent Fou | 400 | 2770-3170 | 150 | 125 | 36 | 79 | 60 | 90 | 2772 | 0.8 | 45 |
 | 11 | **Blue Ice** / Glace Bleue | 410 | 3170-3580 | 175 | 130 | 55 | 87 | 80 | 120 | 3172 | 0.55 | 35 |
@@ -233,7 +233,7 @@ height-based blend system. Palettes are proposals until the Phase 1 art-directio
 
 *Title card:* **VIII. Ghost Mine: where the work never ended** / **VIII. La Mine Fantôme : là où le travail n'a jamais cessé**
 
-- **Height:** 2000 m to 2380 m (380 m). **Time target:** 120 min. **Obstacles:** 110. **Segments:** B08-S01 to B08-S33.
+- **Height:** 2000 m to 2380 m (380 m). **Time target:** 120 min. **Obstacles:** 51. **Segments:** B08-S01 to B08-S33.
 - **Meaning:** Humans were here before. Ambition, labour, leaving in a hurry, and machines that outlast why they were built. The heart of the story.
 - **Mood:** Weary and haunted without horror in the workings, then driving, hypnotic, strangely cheerful among the engines.
 - **Colour grade:** magenta (magenta).

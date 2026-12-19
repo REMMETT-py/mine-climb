@@ -735,7 +735,7 @@ def build(world, t) -> list:
     done(R10, L10)
 
     # ================================================================ S06 Swing Now (test: hook_crumbling + swing_timing + moss_wall)
-    room("B08-S06-O01", ["hook_crumbling", "moss_wall", "timber_collapse"], -1, 0.9, 87.6, 61, 9.0)
+    room("B08-S06-O01", ["timber_collapse", "hook_crumbling", "moss_wall"], -1, 0.9, 87.6, 61, 9.0)
     # Swing Now: water seeps down the right wall here and moss has taken it.
     # An old board, a rotten bolt out from it, and one sway: let go into the
     # moss, kick off it, and land on the iron bracket above the bolt.
@@ -993,7 +993,7 @@ def build(world, t) -> list:
     done(R13, L13)
 
     # ================================================================ S09 Low Beams (test: cart_ride + short_hop + bounce_cap)
-    room("B08-S09-O01", ["cart_ride", "short_hop", "timber_collapse"], 1, 1.4, 137.6, 63, 9.0)
+    room("B08-S09-O01", ["short_hop", "cart_ride", "timber_collapse"], 1, 1.4, 137.6, 63, 9.0)
     # Low Beams: a skip runs level along the shaft under two beams of the
     # old gallery, too low to ride under. Hop out over each as the skip goes
     # under it, and drop back in. Then up to the end of its rail, and off
@@ -1378,7 +1378,7 @@ def build(world, t) -> list:
     done(R17, L17)
 
     # ================================================================ S15 The Deep Level (exam)
-    room("B08-S15-O01", ["ember_updraft", "hook_crumbling", "timber_collapse", "edge_landing"], 1, 7.6, 225.2, 72, 20.0)
+    room("B08-S15-O01", ["ember_updraft", "hook_crumbling", "timber_collapse", "edge_landing"], 1, 7.6, 225.2, 70, 20.0)
     # The Deep Level: the level Kestrel sealed. Its broken main breathes
     # scalding air in long slow breaths through a grating. Ride a breath up
     # to the one bolt left in the rotten roof; three seconds, one sway, and
@@ -1458,7 +1458,7 @@ def build(world, t) -> list:
     done(R18, L18)
 
     # ================================================================ S18 In Time (test: rhythm_gate + stair_rhythm)
-    room("B08-S18-O01", ["rhythm_gate", "stair_rhythm", "run_gap"], 1, 1.0, 237.2, 68, 7.0)
+    room("B08-S18-O01", ["rhythm_gate", "stair_rhythm", "run_gap"], 1, 1.0, 237.2, 69, 7.0)
     # In Time: two iron steps out over the shaft, each with a stamper over
     # its near end, so there is nowhere to wait in front of one: jump in as
     # it lifts, or meet its side and fall. Between them, one short spot to
@@ -1527,7 +1527,7 @@ def build(world, t) -> list:
     done(R19, L19)
 
     # ================================================================ S20 Long Belt Leap (test: conveyor + run_gap + momentum_stack)
-    room("B08-S20-O01", ["conveyor", "run_gap", "momentum_stack"], -1, 3.4, 245.8, 67, 8.0)
+    room("B08-S20-O01", ["conveyor", "run_gap", "momentum_stack"], -1, 3.4, 245.8, 69, 8.0)
     # Long Belt Leap: a step in the left wall, and over it the end of a fast
     # ore belt running out toward the middle of the shaft. Run with it: your
     # speed and the belt's together carry the jump all the way across to the
@@ -1585,7 +1585,7 @@ def build(world, t) -> list:
     done(R21, K21)
 
     # ================================================================ S22 Belt to Piston (test: piston_launch + conveyor + bounce_cap)
-    room("B08-S22-O01", ["piston_launch", "conveyor", "bounce_cap"], -1, 13.8, 254.6, 67, 8.0)
+    room("B08-S22-O01", ["piston_launch", "conveyor", "bounce_cap"], -1, 13.8, 254.6, 69, 8.0)
     # Belt to Piston: a belt runs left off the bracket to a gap, and over the
     # gap a piston knocks. Hop onto its plate and it throws you up beside a
     # pale cap that has rooted on an iron arm; drop onto the cap with the
