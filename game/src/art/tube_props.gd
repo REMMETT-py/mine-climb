@@ -42,6 +42,15 @@ static func glow(view: PropView, at: Vector2, size: float, color: Color) -> void
 
 ## Eight metres (or less) of the tube. entry: h (m), base (m above the pump
 ## house floor), rise (the whole tube's height).
+## Drawn in two layers around the miner (Ruben, 0.7.6: "going into the tube
+## doesnt look like you are in the tube"): behind him the pipes, the back of
+## the glass and the deep water; in front of him (FRONT_Z, over the miner's 2)
+## the water he is in, the rushing streaks, the bubbles, the front glass with
+## its highlights and the brass bands round it. Riding, he is inside the water.
+const FRONT_Z := 3
+const ARCH_TOP := 1.7          # the mouth's arch (m over the floor): no front glass below it
+
+
 static func tube_piece(view: PropView, entry: Dictionary) -> void:
 	var h := float(entry.get("h", 8.0))
 	var base := float(entry.get("base", 0.0))
@@ -51,6 +60,7 @@ static func tube_piece(view: PropView, entry: Dictionary) -> void:
 		glow(view, Vector2(0, -(k * 4.0 + 2.0) * M), 5.0, Color(0.45, 0.75, 1.0, 0.16))
 	OpeningSets.paint(view, func(c: OpeningSets.Paint) -> void:
 		var hp := h * M
+		var hw := HALF * M
 		# Side pipes: one carries the water down again, one the steam up.
 		for side: float in [-1.0, 1.0]:
 			var px := side * PIPE_X * M
@@ -62,45 +72,20 @@ static func tube_piece(view: PropView, entry: Dictionary) -> void:
 				var fy := -(y - base) * M
 				_rect(c, px - 0.15 * M, fy - 0.07 * M, px + 0.15 * M, fy + 0.07 * M, IRON.lightened(0.1))
 				y += 3.0
-		# The water inside: deep at the walls, lighter in the middle.
-		var hw := HALF * M
-		c.draw_polygon(PackedVector2Array([Vector2(-hw, 0), Vector2(hw, 0), Vector2(hw, -hp), Vector2(-hw, -hp)]),
-			PackedColorArray([Color(WATER, 0.5), Color(WATER, 0.5), Color(WATER, 0.5), Color(WATER, 0.5)]))
-		_rect(c, -hw * 0.45, -hp, hw * 0.45, 0.0, Color(WATER.lightened(0.3), 0.22))
-		# Streaks rushing up: their places come from world heights and time.
-		for k in 9:
-			var lane := -hw * 0.8 + hw * 1.6 * _hash(k * 7 + 3)
-			var length := (0.6 + 0.9 * _hash(k * 11 + 5)) * M
-			var speed := RUSH_M_S * (0.8 + 0.4 * _hash(k * 13 + 1)) * M
-			var gap := 3.2 * M
-			var off := fmod(c.t * speed + base * M + _hash(k * 17) * gap, gap)
-			var y := -off
-			while y > -hp - length:
-				var a := Vector2(lane, minf(y, 0.0))
-				var b := Vector2(lane, maxf(y - length, -hp))
-				if a.y > b.y:
-					c.draw_line(a, b, Color(FOAM, 0.32), 2.0)
-				y -= gap
-		# Bubbles climbing, wobbling a little.
-		for k in int(h * 2.0):
-			var s := _hash(k * 31 + int(base))
-			var y := -fmod(c.t * (2.5 + 2.0 * s) * M + s * hp, hp)
-			var x := (-0.6 + 1.2 * _hash(k * 37 + 9)) * hw + sin(c.t * 3.0 + k) * 3.0
-			c.draw_arc(Vector2(x, y), 2.0 + 3.0 * s, 0.0, TAU, 10, Color(FOAM, 0.55), 1.5)
-		# The glass walls: a bright edge and a softer inner line.
-		for side: float in [-1.0, 1.0]:
-			_rect(c, side * hw - 3.0, -hp, side * hw + 3.0, 0.0, Color(GLASS, 0.5))
-			c.draw_line(Vector2(side * hw * 0.82, 0), Vector2(side * hw * 0.82, -hp), Color(GLASS, 0.14), 2.0)
-		c.draw_line(Vector2(-hw * 0.55, 0), Vector2(-hw * 0.55, -hp), Color(1, 1, 1, 0.12), 5.0)
-		# Brass bands every 2 m of the world's height, each with four bolts.
+		# The back of the glass: the far wall of the tube, seen through the water,
+		# darker at its curved sides so the column reads round.
+		_rect(c, -hw, -hp, hw, 0.0, Color(0.05, 0.12, 0.2, 0.92))
+		var deep := Color(WATER.darkened(0.35), 0.9)
+		var mid := Color(WATER, 0.75)
+		c.draw_polygon(PackedVector2Array([Vector2(-hw, 0), Vector2(0, 0), Vector2(0, -hp), Vector2(-hw, -hp)]),
+			PackedColorArray([deep, mid, mid, deep]))
+		c.draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(hw, 0), Vector2(hw, -hp), Vector2(0, -hp)]),
+			PackedColorArray([mid, deep, deep, mid]))
+		# The back halves of the brass bands, seen through the glass.
 		var y := ceilf(base / 2.0) * 2.0
 		while y < base + h:
 			var by := -(y - base) * M
-			_rect(c, -hw - 7.0, by - 0.09 * M, hw + 7.0, by + 0.09 * M, BRASS_DARK)
-			_rect(c, -hw - 7.0, by - 0.09 * M, hw + 7.0, by - 0.04 * M, BRASS)
-			for bx: float in [-hw - 2.0, -hw * 0.35, hw * 0.35, hw + 2.0]:
-				c.draw_circle(Vector2(bx, by + 0.01 * M), 3.2, BRASS.lightened(0.3))
-				c.draw_circle(Vector2(bx + 0.6, by + 0.6), 1.6, BRASS_DARK)
+			c.draw_line(Vector2(-hw, by + 0.1 * M), Vector2(hw, by + 0.1 * M), Color(BRASS_DARK, 0.6), 3.0)
 			y += 2.0
 		# A depth plate every 25 m: Kestrel's painted marks on the bore.
 		var m := ceilf(base / 25.0) * 25.0
@@ -110,13 +95,71 @@ static func tube_piece(view: PropView, entry: Dictionary) -> void:
 			_rect(c, hw + 0.42 * M, my - 0.05 * M, hw + 0.42 * M + (rise - m) / rise * 0.46 * M, my + 0.05 * M, Color(0.2, 0.14, 0.14, 0.7))
 			m += 25.0
 		if base <= 0.0:
-			_mouth(c)
+			_mouth_back(c)
 	, 0, true)
+	OpeningSets.paint(view, func(c: OpeningSets.Paint) -> void:
+		var hp := h * M
+		var hw := HALF * M
+		# Over the mouth's arch the glass starts; below it the arch stands open.
+		var low := -ARCH_TOP * M if base <= 0.0 else 0.0
+		# The water the miner is in: a cool veil over him, lighter in the middle.
+		var edge := Color(WATER.darkened(0.15), 0.5)
+		var core := Color(WATER.lightened(0.15), 0.26)
+		c.draw_polygon(PackedVector2Array([Vector2(-hw, low), Vector2(0, low), Vector2(0, -hp), Vector2(-hw, -hp)]),
+			PackedColorArray([edge, core, core, edge]))
+		c.draw_polygon(PackedVector2Array([Vector2(0, low), Vector2(hw, low), Vector2(hw, -hp), Vector2(0, -hp)]),
+			PackedColorArray([core, edge, edge, core]))
+		# Streaks rushing up: their places come from world heights and time.
+		for k in 9:
+			var lane := -hw * 0.8 + hw * 1.6 * _hash(k * 7 + 3)
+			var length := (0.6 + 0.9 * _hash(k * 11 + 5)) * M
+			var speed := RUSH_M_S * (0.8 + 0.4 * _hash(k * 13 + 1)) * M
+			var gap := 3.2 * M
+			var off := fmod(c.t * speed + base * M + _hash(k * 17) * gap, gap)
+			var y := -off
+			while y > -hp - length:
+				var a := Vector2(lane, minf(y, low))
+				var b := Vector2(lane, maxf(y - length, -hp))
+				if a.y > b.y:
+					c.draw_line(a, b, Color(FOAM, 0.34), 2.0)
+				y -= gap
+		# Bubbles climbing, wobbling a little, in front of him.
+		for k in int(h * 2.0):
+			var s := _hash(k * 31 + int(base))
+			var y := -fmod(c.t * (2.5 + 2.0 * s) * M + s * hp, hp)
+			if y > low:
+				continue
+			var x := (-0.6 + 1.2 * _hash(k * 37 + 9)) * hw + sin(c.t * 3.0 + k) * 3.0
+			var r := 2.0 + 3.0 * s
+			c.draw_arc(Vector2(x, y), r, 0.0, TAU, 10, Color(FOAM, 0.6), 1.5)
+			c.draw_circle(Vector2(x - r * 0.35, y - r * 0.35), maxf(0.8, r * 0.25), Color(1, 1, 1, 0.5))
+		# The front glass: bright rims on both walls, a soft inner line, and the
+		# long highlight of the curve catching the light.
+		for side: float in [-1.0, 1.0]:
+			_rect(c, side * hw - 3.0, -hp, side * hw + 3.0, low, Color(GLASS, 0.62))
+			c.draw_line(Vector2(side * hw * 0.84, low), Vector2(side * hw * 0.84, -hp), Color(GLASS, 0.18), 2.0)
+		c.draw_line(Vector2(-hw * 0.58, low), Vector2(-hw * 0.58, -hp), Color(1, 1, 1, 0.16), 7.0)
+		c.draw_line(Vector2(-hw * 0.66, low), Vector2(-hw * 0.66, -hp), Color(1, 1, 1, 0.28), 2.0)
+		c.draw_line(Vector2(hw * 0.62, low), Vector2(hw * 0.62, -hp), Color(1, 1, 1, 0.08), 4.0)
+		# Brass bands every 2 m of the world's height, round the front, four bolts each.
+		var y := ceilf(base / 2.0) * 2.0
+		while y < base + h:
+			var by := -(y - base) * M
+			if by < low - 0.1 * M:
+				_rect(c, -hw - 7.0, by - 0.09 * M, hw + 7.0, by + 0.09 * M, BRASS_DARK)
+				_rect(c, -hw - 7.0, by - 0.09 * M, hw + 7.0, by - 0.04 * M, BRASS)
+				for bx: float in [-hw - 2.0, -hw * 0.35, hw * 0.35, hw + 2.0]:
+					c.draw_circle(Vector2(bx, by + 0.01 * M), 3.2, BRASS.lightened(0.3))
+					c.draw_circle(Vector2(bx + 0.6, by + 0.6), 1.6, BRASS_DARK)
+			y += 2.0
+		if base <= 0.0:
+			_mouth_front(c)
+	, FRONT_Z, true)
 
 
-## The tube's foot on the pump house floor: a brass collar, a basin of moving
-## water and an arched mouth on its near side to step into.
-static func _mouth(c: OpeningSets.Paint) -> void:
+## The tube's foot on the pump house floor: a basin of moving water and the
+## dark inside of the arched mouth (behind the miner) ...
+static func _mouth_back(c: OpeningSets.Paint) -> void:
 	var hw := HALF * M
 	# The basin.
 	c.draw_polygon(PackedVector2Array([Vector2(-2.4 * M, 0), Vector2(1.3 * M, 0), Vector2(1.3 * M, -0.3 * M), Vector2(-2.4 * M, -0.3 * M)]),
@@ -124,32 +167,57 @@ static func _mouth(c: OpeningSets.Paint) -> void:
 	for k in 6:
 		var x := -2.2 * M + fmod(c.t * 0.5 * M + k * 0.6 * M, 3.4 * M)
 		c.draw_line(Vector2(x, -0.3 * M), Vector2(x + 0.3 * M, -0.3 * M), Color(FOAM, 0.4), 2.0)
-	# The collar, and the arch cut in it.
-	_rect(c, -hw - 10.0, -2.0 * M, hw + 10.0, -1.7 * M, BRASS_DARK)
-	_rect(c, -hw - 10.0, -2.0 * M, hw + 10.0, -1.92 * M, BRASS)
-	var arch := PackedVector2Array()
-	for i in 13:
-		var a := PI + PI * i / 12.0
-		arch.append(Vector2(-hw * 0.05 + cos(a) * hw * 0.9, -1.0 * M + sin(a) * 0.65 * M))
-	arch.append(Vector2(hw * 0.85, 0))
-	arch.append(Vector2(-hw * 0.95, 0))
-	c.draw_colored_polygon(arch, Color(0.02, 0.05, 0.1, 0.45))
-	c.draw_polyline(arch, Color(BRASS, 0.9), 3.0)
+	c.draw_colored_polygon(_arch(), Color(0.02, 0.05, 0.1, 0.55))
 	# Water pouring in at the mouth, pulled up.
 	for k in 5:
 		var y := -fmod(c.t * 4.0 * M + k * 0.4 * M, 1.8 * M)
 		c.draw_line(Vector2(-hw * 0.6 + k * 10.0, y), Vector2(-hw * 0.5 + k * 10.0, y - 0.3 * M), Color(FOAM, 0.5), 2.0)
 
 
+## ... and in front of him the brass collar round the glass and the arch's rim,
+## so he steps through the arch and rises behind the glass.
+static func _mouth_front(c: OpeningSets.Paint) -> void:
+	var hw := HALF * M
+	var arch := _arch()
+	# The glass round the arch, down to the floor on both sides of it.
+	for side: float in [-1.0, 1.0]:
+		_rect(c, side * hw - 3.0, -ARCH_TOP * M, side * hw + 3.0, 0.0, Color(GLASS, 0.62))
+	c.draw_polyline(arch, Color(BRASS, 0.95), 4.0)
+	c.draw_polyline(arch, Color(BRASS_DARK, 0.8), 1.5)
+	_rect(c, -hw - 10.0, -2.0 * M, hw + 10.0, -1.7 * M, BRASS_DARK)
+	_rect(c, -hw - 10.0, -2.0 * M, hw + 10.0, -1.92 * M, BRASS)
+	# The foot ring on the floor.
+	_rect(c, -hw - 10.0, -0.12 * M, hw + 10.0, 0.0, BRASS_DARK)
+	# Foam spilling over the sill of the arch, in front of his feet.
+	for k in 4:
+		var x := -hw * 0.8 + fmod(c.t * 0.9 * M + k * 0.42 * M, hw * 1.6)
+		c.draw_line(Vector2(x, -0.14 * M), Vector2(x + 0.22 * M, -0.14 * M), Color(FOAM, 0.55), 3.0)
+
+
+static func _arch() -> PackedVector2Array:
+	var hw := HALF * M
+	var arch := PackedVector2Array()
+	for i in 13:
+		var a := PI + PI * i / 12.0
+		arch.append(Vector2(-hw * 0.05 + cos(a) * hw * 0.9, -1.0 * M + sin(a) * 0.65 * M))
+	arch.append(Vector2(hw * 0.85, 0))
+	arch.append(Vector2(-hw * 0.95, 0))
+	return arch
+
+
 ## The head of the tube on the floor of the Sigh, drawn over its solid iron
 ## housing (HEAD_H high, 2.4 m wide). The lamp on top is the pylon's core.
+## While the miner rides up through it the playground lifts this prop over
+## him (FRONT_Z): he rises behind the iron, a shape in its window, and pops
+## out over the lip.
 static func tube_head(view: PropView, entry: Dictionary) -> void:
 	var h := float(entry.get("h", 2.8)) * M
 	var w := 1.2 * M
 	OpeningSets.paint(view, func(c: OpeningSets.Paint) -> void:
 		# The glass coming up out of the spoil into the housing, and its collar.
 		var hw := HALF * M
-		_rect(c, -hw, 0, hw, 2.0 * M, Color(WATER, 0.55))
+		_rect(c, -hw, 0, hw, 2.0 * M, Color(WATER, 0.62))
+		c.draw_line(Vector2(-hw * 0.6, 0), Vector2(-hw * 0.6, 2.0 * M), Color(1, 1, 1, 0.2), 4.0)
 		_rect(c, -hw - 3.0, 0, -hw + 3.0, 2.0 * M, Color(GLASS, 0.45))
 		_rect(c, hw - 3.0, 0, hw + 3.0, 2.0 * M, Color(GLASS, 0.45))
 		_rect(c, -hw - 9.0, 0.7 * M, hw + 9.0, 0.88 * M, BRASS_DARK)
@@ -167,7 +235,7 @@ static func tube_head(view: PropView, entry: Dictionary) -> void:
 		var wy0 := -2.3 * M
 		var wy1 := -0.6 * M
 		_rect(c, -wx - 6.0, wy0 - 6.0, wx + 6.0, wy1 + 6.0, BRASS_DARK)
-		_rect(c, -wx, wy0, wx, wy1, Color(WATER, 0.85))
+		_rect(c, -wx, wy0, wx, wy1, Color(WATER, 0.72))
 		for k in 8:
 			var s := _hash(k * 41 + 3)
 			var y := wy1 - fmod(c.t * (3.0 + 2.0 * s) * M + s * (wy1 - wy0), wy1 - wy0)

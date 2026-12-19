@@ -2314,6 +2314,21 @@ func _pylon_scene(index: int, first: bool) -> void:
 var _tube_layer: CanvasLayer
 var _tube_bars: Array[ColorRect] = []
 var _tube_t := 0.0
+var _tube_burst := false        # the miner has popped out of the head on this ride
+var _tube_heads := PackedInt32Array()   # the props that are tube heads (found once)
+var _tube_heads_found := false
+
+
+## The tube's head drawn over the miner (riding up through it) or as usual.
+func _tube_head_front(front: bool) -> void:
+	if not _tube_heads_found:
+		_tube_heads_found = true
+		for i in map.props.size():
+			if str(map.props[i]["type"]) == "tube_head":
+				_tube_heads.append(i)
+	for i in _tube_heads:
+		if _props.has(i):
+			(_props[i] as PropView).z_index = TubeProps.FRONT_Z if front else 0
 
 
 ## [dx, head height] of the water tube whose head is pylon i, or [] for an ordinary pylon.
@@ -2349,17 +2364,28 @@ func _tube_ride(into: bool) -> void:
 		Sfx.loop("rush", 0.75)
 		_tube_bars_show(true)
 		_tube_t = 0.0
+		_tube_burst = false
 	else:
 		Sfx.stop_loop("rush")
-		Sfx.play("gush", 0.9)
-		_splash(_to_screen(sim.x, sim.y + 0.4), 0.8)
+		if not _tube_burst:
+			Sfx.play("gush", 0.9)
+		_splash(_to_screen(sim.x, sim.y + 0.4), 0.5)
+		_tube_head_front(false)
 		_miner.rotation = 0.0
 		_tube_bars_show(false, 0.9)
 
 
 ## While riding: the miner turns slowly in the current, bubbles stream past.
+## The tube's head is lifted over him while he rises through it, and a burst
+## of water throws him out over its lip.
 func _tube_riding(delta: float) -> void:
 	_tube_t += delta
+	_tube_head_front(true)
+	var out_at := PlayerSim.TUBE_IN + PlayerSim.TUBE_RISE
+	if sim.tube_t >= out_at and not _tube_burst:
+		_tube_burst = true
+		Sfx.play("gush", 0.9)
+		_splash(_to_screen(sim.x, sim.y + 0.2), 0.8)
 	_miner.rotation = 0.35 * sin(_tube_t * 2.2)
 	if fmod(_tube_t, 0.12) < delta:
 		_splash(_miner.position + Vector2(0, -40), 0.15)
@@ -2384,11 +2410,19 @@ func _tube_arrival(from_start: bool) -> void:
 	await get_tree().create_timer(1.1).timeout
 	Sfx.set_loop_pitch("rush", 1.15)
 	await get_tree().create_timer(0.35).timeout
+	# Up through the head (drawn over him), then out over its lip.
+	_tube_head_front(true)
+	_miner.visible = true
+	_cut_air = true
+	var rise := func(u: float) -> void:
+		var at := Vector2(head.x, head.y - 2.2 * (1.0 - u))
+		_miner_drop = Vector2(Units.m(at.x - sim.x), -Units.m(at.y - sim.y))
+	var up := create_tween()
+	up.tween_method(rise, 0.0, 1.0, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await up.finished
 	Sfx.stop_loop("rush")
 	Sfx.play("gush", 0.95)
 	_splash(_to_screen(head.x, head.y), 0.9)
-	_miner.visible = true
-	_cut_air = true
 	var hop := PlayerSim.TUBE_HOP
 	var arc := func(u: float) -> void:
 		var at := Vector2(lerpf(head.x, land.x, u), lerpf(head.y, land.y, u) + 4.0 * hop * u * (1.0 - u))
@@ -2397,6 +2431,7 @@ func _tube_arrival(from_start: bool) -> void:
 	var out := create_tween()
 	out.tween_method(arc, 0.0, 1.0, float(PlayerSim.TUBE_OUT) / Sim.HZ)
 	await out.finished
+	_tube_head_front(false)
 	_cut_air = false
 	_miner_drop = Vector2.ZERO
 	_miner.rotation = 0.0
