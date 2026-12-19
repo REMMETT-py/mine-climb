@@ -31,6 +31,7 @@ var user_id := ""
 var username := ""
 var admin := false              # mc_profiles.is_admin, as the server said
 var _refreshing := false
+var names := {}                 # user id -> username, for the names over other miners
 
 
 func _ready() -> void:
@@ -255,6 +256,31 @@ func _fetch_profile() -> void:
 				admin = bool(d[0].get("is_admin", false))
 				_save_account()
 				account_changed.emit())
+
+
+## Asks the server for the names of these players (public in mc_profiles).
+func fetch_names(ids: Array, done := Callable()) -> void:
+	if ids.is_empty() or http == null:
+		if done.is_valid():
+			done.call()
+		return
+	var clean: PackedStringArray = []
+	for id in ids:
+		var s := str(id)
+		if s.length() == 36 and s.replace("-", "").is_valid_hex_number():
+			clean.append(s)
+	if clean.is_empty():
+		if done.is_valid():
+			done.call()
+		return
+	http.send(HTTPClient.METHOD_GET, Supa.rest("mc_profiles?select=id,username&id=in.(" + ",".join(clean) + ")"),
+		Supa.headers(access_token), "", func(c: int, d: Variant) -> void:
+			if c == 200 and d is Array:
+				for row: Variant in d:
+					if row is Dictionary:
+						names[str(row.get("id", ""))] = str(row.get("username", ""))
+			if done.is_valid():
+				done.call())
 
 
 func _forget() -> void:
