@@ -303,7 +303,7 @@ def build(world, t) -> list:
     C1 = (X(0.3), X(2.3), Y(33.4))
     lever1 = (X(2.65), Y(34.75))
     W.machine("lever", C1[0], C1[2] - 0.3, C1[1], C1[2], IRON, lever=list(lever1), rise=4.8, go=240, hold=300, back=240)
-    W.machine("lever", X(-0.75), Y(36.4), X(-0.15), Y(37.3), IRON, lever=list(lever1), rise=4.5, go=240, hold=300, back=240, invert=True)
+    W.machine("lever", X(-0.6), Y(36.4), X(-0.05), Y(37.3), IRON, lever=list(lever1), rise=4.5, go=240, hold=300, back=240, invert=True)
     R5 = rock(X(4.6), X(7.4), Y(39.0), IRON)
 
     def strike(px, py, wait=20):

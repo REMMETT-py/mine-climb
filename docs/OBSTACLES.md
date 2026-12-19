@@ -544,7 +544,7 @@ Every built obstacle set-up, rendered from `tools/obstacles.json`. `tools/check_
 | B08-S02-O01 | B08-S02 | timber_collapse, edge_landing | none | 50 | 6 | `0f3ee7e4771aa0c7` | `game/data/replays/world_route.json` |
 | B08-S02-O02 | B08-S02 | ember_updraft, timber_collapse | none | 51 | 7 | `0e6456939b3ae59c` | `game/data/replays/world_route.json` |
 | B08-S02-O03 | B08-S02 | crumble_ledge, timber_collapse, edge_landing | none | 52 | 7 | `223fd4c334c5b8ae` | `game/data/replays/world_route.json` |
-| B08-S03-O01 | B08-S03 | winch_counterweight | none | 53 | 5 | `5c7a7ab04c9824b2` | `game/data/replays/world_route.json` |
+| B08-S03-O01 | B08-S03 | winch_counterweight | none | 53 | 5 | `bae37c87a918e0f6` | `game/data/replays/world_route.json` |
 | B08-S03-O02 | B08-S03 | winch_counterweight, edge_landing | none | 54 | 7 | `07cb13c566c803d9` | `game/data/replays/world_route.json` |
 | B08-S03-O03 | B08-S03 | winch_counterweight, edge_landing | none | 55 | 7.5 | `b7d4bc0f83ac490f` | `game/data/replays/world_route.json` |
 | B08-S04-O01 | B08-S04 | bounce_cap, timber_collapse, edge_landing | none | 57 | 7 | `d6b7867f2256f55b` | `game/data/replays/world_route.json` |

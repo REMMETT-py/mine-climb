@@ -13,12 +13,12 @@ Players sign up with a name and a password only, no email. Supabase must be told
 5. Click **Email** in the list of providers. Turn **Confirm email** off. Click **Save**.
 6. Tell me "done". Until then, "Create account" in the game says sign-ups are not open yet.
 
-### B. Create your Ruben account first (1 minute, as soon as the next build is out)
-The name Ruben is the admin: only that account keeps flight and the level buttons in the released game. Anyone could take the name first, so be first.
-1. Start the game. On the title screen click **Sign in** in the top right corner.
+### B. Create your Ruben account (1 minute, after A)
+1. Start the game (it updates itself to the newest build). On the title screen click **Sign in** in the top right corner.
 2. Type **Ruben** as the username and a password of 8 characters or more. Click **Create account**.
-3. The corner then says "Signed in: Ruben". Pause in the climb: the admin strip is there.
-4. If the game says the name is taken, tell me at once.
+3. The corner then says "Signed in: Ruben".
+4. Tell me "account made". I then mark it as the admin on the server. Your flight and level buttons keep working the whole time: they only become admin-only in the build after that.
+5. If the game says the name is taken, tell me at once.
 
 ### 0. Play build 0.6.1: the new start and the water (10 minutes)
 1. Download the zip from the thread (or from the GitHub Release page). Open it and double-click `MineClimb-0.6.1.exe`.

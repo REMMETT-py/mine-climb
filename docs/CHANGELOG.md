@@ -2,6 +2,16 @@
 
 What exists, newest first. Written for a reader who was not here.
 
+## 0.7.7 (19 Dec 2026): smoother swings, chutes that work, the tube from inside, online begins
+
+- **Swinging no longer lags.** A step of the simulation is about 16 times cheaper (the light was traced again every step), and the throw preview runs less often and looks only at what is near (D-074).
+- **Fewer crashes on Windows.** The game draws through Direct3D 11 (ANGLE) instead of the graphics card's OpenGL driver (D-074). After a crash, the next start sends the log to the server, so the cause can be found (D-075).
+- **Chutes rebuilt (D-076).** Inside a chute you always slide, fast, to the exit; you cannot stop, stand or jump out. Every chute is one tube with a mouth that reads as an opening, themed per level. 80 proven by a new checker; 3 that could not work removed (their pits are dead ends: hold R).
+- **The water tube from inside (D-077).** The miner rides behind the front glass, inside the water, and pops out over the lip.
+- **Steady shaft walls (D-077).** The rock's shading is pinned to the world, so walls no longer shimmer as the camera moves.
+- **Ghost Mine cleaned up (D-077).** No machine's travel passes through a ring, a ledge, a wall or another machine (checked by the build). Four rooms re-tuned for the new swing.
+- **Online, first part (D-075).** Sign in with a name and a password; other signed-in players climb live beside you as pale miners with their names; your last position is kept every minute and shown to others as a small cairn when you are offline. Needs two clicks from Ruben on the server before sign-up opens (YOUR-TODO A and B).
+
 ## Unreleased: online, first part (D-075)
 
 - **Crash reports:** if the game did not close normally, the next start sends the end of its log, the version, Windows version, video card and where you were to the server, so crashes can finally be found. No account needed.

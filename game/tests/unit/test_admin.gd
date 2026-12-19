@@ -154,12 +154,12 @@ func test_the_strip_fits_under_the_menu_in_both_languages() -> void:
 	Loc.set_language(before)
 
 
-func test_the_strip_still_fits_when_all_fifteen_levels_are_built() -> void:
+func test_the_strip_still_fits_when_all_twelve_levels_are_built() -> void:
 	var biomes: Array = (JSON.parse_string(FileAccess.get_file_as_string("res://data/biomes.json")) as Dictionary)["biomes"]
 	var levels: Array = []
 	for i in biomes.size():
 		levels.append({"beacon": i, "number": int(biomes[i]["index"]), "level": biomes[i]})
-	assert_eq(levels.size(), 15)
+	assert_eq(levels.size(), 12)
 	var menu := Menu.new()
 	add_child_autofree(menu)
 	menu.setup(["resume", "controls", "language", "fullscreen", "sound", "fly", "quit"], "MENU_PAUSED", true, false, 270.0)
