@@ -43,6 +43,7 @@ var tall := 1.0
 var goal_x := NAN                 # walk here (the parent's x), then emit `arrived`
 var max_speed := 150.0            # parent pixels per second
 var step_gain := 0.0              # footstep loudness, 0 is silent
+var step_sound := "step"          # the footstep pair: step_a/step_b, or snow_a/snow_b in deep snow
 var facing := 1                   # the way the body faces when standing
 var look_at: Variant = null       # a Node2D, a global Vector2, or null to look ahead
 var look_front := false           # turn the face to the camera
@@ -121,7 +122,7 @@ func _process(delta: float) -> void:
 	if step != _last_step:
 		_last_step = step
 		if step_gain > 0.0 and _walk > 0.25:
-			Sfx.play("step_a" if step % 2 == 0 else "step_b", step_gain * _walk)
+			Sfx.play(step_sound + ("_a" if step % 2 == 0 else "_b"), step_gain * _walk)
 	_sit = lerpf(_sit, sit, 1.0 - exp(-5.0 * delta))
 	# Where the head turns: to a target, to the camera, or ahead.
 	var want_look := float(facing)
