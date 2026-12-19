@@ -1,0 +1,32 @@
+{
+  "_comment": "The banner maker's choices (D-090). The server checks every flag against the same lists (supabase/migrations/*_mc_flag_rules.sql); tools/check_online.py fails the build if they drift. Colours are palette indices; two indices share a colour family when index / 2 is the same. A design is {v, pattern, field, second, mark, emblem, motto}.",
+  "version": 1,
+  "motto_max": 24,
+  "palette": [
+    "#c8242b", "#7a1420",
+    "#ef7d22", "#a94a1c",
+    "#f4c534", "#b8892a",
+    "#3c9a4a", "#1f5a32",
+    "#2aa5a0", "#135e64",
+    "#2f6fd0", "#1a2c5c",
+    "#8a4ab8", "#4e2462",
+    "#e77aa8", "#a8395f",
+    "#8a5a36", "#4a2f20",
+    "#f4f1ea", "#e2d4b0",
+    "#9aa0a8", "#5a6068",
+    "#16161a", "#2e2c30"
+  ],
+  "families": ["red", "orange", "yellow", "green", "teal", "blue", "purple", "pink", "brown", "white", "grey", "black"],
+  "patterns": {
+    "plain": "plain",
+    "fess": "horizontal", "per_fess": "horizontal", "stripes": "horizontal", "wave": "horizontal",
+    "pale": "vertical", "per_pale": "vertical", "tricolour": "vertical",
+    "bend": "diagonal", "bend_sinister": "diagonal", "per_bend": "diagonal", "per_bend_sinister": "diagonal",
+    "cross": "cross", "saltire": "cross",
+    "chevron": "point", "hoist": "point",
+    "quarters": "checks", "checks": "checks",
+    "border": "frame", "disc": "frame"
+  },
+  "emblems": ["none", "star", "sun", "moon", "peak", "sun_peak", "pick", "ring", "crystal", "flame", "drop", "snowflake",
+    "lantern", "bell", "gear", "leaf", "mushroom", "fish", "bird", "anchor", "key", "crown", "arrow", "heart", "rune"]
+}
