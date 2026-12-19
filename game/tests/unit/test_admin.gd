@@ -308,3 +308,24 @@ func test_the_opening_replays_and_gives_the_game_back_as_it_was() -> void:
 	assert_eq(game.sim.x, x, "the miner is exactly where he was")
 	assert_eq(game.sim.y, y)
 	assert_eq(game._lit, lit_before)
+
+
+func test_the_ending_gets_the_players_flag_and_the_rims() -> void:
+	var game := _game()
+	var mine := FlagDesign.from_seed(5)
+	var theirs := FlagDesign.from_seed(6)
+	var saved := [Online.my_flag, Online.rim_flags]
+	Online.my_flag = mine
+	Online.rim_flags = [theirs]
+	await wait_process_frames(5)
+	game.replay_cinematic(Admin.ENDING)
+	await wait_until(func() -> bool: return game._cinema != null and game._cinema.get_child_count() == 2, 20.0)
+	var ending := game._cinema.get_child(1) as Node2D
+	assert_eq(ending.get("player_flag"), mine, "the player plants his own permanent flag")
+	var others: Array = ending.get("other_flags")
+	assert_eq(others[0], theirs, "the highest climbers' flags round the Rim")
+	assert_eq(others.size(), 44, "filled up with drawn ones")
+	ending._finish()
+	await wait_until(func() -> bool: return game._cinema == null, 20.0)
+	Online.my_flag = saved[0]
+	Online.rim_flags = saved[1]

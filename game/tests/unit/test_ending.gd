@@ -115,3 +115,13 @@ func test_flag_designs_come_from_data() -> void:
 	for f: Dictionary in a:
 		assert_eq(FlagDesign.problem(f), "", "every stand-in is a valid flag")
 		assert_ne(FlagDesign.family(f["field"]), FlagDesign.family(f["second"]), "two colours that can be told apart")
+
+
+func test_the_rim_takes_the_real_flags_first() -> void:
+	var real := [FlagDesign.from_seed(1), {"pattern": "tartan"}, FlagDesign.from_seed(2)]
+	var rim := EndingSets.rim_flags(real, 10)
+	assert_eq(rim.size(), 10, "the lip is always ringed")
+	assert_eq(rim[0], real[0], "the highest climbers first")
+	assert_eq(rim[1], real[2], "a broken design is left out")
+	assert_eq(rim[2], EndingSets.sample_flags(10)[0], "then drawn ones")
+	assert_eq(EndingSets.rim_flags([], 4), EndingSets.sample_flags(4))

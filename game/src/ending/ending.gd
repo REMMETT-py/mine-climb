@@ -18,8 +18,9 @@ extends "res://src/opening/opening.gd"
 ## ("play_seconds", "falls" in user://progress.json) when it holds them. A
 ## number that is not known is left out of the credits. `player_flag` (a
 ## design, see EndingSets.design_from) and `other_flags` (a list of designs)
-## are the flags at the Rim: until online flags are wired in, the player's
-## default flag and a fixed set of drawn flags stand in.
+## are the flags at the Rim: the play scene hands over the player's permanent
+## flag and the highest climbers' (D-091); without them (no account, no
+## network) the player's default flag and a fixed set of drawn flags stand in.
 ## Development: `-- --ending-at=N` starts at scene N, `--speed=X` runs faster,
 ## `--ending-times` prints each scene's length, `--ending-time=S` and
 ## `--ending-falls=N` give the credits numbers to show, `--ending-hold=T` runs
@@ -29,7 +30,7 @@ extends "res://src/opening/opening.gd"
 const VOICE_SON := 1.55
 const SON := {"jacket": Color(0.24, 0.46, 0.86), "hat": "beanie", "hat_color": Color(0.98, 0.76, 0.2), "scarf": Color(0.95, 0.45, 0.15),
 	"skin": Color(0.92, 0.72, 0.6), "hair": Color(0.36, 0.22, 0.12), "tall": 0.92}
-const FLAG_COUNT := 44                 # drawn flags round the lip until the online ones come
+const FLAG_COUNT := 44                 # flags round the lip: the highest climbers', then drawn ones (EndingSets.rim_flags)
 const CREDITS_SPEED := 80.0            # pixels a second the credits rise
 const ACTOR := 1.5                     # the cast's size on the surface, as at the opening's rim
 

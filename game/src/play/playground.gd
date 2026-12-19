@@ -904,6 +904,11 @@ func _play_cinematic(scene_path: String) -> void:
 	if game_mode and scene_path == Admin.ENDING:
 		scene.set("play_seconds", stats.play_seconds)   # the numbers as they stand, saved or not
 		scene.set("falls", stats.falls)
+	if scene_path == Admin.ENDING:
+		# The player's own permanent flag, and the highest climbers' round the Rim (D-091).
+		if not (Online.my_flag as Dictionary).is_empty():
+			scene.set("player_flag", Online.my_flag)
+		scene.set("other_flags", EndingSets.rim_flags(Online.rim_flags, int((scene.get_script() as GDScript).get_script_constant_map().get("FLAG_COUNT", 44))))
 	_cinema.add_child(scene)
 	_cinema_fade(black, 0.0)
 	await scene.finished

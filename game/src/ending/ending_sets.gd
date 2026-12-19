@@ -31,6 +31,22 @@ static func sample_flags(count: int) -> Array[Dictionary]:
 	return out
 
 
+## The flags round the Rim: the real ones first (the highest climbers',
+## Online.rim_flags), then drawn ones up to `count`, so the lip is always
+## ringed, even while few have climbed (D-091).
+static func rim_flags(real: Array, count: int) -> Array:
+	var out: Array = []
+	for d: Variant in real:
+		if d is Dictionary and FlagDesign.problem(d) == "" and out.size() < count:
+			out.append(d)
+	var fill := sample_flags(count)
+	var i := 0
+	while out.size() < count and i < fill.size():
+		out.append(fill[i])
+		i += 1
+	return out
+
+
 ## A design from the server's data; one that is not a valid flag falls back
 ## to the player's default.
 static func design_from(data: Dictionary) -> Dictionary:
