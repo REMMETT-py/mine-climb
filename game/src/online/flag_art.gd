@@ -194,7 +194,9 @@ static func emblem_shapes(name: String) -> Array:
 			out.append(PackedVector2Array([Vector2(0.5, -0.4), Vector2(0.85, -0.05), Vector2(0.75, 0.9), Vector2(0.4, 0.9)]))
 			out.append(PackedVector2Array([Vector2(-0.6, -0.1), Vector2(-0.55, 0.9), Vector2(-0.9, 0.9), Vector2(-0.92, 0.2)]))
 		"flame":
-			out.append(PackedVector2Array([Vector2(0, -1), Vector2(0.35, -0.45), Vector2(0.62, 0.1), Vector2(0.6, 0.55), Vector2(0.3, 0.9), Vector2(-0.3, 0.9), Vector2(-0.62, 0.5), Vector2(-0.55, 0.0), Vector2(-0.25, -0.2), Vector2(-0.2, -0.55)]))
+			out.append(PackedVector2Array([Vector2(0.05, -1), Vector2(0.28, -0.6), Vector2(0.55, -0.28), Vector2(0.66, 0.15), Vector2(0.56, 0.58),
+				Vector2(0.3, 0.86), Vector2(0, 0.93), Vector2(-0.3, 0.86), Vector2(-0.56, 0.58), Vector2(-0.64, 0.15), Vector2(-0.5, -0.25),
+				Vector2(-0.36, 0.02), Vector2(-0.18, -0.4)]))
 		"drop":
 			var d := PackedVector2Array([Vector2(0, -1)])
 			for k in 17:

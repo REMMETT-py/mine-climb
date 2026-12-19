@@ -14,6 +14,8 @@ var _version: Label
 var _time := 0.0
 var _started := false
 var _embers: CPUParticles2D
+var _menu: Menu
+var _maker: FlagMaker
 
 
 func _ready() -> void:
@@ -104,19 +106,45 @@ func _ready() -> void:
 	var menu := Menu.new()
 	add_child(menu)
 	menu.setup(ids, "", false, false, 470.0 if ids.size() > 7 else 520.0)
+	_menu = menu
 	menu.chosen.connect(func(id: String) -> void:
-		if _started:
+		if _started or _maker != null:
 			return
 		if id == "quit":
 			get_tree().quit()
+		elif Online.needs_flag():
+			# Signed in and no flag yet: the banner maker comes before the first Start (D-090).
+			open_flag_maker(id == "new")
 		else:
 			_started = true
 			begin.emit(id == "new"))
+	menu.account_closed.connect(func() -> void:
+		if Online.needs_flag() and _maker == null:
+			open_flag_maker(null))
 	if OS.is_debug_build() and "--title-account" in OS.get_cmdline_user_args():
 		menu._on_pressed.call_deferred("account")   # development: screenshots of the account screen
+	if OS.is_debug_build() and ("--title-flag" in OS.get_cmdline_user_args() or "--flag-confirm" in OS.get_cmdline_user_args()):
+		open_flag_maker.call_deferred(null)   # development: screenshots of the banner maker
 	Sfx.loop("title", 0.6)
 	Loc.language_changed.connect(func(_c: String) -> void: _refresh())
 	_refresh()
+
+
+## The banner maker over the title. `then`: true or false starts the climb
+## (new or continued) once the flag is planted; null only comes back here.
+func open_flag_maker(then: Variant) -> void:
+	_maker = FlagMaker.new()
+	_maker.online = Online
+	_menu.visible = false
+	add_child(_maker)
+	_maker.finished.connect(func(planted: bool) -> void:
+		_maker = null
+		_menu.visible = true
+		if planted and then != null and not _started:
+			_started = true
+			begin.emit(bool(then))
+		else:
+			_menu.grab_first.call_deferred())
 
 
 func _exit_tree() -> void:

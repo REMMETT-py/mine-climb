@@ -10,6 +10,8 @@ signal chosen(id: String)
 ## The Performance button in the bottom corner was pressed: the setting is
 ## already changed and stored; whoever shows the world applies it at once.
 signal performance_changed(on: bool)
+## The account screen was closed (the title then offers the banner maker, D-090).
+signal account_closed
 
 const VIEW := Vector2(1920, 1080)
 const ADMIN_COLUMNS := 8        # level buttons in a line of the admin strip (15 levels: two lines)
@@ -109,6 +111,14 @@ func setup(ids: Array, heading_key := "", dim := false, _unused := false, top :=
 	_column.size = Vector2(width, 0)
 	_place()
 	_link_perf()
+
+
+## Gives the keys and the controller the first button again (after a screen over the menu closes).
+func grab_first() -> void:
+	for id: String in _ids:
+		if _buttons.has(id) and (_buttons[id] as Button).is_visible_in_tree():
+			(_buttons[id] as Button).grab_focus()
+			return
 
 
 ## One short line of the climb's numbers under the heading (the pause menu):
@@ -347,7 +357,8 @@ func _on_pressed(id: String) -> void:
 			screen.closed.connect(func() -> void:
 				_column.visible = true
 				_account.visible = true
-				_account.grab_focus.call_deferred())
+				_account.grab_focus.call_deferred()
+				account_closed.emit())
 		"controls":
 			_column.visible = false
 			if _perf != null:
