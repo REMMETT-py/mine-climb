@@ -563,8 +563,8 @@ Every built obstacle set-up, rendered from `tools/obstacles.json`. `tools/check_
 | B08-S09-O01 | B08-S09 | cart_ride, short_hop, timber_collapse | none | 63 | 9 | `02933151bdc8bb16` | `game/data/replays/world_route.json` |
 | B08-S09-O02 | B08-S09 | bounce_cap, cart_ride, short_hop | none | 64 | 9 | `1c51aac3b7a64411` | `game/data/replays/world_route.json` |
 | B08-S10-O01 | B08-S10 | winch_counterweight, hook_static, swing_transfer | none | 64 | 9 | `1d727c972f902887` | `game/data/replays/world_route.json` |
-| B08-S10-O02 | B08-S10 | winch_counterweight, swing_transfer, release_launch | none | 66 | 10 | `c34c641ece43b4f0` | `game/data/replays/world_route.json` |
-| B08-S10-O03 | B08-S10 | winch_counterweight, hook_crumbling, swing_transfer | none | 67 | 10 | `bb0337d25080f5bb` | `game/data/replays/world_route.json` |
+| B08-S10-O02 | B08-S10 | winch_counterweight, swing_transfer, release_launch | none | 66 | 10 | `80e5fb97d90d84d7` | `game/data/replays/world_route.json` |
+| B08-S10-O03 | B08-S10 | winch_counterweight, hook_crumbling, swing_transfer | none | 67 | 10 | `0ec7de855eca2c43` | `game/data/replays/world_route.json` |
 | B08-S11-O01 | B08-S11 | timber_collapse, hook_crumbling, crumble_ledge, swing_timing | none | 68 | 11 | `a5218530cc9d952d` | `game/data/replays/world_route.json` |
 | B08-S12-O01 | B08-S12 | cart_ride, run_gap, release_launch | none | 69 | 12 | `147ad2e97ded49f8` | `game/data/replays/world_route.json` |
 | B08-S13-O01 | B08-S13 | hook_shatter, winch_counterweight, slick_rock, timber_collapse | none | 70 | 12 | `7f0536c7350fe3fe` | `game/data/replays/world_route.json` |

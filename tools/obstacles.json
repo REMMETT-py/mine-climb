@@ -11971,13 +11971,13 @@
    "modifiers": [],
    "difficulty": 66,
    "fall_cost_m": 10.0,
-   "layout_hash": "c34c641ece43b4f0",
+   "layout_hash": "80e5fb97d90d84d7",
    "replay": "game/data/replays/world_route.json",
    "area": [
     10091.13,
     2133.1,
     10107.93,
-    2141.0
+    2141.6
    ]
   },
   {
@@ -11992,11 +11992,11 @@
    "modifiers": [],
    "difficulty": 67,
    "fall_cost_m": 10.0,
-   "layout_hash": "bb0337d25080f5bb",
+   "layout_hash": "0ec7de855eca2c43",
    "replay": "game/data/replays/world_route.json",
    "area": [
     10095.73,
-    2137.9,
+    2138.5,
     10107.93,
     2148.2
    ]

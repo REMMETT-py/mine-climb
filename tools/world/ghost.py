@@ -1123,9 +1123,10 @@ def build(world, t) -> list:
     # the right wall's shelf.
     lv10 = (X(10.0), Y(170.0))
     run10 = {"lever": list(lv10), "go": 360, "hold": 300, "back": 360}
-    G10 = W.hook(X(8.6), Y(165.6), 0.4, 1.5, kind="lift", lever=list(lv10), lift=dict(run10, rise=-3.0))
-    G11 = W.hook(X(13.0), Y(161.8), 0.4, 1.5, kind="lift", lift=dict(run10, rise=5.0))
-    R16 = rock(X(17.2), SR, Y(165.6))
+    # The two rings hang either side of the next room's cage shaft.
+    G10 = W.hook(X(6.9), Y(165.6), 0.4, 1.5, kind="lift", lever=list(lv10), lift=dict(run10, rise=-3.0))
+    G11 = W.hook(X(10.6), Y(161.8), 0.4, 1.5, kind="lift", lift=dict(run10, rise=5.0))
+    R16 = rock(X(15.4), SR, Y(166.2))
     lamp(X(19.4), Y(165.4))
     with nope("the far ring at rest: below a throw to the shelf", tag="u3", limit=1400):
         t.go("R", "x>=", L14[1] - 0.3)
@@ -1161,11 +1162,15 @@ def build(world, t) -> list:
     G12 = W.hook(X(13.6), Y(169.8), 0.4, 1.5, kind="lift", lever=list(lv12),
                  lift={"lever": list(lv12), "rise": -3.0, "go": 300, "hold": 360, "back": 300})
     # The cage waits low, under the swing of the room below's weights.
-    C12 = (X(7.6), X(9.6), Y(159.2))
+    C12 = (X(7.9), X(9.9), Y(159.2))
     rise12 = 9.8
     W.machine("lever", C12[0], C12[2] - 0.3, C12[1], C12[2], IRON, lever=list(lv12), rise=rise12, go=520, hold=360, back=520)
-    G13 = W.hook(X(4.4), Y(174.4), 0.4, 1.5, kind="rotten")
-    K11 = rock(X(7.8), X(10.6), Y(172.8), IRON)
+    G13 = W.hook(X(4.8), Y(174.4), 0.4, 1.5, kind="rotten")
+    # The bracket is a landing over the cage shaft: the winch chain runs up
+    # through a slot in it, too narrow to fall through.
+    K11 = (X(7.8), X(10.6), Y(172.8))
+    rock(K11[0], C12[0] + 0.8, K11[2], IRON)
+    rock(C12[0] + 1.2, K11[1], K11[2], IRON)
     W.prop("scaffold", K11[0], K11[2], w=3.0, low=Y(168.0))
     t.go("L", "x<=", R16[0] + 0.3)
     t.go("LJ", "steps", 8)
@@ -1193,7 +1198,7 @@ def build(world, t) -> list:
         t.go("", "steps", 300)
         t.go("L", "steps", 60)      # off the cap it bounces on, the way a player would
         t.go("", "landed")
-        t.go("", "steps", 1200)
+        t.go("", "steps", 2000)    # the skip it may drop into carries it on, then down
         t.go("", "check", {"y": [F - 0.05, R16[2] + 0.05], "grounded": True})
     t.go("L", "x<=", K11[0] + 0.8)
     t.go("", "vx>=", 0.0)
