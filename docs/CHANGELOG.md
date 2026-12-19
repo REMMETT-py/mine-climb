@@ -2,6 +2,10 @@
 
 What exists, newest first. Written for a reader who was not here.
 
+## 0.8.2 (19 Dec 2026): the shaft dressed
+
+- Timber and iron shaft sets on the back wall of the Sigh every 5 to 8 m, wall to wall, up to the top pylon, with straps, bolts, slack cables, marker plates and chain stubs. Dim and far back, never read as a ledge.
+
 ## 0.8.1 (19 Dec 2026): no more freezes when falling or jumping, the shaft held up
 
 - **Freezes and "crashes"**: a chunk of cave coming near the camera was built in one go (0.2 to 0.9 s). A jump or a fall near a chunk edge froze the game; fast flight froze it for seconds (the crash report of 19 Dec ends mid-flight with no error). Chunks are now built a slice per frame, ahead of a fall, props one at a time, and nothing around the camera is let go.
