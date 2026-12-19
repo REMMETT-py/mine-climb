@@ -37,6 +37,11 @@ begin
                and created_at > now() - interval '24 hours') then
     return;
   end if;
+  -- At most three codes a day for one name: fifteen guesses at a six-digit code.
+  if (select count(*) from public.mc_reset_requests
+      where user_id = v_user and created_at > now() - interval '24 hours') >= 3 then
+    return;
+  end if;
   if (select count(*) from public.mc_reset_requests where created_at > now() - interval '1 hour') > 200 then
     raise exception 'mc_busy' using errcode = 'P0001';
   end if;
