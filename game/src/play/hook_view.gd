@@ -29,6 +29,7 @@ var crystal := false          # a crystal ring (Singing Crystals, D-065): a ring
 var regrow := -1.0            # a broken crystal ring: 0 just broken .. 1 whole again; below 0 = whole
 var bell := false             # a bell ring (D-065): the same red ring, its chain hung from a bell of humming crystal
 var ringing := 0.0            # seconds left of a bell's glow after it was caught
+var great_bell := false       # Ghost Mine's bells (The Bells): a swaying ring is the clapper of a bronze bell
 
 var _time := 0.0
 var _pulse := 0.0
@@ -41,6 +42,9 @@ const ROOF_PX := 9.0 * Units.PX_PER_M   # with none, how far it climbs before it
 
 func setup(radius_m: float, chain_m: float, mount_m: float, p_kind: String = "ring") -> void:
 	kind = p_kind
+	if kind == "mine_bell":
+		great_bell = true
+		kind = "ring"
 	radius_px = Units.m(radius_m)
 	chain_px = Units.m(chain_m)
 	mount_px = Units.m(mount_m)
@@ -106,7 +110,9 @@ func _find_mount() -> void:
 
 
 func _draw() -> void:
-	if pivot != Vector2.INF:
+	if pivot != Vector2.INF and great_bell:
+		_draw_great_bell()
+	elif pivot != Vector2.INF:
 		# A swaying ring hangs from a pale fungal stalk rooted in the roof.
 		draw_line(pivot, Vector2(0, -radius_px), Color(0.74, 0.8, 0.74), 7.0)
 		draw_line(pivot, Vector2(0, -radius_px), Color(0.36, 0.95, 0.86, 0.5), 2.0)
@@ -173,6 +179,30 @@ func _draw() -> void:
 	var color := COL_RING.lerp(COL_RING_HOT, _pulse)
 	draw_arc(Vector2.ZERO, radius_px * (1.0 + 0.12 * _pulse), 0.0, TAU, 40, color, maxf(8.0, radius_px * 0.26), true)
 	draw_arc(Vector2.ZERO, radius_px * (1.0 + 0.12 * _pulse) + radius_px * 0.1, -2.4, -0.9, 12, Color(1, 0.75, 0.65, 0.7), 2.0, true)
+
+
+## A great bronze bell hung from an iron yoke at the pivot, swinging with its
+## clapper: the iron rod down to the red ring. Drawn along the rod, so the bell
+## tilts as it swings.
+func _draw_great_bell() -> void:
+	var tip := Vector2(0, -radius_px)
+	var d := (tip - pivot).normalized()
+	var n := Vector2(-d.y, d.x)
+	draw_line(pivot, tip, Color(0.2, 0.17, 0.2), 9.0)
+	draw_line(pivot, tip, Color(0.55, 0.46, 0.5), 3.0)
+	var bronze := Color(0.46, 0.33, 0.22)
+	var lit := Color(0.86, 0.64, 0.42)
+	var body := PackedVector2Array([
+		pivot - d * 22.0 - n * 22.0, pivot - d * 22.0 + n * 22.0,
+		pivot + d * 8.0 + n * 40.0, pivot + d * 58.0 + n * 50.0, pivot + d * 72.0 + n * 64.0,
+		pivot + d * 72.0 - n * 64.0, pivot + d * 58.0 - n * 50.0, pivot + d * 8.0 - n * 40.0])
+	draw_colored_polygon(body, bronze)
+	draw_line(pivot + d * 72.0 - n * 64.0, pivot + d * 72.0 + n * 64.0, lit, 4.0)
+	draw_line(pivot - d * 20.0 + n * 20.0, pivot + d * 8.0 + n * 38.0, Color(lit, 0.7), 2.0)
+	draw_line(pivot + d * 30.0 - n * 44.0, pivot + d * 30.0 + n * 44.0, Color(bronze.darkened(0.35), 0.9), 3.0)
+	# The yoke: a dark iron block on the axle.
+	draw_rect(Rect2(pivot - Vector2(30, 12), Vector2(60, 16)), Color(0.18, 0.15, 0.18))
+	draw_circle(pivot, 7.0, Color(0.62, 0.52, 0.56))
 
 
 ## Chain links from `from` to `to`, fading by `fade_end` towards `to`; with

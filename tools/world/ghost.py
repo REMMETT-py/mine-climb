@@ -2049,8 +2049,12 @@ def build(world, t) -> list:
     st29 = [ST29[0] + 0.6, ST29[3] - 0.1]
     W.drip(X(16.4), Y(341.25), Y(322.4), 360, phase=0, swell=60, push=1)
     W.props[-1]["len"] = 0.2
-    L28 = rock(SL, X(3.0), Y(339.4))
-    lamp(X(0.8), Y(339.4))
+    rock(SL, X(1.6), Y(339.4))
+    L28 = (SL, X(3.0), Y(339.4))                    # its far end is the next room's piston, flush at rest
+    PS30 = (X(1.6), Y(339.1), X(3.0), Y(339.4))
+    W.machine("clock", *PS30, IRON, rise=1.0, period=480, phase=341, go=30, hold=60, back=120, throw=4.0)
+    ps30 = [PS30[0] + 0.7, PS30[3] - 0.1]
+    lamp(X(0.4), Y(339.4))
     W.prop("wall_pipes", SR - 0.4, Y(326.0), h=14.0, n=3)
     W.sign(X(16.4), Y(327.0), "B08_SIGN_SLALOM")
     end29 = SK29[0] - 14.4
@@ -2070,7 +2074,7 @@ def build(world, t) -> list:
             t.go("", "steps", 1200)
             t.go("", "check", {"y": [TK[2] - 0.1, Y(326.0)]})
     t.go("", "mach_y<=", st29 + [ST29[3] - 3.39])
-    with t.choose(f"w{next(names)}", list(range(0, 720, 6)), need=4, what="when to step into the skip, by the stamper's beat", limit=2000) as v:
+    with t.choose(f"w{next(names)}", list(range(0, 720, 6)), need=4, what="when to step into the skip, by the stamper's beat", limit=2800) as v:
         t.go("", "steps", v)
         t.go("R", "x>=", SK29[0] + 0.6)
         t.go("", "vx<=", 0.0)
@@ -2088,7 +2092,59 @@ def build(world, t) -> list:
     t.go("", "vx>=", 0.0)
     done(R27, L28)
 
-    END = L28
+    # ================================================================ S30 The Bells (set: hook_moving + swing_transfer + bounce_buffer)
+    room("B08-S30-O01", ["hook_moving", "swing_transfer", "bounce_buffer"], 1, 1.0, 339.4, 77, 12.0)
+    # The Bells: two great bells hang across the shaft from iron arms, one
+    # from each wall, swinging in turn on the plant's beat. Each clapper is a
+    # red ring. The piston at the end of the shelf knocks on the same beat:
+    # press jump early and it throws you to the first clapper as its bell
+    # swings over; ride it out, let go to the second as it swings to meet
+    # you, and from the second up onto the right wall.
+    def bell(px, py, arm, angle, period, phase):
+        h = W.hook(px, py - arm, 0.4, 1.5, kind="mine_bell")
+        h["sway"] = {"pivot": [round(px, 4), round(py, 4)], "angle": float(angle), "period": int(period), "phase": int(phase)}
+        return h
+    W.box(SL - WALL_IN, Y(355.2), X(6.4), Y(355.7), IRON)            # the first bell's arm, out of the left wall
+    W.box(X(12.0), Y(356.0), SR + WALL_IN, Y(356.5), IRON)           # the second's, out of the right
+    B1 = bell(X(5.6), Y(355.2), 6.0, 0.45, 480, 0)
+    B2 = bell(X(12.8), Y(356.0), 6.0, 0.45, 480, 240)
+    R29 = rock(X(17.4), SR, Y(348.2))
+    lamp(X(19.4), Y(348.2))
+    W.sign(X(0.9), Y(341.6), "B08_SIGN_BELLS")
+    t.go("", "mach_y<=", ps30 + [PS30[3] + 0.01])
+    t.go("R", "x>=", PS30[0] + 0.6)
+    t.go("", "vx<=", 0.0)
+    with nope("the throw with no press: short of the first bell", tag="b1", limit=600):
+        t.go("", "vy>=", 5.0)
+        t.go("S", "mode", "HOOK", ring_aim(B1))
+    t.go("", "mach_y>=", ps30 + [PS30[3] + 0.02])
+    with t.choose(f"e{next(names)}", list(range(0, 30)), need=3, what="when in the stroke to press jump") as v:
+        t.go("", "steps", v)
+        t.go("J", "vy>=", 5.0)
+        t.go("JS", "mode", "HOOK", ring_aim(B1))
+        t.go("S", "check", {"y": [Y(343.0), Y(350.0)]})
+    with proof("let go of the first bell at once: down onto the shelf or the drift's roof", tag="b2", limit=2400):
+        t.go("", "steps", 20)
+        t.go("", "steps", 900)
+        t.go("", "check", {"y": [Y(325.5), Y(340.5)]})
+    with t.choose(f"k{next(names)}", list(range(0, 480, 4)), need=3, what="when to let go of the first bell for the second", limit=1400) as v:
+        t.go("S", "steps", v, ring_aim(B1))
+        t.go("R", "steps", 3, ring_aim(B2))
+        t.go("RS", "mode", "HOOK", ring_aim(B2))
+        t.go("S", "check", {"y": [Y(343.0), Y(351.0)]})
+    with t.choose(f"k{next(names)}", list(range(0, 480, 4)), need=3, what="when to let go of the second bell for the right wall", limit=1400) as v:
+        t.go("S", "steps", v, ring_aim(B2))
+        t.go("R", "land", [R29[2], R29[0] - 0.3, R29[1] + 0.3])
+    with proof("a miss off the right wall's shelf drops onto the girder or the skip's shelf", tag="b3"):
+        t.go("L", "x<=", R29[0] - 0.6)
+        t.go("", "landed")
+        t.go("", "steps", 600)
+        t.go("", "check", {"y": [Y(324.5), Y(341.9)]})
+    t.go("R", "x>=", X(19.0))
+    t.go("", "vx<=", 0.0)
+    done(L28, R29)
+
+    END = R29
     # (more rooms follow)
     top = END[2]
     stop(60)

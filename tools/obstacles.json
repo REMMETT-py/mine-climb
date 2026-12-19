@@ -12415,13 +12415,34 @@
    "modifiers": [],
    "difficulty": 76,
    "fall_cost_m": 14.0,
-   "layout_hash": "7b86488a3fab6fdb",
+   "layout_hash": "5806f628077de4d9",
    "replay": "game/data/replays/world_route.json",
    "area": [
     10106.52,
     2292.1,
     10126.52,
     2310.0
+   ]
+  },
+  {
+   "id": "B08-S30-O01",
+   "biome": "B08",
+   "segment": "B08-S30",
+   "mechanics": [
+    "hook_moving",
+    "swing_transfer",
+    "bounce_buffer"
+   ],
+   "modifiers": [],
+   "difficulty": 77,
+   "fall_cost_m": 12.0,
+   "layout_hash": "ee27227ca56e3ce0",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    10106.52,
+    2306.9,
+    10126.52,
+    2318.8
    ]
   }
  ],
