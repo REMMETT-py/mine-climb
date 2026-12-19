@@ -12330,12 +12330,12 @@
    "modifiers": [],
    "difficulty": 70,
    "fall_cost_m": 8.0,
-   "layout_hash": "e90a1e314622fc5e",
+   "layout_hash": "add1d11ee01ab55d",
    "replay": "game/data/replays/world_route.json",
    "area": [
     10106.52,
     2255.5,
-    10123.92,
+    10126.52,
     2266.4
    ]
   },
@@ -12345,19 +12345,40 @@
    "segment": "B08-S27",
    "mechanics": [
     "hook_gear",
-    "moss_wall",
+    "timber_collapse",
     "crumble_ledge"
    ],
    "modifiers": [],
    "difficulty": 71,
    "fall_cost_m": 8.0,
-   "layout_hash": "be9610be4426649c",
+   "layout_hash": "8b70983c501b2e95",
    "replay": "game/data/replays/world_route.json",
    "area": [
     10106.52,
     2263.3,
-    10123.92,
-    2276.6
+    10126.52,
+    2278.8
+   ]
+  },
+  {
+   "id": "B08-S28-O01",
+   "biome": "B08",
+   "segment": "B08-S28",
+   "mechanics": [
+    "hook_gear",
+    "hook_underwater",
+    "timber_collapse"
+   ],
+   "modifiers": [],
+   "difficulty": 74,
+   "fall_cost_m": 12.0,
+   "layout_hash": "f8a429250fdd3cf0",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    10106.52,
+    2275.7,
+    10112.92,
+    2286.8
    ]
   }
  ],

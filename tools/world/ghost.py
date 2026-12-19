@@ -1824,7 +1824,7 @@ def build(world, t) -> list:
     t.go("", "steps", 120)
 
     # ================================================================ S27 Ring on a Wheel (teach: hook_gear)
-    def ride(h, top_y, d, to, steps=(0, 150, 3), need=3, what="when to let go at the top of the wheel"):
+    def ride(h, top_y, d, to, steps=(0, 210, 3), need=3, what="when to let go at the top of the wheel"):
         """Hanging on ring h as its wheel carries it up: hold until it is at
         top_y, then let go a searched number of steps later toward d, land on `to`."""
         K = "R" if d > 0 else "L"
@@ -1842,7 +1842,7 @@ def build(world, t) -> list:
     WC27, WR27, WT27 = (X(9.6), Y(295.6)), 3.6, 1200
     G24 = W.hook(WC27[0], WC27[1] - WR27, 0.4, 1.5, kind="gear",
                  gear={"center": [WC27[0], WC27[1]], "r": WR27, "turn": 0.75, "period": WT27, "dir": -1})
-    K27 = rock(X(14.4), X(17.4), Y(295.8), IRON)
+    K27 = rock(X(14.4), SR, Y(295.8), IRON)
     W.prop("scaffold", K27[0], K27[2], w=3.0, low=Y(289.0))
     lamp(X(17.0), Y(295.8))
     t.go("R", "x>=", L24[1] - 0.6)
@@ -1866,48 +1866,50 @@ def build(world, t) -> list:
         t.go("RJ", "steps", 8)
         grab(G24, "RJ")
     ride(G24, WC27[1] + WR27 - 0.05, 1, K27)
-    drop_from(-1, K27[0], F, L24[2], wait=0, tag="w3", why="a miss off the bracket drops onto the gallery or the route below")
-    t.go("R", "x>=", K27[1] - 0.8)
-    t.go("", "vx<=", 0.0)
+    fall_to(-1, K27[0], (F, L24[2]), "a miss off the bracket drops onto the gantry or the route below", tag="w3")
+    t.go("L", "x<=", X(16.2))
+    t.go("", "vx>=", 0.0)
     done(L24, K27)
 
-    # ---------------------------------------------------------------- O02 Moss to the Wheel
-    room("B08-S27-O02", ["hook_gear", "moss_wall", "crumble_ledge"], 1, 16.6, 295.8, 71, 8.0)
-    # The seep has greened the right wall over the bracket. A second wheel
-    # turns the other way, out of any jump: run at the moss, kick back off
-    # it and catch the ring as it climbs the wheel's near side; let go over
-    # the top onto a crust of ash on an arm, and on at once to the left wall.
-    W.box(X(19.3), Y(296.6), SR + 1.5, Y(302.2), MOSS)
-    WC28, WR28, WT28 = (X(14.0), Y(302.4)), 3.0, 1000
-    G25 = W.hook(WC28[0] + WR28, WC28[1], 0.4, 1.5, kind="gear",
-                 gear={"center": [WC28[0], WC28[1]], "r": WR28, "turn": 0.0, "period": WT28, "dir": 1})
-    A27 = (X(8.0), X(9.8), Y(304.4))
+    # ---------------------------------------------------------------- O02 Board to the Wheel
+    room("B08-S27-O02", ["hook_gear", "timber_collapse", "crumble_ledge"], 1, 16.2, 295.8, 71, 8.0)
+    # A second wheel turns the other way, its ring out of any jump from the
+    # bracket. An old board is bolted to the wall over it: up onto the
+    # board, and its second is all you have to catch the ring as it climbs
+    # the near side. Let go over the top onto a crust of ash on an arm, and
+    # on at once to the left wall.
+    WC28, WR28, WT28 = (X(14.6), Y(305.4)), 3.0, 1000
+    G25 = W.hook(WC28[0], WC28[1] + WR28, 0.4, 1.5, kind="gear",
+                 gear={"center": [WC28[0], WC28[1]], "r": WR28, "turn": 0.25, "period": WT28, "dir": 1})
+    P27 = plank(X(18.0), X(19.6), Y(298.3))
+    W.box(X(19.6), Y(297.9), SR + WALL_IN, Y(298.1), IRON)      # its iron bracket into the wall
+    A27 = (X(8.0), X(9.8), Y(306.6))
     W.box(A27[0], A27[2] - 0.75, A27[1], A27[2] - 0.35, IRON)
     W.box(A27[0], A27[2] - 0.35, A27[1], A27[2], ASH)
-    L25 = rock(SL, X(5.2), Y(306.0))
-    lamp(X(0.6), Y(306.0))
-    with nope("no kick: from the bracket the ring is out of reach", tag="m1", limit=1400):
-        with t.choose(f"x{next(names)}", list(range(0, WT28, 25)), need=1, what="no kick") as v:
+    L25 = rock(SL, X(5.2), Y(308.2))
+    lamp(X(0.6), Y(308.2))
+    t.go("L", "x<=", X(14.9))
+    t.go("", "vx>=", 0.0)
+    with nope("from the bracket the ring is out of reach: it needs the board", tag="m1", limit=1400):
+        with t.choose(f"x{next(names)}", list(range(0, WT28, 25)), need=1, what="no board") as v:
             t.go("", "steps", v)
-            t.go("RJ", "steps", 20)
-            t.go("RJS", "mode", "HOOK", ring_aim(G25))
-    with proof("the kick without the ring: down onto the bracket or the route below", tag="m3"):
-        t.go("RJ", "x>=", X(18.2))
-        t.go("R", "wall", 1)
-        t.go("LJ", "steps", 1)
-        t.go("L", "steps", 40)
-        t.go("", "landed")
-        t.go("", "steps", 600)
+            t.go("LJ", "steps", 20)
+            t.go("LJS", "mode", "HOOK", ring_aim(G25))
+            t.go("S", "check", {"y": [WC28[1] - WR28 - 4.6, WC28[1] + WR28]})
+    with proof("the board without the ring: down onto the gantry or the route below", tag="m3"):
+        t.go("R", "x>=", X(16.9))
+        t.go("RJ", "land", [P27[2], P27[0] - 0.3, P27[1] + 0.3])
+        t.go("", "steps", 900)
         t.go("", "check", {"y": [F - 0.05, K27[2] + 0.05], "grounded": True})
     t.go("", "ring_y<=", WC28[1] - WR28 + 0.05, ring_aim(G25))
-    with t.choose(f"w{next(names)}", list(range(0, WT28, 10)), need=3, what="when to run at the moss, by the wheel's turn", limit=1400) as v:
+    with t.choose(f"w{next(names)}", list(range(0, WT28, 10)), need=3, what="when to go for the board, by the wheel's turn", limit=1400) as v:
         t.go("", "steps", v)
-        t.go("RJ", "x>=", X(18.2))
-        t.go("R", "wall", 1)
-        t.go("LJ", "steps", 1)
-        t.go("L", "steps", 2, ring_aim(G25))
-        t.go("LS", "mode", "HOOK", ring_aim(G25))
-        t.go("S", "check", {"x": [X(10.0), X(18.0)], "y": [WC28[1] - WR28 - 3.0, WC28[1] + WR28]})
+        t.go("R", "x>=", X(16.9))
+        t.go("RJ", "land", [P27[2], P27[0] - 0.3, P27[1] + 0.3])
+        t.go("L", "steps", 4)
+        t.go("LJ", "steps", 8)
+        t.go("LJS", "mode", "HOOK", ring_aim(G25))
+        t.go("S", "check", {"y": [WC28[1] - WR28 - 4.6, WC28[1] + WR28]})
     ride(G25, WC28[1] + WR28 - 0.05, -1, A27, need=3, what="when to let go over the top for the ash crust")
     go_on(-1, L25, edge=A27[0], lo=-0.3, hi=0.6, n=10, what="off the crust before it breaks")
     drop_from(1, L25[1], F, K27[2], wait=200, tag="m2", why="a miss off the wall shelf drops onto the bracket or the route below")
@@ -1915,7 +1917,52 @@ def build(world, t) -> list:
     t.go("", "vx>=", 0.0)
     done(K27, L25)
 
-    END = L25
+    # ================================================================ S28 Top of the Turn (test: hook_gear + hook_underwater + release_launch)
+    room("B08-S28-O01", ["hook_gear", "hook_underwater", "timber_collapse"], 1, 1.2, 308.2, 74, 12.0)
+    # The Sump: an iron sump tank hangs off the right wall over the wheel
+    # below, full of black water, and a bigger wheel turns over it, dipping
+    # its ring through the water at the bottom of every turn. An old board
+    # to its rim, and in. Catch the ring as it passes under you and hold:
+    # the wheel lifts you out up the far side and over the top. Let go at
+    # the top of the turn, and it throws you back over to the left wall.
+    TK = (X(9.2), X(18.6), Y(309.5), Y(312.8))          # x0, x1 (the right wall of the tank is the shaft's), floor, rim
+    W.box(TK[0], TK[2] - 0.4, SR + WALL_IN, TK[2], IRON)
+    W.box(TK[0], TK[2], TK[0] + 0.4, TK[3], IRON)
+    W.box(TK[1], TK[2], SR + WALL_IN, TK[3], IRON)
+    SUMP = TK[3] - 0.4
+    W.water(TK[0] + 0.4, TK[2], TK[1], SUMP)
+    P28 = plank(X(7.4), X(9.2), Y(310.4))       # bolted to the tank's wall
+    WC29, WR29, WT29 = (X(14.1), Y(314.7)), 4.0, 1200
+    G26 = W.hook(WC29[0], WC29[1] + WR29, 0.4, 1.5, kind="gear",
+                 gear={"center": [WC29[0], WC29[1]], "r": WR29, "turn": 0.25, "period": WT29, "dir": 1})
+    L26 = rock(SL, X(6.4), Y(316.2))
+    lamp(X(0.6), Y(316.2))
+    t.go("R", "x>=", L25[1] - 0.6)
+    t.go("", "vx<=", 0.0)
+    leap(1, L25[1], P28, lo=0.0, hi=1.2, n=13, what="out to the board", back=False)
+    with t.choose(f"g{next(names)}", spread(P28[1] - 0.6, P28[1], 7), need=2, what="off the board, over the rim", unit="m") as v:
+        t.go("R", "x>=", v)
+        t.go("RJ", "x>=", TK[0] + 1.2)
+        t.go("D", "steps", 90)
+        t.go("", "check", {"x": [TK[0] + 0.4, TK[1]], "y": [TK[2] - 0.1, SUMP]})
+    with nope("a breach alone: the water throws you nowhere near the left wall", tag="t2", limit=1400):
+        t.go("D", "steps", 120)
+        t.go("LJ", "steps", 60)
+        t.go("L", "land", [L26[2], L26[0] - 0.3, L26[1] + 0.3])
+    t.go("", "ring_y>=", WC29[1] - 0.05, ring_aim(G26))
+    t.go("DS", "mode", "HOOK", ring_aim(G26))
+    t.go("S", "check", {"y": [TK[2] - 0.1, SUMP]})
+    ride(G26, WC29[1] + WR29 - 0.05, -1, L26, steps=(0, 240, 3), what="when to let go at the top of the turn")
+    with proof("a miss off the left shelf drops onto the shelf below", tag="t3"):
+        t.go("R", "x>=", L26[1] + 0.6)
+        t.go("", "landed")
+        t.go("", "steps", 600)
+        t.go("", "check", {"y": [F - 0.05, L25[2] + 0.05], "grounded": True})
+    t.go("L", "x<=", X(1.0))
+    t.go("", "vx>=", 0.0)
+    done(L25, L26)
+
+    END = L26
     # (more rooms follow)
     top = END[2]
     stop(60)
