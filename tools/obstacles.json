@@ -12338,6 +12338,27 @@
     10123.92,
     2266.4
    ]
+  },
+  {
+   "id": "B08-S27-O02",
+   "biome": "B08",
+   "segment": "B08-S27",
+   "mechanics": [
+    "hook_gear",
+    "moss_wall",
+    "crumble_ledge"
+   ],
+   "modifiers": [],
+   "difficulty": 71,
+   "fall_cost_m": 8.0,
+   "layout_hash": "be9610be4426649c",
+   "replay": "game/data/replays/world_route.json",
+   "area": [
+    10106.52,
+    2263.3,
+    10123.92,
+    2276.6
+   ]
   }
  ],
  "built_biomes": [
