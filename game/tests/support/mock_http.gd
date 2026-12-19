@@ -11,7 +11,7 @@ var _waiting: Array = []
 
 func send(method: int, url: String, headers: PackedStringArray, body: String, done: Callable) -> void:
 	var parsed: Variant = NetHttp.parse(body)
-	calls.append({"method": method, "url": url, "headers": headers, "body": parsed})
+	calls.append({"method": method, "url": url, "headers": headers, "body": parsed, "raw": body})
 	var reply: Array = replies.pop_front() if not replies.is_empty() else [0, null]
 	if hold:
 		_waiting.append([done, reply])
