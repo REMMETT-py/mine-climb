@@ -2,6 +2,14 @@
 
 What exists, newest first. Written for a reader who was not here.
 
+## Unreleased: online, first part (D-075)
+
+- **Crash reports:** if the game did not close normally, the next start sends the end of its log, the version, Windows version, video card and where you were to the server, so crashes can finally be found. No account needed.
+- **Accounts:** top right of the title screen, **Sign in**: a name and a password, no email. Names are unique, 3 to 16 characters, and rude or reserved ones are refused. You stay signed in. Sign out and Delete account are on the same screen.
+- **Ruben is the admin:** in released builds, flight and the level buttons are only for the account named Ruben (the server says so; no game file can change it).
+- **Other players, live:** signed in, you see everyone climbing in your level as pale miners with their names, moving smoothly. They never block you and never change your climb.
+- **Where others stopped:** players who are not playing right now show as a small pile of stones with their name, where they last were.
+
 ## Unreleased (after 0.7.6): drains that work, a harder Glow Forest, mixed rooms
 
 - **Drains that really drain** (D-073): a pit that drains now tips its floor toward the hole steeply enough to slide on (long pits lay flat before, so a miss just stood there); no chute opens into a moss wall a room kicks off; steep chutes are taller inside; a drain never sends you below the level's own pylon.

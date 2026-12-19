@@ -101,20 +101,22 @@ Before that, fifteen levels, not eighteen (Ruben, 17 Dec 2026, D-063): Endless R
 - [ ] Stuck-spot sweep (a bot dropped along the route always gets back to the path)
 - [ ] Screenshot sheet of every level, blend and cinematic beat, looked at before each release
 
-## Online, accounts and banners (design bible §9; Ruben again on 17 Dec 2026; built after the 12 levels, D-040)
+## Online, accounts and banners (design bible §9; Ruben again on 17 Dec 2026; started 19 Dec 2026 at Ruben's request, D-075)
 
-- [ ] An account is needed to play: sign up or log in at the title screen; every username unique; account deletion exists
+- [~] Crash reports: after a crash the next start sends the log's tail, version, OS, video card and place to the server (built and tested against a pretend server and in SQL; the first real report will come from Ruben's PC)
+- [~] An account is needed to play: sign up or log in at the title screen; every username unique; account deletion exists (built and tested: name and password, no email, unique without regard to case, rude and reserved names refused on both sides, stay signed in, sign out, delete; not yet required to play; real sign-up untested until "Confirm email" is off)
+- [~] Other players climbing live: pale miners with their names, the 30 nearest, smooth, never solid, never in the simulation, one channel per level, reconnects by itself (built and tested against a pretend socket; first real connection on Ruben's PC)
 - [ ] Banner maker right after sign-up: shape, pattern, colours, icon, border. No drawing or painting, so no bad symbols
 - [ ] Every banner unique: the server refuses one that is the same as, or too close to, an existing one; a banner is permanent
 - [ ] Other players' banners shown on the wall at the height they have reached, updated about once a minute
-- [ ] Logged off: the banner stands in a small pile of stones where the player stopped
+- [~] Logged off: the banner stands in a small pile of stones where the player stopped (the last position is written every minute and shown as a small cairn with the name; the banner on it waits for the banner maker)
 - [ ] Banners at the same spot stand side by side, never stacked; a crowded spot gathers into one pile with a count that opens when you stand by it (Ruben)
 - [ ] Walk past a pile and the player's name, height and play time show for a moment (Ruben liked idea 1)
 - [ ] Everyone who finishes has their banner planted at the Rim for later finishers to see (Ruben liked idea 3)
-- [ ] Security: RLS on every table, no secrets in the repo, admin is server-side only, banners cannot be changed or deleted by users
-- [ ] Admin Mode for Ruben: flight, writes nothing, restores the prior state exactly
-- [ ] Runs cheaply on the free plan
-- [ ] Needs from Ruben at that point: one free Supabase project slot
+- [~] Security: RLS on every table, no secrets in the repo, admin is server-side only, banners cannot be changed or deleted by users (RLS on every mc_ table, checked by `tools/check_online.py`; only the publishable key in the game; is_admin written only by the sign-up trigger; banners not built)
+- [~] Admin Mode for Ruben: flight, writes nothing, restores the prior state exactly (flight and the level strip are now for the server's admin only in released builds; the Admin Mode toggle and snapshot are not built)
+- [~] Runs cheaply on the free plan (numbers in D-075: fine for a few players; a regular crowd needs the paid plan or a lower send rate)
+- [x] Needs from Ruben at that point: one free Supabase project slot (willow-view-lake, shared with his other app)
 
 ## Pylon flyover (Ruben, 17 Dec 2026)
 
