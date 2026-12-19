@@ -398,6 +398,66 @@ def gush():
         + tone(60 - 20 * min(1.0, t * 2), t) * env(t, 0.005, 0.2) * 0.7)
 
 
+# ------------------------------------------------------------------ the ending
+
+def storm():
+    """The blizzard at the mouth of the Sigh: a hard roar with a howl that rises and falls (loops)."""
+    nz = Noise(100, 0.18, 0.01); hiss = Noise(101, 0.7, 0.3); slow = Noise(102, 0.0008)
+    def f(t):
+        g = max(0.25, min(1.0, 0.65 + slow() * 12.0))
+        howl = math.sin(TAU * (310 + 90 * math.sin(TAU * t / 4.7)) * t) * 0.09 * g * g
+        whistle = math.sin(TAU * (760 + 140 * math.sin(TAU * t / 3.1 + 1.0)) * t) * 0.03 * g
+        return nz() * 1.4 * g + hiss() * 0.4 * g + howl + whistle
+    return loopable(make(9.5, f))
+
+
+def static():
+    """The radio between words: hiss with a slow wash and small crackles (loops)."""
+    nz = Noise(110, 0.85, 0.35); r = random.Random(110)
+    pops = [r.uniform(0.05, 4.4) for _ in range(26)]
+    def f(t):
+        s = nz() * (0.7 + 0.3 * math.sin(TAU * t / 1.7)) * 0.6
+        for at in pops:
+            d = t - at
+            if 0 <= d < 0.012:
+                s += r.uniform(-1, 1) * (1.0 - d / 0.012) * 0.9
+        return s
+    return loopable(make(5.0, f))
+
+
+def snow_step(seed):
+    """A boot in deep cold snow: a dry crunch, a little squeak, a soft thump under it."""
+    nz = Noise(seed, 0.55, 0.12); r = random.Random(seed)
+    grains = [r.uniform(0.0, 0.11) for _ in range(14)]
+    def f(t):
+        s = nz() * env(t, 0.01, 0.06) * 0.5 + tone(75, t) * env(t, 0.004, 0.03) * 0.35
+        for at in grains:
+            d = t - at
+            if 0 <= d < 0.008:
+                s += nz() * (1.0 - d / 0.008) * 1.4
+        s += tone(1400 + 300 * r.random(), t) * env(t - 0.03, 0.005, 0.02) * 0.04
+        return s
+    return make(0.22, f)
+
+
+def son_theme():
+    """The son's theme, answered (MUSIC.md section 3): A, F sharp, B and, only here, D.
+    Soft struck notes, far off, each ringing into the next."""
+    notes = [(0.0, 440.0, 1.0), (0.9, 369.99, 0.9), (1.8, 493.88, 0.95), (2.9, 587.33, 1.1)]
+    def f(t):
+        s = 0.0
+        for at, fr, amp in notes:
+            d = t - at
+            if d < 0:
+                continue
+            ring = math.exp(-d / 1.6)
+            s += amp * ring * min(1.0, d / 0.006) * (math.sin(TAU * fr * d) + 0.35 * math.sin(TAU * fr * 2.0 * d) * math.exp(-d / 0.5)
+                + 0.12 * math.sin(TAU * fr * 3.01 * d) * math.exp(-d / 0.3))
+            s += amp * 0.25 * math.sin(TAU * fr * 0.5 * d) * math.exp(-d / 2.4) * min(1.0, d / 0.05)
+        return s
+    return make(7.5, f)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     save("step_a", step(1), 0.5); save("step_b", step(2), 0.5)
@@ -417,6 +477,8 @@ def main():
     save("loop_grind", grind(), 0.45); save("ring_catch", ring_catch(), 0.6); save("chain", chain(), 0.3)
     save("kick", kick(), 0.6); save("rustle", rustle(), 0.4); save("drip", drip(), 0.35)
     save("loop_rush", rush(), 0.45); save("gush", gush(), 0.75)
+    save("loop_storm", storm(), 0.55); save("loop_static", static(), 0.3)
+    save("snow_a", snow_step(120), 0.45); save("snow_b", snow_step(121), 0.45); save("son_theme", son_theme(), 0.45)
     print("sounds written to", os.path.normpath(OUT))
 
 

@@ -270,9 +270,10 @@ func _build_hut(stage: Node2D) -> Dictionary:
 		OpeningSets.grad(c, Rect2(-1100, -700, 2200, 1400), Color(0.1, 0.06, 0.05), Color(0.22, 0.12, 0.08))
 		OpeningSets.radial(c, Vector2(700, 300), 900.0, Color(1.0, 0.5, 0.2, 0.22 + 0.04 * sin(c.t * 9.0)))
 		OpeningSets.radial(c, Vector2(-600, -400), 600.0, Color(0.4, 0.5, 0.9, 0.12))
-		c.draw_set_transform(breath, sin(c.t * 0.8) * 0.01)
+		var held := Transform2D(sin(c.t * 0.8) * 0.01, breath)
+		c.draw_set_transform_matrix(held)
 		c.draw_rect(Rect2(-388, -398, 776, 706), Color(0, 0, 0, 0.35))
-		OpeningSets.draw_son_drawing(c, Rect2(-380, -410, 760, 691), c.t, true)
+		OpeningSets.draw_son_drawing(c, Rect2(-380, -410, 760, 691), c.t, true, held)
 		# Two bare hands holding it by the bottom corners, thumbs on the paper,
 		# the cuffs of the work sweater.
 		for side: float in [-1.0, 1.0]:

@@ -710,8 +710,9 @@ static func hut(parent: Node2D) -> Dictionary:
 
 ## The son's drawing: a yellow sun over a mountain in crayon, the words under
 ## it in a child's hand, one letter turned the wrong way. `wobble` animates
-## the crayon lines a little when it is held.
-static func draw_son_drawing(c: CanvasItem, r: Rect2, t: float, words: bool) -> void:
+## the crayon lines a little when it is held. `base` is the transform the
+## caller drew it under, put back after the backwards letter.
+static func draw_son_drawing(c: CanvasItem, r: Rect2, t: float, words: bool, base := Transform2D.IDENTITY) -> void:
 	c.draw_rect(r, Color(0.97, 0.95, 0.88))
 	c.draw_rect(r, Color(0.8, 0.76, 0.66), false, 1.0)
 	var s := r.size.x / 88.0
@@ -754,9 +755,9 @@ static func draw_son_drawing(c: CanvasItem, r: Rect2, t: float, words: bool) -> 
 			var col := Color(0.86, 0.32, 0.2) if i % 7 != 3 else Color(0.25, 0.35, 0.75)
 			if i == turned and ch != " ":
 				# The letter he always writes backwards.
-				c.draw_set_transform(Vector2(x + adv, y) + jig, 0.0, Vector2(-1, 1))
+				c.draw_set_transform_matrix(base * Transform2D(0.0, Vector2(-1, 1), 0.0, Vector2(x + adv, y) + jig))
 				c.draw_string(font, Vector2.ZERO, ch, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
-				c.draw_set_transform(Vector2.ZERO)
+				c.draw_set_transform_matrix(base)
 			else:
 				c.draw_string(font, Vector2(x, y) + jig, ch, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
 			x += adv * 1.08

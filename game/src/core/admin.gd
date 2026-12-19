@@ -5,9 +5,10 @@ extends RefCounted
 ## that offers one of them asks `allowed()` first, and nothing else.
 
 const OPENING := "res://scenes/opening/opening.tscn"
-## The ending cinematic does not exist yet. Put its scene here (one with a
-## `finished` signal, like the opening) and the "Replay ending" button wakes.
-const ENDING := ""
+## The ending cinematic (a scene with a `finished` signal, like the opening):
+## the "Replay ending" button plays it, and reaching the top of the climb
+## plays it for real (Playground.play_ending).
+const ENDING := "res://scenes/ending/ending.tscn"
 
 
 ## Until the server gate is switched on, the tools stay with every player, as
