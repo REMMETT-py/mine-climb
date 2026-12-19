@@ -1936,6 +1936,8 @@ def build(world, t) -> list:
     G26 = W.hook(WC29[0], WC29[1] + WR29, 0.4, 1.5, kind="gear",
                  gear={"center": [WC29[0], WC29[1]], "r": WR29, "turn": 0.25, "period": WT29, "dir": 1})
     L26 = rock(SL, X(6.4), Y(316.2))
+    W.box(L26[1], L26[2] - 0.4, X(8.6), L26[2], IRON)         # an iron landing stage off its end
+    W.prop("scaffold", L26[1], L26[2] - 0.4, w=2.2, low=Y(313.4))
     lamp(X(0.6), Y(316.2))
     t.go("R", "x>=", L25[1] - 0.6)
     t.go("", "vx<=", 0.0)
@@ -1953,17 +1955,16 @@ def build(world, t) -> list:
     t.go("DS", "mode", "HOOK", ring_aim(G26))
     t.go("S", "check", {"y": [TK[2] - 0.1, SUMP]})
     ride(G26, WC29[1] + WR29 - 0.05, -1, L26, steps=(0, 240, 3), what="when to let go at the top of the turn")
-    with proof("a miss off the left shelf drops onto the shelf below", tag="t3"):
-        t.go("R", "x>=", L26[1] + 0.6)
-        t.go("", "landed")
-        t.go("", "steps", 600)
-        t.go("", "check", {"y": [F - 0.05, L25[2] + 0.05], "grounded": True})
+    with proof("a miss off the left shelf's stage drops into the sump or onto the route below", tag="t3"):
+        t.go("R", "x>=", X(8.6) + 0.6)
+        t.go("", "steps", 900)
+        t.go("", "check", {"y": [F - 0.05, SUMP + 0.05]})
     t.go("L", "x<=", X(1.0))
     t.go("", "vx>=", 0.0)
     done(L25, L26)
 
     # ---------------------------------------------------------------- O02 The Prism and the Wheel
-    room("B08-S28-O02", ["hook_gear", "beam_redirect", "release_launch"], 1, 1.0, 316.2, 75, 14.0)
+    room("B08-S28-O02", ["beam_redirect", "hook_gear", "release_launch"], 1, 1.0, 316.2, 75, 14.0)
     # A crack in an old drift's roof lets a thread of daylight down onto a
     # prism on the shelf, and it dies in the floor. Across the shaft, a slab
     # of dark crystal, and a third wheel turning between. Strike the prism
@@ -1981,8 +1982,8 @@ def build(world, t) -> list:
     WC30, WR30, WT30 = (X(9.2), Y(322.2)), 3.2, 660
     G27 = W.hook(WC30[0], WC30[1] + WR30, 0.4, 1.5, kind="gear",
                  gear={"center": [WC30[0], WC30[1]], "r": WR30, "turn": 0.25, "period": WT30, "dir": -1})
-    R27 = rock(X(18.6), SR, Y(324.6))
-    lamp(X(19.4), Y(324.6))
+    R27 = rock(X(17.6), SR, Y(324.6))
+    lamp(X(17.8), Y(324.6))
     W.sign(X(2.4), Y(318.4), "B08_SIGN_PRISM")
     t.go("R", "x>=", X(3.9))
     t.go("", "vx<=", 0.0)
@@ -2021,16 +2022,73 @@ def build(world, t) -> list:
             t.go("S", "steps", u, ring_aim(G27))
             t.go("R", "land", [D28[2], D28[0] - 0.3, D28[1] + 0.3])
             t.go("R", "x>=", D28[1] - 0.3)
-            t.go("RJ", "land", [R27[2], R27[0] - 0.3, R27[1] + 0.3])
+            t.go("RJ", "land", [R27[2], R27[0] - 0.3, X(18.3)])
     with proof("a miss off the right wall's shelf falls into the sump or onto its wall below", tag="p3"):
         t.go("L", "x<=", R27[0] - 0.6)
         t.go("", "steps", 500)
         t.go("", "check", {"x": [TK[0] + 0.4, SR + 1.2], "y": [TK[2] - 0.1, TK[3] + 0.05]})
-    t.go("R", "x>=", X(19.2))
+    t.go("R", "x>=", X(17.7))
     t.go("", "vx<=", 0.0)
     done(L26, R27)
 
-    END = R27
+    # ================================================================ S29 The Steam Slalom (set: cart_ride + rhythm_gate + drip_timing + release_launch)
+    room("B08-S29-O01", ["cart_ride", "rhythm_gate", "drip_timing", "release_launch"], 1, 17.7, 324.6, 76, 14.0)
+    # The Steam Slalom: a skip waits against the right wall. Its rail climbs
+    # the wall, then runs right across the shaft under an iron girder: a
+    # stamper hangs from the girder over the middle of the rail, and hot
+    # water drips from it nearer the wall. The skip does not wait for either:
+    # step in when the stamper's beat and the drip will both let you by. At
+    # the far end a steam buffer throws the skip's rider up the left wall.
+    SK29 = cart_box(X(18.4), Y(324.72))
+    W.machine("cart", *SK29, IRON, legs=[[0.0, 8.0], [-14.4, 2.0]], speed=3.0, back=2.5, hold=240, launch=[21.0])
+    sk29 = [SK29[0] + 0.8, SK29[3] - 0.1]
+    GD29 = (X(11.8), Y(341.4), SR + WALL_IN, Y(341.8))
+    W.box(*GD29, IRON)                                                   # the girder, out of the right wall
+    ST29 = (X(12.4), Y(338.2), X(13.6), Y(341.4))
+    W.machine("clock", *ST29, IRON, rise=-3.4, period=240, phase=0, go=20, hold=20, back=60, shove=1)
+    st29 = [ST29[0] + 0.6, ST29[3] - 0.1]
+    W.drip(X(16.4), Y(341.25), Y(322.4), 360, phase=0, swell=60, push=1)
+    W.props[-1]["len"] = 0.2
+    L28 = rock(SL, X(3.0), Y(339.4))
+    lamp(X(0.8), Y(339.4))
+    W.prop("wall_pipes", SR - 0.4, Y(326.0), h=14.0, n=3)
+    W.sign(X(16.4), Y(327.0), "B08_SIGN_SLALOM")
+    end29 = SK29[0] - 14.4
+    with nope("out of the skip at the end of the rail, before the buffer: short of the left wall's shelf", tag="q1", limit=2000):
+        with t.choose(f"x{next(names)}", list(range(0, 720, 24)), need=1, what="any start", limit=2000) as v:
+            t.go("", "steps", v)
+            t.go("R", "x>=", SK29[0] + 0.6)
+            t.go("", "vx<=", 0.0)
+            t.go("", "mach_x<=", sk29 + [end29 + 0.3])
+            t.go("LJ", "land", [L28[2], L28[0] - 0.3, L28[1] + 0.3])
+    t.go("", "mach_y<=", st29 + [ST29[3] - 3.39])
+    with proof("in the skip at the wrong moment: shoved out by the stamper or the drip, back down to the shelf or the shaft below", tag="q2", limit=2400):
+        with t.choose(f"x{next(names)}", list(range(0, 720, 30)), need=1, what="a wrong moment", limit=2400) as v:
+            t.go("", "steps", v)
+            t.go("R", "x>=", SK29[0] + 0.6)
+            t.go("", "vx<=", 0.0)
+            t.go("", "steps", 1200)
+            t.go("", "check", {"y": [TK[2] - 0.1, Y(326.0)]})
+    t.go("", "mach_y<=", st29 + [ST29[3] - 3.39])
+    with t.choose(f"w{next(names)}", list(range(0, 720, 6)), need=4, what="when to step into the skip, by the stamper's beat", limit=2000) as v:
+        t.go("", "steps", v)
+        t.go("R", "x>=", SK29[0] + 0.6)
+        t.go("", "vx<=", 0.0)
+        t.go("", "mach_x<=", sk29 + [end29 + 0.01])
+        with t.choose(f"c{next(names)}", list(range(0, 60, 2)), need=3, what="when in the throw to steer for the shelf") as u:
+            t.go("", "steps", u)
+            t.go("L", "land", [L28[2], L28[0] - 0.3, L28[1] + 0.3])
+    with proof("a miss off the left shelf drops onto the drift's roof", tag="q3", limit=4000):
+        t.go("", "at_rest", sk29)
+        t.go("R", "x>=", L28[1] + 0.6)
+        t.go("", "landed")
+        t.go("", "steps", 300)
+        t.go("", "check", {"y": [TK[2] - 0.1, Y(325.7)]})
+    t.go("L", "x<=", X(1.0))
+    t.go("", "vx>=", 0.0)
+    done(R27, L28)
+
+    END = L28
     # (more rooms follow)
     top = END[2]
     stop(60)
