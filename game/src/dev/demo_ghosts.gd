@@ -12,6 +12,7 @@ var names := {
 	"00000000-0000-0000-0000-0000000000a1": "Climber_7",
 	"00000000-0000-0000-0000-0000000000a2": "Ruben",
 	"00000000-0000-0000-0000-0000000000a3": "Lucie",
+	"00000000-0000-0000-0000-0000000000a4": "Old_Tom",
 }
 var _game: Node
 var _live: LivePlayers
@@ -37,10 +38,19 @@ func fetch_names(_ids: Array, done := Callable()) -> void:
 		done.call()
 
 
+func save_position(_x: float, _y: float, _level: int) -> void:
+	pass
+
+
+## One player who is not here: his cairn stands a little up the cave.
+func positions_near(_level: int, y: float, _reach: float, done: Callable) -> void:
+	done.call([{"user_id": "00000000-0000-0000-0000-0000000000a4", "x": _game.sim.x + 2.5, "y": _game.sim.y}])
+
+
 func _process(delta: float) -> void:
 	_t += delta
 	var sim: PlayerSim = _game.sim
-	var ids: Array = names.keys()
+	var ids: Array = names.keys().slice(0, 3)
 	_live._on_received("pos", {"u": ids[0], "x": sim.x - 3.0 + sin(_t * 0.7) * 1.5, "y": sim.y, "vx": cos(_t * 0.7) * 1.0,
 		"vy": 0.0, "f": 1 if cos(_t * 0.7) > 0.0 else -1, "m": int(PlayerSim.Mode.GROUND), "a": 0})
 	_live._on_received("pos", {"u": ids[1], "x": sim.x + 4.0, "y": sim.y + 2.5 + absf(sin(_t * 2.0)) * 1.2, "vx": 1.0,

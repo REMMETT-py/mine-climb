@@ -16,6 +16,12 @@ class FakeOnline:
 	var user_id := "11111111-2222-3333-4444-555555555555"
 	var names := {}
 	var asked: Array = []
+	var saved: Array = []
+	var rows: Array = []
+	func save_position(x: float, y: float, level: int) -> void:
+		saved.append([x, y, level])
+	func positions_near(_level: int, _y: float, _reach: float, done: Callable) -> void:
+		done.call(rows)
 	func signed_in() -> bool:
 		return access_token != ""
 	func fetch_names(ids: Array, done := Callable()) -> void:
@@ -227,3 +233,42 @@ func test_signing_out_leaves_the_channel() -> void:
 	online.account_changed.emit()
 	assert_false(live.client.joined)
 	assert_eq(sock.state, WebSocketPeer.STATE_CLOSED)
+
+
+func test_the_last_position_is_written_once_a_minute_and_others_show_as_cairns() -> void:
+	var parts := _live()
+	var game: Node = parts[0]
+	var online: FakeOnline = parts[1]
+	var sock: MockSocket = parts[2]
+	var live: LivePlayers = parts[3]
+	game.sim.place(2.0, 1.0)
+	online.rows = [
+		{"user_id": OTHER, "x": 5.0, "y": 1.0, "updated_at": "2026-12-19T00:00:00Z"},
+		{"user_id": online.user_id, "x": 2.0, "y": 1.0},
+		{"user_id": "0b5c2b1e-6c2a-4b1e-9a35-0d6f2f9e7a99", "x": 8.0, "y": 3.0},
+	]
+	_join(sock, live)
+	for i in 8:
+		live.tick(1.0)
+	assert_eq(online.saved.size(), 1, "the first heartbeat a few seconds in")
+	assert_almost_eq(float(online.saved[0][1]), 1.0, 0.01)
+	assert_eq(online.saved[0][2], 1, "with the level")
+	for i in 60:
+		live.tick(1.0)
+	assert_eq(online.saved.size(), 2, "then once a minute")
+	assert_eq(live.markers.size(), 2, "everyone but this player")
+	assert_true(live.markers.has(OTHER))
+	var cairn: Node2D = live.markers[OTHER]["node"]
+	assert_true(cairn.visible)
+	assert_almost_eq(cairn.position.x, Units.m(5.0), 0.5)
+	assert_eq(cairn._label.text, "Climber_7", "with the name")
+	assert_true(cairn._label.visible)
+	# He comes back and climbs live: the live miner shows, not his cairn.
+	live._on_received("pos", {"u": OTHER, "x": 5.0, "y": 1.0})
+	live.tick(0.05)
+	assert_false(cairn.visible)
+	# Flying (the admin's tool) writes nothing: the last real position stays.
+	game.set("_flying", true)
+	for i in 61:
+		live.tick(1.0)
+	assert_eq(online.saved.size(), 2)

@@ -20,6 +20,10 @@ const GONE_S := 8.0              # nothing heard for this long: the miner fades 
 const SNAP_M := 20.0             # further than this from where he was drawn: jump there
 const GHOST_ALPHA := 0.45
 const NAME_EVERY_S := 3.0
+const HEARTBEAT_S := 60.0        # the last position is written this often (mc_positions)
+const MARKERS_EVERY_S := 60.0    # and the others' last positions read this often
+const MARKER_REACH_M := 120.0    # within this height of the miner
+const MARKER_ALPHA := 0.55
 
 var game: Node                   # the Playground (sim, _to_screen)
 var online: Node                 # the Online autoload, or a stand-in in tests
@@ -32,6 +36,9 @@ var _since_sent := 0.0
 var _levels: Array = []          # [y0_m] of each level, bottom first
 var _names_wait := 0.0
 var _asking := {}                # user ids whose names were asked for
+var markers := {}                # user id -> {x, y, node}: where players who are not live stopped
+var _beat_in := 5.0              # the first heartbeat soon after the climb starts
+var _markers_in := 2.0
 
 
 func setup(p_game: Node, p_online: Node, socket: RefCounted = null) -> void:
@@ -90,6 +97,8 @@ func tick(delta: float) -> void:
 				_since_sent = 0.0
 		_send_in = 1.0 / send_hz(sim)
 	_draw_others(delta, sim)
+	_heartbeat(delta, sim)
+	_place_markers()
 	_names_wait -= delta
 	if _names_wait <= 0.0:
 		_names_wait = NAME_EVERY_S
@@ -232,10 +241,94 @@ func _place(o: Dictionary, delta: float, now: float) -> void:
 	label.position = view.position + Vector2(-label.size.x * 0.5, -Units.m(2.6))
 
 
+## Once a minute: write where this miner is, and read where others stopped.
+## Not while flying (admin): the last real position stays.
+func _heartbeat(delta: float, sim: PlayerSim) -> void:
+	_beat_in -= delta
+	_markers_in -= delta
+	var flying: bool = game.get("_flying") == true
+	if _beat_in <= 0.0:
+		_beat_in = HEARTBEAT_S
+		if not flying:
+			online.save_position(sim.x, sim.y, level)
+	if _markers_in <= 0.0:
+		_markers_in = MARKERS_EVERY_S
+		var at_level := level
+		online.positions_near(level, sim.y, MARKER_REACH_M, func(rows: Array) -> void:
+			if at_level == level:
+				set_markers(rows))
+
+
+## Shows these rows (from mc_positions) as small cairns, leaving out this
+## player and anyone climbing live right now.
+func set_markers(rows: Array) -> void:
+	var keep := {}
+	for row: Variant in rows:
+		if not row is Dictionary:
+			continue
+		var id := str(row.get("user_id", ""))
+		if id == "" or id == str(online.user_id) or keep.has(id):
+			continue
+		keep[id] = true
+		var m: Dictionary = markers.get(id, {})
+		if m.is_empty():
+			var node := Cairn.new()
+			add_child(node)
+			m = {"node": node}
+			markers[id] = m
+		m["x"] = float(row.get("x", 0.0))
+		m["y"] = float(row.get("y", 0.0))
+	for id: String in markers.keys():
+		if not keep.has(id):
+			(markers[id]["node"] as Node).queue_free()
+			markers.erase(id)
+
+
+func _place_markers() -> void:
+	for id: String in markers:
+		var m: Dictionary = markers[id]
+		var node: Cairn = m["node"]
+		var live: bool = others.has(id)
+		node.visible = not live
+		if live:
+			continue
+		node.position = game._to_screen(float(m["x"]), float(m["y"]))
+		node.set_name_text(str(online.names.get(id, "")))
+
+
+## Where a player who is not here now last stood: three stones and a name.
+class Cairn:
+	extends Node2D
+	var _label: Label
+	func _init() -> void:
+		modulate = Color(1, 1, 1, MARKER_ALPHA)
+		var stones := [[Vector2(-14, 0), 12.0], [Vector2(12, 0), 10.0], [Vector2(-1, -15), 9.0]]
+		for s: Array in stones:
+			var p := Polygon2D.new()
+			var pts := PackedVector2Array()
+			for i in 7:
+				var a := TAU * i / 7.0
+				pts.append((s[0] as Vector2) + Vector2(cos(a) * float(s[1]) * 1.25, sin(a) * float(s[1]) * 0.8))
+			p.polygon = pts
+			p.color = Color(0.62, 0.6, 0.66)
+			add_child(p)
+		_label = Ui.label("", 20, Ui.PAPER, Ui.FONT_HEAD)
+		_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_label.size = Vector2(200, 24)
+		_label.position = Vector2(-100, -54)
+		add_child(_label)
+	func set_name_text(t: String) -> void:
+		if _label.text != t:
+			_label.text = t
+
+
 func _ask_names() -> void:
 	var missing: Array = []
-	for id: String in others:
+	for id: String in markers:
 		if not online.names.has(id) and not _asking.has(id):
+			missing.append(id)
+	for id: String in others:
+		if not online.names.has(id) and not _asking.has(id) and not missing.has(id):
 			missing.append(id)
 	if missing.is_empty():
 		return
@@ -258,6 +351,9 @@ func _drop(id: String) -> void:
 func _clear() -> void:
 	for id: String in others.keys():
 		_drop(id)
+	for id: String in markers.keys():
+		(markers[id]["node"] as Node).queue_free()
+	markers.clear()
 
 
 ## Seconds, for "how long since we heard him". Tests may move the clock.

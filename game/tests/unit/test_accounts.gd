@@ -191,3 +191,22 @@ func test_the_account_screen_opens_from_the_title_corner() -> void:
 	screen.close()
 	await wait_process_frames(2)
 	assert_true(menu._column.visible)
+
+
+func test_the_position_heartbeat_and_the_read_near_the_miner() -> void:
+	mock.replies = [[200, _session("Climber_7", "11111111-1111-1111-1111-111111111111")],
+		[200, [{"username": "Climber_7", "is_admin": false}]]]
+	online.sign_in("Climber_7", "longpassword", func(_ok: bool, _err: String) -> void: pass)
+	mock.replies = [[201, null]]
+	online.save_position(3.456, 120.5, 2)
+	var call: Dictionary = mock.last()
+	assert_eq(call["url"], Supa.URL + "/rest/v1/mc_positions?on_conflict=user_id")
+	assert_eq(mock.header(call, "Prefer"), "resolution=merge-duplicates,return=minimal", "one row per player, upserted")
+	assert_eq(call["body"], {"user_id": "11111111-1111-1111-1111-111111111111", "x": 3.46, "y": 120.5, "level": 2.0})
+	var rows := []
+	mock.replies = [[200, [{"user_id": "x", "x": 1.0, "y": 100.0}]]]
+	online.positions_near(2, 120.5, 120.0, func(r: Array) -> void: rows.append_array(r))
+	assert_eq(rows.size(), 1)
+	assert_string_contains(str(mock.last()["url"]), "level=eq.2&y=gte.0&y=lte.241")
+	online.fetch_names(["0b5c2b1e-6c2a-4b1e-9a35-0d6f2f9e7a11", "bad'id"], Callable())
+	assert_string_contains(str(mock.last()["url"]), "id=in.(0b5c2b1e-6c2a-4b1e-9a35-0d6f2f9e7a11)", "only real ids go into a query")

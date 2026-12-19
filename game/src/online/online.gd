@@ -283,6 +283,28 @@ func fetch_names(ids: Array, done := Callable()) -> void:
 				done.call())
 
 
+## The 60-second heartbeat: this player's last position (one row, upserted).
+func save_position(x: float, y: float, level: int) -> void:
+	if not signed_in() or access_token == "" or http == null:
+		return
+	http.send(HTTPClient.METHOD_POST, Supa.rest("mc_positions?on_conflict=user_id"),
+		Supa.headers(access_token, PackedStringArray(["Prefer: resolution=merge-duplicates,return=minimal"])),
+		JSON.stringify({"user_id": user_id, "x": snappedf(x, 0.01), "y": snappedf(y, 0.01), "level": level}),
+		func(_c: int, _d: Variant) -> void: pass)
+
+
+## The last positions of players in this level within `reach` metres of `y`,
+## newest first. `done(rows: Array)`, empty when the server cannot be reached.
+func positions_near(level: int, y: float, reach: float, done: Callable) -> void:
+	if not signed_in() or access_token == "" or http == null:
+		done.call([])
+		return
+	var q := "mc_positions?select=user_id,x,y,updated_at&level=eq.%d&y=gte.%d&y=lte.%d&order=updated_at.desc&limit=60" % [
+		level, int(floor(y - reach)), int(ceil(y + reach))]
+	http.send(HTTPClient.METHOD_GET, Supa.rest(q), Supa.headers(access_token), "", func(c: int, d: Variant) -> void:
+		done.call(d if c == 200 and d is Array else []))
+
+
 func _forget() -> void:
 	var was := signed_in()
 	access_token = ""

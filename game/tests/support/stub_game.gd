@@ -4,6 +4,7 @@ extends Node2D
 
 var sim: PlayerSim
 var origin := 0.0
+var _flying := false
 
 
 func _init() -> void:
