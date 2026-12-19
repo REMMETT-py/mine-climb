@@ -2022,17 +2022,18 @@ def build(world, t) -> list:
             t.go("S", "steps", u, ring_aim(G27))
             t.go("R", "land", [D28[2], D28[0] - 0.3, D28[1] + 0.3])
             t.go("R", "x>=", D28[1] - 0.3)
-            t.go("RJ", "land", [R27[2], R27[0] - 0.3, X(18.3)])
+            t.go("RJ", "land", [R27[2], R27[0] - 0.3, X(17.9)])
+            t.go("L", "x<=", X(17.7))
     with proof("a miss off the right wall's shelf falls into the sump or onto its wall below", tag="p3"):
         t.go("L", "x<=", R27[0] - 0.6)
         t.go("", "steps", 500)
         t.go("", "check", {"x": [TK[0] + 0.4, SR + 1.2], "y": [TK[2] - 0.1, TK[3] + 0.05]})
-    t.go("R", "x>=", X(17.7))
-    t.go("", "vx<=", 0.0)
+    t.go("L", "x<=", X(17.7))
+    t.go("", "vx>=", 0.0)
     done(L26, R27)
 
     # ================================================================ S29 The Steam Slalom (set: cart_ride + rhythm_gate + drip_timing + release_launch)
-    room("B08-S29-O01", ["cart_ride", "rhythm_gate", "drip_timing", "release_launch"], 1, 17.7, 324.6, 76, 14.0)
+    room("B08-S29-O01", ["cart_ride", "rhythm_gate", "drip_timing", "release_launch"], -1, 17.8, 324.6, 76, 14.0)
     # The Steam Slalom: a skip waits against the right wall. Its rail climbs
     # the wall, then runs right across the shaft under an iron girder: a
     # stamper hangs from the girder over the middle of the rail, and hot
