@@ -1123,4 +1123,4 @@ func _drain(entry: Dictionary) -> void:
 		if key == "flooded" and not water:
 			# A thin run of water along the floor of the dry flume.
 			c.draw_line(px.call(at.x, f0 + 0.03), px.call(xr, fr + 0.03), Color(detail, 0.4), 3.0)
-	)
+	, 1)   # over any chunk's dressing, under the miner

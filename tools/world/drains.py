@@ -318,7 +318,7 @@ def _build(W, rock, pit, xb, fm, yh, tip, level, water=False):
     _sink(W, rock, pit)
     # The pit floor tips toward the hole.
     drop = _tip(pit, tip)                                         # as in _fits
-    rock.carve((round(xr, 4), round(low - drop - 0.05, 4), round(x1, 4), round(low + 0.01, 4)))
+    rock.carve((round(xr, 4), round(low - drop, 4), round(x1, 4), round(low + 0.01, 4)))   # the floor under the bed meets it: no rim of its own
     W.ramp(xr, low - drop, x1, low, "chute_bed")       # forced slide to the hole (D-076)
     # Walls of real rock where the chute runs through the mountain, then the
     # shaft down from the hole, then the chute in pieces short enough that its
