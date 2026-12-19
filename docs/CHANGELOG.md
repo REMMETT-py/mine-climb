@@ -2,6 +2,12 @@
 
 What exists, newest first. Written for a reader who was not here.
 
+## 0.8.1 (19 Dec 2026): no more freezes when falling or jumping, the shaft held up
+
+- **Freezes and "crashes"**: a chunk of cave coming near the camera was built in one go (0.2 to 0.9 s). A jump or a fall near a chunk edge froze the game; fast flight froze it for seconds (the crash report of 19 Dec ends mid-flight with no error). Chunks are now built a slice per frame, ahead of a fall, props one at a time, and nothing around the camera is let go.
+- **The shaft (level 8 up)**: every shelf out in the shaft hangs on an iron girder run to the shaft wall, with a raking strut and, on long spans, a truss web (66 girders). Scaffold legs that ended in the air are gone. A pipe run in mid-air moved onto the wall.
+- **Camera** in the shaft sits a little lower, the miner nearer the middle.
+
 ## 0.8.0 (19 Dec 2026): online for real
 
 - **Sign in to play.** The account screen comes first; no climb without an account and the server (D-093).

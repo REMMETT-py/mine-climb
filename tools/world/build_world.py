@@ -659,6 +659,10 @@ class World:
                 ch["boxes"].append([-8.0, r(s0), 0.0, r(s1), "basalt"])
             ch["boxes"].append([self.width, ch["y0"], self.width + 8.0, ch["y1"], "basalt"])
         add_supports(chunks)      # nothing floats: drawn supports, after carving (see below)
+        # In the shaft a scaffold's legs end in the air (there is no floor for
+        # tens of metres): the girders hold those shelves instead.
+        for ch in chunks.values() if isinstance(chunks, dict) else chunks:
+            ch["props"] = [p for p in ch.get("props", []) if not (p["type"] == "scaffold" and p["at"][1] >= GIRDER_FROM_Y)]
         out = {"index.json": {
             "version": 1, "name": "the_climb", "biome": biome_of(0.0),
             "bounds": [0.0, 0.0, self.width, r(top)],
@@ -686,6 +690,14 @@ SUPPORT_STYLE = {"crumble_ash": "timber", "ash": "timber", "moss": "root", "colu
                  "column_tilt": "stone", "obsidian": "glass", "lamp_crystal": "crystal", "note_crystal": "crystal",
                  "beam_crystal": "crystal", "timber": "timber", "iron": "iron", "rail": "iron", "oily": "iron",
                  "belt": "iron", "belt_back": "iron", "belt_fast": "iron", "spoil": "timber"}
+
+
+GIRDER_FROM_Y = 1960.0   # the Sigh (level 8) and above: shelves are held by girders to the wall
+GIRDER_REACH = 14.0      # metres: the shaft is about 20 m across
+
+
+def kind_ok_for_girder(style):
+    return style in ("iron", "timber", "rock", "crystal", "glass")
 
 
 def _rise(m):
@@ -855,10 +867,15 @@ class _Supports:
         else:
             tall = h > 1.5 * w
             order = ["pillar", "corbel", "boss"] if tall or (gap_f is not None and gap_f <= 1.5) else ["corbel", "pillar", "boss"]
+        if y0 >= GIRDER_FROM_Y and kind_ok_for_girder(style) and (gap_f is None or gap_f > 1.5):
+            # The Sigh and above (Ruben, 19 Dec 2026: "floating everywhere"): a
+            # shelf out in the shaft is held by an iron girder run to the shaft
+            # wall, a real beam you can follow with the eye, before anything else.
+            order = ["girder"] + order
         for kind in order:
             made = getattr(self, "_" + kind)(g, box, seat, (sx0, sx1), floor)
             if made is not None:
-                return {"kind": kind, "style": "iron" if kind == "plate" else style,
+                return {"kind": kind, "style": "iron" if kind in ("plate", "girder") else style,
                         "holds": _flat([(x0, y0), (x1, y1)]), "parts": made}
         raise SystemExit(f"no support fits the free-standing {material} at x {x0:.1f}, y {y0:.1f} m")
 
@@ -974,6 +991,50 @@ class _Supports:
     # colonnade slabs: a straight stone stem with a cap and a foot
     def _stem(self, g, box, seat, span, floor):
         return self._pillar(g, box, seat, span, floor, straight=True)
+
+    # the shaft: an iron girder from the shelf to the nearer wall, with a raking strut
+    def _girder(self, g, box, seat, span, floor):
+        x0, y0, x1, y1 = box
+        yb = y0
+        best = None
+        for side, edge in ((-1, span[0]), (1, span[1])):
+            for knee in (1.6, 1.1, 0.7):
+                if floor is not None and yb - floor < knee + 0.15:
+                    continue
+                face = self.wall(edge, side, yb - knee - 0.15, yb - 0.02, GIRDER_REACH)
+                if face is None:
+                    continue
+                gap = (edge - face) * -side
+                far = edge - side * min(span[1] - span[0] - 0.12, 0.9)   # the beam runs a little way under the shelf
+                lo, hi = sorted((face, far))
+                strut_to = face - side * min(max(gap * 0.45, 0.8), 2.6)
+                s_lo, s_hi = sorted((face, strut_to))
+                if not self.clear((lo, yb - 0.3, hi, yb - 0.02), g) or not self.clear((s_lo, yb - knee - 0.1, s_hi, yb - 0.3), g):
+                    continue
+                if best is None or gap < best[0]:
+                    best = (gap, side, edge, face, knee, far, strut_to)
+                break
+        if best is None:
+            return None
+        gap, side, edge, face, knee, far, strut_to = best
+        beam_y = yb - 0.13
+        parts = [
+            {"line": _flat([(face + side * 0.1, beam_y), (far, beam_y)]), "w": 0.24},
+            {"line": _flat([(face + side * 0.1, beam_y + 0.1), (far, beam_y + 0.1)]), "w": 0.05, "shade": 0.18},
+            {"line": _flat([(face - side * 0.05, yb - knee), (strut_to, beam_y - 0.08)]), "w": 0.13},
+            {"line": _flat([(face - side * 0.06, yb - knee - 0.25), (face - side * 0.06, yb + 0.05)]), "w": 0.16, "shade": -0.15},
+            {"bolt": _flat([(face - side * 0.06, beam_y)])},
+            {"bolt": _flat([(face - side * 0.06, yb - knee)])},
+            {"bolt": _flat([(strut_to, beam_y)])},
+        ]
+        # a long span gets a web of thin diagonals, so it reads as a truss, not a stick
+        if gap > 4.0:
+            n = int(gap // 1.6)
+            for k in range(n):
+                a = face - side * (0.4 + k * gap / n)
+                b = face - side * (0.4 + (k + 0.5) * gap / n)
+                parts.append({"line": _flat([(a, beam_y + 0.09), (b, beam_y - 0.09)]), "w": 0.035, "shade": -0.1})
+        return parts
 
     # ash shelves: a timber beam and a knee brace, bolted into the rock beside
     def _bracket(self, g, box, seat, span, floor):

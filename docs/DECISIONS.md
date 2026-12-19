@@ -704,3 +704,16 @@ Ruben never picked a route in `MUSIC.md`; the rule is that no placeholder music 
   - A code lasts 24 hours, and five wrong tries spend it. The table has RLS and no grants; only the three functions touch it.
 - **Controller slide on RB** as well as the stick (Ruben). Scout stays on LB. Admin flight moved from RB to the D-pad's up.
 - The account screen is opaque, and the name rule sits under the name. The "no email needed" line is gone (Ruben: "bloat text").
+
+## D-094: chunks are never built in one go; girders hold the shaft (19 Dec 2026)
+
+Ruben: crashes and stutters when falling, landing or jumping. The crash report
+(0.7.9, flying at 1,967 m) ends with no error: a freeze long enough to be
+killed. Measured: one chunk costs 75 to 900 ms to build, and a chunk within
+10 m of the camera was built at once. Now: an urgent chunk gets at most 12 ms a
+frame, a fall streams ahead of the camera (lead 1.2 s, only above 10 m/s, so a
+jump never churns chunks), props are built one per step, and chunks around the
+camera are never freed or cancelled. Shaft shelves were held by plates bolted
+to the back wall, which read as floating: from 1,960 m up a shelf first tries
+an iron girder to the nearer wall (reach 14 m, must clear hooks, vents, water
+and machines; check_supports verifies it reaches rock).

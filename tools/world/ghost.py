@@ -1387,7 +1387,7 @@ def build(world, t) -> list:
     V15 = W.vent(X(11.7), Y(226.0), w=1.4, h=7.2, lift=VENT_LIFT, period=480, on=240, phase=0)
     G17 = W.hook(X(15.0), Y(233.2), 0.4, 1.5, kind="rotten")
     R18 = rock(X(18.0), SR, Y(232.0))
-    W.prop("wall_pipes", X(11.2), Y(219.0), h=7.0, n=3)
+    W.prop("wall_pipes", SR - 0.4, Y(217.0), h=7.0, n=3)
     lamp(X(19.4), Y(231.4))
     leap(1, L17[1], K15, lo=0.2, hi=2.0, n=13, what="onto the grating", back=False)
     t.go("L", "x<=", X(11.8))
