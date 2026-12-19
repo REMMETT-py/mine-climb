@@ -46,12 +46,14 @@ func _ready() -> void:
 
 ## Every player plays the latest build (D-069): an outdated one updates itself first.
 func _show_updater() -> void:
+	Online.note_scene("updater")
 	var updater := Updater.new()
 	updater.done.connect(_show_title, CONNECT_ONE_SHOT)
 	_swap(updater)
 
 
 func _show_title() -> void:
+	Online.note_scene("title")
 	var title := TitleScreen.new()
 	title.begin.connect(func(fresh: bool) -> void:
 		if fresh:
@@ -63,12 +65,14 @@ func _show_title() -> void:
 
 
 func _show_opening() -> void:
+	Online.note_scene("opening")
 	var opening: Node = load("res://scenes/opening/opening.tscn").instantiate()
 	opening.finished.connect(_show_game.bind(true))
 	_swap(opening)
 
 
 func _show_game(with_intro := false) -> void:
+	Online.note_scene("game")
 	var game := Playground.new()
 	game.world_path = WORLD
 	game.game_mode = true
