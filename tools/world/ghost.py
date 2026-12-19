@@ -2321,7 +2321,7 @@ def build(world, t) -> list:
         if side > 0:
             rx = take[0] - 2.6
             ring = W.hook(rx, y0 + 5.4, 0.4, 1.5)
-            land = rock(SL, min(rx - 4.4, X(5.6)), y0 + 3.2)      # the first clear of the last wheel
+            land = rock(SL, X(5.6) if k == 0 else rx - 4.4, y0 + 3.2)      # the first clear of the last wheel
             up = rock(SL, X(2.8), y0 + 5.4)
         else:
             rx = take[1] + 3.0
